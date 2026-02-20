@@ -1,0 +1,17 @@
+abstract class ServerEndPoints{
+  static const String usersCollection = 'USERS';
+  static const String bannersCollection = 'banners';
+  static const String partitionsCollection = 'partitions';
+  static const String brandsCollection = 'partition_brands';
+  static const String categoriesCollection = 'partition_brand_categories';
+  static const String productsCollection = 'partition_brand_category_products';
+  static const String offersCollection = 'partition_brand_offers';
+  static const String topRatedCollection = 'top_rated';
+  static const String likesCollection = 'liked_products';
+  static const String cartCollection = 'cart_items';
+  static const String projectId = 'furniture-1a005';
+  static const String projectStorageBucketName = "furniture-1a005.appspot.com";
+  static const String productImageEndPoint = "product_image_end_point";
+  static const String userImageEndPoint = "user_image_end_point";
+  static const String userImageName = "profile_picture";
+}

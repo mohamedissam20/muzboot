@@ -1,0 +1,132 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:equatable/equatable.dart';
+
+import 'shared_entities_and_models/item/offer/offer_with_real_products_values.dart';
+
+class AppConstants{
+  static double formFieldsAndButtonsHeight = 40.r;
+
+  static bool? isIOS;
+  static bool? isPhoneWidth;
+  static bool? isNormalHeight;
+
+  static String? accessToken;
+  static String? refreshToken;
+
+  static const String isOfferCheckToHelpLikesAndCartAndSearchAndTopRated = "is_offer";
+
+  static String expiredText = "Expired" ;
+  static String untilStocksLastText = "Until stocks last";
+
+  static String offerDateInlineCondition({required theOffer}) {
+    if(theOffer is OfferWithRealProductsValues) {
+      return theOffer.offerExpirationDate == null
+          ? untilStocksLastText
+          : (DateTime(
+        theOffer.offerExpirationDate!.year,
+        theOffer.offerExpirationDate!.month,
+        theOffer.offerExpirationDate!.day,
+        theOffer.offerExpirationDate!.hour,
+        theOffer.offerExpirationDate!.minute,
+        theOffer.offerExpirationDate!.second,
+      ).isBefore(DateTime.now()) ||
+          DateTime(
+            theOffer.offerExpirationDate!.year,
+            theOffer.offerExpirationDate!.month,
+            theOffer.offerExpirationDate!.day,
+            theOffer.offerExpirationDate!.hour,
+            theOffer.offerExpirationDate!.minute,
+            theOffer.offerExpirationDate!.second,
+          ).isAtSameMomentAs(DateTime.now()))
+          ? expiredText
+          : () {
+        final expirationDate = DateTime(
+          theOffer.offerExpirationDate!.year,
+          theOffer.offerExpirationDate!.month,
+          theOffer.offerExpirationDate!.day,
+          theOffer.offerExpirationDate!.hour,
+          theOffer.offerExpirationDate!.minute,
+          theOffer.offerExpirationDate!.second,
+        );
+        final duration = expirationDate.difference(DateTime.now());
+        return '${duration.inHours.toString().padLeft(2, '0')}:'
+            '${(duration.inMinutes % 60).toString().padLeft(2, '0')}:'
+            '${(duration.inSeconds % 60).toString().padLeft(2, '0')}';
+      }();
+    }
+    // else if(theOffer is CartOffer)
+    // {
+    //   return theOffer.offerHasNoExpirationDate!
+    //       ? untilStocksLast
+    //       : (DateTime(
+    //     theOffer.offerExpirationDate!.year,
+    //     theOffer.offerExpirationDate!.month,
+    //     theOffer.offerExpirationDate!.day,
+    //     theOffer.offerExpirationDate!.hour,
+    //     theOffer.offerExpirationDate!.minute,
+    //     theOffer.offerExpirationDate!.second,
+    //   ).isBefore(DateTime.now()) ||
+    //       DateTime(
+    //         theOffer.offerExpirationDate!.year,
+    //         theOffer.offerExpirationDate!.month,
+    //         theOffer.offerExpirationDate!.day,
+    //         theOffer.offerExpirationDate!.hour,
+    //         theOffer.offerExpirationDate!.minute,
+    //         theOffer.offerExpirationDate!.second,
+    //       ).isAtSameMomentAs(DateTime.now()))
+    //       ? expiredText
+    //       : () {
+    //     final expirationDate = DateTime(
+    //       theOffer.offerExpirationDate!.year,
+    //       theOffer.offerExpirationDate!.month,
+    //       theOffer.offerExpirationDate!.day,
+    //       theOffer.offerExpirationDate!.hour,
+    //       theOffer.offerExpirationDate!.minute,
+    //       theOffer.offerExpirationDate!.second,
+    //     );
+    //     final duration = expirationDate.difference(DateTime.now());
+    //     return '${duration.inHours.toString().padLeft(2, '0')}:'
+    //         '${(duration.inMinutes % 60).toString().padLeft(2, '0')}:'
+    //         '${(duration.inSeconds % 60).toString().padLeft(2, '0')}';
+    //   }();
+    // }
+
+    return "";
+  }
+}
+
+abstract class LoadMoreButtonStatus extends Equatable{
+  const LoadMoreButtonStatus();
+  @override
+  List<Object?> get props => [];
+}
+
+class ShowButton extends LoadMoreButtonStatus{}
+class HideButton extends LoadMoreButtonStatus{}
+class LoadingButton extends LoadMoreButtonStatus{}
+class ErrorButton extends LoadMoreButtonStatus{
+  final String message;
+  const ErrorButton(this.message);
+
+  @override
+  List<Object?> get props => [];
+}
+
+abstract class LoadingState extends Equatable {
+  const LoadingState();
+
+  @override
+  List<Object?> get props => [];
+}
+
+class Loading extends LoadingState {}
+
+class SuccessfulLoading extends LoadingState {}
+
+class FailureLoading extends LoadingState {
+  final String message;
+  const FailureLoading(this.message);
+
+  @override
+  List<Object?> get props => [message];
+}

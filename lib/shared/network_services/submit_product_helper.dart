@@ -1,0 +1,105 @@
+import 'dart:io';
+
+import 'package:dartz/dartz.dart';
+import 'package:dio/dio.dart';
+import 'package:shopping/shared/network_services/firebase_helpers.dart';
+import 'package:shopping/shared/network_services/server_end_points.dart';
+import 'package:shopping/shared/network_services/upload_image_mixin.dart';
+
+import '../failures/failure_abstract_class.dart';
+import '../failures/failure_mapper.dart';
+import '../shared_entities_and_models/item/product/product_model.dart';
+
+class SubmitProductHelper with ToFirestoreValueMixin,UploadImageMixin,FirestoreAutoIdMixin{
+  final Dio dio;
+  const SubmitProductHelper({required this.dio});
+
+  Future<Either<Failure,Unit>> submitProduct({
+    required String? accessToken,
+    required ProductModel productModel,
+    required List<File> images,
+    required CancelToken cancelToken,
+  })
+  async {
+
+    final String productId = firestoreAutoId();
+
+    final Map<String, dynamic> baseFields = {
+      ProductModel.productIdEndPoint: firestoreValue(productId),
+      ProductModel.productFullStarsEndPoint: firestoreValue(0),
+      ProductModel.productHalfStarsEndPoint: firestoreValue(0),
+      ProductModel.productEmptyStarsEndPoint: firestoreValue(5),
+      ProductModel.productDescriptionEndPoint: firestoreValue(productModel.productDescription),
+      ProductModel.productNameEndPoint: firestoreValue(productModel.productName),
+      ProductModel.productPriceEndPoint: firestoreValue(productModel.productPrice),
+      ProductModel.productPartitionEndPoint: firestoreValue(productModel.productPartition),
+      ProductModel.productBrandEndPoint: firestoreValue(productModel.productBrand),
+      ProductModel.productCategoryEndPoint: firestoreValue(productModel.productCategory),
+      ProductModel.productSpecifiesEndPoint: firestoreValue(productModel.productSpecifies),
+      ProductModel.productAdditionsEndPoint: firestoreValue(productModel.productAdditions),
+      ProductModel.productMaxPiecesEndPoint: firestoreValue(productModel.productMaxPieces),
+    };
+
+    final uploadFutures = List.generate(images.length, (i) async {
+      final imageId = firestoreAutoId();
+
+      final fullPath =
+          "partitions_images/${productModel.productPartition}/"
+          "brands_images/${productModel.productBrand}/"
+          "categories/${productModel.productCategory}/"
+          "products_images/$productId/"
+          "${ServerEndPoints.productImageEndPoint}/$imageId";
+
+      return await uploadImage(
+        fullPath: fullPath,
+        image: images[i],
+        cancelToken: cancelToken,
+        accessToken: accessToken,
+        dio: dio,
+      );
+    });
+
+    final List<Either<Failure, String>> results = await Future.wait(uploadFutures);
+
+    final List<String> imagesURLs = [];
+
+    for (final r in results) {
+      if (r.isLeft()) {
+        return Left(r.swap().getOrElse(() => Failure("Unexpected")));
+      }
+      imagesURLs.add(r.getOrElse(() => ""));
+    }
+
+    baseFields[ProductModel.productImagesEndPoint] = firestoreValue(imagesURLs);
+
+
+    final Map<String, dynamic> data = {"fields": baseFields};
+
+    try {
+      await dio.post(
+        "https://firestore.googleapis.com/v1/projects/${ServerEndPoints
+            .projectId}/databases/(default)/documents/${ServerEndPoints
+            .partitionsCollection}/${productModel
+            .productPartition}/${ServerEndPoints
+            .brandsCollection}/${productModel
+            .productBrand}/${ServerEndPoints
+            .categoriesCollection}/${productModel
+            .productCategory}/${ServerEndPoints
+            .productsCollection}",
+        options: Options(
+          headers: {
+            "Content-Type": "application/json",
+            if (accessToken != null) "Authorization": 'Bearer $accessToken',
+          },
+        ),
+        queryParameters: {"documentId": productId},
+        data: data,
+        cancelToken: cancelToken,
+      );
+
+      return Right(unit);
+    } on Exception catch (e) {
+      return Left(FailureMapper.fromException(e));
+    }
+  }
+}

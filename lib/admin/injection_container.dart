@@ -1,0 +1,166 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:get_it/get_it.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shopping/admin/features/add_product/data/data_source/add_product_remote_data_source_implementation.dart';
+import 'package:shopping/admin/features/add_product/data/repository_implementation/add_product_repository_implementation.dart';
+import 'package:shopping/admin/features/add_product/domain/repository_abstraction/add_product_repository_abstraction.dart';
+import 'package:shopping/admin/features/add_product/domain/use_cases/add_product_get_categories_use_case.dart';
+import 'package:shopping/admin/features/add_product/domain/use_cases/get_brand_products_names_use_case.dart';
+import 'package:shopping/admin/features/add_product/domain/use_cases/submit_product_use_case.dart';
+import 'package:shopping/admin/features/add_product/presentation/controller/add_product_cubit.dart';
+import 'package:shopping/admin/features/submit_offer/data/data_source/submit_offer_remote_data_source_implementation.dart';
+import 'package:shopping/shared/network_services/get_brand_offers_names_helper.dart';
+import 'package:shopping/shared/network_services/get_brand_products_names_helper.dart';
+import 'package:shopping/shared/network_services/get_categories_helper.dart';
+import 'package:shopping/shared/network_services/submit_offer_helper.dart';
+import 'package:shopping/shared/network_services/submit_product_helper.dart';
+import 'package:shopping/shared/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';
+
+import '../shared/cache_helper/cache_helper.dart';
+import '../shared/get_images_helper/get_images_helper.dart';
+import '../shared/loading_dialog/loading_dialog.dart';
+import '../shared/network_services/dio_inspector.dart';
+import '../shared/network_services/get_category_products_helper.dart';
+import '../shared/network_services/get_searched_products_and_offers_helper.dart';
+import '../shared/network_services/load_more_category_products_helper.dart';
+import '../shared/network_services/refresh_token_helper.dart';
+import '../shared/permission_handler/permission_handler.dart';
+import '../shared/secure_storage_helper/secure_storage_helper.dart';
+import '../shared/text_form_fields/price/cubit/price_form_field_cubit.dart';
+import 'features/add_offer/data/data_source/add_offer_remote_data_source_abstraction.dart';
+import 'features/add_offer/data/data_source/add_offer_remote_data_source_implementation.dart';
+import 'features/add_offer/data/repository_abstraction/add_offer_repository_implementation.dart';
+import 'features/add_offer/domain/repository_implementation/add_offer_repository_abstraction.dart';
+import 'features/add_offer/domain/use_cases/get_categories_use_case.dart';
+import 'features/add_offer/domain/use_cases/get_category_products_use_case.dart';
+import 'features/add_offer/domain/use_cases/get_searched_products_and_offers_use_case.dart';
+import 'features/add_offer/domain/use_cases/load_more_category_products_use_case.dart';
+import 'features/add_offer/presentation/controller/add_offer_cubit.dart';
+import 'features/add_product/data/data_source/add_product_remote_data_source_abstraction.dart';
+import 'features/submit_offer/data/data_source/submit_offer_remote_data_source_abstraction.dart';
+import 'features/submit_offer/data/repository_implementation/submit_offer_repository_implementation.dart';
+import 'features/submit_offer/domain/repository_abstraction/submit_offer_repository_abstraction.dart';
+import 'features/submit_offer/domain/use_cases/get_brand_offers_names_use_case.dart';
+import 'features/submit_offer/domain/use_cases/submit_offer_use_case.dart';
+
+final GetIt sl = GetIt.instance;
+
+Future<void> init()async{
+  /// Features
+
+  /// 0- Add Product
+
+  // Bloc
+  sl.registerFactory<AddProductCubit>(()=> AddProductCubit(
+    addProductGetCategoriesUseCase: sl<AddProductGetCategoriesUseCase>(),
+    getBrandProductsNamesUseCase: sl<GetBrandProductsNamesUseCase>(),
+    submitProductUseCase: sl<SubmitProductUseCase>(),
+  ));
+
+  // UseCases
+  sl.registerLazySingleton<AddProductGetCategoriesUseCase>(()=> AddProductGetCategoriesUseCase(repositoryAbstraction: sl<AddProductRepositoryAbstraction>()));
+  sl.registerLazySingleton<GetBrandProductsNamesUseCase>(()=> GetBrandProductsNamesUseCase(repositoryAbstraction: sl<AddProductRepositoryAbstraction>()));
+  sl.registerLazySingleton<SubmitProductUseCase>(()=> SubmitProductUseCase(repositoryAbstraction: sl<AddProductRepositoryAbstraction>()));
+
+  // Repository
+  sl.registerLazySingleton<AddProductRepositoryAbstraction>(()=> AddProductRepositoryImplementation(addProductRemoteDataSourceAbstraction: sl<AddProductRemoteDataSourceAbstraction>()));
+
+  // DataSources
+  sl.registerLazySingleton<AddProductRemoteDataSourceAbstraction>(()=> AddProductRemoteDataSourceImplementation(
+    getCategoriesHelper: sl<GetCategoriesHelper>(),
+    getBrandProductsNamesHelper: sl<GetBrandProductsNamesHelper>(),
+    submitProductHelper: sl<SubmitProductHelper>(),
+  ));
+
+  /// 1- Add Offer
+
+  // Bloc
+  sl.registerFactory<AddOfferCubit>(()=> AddOfferCubit(
+    getCategoriesUseCase: sl<GetCategoriesUseCase>(),
+    getCategoryProductsUseCase: sl<GetCategoryProductsUseCase>(),
+    loadMoreCategoryProductsUseCase: sl<LoadMoreCategoryProductsUseCase>(),
+    getSearchedProductsAndOffersUseCase: sl<GetSearchedProductsAndOffersUseCase>(),
+  ));
+
+  // UseCases
+  sl.registerLazySingleton<GetCategoriesUseCase>(()=> GetCategoriesUseCase(repositoryAbstraction: sl<AddOfferRepositoryAbstraction>()));
+  sl.registerLazySingleton<GetCategoryProductsUseCase>(()=> GetCategoryProductsUseCase(repositoryAbstraction: sl<AddOfferRepositoryAbstraction>()));
+  sl.registerLazySingleton<LoadMoreCategoryProductsUseCase>(()=> LoadMoreCategoryProductsUseCase(repositoryAbstraction: sl<AddOfferRepositoryAbstraction>()));
+  sl.registerLazySingleton<GetSearchedProductsAndOffersUseCase>(()=> GetSearchedProductsAndOffersUseCase(repositoryAbstraction: sl<AddOfferRepositoryAbstraction>()));
+
+  // Repository
+  sl.registerLazySingleton<AddOfferRepositoryAbstraction>(()=> AddOfferRepositoryImplementation(addOfferRemoteDataSourceAbstraction: sl<AddOfferRemoteDataSourceAbstraction>()));
+
+  // DataSources
+  sl.registerLazySingleton<AddOfferRemoteDataSourceAbstraction>(()=> AddOfferRemoteDataSourceImplementation(
+    getCategoriesHelper: sl<GetCategoriesHelper>(),
+    getCategoryProductsHelper: sl<GetCategoryProductsHelper>(),
+    loadMoreCategoryProductsHelper: sl<LoadMoreCategoryProductsHelper>(),
+    getSearchedProductsAndOffersHelper: sl<GetSearchedProductsAndOffersHelper>(),
+  ));
+
+
+  /// 2- Submit Offer
+
+  // Bloc
+
+
+  // UseCases
+  sl.registerLazySingleton<GetBrandOffersNamesUseCase>(()=> GetBrandOffersNamesUseCase(repositoryAbstraction: sl<SubmitOfferRepositoryAbstraction>()));
+  sl.registerLazySingleton<SubmitOfferUseCase>(()=> SubmitOfferUseCase(repositoryAbstraction: sl<SubmitOfferRepositoryAbstraction>()));
+
+  // Repository
+  sl.registerLazySingleton<SubmitOfferRepositoryAbstraction>(()=> SubmitOfferRepositoryImplementation(remoteDataSourceAbstraction: sl<SubmitOfferRemoteDataSourceAbstraction>()));
+
+  // DataSources
+  sl.registerLazySingleton<SubmitOfferRemoteDataSourceAbstraction>(()=> SubmitOfferRemoteDataSourceImplementation(
+    getBrandOffersNamesHelper: sl<GetBrandOffersNamesHelper>(),
+    submitOfferHelper: sl<SubmitOfferHelper>(),
+  ));
+
+  /// Core
+
+  // Local Data helpers
+  final SharedPreferences sharedPreferences = await SharedPreferences.getInstance();
+  sl.registerLazySingleton<SharedPreferences>(() => sharedPreferences);
+  sl.registerLazySingleton<CacheHelper>(()=> CacheHelper(sharedPreferences: sl<SharedPreferences>()));
+  sl.registerLazySingleton<SecureStorageHelper>(() => SecureStorageHelper(flutterSecureStorage: FlutterSecureStorage()));
+
+  // Remote Data helpers
+  sl.registerLazySingleton<Dio>((){
+    final Dio dio = Dio(
+      BaseOptions(
+        receiveDataWhenStatusError: true,
+        sendTimeout: const Duration(seconds: 20),
+        connectTimeout: const Duration(seconds: 20),
+        receiveTimeout: const Duration(seconds: 20),
+      ),
+    );
+    dio.interceptors.add(
+      ExpiredTokenInspector(dio,(){/*logout*/}),
+    );
+    return dio;
+  });
+
+  sl.registerLazySingleton<RefreshTokenHelper>(()=> RefreshTokenHelper(dio: sl<Dio>()));
+  sl.registerLazySingleton<GetCategoriesHelper>(()=>GetCategoriesHelper(dio: sl<Dio>()));
+  sl.registerLazySingleton<GetBrandProductsNamesHelper>(()=>GetBrandProductsNamesHelper(dio: sl<Dio>()));
+  sl.registerLazySingleton<SubmitProductHelper>(()=>SubmitProductHelper(dio: sl<Dio>()));
+  sl.registerLazySingleton<GetCategoryProductsHelper>(()=>GetCategoryProductsHelper(dio: sl<Dio>()));
+  sl.registerLazySingleton<LoadMoreCategoryProductsHelper>(()=>LoadMoreCategoryProductsHelper(dio: sl<Dio>()));
+  sl.registerLazySingleton<GetSearchedProductsAndOffersHelper>(()=>GetSearchedProductsAndOffersHelper(dio: sl<Dio>()));
+  sl.registerLazySingleton<GetBrandOffersNamesHelper>(()=>GetBrandOffersNamesHelper(dio: sl<Dio>()));
+  sl.registerLazySingleton<SubmitOfferHelper>(()=>SubmitOfferHelper(dio: sl<Dio>()));
+
+  // Helpers
+
+  sl.registerLazySingleton<PermissionHandlerService>(()=>PermissionHandlerService());
+  sl.registerLazySingleton<GetImagesHelper>(()=> GetImagesHelper(permissionHandler: sl<PermissionHandlerService>()));
+  sl.registerLazySingleton<LoadingDialog>(()=> LoadingDialog());
+
+
+  // Form fields
+  sl.registerFactory<PriceFormFieldCubit>(()=>PriceFormFieldCubit());
+  sl.registerFactory<ConditionalNameFormFieldCubit>(()=>ConditionalNameFormFieldCubit());
+}

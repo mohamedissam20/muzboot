@@ -1,0 +1,12 @@
+import 'package:dartz/dartz.dart';
+import 'package:dio/dio.dart';
+import 'package:shopping/admin/features/submit_offer/domain/repository_abstraction/submit_offer_repository_abstraction.dart';
+import 'package:shopping/shared/failures/failure_abstract_class.dart';
+import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_entity.dart';
+
+class SubmitOfferUseCase{
+  final SubmitOfferRepositoryAbstraction repositoryAbstraction;
+  const SubmitOfferUseCase({required this.repositoryAbstraction});
+
+  Future<Either<Failure,Unit>> call({required String accessToken,required OfferEntity offerEntity,required CancelToken cancelToken,})=>repositoryAbstraction.submitOffer(accessToken: accessToken, offerEntity: offerEntity, cancelToken: cancelToken);
+}
