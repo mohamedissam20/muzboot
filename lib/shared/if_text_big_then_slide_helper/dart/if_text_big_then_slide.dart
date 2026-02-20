@@ -32,25 +32,21 @@ class IfTextBigThenSlide extends StatelessWidget {
         )..layout(maxWidth: double.infinity);
 
         final bool isOverflowing = textPainter.width > constraints.maxWidth;
-        final double height = textPainter.computeLineMetrics().isNotEmpty
-            ? textPainter.computeLineMetrics().first.height
-            : textPainter.height;
+        final double height = textPainter.height;
 
         if (isOverflowing) {
           return SizedBox(
-            height: height,
+            height: height + 1,
             width: constraints.maxWidth,
-            child: ClipRect(
-              child: Marquee(
-                text: text,
-                style: textSpan.style,
-                scrollAxis: Axis.horizontal,
-                blankSpace: 20.0,
-                velocity: text.length > 50 ? 60 : 40,
-                pauseAfterRound: const Duration(seconds: 3),
-                textScaleFactor: 1.0,
-                textDirection: containsArabic(textSpan.text!) ? TextDirection.rtl : TextDirection.ltr,
-              ),
+            child: Marquee(
+              text: text,
+              style: textSpan.style,
+              scrollAxis: Axis.horizontal,
+              blankSpace: 20.0,
+              velocity: text.length > 50 ? 60 : 40,
+              pauseAfterRound: const Duration(seconds: 3),
+              textScaleFactor: 1.0,
+              textDirection: containsArabic(textSpan.text!) ? TextDirection.rtl : TextDirection.ltr,
             ),
           );
         }
