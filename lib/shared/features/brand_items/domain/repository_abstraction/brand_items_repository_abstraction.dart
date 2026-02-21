@@ -1,12 +1,12 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/shared/failures/failure_abstract_class.dart';
 
-import '../../../../../shared/shared_entities_and_models/address_headers/product/product_address_headers_entity.dart';
-import '../../../../../shared/shared_entities_and_models/item/offer_or_product_abstract_class.dart';
-import '../../../../../shared/shared_entities_and_models/item/product/product_entity.dart';
-import '../../../../../shared/shared_entities_and_models/list_adn_load_more_result/offer_list_and_load_more_entity.dart';
-import '../../../../../shared/shared_entities_and_models/list_adn_load_more_result/product_list_and_load_more_entity.dart';
+import '../../../../failures/failure_abstract_class.dart';
+import '../../../../shared_entities_and_models/address_headers/product/product_address_headers_entity.dart';
+import '../../../../shared_entities_and_models/item/offer_or_product_abstract_class.dart';
+import '../../../../shared_entities_and_models/item/product/product_entity.dart';
+import '../../../../shared_entities_and_models/list_adn_load_more_result/offer_list_and_load_more_entity.dart';
+import '../../../../shared_entities_and_models/list_adn_load_more_result/product_list_and_load_more_entity.dart';
 
 abstract class BrandItemsRepositoryAbstraction{
   Future<Either<Failure,List<String>>> getCategories({required String? accessToken, required String partitionId, required String brandId, required CancelToken cancelToken,});

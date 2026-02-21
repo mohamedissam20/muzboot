@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-
-import '../../../../../shared/shared_entities_and_models/item/offer/offer_product_with_real_products_values.dart';
+import '../../domain/entity/submit_offer_screen_entity.dart';
 
 class SubmitOfferScreen extends StatelessWidget {
-  final List<OfferProductWithRealProductsValues> selectedProducts;
-  const SubmitOfferScreen({super.key, required this.selectedProducts});
+  final SubmitOfferScreenEntity submitOfferScreenEntity;
+  const SubmitOfferScreen({super.key,required this.submitOfferScreenEntity});
 
   @override
   Widget build(BuildContext context) {

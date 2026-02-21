@@ -7,10 +7,10 @@ import 'package:shopping/admin/features/home.dart';
 import 'package:shopping/admin/features/submit_offer/presentation/controller/submit_offer_cubit.dart';
 import 'package:shopping/admin/features/submit_offer/presentation/screen/submit_offer_screen.dart';
 import 'package:shopping/admin/injection_container.dart' as admin_di;
-import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_product_with_real_products_values.dart';
 import '../../shared/shared_entities_and_models/items_screen_parameters/items_screen_parameters_entity.dart';
 import '../features/add_offer/presentation/controller/add_offer_cubit.dart';
 import '../features/add_product/presentation/controller/add_product_cubit.dart';
+import '../features/submit_offer/domain/entity/submit_offer_screen_entity.dart';
 
 class Routes{
 
@@ -123,7 +123,7 @@ class Routes{
       GoRoute(
         path: submitOfferScreen,
         pageBuilder: (BuildContext context, GoRouterState state) {
-          final List<OfferProductWithRealProductsValues> selectedProducts = state.extra as List<OfferProductWithRealProductsValues>;
+          final SubmitOfferScreenEntity submitOfferScreenEntity = state.extra as SubmitOfferScreenEntity;
           return CustomTransitionPage(
             name: state.matchedLocation,
             fullscreenDialog: false,
@@ -131,7 +131,7 @@ class Routes{
             key: state.pageKey,
             child: BlocProvider(
               create: (_)=>admin_di.sl<SubmitOfferCubit>(),
-              child: SubmitOfferScreen(selectedProducts: selectedProducts),
+              child: SubmitOfferScreen(submitOfferScreenEntity: submitOfferScreenEntity,),
             ),
             transitionsBuilder: (context, animation, secondaryAnimation, child) {
 

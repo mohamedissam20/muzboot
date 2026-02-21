@@ -17,15 +17,16 @@ import '../../../../../shared/Themes/color_manager.dart';
 import '../../../../../shared/Themes/text_styles.dart';
 import '../../../../../shared/app_constants.dart';
 import '../../../../../shared/failures/failure_abstract_class.dart';
+import '../../../../../shared/features/brand_items/domain/use_ceses/get_categories_use_case.dart';
+import '../../../../../shared/features/brand_items/domain/use_ceses/get_category_products_use_case.dart';
+import '../../../../../shared/features/brand_items/domain/use_ceses/get_searched_products_and_offers_use_case.dart';
+import '../../../../../shared/features/brand_items/domain/use_ceses/load_more_category_products_use_case.dart';
 import '../../../../../shared/if_text_big_then_slide_helper/dart/if_text_big_then_slide.dart';
 import '../../../../../shared/shared_button/shared_button.dart';
+import '../../../../../shared/shared_entities_and_models/item/offer_or_product_abstract_class.dart';
 import '../../../../../shared/shared_entities_and_models/item/product/product_with_real_values.dart';
 import '../../../../../shared/shared_entities_and_models/brand/brand_entity.dart';
 import '../../../../../shared/validators/contains_arabic.dart';
-import '../../domain/use_cases/get_categories_use_case.dart';
-import '../../domain/use_cases/get_category_products_use_case.dart';
-import '../../domain/use_cases/get_searched_products_and_offers_use_case.dart';
-import '../../domain/use_cases/load_more_category_products_use_case.dart';
 
 class AddOfferCubit extends Cubit<AddOfferStates>{
 
@@ -334,9 +335,9 @@ class AddOfferCubit extends Cubit<AddOfferStates>{
 
     final productsAndOffers = result.getOrElse(() => throw Exception());
     final List<ProductWithRealValues> searchedItems = [];
-    productsAndOffers.forEach((element){
+    for (OfferOrProductAbstractClass element in productsAndOffers) {
       searchedItems.add(ProductWithRealValues(productEntity: element as ProductEntity));
-    });
+    }
     emit(
       state.copyWith(
         loadingSearchState: SuccessfulLoading(),
@@ -394,8 +395,6 @@ class AddOfferCubit extends Cubit<AddOfferStates>{
     int selectedImage = 0;
 
     int counter = 1 ;
-
-    int? typicallyFound;
 
     Map<String,dynamic> selectedSpecifics = {};
 
@@ -889,4 +888,7 @@ class AddOfferCubit extends Cubit<AddOfferStates>{
         },
     );
   }
+
+  void setSelectedProductsAfterReturnFromSubmitOfferPage(List<OfferProductWithRealProductsValues> selectedProducts)=> emit(state.copyWith(selectedProducts: selectedProducts));
+
 }

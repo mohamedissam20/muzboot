@@ -9,10 +9,10 @@ import 'package:shopping/shared/network_services/load_more_category_products_hel
 import 'package:shopping/shared/shared_entities_and_models/address_headers/offer/offer_address_headers_model.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_model.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/offer_or_product_abstract_class.dart';
-import 'package:shopping/user/features/brand_items/data/data_source/brand_items_remote_data_source_abstraction.dart';
 
 import '../../../../../shared/failures/failure_abstract_class.dart';
 import '../../../../../shared/failures/failure_mapper.dart';
+import '../../../../../shared/features/brand_items/data/brand_items_remote_data_source_abstraction.dart';
 import '../../../../../shared/features/get_item/data/get_item_remote_data_source_abstraction.dart';
 import '../../../../../shared/network_services/get_product_helper.dart';
 import '../../../../../shared/shared_entities_and_models/address_headers/product/product_address_headers_model.dart';

@@ -8,8 +8,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shopping/admin/core/routes.dart';
 import 'package:shopping/admin/features/add_offer/presentation/controller/add_offer_cubit.dart';
 import 'package:shopping/admin/features/add_offer/presentation/controller/add_offer_states.dart';
+import 'package:shopping/admin/features/submit_offer/domain/entity/submit_offer_screen_entity.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/product/product_with_real_values.dart';
 import 'package:shopping/shared/shared_entities_and_models/items_screen_parameters/items_screen_parameters_entity.dart';
 
@@ -80,8 +82,15 @@ class AddOfferScreen extends StatelessWidget {
               GestureDetector(
                 onTap: selectedProducts.isEmpty
                     ? null
-                    : () {
-                        // go to submit offer screen
+                    : () async {
+                        final result = await navigationContext.push(
+                          Routes.submitOfferScreen,
+                          extra: SubmitOfferScreenEntity(selectedProducts: selectedProducts, itemsScreenParametersEntity: itemsScreenParametersEntity),
+                        );
+
+                        if (result != null) {
+                          cubit.setSelectedProductsAfterReturnFromSubmitOfferPage(result as List<OfferProductWithRealProductsValues>);
+                        }
                       },
                 child: Text(
                   "Next",
@@ -105,8 +114,7 @@ class AddOfferScreen extends StatelessWidget {
                   onWillPop: () async {
                     if (isSearchState) {
                       cubit.cancelSearchState();
-                    }
-                    else if (selectedProducts.isNotEmpty) {
+                    } else if (selectedProducts.isNotEmpty) {
                       cubit.backDialog(context: blocSelectorContext, navigationContext: navigationContext);
                     } else {
                       navigationContext.pop();
@@ -214,11 +222,7 @@ class AddOfferScreen extends StatelessWidget {
                                           mainAxisSpacing: 8.r,
                                           crossAxisSpacing: 11.w,
                                           itemBuilder: (BuildContext productBuilderContext, int index) {
-                                            return ProductBuilder(
-                                              product: searchModel.searchedItems![index],
-                                              isUserScreen: false,
-                                              addOfferSelectFunction: ()=> cubit.selectItem(searchModel.searchedItems![index],productBuilderContext),
-                                            );
+                                            return ProductBuilder(product: searchModel.searchedItems![index], isUserScreen: false, addOfferSelectFunction: () => cubit.selectItem(searchModel.searchedItems![index], productBuilderContext));
                                           },
                                           physics: NeverScrollableScrollPhysics(),
                                           itemCount: searchModel.searchedItems!.length,
@@ -305,8 +309,7 @@ class AddOfferScreen extends StatelessWidget {
                                                       Platform.isIOS ? CupertinoActivityIndicator() : CircularProgressIndicator(),
                                                     ],
                                                   );
-                                                }
-                                                else if (categoryLoadMoreButtonStatus is ShowButton) {
+                                                } else if (categoryLoadMoreButtonStatus is ShowButton) {
                                                   return Column(
                                                     children: [
                                                       SizedBox(height: 8.h),
@@ -318,8 +321,7 @@ class AddOfferScreen extends StatelessWidget {
                                                       ),
                                                     ],
                                                   );
-                                                }
-                                                else if (categoryLoadMoreButtonStatus is ErrorButton) {
+                                                } else if (categoryLoadMoreButtonStatus is ErrorButton) {
                                                   return Center(
                                                     child: Column(
                                                       mainAxisSize: MainAxisSize.min,
@@ -345,6 +347,7 @@ class AddOfferScreen extends StatelessWidget {
                                                 }
                                                 return SizedBox.shrink();
                                               }
+
                                               return Column(
                                                 children: [
                                                   MasonryGridView.count(
@@ -353,14 +356,7 @@ class AddOfferScreen extends StatelessWidget {
                                                     crossAxisCount: 2,
                                                     mainAxisSpacing: 8.r,
                                                     crossAxisSpacing: 11.w,
-                                                    itemBuilder: (BuildContext productBuilderContext, int index) => ProductBuilder(
-                                                      product: cubit.categoriesProducts[selectedCategory]![index],
-                                                      isUserScreen: false,
-                                                      addOfferSelectFunction: ()=> cubit.selectItem(
-                                                        cubit.categoriesProducts[selectedCategory]![index],
-                                                        categoryLoadMoreContext,
-                                                      ),
-                                                    ),
+                                                    itemBuilder: (BuildContext productBuilderContext, int index) => ProductBuilder(product: cubit.categoriesProducts[selectedCategory]![index], isUserScreen: false, addOfferSelectFunction: () => cubit.selectItem(cubit.categoriesProducts[selectedCategory]![index], categoryLoadMoreContext)),
                                                     physics: NeverScrollableScrollPhysics(),
                                                     itemCount: cubit.categoriesProducts[selectedCategory]!.length,
                                                   ),

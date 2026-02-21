@@ -1,7 +1,6 @@
-import 'package:equatable/equatable.dart';
 import '../brand/brand_entity.dart';
 
-class ItemsScreenParametersEntity extends Equatable{
+class ItemsScreenParametersEntity{
   final String partitionId;
   final BrandEntity brandEntity;
 
@@ -9,10 +8,4 @@ class ItemsScreenParametersEntity extends Equatable{
     required this.partitionId,
     required this.brandEntity,
   });
-
-  @override
-  List<Object?> get props => [
-    partitionId,
-    brandEntity,
-  ];
 }

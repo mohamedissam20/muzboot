@@ -6,12 +6,12 @@ import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_enti
 import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_model.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/offer_or_product_abstract_class.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/product/product_model.dart';
-import 'package:shopping/user/features/brand_items/data/data_source/brand_items_remote_data_source_abstraction.dart';
 import 'package:shopping/shared/shared_entities_and_models/list_adn_load_more_result/offer_list_and_load_more_entity.dart';
 import 'package:shopping/shared/shared_entities_and_models/list_adn_load_more_result/product_list_and_load_more_entity.dart';
-import 'package:shopping/user/features/brand_items/domain/repository_abstraction/brand_items_repository_abstraction.dart';
 
 import '../../../../../shared/failures/failure_mapper.dart';
+import '../../../../../shared/features/brand_items/data/brand_items_remote_data_source_abstraction.dart';
+import '../../../../../shared/features/brand_items/domain/repository_abstraction/brand_items_repository_abstraction.dart';
 import '../../../../../shared/features/get_item/data/get_item_remote_data_source_abstraction.dart';
 import '../../../../../shared/features/get_item/domain/repository_abstraction/get_item_repository_abstraction.dart';
 import '../../../../../shared/shared_entities_and_models/address_headers/product/product_address_headers_entity.dart';

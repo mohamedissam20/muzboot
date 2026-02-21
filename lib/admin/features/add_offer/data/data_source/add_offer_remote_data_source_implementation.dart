@@ -1,9 +1,10 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/admin/features/add_offer/data/data_source/add_offer_remote_data_source_abstraction.dart';
+import 'package:shopping/shared/shared_entities_and_models/list_adn_load_more_result/offer_list_and_load_more_entity.dart';
 
 import '../../../../../shared/failures/failure_abstract_class.dart';
 import '../../../../../shared/failures/failure_mapper.dart';
+import '../../../../../shared/features/brand_items/data/brand_items_remote_data_source_abstraction.dart';
 import '../../../../../shared/network_services/get_categories_helper.dart';
 import '../../../../../shared/network_services/get_category_products_helper.dart';
 import '../../../../../shared/network_services/get_searched_products_and_offers_helper.dart';
@@ -11,7 +12,7 @@ import '../../../../../shared/network_services/load_more_category_products_helpe
 import '../../../../../shared/shared_entities_and_models/item/offer_or_product_abstract_class.dart';
 import '../../../../../shared/shared_entities_and_models/list_adn_load_more_result/product_list_and_load_more_entity.dart';
 
-class AddOfferRemoteDataSourceImplementation extends AddOfferRemoteDataSourceAbstraction{
+class AddOfferRemoteDataSourceImplementation extends BrandItemsRemoteDataSourceAbstraction{
 
   final GetCategoriesHelper getCategoriesHelper;
   final GetCategoryProductsHelper getCategoryProductsHelper;
@@ -63,5 +64,15 @@ class AddOfferRemoteDataSourceImplementation extends AddOfferRemoteDataSourceAbs
           (Failure failure) => throw FailureMapper.toException(failure),
           (ProductListAndLoadMoreEntity productListAndLoadMoreModel) => productListAndLoadMoreModel,
     );
+  }
+
+  @override
+  Future<OfferListAndLoadMoreEntity> getBrandOffers({required String? accessToken, required String partitionId, required String brandId, required CancelToken cancelToken}) {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<OfferListAndLoadMoreEntity> loadMoreBrandOffers({required String? accessToken, required String partitionId, required String brandId, required int brandOffersListLength, required CancelToken cancelToken}) {
+    throw UnimplementedError();
   }
 }

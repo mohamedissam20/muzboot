@@ -18,6 +18,12 @@ import 'package:shopping/shared/network_services/submit_product_helper.dart';
 import 'package:shopping/shared/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';
 
 import '../shared/cache_helper/cache_helper.dart';
+import '../shared/features/brand_items/data/brand_items_remote_data_source_abstraction.dart';
+import '../shared/features/brand_items/domain/repository_abstraction/brand_items_repository_abstraction.dart';
+import '../shared/features/brand_items/domain/use_ceses/get_categories_use_case.dart';
+import '../shared/features/brand_items/domain/use_ceses/get_category_products_use_case.dart';
+import '../shared/features/brand_items/domain/use_ceses/get_searched_products_and_offers_use_case.dart';
+import '../shared/features/brand_items/domain/use_ceses/load_more_category_products_use_case.dart';
 import '../shared/get_images_helper/get_images_helper.dart';
 import '../shared/loading_dialog/loading_dialog.dart';
 import '../shared/network_services/dio_inspector.dart';
@@ -28,14 +34,8 @@ import '../shared/network_services/refresh_token_helper.dart';
 import '../shared/permission_handler/permission_handler.dart';
 import '../shared/secure_storage_helper/secure_storage_helper.dart';
 import '../shared/text_form_fields/price/cubit/price_form_field_cubit.dart';
-import 'features/add_offer/data/data_source/add_offer_remote_data_source_abstraction.dart';
 import 'features/add_offer/data/data_source/add_offer_remote_data_source_implementation.dart';
 import 'features/add_offer/data/repository_abstraction/add_offer_repository_implementation.dart';
-import 'features/add_offer/domain/repository_implementation/add_offer_repository_abstraction.dart';
-import 'features/add_offer/domain/use_cases/get_categories_use_case.dart';
-import 'features/add_offer/domain/use_cases/get_category_products_use_case.dart';
-import 'features/add_offer/domain/use_cases/get_searched_products_and_offers_use_case.dart';
-import 'features/add_offer/domain/use_cases/load_more_category_products_use_case.dart';
 import 'features/add_offer/presentation/controller/add_offer_cubit.dart';
 import 'features/add_product/data/data_source/add_product_remote_data_source_abstraction.dart';
 import 'features/submit_offer/data/data_source/submit_offer_remote_data_source_abstraction.dart';
@@ -84,16 +84,16 @@ Future<void> init()async{
   ));
 
   // UseCases
-  sl.registerLazySingleton<GetCategoriesUseCase>(()=> GetCategoriesUseCase(repositoryAbstraction: sl<AddOfferRepositoryAbstraction>()));
-  sl.registerLazySingleton<GetCategoryProductsUseCase>(()=> GetCategoryProductsUseCase(repositoryAbstraction: sl<AddOfferRepositoryAbstraction>()));
-  sl.registerLazySingleton<LoadMoreCategoryProductsUseCase>(()=> LoadMoreCategoryProductsUseCase(repositoryAbstraction: sl<AddOfferRepositoryAbstraction>()));
-  sl.registerLazySingleton<GetSearchedProductsAndOffersUseCase>(()=> GetSearchedProductsAndOffersUseCase(repositoryAbstraction: sl<AddOfferRepositoryAbstraction>()));
+  sl.registerLazySingleton<GetCategoriesUseCase>(()=> GetCategoriesUseCase(repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>()));
+  sl.registerLazySingleton<GetCategoryProductsUseCase>(()=> GetCategoryProductsUseCase(repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>()));
+  sl.registerLazySingleton<LoadMoreCategoryProductsUseCase>(()=> LoadMoreCategoryProductsUseCase(repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>()));
+  sl.registerLazySingleton<GetSearchedProductsAndOffersUseCase>(()=> GetSearchedProductsAndOffersUseCase(repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>()));
 
   // Repository
-  sl.registerLazySingleton<AddOfferRepositoryAbstraction>(()=> AddOfferRepositoryImplementation(addOfferRemoteDataSourceAbstraction: sl<AddOfferRemoteDataSourceAbstraction>()));
+  sl.registerLazySingleton<BrandItemsRepositoryAbstraction>(()=> AddOfferRepositoryImplementation(brandItemsRemoteDataSourceAbstraction: sl<BrandItemsRemoteDataSourceAbstraction>()));
 
   // DataSources
-  sl.registerLazySingleton<AddOfferRemoteDataSourceAbstraction>(()=> AddOfferRemoteDataSourceImplementation(
+  sl.registerLazySingleton<BrandItemsRemoteDataSourceAbstraction>(()=> AddOfferRemoteDataSourceImplementation(
     getCategoriesHelper: sl<GetCategoriesHelper>(),
     getCategoryProductsHelper: sl<GetCategoryProductsHelper>(),
     loadMoreCategoryProductsHelper: sl<LoadMoreCategoryProductsHelper>(),
