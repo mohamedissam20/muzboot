@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/shared/network_services/server_end_points.dart';
+import 'package:shopping/shared/secure/secure_api_keys.dart';
 
 import '../failures/failure_abstract_class.dart';
 import '../failures/failure_mapper.dart';
@@ -17,15 +18,12 @@ class DeleteFakeImageHelper{
   async {
     try {
       await dio.delete(
-        "https://firebasestorage.googleapis.com/v0/b/${ServerEndPoints.projectStorageBucketName}/o",
+        "${ServerEndPoints.supabaseUrl}/storage/v1/object/${ServerEndPoints.supabaseBucketName}/$fullPath",
         options: Options(
           headers: {
-            "Authorization": 'Bearer $accessToken',
+            "Authorization": 'Bearer ${SecureApiKeys.supabaseKey}',
           },
         ),
-        queryParameters: {
-          'name': fullPath,
-        },
         cancelToken: cancelToken,
       );
       return Right(unit);
