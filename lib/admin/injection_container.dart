@@ -43,6 +43,7 @@ import 'features/submit_offer/data/repository_implementation/submit_offer_reposi
 import 'features/submit_offer/domain/repository_abstraction/submit_offer_repository_abstraction.dart';
 import 'features/submit_offer/domain/use_cases/get_brand_offers_names_use_case.dart';
 import 'features/submit_offer/domain/use_cases/submit_offer_use_case.dart';
+import 'features/submit_offer/presentation/controller/submit_offer_cubit.dart';
 
 final GetIt sl = GetIt.instance;
 
@@ -104,7 +105,10 @@ Future<void> init()async{
   /// 2- Submit Offer
 
   // Bloc
-
+  sl.registerFactory<SubmitOfferCubit>(()=> SubmitOfferCubit(
+    getBrandOffersNamesUseCase: sl<GetBrandOffersNamesUseCase>(),
+    submitOfferUseCase: sl<SubmitOfferUseCase>(),
+  ));
 
   // UseCases
   sl.registerLazySingleton<GetBrandOffersNamesUseCase>(()=> GetBrandOffersNamesUseCase(repositoryAbstraction: sl<SubmitOfferRepositoryAbstraction>()));

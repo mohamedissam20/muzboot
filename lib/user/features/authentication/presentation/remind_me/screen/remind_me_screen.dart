@@ -15,6 +15,7 @@ import 'package:shopping/user/core/constants.dart';
 import 'package:shopping/user/core/routes.dart';
 import 'package:shopping/user/features/authentication/presentation/widgets.dart';
 
+import '../../../../../../shared/app_constants.dart';
 import '../controller/remind_me_cubit.dart';
 import '../controller/remind_me_states.dart';
 
@@ -170,6 +171,12 @@ class RemindMeScreen extends StatelessWidget {
                       SharedButton(
                         text: "Go To Login Page",
                         func: startLoading ? null :(){
+                          Constants.user = null;
+                          AppConstants.accessToken = null;
+                          AppConstants.refreshToken = null;
+                          Constants.appCubit.emit(
+                            Constants.appCubit.state.copyWith(likes: []),
+                          );
                           navigationContext.go(Routes.registerScreen);
                         },
                       )

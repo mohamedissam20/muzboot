@@ -3,75 +3,79 @@ import 'package:shopping/shared/app_constants.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_product_with_real_products_values.dart';
 
 class SubmitOfferStates extends Equatable {
+  static const _unset = Object();
 
   final LoadingState startLoading;
-  final bool offerExpirationDateColorIndex;
+  final bool offerExpirationDateSuccessColor;
   final bool hasNoExpirationDate;
   final bool enableMaxPieces;
-  final String expirationDate;
+  final DateTime? expirationDate;
   final double range;
   final int counter;
   final List<OfferProductWithRealProductsValues> offerProducts;
+  final bool submitting;
 
   const SubmitOfferStates({
     required this.startLoading,
-    required this.offerExpirationDateColorIndex,
+    required this.offerExpirationDateSuccessColor,
     required this.hasNoExpirationDate,
     required this.enableMaxPieces,
     required this.expirationDate,
     required this.range,
     required this.counter,
     required this.offerProducts,
+    required this.submitting,
   });
 
   factory SubmitOfferStates.initial() {
     return SubmitOfferStates(
       startLoading : Loading(),
-      offerExpirationDateColorIndex : true,
+      offerExpirationDateSuccessColor : true,
       hasNoExpirationDate : false,
       enableMaxPieces : false,
-      expirationDate : "",
+      expirationDate : null,
       range : 0,
       counter : 1,
       offerProducts : [],
+      submitting: false,
     );
   }
 
   SubmitOfferStates copyWith({
     LoadingState? startLoading,
-    bool? offerNameSuccessColor,
-    bool? newPriceSuccessColor,
-    bool? offerExpirationDateColorIndex,
+    bool? offerExpirationDateSuccessColor,
     bool? hasNoExpirationDate,
     bool? enableMaxPieces,
-    String? expirationDate,
+    Object? expirationDate = _unset,
     double? range,
     int? counter,
     List<OfferProductWithRealProductsValues>? offerProducts,
-    String? defaultOfferName,
+    bool? submitting,
   }) {
     return SubmitOfferStates(
       startLoading : startLoading ?? this.startLoading,
-      offerExpirationDateColorIndex : offerExpirationDateColorIndex ?? this.offerExpirationDateColorIndex,
+      offerExpirationDateSuccessColor : offerExpirationDateSuccessColor ?? this.offerExpirationDateSuccessColor,
       hasNoExpirationDate : hasNoExpirationDate ?? this.hasNoExpirationDate,
       enableMaxPieces : enableMaxPieces ?? this.enableMaxPieces,
-      expirationDate : expirationDate ?? this.expirationDate,
+      expirationDate : expirationDate == _unset ? this.expirationDate : expirationDate as DateTime?,
       range : range ?? this.range,
       counter : counter ?? this.counter,
       offerProducts : offerProducts ?? this.offerProducts,
+      submitting: submitting ?? this.submitting,
     );
   }
 
   @override
   List<Object?> get props => [
     startLoading,
-    offerExpirationDateColorIndex,
+    offerExpirationDateSuccessColor,
     hasNoExpirationDate,
     enableMaxPieces,
     expirationDate,
     range,
     counter,
     offerProducts,
+    submitting,
   ];
 }
 
@@ -83,13 +87,14 @@ class FinishSelectingDate extends SubmitOfferStates {
     required this.pickedDate,
   }) : super(
     startLoading : previousState.startLoading,
-    offerExpirationDateColorIndex : previousState.offerExpirationDateColorIndex,
+    offerExpirationDateSuccessColor : previousState.offerExpirationDateSuccessColor,
     hasNoExpirationDate : previousState.hasNoExpirationDate,
     enableMaxPieces : previousState.enableMaxPieces,
     expirationDate : previousState.expirationDate,
     range : previousState.range,
     counter : previousState.counter,
     offerProducts : previousState.offerProducts,
+    submitting: previousState.submitting,
   );
 }
 
@@ -99,12 +104,13 @@ class FinishSubmitting extends SubmitOfferStates {
     required SubmitOfferStates previousState,
   }) : super(
     startLoading : previousState.startLoading,
-    offerExpirationDateColorIndex : previousState.offerExpirationDateColorIndex,
+    offerExpirationDateSuccessColor : previousState.offerExpirationDateSuccessColor,
     hasNoExpirationDate : previousState.hasNoExpirationDate,
     enableMaxPieces : previousState.enableMaxPieces,
     expirationDate : previousState.expirationDate,
     range : previousState.range,
     counter : previousState.counter,
     offerProducts : previousState.offerProducts,
+    submitting: previousState.submitting,
   );
 }

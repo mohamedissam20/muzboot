@@ -321,7 +321,7 @@ class RegisterScreen extends StatelessWidget {
                                         Expanded(
                                           child: ElevatedButton(
                                             onPressed: formBlocSelectorModel.startLoading ? null : () {
-                                              navigationContext.replace(Routes.homeScreen, extra: true);
+                                              navigationContext.go(Routes.homeScreen, extra: true);
                                             },
                                             style: ElevatedButton.styleFrom(
                                               backgroundColor: ColorManager.themeSameColor(context: tabBarViewContext),

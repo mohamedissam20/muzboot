@@ -653,7 +653,7 @@ class AddProductCubit extends Cubit<AddProductStates> {
         productCategory: categoryName.controller.text.trim(),
         productSpecifies: sendingSpecifies,
         productAdditions: sendingAdditions,
-        productMaxPieces: maxPieces,
+        productMaxPieces: state.enableMaxPieces ? maxPieces : null,
       );
 
       final Either<Failure,Unit> submitResult = await submitProductUseCase.call(productEntity: tempProductEntity, images: state.croppedImages, cancelToken: submitProductCancelToken!);

@@ -103,6 +103,38 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
       }
     }
 
+    Map<String, int> nameCounter = {};
+    Map<String, int> firstIndex = {};
+
+    for (int i = 0; i < offer.offerProducts.length; i++) {
+      final product = offer.offerProducts[i].offerProduct;
+      final name = product.productName;
+
+      if (!nameCounter.containsKey(name)) {
+        nameCounter[name] = 1;
+        firstIndex[name] = i;
+      } else {
+        nameCounter[name] = nameCounter[name]! + 1;
+
+        final firstI = firstIndex[name]!;
+        final firstProduct = offer.offerProducts[firstI].offerProduct;
+
+        if (!firstProduct.productName.endsWith(' 1')) {
+          offer.offerProducts[firstI] =
+              offer.offerProducts[firstI].copyWith(
+                offerProduct:
+                firstProduct.copyWith(productName: "$name 1"),
+              );
+        }
+
+        offer.offerProducts[i] = offer.offerProducts[i].copyWith(
+          offerProduct: product.copyWith(
+            productName: "$name ${nameCounter[name]}",
+          ),
+        );
+      }
+    }
+
     emit(
       state.copyWith(
         oldPrice: getOldAndNewPrice(offer,state.counter).oldPrice,
@@ -219,13 +251,13 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
     temp[selectedOfferProduct.offerProduct.productName] = selectedSpecificsTemp;
 
     List<String> checkedProductsTemp = List<String>.from(state.checkedProducts);
-    if(
-    temp.keys.toList().contains(selectedOfferProduct.offerProduct.productName)
-        && temp[selectedOfferProduct.offerProduct.productName]!.length == selectedOfferProduct.offerProduct.productSpecifies.length
-        && temp[selectedOfferProduct.offerProduct.productName]!.values.any((map) => map.length == selectedOfferProduct.offerProductOfferPieces)
-        && temp[selectedOfferProduct.offerProduct.productName]!.values.any((innerMap) => innerMap.length == selectedOfferProduct.offerProductOfferPieces)
-    )
-    {
+    if (
+    temp.containsKey(selectedOfferProduct.offerProduct.productName) &&
+        temp[selectedOfferProduct.offerProduct.productName]!.length == selectedOfferProduct.offerProduct.productSpecifies.length &&
+        temp[selectedOfferProduct.offerProduct.productName]!.values.every(
+              (map) => map.length == selectedOfferProduct.offerProductOfferPieces,
+        )
+    ) {
       checkedProductsTemp.add(selectedOfferProduct.offerProduct.productName);
     }
 

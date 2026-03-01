@@ -5,7 +5,7 @@ import '../../entities/reviews_entity.dart';
 class ReviewsInBottomSheetModel extends Equatable{
   final bool isReviewsLoading;
   final bool isReviewsOpened;
-  final List<ReviewsEntity> reviews;
+  final List<ReviewsEntity>? reviews;
   final bool startLoading;
 
   const ReviewsInBottomSheetModel({required this.isReviewsOpened,required this.isReviewsLoading,required this.reviews,required this.startLoading,});

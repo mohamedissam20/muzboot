@@ -130,7 +130,7 @@ class Routes{
             transitionDuration: const Duration(milliseconds: 1900),
             key: state.pageKey,
             child: BlocProvider(
-              create: (_)=>admin_di.sl<SubmitOfferCubit>(),
+              create: (_)=>admin_di.sl<SubmitOfferCubit>()..start(partitionId: submitOfferScreenEntity.itemsScreenParametersEntity.partitionId, brandId: submitOfferScreenEntity.itemsScreenParametersEntity.brandEntity.brandName, selectedOfferProducts: submitOfferScreenEntity.selectedProducts),
               child: SubmitOfferScreen(submitOfferScreenEntity: submitOfferScreenEntity,),
             ),
             transitionsBuilder: (context, animation, secondaryAnimation, child) {

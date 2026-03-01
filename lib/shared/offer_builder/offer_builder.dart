@@ -609,7 +609,7 @@ class OfferBuilder extends StatelessWidget {
                             offer.offerDescription ?? "No Description",
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            textDirection: containsArabic(offer.offerDescription!,) ? TextDirection.rtl : TextDirection.ltr,
+                            textDirection: containsArabic(offer.offerDescription ?? "No Description",) ? TextDirection.rtl : TextDirection.ltr,
                             style: TextStyles.font12Regular(context: navigationContext).copyWith(
                               color: ColorManager.grey(context: navigationContext),
                             )

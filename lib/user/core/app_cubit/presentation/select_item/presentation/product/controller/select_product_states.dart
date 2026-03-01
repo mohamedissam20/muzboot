@@ -12,7 +12,7 @@ class SelectProductStates extends Equatable {
   final int counter;
   final bool isReviewsLoading;
   final bool isReviewsOpened;
-  final List<ReviewsEntity> reviews;
+  final List<ReviewsEntity>? reviews;
 
   const SelectProductStates({
     required this.startLoading,

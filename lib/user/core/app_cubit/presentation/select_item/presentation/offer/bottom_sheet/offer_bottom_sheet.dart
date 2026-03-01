@@ -874,7 +874,7 @@ mixin OfferBottomSheetMixin{
                                                     }
                                                     else
                                                     {
-                                                      if(reviewsModel.reviews.isEmpty)
+                                                      if(reviewsModel.reviews == null)
                                                       {
                                                         SelectOfferCubit.get(reviewsBuilderContext).getReviews(offer);
                                                       }
@@ -928,7 +928,7 @@ mixin OfferBottomSheetMixin{
                                                 condition : reviewsModel.isReviewsLoading,
                                                 builder : (_)=> const SizedBox.shrink(),
                                                 fallback : (_)=> ConditionalBuilder(
-                                                  condition: reviewsModel.reviews.isNotEmpty,
+                                                  condition: reviewsModel.reviews!.isNotEmpty,
                                                   builder: (_)=> ListView.separated(
                                                     shrinkWrap: true,
                                                     physics: const NeverScrollableScrollPhysics(),
@@ -956,7 +956,7 @@ mixin OfferBottomSheetMixin{
                                                                     ),
                                                                     clipBehavior: Clip.antiAliasWithSaveLayer,
                                                                     child: CachedNetworkImage(
-                                                                      imageUrl: "${reviewsModel.reviews[index].reviewerImage}",
+                                                                      imageUrl: "${reviewsModel.reviews![index].reviewerImage}",
                                                                       fit: BoxFit.cover,
                                                                       placeholder: (context, url) => Center(
                                                                         child: Platform.isIOS ? CupertinoActivityIndicator() : CircularProgressIndicator(),
@@ -977,13 +977,13 @@ mixin OfferBottomSheetMixin{
                                                               ),
                                                               Expanded(
                                                                 child: Column(
-                                                                  crossAxisAlignment: containsArabic(reviewsModel.reviews[index].reviewText) ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                                                                  crossAxisAlignment: containsArabic(reviewsModel.reviews![index].reviewText) ? CrossAxisAlignment.end : CrossAxisAlignment.start,
                                                                   children: [
                                                                     Row(
                                                                       children: [
                                                                         Expanded(
                                                                           child: Text(
-                                                                            reviewsModel.reviews[index].reviewerName,
+                                                                            reviewsModel.reviews![index].reviewerName,
                                                                             maxLines: 1,
                                                                             overflow: TextOverflow.ellipsis,
                                                                             style: TextStyles.font20Regular(context: bottomSheetBuilderContext),
@@ -993,8 +993,8 @@ mixin OfferBottomSheetMixin{
                                                                     ),
                                                                     SizedBox(height: 5.h,),
                                                                     Text(
-                                                                      reviewsModel.reviews[index].reviewText,
-                                                                      textDirection: containsArabic(reviewsModel.reviews[index].reviewText) ? TextDirection.rtl : TextDirection.ltr,
+                                                                      reviewsModel.reviews![index].reviewText,
+                                                                      textDirection: containsArabic(reviewsModel.reviews![index].reviewText) ? TextDirection.rtl : TextDirection.ltr,
                                                                       style: TextStyles.font21Regular(context: bottomSheetBuilderContext),
                                                                     )
                                                                   ],
@@ -1009,14 +1009,14 @@ mixin OfferBottomSheetMixin{
                                                             top: 1.h,
                                                           ),
                                                           child: Text(
-                                                            '${reviewsModel.reviews[index].reviewDate}',
+                                                            '${reviewsModel.reviews![index].reviewDate}',
                                                             style: TextStyles.font14Regular(context: bottomSheetBuilderContext).copyWith(color: ColorManager.grey(context: bottomSheetBuilderContext)),
                                                           ),
                                                         )
                                                       ],
                                                     ),
                                                     separatorBuilder: (_,__)=> SizedBox(height: 10.h,),
-                                                    itemCount: reviewsModel.reviews.length,
+                                                    itemCount: reviewsModel.reviews!.length,
                                                   ),
                                                   fallback: (_)=>Row(
                                                     mainAxisAlignment: MainAxisAlignment.center,
@@ -1046,9 +1046,9 @@ mixin OfferBottomSheetMixin{
                                           condition: !addOfferButtonModel.startLoading,
                                           builder: (_)=> SharedButton(
                                             text: "Add To Cart",
-                                            func: Constants.user == null ?
-                                                ()=> bottomSheetBuilderContext.push(Routes.registerScreen,extra: true) :
-                                            addOfferButtonModel.checkedProductsLength < offer.offerProducts.length ? null : (){
+                                            func: addOfferButtonModel.checkedProductsLength < offer.offerProducts.length ? null :
+                                            Constants.user == null ?
+                                                ()=> bottomSheetBuilderContext.push(Routes.registerScreen,extra: true) : (){
                                               SelectOfferCubit.get(notesBuilderContext).addButton(offer);
                                             },
                                           ),

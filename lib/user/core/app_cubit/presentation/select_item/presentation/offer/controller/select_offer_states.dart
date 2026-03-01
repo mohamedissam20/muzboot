@@ -20,7 +20,7 @@ class SelectOfferStates extends Equatable {
   final int counter;
   final bool isReviewsLoading;
   final bool isReviewsOpened;
-  final List<ReviewsEntity> reviews;
+  final List<ReviewsEntity>? reviews;
 
   const SelectOfferStates({
     required this.startLoading,
@@ -54,7 +54,7 @@ class SelectOfferStates extends Equatable {
       counter: 1,
       isReviewsLoading: false,
       isReviewsOpened: false,
-      reviews : [],
+      reviews : null,
     );
   }
 

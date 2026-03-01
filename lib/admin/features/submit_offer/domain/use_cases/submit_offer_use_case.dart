@@ -8,5 +8,5 @@ class SubmitOfferUseCase{
   final SubmitOfferRepositoryAbstraction repositoryAbstraction;
   const SubmitOfferUseCase({required this.repositoryAbstraction});
 
-  Future<Either<Failure,Unit>> call({required String accessToken,required OfferEntity offerEntity,required CancelToken cancelToken,})=>repositoryAbstraction.submitOffer(accessToken: accessToken, offerEntity: offerEntity, cancelToken: cancelToken);
+  Future<Either<Failure,Unit>> call({required String? accessToken,required OfferEntity offerEntity,required CancelToken cancelToken,})=>repositoryAbstraction.submitOffer(accessToken: accessToken, offerEntity: offerEntity, cancelToken: cancelToken);
 }
