@@ -19,6 +19,8 @@ import 'package:shopping/user/features/brand_items/presentation/controller/brand
 import 'package:shopping/user/features/brand_items/presentation/screen/brand_items_screen.dart';
 import 'package:shopping/user/features/brands/presentation/controller/brands_cubit.dart';
 import 'package:shopping/user/features/brands/presentation/screen/user_brands_screen.dart';
+import 'package:shopping/user/features/cart/presentation/controller/cart_cubit.dart';
+import 'package:shopping/user/features/cart/presentation/screen/cart_screen.dart';
 import 'package:shopping/user/features/google_maps/presentation/map/screen/map_screen.dart';
 import 'package:shopping/user/features/google_maps/presentation/search/controller/search_location_cubit.dart';
 import 'package:shopping/user/features/edit_profile/presentation/controller/edit_profile_cubit.dart';
@@ -63,6 +65,7 @@ class Routes{
   static const String brandsScreen = "/brandsScreen";
   static const String brandItemsScreen = "/brandItemsScreen";
   static const String remindMeScreen = "/remindMeScreen";
+  static const String cartScreen = "/cartScreen";
 
   static final ValueNotifier<int> session = ValueNotifier<int>(0);
 
@@ -759,6 +762,40 @@ class Routes{
                     .animate(animation);
 
                 final slideOut = Tween<Offset>(begin: Offset.zero, end: slideOutEndOffset)
+                    .chain(CurveTween(curve: Curves.easeInOut))
+                    .animate(secondaryAnimation);
+
+                return SlideTransition(
+                  position: slideIn,
+                  child: SlideTransition(
+                    position: slideOut,
+                    child: child,
+                  ),
+                );
+              },
+            );
+          },
+        ),
+        GoRoute(
+          parentNavigatorKey: rootNavigatorKey,
+          path: cartScreen,
+          pageBuilder: (BuildContext context, GoRouterState state) {
+            return CustomTransitionPage(
+              name: state.matchedLocation,
+              fullscreenDialog: false,
+              transitionDuration: const Duration(milliseconds: 300),
+              key: state.pageKey,
+              child: BlocProvider(
+                create: (_)=> user_di.sl<CartCubit>()..start(),
+                child: CartScreen(),
+              ),
+              transitionsBuilder: (context, animation, secondaryAnimation, child) {
+
+                final slideIn = Tween<Offset>(begin: const Offset(1, 0), end: Offset.zero)
+                    .chain(CurveTween(curve: Curves.easeInOut))
+                    .animate(animation);
+
+                final slideOut = Tween<Offset>(begin: Offset.zero, end: const Offset(-1, 0))
                     .chain(CurveTween(curve: Curves.easeInOut))
                     .animate(secondaryAnimation);
 

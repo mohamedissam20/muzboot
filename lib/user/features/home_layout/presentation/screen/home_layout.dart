@@ -271,6 +271,9 @@ class HomeLayout extends StatelessWidget {
                                                 if(result != null && result is SetModel){
                                                   cubit.setUserLocation(writtenLocation: result.userTextLocation);
                                                 }
+
+                                              case(2):
+                                                navigationContext.push(Routes.cartScreen);
                                                 break;
                                             }
                                           },

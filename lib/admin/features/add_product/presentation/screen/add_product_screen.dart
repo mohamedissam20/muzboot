@@ -95,7 +95,7 @@ class AddProductPage extends StatelessWidget {
                 refreshFunction: ()async{
                   cubit.start(itemsScreenParametersEntity: itemsScreenParametersEntity);
                 },
-                builder: Stack(
+                builder: (_)=> Stack(
                   children: [
                     SingleChildScrollView(
                       child: Padding(

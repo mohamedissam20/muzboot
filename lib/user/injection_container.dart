@@ -1,7 +1,9 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:shopping/shared/network_services/get_cart_items_helper.dart';
 import 'package:shopping/shared/network_services/increase_cart_product_quantity_helper.dart';
+import 'package:shopping/shared/network_services/remove_from_cart_helper.dart';
 import 'package:shopping/user/core/app_cubit/presentation/controller/app_cubit.dart';
 import 'package:shopping/shared/network_services/check_email_existence_helper.dart';
 import 'package:shopping/shared/network_services/create_account_helper.dart';
@@ -63,6 +65,9 @@ import 'package:shopping/shared/features/brand_items/domain/use_ceses/get_search
 import 'package:shopping/user/features/brand_items/use_cases/load_more_brand_offers_use_case.dart';
 import 'package:shopping/shared/features/brand_items/domain/use_ceses/load_more_category_products_use_case.dart';
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_cubit.dart';
+import 'package:shopping/user/features/cart/domain/repository_abstraction/cart_repository_abstraction.dart';
+import 'package:shopping/user/features/cart/domain/use_cases/get_cart_items_use_case.dart';
+import 'package:shopping/user/features/cart/domain/use_cases/remove_item_from_cart_use_case.dart';
 import 'package:shopping/user/features/home_layout/data/repository_implementation/home_layout_repository_implementation.dart';
 import 'package:shopping/user/features/splash/data/repository_implementation/splash_repository_implementation.dart';
 import 'package:shopping/shared/features/authentication/domain/use_cases/refresh_token_use_case.dart';
@@ -127,6 +132,10 @@ import 'core/features/add_to_cart/domain/use_cases/check_offer_existence_use_cas
 import 'core/features/add_to_cart/domain/use_cases/check_product_existence_use_case.dart';
 import 'core/features/add_to_cart/domain/use_cases/increase_cart_offer_quantity_use_case.dart';
 import 'core/features/add_to_cart/domain/use_cases/increase_cart_product_quantity_use_case.dart';
+import 'features/cart/data/data_source/cart_remote_data_source_abstraction.dart';
+import 'features/cart/data/data_source/cart_remote_data_source_implementation.dart';
+import 'features/cart/data/repository_implementation/cart_repository_implementation.dart';
+import 'features/cart/presentation/controller/cart_cubit.dart';
 import 'features/favorite/domain/use_cases/delete_fake_like_use_case.dart';
 import 'package:shopping/user/features/edit_profile/data/repository_implementation/edit_profile_repository_implementation.dart';
 import 'package:shopping/user/features/edit_profile/domain/use_case/submit_edit_use_case.dart';
@@ -751,6 +760,70 @@ Future<void> init()async{
       instanceName: brandItemsRemoteDataSourceAbstractionInstanceName,
   );
 
+  /// 10-Cart
+
+  final cartGetProductUseCaseInstanceName = "cartGetProductUseCase";
+  final cartGetOfferUseCaseInstanceName = "cartGetOfferUseCase";
+
+  final cartRepositoryAbstractionInstanceName = "cartRepositoryAbstraction";
+
+  final cartRemoteDataSourceAbstractionInstanceName = "cartRemoteDataSourceAbstraction";
+
+  // Blocs
+  sl.registerFactory<CartCubit>(()=> CartCubit(
+    getProductUseCase: sl<GetProductUseCase>(instanceName: cartGetProductUseCaseInstanceName),
+    getOfferUseCase: sl<GetOfferUseCase>(instanceName: cartGetOfferUseCaseInstanceName),
+    getCartItemsUseCase: sl<GetCartItemsUseCase>(),
+    removeItemFromCartUseCase: sl<RemoveItemFromCartUseCase>(),
+  ));
+
+  // UseCases
+  sl.registerLazySingleton<GetCartItemsUseCase>(()=>GetCartItemsUseCase(repositoryAbstraction: sl<CartRepositoryAbstraction>()));
+  sl.registerLazySingleton<RemoveItemFromCartUseCase>(()=>RemoveItemFromCartUseCase(repositoryAbstraction: sl<CartRepositoryAbstraction>()));
+  sl.registerLazySingleton<GetProductUseCase>(
+          ()=>GetProductUseCase(repositoryAbstraction: sl<GetItemRepositoryAbstraction>(instanceName: cartRepositoryAbstractionInstanceName)),
+      instanceName: cartGetProductUseCaseInstanceName
+  );
+  sl.registerLazySingleton<GetOfferUseCase>(
+          ()=>GetOfferUseCase(repositoryAbstraction: sl<GetItemRepositoryAbstraction>(instanceName: cartRepositoryAbstractionInstanceName)),
+      instanceName: cartGetOfferUseCaseInstanceName
+  );
+  // Repository
+  sl.registerLazySingleton<CartRepositoryImplementation>(
+        () => CartRepositoryImplementation(
+      remoteDataSourceAbstraction: sl<CartRemoteDataSourceAbstraction>(),
+      getItemsRemoteDataSourceAbstraction: sl<GetItemRemoteDataSourceAbstraction>(instanceName: cartRemoteDataSourceAbstractionInstanceName,),
+    ),
+  );
+
+  sl.registerLazySingleton<CartRepositoryAbstraction>(
+        () => sl<CartRepositoryImplementation>(),
+  );
+
+  sl.registerLazySingleton<GetItemRepositoryAbstraction>(
+        () => sl<CartRepositoryImplementation>(),
+    instanceName: cartRepositoryAbstractionInstanceName,
+  );
+
+  // DataSources
+  sl.registerLazySingleton<CartRemoteDataSourceImplementation>(
+        ()=> CartRemoteDataSourceImplementation(
+      getCartItemsHelper: sl<GetCartItemsHelper>(),
+      getProductHelper: sl<GetProductHelper>(),
+      getOfferHelper: sl<GetOfferHelper>(),
+      removeItemFromCartHelper: sl<RemoveItemFromCartHelper>(),
+    ),
+  );
+
+  sl.registerLazySingleton<CartRemoteDataSourceAbstraction>(
+        ()=> sl<CartRemoteDataSourceImplementation>(),
+  );
+
+  sl.registerLazySingleton<GetItemRemoteDataSourceAbstraction>(
+        ()=> sl<CartRemoteDataSourceImplementation>(),
+    instanceName: cartRemoteDataSourceAbstractionInstanceName,
+  );
+
   /// Core
 
   // Local Data helpers
@@ -820,6 +893,8 @@ Future<void> init()async{
   sl.registerLazySingleton<CheckOfferExistenceHelper>(()=>CheckOfferExistenceHelper(dio: sl<Dio>()));
   sl.registerLazySingleton<IncreaseCartProductQuantityHelper>(()=>IncreaseCartProductQuantityHelper(dio: sl<Dio>()));
   sl.registerLazySingleton<IncreaseCartOfferQuantityHelper>(()=>IncreaseCartOfferQuantityHelper(dio: sl<Dio>()));
+  sl.registerLazySingleton<GetCartItemsHelper>(()=>GetCartItemsHelper(dio: sl<Dio>()));
+  sl.registerLazySingleton<RemoveItemFromCartHelper>(()=>RemoveItemFromCartHelper(dio: sl<Dio>()));
 
 
 

@@ -107,7 +107,7 @@ class AddOfferScreen extends StatelessWidget {
             refreshFunction: () async {
               await cubit.getCategories(partitionId: itemsScreenParametersEntity.partitionId, brandEntity: itemsScreenParametersEntity.brandEntity);
             },
-            builder: BlocSelector<AddOfferCubit, AddOfferStates, bool>(
+            builder: (_)=> BlocSelector<AddOfferCubit, AddOfferStates, bool>(
               selector: (AddOfferStates state) => state.isSearchState,
               builder: (BuildContext screenContext, bool isSearchState) {
                 return WillPopScope(
@@ -193,7 +193,7 @@ class AddOfferScreen extends StatelessWidget {
                                 refreshFunction: () async {
                                   cubit.searchHandle(text: cubit.controller.text.trim());
                                 },
-                                builder: BlocSelector<AddOfferCubit, AddOfferStates, SearchModel>(
+                                builder: (_)=> BlocSelector<AddOfferCubit, AddOfferStates, SearchModel>(
                                   selector: (AddOfferStates state) => SearchModel(searchWord: state.searchWord, searchedItems: state.searchedItems),
                                   builder: (BuildContext searchContext, SearchModel searchModel) {
                                     return ConditionalBuilder(

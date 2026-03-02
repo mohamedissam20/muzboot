@@ -11,7 +11,7 @@ class AfterLoadingCustomWidget<C extends StateStreamable<S>, S> extends Stateles
 
   final LoadingState Function(S state) selector;
   final Function() refreshFunction;
-  final Widget builder;
+  final Widget Function(BuildContext context) builder;
 
   const AfterLoadingCustomWidget({
     super.key,
@@ -28,7 +28,7 @@ class AfterLoadingCustomWidget<C extends StateStreamable<S>, S> extends Stateles
         if (loadingState is Loading) {
           return const Center(child: CircularProgressIndicator());
         } else if (loadingState is SuccessfulLoading) {
-          return builder;
+          return builder(context);
         } else if (loadingState is FailureLoading) {
           return Center(
             child: Column(

@@ -91,7 +91,7 @@ class BrandItemsScreen extends StatelessWidget {
           brandEntity: itemsScreenParametersEntity.brandEntity,
         );
       },
-        builder: BlocSelector<BrandItemsCubit, BrandItemsStates,bool>(
+        builder: (_)=> BlocSelector<BrandItemsCubit, BrandItemsStates,bool>(
           selector: (BrandItemsStates state)=> state.isSearchState,
           builder: (BuildContext screenContext, bool isSearchState) {
             return WillPopScope(
@@ -185,7 +185,7 @@ class BrandItemsScreen extends StatelessWidget {
                             refreshFunction: ()async{
                               cubit.searchHandle(text: cubit.controller.text.trim(),);
                             },
-                            builder: BlocSelector<BrandItemsCubit,BrandItemsStates,SearchModel>(
+                            builder: (_)=> BlocSelector<BrandItemsCubit,BrandItemsStates,SearchModel>(
                               selector: (BrandItemsStates state)=> SearchModel(
                                 searchWord: state.searchWord,
                                 searchedItems: state.searchedItems,

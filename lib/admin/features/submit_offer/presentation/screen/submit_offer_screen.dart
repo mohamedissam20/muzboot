@@ -81,7 +81,7 @@ class SubmitOfferScreen extends StatelessWidget {
               body: AfterLoadingCustomWidget<SubmitOfferCubit, SubmitOfferStates>(
                 selector: (SubmitOfferStates state) => state.startLoading,
                 refreshFunction: () => cubit.start(partitionId: submitOfferScreenEntity.itemsScreenParametersEntity.partitionId, brandId: submitOfferScreenEntity.itemsScreenParametersEntity.brandEntity.brandName, selectedOfferProducts: submitOfferScreenEntity.selectedProducts),
-                builder: Padding(
+                builder: (_)=> Padding(
                   padding: EdgeInsets.all(8.0.r),
                   child: SingleChildScrollView(
                     child: Column(
