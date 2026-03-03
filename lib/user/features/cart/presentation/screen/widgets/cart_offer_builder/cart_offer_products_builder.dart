@@ -7,14 +7,14 @@ import 'package:shopping/shared/product_builder/product_builder.dart';
 import 'package:expandable/expandable.dart';
 import '../../../../../../../shared/Themes/color_manager.dart';
 import '../../../../../../../shared/if_text_big_then_slide_helper/dart/if_text_big_then_slide.dart';
-import '../../../../../../../shared/shared_entities_and_models/item/offer/offer_product_with_real_products_values.dart';
+import '../../../../domain/entities/cart_item_with_real_values.dart';
 
 class OfferProductsList extends StatelessWidget {
-  final List<OfferProductWithRealProductsValues> products;
+  final CartOfferWithRealProductValues cartOffer;
 
   const OfferProductsList({
     super.key,
-    required this.products,
+    required this.cartOffer,
   });
 
   @override
@@ -24,9 +24,10 @@ class OfferProductsList extends StatelessWidget {
       scrollDirection: Axis.horizontal,
       child: Row(
         children: List.generate(
-          products.length,
+          cartOffer.cartOfferEntity.offerProducts.length,
               (index) {
-            final product = products[index];
+            final product = cartOffer.offerWithRealProductsValues.offerProducts[index];
+            final cartProduct = cartOffer.cartOfferEntity.offerProducts[index];
             return Padding(
               padding: EdgeInsetsDirectional.only(
                 start: index == 0 ? 8.w : 0,
@@ -95,7 +96,7 @@ class OfferProductsList extends StatelessWidget {
                         ),
                       ),
                       ConditionalBuilder(
-                        condition: (product.offerProduct.productSpecifies.isNotEmpty) || (product.offerProduct.productAdditions.isNotEmpty && product.offerProduct.productAdditions.containsKey("$index")),
+                        condition: (cartProduct.productSpecifies.isNotEmpty) || (cartProduct.productAdditions.isNotEmpty && cartProduct.productAdditions.containsKey("$index")),
                         builder: (_)=> Padding(
                           padding: EdgeInsets.all(8.r),
                           child: ExpandablePanel(
@@ -145,11 +146,11 @@ class OfferProductsList extends StatelessWidget {
                                         ),
                                         SizedBox(height: 6.r),
                                         ConditionalBuilder(
-                                          condition: product.offerProduct.productSpecifies.isNotEmpty,
+                                          condition: cartProduct.productSpecifies.isNotEmpty,
                                           builder: (_)=> Wrap(
                                             spacing: 6.r,
                                             runSpacing: 6.r,
-                                            children: product.offerProduct.productSpecifies.entries.map((entry) {
+                                            children: cartProduct.productSpecifies.entries.map((entry) {
                                               final option = entry.value.keys.toList()[0];
                                               final selectedOption = entry.value[option];
                                               return Container(
@@ -168,7 +169,7 @@ class OfferProductsList extends StatelessWidget {
                                                 child: Text(
                                                   "${entry.key} : $selectedOption",
                                                   style: Theme.of(navigateContext).textTheme.bodyMedium!.copyWith(
-                                                    color: ColorManager.appMainColorReverse(context: navigateContext),
+                                                    color: ColorManager.appMainColor(context: navigateContext),
                                                   ),
                                                   overflow: TextOverflow.visible,
                                                   softWrap: true,
@@ -179,7 +180,7 @@ class OfferProductsList extends StatelessWidget {
                                           fallback: (_)=> SizedBox(),
                                         ),
                                         ConditionalBuilder(
-                                          condition: product.offerProduct.productAdditions.isNotEmpty && product.offerProduct.productAdditions.containsKey("$pieceIndex"),
+                                          condition: cartProduct.productAdditions.isNotEmpty && cartProduct.productAdditions.containsKey("$pieceIndex"),
                                           builder: (_)=> Column(
                                             children: [
                                               SizedBox(height: 8.h),
@@ -191,7 +192,7 @@ class OfferProductsList extends StatelessWidget {
                                               Wrap(
                                                 spacing: 6.r,
                                                 runSpacing: 6.r,
-                                                children: product.offerProduct.productAdditions["$pieceIndex"]!.entries.map<Widget>((entry) {
+                                                children: cartProduct.productAdditions["$pieceIndex"]!.entries.map<Widget>((entry) {
                                                   return Container(
                                                     padding: EdgeInsets.symmetric(horizontal: 8.r, vertical: 8.r),
                                                     decoration: BoxDecoration(
@@ -208,7 +209,7 @@ class OfferProductsList extends StatelessWidget {
                                                     child: Text(
                                                       "${entry.key} : ${entry.value}",
                                                       style: Theme.of(navigateContext).textTheme.bodyMedium!.copyWith(
-                                                        color: ColorManager.appMainColorReverse(context: navigateContext),
+                                                        color: ColorManager.appMainColor(context: navigateContext),
                                                       ),
                                                       overflow: TextOverflow.visible,
                                                       softWrap: true,
@@ -237,11 +238,11 @@ class OfferProductsList extends StatelessWidget {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       ConditionalBuilder(
-                                        condition: product.offerProduct.productSpecifies.isNotEmpty,
+                                        condition: cartProduct.productSpecifies.isNotEmpty,
                                         builder: (_)=> Wrap(
                                           spacing: 6.r,
                                           runSpacing: 6.r,
-                                          children: product.offerProduct.productSpecifies.entries.map((entry) {
+                                          children: cartProduct.productSpecifies.entries.map((entry) {
                                             final option = entry.value.keys.toList()[0];
                                             final selectedOption = entry.value[option];
                                             return Container(
@@ -260,7 +261,7 @@ class OfferProductsList extends StatelessWidget {
                                               child: Text(
                                                 "${entry.key} : $selectedOption",
                                                 style: Theme.of(navigateContext).textTheme.bodyMedium!.copyWith(
-                                                  color: ColorManager.appMainColorReverse(context: navigateContext),
+                                                  color: ColorManager.appMainColor(context: navigateContext),
                                                 ),
                                                 overflow: TextOverflow.visible,
                                                 softWrap: true,
@@ -271,7 +272,7 @@ class OfferProductsList extends StatelessWidget {
                                         fallback: (_)=> SizedBox(),
                                       ),
                                       ConditionalBuilder(
-                                        condition: product.offerProduct.productAdditions.isNotEmpty && product.offerProduct.productAdditions.containsKey("0"),
+                                        condition: cartProduct.productAdditions.isNotEmpty && cartProduct.productAdditions.containsKey("0"),
                                         builder: (_)=> Column(
                                           children: [
                                             SizedBox(height: 8.h),
@@ -283,7 +284,7 @@ class OfferProductsList extends StatelessWidget {
                                             Wrap(
                                               spacing: 6.r,
                                               runSpacing: 6.r,
-                                              children: product.offerProduct.productAdditions["0"]!.entries.map<Widget>((entry) {
+                                              children: cartProduct.productAdditions["0"]!.entries.map<Widget>((entry) {
                                                 return Container(
                                                   padding: EdgeInsets.symmetric(horizontal: 8.r, vertical: 8.r),
                                                   decoration: BoxDecoration(
@@ -300,7 +301,7 @@ class OfferProductsList extends StatelessWidget {
                                                   child: Text(
                                                     "${entry.key} : ${entry.value}",
                                                     style: Theme.of(navigateContext).textTheme.bodyMedium!.copyWith(
-                                                      color: ColorManager.appMainColorReverse(context: navigateContext),
+                                                      color: ColorManager.appMainColor(context: navigateContext),
                                                     ),
                                                     overflow: TextOverflow.visible,
                                                     softWrap: true,

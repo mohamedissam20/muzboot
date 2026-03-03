@@ -73,6 +73,7 @@ mixin ProductBottomSheetMixin {
                           Spacer(),
                           GestureDetector(
                             onTap: () {
+
                               ScaffoldMessenger.of(pageContext).clearSnackBars();
                             },
                             child: Row(

@@ -246,7 +246,7 @@ class CartCubit extends Cubit<CartStates> {
     } else {
       cartItems.removeWhere((item) => item is CartProductWithRealValues ? item.cartProductEntity.cartItemId! == itemId : (item as CartOfferWithRealProductValues).cartOfferEntity.cartItemId! == itemId);
       temp = Map<String, bool>.of(state.isDeletingItemsMap)..remove(itemId);
-      return emit(state.copyWith(isDeletingItemsMap: temp,));
+      start();
     }
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:equatable/equatable.dart';
 
+import '../user/features/cart/domain/entities/cart_item_with_real_values.dart';
 import 'shared_entities_and_models/item/offer/offer_with_real_products_values.dart';
 
 class AppConstants{
@@ -54,43 +55,41 @@ class AppConstants{
             '${(duration.inSeconds % 60).toString().padLeft(2, '0')}';
       }();
     }
-    // else if(theOffer is CartOffer)
-    // {
-    //   return theOffer.offerHasNoExpirationDate!
-    //       ? untilStocksLast
-    //       : (DateTime(
-    //     theOffer.offerExpirationDate!.year,
-    //     theOffer.offerExpirationDate!.month,
-    //     theOffer.offerExpirationDate!.day,
-    //     theOffer.offerExpirationDate!.hour,
-    //     theOffer.offerExpirationDate!.minute,
-    //     theOffer.offerExpirationDate!.second,
-    //   ).isBefore(DateTime.now()) ||
-    //       DateTime(
-    //         theOffer.offerExpirationDate!.year,
-    //         theOffer.offerExpirationDate!.month,
-    //         theOffer.offerExpirationDate!.day,
-    //         theOffer.offerExpirationDate!.hour,
-    //         theOffer.offerExpirationDate!.minute,
-    //         theOffer.offerExpirationDate!.second,
-    //       ).isAtSameMomentAs(DateTime.now()))
-    //       ? expiredText
-    //       : () {
-    //     final expirationDate = DateTime(
-    //       theOffer.offerExpirationDate!.year,
-    //       theOffer.offerExpirationDate!.month,
-    //       theOffer.offerExpirationDate!.day,
-    //       theOffer.offerExpirationDate!.hour,
-    //       theOffer.offerExpirationDate!.minute,
-    //       theOffer.offerExpirationDate!.second,
-    //     );
-    //     final duration = expirationDate.difference(DateTime.now());
-    //     return '${duration.inHours.toString().padLeft(2, '0')}:'
-    //         '${(duration.inMinutes % 60).toString().padLeft(2, '0')}:'
-    //         '${(duration.inSeconds % 60).toString().padLeft(2, '0')}';
-    //   }();
-    // }
-
+    else if(theOffer is CartOfferWithRealProductValues){
+      return theOffer.offerWithRealProductsValues.offerExpirationDate == null
+          ? untilStocksLastText
+          : (DateTime(
+        theOffer.offerWithRealProductsValues.offerExpirationDate!.year,
+        theOffer.offerWithRealProductsValues.offerExpirationDate!.month,
+        theOffer.offerWithRealProductsValues.offerExpirationDate!.day,
+        theOffer.offerWithRealProductsValues.offerExpirationDate!.hour,
+        theOffer.offerWithRealProductsValues.offerExpirationDate!.minute,
+        theOffer.offerWithRealProductsValues.offerExpirationDate!.second,
+      ).isBefore(DateTime.now()) ||
+          DateTime(
+            theOffer.offerWithRealProductsValues.offerExpirationDate!.year,
+            theOffer.offerWithRealProductsValues.offerExpirationDate!.month,
+            theOffer.offerWithRealProductsValues.offerExpirationDate!.day,
+            theOffer.offerWithRealProductsValues.offerExpirationDate!.hour,
+            theOffer.offerWithRealProductsValues.offerExpirationDate!.minute,
+            theOffer.offerWithRealProductsValues.offerExpirationDate!.second,
+          ).isAtSameMomentAs(DateTime.now()))
+          ? expiredText
+          : () {
+        final expirationDate = DateTime(
+          theOffer.offerWithRealProductsValues.offerExpirationDate!.year,
+          theOffer.offerWithRealProductsValues.offerExpirationDate!.month,
+          theOffer.offerWithRealProductsValues.offerExpirationDate!.day,
+          theOffer.offerWithRealProductsValues.offerExpirationDate!.hour,
+          theOffer.offerWithRealProductsValues.offerExpirationDate!.minute,
+          theOffer.offerWithRealProductsValues.offerExpirationDate!.second,
+        );
+        final duration = expirationDate.difference(DateTime.now());
+        return '${duration.inHours.toString().padLeft(2, '0')}:'
+            '${(duration.inMinutes % 60).toString().padLeft(2, '0')}:'
+            '${(duration.inSeconds % 60).toString().padLeft(2, '0')}';
+      }();
+    }
     return "";
   }
 }

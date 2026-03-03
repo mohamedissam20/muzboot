@@ -79,7 +79,7 @@ class CartOfferBuilder extends StatelessWidget {
                     height: 30.r,
                     width: 30.r,
                     child: BlocSelector<CartCubit,CartStates,bool>(
-                      selector: (CartStates state)=> state.isDeletingItemsMap[cartOffer.cartOfferEntity.cartItemId]!,
+                      selector: (CartStates state)=> state.isDeletingItemsMap[cartOffer.cartOfferEntity.cartItemId] ?? false,
                       builder: (BuildContext isRemovingBuilderContext,bool isRemoving){
                         return  ConditionalBuilder(
                           condition: isRemoving,
@@ -116,7 +116,7 @@ class CartOfferBuilder extends StatelessWidget {
               ),
             ),
             OfferProductsList(
-              products: cartOffer.offerWithRealProductsValues.offerProducts,
+              cartOffer: cartOffer,
             ),
             // Text("offer products : ",maxLines: 1,overflow: TextOverflow.ellipsis,style: Theme.of(context).textTheme.bodyMedium!.copyWith(fontSize: 19.r)),
             // SizedBox(
@@ -319,7 +319,7 @@ class CartOfferBuilder extends StatelessWidget {
                   Expanded(
                     child: IfTextBigThenSlide(
                       text: cartOffer.cartOfferEntity.itemNotes == null ? "No notes added" : cartOffer.cartOfferEntity.itemNotes!,
-                      textStyle: TextStyles.font14Regular(context: navigateContext).copyWith(color: cartOffer.cartOfferEntity.itemNotes == null ? ColorManager.grey(context: navigateContext) : ColorManager.appMainColor(context: navigateContext)),
+                      textStyle: TextStyles.font14Regular(context: navigateContext).copyWith(color:/* cartOffer.cartOfferEntity.itemNotes == null ? ColorManager.grey(context: navigateContext) : */ ColorManager.appMainColor(context: navigateContext)),
                       ifTextIsNotBig: TextPositionIfNotSliding.notCenter,
                     ),
                   ),
@@ -346,9 +346,9 @@ class CartOfferBuilder extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyles.font21Bold(context: navigateContext).copyWith(
-                            color: AppConstants.offerDateInlineCondition(theOffer: cartOffer) == AppConstants.expiredText ?
+                            color:/* AppConstants.offerDateInlineCondition(theOffer: cartOffer) == AppConstants.expiredText ?
                             ColorManager.grey(context: navigateContext)
-                                :
+                                :*/
                             ColorManager.appMainColor(context: navigateContext,),
                           ),
                         ),
@@ -360,9 +360,9 @@ class CartOfferBuilder extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyles.font21Bold(context: navigateContext).copyWith(
-                                color: AppConstants.offerDateInlineCondition(theOffer: cartOffer) == AppConstants.expiredText ?
+                                color:/* AppConstants.offerDateInlineCondition(theOffer: cartOffer) == AppConstants.expiredText ?
                                 ColorManager.grey(context: navigateContext)
-                                    :
+                                    :*/
                                 ColorManager.appMainColor(context: navigateContext,),
                               ),
                             );
@@ -377,7 +377,7 @@ class CartOfferBuilder extends StatelessWidget {
                       IfTextBigThenSlide(
                         text: "${oldPrice.toStringAsFixed(1)} EGP",
                         textStyle: TextStyles.font14Bold(context: navigateContext).copyWith(
-                          color: ColorManager.grey(context: navigateContext),
+                          color: ColorManager.appMainColor(context: navigateContext),
                           decoration: TextDecoration.lineThrough,
                           decorationColor: Colors.red,
                           decorationThickness: 2.5,

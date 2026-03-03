@@ -85,6 +85,7 @@ mixin OfferBottomSheetMixin{
                             GestureDetector(
                               onTap: () {
                                 ScaffoldMessenger.of(pageContext).clearSnackBars();
+
                               },
                               child: Row(
                                 children: [

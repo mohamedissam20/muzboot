@@ -103,7 +103,7 @@ class CartProductBuilder extends StatelessWidget {
                             height: 30.r,
                             width: 30.r,
                             child: BlocSelector<CartCubit,CartStates,bool>(
-                              selector: (CartStates state)=> state.isDeletingItemsMap[cartProduct.cartProductEntity.cartItemId]!,
+                              selector: (CartStates state)=> state.isDeletingItemsMap[cartProduct.cartProductEntity.cartItemId]?? false,
                               builder: (BuildContext isRemovingBuilderContext,bool isRemoving){
                                 return  ConditionalBuilder(
                                   condition: isRemoving,
@@ -203,7 +203,7 @@ class CartProductBuilder extends StatelessWidget {
                               "No notes added"
                                   :
                               cartProduct.cartProductEntity.itemNotes!,
-                              textStyle: TextStyles.font16Bold(context: navigateContext).copyWith(color: cartProduct.cartProductEntity.itemNotes == null ? ColorManager.grey(context: navigateContext) : ColorManager.appMainColor(context: navigateContext)),
+                              textStyle: TextStyles.font16Bold(context: navigateContext).copyWith(color:/* cartProduct.cartProductEntity.itemNotes == null ? ColorManager.grey(context: navigateContext) : */ColorManager.appMainColor(context: navigateContext)),
                               ifTextIsNotBig: TextPositionIfNotSliding.notCenter,
                             ),
                           ),
