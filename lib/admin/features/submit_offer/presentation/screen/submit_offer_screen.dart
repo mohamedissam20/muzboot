@@ -131,7 +131,7 @@ class SubmitOfferScreen extends StatelessWidget {
                                               color: ColorManager.appMainColor(context: willPopContext),
                                               onPressed: () {
                                                 if (offerProducts.length == 1) {
-                                                  navigationContext.pop([]);
+                                                  navigationContext.pop(List<OfferProductWithRealProductsValues>.from([]));
                                                 } else {
                                                   cubit.deletingProduct(index);
                                                 }
