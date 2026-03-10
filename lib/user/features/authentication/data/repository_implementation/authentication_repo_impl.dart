@@ -72,7 +72,7 @@ class AuthenticationRepoImpl implements AuthenticationRepoAbstraction{
       final LoginOrSignUpResultEntity loginOrSignUpResultEntity = LoginOrSignUpResultEntity(
         accessToken: result.accessToken,
         refreshToken: result.refreshToken,
-        userId: result.userId,
+        createdId: result.createdId,
       );
 
       return Right(loginOrSignUpResultEntity);
@@ -89,7 +89,7 @@ class AuthenticationRepoImpl implements AuthenticationRepoAbstraction{
       final LoginOrSignUpResultEntity loginOrSignUpResultEntity = LoginOrSignUpResultEntity(
         accessToken: result.accessToken,
         refreshToken: result.refreshToken,
-        userId: result.userId,
+        createdId: result.createdId,
       );
 
       return Right(loginOrSignUpResultEntity);

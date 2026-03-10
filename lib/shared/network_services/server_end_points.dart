@@ -14,5 +14,9 @@ abstract class ServerEndPoints{
   static const String supabaseBucketName = "furniture-1a005.appspot.com";
   static const String productImageEndPoint = "product_image_end_point";
   static const String userImageEndPoint = "user_image_end_point";
-  static const String userImageName = "profile_picture";
+  static const String userImageFolder = "profile_picture";
+  static const String partitionsImagesFolder = "partitions_images";
+  static const String brandsImagesFolder = "brands_images";
+  static const String brandMainImageFolder = "brands_main_image";
+  static const String brandCoverImageFolder = "brands_cover_image";
 }

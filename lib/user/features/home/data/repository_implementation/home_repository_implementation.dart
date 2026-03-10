@@ -44,7 +44,11 @@ class HomeRepositoryImplementation implements HomeRepositoryAbstraction,GetItemR
   Future<Either<Failure, List<PartitionEntity>>> getPartitions({required String? accessToken, required CancelToken cancelToken}) async {
     try{
       final List<PartitionEntity> result = await homeRemoteDataSourceAbstraction.getPartitions(accessToken: accessToken, cancelToken: cancelToken);
-      return Right(result.map((partition)=> PartitionEntity(partitionName: partition.partitionName, partitionImage: partition.partitionImage)).toList());
+      return Right(result.map((partition)=> PartitionEntity(
+        partitionId: partition.partitionId,
+        partitionName: partition.partitionName,
+        partitionImage: partition.partitionImage,
+      )).toList());
     } on Exception catch (e) {
       return Left(FailureMapper.fromException(e));
     }

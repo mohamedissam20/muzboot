@@ -4,19 +4,19 @@ class LoginOrSignUpResultModel extends LoginOrSignUpResultEntity{
 
   static const String accessTokenEndPoint = "idToken";
   static const String refreshTokenEndPoint = "refreshToken";
-  static const String userIdEndPoint = "localId";
+  static const String createdIdEndPoint = "localId";
 
   const LoginOrSignUpResultModel({
     required super.accessToken,
     required super.refreshToken,
-    required super.userId,
+    required super.createdId,
   });
 
   factory LoginOrSignUpResultModel.fromJson(Map<String,dynamic> json){
     return LoginOrSignUpResultModel(
       accessToken: json[accessTokenEndPoint],
       refreshToken: json[refreshTokenEndPoint],
-      userId: json[userIdEndPoint],
+      createdId: json[createdIdEndPoint],
     );
   }
 }

@@ -407,7 +407,7 @@ class CreateAccountCubit extends Cubit<CreateAccountStates>{
 
               AppConstants.accessToken = loginOrSignUpResultEntity.accessToken;
               AppConstants.refreshToken = loginOrSignUpResultEntity.refreshToken;
-              Constants.user = Constants.user!.copyWith(id: loginOrSignUpResultEntity.userId);
+              Constants.user = Constants.user!.copyWith(id: loginOrSignUpResultEntity.createdId);
 
               emit(SuccessCreation(previousState: state),);
         },

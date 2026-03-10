@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/admin/core/routes.dart';
 import 'package:shopping/admin/features/add_product/presentation/screen/add_product_screen.dart';
 import 'package:shopping/shared/shared_entities_and_models/brand/brand_entity.dart';
 import 'package:shopping/shared/shared_entities_and_models/items_screen_parameters/items_screen_parameters_entity.dart';
+import 'package:shopping/shared/shared_entities_and_models/partition/partition_entity.dart';
+import 'package:shopping/shared/shared_entities_and_models/partition/partition_entity.dart';
 
 import '../../shared/Themes/color_manager.dart';
 import '../../shared/Themes/text_styles.dart';
@@ -66,13 +69,71 @@ class Home extends StatelessWidget {
                         case(4):
                           navigationContext.push(
                             Routes.addProductScreen,
-                            extra: ItemsScreenParametersEntity(partitionId: "Snacks", brandEntity: BrandEntity(brandName: "Chips and crisps", brandImage: "https://firebasestorage.googleapis.com/v0/b/furniture-1a005.appspot.com/o/PartitionsImages%2FSnacks%2FBrandsImages%2FChips_and_crisps%2Fimage_cropper_1755710480589.jpg?alt=media&token=1b01c43d-57df-43bc-a25f-ab81dbbc91be")),
+                            extra: ItemsScreenParametersEntity(
+                              partitionId: "Snacks",
+                              brandEntity: BrandEntity(
+                                brandName: "Chips and crisps",
+                                brandImage: "https://firebasestorage.googleapis.com/v0/b/furniture-1a005.appspot.com/o/PartitionsImages%2FSnacks%2FBrandsImages%2FChips_and_crisps%2Fimage_cropper_1755710480589.jpg?alt=media&token=1b01c43d-57df-43bc-a25f-ab81dbbc91be",
+                                brandCoverImage: "",
+                                brandId: '',
+                                brandDescription: '',
+                                brandPhone: '',
+                                brandCountryKey: '',
+                                brandCountryCode: '',
+                                brandEmail: '',
+                                brandLatLng: LatLng(0.0, 0.0),
+                                brandWrittenLocation: '',
+                                brandDelivery: BrandDeliveryEntity(
+                                  deliveryPeriod: '30-45 mins',
+                                  brandFee: 30,
+                                  deliveryZones: [],
+                                ),
+                                isBrandVerified: false,
+                                brandOrdersRate: 3.5,
+                                brandRank: 4.8,
+                                isBrandOpen: true,
+                                brandPartition: PartitionEntity(
+                                  partitionId: '',
+                                  partitionName: '',
+                                  partitionImage: '',
+                                ),
+                              ),
+                            ),
                           );
                           break;
                         case(5):
                           navigationContext.push(
                             Routes.addOfferScreen,
-                            extra: ItemsScreenParametersEntity(partitionId: "Snacks", brandEntity: BrandEntity(brandName: "Chips and crisps", brandImage: "https://firebasestorage.googleapis.com/v0/b/furniture-1a005.appspot.com/o/PartitionsImages%2FSnacks%2FBrandsImages%2FChips_and_crisps%2Fimage_cropper_1755710480589.jpg?alt=media&token=1b01c43d-57df-43bc-a25f-ab81dbbc91be")),
+                            extra: ItemsScreenParametersEntity(
+                              partitionId: "Snacks",
+                              brandEntity: BrandEntity(
+                                brandName: "Chips and crisps",
+                                brandImage: "https://firebasestorage.googleapis.com/v0/b/furniture-1a005.appspot.com/o/PartitionsImages%2FSnacks%2FBrandsImages%2FChips_and_crisps%2Fimage_cropper_1755710480589.jpg?alt=media&token=1b01c43d-57df-43bc-a25f-ab81dbbc91be",
+                                brandCoverImage: "",
+                                brandId: '',
+                                brandDescription: '',
+                                brandPhone: '',
+                                brandCountryKey: '',
+                                brandCountryCode: '',
+                                brandEmail: '',
+                                brandLatLng: LatLng(0.0, 0.0),
+                                brandWrittenLocation: '',
+                                brandDelivery: BrandDeliveryEntity(
+                                  deliveryPeriod: '30-45 mins',
+                                  brandFee: 30,
+                                  deliveryZones: [],
+                                ),
+                                isBrandVerified: false,
+                                brandOrdersRate: 3.5,
+                                brandRank: 4.8,
+                                isBrandOpen: true,
+                                brandPartition: PartitionEntity(
+                                  partitionId: '',
+                                  partitionName: '',
+                                  partitionImage: '',
+                                ),
+                              ),
+                            ),
                           );
                           break;
                       }

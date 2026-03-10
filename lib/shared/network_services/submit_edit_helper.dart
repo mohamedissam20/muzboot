@@ -52,7 +52,7 @@ class SubmitEditHelper with ToFirestoreValueMixin,UploadImageMixin{
 
     if (image is NewImage) {
       final Either<Failure, String> uploadImageResult = await uploadImage(
-        fullPath: "${ServerEndPoints.userImageEndPoint}/${editProfileModel.id}/${ServerEndPoints.userImageName}",
+        fullPath: "${ServerEndPoints.userImageEndPoint}/${editProfileModel.id}/${ServerEndPoints.userImageFolder}",
         image: image.croppedImage,
         cancelToken: cancelToken,
         accessToken: accessToken,

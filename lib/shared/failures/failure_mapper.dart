@@ -126,6 +126,9 @@ class FailureMapper {
           }
 
           if (status != null) {
+            print("STATUS: ${e.response?.statusCode}");
+            print("DATA: ${e.response?.data}");
+            print("MESSAGE: ${e.message}");
             return DioFailure(
               "HTTP Error",
               statusCode: status,

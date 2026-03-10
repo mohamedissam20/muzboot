@@ -123,7 +123,7 @@ class RegisterCubit extends Cubit<RegisterStates>{
               Constants.user = user;
               AppConstants.accessToken = loginOrSignUpResultEntity.accessToken;
               AppConstants.refreshToken = loginOrSignUpResultEntity.refreshToken;
-              Constants.user = Constants.user!.copyWith(id: loginOrSignUpResultEntity.userId);
+              Constants.user = Constants.user!.copyWith(id: loginOrSignUpResultEntity.createdId);
 
               if(state.remindMe){
                 await Constants.cacheHelper.saveData(key: Constants.cacheHelper.remindMe,value: true);
@@ -147,7 +147,7 @@ class RegisterCubit extends Cubit<RegisterStates>{
     getUserCancelToken = CancelToken();
 
 
-    final Either<Failure,UserEntity> getUserResult = await getUserUseCase.call(userId: loginOrSignUpResultEntity.userId, accessToken: loginOrSignUpResultEntity.accessToken, cancelToken: getUserCancelToken!);
+    final Either<Failure,UserEntity> getUserResult = await getUserUseCase.call(userId: loginOrSignUpResultEntity.createdId, accessToken: loginOrSignUpResultEntity.accessToken, cancelToken: getUserCancelToken!);
 
     return await getUserResult.fold(
           (Failure failure)async{
@@ -232,7 +232,7 @@ class RegisterCubit extends Cubit<RegisterStates>{
     deleteFakeImageCancelToken?.cancel();
     deleteFakeImageCancelToken = CancelToken();
 
-    final Either<Failure,Unit> deleteFakeImageResult = await deleteFakeImageUseCase.call(accessToken: loginOrSignUpResultEntity.accessToken, fullPath: "${ServerEndPoints.userImageEndPoint}/${loginOrSignUpResultEntity.userId}/${ServerEndPoints.userImageName}" ,cancelToken: deleteFakeAuthAccountCancelToken!);
+    final Either<Failure,Unit> deleteFakeImageResult = await deleteFakeImageUseCase.call(accessToken: loginOrSignUpResultEntity.accessToken, fullPath: "${ServerEndPoints.userImageEndPoint}/${loginOrSignUpResultEntity.createdId}/${ServerEndPoints.userImageFolder}" ,cancelToken: deleteFakeAuthAccountCancelToken!);
 
     return await deleteFakeImageResult.fold(
           (Failure failure){
@@ -248,7 +248,7 @@ class RegisterCubit extends Cubit<RegisterStates>{
     getLikesCancelToken?.cancel();
     getLikesCancelToken = CancelToken();
 
-    final Either<Failure,List<AddressHeadersAbstractClass>> getLikesResult = await getLikesUseCase.call(accessToken: loginOrSignUpResultEntity.accessToken, userId: loginOrSignUpResultEntity.userId, cancelToken: getLikesCancelToken!);
+    final Either<Failure,List<AddressHeadersAbstractClass>> getLikesResult = await getLikesUseCase.call(accessToken: loginOrSignUpResultEntity.accessToken, userId: loginOrSignUpResultEntity.createdId, cancelToken: getLikesCancelToken!);
 
     return await getLikesResult.fold(
           (Failure failure){

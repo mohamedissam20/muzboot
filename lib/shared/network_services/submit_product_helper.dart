@@ -22,6 +22,7 @@ class SubmitProductHelper with ToFirestoreValueMixin,UploadImageMixin,FirestoreA
   })
   async {
 
+    final String categoryId = firestoreAutoId();
     final String productId = firestoreAutoId();
 
     final Map<String, dynamic> baseFields = {
@@ -43,12 +44,13 @@ class SubmitProductHelper with ToFirestoreValueMixin,UploadImageMixin,FirestoreA
     final uploadFutures = List.generate(images.length, (i) async {
       final imageId = firestoreAutoId();
 
-      final fullPath =
+      final fullPath = Uri.encodeComponent(
           "partitions_images/${productModel.productPartition}/"
-          "brands_images/${productModel.productBrand}/"
-          "categories/${productModel.productCategory}/"
-          "products_images/$productId/"
-          "${ServerEndPoints.productImageEndPoint}/$imageId";
+              "brands_images/${productModel.productBrand}/"
+              "categories/${productModel.productCategory}/"
+              "products_images/$productId/"
+              "${ServerEndPoints.productImageEndPoint}/$imageId"
+      );
 
       return await uploadImage(
         fullPath: fullPath,
@@ -76,6 +78,32 @@ class SubmitProductHelper with ToFirestoreValueMixin,UploadImageMixin,FirestoreA
     final Map<String, dynamic> data = {"fields": baseFields};
 
     try {
+
+      await dio.post(
+        "https://firestore.googleapis.com/v1/projects/${ServerEndPoints
+            .projectId}/databases/(default)/documents/${ServerEndPoints
+            .partitionsCollection}/${productModel
+            .productPartition}/${ServerEndPoints
+            .brandsCollection}/${productModel
+            .productBrand}/${ServerEndPoints
+            .categoriesCollection}",
+        options: Options(
+          headers: {
+            "Content-Type": "application/json",
+            if (accessToken != null) "Authorization": 'Bearer $accessToken',
+          },
+        ),
+        queryParameters: {"documentId": productModel.productCategory},
+        data: {
+          "fields" : {
+            "category_name": firestoreValue(productModel.productCategory),
+            "category_partition": firestoreValue(productModel.productPartition),
+            "category_brand": firestoreValue(productModel.productBrand),
+          }
+        },
+        cancelToken: cancelToken,
+      );
+
       await dio.post(
         "https://firestore.googleapis.com/v1/projects/${ServerEndPoints
             .projectId}/databases/(default)/documents/${ServerEndPoints
