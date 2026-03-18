@@ -1,10 +1,17 @@
-import 'package:shopping/shared/failures/failure_abstract_class.dart';
+// This file is kept for backward compatibility.
+// KeyNotFoundFailure has been moved to cache_failures.dart as CacheKeyNotFoundFailure.
+// Import from 'failures.dart' barrel file instead.
 
-class KeyNotFoundFailure extends Failure{
-  KeyNotFoundFailure(super.message);
-}
+export 'cache_failures.dart' show KeyNotFoundFailure, CacheKeyNotFoundFailure;
 
-class KeyNotFoundException implements Exception{
+// ─────────────────────────────────────────────────────────────────────────────
+// Custom Exception (for throwing in data layer)
+// ─────────────────────────────────────────────────────────────────────────────
+
+class KeyNotFoundException implements Exception {
   final String message;
-  const KeyNotFoundException([this.message = "Key not found"]);
+  const KeyNotFoundException([this.message = 'Key not found']);
+
+  @override
+  String toString() => 'KeyNotFoundException: $message';
 }

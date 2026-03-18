@@ -1,5 +1,6 @@
-import 'package:shopping/shared/failures/failure_abstract_class.dart';
+// This file is kept for backward compatibility.
+// DocumentAlreadyExistsFailure has been consolidated into dio_failures.dart
+// as a backward-compatible alias for ConflictFailure.
+// Import from 'failures.dart' barrel file instead.
 
-class DocumentAlreadyExistsFailure extends Failure{
-  DocumentAlreadyExistsFailure(super.message);
-}
+export 'dio_failures.dart' show DocumentAlreadyExistsFailure;

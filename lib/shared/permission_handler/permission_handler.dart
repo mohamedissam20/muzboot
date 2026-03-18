@@ -102,7 +102,7 @@ class PermissionHandlerService {
 
     // Permanently denied
     if (status.isPermanentlyDenied) {
-      return Left(CameraPermissionFailure("Camera Permission Permanently Denied"));
+      return Left(CameraPermissionFailure());
     }
 
     // --- Detect Ask Every Time ---
@@ -111,7 +111,7 @@ class PermissionHandlerService {
       final newStatus = await permission.request();
 
       if (!newStatus.isGranted) {
-        return Left(CameraPermissionFailure("Camera Permission Denied"));
+        return Left(CameraPermissionFailure());
       }
 
       return const Right(unit);
@@ -119,14 +119,14 @@ class PermissionHandlerService {
 
     // Rationale (should show explanation)
     if (rationale) {
-      return Left(CameraPermissionFailure("Please enable camera permission to continue"));
+      return Left(CameraPermissionFailure());
     }
 
     // Normal first-time request
     if (!status.isGranted) {
       final req = await permission.request();
       if (!req.isGranted) {
-        return Left(CameraPermissionFailure("Camera Permission Denied"));
+        return Left(CameraPermissionFailure());
       }
     }
 
@@ -155,7 +155,7 @@ class PermissionHandlerService {
 
     // Permanently denied
     if (status.isPermanentlyDenied) {
-      return Left(GalleryPermissionFailure("Gallery Permission Permanently Denied"));
+      return Left(GalleryPermissionFailure());
     }
 
     // --- Detect Ask Every Time ---
@@ -163,20 +163,20 @@ class PermissionHandlerService {
       final newStatus = await permission.request();
 
       if (!newStatus.isGranted && newStatus != ph.PermissionStatus.limited) {
-        return Left(GalleryPermissionFailure("Gallery Permission Denied"));
+        return Left(GalleryPermissionFailure());
       }
 
       return const Right(unit);
     }
 
     if (rationale) {
-      return Left(GalleryPermissionFailure("Please enable gallery permission to continue"));
+      return Left(GalleryPermissionFailure());
     }
 
     if (!status.isGranted) {
       final req = await permission.request();
       if (!req.isGranted && req != ph.PermissionStatus.limited) {
-        return Left(GalleryPermissionFailure("Gallery Permission Denied"));
+        return Left(GalleryPermissionFailure());
       }
     }
 

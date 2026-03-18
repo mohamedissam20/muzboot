@@ -10,14 +10,14 @@ class LocationHelper {
   final Future<Position> Function() getCurrentPosition;
   const LocationHelper({required this.getCurrentPosition});
 
-  Future<Either<Failure,Position>> getCurrentUserLocation()async{
+  Future<Either<Failure, Position>> getCurrentUserLocation() async {
     try {
       final Position position = await getCurrentPosition();
       return Right(position);
     } on PermissionDeniedException {
-      return Left(LocationPermissionFailure("Location permission denied"));
-    }  on LocationServiceDisabledException {
-      return Left(LocationDisabledFailure("Location services are disabled"));
+      return Left(LocationPermissionFailure());
+    } on LocationServiceDisabledException {
+      return Left(LocationDisabledFailure());
     } on TimeoutException {
       return Left(UnknownFailure("Getting location timed out"));
     } on PlatformException catch (e) {
