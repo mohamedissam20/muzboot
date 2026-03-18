@@ -1,0 +1,27 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "main_user",
+            "request": "launch",
+            "type": "dart",
+            "program": "lib/user/main_user.dart",
+            "args": [
+                "--flavor",
+                "user",
+                "--dart-define=FLAVOR=user"
+            ]
+        },
+        {
+            "name": "main_admin",
+            "request": "launch",
+            "type": "dart",
+            "program": "lib/admin/main_admin.dart",
+            "args": [
+                "--flavor",
+                "admin",
+                "--dart-define=FLAVOR=admin"
+            ]
+        }
+    ]
+}
