@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:shopping/shared/failures/unknown_failure.dart';
 import 'package:shopping/shared/network_services/firebase_helpers.dart';
 import 'package:shopping/shared/network_services/upload_image_mixin.dart';
 
@@ -27,7 +28,7 @@ class OldImage extends EditImageStatus {
 
 class RemoveImage extends EditImageStatus {}
 
-class SubmitEditHelper with ToFirestoreValueMixin,UploadImageMixin{
+class SubmitEditHelper with ToFirestoreValueMixin, UploadImageMixin {
   final Dio dio;
   SubmitEditHelper({required this.dio});
 
@@ -36,23 +37,24 @@ class SubmitEditHelper with ToFirestoreValueMixin,UploadImageMixin{
     required EditProfileModel editProfileModel,
     required EditImageStatus image,
     required CancelToken cancelToken,
-  })
-  async {
-
+  }) async {
     final Map<String, dynamic> baseFields = {
       UserModel.firstnameEndPoint: firestoreValue(editProfileModel.firstname),
       UserModel.lastnameEndPoint: firestoreValue(editProfileModel.lastname),
       UserModel.phoneEndPoint: firestoreValue(editProfileModel.phone),
       UserModel.pinEndPoint: firestoreValue(editProfileModel.pin),
       UserModel.countryKeyEndPoint: firestoreValue(editProfileModel.countryKey),
-      UserModel.countryCodeEndPoint: firestoreValue(editProfileModel.countryCode,),
+      UserModel.countryCodeEndPoint: firestoreValue(
+        editProfileModel.countryCode,
+      ),
     };
 
     String? imageUrl;
 
     if (image is NewImage) {
       final Either<Failure, String> uploadImageResult = await uploadImage(
-        fullPath: "${ServerEndPoints.userImageEndPoint}/${editProfileModel.id}/${ServerEndPoints.userImageFolder}",
+        fullPath:
+            "${ServerEndPoints.userImageEndPoint}/${editProfileModel.id}/${ServerEndPoints.userImageFolder}",
         image: image.croppedImage,
         cancelToken: cancelToken,
         accessToken: accessToken,
@@ -61,13 +63,12 @@ class SubmitEditHelper with ToFirestoreValueMixin,UploadImageMixin{
       if (uploadImageResult.isLeft()) {
         return uploadImageResult.fold(
           Left.new,
-          (_) => Left(Failure("Unexpected")),
+          (_) => Left(UnknownFailure("Unexpected")),
         );
       }
       imageUrl = uploadImageResult.getOrElse(() => "");
       baseFields[UserModel.imageEndPoint] = firestoreValue(imageUrl);
-    }
-    else if (image is RemoveImage) {
+    } else if (image is RemoveImage) {
       baseFields[UserModel.imageEndPoint] = firestoreValue(null);
     }
 

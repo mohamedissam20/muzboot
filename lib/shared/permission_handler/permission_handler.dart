@@ -8,28 +8,21 @@ import '../../../shared/failures/failure_abstract_class.dart';
 import '../failures/permission_failures.dart';
 import '../failures/unknown_failure.dart';
 
-
 /// ------------------------------------------------------------
 ///                      ENUM TYPES
 /// ------------------------------------------------------------
-enum AppPermissionType {
-  location,
-  camera,
-  gallery,
-}
+enum AppPermissionType { location, camera, gallery }
 
 /// ------------------------------------------------------------
 ///             GLOBAL + PROFESSIONAL PERMISSIONS SERVICE
 /// ------------------------------------------------------------
 class PermissionHandlerService {
-
   /// ------------------------------------------------------------
   ///  MAIN PUBLIC METHOD TO REQUEST PERMISSION
   /// ------------------------------------------------------------
   Future<Either<Failure, Unit>> requestPermission({
     required AppPermissionType type,
-  })
-  async {
+  }) async {
     try {
       switch (type) {
         case AppPermissionType.location:
@@ -59,37 +52,34 @@ class PermissionHandlerService {
 
     // Permanently denied
     if (status.isPermanentlyDenied) {
-      return Left(LocationPermissionFailure(
-          "Location Permission Permanently Denied. Please enable it from settings."));
+      return Left(LocationPermissionFailure());
     }
 
     // Ask every time (denied but cannot show rationale and not permanently denied)
     if (status.isDenied && !rationale) {
       final newStatus = await permission.request();
       if (!newStatus.isGranted) {
-        return Left(LocationPermissionFailure("Location Permission Denied"));
+        return Left(LocationPermissionFailure());
       }
       return const Right(unit);
     }
 
     // Rationale (user needs explanation)
     if (rationale) {
-      return Left(LocationPermissionFailure(
-          "Please enable location permission to continue"));
+      return Left(LocationPermissionFailure());
     }
 
     // Normal first-time request
     if (!status.isGranted) {
       final req = await permission.request();
       if (!req.isGranted) {
-        return Left(LocationPermissionFailure("Location Permission Denied"));
+        return Left(LocationPermissionFailure());
       }
     }
 
     // Granted
     return const Right(unit);
   }
-
 
   /// ------------------------------------------------------------
   ///  CAMERA PERMISSION HANDLING
