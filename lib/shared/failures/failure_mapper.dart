@@ -3,272 +3,240 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
-import 'package:shopping/shared/failures/document_already_exists_failure.dart';
 
-import 'package:shopping/shared/failures/failure_abstract_class.dart';
-import 'package:shopping/shared/failures/key_not_found.dart';
-import 'package:shopping/shared/failures/permission_failures.dart';
-import 'package:shopping/shared/failures/sqflite_exceptions.dart';
-import 'package:shopping/shared/failures/sqflite_failures.dart';
-import 'package:shopping/shared/failures/timeout_failure.dart';
-import 'package:shopping/shared/failures/unknown_failure.dart';
+import 'failures.dart';
+import 'exceptions.dart';
 
-import 'dio_failures.dart';
-import 'firebase_failures.dart';
-import 'formate_and_file_system_failures.dart';
-import 'platform_failure.dart';
-
+/// Maps between [Exception]/[Error] objects and [Failure] domain objects.
+///
+/// • [fromException] — converts any exception to the most specific [Failure].
+/// • [fromObject]   — like [fromException] but also handles [Error] descendants.
+/// • [toException]  — converts a [Failure] back into a corresponding [Exception].
 class FailureMapper {
+  // ─────────────────────────────────────────────────────────────────────────
+  // Helpers
+  // ─────────────────────────────────────────────────────────────────────────
+
   static RequestOptions _ro() => RequestOptions(path: '');
 
-  // =========================================================
-  // =============== Exception -> Failure ====================
-  // =========================================================
+  // ─────────────────────────────────────────────────────────────────────────
+  // Object → Failure  (catches both Exception and Error)
+  // ─────────────────────────────────────────────────────────────────────────
 
-  static Failure fromException(Exception e) {
-    // Sqflite
+  /// Converts any [Object] thrown (Exception or Error) into a [Failure].
+  /// Prefer calling this from your top-level catch blocks:
+  /// ```dart
+  /// } catch (e, st) {
+  ///   return Left(FailureMapper.fromObject(e, st));
+  /// }
+  /// ```
+  static Failure fromObject(Object e, [StackTrace? st]) {
+    if (e is Exception) return fromException(e, st);
+
+    // Dart Errors
+    if (e is OutOfMemoryError) {
+      return const OutOfMemoryFailure();
+    }
+    if (e is StackOverflowError) {
+      return const UnknownFailure('Stack overflow error');
+    }
+    if (e is ArgumentError) {
+      return ArgumentErrorFailure(e.message?.toString() ?? 'Invalid argument');
+    }
+    if (e is RangeError) {
+      return IndexOutOfBoundsFailure(e.message?.toString() ?? 'Range error');
+    }
+    if (e is StateError) {
+      return InvalidStateFailure(e.message);
+    }
+    if (e is TypeError) {
+      return TypeCastFailure(e.toString());
+    }
+    if (e is UnsupportedError) {
+      return ArgumentErrorFailure(e.message ?? 'Unsupported operation');
+    }
+    if (e is ConcurrentModificationError) {
+      return const InvalidStateFailure('Concurrent modification error');
+    }
+
+    return UnknownFailure(e.toString(), originalException: e, stackTrace: st);
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // Exception → Failure
+  // ─────────────────────────────────────────────────────────────────────────
+
+  /// Converts a known [Exception] into the most specific [Failure] available.
+  static Failure fromException(Exception e, [StackTrace? st]) {
+    // ── Dio / HTTP ──────────────────────────────────────────────────────────
+    if (e is DioException) {
+      return _fromDioException(e, st);
+    }
+
+    // ── Firebase (custom) ───────────────────────────────────────────────────
+    if (e is FirebaseException) {
+      return _fromFirebaseException(e, st);
+    }
+
+    // ── Database ────────────────────────────────────────────────────────────
     if (e is DatabaseException) {
-      return DatabaseFailure(e.message);
+      return DatabaseFailure(e.message, originalException: e, stackTrace: st);
     }
 
-    // File system
+    // ── File system ─────────────────────────────────────────────────────────
     if (e is FileSystemException) {
-      return FileSystemFailure(e.message);
+      return _fromFileSystemException(e, st);
     }
 
-    // Format
+    // ── Format ──────────────────────────────────────────────────────────────
     if (e is FormatException) {
-      return FormatFailure(e.message);
+      return JsonParseFailure(e.message);
     }
 
-    // Platform
+    // ── Platform ────────────────────────────────────────────────────────────
     if (e is PlatformException) {
-      return PlatformFailure(e.message ?? '', code: e.code);
+      return _fromPlatformException(e, st);
     }
 
     if (e is MissingPluginException) {
-      return MissingPluginFailure(e.message ?? '');
+      return MissingPluginFailure(e.message ?? 'Plugin not registered');
     }
 
-    // Timeout
+    // ── Timeout ─────────────────────────────────────────────────────────────
     if (e is TimeoutException) {
-      return TimeoutFailure(e.message ?? 'Weak Internet');
-    }
-
-    // Key not found
-    if (e is KeyNotFoundException) {
-      return KeyNotFoundFailure(e.message);
-    }
-
-    // Dio
-    if (e is DioException) {
-      switch (e.type) {
-        case DioExceptionType.connectionError:
-          if (e.response?.statusCode == 403 || e.response?.statusCode == 429) {
-            return DioFailure(
-              "Service temporarily blocked",
-              statusCode: e.response?.statusCode,
-            );
-          }
-
-          return DioFailure("No Internet Connection");
-
-        case DioExceptionType.cancel:
-          return CancelTokenFailure("cancel token is canceled");
-
-        case DioExceptionType.sendTimeout:
-        case DioExceptionType.receiveTimeout:
-          return DioFailure("Connection Timeout");
-
-        case DioExceptionType.badCertificate:
-          return DioFailure(
-            "Invalid SSL Certificate",
-          );
-
-        case DioExceptionType.badResponse:
-          final response = e.response;
-          final status = response?.statusCode;
-          final data = response?.data;
-
-          if (data is String && data.contains("<html")) {
-            return DioFailure(
-              "Service blocked by provider",
-              statusCode: status,
-            );
-          }
-
-          if (status == 401) {
-            return UnauthorizedFailure(
-              "Unauthorized",
-            );
-          }
-
-          if (status == 404) {
-            return DocumentNotFoundFailure("Not Found");
-          }
-
-
-          // Firebase REST
-          if (data is Map &&
-              data["error"] is Map &&
-              data["error"]["message"] is String) {
-            final code = data["error"]["message"];
-            if (data["error"]["status"] == "ALREADY_EXISTS") {
-              return DocumentAlreadyExistsFailure("ALREADY_EXISTS");
-            }
-            if(code == "USER_DISABLED" || code == "INVALID_REFRESH_TOKEN"){
-              return UnauthorizedFailure(code);
-            }
-            return FirebaseFailure(
-              _firebaseMessage(code),
-              firebaseCode: code,
-            );
-          }
-
-          if (status != null) {
-            print("STATUS: ${e.response?.statusCode}");
-            print("DATA: ${e.response?.data}");
-            print("MESSAGE: ${e.message}");
-            return DioFailure(
-              "HTTP Error",
-              statusCode: status,
-            );
-          }
-
-          return DioFailure("Invalid Server Response");
-
-        default:
-          return DioFailure("Unexpected Server Error");
-      }
-    }
-
-    // Firebase native
-    if (e is FirebaseException) {
-      return FirebaseFailure(
-        e.message,
-        firebaseCode: e.firebaseCode,
+      return TimeoutFailure(
+        e.message ?? 'Operation timed out',
+        duration: e.duration,
+        originalException: e,
+        stackTrace: st,
       );
     }
 
-    // Permissions
+    // ── Permissions ──────────────────────────────────────────────────────────
     if (e is CameraPermissionException) {
-      return CameraPermissionFailure(e.message);
+      return CameraPermissionFailure();
     }
-
     if (e is GalleryPermissionException) {
-      return GalleryPermissionFailure(e.message);
+      return GalleryPermissionFailure();
     }
-
     if (e is LocationPermissionException) {
-      return LocationPermissionFailure(e.message);
+      return LocationPermissionFailure();
+    }
+    if (e is MicrophonePermissionException) {
+      return MicrophonePermissionFailure();
+    }
+    if (e is NotificationPermissionException) {
+      return NotificationPermissionFailure();
+    }
+    if (e is BluetoothPermissionException) {
+      return BluetoothPermissionFailure();
     }
 
-    return UnknownFailure('Unexpected error occurred');
+    // ── Key not found ────────────────────────────────────────────────────────
+    if (e is KeyNotFoundException) {
+      return CacheKeyNotFoundFailure(e.message);
+    }
+
+    // ── Fallback ─────────────────────────────────────────────────────────────
+    return UnknownFailure(e.toString(), originalException: e, stackTrace: st);
   }
 
-  // =========================================================
-  // =============== Failure -> Exception ====================
-  // =========================================================
+  // ─────────────────────────────────────────────────────────────────────────
+  // Failure → Exception
+  // ─────────────────────────────────────────────────────────────────────────
 
+  /// Converts a [Failure] back into a corresponding [Exception].
+  /// Useful when a lower layer expects exceptions rather than failures.
   static Exception toException(Failure failure) {
-    // Sqflite
+    // ── Database ─────────────────────────────────────────────────────────────
+    if (failure is DatabaseConstraintFailure) {
+      return DatabaseException('Constraint violation: ${failure.message}');
+    }
     if (failure is DatabaseFailure) {
       return DatabaseException(failure.message);
     }
 
-    // File system
+    // ── File system ──────────────────────────────────────────────────────────
     if (failure is FileSystemFailure) {
       return FileSystemException(failure.message);
     }
 
-    // Format
+    // ── Format ───────────────────────────────────────────────────────────────
     if (failure is FormatFailure) {
       return FormatException(failure.message);
     }
 
-    // Platform
-    if (failure is PlatformFailure) {
-      return PlatformException(
-        message: failure.message,
-        code: failure.code,
-      );
-    }
-
+    // ── Platform ─────────────────────────────────────────────────────────────
     if (failure is MissingPluginFailure) {
       return MissingPluginException(failure.message);
     }
-
-    // Timeout
-    if (failure is TimeoutFailure) {
-      return TimeoutException(failure.message);
+    if (failure is PlatformFailure) {
+      return PlatformException(
+        message: failure.message,
+        code: failure.code ?? '',
+      );
     }
 
-    // Key not found
-    if (failure is KeyNotFoundFailure) {
+    // ── Timeout ──────────────────────────────────────────────────────────────
+    if (failure is TimeoutFailure) {
+      return TimeoutException(failure.message, failure.duration);
+    }
+
+    // ── Cache / Key not found ─────────────────────────────────────────────────
+    if (failure is CacheKeyNotFoundFailure) {
       return KeyNotFoundException(failure.message);
     }
 
-    // Cancel
-    if (failure is CancelTokenFailure) {
+    // ── Permissions ───────────────────────────────────────────────────────────
+    if (failure is CameraPermissionFailure) {
+      return CameraPermissionException(failure.message);
+    }
+    if (failure is GalleryPermissionFailure) {
+      return GalleryPermissionException(failure.message);
+    }
+    if (failure is LocationPermissionFailure) {
+      return LocationPermissionException(failure.message);
+    }
+    if (failure is MicrophonePermissionFailure) {
+      return MicrophonePermissionException(failure.message);
+    }
+    if (failure is NotificationPermissionFailure) {
+      return NotificationPermissionException(failure.message);
+    }
+    if (failure is BluetoothPermissionFailure) {
+      return BluetoothPermissionException(failure.message);
+    }
+
+    // ── Dio / HTTP ────────────────────────────────────────────────────────────
+    if (failure is CancelledRequestFailure) {
       return DioException(
         type: DioExceptionType.cancel,
         message: failure.message,
         requestOptions: _ro(),
       );
     }
-
-    // Document not found
-    if (failure is DocumentNotFoundFailure) {
+    if (failure is ConnectionTimeoutFailure) {
       return DioException(
-        type: DioExceptionType.badResponse,
+        type: DioExceptionType.receiveTimeout,
         message: failure.message,
         requestOptions: _ro(),
-        response: Response(
-          requestOptions: _ro(),
-          statusCode: 404,
-          statusMessage: 'NOT_FOUND',
-        ),
       );
     }
-
-    // Firebase
-    if (failure is FirebaseFailure) {
+    if (failure is BadCertificateFailure) {
       return DioException(
-        type: DioExceptionType.badResponse,
+        type: DioExceptionType.badCertificate,
         message: failure.message,
         requestOptions: _ro(),
-        response: Response(
-          requestOptions: _ro(),
-          statusCode: 400,
-          data: {
-            "error": {
-              "message": failure.firebaseCode,
-            }
-          },
-        ),
       );
     }
-
-    if(failure is DocumentAlreadyExistsFailure){
+    if (failure is NoInternetFailure) {
       return DioException(
-        type: DioExceptionType.badResponse,
+        type: DioExceptionType.connectionError,
         message: failure.message,
         requestOptions: _ro(),
-        response: Response(
-          requestOptions: _ro(),
-          statusCode: 409,
-          data: {
-            "error": {
-              "message": failure.message,
-              "code": 409,
-              "status": "ALREADY_EXISTS"
-            }
-          },
-        ),
       );
     }
-
-    if(failure is UnauthorizedFailure){
+    if (failure is UnauthorizedFailure) {
       return DioException(
         type: DioExceptionType.badResponse,
         message: failure.message,
@@ -280,8 +248,63 @@ class FailureMapper {
         ),
       );
     }
-
-    // Dio
+    if (failure is ForbiddenFailure) {
+      return DioException(
+        type: DioExceptionType.badResponse,
+        message: failure.message,
+        requestOptions: _ro(),
+        response: Response(requestOptions: _ro(), statusCode: 403),
+      );
+    }
+    if (failure is NotFoundFailure) {
+      return DioException(
+        type: DioExceptionType.badResponse,
+        message: failure.message,
+        requestOptions: _ro(),
+        response: Response(requestOptions: _ro(), statusCode: 404),
+      );
+    }
+    if (failure is ConflictFailure) {
+      return DioException(
+        type: DioExceptionType.badResponse,
+        message: failure.message,
+        requestOptions: _ro(),
+        response: Response(
+          requestOptions: _ro(),
+          statusCode: 409,
+          data: {
+            'error': {'message': failure.message, 'status': 'ALREADY_EXISTS'},
+          },
+        ),
+      );
+    }
+    if (failure is TooManyRequestsFailure) {
+      return DioException(
+        type: DioExceptionType.badResponse,
+        message: failure.message,
+        requestOptions: _ro(),
+        response: Response(requestOptions: _ro(), statusCode: 429),
+      );
+    }
+    if (failure is ServiceUnavailableFailure) {
+      return DioException(
+        type: DioExceptionType.badResponse,
+        message: failure.message,
+        requestOptions: _ro(),
+        response: Response(requestOptions: _ro(), statusCode: 503),
+      );
+    }
+    if (failure is ServerFailure) {
+      return DioException(
+        type: DioExceptionType.badResponse,
+        message: failure.message,
+        requestOptions: _ro(),
+        response: Response(
+          requestOptions: _ro(),
+          statusCode: failure.statusCode ?? 500,
+        ),
+      );
+    }
     if (failure is DioFailure) {
       if (failure.statusCode != null) {
         return DioException(
@@ -294,33 +317,6 @@ class FailureMapper {
           ),
         );
       }
-
-      if (failure.message == "No Internet Connection") {
-        return DioException(
-          type: DioExceptionType.connectionError,
-          message: failure.message,
-          requestOptions: _ro(),
-        );
-      }
-
-      if (failure.message == "Connection Timeout") {
-        return DioException(
-          type: DioExceptionType.receiveTimeout,
-          message: failure.message,
-          requestOptions: _ro(),
-        );
-      }
-
-      if (failure.message == "Invalid SSL Certificate") {
-        return DioException(
-          type: DioExceptionType.badCertificate,
-          message: failure.message,
-          requestOptions: _ro(),
-        );
-      }
-
-
-
       return DioException(
         type: DioExceptionType.unknown,
         message: failure.message,
@@ -328,52 +324,299 @@ class FailureMapper {
       );
     }
 
-    // Permissions
-    if (failure is CameraPermissionFailure) {
-      return CameraPermissionException(failure.message);
+    // ── Firebase ──────────────────────────────────────────────────────────────
+    if (failure is FirebaseFailure) {
+      return DioException(
+        type: DioExceptionType.badResponse,
+        message: failure.message,
+        requestOptions: _ro(),
+        response: Response(
+          requestOptions: _ro(),
+          statusCode: 400,
+          data: {
+            'error': {'message': failure.firebaseCode},
+          },
+        ),
+      );
     }
 
-    if (failure is GalleryPermissionFailure) {
-      return GalleryPermissionException(failure.message);
-    }
-
-    if (failure is LocationPermissionFailure) {
-      return LocationPermissionException(failure.message);
-    }
-
-    return Exception('Unexpected error occurred');
+    return Exception(failure.message);
   }
 
-  // =========================================================
-  // ================= Helpers ===============================
-  // =========================================================
+  // ─────────────────────────────────────────────────────────────────────────
+  // Private helpers
+  // ─────────────────────────────────────────────────────────────────────────
 
-  static String _firebaseMessage(String code) {
-    if (code.contains("Document already exists")) {
-      return "";
+  static Failure _fromDioException(DioException e, StackTrace? st) {
+    switch (e.type) {
+      case DioExceptionType.connectionError:
+        return const NoInternetFailure();
+
+      case DioExceptionType.cancel:
+        return const CancelledRequestFailure();
+
+      case DioExceptionType.sendTimeout:
+      case DioExceptionType.receiveTimeout:
+      case DioExceptionType.connectionTimeout:
+        return const ConnectionTimeoutFailure();
+
+      case DioExceptionType.badCertificate:
+        return const BadCertificateFailure();
+
+      case DioExceptionType.badResponse:
+        return _fromDioBadResponse(e, st);
+
+      default:
+        return NetworkFailure(
+          e.message ?? 'Unexpected network error',
+          originalException: e,
+          stackTrace: st,
+        );
+    }
+  }
+
+  static Failure _fromDioBadResponse(DioException e, StackTrace? st) {
+    final response = e.response;
+    final status = response?.statusCode;
+    final data = response?.data;
+
+    // HTML response — usually means the request was blocked by a proxy/firewall
+    if (data is String && data.contains('<html')) {
+      return const ServiceBlockedFailure();
     }
 
+    // Firebase REST API error envelope
+    if (data is Map && data['error'] is Map) {
+      final errorMap = data['error'] as Map;
+      final code = errorMap['message']?.toString() ?? '';
+      final status = errorMap['status']?.toString() ?? '';
 
-    switch (code) {
-      case "EMAIL_EXISTS":
-        return "Email already exists";
-      case "OPERATION_NOT_ALLOWED":
-        return "Operation not allowed";
-      case "TOO_MANY_ATTEMPTS_TRY_LATER":
-        return "Too many attempts. Try again later";
-      case "EMAIL_NOT_FOUND":
-        return "Email not found";
-      case "INVALID_PASSWORD":
-        return "Incorrect password";
-      case "USER_DISABLED":
-        return "User account disabled";
-      case "INVALID_ID_TOKEN":
-      case "TOKEN_EXPIRED":
-        return "Session expired. Please login again";
-      case "INVALID_LOGIN_CREDENTIALS":
-        return "invalid username or password";
+      if (status == 'ALREADY_EXISTS') {
+        return const FirestoreAlreadyExistsFailure();
+      }
+      return FirebaseFailure(
+        _firebaseMessage(code),
+        firebaseCode: code,
+        originalException: e,
+        stackTrace: st,
+      );
+    }
+
+    // Standard HTTP status codes
+    switch (status) {
+      case 400:
+        return const BadRequestFailure();
+      case 401:
+        return const UnauthorizedFailure();
+      case 403:
+        return const ForbiddenFailure();
+      case 404:
+        return const NotFoundFailure();
+      case 408:
+        return const ConnectionTimeoutFailure('Request timeout');
+      case 409:
+        return const ConflictFailure();
+      case 413:
+        return const PayloadTooLargeFailure();
+      case 415:
+        return const UnsupportedMediaTypeFailure();
+      case 422:
+        return NetworkFailure(
+          'Unprocessable content',
+          originalException: e,
+          stackTrace: st,
+        );
+      case 429:
+        return const TooManyRequestsFailure();
+      case 500:
+        return ServerFailure(
+          'Internal server error',
+          statusCode: 500,
+          originalException: e,
+          stackTrace: st,
+        );
+      case 502:
+        return ServerFailure(
+          'Bad gateway',
+          statusCode: 502,
+          originalException: e,
+          stackTrace: st,
+        );
+      case 503:
+        return const ServiceUnavailableFailure();
+      case 504:
+        return ServerFailure(
+          'Gateway timeout',
+          statusCode: 504,
+          originalException: e,
+          stackTrace: st,
+        );
       default:
-        return "Firebase Error";
+        if (status != null) {
+          if (status >= 500) {
+            return ServerFailure(
+              'Server error',
+              statusCode: status,
+              originalException: e,
+              stackTrace: st,
+            );
+          }
+          return NetworkFailure(
+            'HTTP error $status',
+            originalException: e,
+            stackTrace: st,
+          );
+        }
+        return const InvalidResponseFailure();
+    }
+  }
+
+  static Failure _fromFileSystemException(
+    FileSystemException e,
+    StackTrace? st,
+  ) {
+    final msg = e.message.toLowerCase();
+    if (msg.contains('permission') || msg.contains('access denied')) {
+      return FilePermissionDeniedFailure(e.message);
+    }
+    if (msg.contains('no space') || msg.contains('disk full')) {
+      return const DiskFullFailure();
+    }
+    if (msg.contains('not found') || msg.contains('no such file')) {
+      return FileNotFoundFailure(e.message);
+    }
+    return FileSystemFailure(e.message, originalException: e, stackTrace: st);
+  }
+
+  static Failure _fromPlatformException(PlatformException e, StackTrace? st) {
+    if (e is MissingPluginException) {
+      return MissingPluginFailure(e.message ?? 'Plugin not registered');
+    }
+    return PlatformFailure(
+      e.message ?? 'Platform error',
+      code: e.code,
+      originalException: e,
+      stackTrace: st,
+    );
+  }
+
+  static Failure _fromFirebaseException(FirebaseException e, StackTrace? st) {
+    return FirebaseFailure(
+      _firebaseMessage(e.firebaseCode ?? ''),
+      firebaseCode: e.firebaseCode,
+      originalException: e,
+      stackTrace: st,
+    );
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // Firebase error code → human-readable message
+  // ─────────────────────────────────────────────────────────────────────────
+
+  static String _firebaseMessage(String code) {
+    switch (code) {
+      // Auth
+      case 'EMAIL_EXISTS':
+      case 'email-already-in-use':
+        return 'Email already in use';
+      case 'OPERATION_NOT_ALLOWED':
+      case 'operation-not-allowed':
+        return 'This sign-in method is not enabled';
+      case 'TOO_MANY_ATTEMPTS_TRY_LATER':
+      case 'too-many-requests':
+        return 'Too many attempts — please try again later';
+      case 'EMAIL_NOT_FOUND':
+      case 'user-not-found':
+        return 'No account found for this email';
+      case 'INVALID_PASSWORD':
+      case 'wrong-password':
+        return 'Incorrect password';
+      case 'USER_DISABLED':
+      case 'user-disabled':
+        return 'This account has been disabled';
+      case 'INVALID_ID_TOKEN':
+      case 'invalid-id-token':
+        return 'Session is invalid — please log in again';
+      case 'TOKEN_EXPIRED':
+      case 'id-token-expired':
+        return 'Session expired — please log in again';
+      case 'INVALID_REFRESH_TOKEN':
+      case 'invalid-refresh-token':
+        return 'Login session is no longer valid';
+      case 'INVALID_LOGIN_CREDENTIALS':
+      case 'invalid-credential':
+        return 'Invalid username or password';
+      case 'WEAK_PASSWORD':
+      case 'weak-password':
+        return 'Password is too weak';
+      case 'MISSING_EMAIL':
+      case 'missing-email':
+        return 'Email address is required';
+      case 'INVALID_EMAIL':
+      case 'invalid-email':
+        return 'Invalid email address';
+      case 'requires-recent-login':
+        return 'Please log in again to perform this action';
+      case 'account-exists-with-different-credential':
+        return 'An account already exists with a different sign-in method';
+      case 'credential-already-in-use':
+        return 'This credential is already linked to another account';
+      case 'network-request-failed':
+        return 'Network error — check your connection';
+      case 'app-not-authorized':
+        return 'This app is not authorized to use Firebase';
+
+      // Firestore
+      case 'ALREADY_EXISTS':
+      case 'already-exists':
+        return 'Document already exists';
+      case 'NOT_FOUND':
+      case 'not-found':
+        return 'Document not found';
+      case 'PERMISSION_DENIED':
+      case 'permission-denied':
+        return 'Permission denied';
+      case 'UNAVAILABLE':
+      case 'unavailable':
+        return 'Service temporarily unavailable';
+      case 'DEADLINE_EXCEEDED':
+      case 'deadline-exceeded':
+        return 'Operation timed out';
+      case 'RESOURCE_EXHAUSTED':
+      case 'resource-exhausted':
+        return 'Quota exceeded';
+      case 'CANCELLED':
+      case 'cancelled':
+        return 'Operation was cancelled';
+      case 'ABORTED':
+      case 'aborted':
+        return 'Operation aborted due to a conflict';
+      case 'INTERNAL':
+      case 'internal':
+        return 'An internal server error occurred';
+      case 'UNAUTHENTICATED':
+      case 'unauthenticated':
+        return 'Authentication required';
+      case 'DATA_LOSS':
+      case 'data-loss':
+        return 'Data loss or corruption detected';
+
+      // Storage
+      case 'STORAGE_OBJECT_NOT_FOUND':
+      case 'object-not-found':
+        return 'File not found in storage';
+      case 'STORAGE_UNAUTHORIZED':
+      case 'unauthorized':
+        return 'Not authorized to access this file';
+      case 'STORAGE_QUOTA_EXCEEDED':
+      case 'quota-exceeded':
+        return 'Storage quota exceeded';
+      case 'STORAGE_RETRY_LIMIT_EXCEEDED':
+      case 'retry-limit-exceeded':
+        return 'Upload failed after too many retries';
+
+      default:
+        return 'Firebase error';
     }
   }
 }
