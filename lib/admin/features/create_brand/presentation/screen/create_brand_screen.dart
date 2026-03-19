@@ -9,6 +9,8 @@ import 'package:shopping/shared/after_loading_custom_widget/after_loading_custom
 import 'package:shopping/shared/app_constants.dart';
 import 'package:shopping/shared/loading_dialog/loading_dialog.dart';
 import 'package:shopping/shared/shared_entities_and_models/partition/partition_entity.dart';
+import 'package:shopping/shared/text_form_fields/conditional_name/conditional_name_form_field.dart';
+import 'package:shopping/shared/text_form_fields/email/email_form_field.dart';
 
 class CreateBrandScreen extends StatelessWidget {
   final PartitionEntity partitionEntity;
@@ -55,8 +57,7 @@ class CreateBrandScreen extends StatelessWidget {
             centerTitle: true,
           ),
           body: AfterLoadingCustomWidget<CreateBrandCubit, CreateBrandStates>(
-            selector: (CreateBrandStates state) => /*state.startLoading*/
-                SuccessfulLoading(),
+            selector: (CreateBrandStates state) => state.startLoading,
             refreshFunction: () async {
               cubit.start(partitionEntity: partitionEntity);
             },
@@ -105,6 +106,29 @@ class CreateBrandScreen extends StatelessWidget {
                         ],
                       ),
                       SizedBox(height: 20.h),
+                      Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: ConditionalNameFormField(
+                                cubit: cubit.brandNameCubit,
+                                fieldLabel: "Brand Name",
+                                isEnabled: !startLoading,
+                              ),
+                            ),
+                            SizedBox(width: 10.w),
+                            Expanded(
+                              child: EmailFormField(
+                                cubit: cubit.brandEmailCubit,
+                                fullPageContextForFocusNodes: willPopContext,
+                                nextFocus: cubit.brandEmailCubit.focusNode,
+                                isEnabled: !startLoading,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
                 ),

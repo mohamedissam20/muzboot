@@ -17,6 +17,8 @@ import 'package:shopping/shared/network_services/get_categories_helper.dart';
 import 'package:shopping/shared/network_services/submit_offer_helper.dart';
 import 'package:shopping/shared/network_services/submit_product_helper.dart';
 import 'package:shopping/shared/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';
+import 'package:shopping/shared/text_form_fields/email/cubit/email_form_field_cubit.dart';
+import 'package:shopping/shared/text_form_fields/phone/cubit/phone_form_field_cubit.dart';
 
 import '../shared/cache_helper/cache_helper.dart';
 import '../shared/features/brand_items/data/brand_items_remote_data_source_abstraction.dart';
@@ -266,4 +268,6 @@ Future<void> init() async {
   sl.registerFactory<ConditionalNameFormFieldCubit>(
     () => ConditionalNameFormFieldCubit(),
   );
+  sl.registerFactory<EmailFormFieldCubit>(() => EmailFormFieldCubit());
+  sl.registerFactory<PhoneFormFieldCubit>(() => PhoneFormFieldCubit());
 }

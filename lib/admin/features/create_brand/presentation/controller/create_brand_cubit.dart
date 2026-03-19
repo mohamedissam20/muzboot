@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shopping/admin/features/create_brand/presentation/controller/create_brand_states.dart';
+import 'package:shopping/shared/app_constants.dart';
 import 'package:shopping/shared/shared_entities_and_models/partition/partition_entity.dart';
 import 'package:shopping/shared/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';
 import 'package:shopping/shared/text_form_fields/email/cubit/email_form_field_cubit.dart';
@@ -21,7 +22,11 @@ class CreateBrandCubit extends Cubit<CreateBrandStates> {
   final PhoneFormFieldCubit brandPhoneCubit = admin_di
       .sl<PhoneFormFieldCubit>();
 
-  Future<void> start({required PartitionEntity partitionEntity}) async {}
+  Future<void> start({required PartitionEntity partitionEntity}) async {
+    emit(state.copyWith(startLoading: Loading()));
+    await Future.delayed(const Duration(seconds: 3));
+    emit(state.copyWith(startLoading: SuccessfulLoading()));
+  }
 
   Future<void> backDialog({
     required BuildContext context,
