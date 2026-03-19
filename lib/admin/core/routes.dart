@@ -3,21 +3,24 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shopping/admin/features/add_offer/presentation/screen/add_offer_screen.dart';
 import 'package:shopping/admin/features/add_product/presentation/screen/add_product_screen.dart';
+import 'package:shopping/admin/features/create_brand/presentation/controller/create_brand_cubit.dart';
+import 'package:shopping/admin/features/create_brand/presentation/screen/create_brand_screen.dart';
 import 'package:shopping/admin/features/home.dart';
 import 'package:shopping/admin/features/submit_offer/presentation/controller/submit_offer_cubit.dart';
 import 'package:shopping/admin/features/submit_offer/presentation/screen/submit_offer_screen.dart';
 import 'package:shopping/admin/injection_container.dart' as admin_di;
+import 'package:shopping/shared/shared_entities_and_models/partition/partition_entity.dart';
 import '../../shared/shared_entities_and_models/items_screen_parameters/items_screen_parameters_entity.dart';
 import '../features/add_offer/presentation/controller/add_offer_cubit.dart';
 import '../features/add_product/presentation/controller/add_product_cubit.dart';
 import '../features/submit_offer/domain/entity/submit_offer_screen_entity.dart';
 
-class Routes{
-
+class Routes {
   static const String homeScreen = "/homeScreen";
   static const String addProductScreen = "/addProductScreen";
   static const String addOfferScreen = "/addOfferScreen";
   static const String submitOfferScreen = "/submitOfferScreen";
+  static const String createBrandScreen = "/createBrandScreen";
 
   static GoRouter router = GoRouter(
     initialLocation: homeScreen,
@@ -31,126 +34,200 @@ class Routes{
             transitionDuration: const Duration(milliseconds: 1900),
             key: state.pageKey,
             child: Home(),
-            transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
+                  final slideIn =
+                      Tween<Offset>(begin: const Offset(1, 0), end: Offset.zero)
+                          .chain(CurveTween(curve: Curves.easeInOut))
+                          .animate(animation);
 
-              final slideIn = Tween<Offset>(begin: const Offset(1, 0), end: Offset.zero)
-                  .chain(CurveTween(curve: Curves.easeInOut))
-                  .animate(animation);
+                  final slideOut =
+                      Tween<Offset>(
+                            begin: Offset.zero,
+                            end: const Offset(-1, 0),
+                          )
+                          .chain(CurveTween(curve: Curves.easeInOut))
+                          .animate(secondaryAnimation);
 
-              final slideOut = Tween<Offset>(begin: Offset.zero, end: const Offset(-1, 0))
-                  .chain(CurveTween(curve: Curves.easeInOut))
-                  .animate(secondaryAnimation);
-
-              return SlideTransition(
-                position: slideIn,
-                child: SlideTransition(
-                  position: slideOut,
-                  child: child,
-                ),
-              );
-            },
+                  return SlideTransition(
+                    position: slideIn,
+                    child: SlideTransition(position: slideOut, child: child),
+                  );
+                },
           );
         },
       ),
       GoRoute(
         path: addProductScreen,
         pageBuilder: (BuildContext context, GoRouterState state) {
-          final ItemsScreenParametersEntity itemsScreenParametersEntity = state.extra as ItemsScreenParametersEntity;
+          final ItemsScreenParametersEntity itemsScreenParametersEntity =
+              state.extra as ItemsScreenParametersEntity;
           return CustomTransitionPage(
             name: state.matchedLocation,
             fullscreenDialog: false,
             transitionDuration: const Duration(milliseconds: 1900),
             key: state.pageKey,
             child: BlocProvider(
-              create: (_)=>admin_di.sl<AddProductCubit>()..start(itemsScreenParametersEntity: itemsScreenParametersEntity),
-              child: AddProductPage(itemsScreenParametersEntity: itemsScreenParametersEntity,),
-            ),
-            transitionsBuilder: (context, animation, secondaryAnimation, child) {
-
-              final slideIn = Tween<Offset>(begin: const Offset(1, 0), end: Offset.zero)
-                  .chain(CurveTween(curve: Curves.easeInOut))
-                  .animate(animation);
-
-              final slideOut = Tween<Offset>(begin: Offset.zero, end: const Offset(-1, 0))
-                  .chain(CurveTween(curve: Curves.easeInOut))
-                  .animate(secondaryAnimation);
-
-              return SlideTransition(
-                position: slideIn,
-                child: SlideTransition(
-                  position: slideOut,
-                  child: child,
+              create: (_) => admin_di.sl<AddProductCubit>()
+                ..start(
+                  itemsScreenParametersEntity: itemsScreenParametersEntity,
                 ),
-              );
-            },
+              child: AddProductPage(
+                itemsScreenParametersEntity: itemsScreenParametersEntity,
+              ),
+            ),
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
+                  final slideIn =
+                      Tween<Offset>(begin: const Offset(1, 0), end: Offset.zero)
+                          .chain(CurveTween(curve: Curves.easeInOut))
+                          .animate(animation);
+
+                  final slideOut =
+                      Tween<Offset>(
+                            begin: Offset.zero,
+                            end: const Offset(-1, 0),
+                          )
+                          .chain(CurveTween(curve: Curves.easeInOut))
+                          .animate(secondaryAnimation);
+
+                  return SlideTransition(
+                    position: slideIn,
+                    child: SlideTransition(position: slideOut, child: child),
+                  );
+                },
           );
         },
       ),
       GoRoute(
         path: addOfferScreen,
         pageBuilder: (BuildContext context, GoRouterState state) {
-          final ItemsScreenParametersEntity itemsScreenParametersEntity = state.extra as ItemsScreenParametersEntity;
+          final ItemsScreenParametersEntity itemsScreenParametersEntity =
+              state.extra as ItemsScreenParametersEntity;
           return CustomTransitionPage(
             name: state.matchedLocation,
             fullscreenDialog: false,
             transitionDuration: const Duration(milliseconds: 1900),
             key: state.pageKey,
             child: BlocProvider(
-              create: (_)=>admin_di.sl<AddOfferCubit>()..getCategories(partitionId: itemsScreenParametersEntity.partitionId, brandEntity: itemsScreenParametersEntity.brandEntity),
-              child: AddOfferScreen(itemsScreenParametersEntity: itemsScreenParametersEntity,),
-            ),
-            transitionsBuilder: (context, animation, secondaryAnimation, child) {
-
-              final slideIn = Tween<Offset>(begin: const Offset(1, 0), end: Offset.zero)
-                  .chain(CurveTween(curve: Curves.easeInOut))
-                  .animate(animation);
-
-              final slideOut = Tween<Offset>(begin: Offset.zero, end: const Offset(-1, 0))
-                  .chain(CurveTween(curve: Curves.easeInOut))
-                  .animate(secondaryAnimation);
-
-              return SlideTransition(
-                position: slideIn,
-                child: SlideTransition(
-                  position: slideOut,
-                  child: child,
+              create: (_) => admin_di.sl<AddOfferCubit>()
+                ..getCategories(
+                  partitionId: itemsScreenParametersEntity.partitionId,
+                  brandEntity: itemsScreenParametersEntity.brandEntity,
                 ),
-              );
-            },
+              child: AddOfferScreen(
+                itemsScreenParametersEntity: itemsScreenParametersEntity,
+              ),
+            ),
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
+                  final slideIn =
+                      Tween<Offset>(begin: const Offset(1, 0), end: Offset.zero)
+                          .chain(CurveTween(curve: Curves.easeInOut))
+                          .animate(animation);
+
+                  final slideOut =
+                      Tween<Offset>(
+                            begin: Offset.zero,
+                            end: const Offset(-1, 0),
+                          )
+                          .chain(CurveTween(curve: Curves.easeInOut))
+                          .animate(secondaryAnimation);
+
+                  return SlideTransition(
+                    position: slideIn,
+                    child: SlideTransition(position: slideOut, child: child),
+                  );
+                },
           );
         },
       ),
       GoRoute(
         path: submitOfferScreen,
         pageBuilder: (BuildContext context, GoRouterState state) {
-          final SubmitOfferScreenEntity submitOfferScreenEntity = state.extra as SubmitOfferScreenEntity;
+          final SubmitOfferScreenEntity submitOfferScreenEntity =
+              state.extra as SubmitOfferScreenEntity;
           return CustomTransitionPage(
             name: state.matchedLocation,
             fullscreenDialog: false,
             transitionDuration: const Duration(milliseconds: 1900),
             key: state.pageKey,
             child: BlocProvider(
-              create: (_)=>admin_di.sl<SubmitOfferCubit>()..start(partitionId: submitOfferScreenEntity.itemsScreenParametersEntity.partitionId, brandId: submitOfferScreenEntity.itemsScreenParametersEntity.brandEntity.brandName, selectedOfferProducts: submitOfferScreenEntity.selectedProducts),
-              child: SubmitOfferScreen(submitOfferScreenEntity: submitOfferScreenEntity,),
-            ),
-            transitionsBuilder: (context, animation, secondaryAnimation, child) {
-
-              final slideIn = Tween<Offset>(begin: const Offset(1, 0), end: Offset.zero)
-                  .chain(CurveTween(curve: Curves.easeInOut))
-                  .animate(animation);
-
-              final slideOut = Tween<Offset>(begin: Offset.zero, end: const Offset(-1, 0))
-                  .chain(CurveTween(curve: Curves.easeInOut))
-                  .animate(secondaryAnimation);
-
-              return SlideTransition(
-                position: slideIn,
-                child: SlideTransition(
-                  position: slideOut,
-                  child: child,
+              create: (_) => admin_di.sl<SubmitOfferCubit>()
+                ..start(
+                  partitionId: submitOfferScreenEntity
+                      .itemsScreenParametersEntity
+                      .partitionId,
+                  brandId: submitOfferScreenEntity
+                      .itemsScreenParametersEntity
+                      .brandEntity
+                      .brandName,
+                  selectedOfferProducts:
+                      submitOfferScreenEntity.selectedProducts,
                 ),
-              );
-            },
+              child: SubmitOfferScreen(
+                submitOfferScreenEntity: submitOfferScreenEntity,
+              ),
+            ),
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
+                  final slideIn =
+                      Tween<Offset>(begin: const Offset(1, 0), end: Offset.zero)
+                          .chain(CurveTween(curve: Curves.easeInOut))
+                          .animate(animation);
+
+                  final slideOut =
+                      Tween<Offset>(
+                            begin: Offset.zero,
+                            end: const Offset(-1, 0),
+                          )
+                          .chain(CurveTween(curve: Curves.easeInOut))
+                          .animate(secondaryAnimation);
+
+                  return SlideTransition(
+                    position: slideIn,
+                    child: SlideTransition(position: slideOut, child: child),
+                  );
+                },
+          );
+        },
+      ),
+      GoRoute(
+        path: createBrandScreen,
+        pageBuilder: (BuildContext context, GoRouterState state) {
+          final PartitionEntity partitionEntity =
+              state.extra as PartitionEntity;
+          return CustomTransitionPage(
+            name: state.matchedLocation,
+            fullscreenDialog: false,
+            transitionDuration: const Duration(milliseconds: 1900),
+            key: state.pageKey,
+            child: BlocProvider(
+              create: (_) =>
+                  admin_di.sl<CreateBrandCubit>()
+                    ..start(partitionEntity: partitionEntity),
+              child: CreateBrandScreen(partitionEntity: partitionEntity),
+            ),
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
+                  final slideIn =
+                      Tween<Offset>(begin: const Offset(1, 0), end: Offset.zero)
+                          .chain(CurveTween(curve: Curves.easeInOut))
+                          .animate(animation);
+
+                  final slideOut =
+                      Tween<Offset>(
+                            begin: Offset.zero,
+                            end: const Offset(-1, 0),
+                          )
+                          .chain(CurveTween(curve: Curves.easeInOut))
+                          .animate(secondaryAnimation);
+
+                  return SlideTransition(
+                    position: slideIn,
+                    child: SlideTransition(position: slideOut, child: child),
+                  );
+                },
           );
         },
       ),
