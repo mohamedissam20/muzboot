@@ -29,6 +29,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shopping/admin/features/create_brand/presentation/controller/create_brand_states.dart';
+import 'package:shopping/shared/app_constants.dart';
 import 'package:shopping/shared/shared_entities_and_models/partition/partition_entity.dart';
 import 'package:shopping/shared/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';
 import 'package:shopping/shared/text_form_fields/email/cubit/email_form_field_cubit.dart';
