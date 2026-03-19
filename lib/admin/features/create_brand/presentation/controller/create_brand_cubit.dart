@@ -2,7 +2,11 @@ import 'dart:io';
 
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/admin/features/create_brand/domain/use_cases/create_brand_use_case.dart';
 import 'package:shopping/admin/features/create_brand/domain/use_cases/get_partition_brands_names_use_case.dart';
 import 'package:shopping/admin/features/create_brand/presentation/controller/create_brand_states.dart';
@@ -12,6 +16,12 @@ import 'package:shopping/shared/shared_entities_and_models/brand/brand_entity.da
 import 'package:shopping/shared/shared_entities_and_models/login_or_sign_up/login_or_sign_up_result_entity.dart';
 import 'package:shopping/shared/toast/toast.dart';
 
+import '../../../../../shared/Themes/color_manager.dart';
+import '../../../../../shared/Themes/text_styles.dart';
+import '../../../../../shared/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';
+import '../../../../../admin/injection_container.dart' as admin_di;
+import '../../../../../shared/text_form_fields/email/cubit/email_form_field_cubit.dart';
+import '../../../../../shared/text_form_fields/phone/cubit/phone_form_field_cubit.dart';
 import '../../domain/use_cases/get_partition_brands_emails_use_case.dart';
 import '../../domain/use_cases/get_partition_brands_phones_use_case.dart';
 
@@ -42,6 +52,22 @@ class CreateBrandCubit extends Cubit<CreateBrandStates> {
     if (isClosed) return;
     super.emit(state);
   }
+
+  final ConditionalNameFormFieldCubit brandNameCubit = admin_di
+      .sl<ConditionalNameFormFieldCubit>();
+  final EmailFormFieldCubit brandEmailCubit = admin_di
+      .sl<EmailFormFieldCubit>();
+  final PhoneFormFieldCubit brandPhoneCubit = admin_di
+      .sl<PhoneFormFieldCubit>();
+
+  final TextEditingController brandDescriptionController =
+  TextEditingController();
+
+  bool locationShake = false;
+
+  LatLng? brandLocation;
+
+
 
   final List<String> partitionBrandsNames = [];
   final List<String> partitionBrandsEmails = [];
@@ -106,6 +132,78 @@ class CreateBrandCubit extends Cubit<CreateBrandStates> {
     }
   }
 
+  Future<void> backDialog({
+    required BuildContext context,
+    required BuildContext navigationContext,
+  }) async {
+    return showDialog(
+      barrierDismissible: false,
+      context: context,
+      builder: (BuildContext dialogBuilderContext) =>
+          AlertDialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20.r),
+            ),
+            backgroundColor: ColorManager.themeSameColor(
+              context: dialogBuilderContext,
+            ),
+            title: Text(
+              'WARNING',
+              style: TextStyles.font24Bold(context: dialogBuilderContext),
+            ),
+            content: Text(
+              "Are you sure that you want to cancel this form ?",
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyles.font20Regular(context: dialogBuilderContext),
+            ),
+            actions: [
+              GestureDetector(
+                onTap: () {
+                  Navigator.pop(dialogBuilderContext); // Close the dialog
+                },
+                child: Text(
+                  'cancel',
+                  style: TextStyles.font20Bold(
+                    context: dialogBuilderContext,
+                  ).copyWith(color: Colors.green),
+                ),
+              ),
+              SizedBox(width: 5),
+              GestureDetector(
+                onTap: () {
+                  Navigator.pop(dialogBuilderContext);
+                  navigationContext.pop();
+                },
+                child: Text(
+                  'yes',
+                  style: TextStyles.font20Bold(
+                    context: dialogBuilderContext,
+                  ).copyWith(color: Colors.green),
+                ),
+              ),
+            ],
+          ),
+    );
+  }
+
+  void selectLocation({
+    required LatLng selectedLocation,
+    required String selectedTextLocation,
+  }) {
+    brandLocation = selectedLocation;
+    emit(
+      state.copyWith(
+        isVerifiedLocation: true,
+        userTextLocation: selectedTextLocation,
+      ),
+    );
+  }
+
+  void cancelSelectedLocation() {
+    brandLocation = null;
+    emit(state.copyWith(userTextLocation: null));
+  }
   Future<void> submitBrand({required String partitionId,required BrandEntity brandEntity,required String password}) async {
     emit(state.copyWith(submitting: true));
     createBrandCancelToken?.cancel();
