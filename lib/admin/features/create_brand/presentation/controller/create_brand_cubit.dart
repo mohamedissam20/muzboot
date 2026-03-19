@@ -24,6 +24,18 @@ import '../../../../../shared/text_form_fields/email/cubit/email_form_field_cubi
 import '../../../../../shared/text_form_fields/phone/cubit/phone_form_field_cubit.dart';
 import '../../domain/use_cases/get_partition_brands_emails_use_case.dart';
 import '../../domain/use_cases/get_partition_brands_phones_use_case.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
+import 'package:shopping/admin/features/create_brand/presentation/controller/create_brand_states.dart';
+import 'package:shopping/shared/shared_entities_and_models/partition/partition_entity.dart';
+import 'package:shopping/shared/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';
+import 'package:shopping/shared/text_form_fields/email/cubit/email_form_field_cubit.dart';
+import 'package:shopping/admin/injection_container.dart' as admin_di;
+import 'package:shopping/shared/text_form_fields/phone/cubit/phone_form_field_cubit.dart';
+import 'package:shopping/shared/themes/color_manager.dart';
+import 'package:shopping/shared/themes/text_styles.dart';
 
 class CreateBrandCubit extends Cubit<CreateBrandStates> {
   final CreateBrandUseCase createBrandUseCase;
@@ -225,4 +237,5 @@ class CreateBrandCubit extends Cubit<CreateBrandStates> {
       emit(SuccessCreation(previousState: state));
     }
   }
+
 }
