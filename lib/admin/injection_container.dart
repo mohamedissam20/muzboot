@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shopping/admin/features/add_product/data/data_source/add_product_remote_data_source_implementation.dart';
@@ -17,10 +18,29 @@ import 'package:shopping/shared/network_services/get_brand_offers_names_helper.d
 import 'package:shopping/shared/network_services/get_brand_products_names_helper.dart';
 import 'package:shopping/shared/network_services/get_categories_helper.dart';
 import 'package:shopping/shared/network_services/get_partition_brands_names_helper.dart';
+import 'package:shopping/shared/features/google_maps/data/data_source/google_maps_remote_data_source_abstraction.dart';
+import 'package:shopping/shared/features/google_maps/data/data_source/google_maps_remote_data_source_implement.dart';
+import 'package:shopping/shared/features/google_maps/data/repo_impl/google_maps_repo_implement.dart';
+import 'package:shopping/shared/features/google_maps/domain/repo_abstraction/google_maps_repo_abstraction.dart';
+import 'package:shopping/shared/features/google_maps/domain/use_cases/get_place_name_use_case.dart';
+import 'package:shopping/shared/features/google_maps/domain/use_cases/get_searched_places_use_case.dart';
+import 'package:shopping/shared/features/google_maps/domain/use_cases/get_user_current_position_use_case.dart';
+import 'package:shopping/shared/features/google_maps/domain/use_cases/set_user_location_use_case.dart';
+import 'package:shopping/shared/features/google_maps/presentation/map/controller/google_maps_cubit.dart';
+import 'package:shopping/shared/features/google_maps/presentation/search/controller/search_location_cubit.dart';
+import 'package:shopping/shared/location_services/get_user_current_position_helper.dart';
+import 'package:shopping/shared/location_services/location_helper.dart';
+import 'package:shopping/shared/network_services/get_brand_offers_names_helper.dart';
+import 'package:shopping/shared/network_services/get_brand_products_names_helper.dart';
+import 'package:shopping/shared/network_services/get_categories_helper.dart';
+import 'package:shopping/shared/network_services/get_place_name_helper.dart';
+import 'package:shopping/shared/network_services/get_searched_places_helper.dart';
+import 'package:shopping/shared/network_services/set_user_location_helper.dart';
 import 'package:shopping/shared/network_services/submit_offer_helper.dart';
 import 'package:shopping/shared/network_services/submit_product_helper.dart';
 import 'package:shopping/shared/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';
 import 'package:shopping/shared/text_form_fields/email/cubit/email_form_field_cubit.dart';
+import 'package:shopping/shared/text_form_fields/location_form_field/cubit/location_form_field_cubit.dart';
 import 'package:shopping/shared/text_form_fields/phone/cubit/phone_form_field_cubit.dart';
 
 import '../shared/cache_helper/cache_helper.dart';
@@ -241,6 +261,60 @@ Future<void> init() async {
     () => SecureStorageHelper(flutterSecureStorage: FlutterSecureStorage()),
   );
 
+  /// 3-Google Maps
+
+  // Blocs
+  sl.registerFactory<GoogleMapsCubit>(
+    () => GoogleMapsCubit(
+      getPlaceNameUseCase: sl<GetPlaceNameUseCase>(),
+      getUserCurrentPositionUseCase: sl<GetUserCurrentPositionUseCase>(),
+      setUserLocationUseCase: sl<SetUserLocationUseCase>(),
+    ),
+  );
+  sl.registerFactory<SearchLocationCubit>(
+    () => SearchLocationCubit(
+      getSearchedPlacesUseCase: sl<GetSearchedPlacesUseCase>(),
+    ),
+  );
+
+  // UseCases
+  sl.registerLazySingleton<GetPlaceNameUseCase>(
+    () => GetPlaceNameUseCase(repoAbstraction: sl<GoogleMapsRepoAbstraction>()),
+  );
+  sl.registerLazySingleton<GetSearchedPlacesUseCase>(
+    () => GetSearchedPlacesUseCase(
+      repoAbstraction: sl<GoogleMapsRepoAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<GetUserCurrentPositionUseCase>(
+    () => GetUserCurrentPositionUseCase(
+      repoAbstraction: sl<GoogleMapsRepoAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<SetUserLocationUseCase>(
+    () => SetUserLocationUseCase(
+      repoAbstraction: sl<GoogleMapsRepoAbstraction>(),
+    ),
+  );
+
+  // Repository
+  sl.registerLazySingleton<GoogleMapsRepoAbstraction>(
+    () => GoogleMapsRepoImplement(
+      googleMapsRemoteDataSourceAbstraction:
+          sl<GoogleMapsRemoteDataSourceAbstraction>(),
+    ),
+  );
+
+  // DataSources
+  sl.registerLazySingleton<GoogleMapsRemoteDataSourceAbstraction>(
+    () => GoogleMapsRemoteDataSourceImplement(
+      getUserCurrentPositionHelper: sl<GetUserCurrentPositionHelper>(),
+      getPlaceNameHelper: sl<GetPlaceNameHelper>(),
+      getSearchedPlacesHelper: sl<GetSearchedPlacesHelper>(),
+      setUserLocationHelper: sl<SetUserLocationHelper>(),
+    ),
+  );
+
   // Remote Data helpers
   sl.registerLazySingleton<Dio>(() {
     final Dio dio = Dio(
@@ -274,14 +348,26 @@ Future<void> init() async {
   sl.registerLazySingleton<GetPartitionBrandsPhonesHelper>(()=>GetPartitionBrandsPhonesHelper(dio: sl<Dio>()));
 
   // Helpers
-
   sl.registerLazySingleton<PermissionHandlerService>(
     () => PermissionHandlerService(),
   );
   sl.registerLazySingleton<GetImagesHelper>(
     () => GetImagesHelper(permissionHandler: sl<PermissionHandlerService>()),
   );
+
   sl.registerLazySingleton<LoadingDialog>(() => LoadingDialog());
+  sl.registerLazySingleton<LocationHelper>(
+    () => LocationHelper(
+      getCurrentPosition: () =>
+          Geolocator.getCurrentPosition().timeout(const Duration(seconds: 25)),
+    ),
+  );
+  sl.registerLazySingleton<GetUserCurrentPositionHelper>(() {
+    return GetUserCurrentPositionHelper(
+      permissionHandler: sl<PermissionHandlerService>(),
+      locationHelper: sl<LocationHelper>(),
+    );
+  });
 
   // Form fields
   sl.registerFactory<PriceFormFieldCubit>(() => PriceFormFieldCubit());
@@ -290,4 +376,5 @@ Future<void> init() async {
   );
   sl.registerFactory<EmailFormFieldCubit>(() => EmailFormFieldCubit());
   sl.registerFactory<PhoneFormFieldCubit>(() => PhoneFormFieldCubit());
+  sl.registerFactory<LocationFormFieldCubit>(() => LocationFormFieldCubit());
 }

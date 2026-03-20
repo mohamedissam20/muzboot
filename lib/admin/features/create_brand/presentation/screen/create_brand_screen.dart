@@ -9,17 +9,19 @@ import 'package:shopping/admin/features/create_brand/presentation/controller/cre
 import 'package:shopping/shared/Themes/color_manager.dart';
 import 'package:shopping/shared/after_loading_custom_widget/after_loading_custom_widget.dart';
 import 'package:shopping/shared/app_constants.dart';
+import 'package:shopping/shared/if_text_big_then_slide_helper/dart/if_text_big_then_slide.dart';
 import 'package:shopping/shared/loading_dialog/loading_dialog.dart';
 import 'package:shopping/shared/shared_button/shared_button.dart';
 import 'package:shopping/shared/shared_entities_and_models/partition/partition_entity.dart';
 import 'package:shopping/shared/text_form_fields/conditional_name/conditional_name_form_field.dart';
 import 'package:shopping/shared/text_form_fields/email/email_form_field.dart';
+import 'package:shopping/shared/text_form_fields/location_form_field/location_form_field.dart';
 import 'package:shopping/shared/text_form_fields/notes_or_description_text_field.dart';
 import 'package:shopping/shared/text_form_fields/phone/phone_form_field.dart';
 import 'package:shopping/shared/text_form_fields/shake.dart';
 import 'package:shopping/shared/themes/text_styles.dart';
 import 'package:shopping/user/features/authentication/presentation/create_account/screen/create_account_screen.dart';
-import 'package:shopping/user/features/google_maps/presentation/map/screen/map_screen.dart';
+import 'package:shopping/shared/features/google_maps/presentation/map/screen/map_screen.dart';
 
 class CreateBrandScreen extends StatelessWidget {
   final PartitionEntity partitionEntity;
@@ -158,6 +160,208 @@ class CreateBrandScreen extends StatelessWidget {
                           controller: cubit.brandDescriptionController,
                           enable: !startLoading,
                           label: 'Brand description...',
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: BlocSelector<CreateBrandCubit, CreateBrandStates, LocationModel>(
+                          selector: (CreateBrandStates state) => LocationModel(
+                            isPreferToWriteState: state.isPreferToWriteState,
+                            userTextLocation: state.userTextLocation,
+                            isVerifiedLocation: state.isVerifiedLocation,
+                          ),
+                          builder:
+                              (
+                                BuildContext locationBuilderContext,
+                                LocationModel userLocationModel,
+                              ) {
+                                return Column(
+                                  children: [
+                                    ShakeWidget(
+                                      shake: cubit.locationShake,
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            'Location',
+                                            style:
+                                                TextStyles.font17Regular(
+                                                  context:
+                                                      locationBuilderContext,
+                                                ).copyWith(
+                                                  color:
+                                                      userLocationModel
+                                                          .isVerifiedLocation
+                                                      ? ColorManager.themeReverseColor(
+                                                          context:
+                                                              locationBuilderContext,
+                                                        )
+                                                      : startLoading
+                                                      ? ColorManager.themeReverseColor(
+                                                          context:
+                                                              locationBuilderContext,
+                                                        )
+                                                      : ColorManager.error(
+                                                          context:
+                                                              locationBuilderContext,
+                                                        ),
+                                                ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    SizedBox(height: 3.h),
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: SharedButton(
+                                            text: cubit.brandLocation == null
+                                                ? userLocationModel
+                                                          .isPreferToWriteState
+                                                      ? 'Set Now'
+                                                      : 'Set Now'
+                                                : "Successfully selected",
+                                            func: startLoading
+                                                ? null
+                                                : cubit.brandLocation == null
+                                                ? userLocationModel
+                                                          .isPreferToWriteState
+                                                      ? null
+                                                      : () async {
+                                                          final result =
+                                                              await navigateContext.push(
+                                                                Routes
+                                                                    .mapScreen,
+                                                                extra: GoogleMapScreenModel(
+                                                                  initialLocation:
+                                                                      null,
+                                                                  isCreateAccount:
+                                                                      true,
+                                                                ),
+                                                              );
+
+                                                          if (result != null &&
+                                                              result
+                                                                  is SetModel) {
+                                                            cubit.selectLocation(
+                                                              selectedLocation:
+                                                                  result
+                                                                      .userLocation,
+                                                              selectedTextLocation:
+                                                                  result
+                                                                      .userTextLocation,
+                                                            );
+                                                          }
+                                                        }
+                                                : null,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    cubit.brandLocation == null
+                                        ? Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.start,
+                                            children: [
+                                              SizedBox(
+                                                height: 30.r,
+                                                width: 30.r,
+                                                child: Checkbox(
+                                                  value: userLocationModel
+                                                      .isPreferToWriteState,
+                                                  activeColor:
+                                                      ColorManager.appMainColor(
+                                                        context:
+                                                            locationBuilderContext,
+                                                      ),
+                                                  onChanged: startLoading
+                                                      ? null
+                                                      : (value) {
+                                                          cubit
+                                                              .togglePreferToRight();
+                                                        },
+                                                ),
+                                              ),
+                                              SizedBox(width: 2),
+                                              Text(
+                                                "Prefer to write",
+                                                style: TextStyles.font18Regular(
+                                                  context:
+                                                      locationBuilderContext,
+                                                ),
+                                              ),
+                                            ],
+                                          )
+                                        : Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.start,
+                                            children: [
+                                              Container(
+                                                height: 27.r,
+                                                width: 27.r,
+                                                decoration: const BoxDecoration(
+                                                  shape: BoxShape.circle,
+                                                ),
+                                                clipBehavior:
+                                                    Clip.antiAliasWithSaveLayer,
+                                                child: MaterialButton(
+                                                  minWidth: 0,
+                                                  padding: EdgeInsets.zero,
+                                                  onPressed: startLoading
+                                                      ? null
+                                                      : () {
+                                                          cubit
+                                                              .cancelSelectedLocation();
+                                                        },
+                                                  child: Icon(
+                                                    Icons.close,
+                                                    color: ColorManager.grey(
+                                                      context:
+                                                          locationBuilderContext,
+                                                    ),
+                                                    size: 24.r,
+                                                  ),
+                                                ),
+                                              ),
+                                              SizedBox(width: 2),
+                                              Expanded(
+                                                child: SizedBox(
+                                                  height: 40.h,
+                                                  width: double.infinity,
+                                                  child: IfTextBigThenSlide(
+                                                    text: userLocationModel
+                                                        .userTextLocation!,
+                                                    textStyle:
+                                                        TextStyles.font18Regular(
+                                                          context:
+                                                              locationBuilderContext,
+                                                        ),
+                                                    ifTextIsNotBig:
+                                                        TextPositionIfNotSliding
+                                                            .center,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                    SizedBox(height: 8.h),
+                                    LocationFormField(
+                                      cubit: cubit.locationCubit,
+                                      fullPageContextForFocusNodes:
+                                          locationBuilderContext,
+                                      nextFocus: null,
+                                      isEnabled: startLoading
+                                          ? false
+                                          : userLocationModel
+                                                    .isPreferToWriteState ==
+                                                false
+                                          ? false
+                                          : true,
+                                    ),
+                                  ],
+                                );
+                              },
                         ),
                       ),
                     ],

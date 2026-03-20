@@ -19,7 +19,7 @@ import 'package:shopping/shared/text_form_fields/shake.dart';
 import 'package:shopping/user/features/authentication/presentation/create_account/controller/create_account_cubit.dart';
 import 'package:shopping/user/features/authentication/presentation/create_account/controller/create_account_states.dart';
 import 'package:shopping/user/features/authentication/presentation/widgets.dart';
-import 'package:shopping/user/features/google_maps/presentation/map/screen/map_screen.dart';
+import 'package:shopping/shared/features/google_maps/presentation/map/screen/map_screen.dart';
 import '../../../../../../shared/Themes/color_manager.dart';
 import '../../../../../../shared/Themes/text_styles.dart';
 import '../../../../../../shared/app_constants.dart';

@@ -9,6 +9,10 @@ import 'package:shopping/admin/features/home.dart';
 import 'package:shopping/admin/features/submit_offer/presentation/controller/submit_offer_cubit.dart';
 import 'package:shopping/admin/features/submit_offer/presentation/screen/submit_offer_screen.dart';
 import 'package:shopping/admin/injection_container.dart' as admin_di;
+import 'package:shopping/shared/features/google_maps/presentation/map/controller/google_maps_cubit.dart';
+import 'package:shopping/shared/features/google_maps/presentation/map/screen/map_screen.dart';
+import 'package:shopping/shared/features/google_maps/presentation/search/controller/search_location_cubit.dart';
+import 'package:shopping/shared/features/google_maps/presentation/search/screen/search_location_screen.dart';
 import 'package:shopping/shared/shared_entities_and_models/partition/partition_entity.dart';
 import '../../shared/shared_entities_and_models/items_screen_parameters/items_screen_parameters_entity.dart';
 import '../features/add_offer/presentation/controller/add_offer_cubit.dart';
@@ -21,6 +25,8 @@ class Routes {
   static const String addOfferScreen = "/addOfferScreen";
   static const String submitOfferScreen = "/submitOfferScreen";
   static const String createBrandScreen = "/createBrandScreen";
+  static const String mapScreen = "/mapScreen";
+  static const String searchPlacesScreen = "/searchPlacesScreen";
 
   static GoRouter router = GoRouter(
     initialLocation: homeScreen,
@@ -207,6 +213,81 @@ class Routes {
                   admin_di.sl<CreateBrandCubit>()
                     ..start(partitionEntity: partitionEntity),
               child: CreateBrandScreen(partitionEntity: partitionEntity),
+            ),
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
+                  final slideIn =
+                      Tween<Offset>(begin: const Offset(1, 0), end: Offset.zero)
+                          .chain(CurveTween(curve: Curves.easeInOut))
+                          .animate(animation);
+
+                  final slideOut =
+                      Tween<Offset>(
+                            begin: Offset.zero,
+                            end: const Offset(-1, 0),
+                          )
+                          .chain(CurveTween(curve: Curves.easeInOut))
+                          .animate(secondaryAnimation);
+
+                  return SlideTransition(
+                    position: slideIn,
+                    child: SlideTransition(position: slideOut, child: child),
+                  );
+                },
+          );
+        },
+      ),
+      GoRoute(
+        path: mapScreen,
+        pageBuilder: (BuildContext context, GoRouterState state) {
+          final GoogleMapScreenModel googleMapScreenModel =
+              state.extra as GoogleMapScreenModel;
+          return CustomTransitionPage(
+            name: state.matchedLocation,
+            fullscreenDialog: false,
+            transitionDuration: const Duration(milliseconds: 300),
+            key: state.pageKey,
+            child: BlocProvider(
+              create: (_) => admin_di.sl<GoogleMapsCubit>()
+                ..onCameraIdle(
+                  initialLocation: googleMapScreenModel.initialLocation,
+                ),
+              child: MapScreen(googleMapScreenModel: googleMapScreenModel),
+            ),
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
+                  final slideIn =
+                      Tween<Offset>(begin: const Offset(1, 0), end: Offset.zero)
+                          .chain(CurveTween(curve: Curves.easeInOut))
+                          .animate(animation);
+
+                  final slideOut =
+                      Tween<Offset>(
+                            begin: Offset.zero,
+                            end: const Offset(-1, 0),
+                          )
+                          .chain(CurveTween(curve: Curves.easeInOut))
+                          .animate(secondaryAnimation);
+
+                  return SlideTransition(
+                    position: slideIn,
+                    child: SlideTransition(position: slideOut, child: child),
+                  );
+                },
+          );
+        },
+      ),
+      GoRoute(
+        path: searchPlacesScreen,
+        pageBuilder: (BuildContext context, GoRouterState state) {
+          return CustomTransitionPage(
+            name: state.matchedLocation,
+            fullscreenDialog: false,
+            transitionDuration: const Duration(milliseconds: 300),
+            key: state.pageKey,
+            child: BlocProvider(
+              create: (_) => admin_di.sl<SearchLocationCubit>(),
+              child: SearchLocationScreen(),
             ),
             transitionsBuilder:
                 (context, animation, secondaryAnimation, child) {

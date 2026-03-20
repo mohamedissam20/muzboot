@@ -35,6 +35,7 @@ import 'package:shopping/shared/shared_entities_and_models/partition/partition_e
 import 'package:shopping/shared/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';
 import 'package:shopping/shared/text_form_fields/email/cubit/email_form_field_cubit.dart';
 import 'package:shopping/admin/injection_container.dart' as admin_di;
+import 'package:shopping/shared/text_form_fields/location_form_field/cubit/location_form_field_cubit.dart';
 import 'package:shopping/shared/text_form_fields/phone/cubit/phone_form_field_cubit.dart';
 import 'package:shopping/shared/themes/color_manager.dart';
 import 'package:shopping/shared/themes/text_styles.dart';
@@ -76,6 +77,8 @@ class CreateBrandCubit extends Cubit<CreateBrandStates> {
 
   final TextEditingController brandDescriptionController =
   TextEditingController();
+
+  LocationFormFieldCubit locationCubit = admin_di.sl<LocationFormFieldCubit>();
 
   bool locationShake = false;
 
@@ -211,11 +214,23 @@ class CreateBrandCubit extends Cubit<CreateBrandStates> {
       ),
     );
   }
-
+  void submitWithUnselectedLocation() {
+    if (!state.isPreferToWriteState) {
+      locationShake = true;
+      emit(state.copyWith(isVerifiedLocation: false));
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        locationShake = false;
+      });
+    } else {
+      locationCubit.onSubmitInvalidForm();
+    }
+  }
   void cancelSelectedLocation() {
     brandLocation = null;
     emit(state.copyWith(userTextLocation: null));
   }
+
+
   Future<void> submitBrand({required String partitionId,required BrandEntity brandEntity,required String password}) async {
     emit(state.copyWith(submitting: true));
     createBrandCancelToken?.cancel();
@@ -238,4 +253,15 @@ class CreateBrandCubit extends Cubit<CreateBrandStates> {
     }
   }
 
+  void togglePreferToRight() {
+    if (brandLocation != null) brandLocation = null;
+    emit(
+      state.copyWith(
+        isPreferToWriteState: !state.isPreferToWriteState,
+        userTextLocation: null,
+        isVerifiedLocation: true,
+      ),
+    );
+    locationCubit.correctFormFieldColor();
+  }
 }

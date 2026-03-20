@@ -9,18 +9,17 @@ import 'package:shopping/user/core/constants.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/toast/toast.dart';
 import 'package:shopping/user/core/shared_entities_and_models/user/user/user_entity.dart';
-import 'package:shopping/user/features/google_maps/domain/entities/searched_location_entity.dart';
-import 'package:shopping/user/features/google_maps/domain/use_cases/get_user_current_position_use_case.dart';
+import 'package:shopping/shared/features/google_maps/domain/entities/searched_location_entity.dart';
+import 'package:shopping/shared/features/google_maps/domain/use_cases/get_user_current_position_use_case.dart';
 import 'dart:math' as math;
 import 'package:permission_handler/permission_handler.dart' as app_settings;
-import 'package:shopping/user/features/google_maps/domain/use_cases/set_user_location_use_case.dart';
-import '../../../../../../shared/app_constants.dart';
-import '../../../../../../shared/failures/dio_failures.dart';
-import '../../../../../../shared/failures/permission_failures.dart';
+import 'package:shopping/shared/features/google_maps/domain/use_cases/set_user_location_use_case.dart';
+import '../../../../../app_constants.dart';
+import '../../../../../failures/dio_failures.dart';
+import '../../../../../failures/permission_failures.dart';
 import '../../../domain/use_cases/get_place_name_use_case.dart';
 import '../screen/map_screen.dart';
 import 'google_maps_states.dart';
-
 
 class GoogleMapsCubit extends Cubit<GoogleMapsStates> {
   final GetPlaceNameUseCase getPlaceNameUseCase;
@@ -71,7 +70,8 @@ class GoogleMapsCubit extends Cubit<GoogleMapsStates> {
 
   CameraPosition? initialCameraPosition;
 
-  void onMapCreated(GoogleMapController controller) => mapController = controller;
+  void onMapCreated(GoogleMapController controller) =>
+      mapController = controller;
 
   void onCameraMove(CameraPosition position) {
     currentCancelMoveToken?.cancel("Request canceled due to a new call.");
@@ -100,7 +100,8 @@ class GoogleMapsCubit extends Cubit<GoogleMapsStates> {
     if ((point.latitude > math.min(vertex1.latitude, vertex2.latitude)) &&
         (point.latitude <= math.max(vertex1.latitude, vertex2.latitude)) &&
         (point.longitude <= math.max(vertex1.longitude, vertex2.longitude))) {
-      double slope = (vertex2.longitude - vertex1.longitude) /
+      double slope =
+          (vertex2.longitude - vertex1.longitude) /
           (vertex2.latitude - vertex1.latitude);
       double intersectionLongitude =
           vertex1.longitude + (point.latitude - vertex1.latitude) * slope;
@@ -110,70 +111,67 @@ class GoogleMapsCubit extends Cubit<GoogleMapsStates> {
   }
 
   Future<void> onCameraIdle({LatLng? initialLocation}) async {
-
-    if(initialLocation != null){
+    if (initialLocation != null) {
       initialCameraPosition = CameraPosition(
-          target: initialLocation,
-          zoom: 18.0,
-        );
-    }
-    else{
+        target: initialLocation,
+        zoom: 18.0,
+      );
+    } else {
       initialCameraPosition = CameraPosition(
         target: const LatLng(29.3152704076674, 30.852594673633572),
         zoom: 18.0,
       );
     }
-    if(currentLocation == null){
+    if (currentLocation == null) {
       onCameraMove(initialCameraPosition!);
     }
 
     if (zoom! < 18) {
-      emit(state.copyWith(
-        hintText: 'zoom in to detect your location',
-        canSetLocation: false,
-        loadingPlaceName: false,
-      ));
-    }
-    else {
+      emit(
+        state.copyWith(
+          hintText: 'zoom in to detect your location',
+          canSetLocation: false,
+          loadingPlaceName: false,
+        ),
+      );
+    } else {
       if (isInPolygon(currentLocation!, fayoum)) {
         currentCancelMoveToken = CancelToken();
         getPlaceName();
-      }
-      else {
-        emit(state.copyWith(
-          hintText: "out of our range",
-          canSetLocation: false,
-          loadingPlaceName: false,
-        ));
+      } else {
+        emit(
+          state.copyWith(
+            hintText: "out of our range",
+            canSetLocation: false,
+            loadingPlaceName: false,
+          ),
+        );
       }
     }
   }
 
   Future<void> getCurrentLocation() async {
-
-    final Either<Failure,Position> result = await getUserCurrentPositionUseCase.call();
+    final Either<Failure, Position> result = await getUserCurrentPositionUseCase
+        .call();
 
     return result.fold(
-      (Failure failure){
-        if(failure is !CancelTokenFailure)
-        {
-          if(failure is LocationDisabledFailure) {
+      (Failure failure) {
+        if (failure is! CancelTokenFailure) {
+          if (failure is LocationDisabledFailure) {
             return emit(ShowEnableLocationDialog(previousState: state));
-          }
-          else if(failure is LocationPermissionFailure) {
+          } else if (failure is LocationPermissionFailure) {
             return emit(ShowPermissionDeniedDialog(previousState: state));
-          }
-          else{
+          } else {
             showToast(text: failure.message, state: ToastStates.error);
           }
         }
       },
-      (Position position){
+      (Position position) {
         currentLocation = LatLng(position.latitude, position.longitude);
         mapController!.animateCamera(
           CameraUpdate.newLatLngZoom(
-              LatLng(position.latitude, position.longitude),
-              18
+            LatLng(position.latitude, position.longitude),
+            18,
           ),
         );
       },
@@ -183,21 +181,24 @@ class GoogleMapsCubit extends Cubit<GoogleMapsStates> {
   void toggleMapType() {
     emit(
       state.copyWith(
-        mapType: state.mapType == MapType.normal ? MapType.hybrid : MapType.normal,
+        mapType: state.mapType == MapType.normal
+            ? MapType.hybrid
+            : MapType.normal,
       ),
     );
   }
 
-  Future<void> getPlaceName()async{
-
+  Future<void> getPlaceName() async {
     emit(state.copyWith(loadingPlaceName: true));
 
-    final Either<Failure,String> result = await getPlaceNameUseCase.call(latLng: currentLocation!, currentCancelMoveToken: currentCancelMoveToken!);
+    final Either<Failure, String> result = await getPlaceNameUseCase.call(
+      latLng: currentLocation!,
+      currentCancelMoveToken: currentCancelMoveToken!,
+    );
 
     return result.fold(
-      (Failure failure){
-        if(failure is !CancelTokenFailure)
-        {
+      (Failure failure) {
+        if (failure is! CancelTokenFailure) {
           return emit(
             state.copyWith(
               hintText: failure.message,
@@ -207,7 +208,7 @@ class GoogleMapsCubit extends Cubit<GoogleMapsStates> {
           );
         }
       },
-      (String placeName){
+      (String placeName) {
         emit(
           state.copyWith(
             hintText: placeName,
@@ -219,9 +220,8 @@ class GoogleMapsCubit extends Cubit<GoogleMapsStates> {
     );
   }
 
-  void handleBackFromSearch(selectedPlacePosition)=> mapController!.animateCamera(
-    CameraUpdate.newLatLngZoom(selectedPlacePosition, 18),
-  );
+  void handleBackFromSearch(selectedPlacePosition) => mapController!
+      .animateCamera(CameraUpdate.newLatLngZoom(selectedPlacePosition, 18));
 
   // Future<void> setUserLocation({
   //   required String userLocationName,
@@ -282,11 +282,19 @@ class GoogleMapsCubit extends Cubit<GoogleMapsStates> {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        title: Text(isPermissionDialog ? "Permission Required" : "Location Services Disabled"),
-        content: Text(isPermissionDialog ? "Location permissions are permanently denied. Please enable them from the app settings." : "Please enable location services in Settings."),
+        title: Text(
+          isPermissionDialog
+              ? "Permission Required"
+              : "Location Services Disabled",
+        ),
+        content: Text(
+          isPermissionDialog
+              ? "Location permissions are permanently denied. Please enable them from the app settings."
+              : "Please enable location services in Settings.",
+        ),
         actions: [
           TextButton(
-            onPressed: (){
+            onPressed: () {
               Navigator.of(context).pop();
             },
             child: const Text('Cancel'),
@@ -303,8 +311,11 @@ class GoogleMapsCubit extends Cubit<GoogleMapsStates> {
     );
   }
 
-  Future<void> setUserLocation({required bool isCreateAccount,GoogleMapScreenModel? googleMapScreenModel}) async {
-    if(isCreateAccount){
+  Future<void> setUserLocation({
+    required bool isCreateAccount,
+    GoogleMapScreenModel? googleMapScreenModel,
+  }) async {
+    if (isCreateAccount) {
       emit(
         SetUserLocation(
           previousState: state,
@@ -312,32 +323,31 @@ class GoogleMapsCubit extends Cubit<GoogleMapsStates> {
           userTextLocation: state.hintText,
         ),
       );
-    }
-    else{
-      if(googleMapScreenModel != null){
-
+    } else {
+      if (googleMapScreenModel != null) {
         emit(state.copyWith(isSettingUserLocation: true));
 
         setUserLocationCancelToken?.cancel();
         setUserLocationCancelToken = CancelToken();
 
-        final Either<Failure,Unit> settingUserLocationResult = await setUserLocationUseCase.call(
-          accessToken: AppConstants.accessToken!,
-          locationEntity: LocationEntity(
-            lat: currentLocation!.latitude,
-            lon: currentLocation!.longitude,
-            displayName: state.hintText,
-          ),
-          userId: Constants.user!.id!,
-          cancelToken: setUserLocationCancelToken!,
-        );
+        final Either<Failure, Unit> settingUserLocationResult =
+            await setUserLocationUseCase.call(
+              accessToken: AppConstants.accessToken!,
+              locationEntity: LocationEntity(
+                lat: currentLocation!.latitude,
+                lon: currentLocation!.longitude,
+                displayName: state.hintText,
+              ),
+              userId: Constants.user!.id!,
+              cancelToken: setUserLocationCancelToken!,
+            );
 
         settingUserLocationResult.fold(
-          (Failure failure){
-            showToast(text: failure.message, state: ToastStates.error,);
+          (Failure failure) {
+            showToast(text: failure.message, state: ToastStates.error);
             emit(state.copyWith(isSettingUserLocation: false));
           },
-          (_){
+          (_) {
             Constants.user = UserEntity(
               firstname: Constants.user!.firstname,
               lastname: Constants.user!.lastname,
