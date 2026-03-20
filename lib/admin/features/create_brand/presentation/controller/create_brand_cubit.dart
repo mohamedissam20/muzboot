@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/admin/features/create_brand/presentation/controller/create_brand_states.dart';
 import 'package:shopping/shared/app_constants.dart';
 import 'package:shopping/shared/shared_entities_and_models/partition/partition_entity.dart';
@@ -21,6 +22,13 @@ class CreateBrandCubit extends Cubit<CreateBrandStates> {
       .sl<EmailFormFieldCubit>();
   final PhoneFormFieldCubit brandPhoneCubit = admin_di
       .sl<PhoneFormFieldCubit>();
+
+  final TextEditingController brandDescriptionController =
+      TextEditingController();
+
+  bool locationShake = false;
+
+  LatLng? brandLocation;
 
   Future<void> start({required PartitionEntity partitionEntity}) async {
     emit(state.copyWith(startLoading: Loading()));
