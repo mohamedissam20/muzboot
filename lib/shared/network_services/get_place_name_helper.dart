@@ -1,20 +1,19 @@
 import 'package:dartz/dartz.dart';
-import '../../user/features/google_maps/domain/entities/move_place_entity.dart';
+import '../features/google_maps/domain/entities/move_place_entity.dart';
 import 'package:dio/dio.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/failures/failure_mapper.dart';
 
-class GetPlaceNameHelper{
+class GetPlaceNameHelper {
   final Dio dio;
   GetPlaceNameHelper({required this.dio});
 
-  Future<Either<Failure,String>> getPlaceName({
+  Future<Either<Failure, String>> getPlaceName({
     required LatLng currentLocation,
     required CancelToken cancelToken,
   }) async {
-
-    try{
+    try {
       final Response result = await dio.get(
         "https://nominatim.openstreetmap.org/reverse",
         queryParameters: {
@@ -23,20 +22,20 @@ class GetPlaceNameHelper{
           'format': 'json',
         },
         options: Options(
-          headers: {
-            'User-Agent' : "ShopApp/1.0 (contact: support@shopapp.com)"
-          }
+          headers: {'User-Agent': "ShopApp/1.0 (contact: support@shopapp.com)"},
         ),
         cancelToken: cancelToken,
       );
 
-      PlacesAddresses address = PlacesAddresses.fromJson(result.data!['address']);
+      PlacesAddresses address = PlacesAddresses.fromJson(
+        result.data!['address'],
+      );
 
-      return Right("${address.road ?? ""}، ${address.village ?? ""}، ${address.state ?? ""}");
-
+      return Right(
+        "${address.road ?? ""}، ${address.village ?? ""}، ${address.state ?? ""}",
+      );
     } on Exception catch (e) {
       return Left(FailureMapper.fromException(e));
     }
   }
-
 }

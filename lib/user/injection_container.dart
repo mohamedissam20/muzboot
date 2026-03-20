@@ -72,19 +72,18 @@ import 'package:shopping/user/features/home_layout/data/repository_implementatio
 import 'package:shopping/user/features/splash/data/repository_implementation/splash_repository_implementation.dart';
 import 'package:shopping/shared/features/authentication/domain/use_cases/refresh_token_use_case.dart';
 
-
 import 'package:shopping/user/features/splash/presentation/controller/splash_cubit.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shopping/user/features/authentication/presentation/forget_password/controller/forget_password_cubit.dart';
 import 'package:shopping/user/features/brands/presentation/controller/brands_cubit.dart';
-import 'package:shopping/user/features/google_maps/data/data_source/google_maps_remote_data_source_abstraction.dart';
-import 'package:shopping/user/features/google_maps/data/data_source/google_maps_remote_data_source_implement.dart';
-import 'package:shopping/user/features/google_maps/data/repo_impl/google_maps_repo_implement.dart';
-import 'package:shopping/user/features/google_maps/domain/repo_abstraction/google_maps_repo_abstraction.dart';
-import 'package:shopping/user/features/google_maps/domain/use_cases/set_user_location_use_case.dart';
-import 'package:shopping/user/features/google_maps/presentation/search/controller/search_location_cubit.dart';
+import 'package:shopping/shared/features/google_maps/data/data_source/google_maps_remote_data_source_abstraction.dart';
+import 'package:shopping/shared/features/google_maps/data/data_source/google_maps_remote_data_source_implement.dart';
+import 'package:shopping/shared/features/google_maps/data/repo_impl/google_maps_repo_implement.dart';
+import 'package:shopping/shared/features/google_maps/domain/repo_abstraction/google_maps_repo_abstraction.dart';
+import 'package:shopping/shared/features/google_maps/domain/use_cases/set_user_location_use_case.dart';
+import 'package:shopping/shared/features/google_maps/presentation/search/controller/search_location_cubit.dart';
 import 'package:shopping/user/core/app_cubit/data/data_source/like_and_dislike_remote_data_source_abstraction.dart';
 import 'package:shopping/user/core/app_cubit/data/data_source/like_and_dislike_remote_data_source_implementation.dart';
 import 'package:shopping/user/core/app_cubit/data/repository_implementation/like_and_dislike_repository_implementation.dart';
@@ -155,10 +154,10 @@ import 'features/brands/data/data_source/brands_remote_data_source_implementatio
 import 'features/brands/data/repository_implementation/brands_repository_implementation.dart';
 import 'features/brands/domain/repository_abstraction/brands_repository_abstraction.dart';
 import 'features/brands/domain/use_cases/get_user_brands_use_case.dart';
-import 'features/google_maps/domain/use_cases/get_place_name_use_case.dart';
-import 'features/google_maps/domain/use_cases/get_searched_places_use_case.dart';
-import 'features/google_maps/domain/use_cases/get_user_current_position_use_case.dart';
-import 'features/google_maps/presentation/map/controller/google_maps_cubit.dart';
+import '../shared/features/google_maps/domain/use_cases/get_place_name_use_case.dart';
+import '../shared/features/google_maps/domain/use_cases/get_searched_places_use_case.dart';
+import '../shared/features/google_maps/domain/use_cases/get_user_current_position_use_case.dart';
+import '../shared/features/google_maps/presentation/map/controller/google_maps_cubit.dart';
 
 import 'features/home_layout/presentation/controller/home_layout_cubit.dart';
 import 'features/edit_profile/data/data_source/edit_profile_remote_data_source_abstraction.dart';
@@ -182,23 +181,25 @@ final GetIt sl = GetIt.instance;
 
 //PlayersCubit(getAllPlayersUseCase: GetAllPlayersUseCase(repository: PlayersRepositoryImplementation(playersLocalDataSource: PlayersLocalImplementationWithSQFLite(getHelper: SQFLiteGet(), insertHelper: SQFLiteInsert(), updateHelper: SQFLiteUpdate(), deleteHelper: SQFLiteDelete()),))),
 
-Future<void> init()async{
+Future<void> init() async {
   /// Features
 
   /// 0- App cubit
 
   // Bloc
-  sl.registerLazySingleton<AppCubit>((){
+  sl.registerLazySingleton<AppCubit>(() {
     bool? initialIsDarkTheme;
-    final Either<Failure,dynamic> result = sl<CacheHelper>().getData(key: sl<CacheHelper>().isDarkKey);
+    final Either<Failure, dynamic> result = sl<CacheHelper>().getData(
+      key: sl<CacheHelper>().isDarkKey,
+    );
 
     result.fold(
-          (_) {
-            initialIsDarkTheme = false;
-          },
-          (isDarkBoolValue){
-            initialIsDarkTheme = isDarkBoolValue;
-          },
+      (_) {
+        initialIsDarkTheme = false;
+      },
+      (isDarkBoolValue) {
+        initialIsDarkTheme = isDarkBoolValue;
+      },
     );
 
     final bool initialIsPhoneWidth = 1.sw < 528;
@@ -212,184 +213,369 @@ Future<void> init()async{
   });
 
   // UseCases
-  sl.registerLazySingleton<LikeUseCase>(()=>LikeUseCase(repositoryAbstraction: sl<LikeAndDislikeRepositoryAbstraction>()));
-  sl.registerLazySingleton<UnlikeUseCase>(()=>UnlikeUseCase(repositoryAbstraction: sl<LikeAndDislikeRepositoryAbstraction>()));
-
+  sl.registerLazySingleton<LikeUseCase>(
+    () => LikeUseCase(
+      repositoryAbstraction: sl<LikeAndDislikeRepositoryAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<UnlikeUseCase>(
+    () => UnlikeUseCase(
+      repositoryAbstraction: sl<LikeAndDislikeRepositoryAbstraction>(),
+    ),
+  );
 
   // Repository
-  sl.registerLazySingleton<LikeAndDislikeRepositoryAbstraction>(()=> LikeAndDislikeRepositoryImplementation(likeAndDislikeRemoteDataSourceAbstraction: sl<LikeAndDislikeRemoteDataSourceAbstraction>()));
+  sl.registerLazySingleton<LikeAndDislikeRepositoryAbstraction>(
+    () => LikeAndDislikeRepositoryImplementation(
+      likeAndDislikeRemoteDataSourceAbstraction:
+          sl<LikeAndDislikeRemoteDataSourceAbstraction>(),
+    ),
+  );
 
   //DataSources
-  sl.registerLazySingleton<LikeAndDislikeRemoteDataSourceAbstraction>(()=> LikeAndDislikeRemoteDataSourceImplementation(
-    likeHelper: sl<LikeHelper>(),
-    unlikeHelper: sl<UnlikeHelper>(),
-  ));
+  sl.registerLazySingleton<LikeAndDislikeRemoteDataSourceAbstraction>(
+    () => LikeAndDislikeRemoteDataSourceImplementation(
+      likeHelper: sl<LikeHelper>(),
+      unlikeHelper: sl<UnlikeHelper>(),
+    ),
+  );
 
   /// Select Item
 
   // Blocs
-  sl.registerFactory<SelectProductCubit>(()=>SelectProductCubit(
-    addProductToCartUseCase: sl<AddProductToCartUseCase>(),
-    checkCartProductExistenceUseCase: sl<CheckCartProductExistenceUseCase>(),
-    checkProductExistenceUseCase: sl<CheckProductExistenceUseCase>(),
-    increaseCartProductQuantityUseCase: sl<IncreaseCartProductQuantityUseCase>(),
-  ));
-  sl.registerFactory<SelectOfferCubit>(()=>SelectOfferCubit(
-    checkCartOfferExistenceUseCase: sl<CheckCartOfferExistenceUseCase>(),
-    addOfferToCartUseCase: sl<AddOfferToCartUseCase>(),
-    checkOfferExistenceUseCase: sl<CheckOfferExistenceUseCase>(),
-    checkProductExistenceUseCase: sl<CheckProductExistenceUseCase>(),
-    increaseCartOfferQuantityUseCase: sl<IncreaseCartOfferQuantityUseCase>(),
-  ));
+  sl.registerFactory<SelectProductCubit>(
+    () => SelectProductCubit(
+      addProductToCartUseCase: sl<AddProductToCartUseCase>(),
+      checkCartProductExistenceUseCase: sl<CheckCartProductExistenceUseCase>(),
+      checkProductExistenceUseCase: sl<CheckProductExistenceUseCase>(),
+      increaseCartProductQuantityUseCase:
+          sl<IncreaseCartProductQuantityUseCase>(),
+    ),
+  );
+  sl.registerFactory<SelectOfferCubit>(
+    () => SelectOfferCubit(
+      checkCartOfferExistenceUseCase: sl<CheckCartOfferExistenceUseCase>(),
+      addOfferToCartUseCase: sl<AddOfferToCartUseCase>(),
+      checkOfferExistenceUseCase: sl<CheckOfferExistenceUseCase>(),
+      checkProductExistenceUseCase: sl<CheckProductExistenceUseCase>(),
+      increaseCartOfferQuantityUseCase: sl<IncreaseCartOfferQuantityUseCase>(),
+    ),
+  );
 
   // UseCases
-  sl.registerLazySingleton<AddOfferToCartUseCase>(()=>AddOfferToCartUseCase(repositoryAbstraction: sl<AddToCartRepositoryAbstraction>()));
-  sl.registerLazySingleton<AddProductToCartUseCase>(()=> AddProductToCartUseCase(repositoryAbstraction: sl<AddToCartRepositoryAbstraction>()));
-  sl.registerLazySingleton<CheckCartProductExistenceUseCase>(()=> CheckCartProductExistenceUseCase(repositoryAbstraction: sl<AddToCartRepositoryAbstraction>()));
-  sl.registerLazySingleton<CheckCartOfferExistenceUseCase>(()=> CheckCartOfferExistenceUseCase(repositoryAbstraction: sl<AddToCartRepositoryAbstraction>()));
-  sl.registerLazySingleton<CheckProductExistenceUseCase>(()=> CheckProductExistenceUseCase(repositoryAbstraction: sl<AddToCartRepositoryAbstraction>()));
-  sl.registerLazySingleton<CheckOfferExistenceUseCase>(()=> CheckOfferExistenceUseCase(repositoryAbstraction: sl<AddToCartRepositoryAbstraction>()));
-  sl.registerLazySingleton<IncreaseCartProductQuantityUseCase>(()=> IncreaseCartProductQuantityUseCase(repositoryAbstraction: sl<AddToCartRepositoryAbstraction>()));
-  sl.registerLazySingleton<IncreaseCartOfferQuantityUseCase>(()=> IncreaseCartOfferQuantityUseCase(repositoryAbstraction: sl<AddToCartRepositoryAbstraction>()));
-
+  sl.registerLazySingleton<AddOfferToCartUseCase>(
+    () => AddOfferToCartUseCase(
+      repositoryAbstraction: sl<AddToCartRepositoryAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<AddProductToCartUseCase>(
+    () => AddProductToCartUseCase(
+      repositoryAbstraction: sl<AddToCartRepositoryAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<CheckCartProductExistenceUseCase>(
+    () => CheckCartProductExistenceUseCase(
+      repositoryAbstraction: sl<AddToCartRepositoryAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<CheckCartOfferExistenceUseCase>(
+    () => CheckCartOfferExistenceUseCase(
+      repositoryAbstraction: sl<AddToCartRepositoryAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<CheckProductExistenceUseCase>(
+    () => CheckProductExistenceUseCase(
+      repositoryAbstraction: sl<AddToCartRepositoryAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<CheckOfferExistenceUseCase>(
+    () => CheckOfferExistenceUseCase(
+      repositoryAbstraction: sl<AddToCartRepositoryAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<IncreaseCartProductQuantityUseCase>(
+    () => IncreaseCartProductQuantityUseCase(
+      repositoryAbstraction: sl<AddToCartRepositoryAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<IncreaseCartOfferQuantityUseCase>(
+    () => IncreaseCartOfferQuantityUseCase(
+      repositoryAbstraction: sl<AddToCartRepositoryAbstraction>(),
+    ),
+  );
 
   // Repository
-  sl.registerLazySingleton<AddToCartRepositoryAbstraction>(()=> SelectItemRepositoryImplementation(remoteDataSourceAbstraction: sl<AddToCartRemoteDataSourceAbstraction>()));
+  sl.registerLazySingleton<AddToCartRepositoryAbstraction>(
+    () => SelectItemRepositoryImplementation(
+      remoteDataSourceAbstraction: sl<AddToCartRemoteDataSourceAbstraction>(),
+    ),
+  );
 
   // DataSources
-  sl.registerLazySingleton<AddToCartRemoteDataSourceAbstraction>(()=> SelectItemRemoteDataSourceImplementation(
-    addProductToCartHelper: sl<AddProductToCartHelper>(),
-    addOfferToCartHelper: sl<AddOfferToCartHelper>(),
-    checkProductExistenceHelper: sl<CheckProductExistenceHelper>(),
-    checkOfferExistenceHelper: sl<CheckOfferExistenceHelper>(),
-    increaseCartOfferQuantityHelper: sl<IncreaseCartOfferQuantityHelper>(),
-    increaseCartProductQuantityHelper: sl<IncreaseCartProductQuantityHelper>(),
-    checkCartProductExistenceHelper: sl<CheckCartProductExistenceHelper>(),
-    checkCartOfferExistenceHelper: sl<CheckCartOfferExistenceHelper>(),
-  ));
+  sl.registerLazySingleton<AddToCartRemoteDataSourceAbstraction>(
+    () => SelectItemRemoteDataSourceImplementation(
+      addProductToCartHelper: sl<AddProductToCartHelper>(),
+      addOfferToCartHelper: sl<AddOfferToCartHelper>(),
+      checkProductExistenceHelper: sl<CheckProductExistenceHelper>(),
+      checkOfferExistenceHelper: sl<CheckOfferExistenceHelper>(),
+      increaseCartOfferQuantityHelper: sl<IncreaseCartOfferQuantityHelper>(),
+      increaseCartProductQuantityHelper:
+          sl<IncreaseCartProductQuantityHelper>(),
+      checkCartProductExistenceHelper: sl<CheckCartProductExistenceHelper>(),
+      checkCartOfferExistenceHelper: sl<CheckCartOfferExistenceHelper>(),
+    ),
+  );
 
   /// 1-Authentication
 
-  final authenticationCheckEmailExistingUseCaseInstanceName = "authenticationCheckEmailExistingUseCase";
-  final authenticationCheckPhoneExistingUseCaseInstanceName = "authenticationCheckPhoneExistingUseCase";
-  final authenticationCreateAccountUseCaseInstanceName = "authenticationCreateAccountUseCase";
-  final authenticationLoginWithEmailAndPasswordUseCaseInstanceName = "authenticationLoginWithEmailAndPasswordUseCase";
-  final authenticationSendEmailVerificationUseCaseInstanceName = "authenticationSendEmailVerificationUseCase";
-  final authenticationSendWhatsappVerificationUseCaseInstanceName = "authenticationSendWhatsappVerificationUseCase";
+  final authenticationCheckEmailExistingUseCaseInstanceName =
+      "authenticationCheckEmailExistingUseCase";
+  final authenticationCheckPhoneExistingUseCaseInstanceName =
+      "authenticationCheckPhoneExistingUseCase";
+  final authenticationCreateAccountUseCaseInstanceName =
+      "authenticationCreateAccountUseCase";
+  final authenticationLoginWithEmailAndPasswordUseCaseInstanceName =
+      "authenticationLoginWithEmailAndPasswordUseCase";
+  final authenticationSendEmailVerificationUseCaseInstanceName =
+      "authenticationSendEmailVerificationUseCase";
+  final authenticationSendWhatsappVerificationUseCaseInstanceName =
+      "authenticationSendWhatsappVerificationUseCase";
   final authenticationSetPinUseCaseInstanceName = "authenticationSetPinUseCase";
-  final authenticationSendResetPasswordEmailUseCaseInstanceName = "authenticationSendResetPasswordEmailUseCase";
-  final authenticationGetUserUseCaseInstanceName = "authenticationGetUserUseCase";
-  final authenticationGetLikesUseCaseInstanceName = "authenticationGetLikesUseCase";
-  final authenticationRefreshTokenUseCaseInstanceName = "authenticationRefreshTokenUseCase";
-  final authenticationDeleteFakeAuthAccountUseCaseInstanceName = "authenticationDeleteFakeAuthAccountUseCase";
-  final authenticationDeleteFakeImageUseCaseInstanceName = "authenticationDeleteFakeImageUseCase";
+  final authenticationSendResetPasswordEmailUseCaseInstanceName =
+      "authenticationSendResetPasswordEmailUseCase";
+  final authenticationGetUserUseCaseInstanceName =
+      "authenticationGetUserUseCase";
+  final authenticationGetLikesUseCaseInstanceName =
+      "authenticationGetLikesUseCase";
+  final authenticationRefreshTokenUseCaseInstanceName =
+      "authenticationRefreshTokenUseCase";
+  final authenticationDeleteFakeAuthAccountUseCaseInstanceName =
+      "authenticationDeleteFakeAuthAccountUseCase";
+  final authenticationDeleteFakeImageUseCaseInstanceName =
+      "authenticationDeleteFakeImageUseCase";
 
-  final authenticationRepositoryAbstractionInstanceName = "authenticationRepositoryAbstraction";
+  final authenticationRepositoryAbstractionInstanceName =
+      "authenticationRepositoryAbstraction";
 
-  final authenticationRemoteDataSourceAbstractionInstanceName = "authenticationRemoteDataSourceAbstraction";
+  final authenticationRemoteDataSourceAbstractionInstanceName =
+      "authenticationRemoteDataSourceAbstraction";
 
   // Blocs
-  sl.registerFactory<RegisterCubit>(()=>RegisterCubit(
-    loginWithEmailAndPasswordUseCase: sl<LoginWithEmailAndPasswordUseCase>(instanceName: authenticationLoginWithEmailAndPasswordUseCaseInstanceName),
-    checkEmailExistingUseCase: sl<CheckEmailExistingUseCase>(instanceName: authenticationCheckEmailExistingUseCaseInstanceName),
-    getUserUseCase: sl<GetUserUseCase>(instanceName: authenticationGetUserUseCaseInstanceName),
-    getLikesUseCase: sl<GetLikesUseCase>(instanceName: authenticationGetLikesUseCaseInstanceName),
-    deleteFakeAuthAccountUseCase: sl<DeleteFakeAuthAccountUseCase>(instanceName: authenticationDeleteFakeAuthAccountUseCaseInstanceName),
-    deleteFakeImageUseCase: sl<DeleteFakeImageUseCase>(instanceName: authenticationDeleteFakeImageUseCaseInstanceName),
-  ));
-  sl.registerFactory<CheckMailCubit>(()=>CheckMailCubit(sendEmailVerificationUseCase: sl<SendEmailVerificationUseCase>(instanceName: authenticationSendEmailVerificationUseCaseInstanceName)));
-  sl.registerFactory<CheckPhoneCubit>(()=>CheckPhoneCubit(sendWhatsappVerificationUseCase: sl<SendWhatsappVerificationUseCase>(instanceName: authenticationSendWhatsappVerificationUseCaseInstanceName)));
-  sl.registerFactory<CreateAccountCubit>(()=>CreateAccountCubit(
-    checkPhoneExistingUseCase: sl<CheckPhoneExistingUseCase>(instanceName: authenticationCheckPhoneExistingUseCaseInstanceName),
-    createAccountUseCase: sl<CreateAccountUseCase>(instanceName: authenticationCreateAccountUseCaseInstanceName),
-  ));
-  sl.registerFactory<PaymentPinCubit>(()=>PaymentPinCubit(setPinUseCase: sl<SetPinUseCase>(instanceName: authenticationSetPinUseCaseInstanceName),));
-  sl.registerFactory<ForgetPasswordCubit>(()=>ForgetPasswordCubit(checkEmailExistingUseCase: sl<CheckEmailExistingUseCase>(instanceName: authenticationCheckEmailExistingUseCaseInstanceName),));
-  sl.registerFactory<ResetPasswordCubit>(()=>ResetPasswordCubit(sendResetPasswordEmailUseCase: sl<SendResetPasswordEmailUseCase>(instanceName: authenticationSendResetPasswordEmailUseCaseInstanceName),));
-  sl.registerFactory(()=> RemindMeCubit(
-    refreshTokenUseCase: sl<RefreshTokenUseCase>(instanceName: authenticationRefreshTokenUseCaseInstanceName),
-    getUserUseCase: sl<GetUserUseCase>(instanceName: authenticationGetUserUseCaseInstanceName),
-    getLikesUseCase: sl<GetLikesUseCase>(instanceName: authenticationGetLikesUseCaseInstanceName),
-  ));
+  sl.registerFactory<RegisterCubit>(
+    () => RegisterCubit(
+      loginWithEmailAndPasswordUseCase: sl<LoginWithEmailAndPasswordUseCase>(
+        instanceName:
+            authenticationLoginWithEmailAndPasswordUseCaseInstanceName,
+      ),
+      checkEmailExistingUseCase: sl<CheckEmailExistingUseCase>(
+        instanceName: authenticationCheckEmailExistingUseCaseInstanceName,
+      ),
+      getUserUseCase: sl<GetUserUseCase>(
+        instanceName: authenticationGetUserUseCaseInstanceName,
+      ),
+      getLikesUseCase: sl<GetLikesUseCase>(
+        instanceName: authenticationGetLikesUseCaseInstanceName,
+      ),
+      deleteFakeAuthAccountUseCase: sl<DeleteFakeAuthAccountUseCase>(
+        instanceName: authenticationDeleteFakeAuthAccountUseCaseInstanceName,
+      ),
+      deleteFakeImageUseCase: sl<DeleteFakeImageUseCase>(
+        instanceName: authenticationDeleteFakeImageUseCaseInstanceName,
+      ),
+    ),
+  );
+  sl.registerFactory<CheckMailCubit>(
+    () => CheckMailCubit(
+      sendEmailVerificationUseCase: sl<SendEmailVerificationUseCase>(
+        instanceName: authenticationSendEmailVerificationUseCaseInstanceName,
+      ),
+    ),
+  );
+  sl.registerFactory<CheckPhoneCubit>(
+    () => CheckPhoneCubit(
+      sendWhatsappVerificationUseCase: sl<SendWhatsappVerificationUseCase>(
+        instanceName: authenticationSendWhatsappVerificationUseCaseInstanceName,
+      ),
+    ),
+  );
+  sl.registerFactory<CreateAccountCubit>(
+    () => CreateAccountCubit(
+      checkPhoneExistingUseCase: sl<CheckPhoneExistingUseCase>(
+        instanceName: authenticationCheckPhoneExistingUseCaseInstanceName,
+      ),
+      createAccountUseCase: sl<CreateAccountUseCase>(
+        instanceName: authenticationCreateAccountUseCaseInstanceName,
+      ),
+    ),
+  );
+  sl.registerFactory<PaymentPinCubit>(
+    () => PaymentPinCubit(
+      setPinUseCase: sl<SetPinUseCase>(
+        instanceName: authenticationSetPinUseCaseInstanceName,
+      ),
+    ),
+  );
+  sl.registerFactory<ForgetPasswordCubit>(
+    () => ForgetPasswordCubit(
+      checkEmailExistingUseCase: sl<CheckEmailExistingUseCase>(
+        instanceName: authenticationCheckEmailExistingUseCaseInstanceName,
+      ),
+    ),
+  );
+  sl.registerFactory<ResetPasswordCubit>(
+    () => ResetPasswordCubit(
+      sendResetPasswordEmailUseCase: sl<SendResetPasswordEmailUseCase>(
+        instanceName: authenticationSendResetPasswordEmailUseCaseInstanceName,
+      ),
+    ),
+  );
+  sl.registerFactory(
+    () => RemindMeCubit(
+      refreshTokenUseCase: sl<RefreshTokenUseCase>(
+        instanceName: authenticationRefreshTokenUseCaseInstanceName,
+      ),
+      getUserUseCase: sl<GetUserUseCase>(
+        instanceName: authenticationGetUserUseCaseInstanceName,
+      ),
+      getLikesUseCase: sl<GetLikesUseCase>(
+        instanceName: authenticationGetLikesUseCaseInstanceName,
+      ),
+    ),
+  );
 
   // UseCases
   sl.registerLazySingleton<CheckEmailExistingUseCase>(
-    ()=> CheckEmailExistingUseCase(repoAbstraction: sl<AuthenticationRepoAbstraction>(instanceName: authenticationRepositoryAbstractionInstanceName)),
+    () => CheckEmailExistingUseCase(
+      repoAbstraction: sl<AuthenticationRepoAbstraction>(
+        instanceName: authenticationRepositoryAbstractionInstanceName,
+      ),
+    ),
     instanceName: authenticationCheckEmailExistingUseCaseInstanceName,
   );
   sl.registerLazySingleton<CheckPhoneExistingUseCase>(
-    ()=> CheckPhoneExistingUseCase(repoAbstraction: sl<AuthenticationRepoAbstraction>(instanceName: authenticationRepositoryAbstractionInstanceName)),
+    () => CheckPhoneExistingUseCase(
+      repoAbstraction: sl<AuthenticationRepoAbstraction>(
+        instanceName: authenticationRepositoryAbstractionInstanceName,
+      ),
+    ),
     instanceName: authenticationCheckPhoneExistingUseCaseInstanceName,
   );
   sl.registerLazySingleton<CreateAccountUseCase>(
-    ()=> CreateAccountUseCase(repoAbstraction: sl<AuthenticationRepoAbstraction>(instanceName: authenticationRepositoryAbstractionInstanceName)),
+    () => CreateAccountUseCase(
+      repoAbstraction: sl<AuthenticationRepoAbstraction>(
+        instanceName: authenticationRepositoryAbstractionInstanceName,
+      ),
+    ),
     instanceName: authenticationCreateAccountUseCaseInstanceName,
   );
   sl.registerLazySingleton<LoginWithEmailAndPasswordUseCase>(
-    ()=> LoginWithEmailAndPasswordUseCase(repoAbstraction: sl<AuthenticationRepoAbstraction>(instanceName: authenticationRepositoryAbstractionInstanceName)),
+    () => LoginWithEmailAndPasswordUseCase(
+      repoAbstraction: sl<AuthenticationRepoAbstraction>(
+        instanceName: authenticationRepositoryAbstractionInstanceName,
+      ),
+    ),
     instanceName: authenticationLoginWithEmailAndPasswordUseCaseInstanceName,
   );
   sl.registerLazySingleton<SendEmailVerificationUseCase>(
-    ()=> SendEmailVerificationUseCase(repoAbstraction: sl<AuthenticationRepoAbstraction>(instanceName: authenticationRepositoryAbstractionInstanceName)),
+    () => SendEmailVerificationUseCase(
+      repoAbstraction: sl<AuthenticationRepoAbstraction>(
+        instanceName: authenticationRepositoryAbstractionInstanceName,
+      ),
+    ),
     instanceName: authenticationSendEmailVerificationUseCaseInstanceName,
   );
   sl.registerLazySingleton<SendWhatsappVerificationUseCase>(
-    ()=> SendWhatsappVerificationUseCase(repoAbstraction: sl<AuthenticationRepoAbstraction>(instanceName: authenticationRepositoryAbstractionInstanceName)),
+    () => SendWhatsappVerificationUseCase(
+      repoAbstraction: sl<AuthenticationRepoAbstraction>(
+        instanceName: authenticationRepositoryAbstractionInstanceName,
+      ),
+    ),
     instanceName: authenticationSendWhatsappVerificationUseCaseInstanceName,
   );
   sl.registerLazySingleton<SetPinUseCase>(
-    ()=> SetPinUseCase(repoAbstraction: sl<AuthenticationRepoAbstraction>(instanceName: authenticationRepositoryAbstractionInstanceName)),
+    () => SetPinUseCase(
+      repoAbstraction: sl<AuthenticationRepoAbstraction>(
+        instanceName: authenticationRepositoryAbstractionInstanceName,
+      ),
+    ),
     instanceName: authenticationSetPinUseCaseInstanceName,
   );
   sl.registerLazySingleton<SendResetPasswordEmailUseCase>(
-    ()=> SendResetPasswordEmailUseCase(repoAbstraction: sl<AuthenticationRepoAbstraction>(instanceName: authenticationRepositoryAbstractionInstanceName)),
+    () => SendResetPasswordEmailUseCase(
+      repoAbstraction: sl<AuthenticationRepoAbstraction>(
+        instanceName: authenticationRepositoryAbstractionInstanceName,
+      ),
+    ),
     instanceName: authenticationSendResetPasswordEmailUseCaseInstanceName,
   );
   sl.registerLazySingleton<GetUserUseCase>(
-    ()=>GetUserUseCase(repositoryAbstraction: sl<AuthenticationRepoAbstraction>(instanceName: authenticationRepositoryAbstractionInstanceName)),
+    () => GetUserUseCase(
+      repositoryAbstraction: sl<AuthenticationRepoAbstraction>(
+        instanceName: authenticationRepositoryAbstractionInstanceName,
+      ),
+    ),
     instanceName: authenticationGetUserUseCaseInstanceName,
   );
   sl.registerLazySingleton<GetLikesUseCase>(
-    ()=>GetLikesUseCase(repositoryAbstraction: sl<AuthenticationRepoAbstraction>(instanceName: authenticationRepositoryAbstractionInstanceName)),
+    () => GetLikesUseCase(
+      repositoryAbstraction: sl<AuthenticationRepoAbstraction>(
+        instanceName: authenticationRepositoryAbstractionInstanceName,
+      ),
+    ),
     instanceName: authenticationGetLikesUseCaseInstanceName,
   );
   sl.registerLazySingleton<RefreshTokenUseCase>(
-    ()=>RefreshTokenUseCase(repoAbstraction: sl<AuthenticationRepoAbstraction>(instanceName: authenticationRepositoryAbstractionInstanceName)),
+    () => RefreshTokenUseCase(
+      repoAbstraction: sl<AuthenticationRepoAbstraction>(
+        instanceName: authenticationRepositoryAbstractionInstanceName,
+      ),
+    ),
     instanceName: authenticationRefreshTokenUseCaseInstanceName,
   );
   sl.registerLazySingleton<DeleteFakeAuthAccountUseCase>(
-    ()=>DeleteFakeAuthAccountUseCase(repositoryAbstraction: sl<AuthenticationRepoAbstraction>(instanceName: authenticationRepositoryAbstractionInstanceName)),
+    () => DeleteFakeAuthAccountUseCase(
+      repositoryAbstraction: sl<AuthenticationRepoAbstraction>(
+        instanceName: authenticationRepositoryAbstractionInstanceName,
+      ),
+    ),
     instanceName: authenticationDeleteFakeAuthAccountUseCaseInstanceName,
   );
   sl.registerLazySingleton<DeleteFakeImageUseCase>(
-    ()=>DeleteFakeImageUseCase(repositoryAbstraction: sl<AuthenticationRepoAbstraction>(instanceName: authenticationRepositoryAbstractionInstanceName)),
+    () => DeleteFakeImageUseCase(
+      repositoryAbstraction: sl<AuthenticationRepoAbstraction>(
+        instanceName: authenticationRepositoryAbstractionInstanceName,
+      ),
+    ),
     instanceName: authenticationDeleteFakeImageUseCaseInstanceName,
   );
 
   //Repository
   sl.registerLazySingleton<AuthenticationRepoAbstraction>(
-        ()=> AuthenticationRepoImpl(
-          authenticationRemoteDataSourceAbstraction: sl<AuthenticationRemoteDataSourceAbstraction>(instanceName: authenticationRemoteDataSourceAbstractionInstanceName),
-        ),
+    () => AuthenticationRepoImpl(
+      authenticationRemoteDataSourceAbstraction:
+          sl<AuthenticationRemoteDataSourceAbstraction>(
+            instanceName: authenticationRemoteDataSourceAbstractionInstanceName,
+          ),
+    ),
     instanceName: authenticationRepositoryAbstractionInstanceName,
   );
 
   //DataSources
   sl.registerLazySingleton<AuthenticationRemoteDataSourceAbstraction>(
-        ()=> AuthenticationRemoteDataSourceImplementation(
-        checkEmailExistenceHelper: sl<CheckEmailExistenceHelper>(),
-        checkPhoneExistenceHelper: sl<CheckPhoneExistenceHelper>(),
-        sendEmailVerificationHelper: sl<SendEmailVerificationHelper>(),
-        sendWhatsappVerificationHelper: sl<SendWhatsappVerificationHelper>(),
-        setPinHelper: sl<SetPinHelper>(),
-        loginHelper: sl<LoginHelper>(),
-        createAccountHelper: sl<CreateAccountHelper>(),
-        sendResetPasswordEmailHelper: sl<SendResetPasswordEmailHelper>(),
-        getLikesHelper: sl<GetLikesHelper>(),
-        getUserHelper: sl<GetUserHelper>(),
-        deleteFakeAuthAccountHelper: sl<DeleteFakeAuthAccountHelper>(),
-        deleteFakeImageHelper: sl<DeleteFakeImageHelper>(),
-        refreshTokenHelper: sl<RefreshTokenHelper>()
+    () => AuthenticationRemoteDataSourceImplementation(
+      checkEmailExistenceHelper: sl<CheckEmailExistenceHelper>(),
+      checkPhoneExistenceHelper: sl<CheckPhoneExistenceHelper>(),
+      sendEmailVerificationHelper: sl<SendEmailVerificationHelper>(),
+      sendWhatsappVerificationHelper: sl<SendWhatsappVerificationHelper>(),
+      setPinHelper: sl<SetPinHelper>(),
+      loginHelper: sl<LoginHelper>(),
+      createAccountHelper: sl<CreateAccountHelper>(),
+      sendResetPasswordEmailHelper: sl<SendResetPasswordEmailHelper>(),
+      getLikesHelper: sl<GetLikesHelper>(),
+      getUserHelper: sl<GetUserHelper>(),
+      deleteFakeAuthAccountHelper: sl<DeleteFakeAuthAccountHelper>(),
+      deleteFakeImageHelper: sl<DeleteFakeImageHelper>(),
+      refreshTokenHelper: sl<RefreshTokenHelper>(),
     ),
     instanceName: authenticationRemoteDataSourceAbstractionInstanceName,
   );
@@ -402,118 +588,199 @@ Future<void> init()async{
 
   final splashRepositoryAbstractionInstanceName = "splashRepositoryAbstraction";
 
-  final splashRemoteDataSourceAbstractionInstanceName = "splashRemoteDataSourceAbstraction";
+  final splashRemoteDataSourceAbstractionInstanceName =
+      "splashRemoteDataSourceAbstraction";
 
   // Blocs
-  sl.registerFactory<SplashCubit>(()=>SplashCubit(
-    refreshTokenUseCase: sl<RefreshTokenUseCase>(instanceName: splashRefreshTokenUseCaseInstanceName,),
-    getUserUseCase: sl<GetUserUseCase>(instanceName: splashGetUserUseCaseInstanceName,),
-    getLikesUseCase: sl<GetLikesUseCase>(instanceName: splashGetLikesUseCaseInstanceName,),
-  ));
+  sl.registerFactory<SplashCubit>(
+    () => SplashCubit(
+      refreshTokenUseCase: sl<RefreshTokenUseCase>(
+        instanceName: splashRefreshTokenUseCaseInstanceName,
+      ),
+      getUserUseCase: sl<GetUserUseCase>(
+        instanceName: splashGetUserUseCaseInstanceName,
+      ),
+      getLikesUseCase: sl<GetLikesUseCase>(
+        instanceName: splashGetLikesUseCaseInstanceName,
+      ),
+    ),
+  );
 
   // UseCases
   sl.registerLazySingleton<GetUserUseCase>(
-          ()=>GetUserUseCase(repositoryAbstraction: sl<AuthenticationRepoAbstraction>(instanceName: splashRepositoryAbstractionInstanceName)),
-      instanceName: splashGetUserUseCaseInstanceName,
+    () => GetUserUseCase(
+      repositoryAbstraction: sl<AuthenticationRepoAbstraction>(
+        instanceName: splashRepositoryAbstractionInstanceName,
+      ),
+    ),
+    instanceName: splashGetUserUseCaseInstanceName,
   );
   sl.registerLazySingleton<GetLikesUseCase>(
-          ()=>GetLikesUseCase(repositoryAbstraction: sl<AuthenticationRepoAbstraction>(instanceName: splashRepositoryAbstractionInstanceName)),
-      instanceName: splashGetLikesUseCaseInstanceName,
+    () => GetLikesUseCase(
+      repositoryAbstraction: sl<AuthenticationRepoAbstraction>(
+        instanceName: splashRepositoryAbstractionInstanceName,
+      ),
+    ),
+    instanceName: splashGetLikesUseCaseInstanceName,
   );
   sl.registerLazySingleton<RefreshTokenUseCase>(
-          ()=>RefreshTokenUseCase(repoAbstraction: sl<AuthenticationRepoAbstraction>(instanceName: splashRepositoryAbstractionInstanceName)),
-      instanceName: splashRefreshTokenUseCaseInstanceName,
+    () => RefreshTokenUseCase(
+      repoAbstraction: sl<AuthenticationRepoAbstraction>(
+        instanceName: splashRepositoryAbstractionInstanceName,
+      ),
+    ),
+    instanceName: splashRefreshTokenUseCaseInstanceName,
   );
 
   //Repository
   sl.registerLazySingleton<AuthenticationRepoAbstraction>(
-        ()=> SplashRepositoryImplementation(
-          remoteDataSourceAbstraction: sl<AuthenticationRemoteDataSourceAbstraction>(instanceName: splashRemoteDataSourceAbstractionInstanceName),
-        ),
+    () => SplashRepositoryImplementation(
+      remoteDataSourceAbstraction:
+          sl<AuthenticationRemoteDataSourceAbstraction>(
+            instanceName: splashRemoteDataSourceAbstractionInstanceName,
+          ),
+    ),
     instanceName: splashRepositoryAbstractionInstanceName,
   );
 
   //DataSources
   sl.registerLazySingleton<AuthenticationRemoteDataSourceAbstraction>(
-        ()=> SplashRemoteDataSourceImplementation(
-          refreshTokenHelper: sl<RefreshTokenHelper>(),
-          getUserHelper: sl<GetUserHelper>(),
-          getLikesHelper: sl<GetLikesHelper>(),
-        ),
+    () => SplashRemoteDataSourceImplementation(
+      refreshTokenHelper: sl<RefreshTokenHelper>(),
+      getUserHelper: sl<GetUserHelper>(),
+      getLikesHelper: sl<GetLikesHelper>(),
+    ),
     instanceName: splashRemoteDataSourceAbstractionInstanceName,
   );
 
   /// 3-Google Maps
 
   // Blocs
-  sl.registerFactory<GoogleMapsCubit>(()=> GoogleMapsCubit(
-    getPlaceNameUseCase: sl<GetPlaceNameUseCase>(),
-    getUserCurrentPositionUseCase: sl<GetUserCurrentPositionUseCase>(),
-    setUserLocationUseCase: sl<SetUserLocationUseCase>(),
-  ));
-  sl.registerFactory<SearchLocationCubit>(()=> SearchLocationCubit(getSearchedPlacesUseCase: sl<GetSearchedPlacesUseCase>()));
+  sl.registerFactory<GoogleMapsCubit>(
+    () => GoogleMapsCubit(
+      getPlaceNameUseCase: sl<GetPlaceNameUseCase>(),
+      getUserCurrentPositionUseCase: sl<GetUserCurrentPositionUseCase>(),
+      setUserLocationUseCase: sl<SetUserLocationUseCase>(),
+    ),
+  );
+  sl.registerFactory<SearchLocationCubit>(
+    () => SearchLocationCubit(
+      getSearchedPlacesUseCase: sl<GetSearchedPlacesUseCase>(),
+    ),
+  );
 
   // UseCases
-  sl.registerLazySingleton<GetPlaceNameUseCase>(()=> GetPlaceNameUseCase(repoAbstraction: sl<GoogleMapsRepoAbstraction>()));
-  sl.registerLazySingleton<GetSearchedPlacesUseCase>(()=> GetSearchedPlacesUseCase(repoAbstraction: sl<GoogleMapsRepoAbstraction>()));
-  sl.registerLazySingleton<GetUserCurrentPositionUseCase>(()=> GetUserCurrentPositionUseCase(repoAbstraction: sl<GoogleMapsRepoAbstraction>()));
-  sl.registerLazySingleton<SetUserLocationUseCase>(()=> SetUserLocationUseCase(repoAbstraction: sl<GoogleMapsRepoAbstraction>()));
+  sl.registerLazySingleton<GetPlaceNameUseCase>(
+    () => GetPlaceNameUseCase(repoAbstraction: sl<GoogleMapsRepoAbstraction>()),
+  );
+  sl.registerLazySingleton<GetSearchedPlacesUseCase>(
+    () => GetSearchedPlacesUseCase(
+      repoAbstraction: sl<GoogleMapsRepoAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<GetUserCurrentPositionUseCase>(
+    () => GetUserCurrentPositionUseCase(
+      repoAbstraction: sl<GoogleMapsRepoAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<SetUserLocationUseCase>(
+    () => SetUserLocationUseCase(
+      repoAbstraction: sl<GoogleMapsRepoAbstraction>(),
+    ),
+  );
 
   // Repository
-  sl.registerLazySingleton<GoogleMapsRepoAbstraction>(()=> GoogleMapsRepoImplement(googleMapsRemoteDataSourceAbstraction: sl<GoogleMapsRemoteDataSourceAbstraction>()));
+  sl.registerLazySingleton<GoogleMapsRepoAbstraction>(
+    () => GoogleMapsRepoImplement(
+      googleMapsRemoteDataSourceAbstraction:
+          sl<GoogleMapsRemoteDataSourceAbstraction>(),
+    ),
+  );
 
   // DataSources
-  sl.registerLazySingleton<GoogleMapsRemoteDataSourceAbstraction>(()=> GoogleMapsRemoteDataSourceImplement(getUserCurrentPositionHelper: sl<GetUserCurrentPositionHelper>(), getPlaceNameHelper: sl<GetPlaceNameHelper>(), getSearchedPlacesHelper: sl<GetSearchedPlacesHelper>(),setUserLocationHelper: sl<SetUserLocationHelper>()));
+  sl.registerLazySingleton<GoogleMapsRemoteDataSourceAbstraction>(
+    () => GoogleMapsRemoteDataSourceImplement(
+      getUserCurrentPositionHelper: sl<GetUserCurrentPositionHelper>(),
+      getPlaceNameHelper: sl<GetPlaceNameHelper>(),
+      getSearchedPlacesHelper: sl<GetSearchedPlacesHelper>(),
+      setUserLocationHelper: sl<SetUserLocationHelper>(),
+    ),
+  );
 
   /// 4-Home Layout
 
-  final homeLayoutRefreshTokenUseCaseInstanceName = "homeLayoutRefreshTokenUseCase";
+  final homeLayoutRefreshTokenUseCaseInstanceName =
+      "homeLayoutRefreshTokenUseCase";
   final homeLayoutGetUserUseCaseInstanceName = "homeLayoutGetUserUseCase";
   final homeLayoutGetLikesUseCaseInstanceName = "homeLayoutGetLikesUseCase";
 
-  final homeLayoutRepositoryAbstractionInstanceName = "homeLayoutRepositoryAbstraction";
+  final homeLayoutRepositoryAbstractionInstanceName =
+      "homeLayoutRepositoryAbstraction";
 
-  final homeLayoutRemoteDataSourceAbstractionInstanceName = "homeLayoutRemoteDataSourceAbstraction";
+  final homeLayoutRemoteDataSourceAbstractionInstanceName =
+      "homeLayoutRemoteDataSourceAbstraction";
 
   // Bloc
-  sl.registerFactory<HomeLayoutCubit>(()=> HomeLayoutCubit(
-    refreshTokenUseCase: sl<RefreshTokenUseCase>(instanceName: homeLayoutRefreshTokenUseCaseInstanceName,),
-    getUserUseCase: sl<GetUserUseCase>(instanceName: homeLayoutGetUserUseCaseInstanceName,),
-    getLikesUseCase: sl<GetLikesUseCase>(instanceName: homeLayoutGetLikesUseCaseInstanceName,),
-  ));
+  sl.registerFactory<HomeLayoutCubit>(
+    () => HomeLayoutCubit(
+      refreshTokenUseCase: sl<RefreshTokenUseCase>(
+        instanceName: homeLayoutRefreshTokenUseCaseInstanceName,
+      ),
+      getUserUseCase: sl<GetUserUseCase>(
+        instanceName: homeLayoutGetUserUseCaseInstanceName,
+      ),
+      getLikesUseCase: sl<GetLikesUseCase>(
+        instanceName: homeLayoutGetLikesUseCaseInstanceName,
+      ),
+    ),
+  );
 
   // UseCases
   sl.registerLazySingleton<GetUserUseCase>(
-          ()=>GetUserUseCase(repositoryAbstraction: sl<AuthenticationRepoAbstraction>(instanceName: homeLayoutRepositoryAbstractionInstanceName)),
-      instanceName: homeLayoutGetUserUseCaseInstanceName,
+    () => GetUserUseCase(
+      repositoryAbstraction: sl<AuthenticationRepoAbstraction>(
+        instanceName: homeLayoutRepositoryAbstractionInstanceName,
+      ),
+    ),
+    instanceName: homeLayoutGetUserUseCaseInstanceName,
   );
   sl.registerLazySingleton<GetLikesUseCase>(
-          ()=>GetLikesUseCase(repositoryAbstraction: sl<AuthenticationRepoAbstraction>(instanceName: homeLayoutRepositoryAbstractionInstanceName)),
-      instanceName: homeLayoutGetLikesUseCaseInstanceName,
+    () => GetLikesUseCase(
+      repositoryAbstraction: sl<AuthenticationRepoAbstraction>(
+        instanceName: homeLayoutRepositoryAbstractionInstanceName,
+      ),
+    ),
+    instanceName: homeLayoutGetLikesUseCaseInstanceName,
   );
   sl.registerLazySingleton<RefreshTokenUseCase>(
-          ()=>RefreshTokenUseCase(repoAbstraction: sl<AuthenticationRepoAbstraction>(instanceName: homeLayoutRepositoryAbstractionInstanceName)),
-      instanceName: homeLayoutRefreshTokenUseCaseInstanceName,
+    () => RefreshTokenUseCase(
+      repoAbstraction: sl<AuthenticationRepoAbstraction>(
+        instanceName: homeLayoutRepositoryAbstractionInstanceName,
+      ),
+    ),
+    instanceName: homeLayoutRefreshTokenUseCaseInstanceName,
   );
 
   // Repository
   sl.registerLazySingleton<AuthenticationRepoAbstraction>(
-        ()=> HomeLayoutRepositoryImplementation(
-          remoteDataSourceAbstraction: sl<AuthenticationRemoteDataSourceAbstraction>(instanceName: homeLayoutRemoteDataSourceAbstractionInstanceName),
-        ),
+    () => HomeLayoutRepositoryImplementation(
+      remoteDataSourceAbstraction:
+          sl<AuthenticationRemoteDataSourceAbstraction>(
+            instanceName: homeLayoutRemoteDataSourceAbstractionInstanceName,
+          ),
+    ),
     instanceName: homeLayoutRepositoryAbstractionInstanceName,
   );
 
   // DataSources
   sl.registerLazySingleton<AuthenticationRemoteDataSourceAbstraction>(
-        ()=> HomeLayoutRemoteDataSourceImplementation(
-          refreshTokenHelper: sl<RefreshTokenHelper>(),
-          getUserHelper: sl<GetUserHelper>(),
-          getLikesHelper: sl<GetLikesHelper>(),
-        ),
+    () => HomeLayoutRemoteDataSourceImplementation(
+      refreshTokenHelper: sl<RefreshTokenHelper>(),
+      getUserHelper: sl<GetUserHelper>(),
+      getLikesHelper: sl<GetLikesHelper>(),
+    ),
     instanceName: homeLayoutRemoteDataSourceAbstractionInstanceName,
   );
-
 
   /// 5-Home
 
@@ -522,63 +789,93 @@ Future<void> init()async{
 
   final homeRepositoryAbstractionInstanceName = "homeRepositoryAbstraction";
 
-  final homeRemoteDataSourceAbstractionInstanceName = "homeRemoteDataSourceAbstraction";
+  final homeRemoteDataSourceAbstractionInstanceName =
+      "homeRemoteDataSourceAbstraction";
 
   // Blocs
-  sl.registerFactory<HomeCubit>(()=> HomeCubit(
-    getProductUseCase: sl<GetProductUseCase>(instanceName: homeGetProductUseCaseInstanceName),
-    getOfferUseCase: sl<GetOfferUseCase>(instanceName: homeGetOfferUseCaseInstanceName),
-    getBannersUseCase: sl<GetBannersUseCase>(),
-    getPartitionsUseCase: sl<GetPartitionsUseCase>(),
-    getTopRatedUseCase: sl<GetTopRatedUseCase>(),
-  ));
+  sl.registerFactory<HomeCubit>(
+    () => HomeCubit(
+      getProductUseCase: sl<GetProductUseCase>(
+        instanceName: homeGetProductUseCaseInstanceName,
+      ),
+      getOfferUseCase: sl<GetOfferUseCase>(
+        instanceName: homeGetOfferUseCaseInstanceName,
+      ),
+      getBannersUseCase: sl<GetBannersUseCase>(),
+      getPartitionsUseCase: sl<GetPartitionsUseCase>(),
+      getTopRatedUseCase: sl<GetTopRatedUseCase>(),
+    ),
+  );
 
   // UseCases
-  sl.registerLazySingleton<GetPartitionsUseCase>(()=>GetPartitionsUseCase(repositoryAbstraction: sl<HomeRepositoryAbstraction>()));
-  sl.registerLazySingleton<GetBannersUseCase>(()=>GetBannersUseCase(repositoryAbstraction: sl<HomeRepositoryAbstraction>()));
-  sl.registerLazySingleton<GetTopRatedUseCase>(()=>GetTopRatedUseCase(repositoryAbstraction: sl<HomeRepositoryAbstraction>()));
+  sl.registerLazySingleton<GetPartitionsUseCase>(
+    () => GetPartitionsUseCase(
+      repositoryAbstraction: sl<HomeRepositoryAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<GetBannersUseCase>(
+    () => GetBannersUseCase(
+      repositoryAbstraction: sl<HomeRepositoryAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<GetTopRatedUseCase>(
+    () => GetTopRatedUseCase(
+      repositoryAbstraction: sl<HomeRepositoryAbstraction>(),
+    ),
+  );
   sl.registerLazySingleton<GetProductUseCase>(
-    ()=>GetProductUseCase(repositoryAbstraction: sl<GetItemRepositoryAbstraction>(instanceName: homeRepositoryAbstractionInstanceName)),
-    instanceName: homeGetProductUseCaseInstanceName
+    () => GetProductUseCase(
+      repositoryAbstraction: sl<GetItemRepositoryAbstraction>(
+        instanceName: homeRepositoryAbstractionInstanceName,
+      ),
+    ),
+    instanceName: homeGetProductUseCaseInstanceName,
   );
   sl.registerLazySingleton<GetOfferUseCase>(
-    ()=>GetOfferUseCase(repositoryAbstraction: sl<GetItemRepositoryAbstraction>(instanceName: homeRepositoryAbstractionInstanceName)),
-    instanceName: homeGetOfferUseCaseInstanceName
+    () => GetOfferUseCase(
+      repositoryAbstraction: sl<GetItemRepositoryAbstraction>(
+        instanceName: homeRepositoryAbstractionInstanceName,
+      ),
+    ),
+    instanceName: homeGetOfferUseCaseInstanceName,
   );
   // Repository
   sl.registerLazySingleton<HomeRepositoryImplementation>(
-        () => HomeRepositoryImplementation(
-          homeRemoteDataSourceAbstraction: sl<HomeRemoteDataSourceAbstraction>(),
-          getItemsRemoteDataSourceAbstraction: sl<GetItemRemoteDataSourceAbstraction>(instanceName: homeRemoteDataSourceAbstractionInstanceName,),
-        ),
+    () => HomeRepositoryImplementation(
+      homeRemoteDataSourceAbstraction: sl<HomeRemoteDataSourceAbstraction>(),
+      getItemsRemoteDataSourceAbstraction:
+          sl<GetItemRemoteDataSourceAbstraction>(
+            instanceName: homeRemoteDataSourceAbstractionInstanceName,
+          ),
+    ),
   );
 
   sl.registerLazySingleton<HomeRepositoryAbstraction>(
-        () => sl<HomeRepositoryImplementation>(),
+    () => sl<HomeRepositoryImplementation>(),
   );
 
   sl.registerLazySingleton<GetItemRepositoryAbstraction>(
-        () => sl<HomeRepositoryImplementation>(),
+    () => sl<HomeRepositoryImplementation>(),
     instanceName: homeRepositoryAbstractionInstanceName,
   );
 
   // DataSources
   sl.registerLazySingleton<HomeRemoteDataSourceImplementation>(
-        ()=> HomeRemoteDataSourceImplementation(
-          getBannersHelper: sl<GetBannersHelper>(),
-          getPartitionsHelper: sl<GetPartitionsHelper>(),
-          getTopRatedHelper: sl<GetTopRatedHelper>(),
-          getProductHelper: sl<GetProductHelper>(),
-          getOfferHelper: sl<GetOfferHelper>(),
-        ),
+    () => HomeRemoteDataSourceImplementation(
+      getBannersHelper: sl<GetBannersHelper>(),
+      getPartitionsHelper: sl<GetPartitionsHelper>(),
+      getTopRatedHelper: sl<GetTopRatedHelper>(),
+      getProductHelper: sl<GetProductHelper>(),
+      getOfferHelper: sl<GetOfferHelper>(),
+    ),
   );
 
   sl.registerLazySingleton<HomeRemoteDataSourceAbstraction>(
-        ()=> sl<HomeRemoteDataSourceImplementation>(),
+    () => sl<HomeRemoteDataSourceImplementation>(),
   );
 
   sl.registerLazySingleton<GetItemRemoteDataSourceAbstraction>(
-        ()=> sl<HomeRemoteDataSourceImplementation>(),
+    () => sl<HomeRemoteDataSourceImplementation>(),
     instanceName: homeRemoteDataSourceAbstractionInstanceName,
   );
 
@@ -587,177 +884,266 @@ Future<void> init()async{
   final favoriteGetProductUseCaseInstanceName = "favoriteGetProductUseCase";
   final favoriteGetOfferUseCaseInstanceName = "favoriteGetOfferUseCase";
 
-  final favoriteRepositoryAbstractionInstanceName = "favoriteRepositoryAbstraction";
+  final favoriteRepositoryAbstractionInstanceName =
+      "favoriteRepositoryAbstraction";
 
-  final favoriteRemoteDataSourceAbstractionInstanceName = "favoriteRemoteDataSourceAbstraction";
+  final favoriteRemoteDataSourceAbstractionInstanceName =
+      "favoriteRemoteDataSourceAbstraction";
 
   // Blocs
-  sl.registerFactory<FavoriteCubit>(()=> FavoriteCubit(
-    getOfferUseCase: sl<GetOfferUseCase>(instanceName: favoriteGetOfferUseCaseInstanceName),
-    getProductUseCase: sl<GetProductUseCase>(instanceName: favoriteGetProductUseCaseInstanceName),
-    deleteFakeLikeUseCase: sl<DeleteFakeLikeUseCase>(),
-  ));
+  sl.registerFactory<FavoriteCubit>(
+    () => FavoriteCubit(
+      getOfferUseCase: sl<GetOfferUseCase>(
+        instanceName: favoriteGetOfferUseCaseInstanceName,
+      ),
+      getProductUseCase: sl<GetProductUseCase>(
+        instanceName: favoriteGetProductUseCaseInstanceName,
+      ),
+      deleteFakeLikeUseCase: sl<DeleteFakeLikeUseCase>(),
+    ),
+  );
 
   // UseCases
   sl.registerLazySingleton<GetProductUseCase>(
-          ()=>GetProductUseCase(repositoryAbstraction: sl<GetItemRepositoryAbstraction>(instanceName: favoriteRepositoryAbstractionInstanceName)),
-      instanceName: favoriteGetProductUseCaseInstanceName
+    () => GetProductUseCase(
+      repositoryAbstraction: sl<GetItemRepositoryAbstraction>(
+        instanceName: favoriteRepositoryAbstractionInstanceName,
+      ),
+    ),
+    instanceName: favoriteGetProductUseCaseInstanceName,
   );
   sl.registerLazySingleton<GetOfferUseCase>(
-          ()=>GetOfferUseCase(repositoryAbstraction: sl<GetItemRepositoryAbstraction>(instanceName: favoriteRepositoryAbstractionInstanceName)),
-      instanceName: favoriteGetOfferUseCaseInstanceName
+    () => GetOfferUseCase(
+      repositoryAbstraction: sl<GetItemRepositoryAbstraction>(
+        instanceName: favoriteRepositoryAbstractionInstanceName,
+      ),
+    ),
+    instanceName: favoriteGetOfferUseCaseInstanceName,
   );
-  sl.registerLazySingleton<DeleteFakeLikeUseCase>(()=>DeleteFakeLikeUseCase(repositoryAbstraction: sl<FavoriteRepositoryAbstraction>()));
+  sl.registerLazySingleton<DeleteFakeLikeUseCase>(
+    () => DeleteFakeLikeUseCase(
+      repositoryAbstraction: sl<FavoriteRepositoryAbstraction>(),
+    ),
+  );
 
   // Repository
   sl.registerLazySingleton<FavoriteRepositoryImplementation>(
-        () => FavoriteRepositoryImplementation(
-          favoriteRemoteDataSourceAbstraction: sl<FavoriteRemoteDataSourceAbstraction>(),
-          getItemRemoteDataSourceAbstraction: sl<GetItemRemoteDataSourceAbstraction>(instanceName: favoriteRemoteDataSourceAbstractionInstanceName),
-        ),
+    () => FavoriteRepositoryImplementation(
+      favoriteRemoteDataSourceAbstraction:
+          sl<FavoriteRemoteDataSourceAbstraction>(),
+      getItemRemoteDataSourceAbstraction:
+          sl<GetItemRemoteDataSourceAbstraction>(
+            instanceName: favoriteRemoteDataSourceAbstractionInstanceName,
+          ),
+    ),
   );
 
   sl.registerLazySingleton<FavoriteRepositoryAbstraction>(
-        () => sl<FavoriteRepositoryImplementation>(),
+    () => sl<FavoriteRepositoryImplementation>(),
   );
 
   sl.registerLazySingleton<GetItemRepositoryAbstraction>(
-        () => sl<FavoriteRepositoryImplementation>(),
+    () => sl<FavoriteRepositoryImplementation>(),
     instanceName: favoriteRepositoryAbstractionInstanceName,
   );
 
   // DataSources
   sl.registerLazySingleton<FavoriteRemoteDataSourceImplementation>(
-        ()=> FavoriteRemoteDataSourceImplementation(
-          getProductHelper: sl<GetProductHelper>(),
-          getOfferHelper: sl<GetOfferHelper>(),
-          deleteFakeLikeHelper: sl<DeleteFakeLikeHelper>(),
-        ),
+    () => FavoriteRemoteDataSourceImplementation(
+      getProductHelper: sl<GetProductHelper>(),
+      getOfferHelper: sl<GetOfferHelper>(),
+      deleteFakeLikeHelper: sl<DeleteFakeLikeHelper>(),
+    ),
   );
 
   sl.registerLazySingleton<FavoriteRemoteDataSourceAbstraction>(
-        ()=> sl<FavoriteRemoteDataSourceImplementation>(),
+    () => sl<FavoriteRemoteDataSourceImplementation>(),
   );
 
   sl.registerLazySingleton<GetItemRemoteDataSourceAbstraction>(
-          ()=> sl<FavoriteRemoteDataSourceImplementation>(),
-      instanceName: favoriteRemoteDataSourceAbstractionInstanceName
+    () => sl<FavoriteRemoteDataSourceImplementation>(),
+    instanceName: favoriteRemoteDataSourceAbstractionInstanceName,
   );
 
   /// 7-Edit Profile
 
   // Blocs
 
-  sl.registerFactory<EditProfileCubit>(()=> EditProfileCubit(
-    submitEditUseCase: sl<SubmitEditUseCase>(),
-    editProfileCheckPhoneExistingUseCase : sl<EditProfileCheckPhoneExistingUseCase>(),
-  ));
+  sl.registerFactory<EditProfileCubit>(
+    () => EditProfileCubit(
+      submitEditUseCase: sl<SubmitEditUseCase>(),
+      editProfileCheckPhoneExistingUseCase:
+          sl<EditProfileCheckPhoneExistingUseCase>(),
+    ),
+  );
 
   // UseCases
-  sl.registerLazySingleton<SubmitEditUseCase>(()=>SubmitEditUseCase(repositoryAbstraction: sl<EditProfileRepositoryAbstraction>()));
-  sl.registerLazySingleton<EditProfileCheckPhoneExistingUseCase>(()=>EditProfileCheckPhoneExistingUseCase(repositoryAbstraction: sl<EditProfileRepositoryAbstraction>()));
-
+  sl.registerLazySingleton<SubmitEditUseCase>(
+    () => SubmitEditUseCase(
+      repositoryAbstraction: sl<EditProfileRepositoryAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<EditProfileCheckPhoneExistingUseCase>(
+    () => EditProfileCheckPhoneExistingUseCase(
+      repositoryAbstraction: sl<EditProfileRepositoryAbstraction>(),
+    ),
+  );
 
   // Repository
-  sl.registerLazySingleton<EditProfileRepositoryAbstraction>(()=> EditProfileRepositoryImplementation(editProfileRemoteDataSourceAbstraction: sl<EditProfileRemoteDataSourceAbstraction>()));
-
+  sl.registerLazySingleton<EditProfileRepositoryAbstraction>(
+    () => EditProfileRepositoryImplementation(
+      editProfileRemoteDataSourceAbstraction:
+          sl<EditProfileRemoteDataSourceAbstraction>(),
+    ),
+  );
 
   // DataSources
-  sl.registerLazySingleton<EditProfileRemoteDataSourceAbstraction>(()=> EditProfileRemoteDataSourceImplementation(
-    submitEditHelper: sl<SubmitEditHelper>(),
-    checkPhoneExistenceHelper: sl<CheckPhoneExistenceHelper>(),
-  ));
+  sl.registerLazySingleton<EditProfileRemoteDataSourceAbstraction>(
+    () => EditProfileRemoteDataSourceImplementation(
+      submitEditHelper: sl<SubmitEditHelper>(),
+      checkPhoneExistenceHelper: sl<CheckPhoneExistenceHelper>(),
+    ),
+  );
 
   /// 8- Brands
 
   // Blocs
 
-  sl.registerFactory<BrandsCubit>(()=> BrandsCubit(
-    getBrandsUseCase: sl<GetUserBrandsUseCase>(),
-  ));
+  sl.registerFactory<BrandsCubit>(
+    () => BrandsCubit(getBrandsUseCase: sl<GetUserBrandsUseCase>()),
+  );
 
   // UseCases
-  sl.registerLazySingleton<GetUserBrandsUseCase>(()=>GetUserBrandsUseCase(repositoryAbstraction: sl<BrandsRepositoryAbstraction>()));
-
+  sl.registerLazySingleton<GetUserBrandsUseCase>(
+    () => GetUserBrandsUseCase(
+      repositoryAbstraction: sl<BrandsRepositoryAbstraction>(),
+    ),
+  );
 
   // Repository
-  sl.registerLazySingleton<BrandsRepositoryAbstraction>(()=> BrandsRepositoryImplementation(brandsRemoteDataSourceAbstraction: sl<BrandsRemoteDataSourceAbstraction>()));
-
+  sl.registerLazySingleton<BrandsRepositoryAbstraction>(
+    () => BrandsRepositoryImplementation(
+      brandsRemoteDataSourceAbstraction:
+          sl<BrandsRemoteDataSourceAbstraction>(),
+    ),
+  );
 
   // DataSources
-  sl.registerLazySingleton<BrandsRemoteDataSourceAbstraction>(()=> BrandsRemoteDataSourceImplementation(
-    getBrandsHelper: sl<GetBrandsHelper>(),
-  ));
+  sl.registerLazySingleton<BrandsRemoteDataSourceAbstraction>(
+    () => BrandsRemoteDataSourceImplementation(
+      getBrandsHelper: sl<GetBrandsHelper>(),
+    ),
+  );
 
   /// 9- Brand items
 
+  final String brandItemsGetProductUseCaseInstanceName =
+      "brandItemsGetProductUseCase";
 
-  final String brandItemsGetProductUseCaseInstanceName = "brandItemsGetProductUseCase";
+  final String brandItemsRepositoryAbstractionInstanceName =
+      "brandItemsRepositoryAbstraction";
 
-  final String brandItemsRepositoryAbstractionInstanceName = "brandItemsRepositoryAbstraction";
-
-  final String brandItemsRemoteDataSourceAbstractionInstanceName = "brandItemsRemoteDataSourceAbstraction";
+  final String brandItemsRemoteDataSourceAbstractionInstanceName =
+      "brandItemsRemoteDataSourceAbstraction";
 
   // Blocs
 
-  sl.registerFactory<BrandItemsCubit>(()=> BrandItemsCubit(
-    getCategoriesUseCase: sl<GetCategoriesUseCase>(),
-    getCategoryProductsUseCase: sl<GetCategoryProductsUseCase>(),
-    loadMoreCategoryProductsUseCase: sl<LoadMoreCategoryProductsUseCase>(),
-    getBrandOffersUseCase: sl<GetBrandOffersUseCase>(),
-    loadMoreBrandOffersUseCase: sl<LoadMoreBrandOffersUseCase>(),
-    getSearchedProductsAndOffersUseCase: sl<GetSearchedProductsAndOffersUseCase>(),
-    getProductUseCase: sl<GetProductUseCase>(instanceName: brandItemsGetProductUseCaseInstanceName,),
-  ));
+  sl.registerFactory<BrandItemsCubit>(
+    () => BrandItemsCubit(
+      getCategoriesUseCase: sl<GetCategoriesUseCase>(),
+      getCategoryProductsUseCase: sl<GetCategoryProductsUseCase>(),
+      loadMoreCategoryProductsUseCase: sl<LoadMoreCategoryProductsUseCase>(),
+      getBrandOffersUseCase: sl<GetBrandOffersUseCase>(),
+      loadMoreBrandOffersUseCase: sl<LoadMoreBrandOffersUseCase>(),
+      getSearchedProductsAndOffersUseCase:
+          sl<GetSearchedProductsAndOffersUseCase>(),
+      getProductUseCase: sl<GetProductUseCase>(
+        instanceName: brandItemsGetProductUseCaseInstanceName,
+      ),
+    ),
+  );
 
   // UseCases
-  sl.registerLazySingleton<GetCategoriesUseCase>(()=>GetCategoriesUseCase(repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>()));
-  sl.registerLazySingleton<GetCategoryProductsUseCase>(()=>GetCategoryProductsUseCase(repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>()));
-  sl.registerLazySingleton<LoadMoreCategoryProductsUseCase>(()=>LoadMoreCategoryProductsUseCase(repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>()));
-  sl.registerLazySingleton<GetBrandOffersUseCase>(()=>GetBrandOffersUseCase(repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>()));
-  sl.registerLazySingleton<LoadMoreBrandOffersUseCase>(()=>LoadMoreBrandOffersUseCase(repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>()));
-  sl.registerLazySingleton<GetSearchedProductsAndOffersUseCase>(()=>GetSearchedProductsAndOffersUseCase(repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>()));
+  sl.registerLazySingleton<GetCategoriesUseCase>(
+    () => GetCategoriesUseCase(
+      repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<GetCategoryProductsUseCase>(
+    () => GetCategoryProductsUseCase(
+      repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<LoadMoreCategoryProductsUseCase>(
+    () => LoadMoreCategoryProductsUseCase(
+      repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<GetBrandOffersUseCase>(
+    () => GetBrandOffersUseCase(
+      repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<LoadMoreBrandOffersUseCase>(
+    () => LoadMoreBrandOffersUseCase(
+      repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<GetSearchedProductsAndOffersUseCase>(
+    () => GetSearchedProductsAndOffersUseCase(
+      repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>(),
+    ),
+  );
   sl.registerLazySingleton<GetProductUseCase>(
-          ()=>GetProductUseCase(repositoryAbstraction: sl<GetItemRepositoryAbstraction>(instanceName: brandItemsRepositoryAbstractionInstanceName)),
-      instanceName: brandItemsGetProductUseCaseInstanceName,
+    () => GetProductUseCase(
+      repositoryAbstraction: sl<GetItemRepositoryAbstraction>(
+        instanceName: brandItemsRepositoryAbstractionInstanceName,
+      ),
+    ),
+    instanceName: brandItemsGetProductUseCaseInstanceName,
   );
   // Repository
   sl.registerLazySingleton<BrandItemsRepositoryImplementation>(
-        () => BrandItemsRepositoryImplementation(
-          brandItemsRemoteDataSourceAbstraction: sl<BrandItemsRemoteDataSourceAbstraction>(),
-          getItemRemoteDataSourceAbstraction: sl<GetItemRemoteDataSourceAbstraction>(instanceName: brandItemsRemoteDataSourceAbstractionInstanceName,),
-        ),
+    () => BrandItemsRepositoryImplementation(
+      brandItemsRemoteDataSourceAbstraction:
+          sl<BrandItemsRemoteDataSourceAbstraction>(),
+      getItemRemoteDataSourceAbstraction:
+          sl<GetItemRemoteDataSourceAbstraction>(
+            instanceName: brandItemsRemoteDataSourceAbstractionInstanceName,
+          ),
+    ),
   );
 
   sl.registerLazySingleton<BrandItemsRepositoryAbstraction>(
-        () => sl<BrandItemsRepositoryImplementation>(),
+    () => sl<BrandItemsRepositoryImplementation>(),
   );
 
   sl.registerLazySingleton<GetItemRepositoryAbstraction>(
-        () => sl<BrandItemsRepositoryImplementation>(),
+    () => sl<BrandItemsRepositoryImplementation>(),
     instanceName: brandItemsRepositoryAbstractionInstanceName,
   );
 
   // DataSources
   sl.registerLazySingleton<BrandItemsRemoteDataSourceImplementation>(
-        ()=> BrandItemsRemoteDataSourceImplementation(
-          getCategoriesHelper: sl<GetCategoriesHelper>(),
-          getCategoryProductsHelper: sl<GetCategoryProductsHelper>(),
-          loadMoreCategoryProductsHelper: sl<LoadMoreCategoryProductsHelper>(),
-          getBrandOffersHelper: sl<GetBrandOffersHelper>(),
-          loadMoreBrandOffersHelper: sl<LoadMoreBrandOffersHelper>(),
-          getSearchedProductsAndOffersHelper: sl<GetSearchedProductsAndOffersHelper>(),
-          getProductHelper: sl<GetProductHelper>(),
-        ),
+    () => BrandItemsRemoteDataSourceImplementation(
+      getCategoriesHelper: sl<GetCategoriesHelper>(),
+      getCategoryProductsHelper: sl<GetCategoryProductsHelper>(),
+      loadMoreCategoryProductsHelper: sl<LoadMoreCategoryProductsHelper>(),
+      getBrandOffersHelper: sl<GetBrandOffersHelper>(),
+      loadMoreBrandOffersHelper: sl<LoadMoreBrandOffersHelper>(),
+      getSearchedProductsAndOffersHelper:
+          sl<GetSearchedProductsAndOffersHelper>(),
+      getProductHelper: sl<GetProductHelper>(),
+    ),
   );
 
   sl.registerLazySingleton<BrandItemsRemoteDataSourceAbstraction>(
-        ()=> sl<BrandItemsRemoteDataSourceImplementation>(),
+    () => sl<BrandItemsRemoteDataSourceImplementation>(),
   );
 
   sl.registerLazySingleton<GetItemRemoteDataSourceAbstraction>(
-          ()=> sl<BrandItemsRemoteDataSourceImplementation>(),
-      instanceName: brandItemsRemoteDataSourceAbstractionInstanceName,
+    () => sl<BrandItemsRemoteDataSourceImplementation>(),
+    instanceName: brandItemsRemoteDataSourceAbstractionInstanceName,
   );
 
   /// 10-Cart
@@ -767,47 +1153,73 @@ Future<void> init()async{
 
   final cartRepositoryAbstractionInstanceName = "cartRepositoryAbstraction";
 
-  final cartRemoteDataSourceAbstractionInstanceName = "cartRemoteDataSourceAbstraction";
+  final cartRemoteDataSourceAbstractionInstanceName =
+      "cartRemoteDataSourceAbstraction";
 
   // Blocs
-  sl.registerFactory<CartCubit>(()=> CartCubit(
-    getProductUseCase: sl<GetProductUseCase>(instanceName: cartGetProductUseCaseInstanceName),
-    getOfferUseCase: sl<GetOfferUseCase>(instanceName: cartGetOfferUseCaseInstanceName),
-    getCartItemsUseCase: sl<GetCartItemsUseCase>(),
-    removeItemFromCartUseCase: sl<RemoveItemFromCartUseCase>(),
-  ));
+  sl.registerFactory<CartCubit>(
+    () => CartCubit(
+      getProductUseCase: sl<GetProductUseCase>(
+        instanceName: cartGetProductUseCaseInstanceName,
+      ),
+      getOfferUseCase: sl<GetOfferUseCase>(
+        instanceName: cartGetOfferUseCaseInstanceName,
+      ),
+      getCartItemsUseCase: sl<GetCartItemsUseCase>(),
+      removeItemFromCartUseCase: sl<RemoveItemFromCartUseCase>(),
+    ),
+  );
 
   // UseCases
-  sl.registerLazySingleton<GetCartItemsUseCase>(()=>GetCartItemsUseCase(repositoryAbstraction: sl<CartRepositoryAbstraction>()));
-  sl.registerLazySingleton<RemoveItemFromCartUseCase>(()=>RemoveItemFromCartUseCase(repositoryAbstraction: sl<CartRepositoryAbstraction>()));
+  sl.registerLazySingleton<GetCartItemsUseCase>(
+    () => GetCartItemsUseCase(
+      repositoryAbstraction: sl<CartRepositoryAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<RemoveItemFromCartUseCase>(
+    () => RemoveItemFromCartUseCase(
+      repositoryAbstraction: sl<CartRepositoryAbstraction>(),
+    ),
+  );
   sl.registerLazySingleton<GetProductUseCase>(
-          ()=>GetProductUseCase(repositoryAbstraction: sl<GetItemRepositoryAbstraction>(instanceName: cartRepositoryAbstractionInstanceName)),
-      instanceName: cartGetProductUseCaseInstanceName
+    () => GetProductUseCase(
+      repositoryAbstraction: sl<GetItemRepositoryAbstraction>(
+        instanceName: cartRepositoryAbstractionInstanceName,
+      ),
+    ),
+    instanceName: cartGetProductUseCaseInstanceName,
   );
   sl.registerLazySingleton<GetOfferUseCase>(
-          ()=>GetOfferUseCase(repositoryAbstraction: sl<GetItemRepositoryAbstraction>(instanceName: cartRepositoryAbstractionInstanceName)),
-      instanceName: cartGetOfferUseCaseInstanceName
+    () => GetOfferUseCase(
+      repositoryAbstraction: sl<GetItemRepositoryAbstraction>(
+        instanceName: cartRepositoryAbstractionInstanceName,
+      ),
+    ),
+    instanceName: cartGetOfferUseCaseInstanceName,
   );
   // Repository
   sl.registerLazySingleton<CartRepositoryImplementation>(
-        () => CartRepositoryImplementation(
+    () => CartRepositoryImplementation(
       remoteDataSourceAbstraction: sl<CartRemoteDataSourceAbstraction>(),
-      getItemsRemoteDataSourceAbstraction: sl<GetItemRemoteDataSourceAbstraction>(instanceName: cartRemoteDataSourceAbstractionInstanceName,),
+      getItemsRemoteDataSourceAbstraction:
+          sl<GetItemRemoteDataSourceAbstraction>(
+            instanceName: cartRemoteDataSourceAbstractionInstanceName,
+          ),
     ),
   );
 
   sl.registerLazySingleton<CartRepositoryAbstraction>(
-        () => sl<CartRepositoryImplementation>(),
+    () => sl<CartRepositoryImplementation>(),
   );
 
   sl.registerLazySingleton<GetItemRepositoryAbstraction>(
-        () => sl<CartRepositoryImplementation>(),
+    () => sl<CartRepositoryImplementation>(),
     instanceName: cartRepositoryAbstractionInstanceName,
   );
 
   // DataSources
   sl.registerLazySingleton<CartRemoteDataSourceImplementation>(
-        ()=> CartRemoteDataSourceImplementation(
+    () => CartRemoteDataSourceImplementation(
       getCartItemsHelper: sl<GetCartItemsHelper>(),
       getProductHelper: sl<GetProductHelper>(),
       getOfferHelper: sl<GetOfferHelper>(),
@@ -816,24 +1228,29 @@ Future<void> init()async{
   );
 
   sl.registerLazySingleton<CartRemoteDataSourceAbstraction>(
-        ()=> sl<CartRemoteDataSourceImplementation>(),
+    () => sl<CartRemoteDataSourceImplementation>(),
   );
 
   sl.registerLazySingleton<GetItemRemoteDataSourceAbstraction>(
-        ()=> sl<CartRemoteDataSourceImplementation>(),
+    () => sl<CartRemoteDataSourceImplementation>(),
     instanceName: cartRemoteDataSourceAbstractionInstanceName,
   );
 
   /// Core
 
   // Local Data helpers
-  final SharedPreferences sharedPreferences = await SharedPreferences.getInstance();
+  final SharedPreferences sharedPreferences =
+      await SharedPreferences.getInstance();
   sl.registerLazySingleton<SharedPreferences>(() => sharedPreferences);
-  sl.registerLazySingleton<CacheHelper>(()=> CacheHelper(sharedPreferences: sl<SharedPreferences>()));
-  sl.registerLazySingleton<SecureStorageHelper>(() => SecureStorageHelper(flutterSecureStorage: FlutterSecureStorage()));
+  sl.registerLazySingleton<CacheHelper>(
+    () => CacheHelper(sharedPreferences: sl<SharedPreferences>()),
+  );
+  sl.registerLazySingleton<SecureStorageHelper>(
+    () => SecureStorageHelper(flutterSecureStorage: FlutterSecureStorage()),
+  );
 
   // Remote Data helpers
-  sl.registerLazySingleton<Dio>((){
+  sl.registerLazySingleton<Dio>(() {
     final Dio dio = Dio(
       BaseOptions(
         receiveDataWhenStatusError: true,
@@ -843,8 +1260,10 @@ Future<void> init()async{
       ),
     );
     dio.interceptors.add(
-      ExpiredTokenInspector(dio,(){
-        sl<AppCubit>().emit(TokenFailedState(previousState: sl<AppCubit>().state));
+      ExpiredTokenInspector(dio, () {
+        sl<AppCubit>().emit(
+          TokenFailedState(previousState: sl<AppCubit>().state),
+        );
         sl<CacheHelper>().removeData(key: sl<CacheHelper>().remindMe);
         sl<AppCubit>().logout();
       }),
@@ -853,73 +1272,152 @@ Future<void> init()async{
   });
 
   // Dio Helpers
-  sl.registerLazySingleton<SendEmailVerificationHelper>(()=> SendEmailVerificationHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<SendWhatsappVerificationHelper>(()=> SendWhatsappVerificationHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<GetPlaceNameHelper>(()=> GetPlaceNameHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<GetSearchedPlacesHelper>(()=> GetSearchedPlacesHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<LoginHelper>(()=> LoginHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<RefreshTokenHelper>(()=> RefreshTokenHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<CheckEmailExistenceHelper>(()=> CheckEmailExistenceHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<CheckPhoneExistenceHelper>(()=> CheckPhoneExistenceHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<CreateAccountHelper>(()=> CreateAccountHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<SetPinHelper>(()=> SetPinHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<SendResetPasswordEmailHelper>(()=> SendResetPasswordEmailHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<GetUserHelper>(()=>GetUserHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<GetPartitionsHelper>(()=>GetPartitionsHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<GetBannersHelper>(()=>GetBannersHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<GetTopRatedHelper>(()=>GetTopRatedHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<GetLikesHelper>(()=>GetLikesHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<LikeHelper>(()=>LikeHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<UnlikeHelper>(()=>UnlikeHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<GetProductHelper>(()=>GetProductHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<GetOfferHelper>(()=>GetOfferHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<DeleteFakeLikeHelper>(()=>DeleteFakeLikeHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<SubmitEditHelper>(()=>SubmitEditHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<SetUserLocationHelper>(()=>SetUserLocationHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<GetBrandsHelper>(()=>GetBrandsHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<GetCategoriesHelper>(()=>GetCategoriesHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<GetCategoryProductsHelper>(()=>GetCategoryProductsHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<GetBrandOffersHelper>(()=>GetBrandOffersHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<LoadMoreCategoryProductsHelper>(()=>LoadMoreCategoryProductsHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<LoadMoreBrandOffersHelper>(()=>LoadMoreBrandOffersHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<GetSearchedProductsAndOffersHelper>(()=>GetSearchedProductsAndOffersHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<DeleteFakeAuthAccountHelper>(()=>DeleteFakeAuthAccountHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<DeleteFakeImageHelper>(()=>DeleteFakeImageHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<AddProductToCartHelper>(()=>AddProductToCartHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<AddOfferToCartHelper>(()=>AddOfferToCartHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<CheckCartProductExistenceHelper>(()=>CheckCartProductExistenceHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<CheckCartOfferExistenceHelper>(()=>CheckCartOfferExistenceHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<CheckProductExistenceHelper>(()=>CheckProductExistenceHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<CheckOfferExistenceHelper>(()=>CheckOfferExistenceHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<IncreaseCartProductQuantityHelper>(()=>IncreaseCartProductQuantityHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<IncreaseCartOfferQuantityHelper>(()=>IncreaseCartOfferQuantityHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<GetCartItemsHelper>(()=>GetCartItemsHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<RemoveItemFromCartHelper>(()=>RemoveItemFromCartHelper(dio: sl<Dio>()));
-
-
+  sl.registerLazySingleton<SendEmailVerificationHelper>(
+    () => SendEmailVerificationHelper(dio: sl<Dio>()),
+  );
+  sl.registerLazySingleton<SendWhatsappVerificationHelper>(
+    () => SendWhatsappVerificationHelper(dio: sl<Dio>()),
+  );
+  sl.registerLazySingleton<GetPlaceNameHelper>(
+    () => GetPlaceNameHelper(dio: sl<Dio>()),
+  );
+  sl.registerLazySingleton<GetSearchedPlacesHelper>(
+    () => GetSearchedPlacesHelper(dio: sl<Dio>()),
+  );
+  sl.registerLazySingleton<LoginHelper>(() => LoginHelper(dio: sl<Dio>()));
+  sl.registerLazySingleton<RefreshTokenHelper>(
+    () => RefreshTokenHelper(dio: sl<Dio>()),
+  );
+  sl.registerLazySingleton<CheckEmailExistenceHelper>(
+    () => CheckEmailExistenceHelper(dio: sl<Dio>()),
+  );
+  sl.registerLazySingleton<CheckPhoneExistenceHelper>(
+    () => CheckPhoneExistenceHelper(dio: sl<Dio>()),
+  );
+  sl.registerLazySingleton<CreateAccountHelper>(
+    () => CreateAccountHelper(dio: sl<Dio>()),
+  );
+  sl.registerLazySingleton<SetPinHelper>(() => SetPinHelper(dio: sl<Dio>()));
+  sl.registerLazySingleton<SendResetPasswordEmailHelper>(
+    () => SendResetPasswordEmailHelper(dio: sl<Dio>()),
+  );
+  sl.registerLazySingleton<GetUserHelper>(() => GetUserHelper(dio: sl<Dio>()));
+  sl.registerLazySingleton<GetPartitionsHelper>(
+    () => GetPartitionsHelper(dio: sl<Dio>()),
+  );
+  sl.registerLazySingleton<GetBannersHelper>(
+    () => GetBannersHelper(dio: sl<Dio>()),
+  );
+  sl.registerLazySingleton<GetTopRatedHelper>(
+    () => GetTopRatedHelper(dio: sl<Dio>()),
+  );
+  sl.registerLazySingleton<GetLikesHelper>(
+    () => GetLikesHelper(dio: sl<Dio>()),
+  );
+  sl.registerLazySingleton<LikeHelper>(() => LikeHelper(dio: sl<Dio>()));
+  sl.registerLazySingleton<UnlikeHelper>(() => UnlikeHelper(dio: sl<Dio>()));
+  sl.registerLazySingleton<GetProductHelper>(
+    () => GetProductHelper(dio: sl<Dio>()),
+  );
+  sl.registerLazySingleton<GetOfferHelper>(
+    () => GetOfferHelper(dio: sl<Dio>()),
+  );
+  sl.registerLazySingleton<DeleteFakeLikeHelper>(
+    () => DeleteFakeLikeHelper(dio: sl<Dio>()),
+  );
+  sl.registerLazySingleton<SubmitEditHelper>(
+    () => SubmitEditHelper(dio: sl<Dio>()),
+  );
+  sl.registerLazySingleton<SetUserLocationHelper>(
+    () => SetUserLocationHelper(dio: sl<Dio>()),
+  );
+  sl.registerLazySingleton<GetBrandsHelper>(
+    () => GetBrandsHelper(dio: sl<Dio>()),
+  );
+  sl.registerLazySingleton<GetCategoriesHelper>(
+    () => GetCategoriesHelper(dio: sl<Dio>()),
+  );
+  sl.registerLazySingleton<GetCategoryProductsHelper>(
+    () => GetCategoryProductsHelper(dio: sl<Dio>()),
+  );
+  sl.registerLazySingleton<GetBrandOffersHelper>(
+    () => GetBrandOffersHelper(dio: sl<Dio>()),
+  );
+  sl.registerLazySingleton<LoadMoreCategoryProductsHelper>(
+    () => LoadMoreCategoryProductsHelper(dio: sl<Dio>()),
+  );
+  sl.registerLazySingleton<LoadMoreBrandOffersHelper>(
+    () => LoadMoreBrandOffersHelper(dio: sl<Dio>()),
+  );
+  sl.registerLazySingleton<GetSearchedProductsAndOffersHelper>(
+    () => GetSearchedProductsAndOffersHelper(dio: sl<Dio>()),
+  );
+  sl.registerLazySingleton<DeleteFakeAuthAccountHelper>(
+    () => DeleteFakeAuthAccountHelper(dio: sl<Dio>()),
+  );
+  sl.registerLazySingleton<DeleteFakeImageHelper>(
+    () => DeleteFakeImageHelper(dio: sl<Dio>()),
+  );
+  sl.registerLazySingleton<AddProductToCartHelper>(
+    () => AddProductToCartHelper(dio: sl<Dio>()),
+  );
+  sl.registerLazySingleton<AddOfferToCartHelper>(
+    () => AddOfferToCartHelper(dio: sl<Dio>()),
+  );
+  sl.registerLazySingleton<CheckCartProductExistenceHelper>(
+    () => CheckCartProductExistenceHelper(dio: sl<Dio>()),
+  );
+  sl.registerLazySingleton<CheckCartOfferExistenceHelper>(
+    () => CheckCartOfferExistenceHelper(dio: sl<Dio>()),
+  );
+  sl.registerLazySingleton<CheckProductExistenceHelper>(
+    () => CheckProductExistenceHelper(dio: sl<Dio>()),
+  );
+  sl.registerLazySingleton<CheckOfferExistenceHelper>(
+    () => CheckOfferExistenceHelper(dio: sl<Dio>()),
+  );
+  sl.registerLazySingleton<IncreaseCartProductQuantityHelper>(
+    () => IncreaseCartProductQuantityHelper(dio: sl<Dio>()),
+  );
+  sl.registerLazySingleton<IncreaseCartOfferQuantityHelper>(
+    () => IncreaseCartOfferQuantityHelper(dio: sl<Dio>()),
+  );
+  sl.registerLazySingleton<GetCartItemsHelper>(
+    () => GetCartItemsHelper(dio: sl<Dio>()),
+  );
+  sl.registerLazySingleton<RemoveItemFromCartHelper>(
+    () => RemoveItemFromCartHelper(dio: sl<Dio>()),
+  );
 
   // Helpers
 
-  sl.registerLazySingleton<PermissionHandlerService>(()=>PermissionHandlerService());
-  sl.registerLazySingleton<LocationHelper>(() => LocationHelper(
-    getCurrentPosition: () => Geolocator.getCurrentPosition()
-        .timeout(const Duration(seconds: 25)),
-  ));
-  sl.registerLazySingleton<GetUserCurrentPositionHelper>((){
+  sl.registerLazySingleton<PermissionHandlerService>(
+    () => PermissionHandlerService(),
+  );
+  sl.registerLazySingleton<LocationHelper>(
+    () => LocationHelper(
+      getCurrentPosition: () =>
+          Geolocator.getCurrentPosition().timeout(const Duration(seconds: 25)),
+    ),
+  );
+  sl.registerLazySingleton<GetUserCurrentPositionHelper>(() {
     return GetUserCurrentPositionHelper(
       permissionHandler: sl<PermissionHandlerService>(),
       locationHelper: sl<LocationHelper>(),
     );
   });
-  sl.registerLazySingleton<GetImagesHelper>(()=> GetImagesHelper(permissionHandler: sl<PermissionHandlerService>()));
-
+  sl.registerLazySingleton<GetImagesHelper>(
+    () => GetImagesHelper(permissionHandler: sl<PermissionHandlerService>()),
+  );
 
   // Form fields
-  sl.registerFactory<EmailFormFieldCubit>(()=>EmailFormFieldCubit());
-  sl.registerFactory<PasswordFormFieldCubit>(()=>PasswordFormFieldCubit());
-  sl.registerFactory<CreateAccountEmailCubit>(()=>CreateAccountEmailCubit());
-  sl.registerFactory<ForgetPasswordEmailCubit>(()=>ForgetPasswordEmailCubit());
-  sl.registerFactory<PhoneFormFieldCubit>(()=>PhoneFormFieldCubit());
-  sl.registerFactory<NameFormFieldCubit>(()=>NameFormFieldCubit());
-  sl.registerFactory<LocationFormFieldCubit>(()=>LocationFormFieldCubit());
+  sl.registerFactory<EmailFormFieldCubit>(() => EmailFormFieldCubit());
+  sl.registerFactory<PasswordFormFieldCubit>(() => PasswordFormFieldCubit());
+  sl.registerFactory<CreateAccountEmailCubit>(() => CreateAccountEmailCubit());
+  sl.registerFactory<ForgetPasswordEmailCubit>(
+    () => ForgetPasswordEmailCubit(),
+  );
+  sl.registerFactory<PhoneFormFieldCubit>(() => PhoneFormFieldCubit());
+  sl.registerFactory<NameFormFieldCubit>(() => NameFormFieldCubit());
+  sl.registerFactory<LocationFormFieldCubit>(() => LocationFormFieldCubit());
 }

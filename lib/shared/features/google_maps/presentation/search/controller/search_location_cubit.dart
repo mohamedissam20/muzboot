@@ -5,13 +5,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/shared/failures/dio_failures.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
-import 'package:shopping/user/features/google_maps/domain/use_cases/get_searched_places_use_case.dart';
-import 'package:shopping/user/features/google_maps/presentation/search/controller/search_location_states.dart';
+import 'package:shopping/shared/features/google_maps/domain/use_cases/get_searched_places_use_case.dart';
+import 'package:shopping/shared/features/google_maps/presentation/search/controller/search_location_states.dart';
 import '../../../domain/entities/searched_location_entity.dart';
 
-class SearchLocationCubit extends Cubit<SearchLocationStates>{
+class SearchLocationCubit extends Cubit<SearchLocationStates> {
   final GetSearchedPlacesUseCase getSearchedPlacesUseCase;
-  SearchLocationCubit({required this.getSearchedPlacesUseCase,}) : super(SearchLocationStates.initial());
+  SearchLocationCubit({required this.getSearchedPlacesUseCase})
+    : super(SearchLocationStates.initial());
 
   TextEditingController controller = TextEditingController();
   CancelToken cancelToken = CancelToken();
@@ -28,41 +29,29 @@ class SearchLocationCubit extends Cubit<SearchLocationStates>{
     return super.close();
   }
 
-
-  Future<void> searchHandle({
-    required String text,
-  })async
-  {
-
+  Future<void> searchHandle({required String text}) async {
     if (!cancelToken.isCancelled) {
       cancelToken.cancel("Cancelled due to new request.");
     }
     cancelToken = CancelToken();
 
-    if(text.trim().isEmpty || text.trim().length < 3) {
-      if(cancelToken.isCancelled) return ;
-      emit(
-        state.copyWith(
-          loadingSearchList: false,
-          searchedPlaces: [],
-        ),
-      );
-      return ;
+    if (text.trim().isEmpty || text.trim().length < 3) {
+      if (cancelToken.isCancelled) return;
+      emit(state.copyWith(loadingSearchList: false, searchedPlaces: []));
+      return;
     }
 
-    emit(
-      state.copyWith(
-        loadingSearchList: true,
-        searchedPlaces: [],
-      ),
-    );
+    emit(state.copyWith(loadingSearchList: true, searchedPlaces: []));
 
-    final Either<Failure,List<LocationEntity>> result = await getSearchedPlacesUseCase.call(searchText: text, cancelToken: cancelToken);
+    final Either<Failure, List<LocationEntity>> result =
+        await getSearchedPlacesUseCase.call(
+          searchText: text,
+          cancelToken: cancelToken,
+        );
 
     return result.fold(
-      (Failure failure){
-        if(failure is !CancelTokenFailure)
-        {
+      (Failure failure) {
+        if (failure is! CancelTokenFailure) {
           emit(
             state.copyWith(
               searchedPlaces: [],
@@ -72,7 +61,7 @@ class SearchLocationCubit extends Cubit<SearchLocationStates>{
           );
         }
       },
-      (List<LocationEntity> places){
+      (List<LocationEntity> places) {
         emit(
           state.copyWith(
             searchedPlaces: places,
@@ -82,13 +71,20 @@ class SearchLocationCubit extends Cubit<SearchLocationStates>{
         );
       },
     );
-
   }
 
   Future<void> goToSearchedPlace({
     required LocationEntity searchedPlace,
-  }) async{
+  }) async {
     FocusManager.instance.primaryFocus?.unfocus();
-    emit(GoToSearchedPlace(previousState: state, searchedPlacePosition: LatLng(searchedPlace.lat.toDouble(), searchedPlace.lon.toDouble())));
+    emit(
+      GoToSearchedPlace(
+        previousState: state,
+        searchedPlacePosition: LatLng(
+          searchedPlace.lat.toDouble(),
+          searchedPlace.lon.toDouble(),
+        ),
+      ),
+    );
   }
 }
