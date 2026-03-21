@@ -11,7 +11,7 @@ import 'package:shopping/shared/app_constants.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/shared_entities_and_models/brand/brand_entity.dart';
 import 'package:shopping/shared/shared_entities_and_models/login_or_sign_up/login_or_sign_up_result_entity.dart';
-import 'package:shopping/shared/toast/toast.dart';
+import '../../../../../shared/components/toast.dart';
 import '../../domain/use_cases/get_partition_brands_emails_use_case.dart';
 import '../../domain/use_cases/get_partition_brands_phones_use_case.dart';
 import 'package:go_router/go_router.dart';
@@ -61,8 +61,6 @@ class CreateBrandCubit extends Cubit<CreateBrandStates> {
 
   final TextEditingController brandDescriptionController =
   TextEditingController();
-
-  LocationFormFieldCubit locationCubit = admin_di.sl<LocationFormFieldCubit>();
 
   bool locationShake = false;
 
@@ -199,15 +197,12 @@ class CreateBrandCubit extends Cubit<CreateBrandStates> {
     );
   }
   void submitWithUnselectedLocation() {
-    if (!state.isPreferToWriteState) {
       locationShake = true;
       emit(state.copyWith(isVerifiedLocation: false));
       WidgetsBinding.instance.addPostFrameCallback((_) {
         locationShake = false;
       });
-    } else {
-      locationCubit.onSubmitInvalidForm();
-    }
+
   }
   void cancelSelectedLocation() {
     brandLocation = null;
@@ -246,6 +241,5 @@ class CreateBrandCubit extends Cubit<CreateBrandStates> {
         isVerifiedLocation: true,
       ),
     );
-    locationCubit.correctFormFieldColor();
   }
 }
