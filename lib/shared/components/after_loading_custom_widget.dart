@@ -6,9 +6,8 @@ import '../Themes/color_manager.dart';
 import '../Themes/text_styles.dart';
 import '../app_constants.dart';
 
-
-class AfterLoadingCustomWidget<C extends StateStreamable<S>, S> extends StatelessWidget {
-
+class AfterLoadingCustomWidget<C extends StateStreamable<S>, S>
+    extends StatelessWidget {
   final LoadingState Function(S state) selector;
   final Function() refreshFunction;
   final Widget Function(BuildContext context) builder;
@@ -24,7 +23,7 @@ class AfterLoadingCustomWidget<C extends StateStreamable<S>, S> extends Stateles
   Widget build(BuildContext navigationContext) {
     return BlocSelector<C, S, LoadingState>(
       selector: selector,
-      builder: (BuildContext context,LoadingState loadingState,){
+      builder: (BuildContext context, LoadingState loadingState) {
         if (loadingState is Loading) {
           return const Center(child: CircularProgressIndicator());
         } else if (loadingState is SuccessfulLoading) {

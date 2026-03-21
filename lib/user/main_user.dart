@@ -4,14 +4,14 @@ import 'package:shopping/user/injection_container.dart' as user_di;
 import 'package:flutter/material.dart';
 import '../shared/Themes/color_manager.dart';
 import '../shared/Themes/text_styles.dart';
-import '../shared/themes/app_theme.dart';
+import '../shared/utils/app_theme.dart';
 import 'core/app_cubit/presentation/controller/app_cubit.dart';
 import 'core/app_cubit/presentation/controller/app_states.dart';
 import '../shared/bloc_observer.dart';
 import 'core/constants.dart';
 import 'core/routes.dart';
 
-void main()async {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await user_di.init();
   Bloc.observer = MyBlocObserver();
@@ -33,7 +33,7 @@ class UserApp extends StatelessWidget {
             builder: (_, isDarkTheme) {
               return ValueListenableBuilder<int>(
                 valueListenable: Routes.session,
-                builder: (_,sessionId,__) {
+                builder: (_, sessionId, __) {
                   return MaterialApp.router(
                     key: ValueKey(sessionId),
                     debugShowCheckedModeBanner: false,
@@ -42,7 +42,7 @@ class UserApp extends StatelessWidget {
                     themeMode: isDarkTheme ? ThemeMode.dark : ThemeMode.light,
                     routerConfig: Routes.createRouter(sessionId),
 
-                    builder: (_,child) {
+                    builder: (_, child) {
                       return BlocListener<AppCubit, AppStates>(
                         listener: (context, state) {
                           if (state is TokenFailedState) {
@@ -79,9 +79,9 @@ class UserApp extends StatelessWidget {
                                     },
                                     child: Text(
                                       'ok',
-                                      style: TextStyles
-                                          .font20Bold(context: dialogContext)
-                                          .copyWith(color: Colors.green),
+                                      style: TextStyles.font20Bold(
+                                        context: dialogContext,
+                                      ).copyWith(color: Colors.green),
                                     ),
                                   ),
                                 ],
@@ -102,8 +102,3 @@ class UserApp extends StatelessWidget {
     );
   }
 }
-
-
-
-
-

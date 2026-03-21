@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:marquee/marquee.dart';
-import '../../validators/contains_arabic.dart';
+import '../utils/contains_arabic.dart';
 
 enum TextPositionIfNotSliding { center, notCenter }
 
@@ -27,8 +27,9 @@ class IfTextBigThenSlide extends StatelessWidget {
         final textPainter = TextPainter(
           text: textSpan,
           maxLines: 1,
-          textDirection:
-          containsArabic(text) ? TextDirection.rtl : TextDirection.ltr,
+          textDirection: containsArabic(text)
+              ? TextDirection.rtl
+              : TextDirection.ltr,
         )..layout(maxWidth: double.infinity);
 
         final bool isOverflowing = textPainter.width > constraints.maxWidth;
@@ -46,7 +47,9 @@ class IfTextBigThenSlide extends StatelessWidget {
               velocity: text.length > 50 ? 60 : 40,
               pauseAfterRound: const Duration(seconds: 3),
               textScaleFactor: 1.0,
-              textDirection: containsArabic(textSpan.text!) ? TextDirection.rtl : TextDirection.ltr,
+              textDirection: containsArabic(textSpan.text!)
+                  ? TextDirection.rtl
+                  : TextDirection.ltr,
             ),
           );
         }
@@ -62,8 +65,9 @@ class IfTextBigThenSlide extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: textStyle,
-            textDirection:
-            containsArabic(text) ? TextDirection.rtl : TextDirection.ltr,
+            textDirection: containsArabic(text)
+                ? TextDirection.rtl
+                : TextDirection.ltr,
           ),
         );
       },

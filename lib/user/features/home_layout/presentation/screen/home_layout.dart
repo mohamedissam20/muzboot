@@ -12,15 +12,15 @@ import 'package:shopping/shared/Themes/color_manager.dart';
 import 'package:shopping/user/core/app_cubit/presentation/controller/app_cubit.dart';
 import 'package:shopping/user/core/app_cubit/presentation/controller/app_states.dart';
 import 'package:shopping/user/core/routes.dart';
-import 'package:shopping/shared/shared_button/shared_button.dart';
+import 'package:shopping/shared/components/shared_button.dart';
 import 'package:shopping/user/features/edit_profile/presentation/screen/edit_profile_screen.dart';
 import 'package:shopping/shared/features/google_maps/presentation/map/screen/map_screen.dart';
 
 import '../../../../../shared/Themes/text_styles.dart';
 import '../../../../../shared/app_constants.dart';
-import '../../../../../shared/loading_dialog/loading_dialog.dart';
+import '../../../../../shared/components/loading_dialog.dart';
 import '../../../../core/constants.dart';
-import '../../../../../shared/if_text_big_then_slide_helper/dart/if_text_big_then_slide.dart';
+import '../../../../../shared/components/if_text_big_then_slide.dart';
 import '../controller/home_layout_cubit.dart';
 import '../controller/home_layout_states.dart';
 

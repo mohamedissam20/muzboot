@@ -8,23 +8,26 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../Themes/color_manager.dart';
 import '../../app_constants.dart';
-import '../../text_input_formatters/email_text_input_formatter.dart';
+import '../../utils/email_text_input_formatter.dart';
 import '../shared_field_components.dart';
-
 
 class CreateAccountEmailFormField extends StatelessWidget {
   final CreateAccountEmailCubit cubit;
   final bool isEnabled;
 
-  const CreateAccountEmailFormField({super.key, required this.cubit,required this.isEnabled});
+  const CreateAccountEmailFormField({
+    super.key,
+    required this.cubit,
+    required this.isEnabled,
+  });
 
   @override
   Widget build(BuildContext _) {
     return BlocProvider.value(
       value: cubit,
-      child: BlocSelector<CreateAccountEmailCubit,CreateAccountEmailStates,bool>(
-        selector: (CreateAccountEmailStates state)=> state.isValidField,
-        builder: (BuildContext emailFormBuilderContext,bool isValidField){
+      child: BlocSelector<CreateAccountEmailCubit, CreateAccountEmailStates, bool>(
+        selector: (CreateAccountEmailStates state) => state.isValidField,
+        builder: (BuildContext emailFormBuilderContext, bool isValidField) {
           return ShakeWidget(
             shake: cubit.shake,
             child: Form(
@@ -32,44 +35,63 @@ class CreateAccountEmailFormField extends StatelessWidget {
               child: TextFormField(
                 controller: cubit.controller,
                 focusNode: cubit.focusNode,
-                textAlignVertical : SharedFieldComponents.textAlignVertical,
-                style: TextStyles.font14Regular(context: emailFormBuilderContext).copyWith(color: isValidField ? ColorManager.themeReverseColor(context: emailFormBuilderContext) : ColorManager.error(context: emailFormBuilderContext),),
-                cursorColor: ColorManager.appMainColor(context: emailFormBuilderContext),
-                cursorHeight : SharedFieldComponents.cursorHeight,
+                textAlignVertical: SharedFieldComponents.textAlignVertical,
+                style:
+                    TextStyles.font14Regular(
+                      context: emailFormBuilderContext,
+                    ).copyWith(
+                      color: isValidField
+                          ? ColorManager.themeReverseColor(
+                              context: emailFormBuilderContext,
+                            )
+                          : ColorManager.error(
+                              context: emailFormBuilderContext,
+                            ),
+                    ),
+                cursorColor: ColorManager.appMainColor(
+                  context: emailFormBuilderContext,
+                ),
+                cursorHeight: SharedFieldComponents.cursorHeight,
                 keyboardType: TextInputType.emailAddress,
                 textInputAction: TextInputAction.next,
-                validator: (String? value){
-                  if(value == null || value.isEmpty || value.trim().isEmpty)
-                  {
+                validator: (String? value) {
+                  if (value == null || value.isEmpty || value.trim().isEmpty) {
                     return "Email can't be empty";
                   }
-                  if(!EmailValidator.validate(value))
-                  {
+                  if (!EmailValidator.validate(value)) {
                     return "Wrong email format";
                   }
-                  if(cubit.isExistsEmail == true)
-                  {
+                  if (cubit.isExistsEmail == true) {
                     return "Email already exists";
                   }
                   return null;
                 },
-                onFieldSubmitted: (_){
+                onFieldSubmitted: (_) {
                   // cubit.onFieldSubmitted(nextFocus: nextFocus, context: fullPageContextForFocusNodes);
                 },
-                onChanged: (String _ )=> cubit.onFieldChange(),
+                onChanged: (String _) => cubit.onFieldChange(),
                 enabled: isEnabled,
-                inputFormatters: [
-                  EmailTextInputFormatter(),
-                ],
+                inputFormatters: [EmailTextInputFormatter()],
                 decoration: InputDecoration(
                   isDense: true,
                   filled: true,
                   isCollapsed: true,
-                  fillColor: SharedFieldComponents.formFieldFillColor(isEnabled: isEnabled, context: emailFormBuilderContext),
-                    enabledBorder: SharedFieldComponents.enableBorder(context: emailFormBuilderContext, isValidField: isValidField),
-                    focusedBorder: SharedFieldComponents.focusedBorder(context: emailFormBuilderContext, isValidField: isValidField),
-                    border: SharedFieldComponents.border(),
-                    disabledBorder: SharedFieldComponents.disabledBorder(context: emailFormBuilderContext),
+                  fillColor: SharedFieldComponents.formFieldFillColor(
+                    isEnabled: isEnabled,
+                    context: emailFormBuilderContext,
+                  ),
+                  enabledBorder: SharedFieldComponents.enableBorder(
+                    context: emailFormBuilderContext,
+                    isValidField: isValidField,
+                  ),
+                  focusedBorder: SharedFieldComponents.focusedBorder(
+                    context: emailFormBuilderContext,
+                    isValidField: isValidField,
+                  ),
+                  border: SharedFieldComponents.border(),
+                  disabledBorder: SharedFieldComponents.disabledBorder(
+                    context: emailFormBuilderContext,
+                  ),
                   prefixIconConstraints: BoxConstraints(
                     minHeight: AppConstants.formFieldsAndButtonsHeight,
                     minWidth: 33.r,
@@ -78,10 +100,25 @@ class CreateAccountEmailFormField extends StatelessWidget {
                   ),
                   prefixIcon: Icon(
                     Icons.email_outlined,
-                    color: isValidField ? ColorManager.themeReverseColor(context: emailFormBuilderContext) : ColorManager.error(context: emailFormBuilderContext),
+                    color: isValidField
+                        ? ColorManager.themeReverseColor(
+                            context: emailFormBuilderContext,
+                          )
+                        : ColorManager.error(context: emailFormBuilderContext),
                   ),
                   labelText: "email address",
-                  labelStyle: TextStyles.font14Regular(context: emailFormBuilderContext).copyWith(color: isValidField ? ColorManager.themeReverseColor(context: emailFormBuilderContext) : ColorManager.error(context: emailFormBuilderContext),),
+                  labelStyle:
+                      TextStyles.font14Regular(
+                        context: emailFormBuilderContext,
+                      ).copyWith(
+                        color: isValidField
+                            ? ColorManager.themeReverseColor(
+                                context: emailFormBuilderContext,
+                              )
+                            : ColorManager.error(
+                                context: emailFormBuilderContext,
+                              ),
+                      ),
                 ),
               ),
             ),

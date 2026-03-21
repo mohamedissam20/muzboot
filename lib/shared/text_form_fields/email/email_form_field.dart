@@ -7,7 +7,7 @@ import 'package:shopping/shared/text_form_fields/special_condition_entity.dart';
 import '../../Themes/color_manager.dart';
 import '../../Themes/text_styles.dart';
 import '../../app_constants.dart';
-import '../../text_input_formatters/email_text_input_formatter.dart';
+import '../../utils/email_text_input_formatter.dart';
 import '../shared_field_components.dart';
 import 'cubit/email_form_field_cubit.dart';
 import 'cubit/email_form_field_states.dart';

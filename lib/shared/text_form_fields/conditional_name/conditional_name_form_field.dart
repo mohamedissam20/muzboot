@@ -8,7 +8,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/shared/text_form_fields/special_condition_entity.dart';
 import '../../Themes/color_manager.dart';
 import '../../app_constants.dart';
-import '../../text_input_formatters/restricted_names.dart';
+import '../../utils/restricted_names.dart';
 import '../shared_field_components.dart';
 
 class ConditionalNameFormField extends StatelessWidget {

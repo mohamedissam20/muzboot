@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../../../../../shared/start_animation/custom_slide_fade_in_animation.dart';
+import '../../../../../shared/components/custom_slide_fade_in_animation.dart';
 import '../controller/splash_states.dart';
 
 class SplashScreen extends StatelessWidget {

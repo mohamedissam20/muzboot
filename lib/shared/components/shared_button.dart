@@ -5,12 +5,11 @@ import '../Themes/color_manager.dart';
 import '../Themes/text_styles.dart';
 import '../app_constants.dart';
 
-class SharedButton extends StatelessWidget{
-
+class SharedButton extends StatelessWidget {
   final String text;
   final void Function()? func;
 
-  const SharedButton({super.key, required this.text,required this.func});
+  const SharedButton({super.key, required this.text, required this.func});
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +21,9 @@ class SharedButton extends StatelessWidget{
             style: ElevatedButton.styleFrom(
               backgroundColor: ColorManager.appMainColor(context: context),
               disabledBackgroundColor: ColorManager.grey(context: context),
-              minimumSize: Size.fromHeight(AppConstants.formFieldsAndButtonsHeight),
+              minimumSize: Size.fromHeight(
+                AppConstants.formFieldsAndButtonsHeight,
+              ),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10.r),
               ),
@@ -36,9 +37,8 @@ class SharedButton extends StatelessWidget{
                     : ColorManager.themeSameColor(context: context),
               ),
             ),
-          )
-          ,
-        )
+          ),
+        ),
       ],
     );
   }

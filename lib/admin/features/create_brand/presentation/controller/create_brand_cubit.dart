@@ -11,8 +11,8 @@ import 'package:shopping/shared/text_form_fields/email/cubit/email_form_field_cu
 import 'package:shopping/admin/injection_container.dart' as admin_di;
 import 'package:shopping/shared/text_form_fields/location_form_field/cubit/location_form_field_cubit.dart';
 import 'package:shopping/shared/text_form_fields/phone/cubit/phone_form_field_cubit.dart';
-import 'package:shopping/shared/themes/color_manager.dart';
-import 'package:shopping/shared/themes/text_styles.dart';
+import 'package:shopping/shared/utils/color_manager.dart';
+import 'package:shopping/shared/utils/text_styles.dart';
 
 class CreateBrandCubit extends Cubit<CreateBrandStates> {
   CreateBrandCubit() : super(CreateBrandStates.initial());

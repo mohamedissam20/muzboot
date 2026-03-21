@@ -5,13 +5,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:shopping/shared/if_text_big_then_slide_helper/dart/if_text_big_then_slide.dart';
+import 'package:shopping/shared/components/if_text_big_then_slide.dart';
 import 'package:shopping/user/core/routes.dart';
-import 'package:shopping/shared/shared_button/shared_button.dart';
+import 'package:shopping/shared/components/shared_button.dart';
 
 import '../../../../../Themes/color_manager.dart';
 import '../../../../../Themes/text_styles.dart';
-import '../../../../../loading_dialog/loading_dialog.dart';
+import '../../../../../components/loading_dialog.dart';
 import '../controller/google_maps_cubit.dart';
 import '../controller/google_maps_states.dart';
 

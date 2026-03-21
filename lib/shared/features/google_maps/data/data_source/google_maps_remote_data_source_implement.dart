@@ -6,7 +6,7 @@ import 'package:shopping/shared/features/google_maps/data/data_source/google_map
 import 'package:shopping/shared/features/google_maps/data/models/searched_places_model.dart';
 import '../../../../failures/failure_abstract_class.dart';
 import '../../../../failures/failure_mapper.dart';
-import '../../../../location_services/get_user_current_position_helper.dart';
+import '../../../../services/location_services/get_user_current_position_helper.dart';
 import '../../../../network_services/get_place_name_helper.dart';
 import '../../../../network_services/get_searched_places_helper.dart';
 import '../../../../network_services/set_user_location_helper.dart';

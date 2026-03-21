@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:shopping/shared/if_text_big_then_slide_helper/dart/if_text_big_then_slide.dart';
+import 'package:shopping/shared/components/if_text_big_then_slide.dart';
 import 'package:shopping/user/core/routes.dart';
 import 'package:shopping/user/features/brand_items/presentation/screen/brand_items_screen.dart';
 import 'package:shopping/user/features/brands/presentation/controller/brands_cubit.dart';
@@ -17,7 +17,7 @@ import '../../../../../shared/Themes/color_manager.dart';
 import '../../../../../shared/Themes/text_styles.dart';
 import '../../../../../shared/app_constants.dart';
 import '../../../../../shared/shared_entities_and_models/items_screen_parameters/items_screen_parameters_entity.dart';
-import '../../../../../shared/validators/contains_arabic.dart';
+import '../../../../../shared/utils/contains_arabic.dart';
 import '../../../../../shared/shared_entities_and_models/partition/partition_entity.dart';
 
 class UserBrandsScreen extends StatelessWidget {
@@ -26,13 +26,12 @@ class UserBrandsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext navigationContext) {
-
     BrandsCubit cubit = navigationContext.read<BrandsCubit>();
 
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          onPressed: (){
+          onPressed: () {
             navigationContext.pop();
           },
           padding: EdgeInsetsDirectional.zero,
@@ -44,19 +43,22 @@ class UserBrandsScreen extends StatelessWidget {
         ),
         title: IfTextBigThenSlide(
           text: partitionEntity.partitionName,
-          textStyle: TextStyles.font24SemiBold(context: navigationContext).copyWith(color: ColorManager.appMainColor(context: navigationContext)),
+          textStyle: TextStyles.font24SemiBold(context: navigationContext)
+              .copyWith(
+                color: ColorManager.appMainColor(context: navigationContext),
+              ),
           ifTextIsNotBig: TextPositionIfNotSliding.center,
         ),
       ),
-      body: BlocSelector<BrandsCubit,BrandsStates,LoadingState>(
-        selector: (BrandsStates state)=> state.loadingState,
-        builder: (BuildContext blocSelectorContext,LoadingState loadingLikes){
+      body: BlocSelector<BrandsCubit, BrandsStates, LoadingState>(
+        selector: (BrandsStates state) => state.loadingState,
+        builder: (BuildContext blocSelectorContext, LoadingState loadingLikes) {
           if (loadingLikes is Loading) {
             return const Center(child: CircularProgressIndicator());
           } else if (loadingLikes is SuccessfulLoading) {
             return ConditionalBuilder(
               condition: cubit.brands.isNotEmpty,
-              builder: (_)=> SingleChildScrollView(
+              builder: (_) => SingleChildScrollView(
                 child: Padding(
                   padding: EdgeInsets.all(8.r),
                   child: Column(
@@ -67,11 +69,14 @@ class UserBrandsScreen extends StatelessWidget {
                           runSpacing: 10.r,
                           children: List.generate(
                             cubit.brands.length,
-                                (index) => GestureDetector(
-                              onTap: (){
+                            (index) => GestureDetector(
+                              onTap: () {
                                 navigationContext.push(
                                   Routes.brandItemsScreen,
-                                  extra: ItemsScreenParametersEntity(partitionId: partitionEntity.partitionName, brandEntity: cubit.brands[index]),
+                                  extra: ItemsScreenParametersEntity(
+                                    partitionId: partitionEntity.partitionName,
+                                    brandEntity: cubit.brands[index],
+                                  ),
                                 );
                               },
                               child: Container(
@@ -84,8 +89,12 @@ class UserBrandsScreen extends StatelessWidget {
                                     colors: [
                                       Colors.white,
                                       Colors.white,
-                                      ColorManager.appMainColorReverse(context: blocSelectorContext),
-                                      ColorManager.appMainColorReverse(context: blocSelectorContext),
+                                      ColorManager.appMainColorReverse(
+                                        context: blocSelectorContext,
+                                      ),
+                                      ColorManager.appMainColorReverse(
+                                        context: blocSelectorContext,
+                                      ),
                                     ],
                                     stops: [
                                       0,
@@ -96,10 +105,12 @@ class UserBrandsScreen extends StatelessWidget {
                                   ),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: ColorManager.themeReverseColor(context: blocSelectorContext).withOpacity(.1),
+                                      color: ColorManager.themeReverseColor(
+                                        context: blocSelectorContext,
+                                      ).withOpacity(.1),
                                       blurRadius: 6,
                                       offset: Offset(0, 3),
-                                    )
+                                    ),
                                   ],
                                 ),
                                 clipBehavior: Clip.antiAliasWithSaveLayer,
@@ -110,24 +121,29 @@ class UserBrandsScreen extends StatelessWidget {
                                       child: AspectRatio(
                                         aspectRatio: 1,
                                         child: CachedNetworkImage(
-                                          imageUrl: cubit.brands[index].brandImage,
+                                          imageUrl:
+                                              cubit.brands[index].brandImage,
                                           fit: BoxFit.cover,
                                           placeholder: (context, url) => Center(
                                             child: Platform.isIOS
                                                 ? CupertinoActivityIndicator()
                                                 : CircularProgressIndicator(),
                                           ),
-                                          errorWidget: (context, url, error) => Center(
-                                            child: Icon(
-                                              Icons.broken_image,
-                                              size: 28.r,
-                                              color: ColorManager.grey(context: blocSelectorContext),
-                                            ),
-                                          ),
+                                          errorWidget: (context, url, error) =>
+                                              Center(
+                                                child: Icon(
+                                                  Icons.broken_image,
+                                                  size: 28.r,
+                                                  color: ColorManager.grey(
+                                                    context:
+                                                        blocSelectorContext,
+                                                  ),
+                                                ),
+                                              ),
                                         ),
                                       ),
                                     ),
-                                    SizedBox(height: 3.5.r,),
+                                    SizedBox(height: 3.5.r),
                                     Container(
                                       padding: EdgeInsetsDirectional.only(
                                         start: 7.r,
@@ -138,10 +154,18 @@ class UserBrandsScreen extends StatelessWidget {
                                         textAlign: TextAlign.center,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: TextStyles.font20Regular(context: blocSelectorContext),
-                                        textDirection: containsArabic(cubit.brands[index].brandName.trim()) ? TextDirection.rtl : TextDirection.ltr,
+                                        style: TextStyles.font20Regular(
+                                          context: blocSelectorContext,
+                                        ),
+                                        textDirection:
+                                            containsArabic(
+                                              cubit.brands[index].brandName
+                                                  .trim(),
+                                            )
+                                            ? TextDirection.rtl
+                                            : TextDirection.ltr,
                                       ),
-                                    )
+                                    ),
                                   ],
                                 ),
                               ),
@@ -153,14 +177,16 @@ class UserBrandsScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              fallback: (_)=> Column(
+              fallback: (_) => Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Center(
                     child: Text(
                       "No brands yet",
-                      style: TextStyles.font25Regular(context: blocSelectorContext),
+                      style: TextStyles.font25Regular(
+                        context: blocSelectorContext,
+                      ),
                     ),
                   ),
                 ],
@@ -173,17 +199,21 @@ class UserBrandsScreen extends StatelessWidget {
                 children: [
                   Text(
                     loadingLikes.message,
-                    style: TextStyles.font14Regular(context: blocSelectorContext),
+                    style: TextStyles.font14Regular(
+                      context: blocSelectorContext,
+                    ),
                     textAlign: TextAlign.center,
                   ),
                   GestureDetector(
-                    onTap: ()async{
+                    onTap: () async {
                       await cubit.getBrands(partitionEntity: partitionEntity);
                     },
                     child: Icon(
                       Icons.refresh,
                       size: 20.r,
-                      color: ColorManager.themeReverseColor(context: blocSelectorContext),
+                      color: ColorManager.themeReverseColor(
+                        context: blocSelectorContext,
+                      ),
                     ),
                   ),
                 ],

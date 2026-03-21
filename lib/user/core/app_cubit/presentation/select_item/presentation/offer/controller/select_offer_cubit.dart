@@ -11,7 +11,7 @@ import 'package:shopping/shared/shared_entities_and_models/address_headers/offer
 import 'package:shopping/shared/shared_entities_and_models/address_headers/product/product_address_headers_entity.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_product_entity.dart';
 import 'package:shopping/user/core/app_cubit/presentation/select_item/presentation/offer/controller/select_offer_states.dart';
-import 'package:shopping/shared/toast/toast.dart';
+import 'package:shopping/shared/components/toast.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_with_real_products_values.dart';
 import 'package:shopping/user/core/constants.dart';
 import 'package:shopping/user/core/features/add_to_cart/domain/use_cases/add_offer_to_cart_use_case.dart';
@@ -48,18 +48,19 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
   PageController pageController = PageController();
   TextEditingController notesController = TextEditingController();
 
-
   CancelToken? addOfferToCartCancelToken;
   CancelToken? checkCartOfferExistenceCancelToken;
   CancelToken? checkOfferExistenceCancelToken;
-  Map<String,List<CancelToken>> checkOfferProductsExistenceCancelToken = {};
-  void cancelCheckOfferProductsExistenceToken(){
-    for (final MapEntry<String, List<CancelToken>> entry in checkOfferProductsExistenceCancelToken.entries) {
+  Map<String, List<CancelToken>> checkOfferProductsExistenceCancelToken = {};
+  void cancelCheckOfferProductsExistenceToken() {
+    for (final MapEntry<String, List<CancelToken>> entry
+        in checkOfferProductsExistenceCancelToken.entries) {
       for (final CancelToken cancelToken in entry.value) {
         cancelToken.cancel();
       }
     }
   }
+
   CancelToken? increaseCartOfferQuantityCancelToken;
 
   @override
@@ -78,28 +79,51 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
     return super.close();
   }
 
-  void start({required OfferWithRealProductsValues offer})
-  {
+  void start({required OfferWithRealProductsValues offer}) {
     images = [];
 
     List<String> checkedProductsTemp = [];
 
-    for (int i = 0 ; i < offer.offerProducts.length ; i++) {
+    for (int i = 0; i < offer.offerProducts.length; i++) {
       images.add(offer.offerProducts[i].offerProduct.productImages![0]);
 
-
-      if(
-      offer.offerProducts[i].offerProduct.productSpecifies.isEmpty
-          ||
-          (
-              state.selectedSpecifies.isNotEmpty
-                  && state.selectedSpecifies.keys.toList().contains(offer.offerProducts[i].offerProduct.productName)
-                  && state.selectedSpecifies[offer.offerProducts[i].offerProduct.productName]!.length == offer.offerProducts[i].offerProduct.productSpecifies.length
-                  && state.selectedSpecifies[offer.offerProducts[i].offerProduct.productName]!.values.any((map) => map.length == offer.offerProducts[i].offerProductOfferPieces)
-                  && state.selectedSpecifies[offer.offerProducts[i].offerProduct.productName]!.values.any((innerMap) => innerMap.length == offer.offerProducts[i].offerProductOfferPieces)
-          )
-      ){
-        checkedProductsTemp.add(offer.offerProducts[i].offerProduct.productName);
+      if (offer.offerProducts[i].offerProduct.productSpecifies.isEmpty ||
+          (state.selectedSpecifies.isNotEmpty &&
+              state.selectedSpecifies.keys.toList().contains(
+                offer.offerProducts[i].offerProduct.productName,
+              ) &&
+              state
+                      .selectedSpecifies[offer
+                          .offerProducts[i]
+                          .offerProduct
+                          .productName]!
+                      .length ==
+                  offer.offerProducts[i].offerProduct.productSpecifies.length &&
+              state
+                  .selectedSpecifies[offer
+                      .offerProducts[i]
+                      .offerProduct
+                      .productName]!
+                  .values
+                  .any(
+                    (map) =>
+                        map.length ==
+                        offer.offerProducts[i].offerProductOfferPieces,
+                  ) &&
+              state
+                  .selectedSpecifies[offer
+                      .offerProducts[i]
+                      .offerProduct
+                      .productName]!
+                  .values
+                  .any(
+                    (innerMap) =>
+                        innerMap.length ==
+                        offer.offerProducts[i].offerProductOfferPieces,
+                  ))) {
+        checkedProductsTemp.add(
+          offer.offerProducts[i].offerProduct.productName,
+        );
       }
     }
 
@@ -120,11 +144,9 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
         final firstProduct = offer.offerProducts[firstI].offerProduct;
 
         if (!firstProduct.productName.endsWith(' 1')) {
-          offer.offerProducts[firstI] =
-              offer.offerProducts[firstI].copyWith(
-                offerProduct:
-                firstProduct.copyWith(productName: "$name 1"),
-              );
+          offer.offerProducts[firstI] = offer.offerProducts[firstI].copyWith(
+            offerProduct: firstProduct.copyWith(productName: "$name 1"),
+          );
         }
 
         offer.offerProducts[i] = offer.offerProducts[i].copyWith(
@@ -137,63 +159,76 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
 
     emit(
       state.copyWith(
-        oldPrice: getOldAndNewPrice(offer,state.counter).oldPrice,
-        newPrice: getOldAndNewPrice(offer,state.counter).newPrice,
+        oldPrice: getOldAndNewPrice(offer, state.counter).oldPrice,
+        newPrice: getOldAndNewPrice(offer, state.counter).newPrice,
         checkedProducts: List<String>.from(checkedProductsTemp),
       ),
     );
   }
 
-  void selectImage(int selectedImageIndex){
+  void selectImage(int selectedImageIndex) {
     emit(state.copyWith(selectedImage: selectedImageIndex));
   }
 
-  void handleOpedSpecificsAndAdditions(int productIndex)
-  {
-    if(state.openedSpecificsAndAdditions == null)
-    {
-      emit(state.copyWith(openedSpecificsAndAdditions: productIndex),);
-    }
-    else
-    {
-      if(state.openedSpecificsAndAdditions == productIndex)
-      {
-        emit(state.copyWith(openedSpecificsAndAdditions: null),);
-      }
-      else
-      {
-        emit(state.copyWith(openedSpecificsAndAdditions: productIndex),);
+  void handleOpedSpecificsAndAdditions(int productIndex) {
+    if (state.openedSpecificsAndAdditions == null) {
+      emit(state.copyWith(openedSpecificsAndAdditions: productIndex));
+    } else {
+      if (state.openedSpecificsAndAdditions == productIndex) {
+        emit(state.copyWith(openedSpecificsAndAdditions: null));
+      } else {
+        emit(state.copyWith(openedSpecificsAndAdditions: productIndex));
       }
     }
   }
 
-  OfferPrices getOldAndNewPrice(OfferWithRealProductsValues offer,int counter)
-  {
+  OfferPrices getOldAndNewPrice(
+    OfferWithRealProductsValues offer,
+    int counter,
+  ) {
     double allAdditionsTemp = 0;
     for (OfferProductWithRealProductsValues product in offer.offerProducts) {
-      for(String addition in product.offerProduct.productAdditions.keys.toList()){
-        for(int i = 0 ; i < product.offerProductOfferPieces ; i++)
-        {
-          if(
-          state.selectedAdditions.isNotEmpty &&
-              state.selectedAdditions.keys.toList().contains(product.offerProduct.productName) &&
-              state.selectedAdditions[product.offerProduct.productName]!.isNotEmpty &&
-              state.selectedAdditions[product.offerProduct.productName]!.keys.toList().contains("$i") &&
-              state.selectedAdditions[product.offerProduct.productName]!["$i"]!.isNotEmpty &&
-              state.selectedAdditions[product.offerProduct.productName]!["$i"]!.keys.toList().contains(addition) &&
-              state.selectedAdditions[product.offerProduct.productName]!["$i"]![addition] != null
-          )
-          {
-            allAdditionsTemp = allAdditionsTemp + state.selectedAdditions[product.offerProduct.productName]!["$i"]![addition]!;
+      for (String addition
+          in product.offerProduct.productAdditions.keys.toList()) {
+        for (int i = 0; i < product.offerProductOfferPieces; i++) {
+          if (state.selectedAdditions.isNotEmpty &&
+              state.selectedAdditions.keys.toList().contains(
+                product.offerProduct.productName,
+              ) &&
+              state
+                  .selectedAdditions[product.offerProduct.productName]!
+                  .isNotEmpty &&
+              state.selectedAdditions[product.offerProduct.productName]!.keys
+                  .toList()
+                  .contains("$i") &&
+              state
+                  .selectedAdditions[product.offerProduct.productName]!["$i"]!
+                  .isNotEmpty &&
+              state
+                  .selectedAdditions[product.offerProduct.productName]!["$i"]!
+                  .keys
+                  .toList()
+                  .contains(addition) &&
+              state.selectedAdditions[product
+                      .offerProduct
+                      .productName]!["$i"]![addition] !=
+                  null) {
+            allAdditionsTemp =
+                allAdditionsTemp +
+                state.selectedAdditions[product
+                    .offerProduct
+                    .productName]!["$i"]![addition]!;
           }
         }
       }
     }
 
     double theOldPrice = 0;
-    for(OfferProductWithRealProductsValues offerProduct in offer.offerProducts)
-    {
-      theOldPrice += (offerProduct.offerProduct.productPrice + offerProduct.offerProductOfferPieces);
+    for (OfferProductWithRealProductsValues offerProduct
+        in offer.offerProducts) {
+      theOldPrice +=
+          (offerProduct.offerProduct.productPrice +
+          offerProduct.offerProductOfferPieces);
     }
 
     return OfferPrices(
@@ -202,131 +237,210 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
     );
   }
 
-  void changeCurrentTap({required CurrentTap currentTap})=> emit(state.copyWith(currentTap: currentTap));
+  void changeCurrentTap({required CurrentTap currentTap}) =>
+      emit(state.copyWith(currentTap: currentTap));
 
-  void nextPiece({required String offerProductName})=> emit(state.copyWith(offerProductPiecesCounter: Map<String,int>.of(state.offerProductPiecesCounter)..update(offerProductName, (int oldValue)=> state.offerProductPiecesCounter[offerProductName]! + 1,ifAbsent: () => 1)));
+  void nextPiece({required String offerProductName}) => emit(
+    state.copyWith(
+      offerProductPiecesCounter:
+          Map<String, int>.of(state.offerProductPiecesCounter)..update(
+            offerProductName,
+            (int oldValue) =>
+                state.offerProductPiecesCounter[offerProductName]! + 1,
+            ifAbsent: () => 1,
+          ),
+    ),
+  );
 
-  void previousPiece({required String offerProductName})=> emit(state.copyWith(offerProductPiecesCounter: Map<String,int>.of(state.offerProductPiecesCounter)..update(offerProductName, (int oldValue)=> state.offerProductPiecesCounter[offerProductName]! - 1)));
+  void previousPiece({required String offerProductName}) => emit(
+    state.copyWith(
+      offerProductPiecesCounter:
+          Map<String, int>.of(state.offerProductPiecesCounter)..update(
+            offerProductName,
+            (int oldValue) =>
+                state.offerProductPiecesCounter[offerProductName]! - 1,
+          ),
+    ),
+  );
 
-  Map<String, Map<String, Map<String, String>>> deepCopySpecifies(Map<String, Map<String, Map<String, String>>> original) {
-    return original.map((k, v) =>
-        MapEntry(k, v.map((k2, v2) => MapEntry(k2, Map<String, String>.from(v2))))
+  Map<String, Map<String, Map<String, String>>> deepCopySpecifies(
+    Map<String, Map<String, Map<String, String>>> original,
+  ) {
+    return original.map(
+      (k, v) => MapEntry(
+        k,
+        v.map((k2, v2) => MapEntry(k2, Map<String, String>.from(v2))),
+      ),
     );
   }
-  void selectSpecificOption({required OfferProductWithRealProductsValues selectedOfferProduct,required int productNumberOfPieces,required int specifyIndex,required int optionIndex}){
 
-    Map<String,Map<String,Map<String,String>>> temp = deepCopySpecifies(state.selectedSpecifies);
-    Map<String,Map<String,String>> selectedSpecificsTemp = {};
-    Map<String,String> selectedSpecificsOptionsTemp = {};
+  void selectSpecificOption({
+    required OfferProductWithRealProductsValues selectedOfferProduct,
+    required int productNumberOfPieces,
+    required int specifyIndex,
+    required int optionIndex,
+  }) {
+    Map<String, Map<String, Map<String, String>>> temp = deepCopySpecifies(
+      state.selectedSpecifies,
+    );
+    Map<String, Map<String, String>> selectedSpecificsTemp = {};
+    Map<String, String> selectedSpecificsOptionsTemp = {};
 
-    if (temp[selectedOfferProduct.offerProduct.productName] != null)
-    {
-      selectedSpecificsTemp = temp[selectedOfferProduct.offerProduct.productName]!;
-    }
-    else
-    {
+    if (temp[selectedOfferProduct.offerProduct.productName] != null) {
+      selectedSpecificsTemp =
+          temp[selectedOfferProduct.offerProduct.productName]!;
+    } else {
       selectedSpecificsTemp = {};
     }
 
-    if(selectedSpecificsTemp[selectedOfferProduct.offerProduct.productSpecifies.keys.toList()[specifyIndex]] != null)
-    {
-      selectedSpecificsOptionsTemp = selectedSpecificsTemp[selectedOfferProduct.offerProduct.productSpecifies.keys.toList()[specifyIndex]]!;
-    }
-    else
-    {
+    if (selectedSpecificsTemp[selectedOfferProduct
+            .offerProduct
+            .productSpecifies
+            .keys
+            .toList()[specifyIndex]] !=
+        null) {
+      selectedSpecificsOptionsTemp =
+          selectedSpecificsTemp[selectedOfferProduct
+              .offerProduct
+              .productSpecifies
+              .keys
+              .toList()[specifyIndex]]!;
+    } else {
       selectedSpecificsOptionsTemp = {};
     }
 
-    selectedSpecificsOptionsTemp.addAll(
-        {
-          "$productNumberOfPieces"
-              :
-          selectedOfferProduct.offerProduct.productSpecifies[selectedOfferProduct.offerProduct.productSpecifies.keys.toList()[specifyIndex]][optionIndex]
-        },
-    );
+    selectedSpecificsOptionsTemp.addAll({
+      "$productNumberOfPieces":
+          selectedOfferProduct
+              .offerProduct
+              .productSpecifies[selectedOfferProduct
+              .offerProduct
+              .productSpecifies
+              .keys
+              .toList()[specifyIndex]][optionIndex],
+    });
     selectedSpecificsTemp.addAll({
-      selectedOfferProduct.offerProduct.productSpecifies.keys.toList()[specifyIndex]: selectedSpecificsOptionsTemp
+      selectedOfferProduct.offerProduct.productSpecifies.keys
+              .toList()[specifyIndex]:
+          selectedSpecificsOptionsTemp,
     });
 
     temp[selectedOfferProduct.offerProduct.productName] = selectedSpecificsTemp;
 
     List<String> checkedProductsTemp = List<String>.from(state.checkedProducts);
-    if (
-    temp.containsKey(selectedOfferProduct.offerProduct.productName) &&
-        temp[selectedOfferProduct.offerProduct.productName]!.length == selectedOfferProduct.offerProduct.productSpecifies.length &&
+    if (temp.containsKey(selectedOfferProduct.offerProduct.productName) &&
+        temp[selectedOfferProduct.offerProduct.productName]!.length ==
+            selectedOfferProduct.offerProduct.productSpecifies.length &&
         temp[selectedOfferProduct.offerProduct.productName]!.values.every(
-              (map) => map.length == selectedOfferProduct.offerProductOfferPieces,
-        )
-    ) {
+          (map) => map.length == selectedOfferProduct.offerProductOfferPieces,
+        )) {
       checkedProductsTemp.add(selectedOfferProduct.offerProduct.productName);
     }
 
     emit(
       state.copyWith(
-        selectedSpecifies: Map<String,Map<String,Map<String,String>>>.of(temp),
+        selectedSpecifies: Map<String, Map<String, Map<String, String>>>.of(
+          temp,
+        ),
         checkedProducts: List<String>.from(checkedProductsTemp),
       ),
     );
   }
 
-  Map<String, Map<String, Map<String, double>>> deepCopyAdditions(Map<String, Map<String, Map<String, double>>> original) {
-    return original.map((k, v) =>
-        MapEntry(k, v.map((k2, v2) => MapEntry(k2, Map<String, double>.from(v2))))
+  Map<String, Map<String, Map<String, double>>> deepCopyAdditions(
+    Map<String, Map<String, Map<String, double>>> original,
+  ) {
+    return original.map(
+      (k, v) => MapEntry(
+        k,
+        v.map((k2, v2) => MapEntry(k2, Map<String, double>.from(v2))),
+      ),
     );
   }
+
   void selectOrDeselectAddition({
     required OfferProductWithRealProductsValues selectedOfferProduct,
     required int productNumberOfPieces,
     required int additionIndex,
     required OfferWithRealProductsValues offer,
-  })
-  {
-    Map<String, Map<String, Map<String, double>>> temp = deepCopyAdditions(state.selectedAdditions);
+  }) {
+    Map<String, Map<String, Map<String, double>>> temp = deepCopyAdditions(
+      state.selectedAdditions,
+    );
 
     final bool ifSelectedAdditionsNotEmpty = temp.isNotEmpty;
-    if(ifSelectedAdditionsNotEmpty)
-    {
-      final bool ifThisOfferProductIsInSelectedAdditions = temp.keys.toList().contains(selectedOfferProduct.offerProduct.productName);
-      if(ifThisOfferProductIsInSelectedAdditions)
-      {
-        final bool ifThisSelectedOfferProductMapContainsThisOfferPieceIndex = temp[selectedOfferProduct.offerProduct.productName]!.keys.toList().contains("$productNumberOfPieces");
-        if(ifThisSelectedOfferProductMapContainsThisOfferPieceIndex)
-        {
-          final bool ifThisOptionIsSelected = temp[selectedOfferProduct.offerProduct.productName]!["$productNumberOfPieces"]!.keys.toList().contains(selectedOfferProduct.offerProduct.productAdditions.keys.toList()[additionIndex]);
-          if(ifThisOptionIsSelected)
-          {
-            deSelectAddition(selectedOfferProduct: selectedOfferProduct, productNumberOfPieces: productNumberOfPieces, additionIndex: additionIndex, temp: temp);
+    if (ifSelectedAdditionsNotEmpty) {
+      final bool ifThisOfferProductIsInSelectedAdditions = temp.keys
+          .toList()
+          .contains(selectedOfferProduct.offerProduct.productName);
+      if (ifThisOfferProductIsInSelectedAdditions) {
+        final bool ifThisSelectedOfferProductMapContainsThisOfferPieceIndex =
+            temp[selectedOfferProduct.offerProduct.productName]!.keys
+                .toList()
+                .contains("$productNumberOfPieces");
+        if (ifThisSelectedOfferProductMapContainsThisOfferPieceIndex) {
+          final bool ifThisOptionIsSelected =
+              temp[selectedOfferProduct
+                      .offerProduct
+                      .productName]!["$productNumberOfPieces"]!
+                  .keys
+                  .toList()
+                  .contains(
+                    selectedOfferProduct.offerProduct.productAdditions.keys
+                        .toList()[additionIndex],
+                  );
+          if (ifThisOptionIsSelected) {
+            deSelectAddition(
+              selectedOfferProduct: selectedOfferProduct,
+              productNumberOfPieces: productNumberOfPieces,
+              additionIndex: additionIndex,
+              temp: temp,
+            );
+          } else {
+            selectAddition(
+              selectedOfferProduct: selectedOfferProduct,
+              productNumberOfPieces: productNumberOfPieces,
+              additionIndex: additionIndex,
+              temp: temp,
+            );
           }
-          else
-          {
-            selectAddition(selectedOfferProduct: selectedOfferProduct, productNumberOfPieces: productNumberOfPieces, additionIndex: additionIndex, temp: temp);
-          }
+        } else {
+          selectAddition(
+            selectedOfferProduct: selectedOfferProduct,
+            productNumberOfPieces: productNumberOfPieces,
+            additionIndex: additionIndex,
+            temp: temp,
+          );
         }
-        else
-        {
-          selectAddition(selectedOfferProduct: selectedOfferProduct, productNumberOfPieces: productNumberOfPieces, additionIndex: additionIndex, temp: temp);
-        }
+      } else {
+        selectAddition(
+          selectedOfferProduct: selectedOfferProduct,
+          productNumberOfPieces: productNumberOfPieces,
+          additionIndex: additionIndex,
+          temp: temp,
+        );
       }
-      else
-      {
-        selectAddition(selectedOfferProduct: selectedOfferProduct, productNumberOfPieces: productNumberOfPieces, additionIndex: additionIndex, temp: temp);
-      }
-    }
-    else
-    {
-      selectAddition(selectedOfferProduct: selectedOfferProduct, productNumberOfPieces: productNumberOfPieces, additionIndex: additionIndex, temp: temp);
+    } else {
+      selectAddition(
+        selectedOfferProduct: selectedOfferProduct,
+        productNumberOfPieces: productNumberOfPieces,
+        additionIndex: additionIndex,
+        temp: temp,
+      );
     }
 
     emit(
       state.copyWith(
-        selectedAdditions: Map<String,Map<String, Map<String,double>>>.of(temp),
+        selectedAdditions: Map<String, Map<String, Map<String, double>>>.of(
+          temp,
+        ),
       ),
     );
 
     emit(
       state.copyWith(
-        oldPrice: getOldAndNewPrice(offer,state.counter).oldPrice,
-        newPrice: getOldAndNewPrice(offer,state.counter).newPrice,
+        oldPrice: getOldAndNewPrice(offer, state.counter).oldPrice,
+        newPrice: getOldAndNewPrice(offer, state.counter).newPrice,
       ),
     );
   }
@@ -335,17 +449,25 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
     required OfferProductWithRealProductsValues selectedOfferProduct,
     required int productNumberOfPieces,
     required int additionIndex,
-    required Map<String,Map<String, Map<String,double>>> temp,
-  })
-  {
-    temp[selectedOfferProduct.offerProduct.productName]!["$productNumberOfPieces"]!.remove(selectedOfferProduct.offerProduct.productAdditions.keys.toList()[additionIndex]);
+    required Map<String, Map<String, Map<String, double>>> temp,
+  }) {
+    temp[selectedOfferProduct
+            .offerProduct
+            .productName]!["$productNumberOfPieces"]!
+        .remove(
+          selectedOfferProduct.offerProduct.productAdditions.keys
+              .toList()[additionIndex],
+        );
 
-    if(temp[selectedOfferProduct.offerProduct.productName]!["$productNumberOfPieces"]!.isEmpty)
-    {
-      temp[selectedOfferProduct.offerProduct.productName]!.remove("$productNumberOfPieces");
+    if (temp[selectedOfferProduct
+            .offerProduct
+            .productName]!["$productNumberOfPieces"]!
+        .isEmpty) {
+      temp[selectedOfferProduct.offerProduct.productName]!.remove(
+        "$productNumberOfPieces",
+      );
     }
-    if(temp[selectedOfferProduct.offerProduct.productName]!.isEmpty)
-    {
+    if (temp[selectedOfferProduct.offerProduct.productName]!.isEmpty) {
       temp.remove(selectedOfferProduct.offerProduct.productName);
     }
   }
@@ -354,66 +476,74 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
     required OfferProductWithRealProductsValues selectedOfferProduct,
     required int productNumberOfPieces,
     required int additionIndex,
-    required Map<String,Map<String, Map<String,double>>> temp,
-  })
-  {
-    Map<String, Map<String,double>> selectedAdditionsTemp = {};
-    Map<String,double> selectedAdditionsOptionsTemp = {};
+    required Map<String, Map<String, Map<String, double>>> temp,
+  }) {
+    Map<String, Map<String, double>> selectedAdditionsTemp = {};
+    Map<String, double> selectedAdditionsOptionsTemp = {};
 
-    if(temp.keys.toList().contains(selectedOfferProduct.offerProduct.productName)) {
-      selectedAdditionsTemp = temp[selectedOfferProduct.offerProduct.productName]!;
-    }
-    else
-    {
+    if (temp.keys.toList().contains(
+      selectedOfferProduct.offerProduct.productName,
+    )) {
+      selectedAdditionsTemp =
+          temp[selectedOfferProduct.offerProduct.productName]!;
+    } else {
       selectedAdditionsTemp = {};
     }
 
-    if(selectedAdditionsTemp.keys.toList().contains("$productNumberOfPieces"))
-    {
-      selectedAdditionsOptionsTemp = selectedAdditionsTemp["$productNumberOfPieces"]!;
-    }
-    else
-    {
+    if (selectedAdditionsTemp.keys.toList().contains(
+      "$productNumberOfPieces",
+    )) {
+      selectedAdditionsOptionsTemp =
+          selectedAdditionsTemp["$productNumberOfPieces"]!;
+    } else {
       selectedAdditionsOptionsTemp = {};
     }
 
-    selectedAdditionsOptionsTemp.addAll({selectedOfferProduct.offerProduct.productAdditions.keys.toList()[additionIndex] : selectedOfferProduct.offerProduct.productAdditions[selectedOfferProduct.offerProduct.productAdditions.keys.toList()[additionIndex]]});
+    selectedAdditionsOptionsTemp.addAll({
+      selectedOfferProduct.offerProduct.productAdditions.keys
+              .toList()[additionIndex]:
+          selectedOfferProduct
+              .offerProduct
+              .productAdditions[selectedOfferProduct
+              .offerProduct
+              .productAdditions
+              .keys
+              .toList()[additionIndex]],
+    });
 
     selectedAdditionsTemp.addAll({
-      "$productNumberOfPieces" : selectedAdditionsOptionsTemp
+      "$productNumberOfPieces": selectedAdditionsOptionsTemp,
     });
 
     temp[selectedOfferProduct.offerProduct.productName] = selectedAdditionsTemp;
   }
 
-  void increaseCounter(OfferWithRealProductsValues offer)=>emit(
+  void increaseCounter(OfferWithRealProductsValues offer) => emit(
     state.copyWith(
       counter: state.counter + 1,
-      oldPrice: getOldAndNewPrice(offer,state.counter + 1).oldPrice,
-      newPrice: getOldAndNewPrice(offer,state.counter + 1).newPrice,
+      oldPrice: getOldAndNewPrice(offer, state.counter + 1).oldPrice,
+      newPrice: getOldAndNewPrice(offer, state.counter + 1).newPrice,
     ),
   );
 
-  void decreaseCounter(OfferWithRealProductsValues offer)=>emit(
+  void decreaseCounter(OfferWithRealProductsValues offer) => emit(
     state.copyWith(
       counter: state.counter - 1,
-      oldPrice: getOldAndNewPrice(offer,state.counter - 1).oldPrice,
-      newPrice: getOldAndNewPrice(offer,state.counter - 1).newPrice,
+      oldPrice: getOldAndNewPrice(offer, state.counter - 1).oldPrice,
+      newPrice: getOldAndNewPrice(offer, state.counter - 1).newPrice,
     ),
   );
 
-  void closeReviews()
-  {
-    emit(state.copyWith(isReviewsOpened:false,),);
-  }
-  void openReviews()
-  {
-    emit(state.copyWith(isReviewsOpened:true,),);
+  void closeReviews() {
+    emit(state.copyWith(isReviewsOpened: false));
   }
 
-  void getReviews(OfferWithRealProductsValues offer)
-  async {
-    emit(state.copyWith(isReviewsOpened: true,isReviewsLoading: true));
+  void openReviews() {
+    emit(state.copyWith(isReviewsOpened: true));
+  }
+
+  void getReviews(OfferWithRealProductsValues offer) async {
+    emit(state.copyWith(isReviewsOpened: true, isReviewsLoading: true));
 
     await Future.delayed(const Duration(seconds: 3));
 
@@ -425,11 +555,13 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
     );
   }
 
-  Future<void> addButton(OfferWithRealProductsValues offer)
-  async {
+  Future<void> addButton(OfferWithRealProductsValues offer) async {
     for (OfferProductWithRealProductsValues product in offer.offerProducts) {
       if (!state.checkedProducts.contains(product.offerProduct.productName)) {
-        showToast(text: "please, check ${product.offerProduct.productName}", state: ToastStates.error);
+        showToast(
+          text: "please, check ${product.offerProduct.productName}",
+          state: ToastStates.error,
+        );
         return;
       }
     }
@@ -439,27 +571,29 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
     checkOfferExistenceCancelToken?.cancel();
     checkOfferExistenceCancelToken = CancelToken();
 
-    final Either<Failure,bool> checkOfferExistence = await checkOfferExistenceUseCase.call(
-      accessToken: AppConstants.accessToken!,
-      offerAddressHeaders: OfferAddressHeadersEntity(
-        offerPartition: offer.offerPartition,
-        offerBrand: offer.offerBrand,
-        offerId: offer.offerId,
-      ),
-      cancelToken: checkOfferExistenceCancelToken!,
-    );
+    final Either<Failure, bool> checkOfferExistence =
+        await checkOfferExistenceUseCase.call(
+          accessToken: AppConstants.accessToken!,
+          offerAddressHeaders: OfferAddressHeadersEntity(
+            offerPartition: offer.offerPartition,
+            offerBrand: offer.offerBrand,
+            offerId: offer.offerId,
+          ),
+          cancelToken: checkOfferExistenceCancelToken!,
+        );
 
-    if (checkOfferExistence.isLeft())
-    {
-      final failure = checkOfferExistence.swap().getOrElse(() => throw Exception());
+    if (checkOfferExistence.isLeft()) {
+      final failure = checkOfferExistence.swap().getOrElse(
+        () => throw Exception(),
+      );
       showToast(text: failure.message, state: ToastStates.error);
       return emit(state.copyWith(startLoading: false));
-    }
-    else {
-      final bool checkOfferExistenceResult = checkOfferExistence.getOrElse(() => throw Exception());
-      if(!checkOfferExistenceResult)
-      {
-        showToast(text : "Sorry: offer not found",state: ToastStates.error);
+    } else {
+      final bool checkOfferExistenceResult = checkOfferExistence.getOrElse(
+        () => throw Exception(),
+      );
+      if (!checkOfferExistenceResult) {
+        showToast(text: "Sorry: offer not found", state: ToastStates.error);
         return emit(state.copyWith(startLoading: false));
       }
     }
@@ -473,8 +607,8 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
         temp.add(ct);
         checkOfferProductsExistenceCancelToken.addAll({offer.offerId: temp});
 
-        if (serverFailure != null) return ;
-        if(productExistenceFailure.isNotEmpty) return ;
+        if (serverFailure != null) return;
+        if (productExistenceFailure.isNotEmpty) return;
 
         final productRes = await checkProductExistenceUseCase.call(
           accessToken: AppConstants.accessToken!,
@@ -487,98 +621,109 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
           cancelToken: ct,
         );
 
-        if (productRes.isLeft())
-        {
+        if (productRes.isLeft()) {
           final failure = productRes.swap().getOrElse(() => throw Exception());
 
-          if (failure is DocumentNotFoundFailure)
-          {
-            return ;
-          }
-          else
-          {
+          if (failure is DocumentNotFoundFailure) {
+            return;
+          } else {
             serverFailure = failure;
-            return ;
+            return;
           }
-        }
-        else
-        {
-          final bool productExisted = productRes.getOrElse(() => throw Exception());
-          if(productExisted){
-            return ;
-          }
-          else{
+        } else {
+          final bool productExisted = productRes.getOrElse(
+            () => throw Exception(),
+          );
+          if (productExisted) {
+            return;
+          } else {
             productExistenceFailure.add(op.offerProduct.productName);
-            return ;
+            return;
           }
         }
       }),
     );
     cancelCheckOfferProductsExistenceToken();
-    if(serverFailure != null){
+    if (serverFailure != null) {
       showToast(text: serverFailure!.message, state: ToastStates.error);
       return emit(state.copyWith(startLoading: false));
     }
-    if(productExistenceFailure.isNotEmpty){
-      showToast(text: "Sorry: $productExistenceFailure not found, We will notify the owner", state: ToastStates.error);
+    if (productExistenceFailure.isNotEmpty) {
+      showToast(
+        text:
+            "Sorry: $productExistenceFailure not found, We will notify the owner",
+        state: ToastStates.error,
+      );
       return emit(state.copyWith(startLoading: false));
     }
 
     checkCartOfferExistenceCancelToken?.cancel();
     checkCartOfferExistenceCancelToken = CancelToken();
 
-    final Either<Failure,CartOfferEntity?> checkCartOfferExistence = await checkCartOfferExistenceUseCase.call(
-      accessToken: AppConstants.accessToken!,
-      userId: Constants.user!.id!,
-      offerId: offer.offerId,
-      cancelToken: checkCartOfferExistenceCancelToken!,
-    );
+    final Either<Failure, CartOfferEntity?> checkCartOfferExistence =
+        await checkCartOfferExistenceUseCase.call(
+          accessToken: AppConstants.accessToken!,
+          userId: Constants.user!.id!,
+          offerId: offer.offerId,
+          cancelToken: checkCartOfferExistenceCancelToken!,
+        );
 
     checkCartOfferExistenceCancelToken?.cancel();
 
-    if (checkCartOfferExistence.isLeft())
-    {
-      final failure = checkCartOfferExistence.swap().getOrElse(() => throw Exception());
+    if (checkCartOfferExistence.isLeft()) {
+      final failure = checkCartOfferExistence.swap().getOrElse(
+        () => throw Exception(),
+      );
       showToast(text: failure.message, state: ToastStates.error);
       return emit(state.copyWith(startLoading: false));
-    }
-    else {
-      final CartOfferEntity? cartOffer = checkCartOfferExistence.getOrElse(() => null);
+    } else {
+      final CartOfferEntity? cartOffer = checkCartOfferExistence.getOrElse(
+        () => null,
+      );
 
       if (cartOffer != null) {
-
-        final bool theSameOffer = isSameOffer(offer: offer, cartOffer: cartOffer);
+        final bool theSameOffer = isSameOffer(
+          offer: offer,
+          cartOffer: cartOffer,
+        );
 
         if (theSameOffer) {
           final int totalQuantity = cartOffer.itemQuantity + state.counter;
-          if(offer.offerMaxPieces != null && totalQuantity > offer.offerMaxPieces!){
-            showToast(text: "Sorry, You have exceeded the limit", state: ToastStates.error);
+          if (offer.offerMaxPieces != null &&
+              totalQuantity > offer.offerMaxPieces!) {
+            showToast(
+              text: "Sorry, You have exceeded the limit",
+              state: ToastStates.error,
+            );
             return emit(state.copyWith(startLoading: false));
-          }
-          else{
-
+          } else {
             increaseCartOfferQuantityCancelToken?.cancel();
             increaseCartOfferQuantityCancelToken = CancelToken();
 
-            final Either<Failure,Unit> increaseCartOfferQuantityResult = await increaseCartOfferQuantityUseCase.call(
-              accessToken: AppConstants.accessToken!,
-              cartId: cartOffer.cartItemId!,
-              totalQuantity: totalQuantity,
-              userId: Constants.user!.id!,
-              cancelToken: increaseCartOfferQuantityCancelToken!,
-            );
+            final Either<Failure, Unit> increaseCartOfferQuantityResult =
+                await increaseCartOfferQuantityUseCase.call(
+                  accessToken: AppConstants.accessToken!,
+                  cartId: cartOffer.cartItemId!,
+                  totalQuantity: totalQuantity,
+                  userId: Constants.user!.id!,
+                  cancelToken: increaseCartOfferQuantityCancelToken!,
+                );
 
             increaseCartOfferQuantityCancelToken?.cancel();
 
-            if (increaseCartOfferQuantityResult.isLeft())
-            {
-              final failure = increaseCartOfferQuantityResult.swap().getOrElse(() => throw Exception());
+            if (increaseCartOfferQuantityResult.isLeft()) {
+              final failure = increaseCartOfferQuantityResult.swap().getOrElse(
+                () => throw Exception(),
+              );
               showToast(text: failure.message, state: ToastStates.error);
               return emit(state.copyWith(startLoading: false));
-            }
-            else
-            {
-              emit(FinishSubmittingOffer(previousState: state,anyCartChanges: true));
+            } else {
+              emit(
+                FinishSubmittingOffer(
+                  previousState: state,
+                  anyCartChanges: true,
+                ),
+              );
             }
           }
         } else {
@@ -590,16 +735,25 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
     }
   }
 
-  bool isSameOffer({required OfferWithRealProductsValues offer,required CartOfferEntity cartOffer}){
-    if (cartOffer.itemNotes != (notesController.text.trim().isNotEmpty ? notesController.text.trim() : null)) {
+  bool isSameOffer({
+    required OfferWithRealProductsValues offer,
+    required CartOfferEntity cartOffer,
+  }) {
+    if (cartOffer.itemNotes !=
+        (notesController.text.trim().isNotEmpty
+            ? notesController.text.trim()
+            : null)) {
       return false;
     }
 
     for (final OfferProductEntity cartProduct in cartOffer.offerProducts) {
-
-      final OfferProductWithRealProductsValues? matchingOfferProduct = offer.offerProducts.firstWhereOrNull(
-            (p) => p.offerProduct.productId == cartProduct.productAddressHeadersEntity.productId,
-      );
+      final OfferProductWithRealProductsValues? matchingOfferProduct = offer
+          .offerProducts
+          .firstWhereOrNull(
+            (p) =>
+                p.offerProduct.productId ==
+                cartProduct.productAddressHeadersEntity.productId,
+          );
 
       if (matchingOfferProduct == null) {
         return false;
@@ -607,20 +761,45 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
 
       final deepEq = const DeepCollectionEquality.unordered();
 
-      if(!deepEq.equals((state.selectedSpecifies[matchingOfferProduct.offerProduct.productName] != null ? Map<String,dynamic>.of(state.selectedSpecifies[matchingOfferProduct.offerProduct.productName]!) : {}), cartProduct.productSpecifies)){
+      if (!deepEq.equals(
+        (state.selectedSpecifies[matchingOfferProduct
+                    .offerProduct
+                    .productName] !=
+                null
+            ? Map<String, dynamic>.of(
+                state.selectedSpecifies[matchingOfferProduct
+                    .offerProduct
+                    .productName]!,
+              )
+            : {}),
+        cartProduct.productSpecifies,
+      )) {
         return false;
       }
 
-      if(!deepEq.equals((state.selectedAdditions[matchingOfferProduct.offerProduct.productName] != null ? Map<String,dynamic>.of(state.selectedAdditions[matchingOfferProduct.offerProduct.productName]!) : {}), cartProduct.productAdditions)){
+      if (!deepEq.equals(
+        (state.selectedAdditions[matchingOfferProduct
+                    .offerProduct
+                    .productName] !=
+                null
+            ? Map<String, dynamic>.of(
+                state.selectedAdditions[matchingOfferProduct
+                    .offerProduct
+                    .productName]!,
+              )
+            : {}),
+        cartProduct.productAdditions,
+      )) {
         return false;
       }
-
     }
 
     return true;
   }
 
-  Future<Either<Failure,Unit>> addOfferToCart({required OfferWithRealProductsValues offer})async{
+  Future<Either<Failure, Unit>> addOfferToCart({
+    required OfferWithRealProductsValues offer,
+  }) async {
     return await addOfferToCartUseCase.call(
       accessToken: AppConstants.accessToken!,
       userId: Constants.user!.id!,
@@ -630,57 +809,81 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
           offerBrand: offer.offerBrand,
           offerId: offer.offerId,
         ),
-        offerProducts: offer.offerProducts.map(
-              (offerProduct)=> OfferProductEntity(
-            productAddressHeadersEntity: ProductAddressHeadersEntity(
-              productPartition: offerProduct.offerProduct.productPartition,
-              productBrand: offerProduct.offerProduct.productBrand,
-              productCategory: offerProduct.offerProduct.productCategory,
-              productId: offerProduct.offerProduct.productId!,
-            ),
-            offerProductOfferPieces: offerProduct.offerProductOfferPieces,
-            productSpecifies: state.selectedSpecifies[offerProduct.offerProduct.productName] != null ? Map<String,dynamic>.of(state.selectedSpecifies[offerProduct.offerProduct.productName]!) : {},
-            productAdditions: state.selectedAdditions[offerProduct.offerProduct.productName] != null ? Map<String,dynamic>.of(state.selectedAdditions[offerProduct.offerProduct.productName]!) : {},
-          ),
-        ).toList(),
+        offerProducts: offer.offerProducts
+            .map(
+              (offerProduct) => OfferProductEntity(
+                productAddressHeadersEntity: ProductAddressHeadersEntity(
+                  productPartition: offerProduct.offerProduct.productPartition,
+                  productBrand: offerProduct.offerProduct.productBrand,
+                  productCategory: offerProduct.offerProduct.productCategory,
+                  productId: offerProduct.offerProduct.productId!,
+                ),
+                offerProductOfferPieces: offerProduct.offerProductOfferPieces,
+                productSpecifies:
+                    state.selectedSpecifies[offerProduct
+                            .offerProduct
+                            .productName] !=
+                        null
+                    ? Map<String, dynamic>.of(
+                        state.selectedSpecifies[offerProduct
+                            .offerProduct
+                            .productName]!,
+                      )
+                    : {},
+                productAdditions:
+                    state.selectedAdditions[offerProduct
+                            .offerProduct
+                            .productName] !=
+                        null
+                    ? Map<String, dynamic>.of(
+                        state.selectedAdditions[offerProduct
+                            .offerProduct
+                            .productName]!,
+                      )
+                    : {},
+              ),
+            )
+            .toList(),
         itemQuantity: state.counter,
-        itemNotes: notesController.text.trim().isNotEmpty ? notesController.text.trim() : null,
+        itemNotes: notesController.text.trim().isNotEmpty
+            ? notesController.text.trim()
+            : null,
         cartItemId: null,
       ),
       cancelToken: addOfferToCartCancelToken!,
     );
   }
 
-  Future<void> finishAddOfferToCart({required OfferWithRealProductsValues offer})async{
+  Future<void> finishAddOfferToCart({
+    required OfferWithRealProductsValues offer,
+  }) async {
     addOfferToCartCancelToken?.cancel();
     addOfferToCartCancelToken = CancelToken();
 
-    final Either<Failure,Unit> addOfferToCartResult = await addOfferToCart(offer: offer);
+    final Either<Failure, Unit> addOfferToCartResult = await addOfferToCart(
+      offer: offer,
+    );
 
     addOfferToCartCancelToken?.cancel();
 
     addOfferToCartResult.fold(
-      (Failure failure){
+      (Failure failure) {
         showToast(text: failure.message, state: ToastStates.error);
         return emit(state.copyWith(startLoading: false));
       },
-      (_){
-        emit(FinishSubmittingOffer(previousState: state,anyCartChanges: true));
+      (_) {
+        emit(FinishSubmittingOffer(previousState: state, anyCartChanges: true));
       },
     );
-
   }
 }
 
-class OfferPrices extends Equatable{
+class OfferPrices extends Equatable {
   final double oldPrice;
   final double newPrice;
 
-  const OfferPrices({required this.oldPrice,required this.newPrice});
+  const OfferPrices({required this.oldPrice, required this.newPrice});
 
   @override
-  List<Object?> get props => [
-    oldPrice,
-    newPrice,
-  ];
+  List<Object?> get props => [oldPrice, newPrice];
 }
