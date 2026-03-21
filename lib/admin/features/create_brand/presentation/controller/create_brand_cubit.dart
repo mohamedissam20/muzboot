@@ -27,8 +27,6 @@ class CreateBrandCubit extends Cubit<CreateBrandStates> {
   final TextEditingController brandDescriptionController =
       TextEditingController();
 
-  LocationFormFieldCubit locationCubit = admin_di.sl<LocationFormFieldCubit>();
-
   bool locationShake = false;
 
   LatLng? brandLocation;
@@ -93,18 +91,6 @@ class CreateBrandCubit extends Cubit<CreateBrandStates> {
     );
   }
 
-  void submitWithUnselectedLocation() {
-    if (!state.isPreferToWriteState) {
-      locationShake = true;
-      emit(state.copyWith(isVerifiedLocation: false));
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        locationShake = false;
-      });
-    } else {
-      locationCubit.onSubmitInvalidForm();
-    }
-  }
-
   void selectLocation({
     required LatLng selectedLocation,
     required String selectedTextLocation,
@@ -121,17 +107,5 @@ class CreateBrandCubit extends Cubit<CreateBrandStates> {
   void cancelSelectedLocation() {
     brandLocation = null;
     emit(state.copyWith(userTextLocation: null));
-  }
-
-  void togglePreferToRight() {
-    if (brandLocation != null) brandLocation = null;
-    emit(
-      state.copyWith(
-        isPreferToWriteState: !state.isPreferToWriteState,
-        userTextLocation: null,
-        isVerifiedLocation: true,
-      ),
-    );
-    locationCubit.correctFormFieldColor();
   }
 }
