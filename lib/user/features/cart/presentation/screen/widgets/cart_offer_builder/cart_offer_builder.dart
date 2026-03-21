@@ -7,7 +7,7 @@ import 'package:shopping/shared/Themes/text_styles.dart';
 import 'package:shopping/shared/app_constants.dart';
 import 'package:shopping/user/features/cart/domain/entities/cart_item_with_real_values.dart';
 
-import '../../../../../../../shared/if_text_big_then_slide_helper/dart/if_text_big_then_slide.dart';
+import '../../../../../../../shared/components/if_text_big_then_slide.dart';
 import '../../../../../../../shared/shared_entities_and_models/item/offer/offer_product_with_real_products_values.dart';
 import '../../../controller/cart_cubit.dart';
 import '../../../controller/cart_states.dart';
@@ -15,7 +15,7 @@ import 'cart_offer_products_builder.dart';
 
 class CartOfferBuilder extends StatelessWidget {
   final CartOfferWithRealProductValues cartOffer;
-  const CartOfferBuilder({super.key, required this.cartOffer,});
+  const CartOfferBuilder({super.key, required this.cartOffer});
 
   @override
   Widget build(BuildContext navigateContext) {
@@ -25,39 +25,48 @@ class CartOfferBuilder extends StatelessWidget {
 
     final num offerPrice = cartOffer.offerWithRealProductsValues.offerNewPrice;
     final int offerQuantity = cartOffer.cartOfferEntity.itemQuantity;
-    final double offerAdditionsTotalPrice = cartOffer.cartOfferEntity.offerProducts.fold(
-      0.0,
+    final double offerAdditionsTotalPrice = cartOffer
+        .cartOfferEntity
+        .offerProducts
+        .fold(
+          0.0,
           (sum, cartOfferProduct) =>
-      sum +
-          cartOfferProduct.productAdditions.values.fold(
-            0.0,
+              sum +
+              cartOfferProduct.productAdditions.values.fold(
+                0.0,
                 (sum2, additionsMap) =>
-            sum2 +
-                (additionsMap as Map).values.fold(
-                  0.0,
+                    sum2 +
+                    (additionsMap as Map).values.fold(
+                      0.0,
                       (sum3, price) => sum3 + (price as num).toDouble(),
-                ),
-          ),
-    );
+                    ),
+              ),
+        );
 
     newPrice = (offerPrice + offerAdditionsTotalPrice) * offerQuantity;
 
     double oldPrice = 0;
 
-    for(OfferProductWithRealProductsValues offerProduct in cartOffer.offerWithRealProductsValues.offerProducts)
-    {
-      oldPrice += (offerProduct.offerProduct.productPrice + offerProduct.offerProductOfferPieces);
+    for (OfferProductWithRealProductsValues offerProduct
+        in cartOffer.offerWithRealProductsValues.offerProducts) {
+      oldPrice +=
+          (offerProduct.offerProduct.productPrice +
+          offerProduct.offerProductOfferPieces);
     }
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
         color: ColorManager.appMainColorReverse(context: navigateContext),
         borderRadius: BorderRadius.circular(10.r),
-        border: Border.all(width: 1,color: ColorManager.appMainColor(context: navigateContext)),
+        border: Border.all(
+          width: 1,
+          color: ColorManager.appMainColor(context: navigateContext),
+        ),
       ),
       clipBehavior: Clip.antiAliasWithSaveLayer,
       child: Banner(
-        message: "${((oldPrice - newPrice) / oldPrice * 100).toStringAsFixed(0)}%",
+        message:
+            "${((oldPrice - newPrice) / oldPrice * 100).toStringAsFixed(0)}%",
         location: BannerLocation.topStart,
         color: Colors.red,
         child: Column(
@@ -70,54 +79,69 @@ class CartOfferBuilder extends StatelessWidget {
                   Expanded(
                     child: IfTextBigThenSlide(
                       text: cartOffer.offerWithRealProductsValues.offerName,
-                      textStyle: TextStyles.font18Bold(context: navigateContext),
+                      textStyle: TextStyles.font18Bold(
+                        context: navigateContext,
+                      ),
                       ifTextIsNotBig: TextPositionIfNotSliding.notCenter,
                     ),
                   ),
-                  SizedBox(width: 6.r,),
+                  SizedBox(width: 6.r),
                   SizedBox(
                     height: 30.r,
                     width: 30.r,
-                    child: BlocSelector<CartCubit,CartStates,bool>(
-                      selector: (CartStates state)=> state.isDeletingItemsMap[cartOffer.cartOfferEntity.cartItemId] ?? false,
-                      builder: (BuildContext isRemovingBuilderContext,bool isRemoving){
-                        return  ConditionalBuilder(
-                          condition: isRemoving,
-                          builder: (_)=> CircularProgressIndicator(),
-                          fallback: (context)=> GestureDetector(
-                            onTap: (){
-                              cubit.removeItemFromCart(itemId: cartOffer.cartOfferEntity.cartItemId!);
-                            },
-                            child: Container(
-                              padding: EdgeInsets.all(4.r),
-                              decoration: BoxDecoration(
-                                color: ColorManager.appMainColor(context: navigateContext),
-                                shape: BoxShape.circle,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black12,
-                                    blurRadius: 10,
-                                    offset: Offset(2, 3),
+                    child: BlocSelector<CartCubit, CartStates, bool>(
+                      selector: (CartStates state) =>
+                          state.isDeletingItemsMap[cartOffer
+                              .cartOfferEntity
+                              .cartItemId] ??
+                          false,
+                      builder:
+                          (
+                            BuildContext isRemovingBuilderContext,
+                            bool isRemoving,
+                          ) {
+                            return ConditionalBuilder(
+                              condition: isRemoving,
+                              builder: (_) => CircularProgressIndicator(),
+                              fallback: (context) => GestureDetector(
+                                onTap: () {
+                                  cubit.removeItemFromCart(
+                                    itemId:
+                                        cartOffer.cartOfferEntity.cartItemId!,
+                                  );
+                                },
+                                child: Container(
+                                  padding: EdgeInsets.all(4.r),
+                                  decoration: BoxDecoration(
+                                    color: ColorManager.appMainColor(
+                                      context: navigateContext,
+                                    ),
+                                    shape: BoxShape.circle,
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black12,
+                                        blurRadius: 10,
+                                        offset: Offset(2, 3),
+                                      ),
+                                    ],
                                   ),
-                                ],
+                                  child: Icon(
+                                    Icons.delete,
+                                    color: ColorManager.appMainColorReverse(
+                                      context: navigateContext,
+                                    ),
+                                    size: 20.r,
+                                  ),
+                                ),
                               ),
-                              child: Icon(
-                                Icons.delete,
-                                color: ColorManager.appMainColorReverse(context: navigateContext),
-                                size:20.r,
-                              ),
-                            ),
-                          ),
-                        );
-                      },
+                            );
+                          },
                     ),
                   ),
                 ],
               ),
             ),
-            OfferProductsList(
-              cartOffer: cartOffer,
-            ),
+            OfferProductsList(cartOffer: cartOffer),
             // Text("offer products : ",maxLines: 1,overflow: TextOverflow.ellipsis,style: Theme.of(context).textTheme.bodyMedium!.copyWith(fontSize: 19.r)),
             // SizedBox(
             //     height: (28 * 10 ).r,
@@ -304,22 +328,29 @@ class CartOfferBuilder extends StatelessWidget {
             //     )
             // ),
             Padding(
-              padding: EdgeInsetsDirectional.only(
-                start: 8.r,
-                end: 8.r,
-              ),
+              padding: EdgeInsetsDirectional.only(start: 8.r, end: 8.r),
               child: Row(
                 children: [
                   Text(
                     "Notes : ",
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style:  TextStyles.font14Regular(context: navigateContext),
+                    style: TextStyles.font14Regular(context: navigateContext),
                   ),
                   Expanded(
                     child: IfTextBigThenSlide(
-                      text: cartOffer.cartOfferEntity.itemNotes == null ? "No notes added" : cartOffer.cartOfferEntity.itemNotes!,
-                      textStyle: TextStyles.font14Regular(context: navigateContext).copyWith(color:/* cartOffer.cartOfferEntity.itemNotes == null ? ColorManager.grey(context: navigateContext) : */ ColorManager.appMainColor(context: navigateContext)),
+                      text: cartOffer.cartOfferEntity.itemNotes == null
+                          ? "No notes added"
+                          : cartOffer.cartOfferEntity.itemNotes!,
+                      textStyle:
+                          TextStyles.font14Regular(
+                            context: navigateContext,
+                          ).copyWith(
+                            color: /* cartOffer.cartOfferEntity.itemNotes == null ? ColorManager.grey(context: navigateContext) : */
+                                ColorManager.appMainColor(
+                                  context: navigateContext,
+                                ),
+                          ),
                       ifTextIsNotBig: TextPositionIfNotSliding.notCenter,
                     ),
                   ),
@@ -338,33 +369,59 @@ class CartOfferBuilder extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text("${cartOffer.cartOfferEntity.itemQuantity} ${cartOffer.cartOfferEntity.itemQuantity == 1 ? "piece" : "pieces"}",maxLines: 1,overflow: TextOverflow.ellipsis,style: TextStyles.font18Bold(context: navigateContext)),
+                      Text(
+                        "${cartOffer.cartOfferEntity.itemQuantity} ${cartOffer.cartOfferEntity.itemQuantity == 1 ? "piece" : "pieces"}",
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyles.font18Bold(context: navigateContext),
+                      ),
                       ConditionalBuilder(
-                        condition: AppConstants.offerDateInlineCondition(theOffer: cartOffer) == AppConstants.expiredText || AppConstants.offerDateInlineCondition(theOffer: cartOffer) == AppConstants.untilStocksLastText,
-                        builder: (_)=> Text(
-                          AppConstants.offerDateInlineCondition(theOffer: cartOffer),
+                        condition:
+                            AppConstants.offerDateInlineCondition(
+                                  theOffer: cartOffer,
+                                ) ==
+                                AppConstants.expiredText ||
+                            AppConstants.offerDateInlineCondition(
+                                  theOffer: cartOffer,
+                                ) ==
+                                AppConstants.untilStocksLastText,
+                        builder: (_) => Text(
+                          AppConstants.offerDateInlineCondition(
+                            theOffer: cartOffer,
+                          ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyles.font21Bold(context: navigateContext).copyWith(
-                            color:/* AppConstants.offerDateInlineCondition(theOffer: cartOffer) == AppConstants.expiredText ?
+                          style: TextStyles.font21Bold(context: navigateContext)
+                              .copyWith(
+                                color: /* AppConstants.offerDateInlineCondition(theOffer: cartOffer) == AppConstants.expiredText ?
                             ColorManager.grey(context: navigateContext)
-                                :*/
-                            ColorManager.appMainColor(context: navigateContext,),
-                          ),
+                                :*/ ColorManager.appMainColor(
+                                  context: navigateContext,
+                                ),
+                              ),
                         ),
-                        fallback: (_)=>StreamBuilder<int>(
-                          stream: Stream.periodic(const Duration(seconds: 1), (count) => count),
+                        fallback: (_) => StreamBuilder<int>(
+                          stream: Stream.periodic(
+                            const Duration(seconds: 1),
+                            (count) => count,
+                          ),
                           builder: (context, snapshot) {
                             return Text(
-                              AppConstants.offerDateInlineCondition(theOffer: cartOffer),
+                              AppConstants.offerDateInlineCondition(
+                                theOffer: cartOffer,
+                              ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyles.font21Bold(context: navigateContext).copyWith(
-                                color:/* AppConstants.offerDateInlineCondition(theOffer: cartOffer) == AppConstants.expiredText ?
+                              style:
+                                  TextStyles.font21Bold(
+                                    context: navigateContext,
+                                  ).copyWith(
+                                    color: /* AppConstants.offerDateInlineCondition(theOffer: cartOffer) == AppConstants.expiredText ?
                                 ColorManager.grey(context: navigateContext)
-                                    :*/
-                                ColorManager.appMainColor(context: navigateContext,),
-                              ),
+                                    :*/ ColorManager.appMainColor(
+                                      context: navigateContext,
+                                    ),
+                                  ),
                             );
                           },
                         ),
@@ -376,21 +433,28 @@ class CartOfferBuilder extends StatelessWidget {
                     children: [
                       IfTextBigThenSlide(
                         text: "${oldPrice.toStringAsFixed(1)} EGP",
-                        textStyle: TextStyles.font14Bold(context: navigateContext).copyWith(
-                          color: ColorManager.appMainColor(context: navigateContext),
-                          decoration: TextDecoration.lineThrough,
-                          decorationColor: Colors.red,
-                          decorationThickness: 2.5,
-                        ),
+                        textStyle:
+                            TextStyles.font14Bold(
+                              context: navigateContext,
+                            ).copyWith(
+                              color: ColorManager.appMainColor(
+                                context: navigateContext,
+                              ),
+                              decoration: TextDecoration.lineThrough,
+                              decorationColor: Colors.red,
+                              decorationThickness: 2.5,
+                            ),
                         ifTextIsNotBig: TextPositionIfNotSliding.notCenter,
                       ),
                       IfTextBigThenSlide(
                         text: "${newPrice.toStringAsFixed(1)} EGP",
-                        textStyle: TextStyles.font18Bold(context: navigateContext),
+                        textStyle: TextStyles.font18Bold(
+                          context: navigateContext,
+                        ),
                         ifTextIsNotBig: TextPositionIfNotSliding.notCenter,
                       ),
                     ],
-                  )
+                  ),
                 ],
               ),
             ),

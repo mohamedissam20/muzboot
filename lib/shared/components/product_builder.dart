@@ -10,41 +10,45 @@ import 'package:shopping/shared/Themes/color_manager.dart';
 import 'package:shopping/shared/Themes/text_styles.dart';
 import 'package:shopping/user/core/app_cubit/presentation/controller/app_cubit.dart';
 import 'package:shopping/user/core/app_cubit/presentation/controller/app_states.dart';
-import 'package:shopping/shared/if_text_big_then_slide_helper/dart/if_text_big_then_slide.dart';
+import 'package:shopping/shared/components/if_text_big_then_slide.dart';
 import 'package:shopping/shared/shared_entities_and_models/address_headers/offer/offer_address_headers_entity.dart';
 import 'package:shopping/shared/shared_entities_and_models/address_headers/product/product_address_headers_entity.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/product/product_with_real_values.dart';
 
-import '../validators/contains_arabic.dart';
+import '../utils/contains_arabic.dart';
 import '../../user/core/constants.dart';
 import '../../user/core/routes.dart';
 
-
 class ProductBuilder extends StatelessWidget {
-
   static double productWidth = 176.w;
 
   final ProductWithRealValues product;
   final bool isUserScreen;
   final void Function()? addOfferSelectFunction;
 
-  const ProductBuilder({super.key,required this.product,required this.isUserScreen,this.addOfferSelectFunction,});
+  const ProductBuilder({
+    super.key,
+    required this.product,
+    required this.isUserScreen,
+    this.addOfferSelectFunction,
+  });
 
   @override
   Widget build(BuildContext navigationContext) {
-
     AppCubit? cubit;
-    if(isUserScreen){
+    if (isUserScreen) {
       cubit = navigationContext.read<AppCubit>();
     }
 
     return GestureDetector(
       onTap: () {
-        if(!isUserScreen){
+        if (!isUserScreen) {
           addOfferSelectFunction != null ? addOfferSelectFunction!() : null;
-        }
-        else{
-          cubit!.selectProduct(pageContext: navigationContext, product: product);
+        } else {
+          cubit!.selectProduct(
+            pageContext: navigationContext,
+            product: product,
+          );
         }
       },
       child: Container(
@@ -54,10 +58,12 @@ class ProductBuilder extends StatelessWidget {
           borderRadius: BorderRadius.circular(12.r),
           boxShadow: [
             BoxShadow(
-              color: ColorManager.themeReverseColor(context: navigationContext).withOpacity(.1),
+              color: ColorManager.themeReverseColor(
+                context: navigationContext,
+              ).withOpacity(.1),
               blurRadius: 6,
               offset: Offset(0, 3),
-            )
+            ),
           ],
         ),
         clipBehavior: Clip.antiAliasWithSaveLayer,
@@ -73,7 +79,9 @@ class ProductBuilder extends StatelessWidget {
                     imageUrl: product.productEntity.productImages![0],
                     fit: BoxFit.cover,
                     placeholder: (context, url) => Center(
-                      child: Platform.isIOS ? CupertinoActivityIndicator() : CircularProgressIndicator(),
+                      child: Platform.isIOS
+                          ? CupertinoActivityIndicator()
+                          : CircularProgressIndicator(),
                     ),
                     errorWidget: (context, url, error) => Center(
                       child: Icon(
@@ -84,16 +92,18 @@ class ProductBuilder extends StatelessWidget {
                     ),
                   ),
                 ),
-                if(isUserScreen)
+                if (isUserScreen)
                   Positioned(
                     top: 6.r,
                     right: 6.r,
                     child: BlocSelector<AppCubit, AppStates, bool>(
                       selector: (AppStates state) => state.likes.any((item) {
                         if (item is ProductAddressHeadersEntity) {
-                          return item.productId == product.productEntity.productId;
+                          return item.productId ==
+                              product.productEntity.productId;
                         } else if (item is OfferAddressHeadersEntity) {
-                          return item.offerId == product.productEntity.productId;
+                          return item.offerId ==
+                              product.productEntity.productId;
                         } else {
                           return false;
                         }
@@ -101,9 +111,12 @@ class ProductBuilder extends StatelessWidget {
                       builder: (_, isLiked) {
                         return GestureDetector(
                           onTap: () {
-                            if(Constants.user == null){
-                              navigationContext.push(Routes.registerScreen,extra: true);
-                              return ;
+                            if (Constants.user == null) {
+                              navigationContext.push(
+                                Routes.registerScreen,
+                                extra: true,
+                              );
+                              return;
                             }
                             if (isLiked) {
                               cubit!.unlike(item: product);
@@ -118,9 +131,7 @@ class ProductBuilder extends StatelessWidget {
                               shape: BoxShape.circle,
                             ),
                             child: Icon(
-                              isLiked
-                                  ? Icons.favorite
-                                  : Icons.favorite_outline,
+                              isLiked ? Icons.favorite : Icons.favorite_outline,
                               color: Colors.white,
                               size: 20.r,
                             ),
@@ -138,21 +149,35 @@ class ProductBuilder extends StatelessWidget {
                 children: [
                   IfTextBigThenSlide(
                     text: product.productEntity.productName,
-                    textStyle: TextStyles.font16Bold(context: navigationContext),
+                    textStyle: TextStyles.font16Bold(
+                      context: navigationContext,
+                    ),
                     ifTextIsNotBig: TextPositionIfNotSliding.notCenter,
                   ),
                   SizedBox(height: 4.r),
                   Row(
-                    mainAxisAlignment: containsArabic(product.productEntity.productDescription ?? "No Description",) ? MainAxisAlignment.end : MainAxisAlignment.start,
+                    mainAxisAlignment:
+                        containsArabic(
+                          product.productEntity.productDescription ??
+                              "No Description",
+                        )
+                        ? MainAxisAlignment.end
+                        : MainAxisAlignment.start,
                     children: [
                       Expanded(
                         child: Text(
-                          product.productEntity.productDescription ?? "No Description",
+                          product.productEntity.productDescription ??
+                              "No Description",
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyles.font12Regular(context: navigationContext).copyWith(
-                            color: ColorManager.grey(context: navigationContext),
-                          ),
+                          style:
+                              TextStyles.font12Regular(
+                                context: navigationContext,
+                              ).copyWith(
+                                color: ColorManager.grey(
+                                  context: navigationContext,
+                                ),
+                              ),
                         ),
                       ),
                     ],
@@ -162,18 +187,24 @@ class ProductBuilder extends StatelessWidget {
                     children: [
                       ...List.generate(
                         product.productEntity.productFullStars.toInt(),
-                            (_) => Icon(Icons.star,
-                            color: Colors.amber, size: 14.r),
+                        (_) =>
+                            Icon(Icons.star, color: Colors.amber, size: 14.r),
                       ),
                       ...List.generate(
                         product.productEntity.productHalfStars.toInt(),
-                            (_) => Icon(Icons.star_half,
-                            color: Colors.amber, size: 14.r),
+                        (_) => Icon(
+                          Icons.star_half,
+                          color: Colors.amber,
+                          size: 14.r,
+                        ),
                       ),
                       ...List.generate(
                         product.productEntity.productEmptyStars.toInt(),
-                            (_) => Icon(Icons.star_border,
-                            color: Colors.amber, size: 14.r),
+                        (_) => Icon(
+                          Icons.star_border,
+                          color: Colors.amber,
+                          size: 14.r,
+                        ),
                       ),
                     ],
                   ),

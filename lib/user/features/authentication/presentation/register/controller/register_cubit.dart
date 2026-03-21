@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/shared/failures/dio_failures.dart';
 import 'package:shopping/shared/failures/unknown_failure.dart';
 import 'package:shopping/shared/text_form_fields/create_account_email/cubit/create_account_email_cubit.dart';
-import 'package:shopping/shared/toast/toast.dart';
+import 'package:shopping/shared/components/toast.dart';
 import 'package:shopping/shared/shared_entities_and_models/login_or_sign_up/login_or_sign_up_result_entity.dart';
 import 'package:shopping/shared/features/authentication/domain/use_cases/check_email_existing_use_case.dart';
 import 'package:shopping/shared/features/authentication/domain/use_cases/delete_fake_auth_account_use_case.dart';

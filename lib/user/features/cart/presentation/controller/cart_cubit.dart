@@ -18,7 +18,7 @@ import '../../../../../shared/shared_entities_and_models/item/offer/offer_produc
 import '../../../../../shared/shared_entities_and_models/item/offer/offer_with_real_products_values.dart';
 import '../../../../../shared/shared_entities_and_models/item/product/product_entity.dart';
 import '../../../../../shared/shared_entities_and_models/item/product/product_with_real_values.dart';
-import '../../../../../shared/toast/toast.dart';
+import '../../../../../shared/components/toast.dart';
 import '../../domain/entities/cart_item_with_real_values.dart';
 
 class CartCubit extends Cubit<CartStates> {
@@ -27,7 +27,12 @@ class CartCubit extends Cubit<CartStates> {
   final GetOfferUseCase getOfferUseCase;
   final RemoveItemFromCartUseCase removeItemFromCartUseCase;
 
-  CartCubit({required this.getCartItemsUseCase, required this.getProductUseCase, required this.getOfferUseCase, required this.removeItemFromCartUseCase}) : super(CartStates.initial());
+  CartCubit({
+    required this.getCartItemsUseCase,
+    required this.getProductUseCase,
+    required this.getOfferUseCase,
+    required this.removeItemFromCartUseCase,
+  }) : super(CartStates.initial());
 
   CancelToken? getCartItemsCancelToken;
   List<CancelToken> getCartProductCancelToken = [];
@@ -49,7 +54,8 @@ class CartCubit extends Cubit<CartStates> {
   Map<String, List<CancelToken>> getCartOfferProductsCancelToken = {};
 
   void cancelGetCartOfferProductsToken() {
-    for (final MapEntry<String, List<CancelToken>> entry in getCartOfferProductsCancelToken.entries) {
+    for (final MapEntry<String, List<CancelToken>> entry
+        in getCartOfferProductsCancelToken.entries) {
       for (final CancelToken cancelToken in entry.value) {
         cancelToken.cancel();
       }
@@ -84,12 +90,27 @@ class CartCubit extends Cubit<CartStates> {
     await getCartItems((f) => anyFailure ??= f);
 
     if (anyFailure != null) {
-      return emit(state.copyWith(startLoading: FailureLoading(anyFailure!.message)));
+      return emit(
+        state.copyWith(startLoading: FailureLoading(anyFailure!.message)),
+      );
     }
 
-    final Map<String, bool> isDeletingItemsMap = {for (final CartItemWithRealValuesAbstractClass item in cartItems) item is CartProductWithRealValues ? item.cartProductEntity.cartItemId! : (item as CartOfferWithRealProductValues).cartOfferEntity.cartItemId! : false};
+    final Map<String, bool> isDeletingItemsMap = {
+      for (final CartItemWithRealValuesAbstractClass item in cartItems)
+        item is CartProductWithRealValues
+                ? item.cartProductEntity.cartItemId!
+                : (item as CartOfferWithRealProductValues)
+                      .cartOfferEntity
+                      .cartItemId!:
+            false,
+    };
 
-    emit(state.copyWith(startLoading: SuccessfulLoading(), isDeletingItemsMap: isDeletingItemsMap));
+    emit(
+      state.copyWith(
+        startLoading: SuccessfulLoading(),
+        isDeletingItemsMap: isDeletingItemsMap,
+      ),
+    );
   }
 
   Future<void> getCartItems(void Function(Failure) setFailure) async {
@@ -99,152 +120,218 @@ class CartCubit extends Cubit<CartStates> {
     getCartItemsCancelToken?.cancel();
     getCartItemsCancelToken = CancelToken();
 
-    final gettingCartItems = await getCartItemsUseCase.call(accessToken: AppConstants.accessToken!, userId: Constants.user!.id!, cancelToken: getCartItemsCancelToken!);
+    final gettingCartItems = await getCartItemsUseCase.call(
+      accessToken: AppConstants.accessToken!,
+      userId: Constants.user!.id!,
+      cancelToken: getCartItemsCancelToken!,
+    );
 
     getCartItemsCancelToken!.cancel();
 
     if (gettingCartItems.isLeft()) {
-      final failure = gettingCartItems.swap().getOrElse(() => throw Exception());
+      final failure = gettingCartItems.swap().getOrElse(
+        () => throw Exception(),
+      );
       return setFailure(failure);
     } else {
-      final List<CartItem> cartItemsResult = gettingCartItems.getOrElse(() => throw Exception());
-
-      final List<CartItemWithRealValuesAbstractClass?> realCartItems = await Future.wait(
-        cartItemsResult.map((cartItem) async {
-          if (cartItem is CartProductEntity) {
-            if (isThereAnyError) return null;
-
-            final CancelToken ct = CancelToken();
-            getCartProductCancelToken.add(ct);
-
-            final res = await getProductUseCase.call(accessToken: AppConstants.accessToken, productAddressHeadersEntity: cartItem.productAddressHeaders, cancelToken: ct);
-
-            if (res.isLeft()) {
-              final failure = res.swap().getOrElse(() => throw Exception());
-              if (failure is DocumentNotFoundFailure) {
-                return null;
-              } else {
-                isThereAnyError = true;
-                setFailure(failure);
-                return null;
-              }
-            } else {
-              final ProductEntity product = res.getOrElse(() => throw Exception());
-              return CartProductWithRealValues(
-                cartProductEntity: CartProductEntity(
-                  productAddressHeaders: cartItem.productAddressHeaders,
-                  productSpecifies: cartItem.productSpecifies,
-                  productAdditions: cartItem.productAdditions,
-                  itemQuantity: cartItem.itemQuantity,
-                  itemNotes: cartItem.itemNotes,
-                  cartItemId: cartItem.cartItemId,
-                ),
-                productWithRealValues: ProductWithRealValues(productEntity: product),
-              );
-            }
-          } else {
-            final cartOffer = cartItem as CartOfferEntity;
-            if (isThereAnyError) return null;
-
-            final CancelToken ct = CancelToken();
-            getCartOfferCancelToken.add(ct);
-
-            final offerRes = await getOfferUseCase.call(accessToken: AppConstants.accessToken, offerAddressHeadersEntity: cartOffer.offerAddressHeaders, cancelToken: ct);
-
-            if (offerRes.isLeft()) {
-              final failure = offerRes.swap().getOrElse(() => throw Exception());
-              if (failure is DocumentNotFoundFailure) {
-                return null;
-              } else {
-                isThereAnyError = true;
-                setFailure(failure);
-                return null;
-              }
-            } else {
-              final OfferEntity offer = offerRes.getOrElse(() => throw Exception());
-              List<CancelToken> temp = [];
-              final List<OfferProductWithRealProductsValues?> realProducts = await Future.wait(
-                offer.offerProducts.map((op) async {
-                  final ct = CancelToken();
-                  temp.add(ct);
-                  getCartOfferProductsCancelToken.addAll({offer.offerId!: temp});
-
-                  if (isThereAnyError) return null;
-
-                  final productRes = await getProductUseCase.call(accessToken: AppConstants.accessToken, productAddressHeadersEntity: op.productAddressHeadersEntity, cancelToken: ct);
-
-                  if (productRes.isLeft()) {
-                    isThereAnyError = true;
-                    final failure = productRes.swap().getOrElse(() => throw Exception());
-                    if (failure is DocumentNotFoundFailure) {
-                      return null;
-                    } else {
-                      setFailure(failure);
-                      return null;
-                    }
-                  } else {
-                    final ProductEntity product = productRes.getOrElse(() => throw Exception());
-
-                    ProductEntity updatedProduct = product.copyWith(productSpecifies: op.productSpecifies, productAdditions: op.productAdditions);
-
-                    return OfferProductWithRealProductsValues(offerProduct: updatedProduct, offerProductOfferPieces: op.offerProductOfferPieces);
-                  }
-                }),
-              );
-              cancelGetCartOfferProductsToken();
-              final cleanedProducts = realProducts.whereType<OfferProductWithRealProductsValues>().toList();
-
-              return CartOfferWithRealProductValues(
-                cartOfferEntity: CartOfferEntity(
-                  offerAddressHeaders: cartItem.offerAddressHeaders,
-                  offerProducts: cartItem.offerProducts,
-                  itemQuantity: cartItem.itemQuantity,
-                  itemNotes: cartItem.itemNotes,
-                  cartItemId: cartItem.cartItemId,
-                ),
-                offerWithRealProductsValues:  OfferWithRealProductsValues(
-                  offerId: offer.offerId!,
-                  offerProducts: cleanedProducts,
-                  offerName: offer.offerName,
-                  offerDescription: offer.offerDescription,
-                  offerNewPrice: offer.offerNewPrice,
-                  offerExpirationDate: offer.offerExpirationDate,
-                  offerMaxPieces: offer.offerMaxPieces,
-                  offerPartition: offer.offerPartition,
-                  offerBrand: offer.offerBrand,
-                  offerFullStars: offer.offerFullStars,
-                  offerHalfStars: offer.offerHalfStars,
-                  offerEmptyStars: offer.offerEmptyStars,
-                ),
-              );
-            }
-          }
-        }),
+      final List<CartItem> cartItemsResult = gettingCartItems.getOrElse(
+        () => throw Exception(),
       );
+
+      final List<CartItemWithRealValuesAbstractClass?> realCartItems =
+          await Future.wait(
+            cartItemsResult.map((cartItem) async {
+              if (cartItem is CartProductEntity) {
+                if (isThereAnyError) return null;
+
+                final CancelToken ct = CancelToken();
+                getCartProductCancelToken.add(ct);
+
+                final res = await getProductUseCase.call(
+                  accessToken: AppConstants.accessToken,
+                  productAddressHeadersEntity: cartItem.productAddressHeaders,
+                  cancelToken: ct,
+                );
+
+                if (res.isLeft()) {
+                  final failure = res.swap().getOrElse(() => throw Exception());
+                  if (failure is DocumentNotFoundFailure) {
+                    return null;
+                  } else {
+                    isThereAnyError = true;
+                    setFailure(failure);
+                    return null;
+                  }
+                } else {
+                  final ProductEntity product = res.getOrElse(
+                    () => throw Exception(),
+                  );
+                  return CartProductWithRealValues(
+                    cartProductEntity: CartProductEntity(
+                      productAddressHeaders: cartItem.productAddressHeaders,
+                      productSpecifies: cartItem.productSpecifies,
+                      productAdditions: cartItem.productAdditions,
+                      itemQuantity: cartItem.itemQuantity,
+                      itemNotes: cartItem.itemNotes,
+                      cartItemId: cartItem.cartItemId,
+                    ),
+                    productWithRealValues: ProductWithRealValues(
+                      productEntity: product,
+                    ),
+                  );
+                }
+              } else {
+                final cartOffer = cartItem as CartOfferEntity;
+                if (isThereAnyError) return null;
+
+                final CancelToken ct = CancelToken();
+                getCartOfferCancelToken.add(ct);
+
+                final offerRes = await getOfferUseCase.call(
+                  accessToken: AppConstants.accessToken,
+                  offerAddressHeadersEntity: cartOffer.offerAddressHeaders,
+                  cancelToken: ct,
+                );
+
+                if (offerRes.isLeft()) {
+                  final failure = offerRes.swap().getOrElse(
+                    () => throw Exception(),
+                  );
+                  if (failure is DocumentNotFoundFailure) {
+                    return null;
+                  } else {
+                    isThereAnyError = true;
+                    setFailure(failure);
+                    return null;
+                  }
+                } else {
+                  final OfferEntity offer = offerRes.getOrElse(
+                    () => throw Exception(),
+                  );
+                  List<CancelToken> temp = [];
+                  final List<OfferProductWithRealProductsValues?> realProducts =
+                      await Future.wait(
+                        offer.offerProducts.map((op) async {
+                          final ct = CancelToken();
+                          temp.add(ct);
+                          getCartOfferProductsCancelToken.addAll({
+                            offer.offerId!: temp,
+                          });
+
+                          if (isThereAnyError) return null;
+
+                          final productRes = await getProductUseCase.call(
+                            accessToken: AppConstants.accessToken,
+                            productAddressHeadersEntity:
+                                op.productAddressHeadersEntity,
+                            cancelToken: ct,
+                          );
+
+                          if (productRes.isLeft()) {
+                            isThereAnyError = true;
+                            final failure = productRes.swap().getOrElse(
+                              () => throw Exception(),
+                            );
+                            if (failure is DocumentNotFoundFailure) {
+                              return null;
+                            } else {
+                              setFailure(failure);
+                              return null;
+                            }
+                          } else {
+                            final ProductEntity product = productRes.getOrElse(
+                              () => throw Exception(),
+                            );
+
+                            ProductEntity updatedProduct = product.copyWith(
+                              productSpecifies: op.productSpecifies,
+                              productAdditions: op.productAdditions,
+                            );
+
+                            return OfferProductWithRealProductsValues(
+                              offerProduct: updatedProduct,
+                              offerProductOfferPieces:
+                                  op.offerProductOfferPieces,
+                            );
+                          }
+                        }),
+                      );
+                  cancelGetCartOfferProductsToken();
+                  final cleanedProducts = realProducts
+                      .whereType<OfferProductWithRealProductsValues>()
+                      .toList();
+
+                  return CartOfferWithRealProductValues(
+                    cartOfferEntity: CartOfferEntity(
+                      offerAddressHeaders: cartItem.offerAddressHeaders,
+                      offerProducts: cartItem.offerProducts,
+                      itemQuantity: cartItem.itemQuantity,
+                      itemNotes: cartItem.itemNotes,
+                      cartItemId: cartItem.cartItemId,
+                    ),
+                    offerWithRealProductsValues: OfferWithRealProductsValues(
+                      offerId: offer.offerId!,
+                      offerProducts: cleanedProducts,
+                      offerName: offer.offerName,
+                      offerDescription: offer.offerDescription,
+                      offerNewPrice: offer.offerNewPrice,
+                      offerExpirationDate: offer.offerExpirationDate,
+                      offerMaxPieces: offer.offerMaxPieces,
+                      offerPartition: offer.offerPartition,
+                      offerBrand: offer.offerBrand,
+                      offerFullStars: offer.offerFullStars,
+                      offerHalfStars: offer.offerHalfStars,
+                      offerEmptyStars: offer.offerEmptyStars,
+                    ),
+                  );
+                }
+              }
+            }),
+          );
       cancelGetCartProductToken();
       cancelGetCartOfferToken();
-      cartItems.addAll(realCartItems.whereType<CartItemWithRealValuesAbstractClass>().toList());
+      cartItems.addAll(
+        realCartItems.whereType<CartItemWithRealValuesAbstractClass>().toList(),
+      );
     }
   }
 
   Future<void> removeItemFromCart({required String itemId}) async {
-    Map<String, bool> temp = Map<String, bool>.of(state.isDeletingItemsMap)..update(itemId, (oldValue) {return true;});
+    Map<String, bool> temp = Map<String, bool>.of(state.isDeletingItemsMap)
+      ..update(itemId, (oldValue) {
+        return true;
+      });
     emit(state.copyWith(isDeletingItemsMap: temp));
 
     removeItemCancelToken?.cancel();
     removeItemCancelToken = CancelToken();
 
-    final res = await removeItemFromCartUseCase.call(accessToken: AppConstants.accessToken!, userId: Constants.user!.id!, itemId: itemId, cancelToken: removeItemCancelToken!);
+    final res = await removeItemFromCartUseCase.call(
+      accessToken: AppConstants.accessToken!,
+      userId: Constants.user!.id!,
+      itemId: itemId,
+      cancelToken: removeItemCancelToken!,
+    );
 
     removeItemCancelToken?.cancel();
 
     if (res.isLeft()) {
       final failure = res.swap().getOrElse(() => throw Exception());
       showToast(text: failure.message, state: ToastStates.error);
-      temp = Map<String, bool>.of(state.isDeletingItemsMap)..update(itemId, (oldValue) {return false;});
+      temp = Map<String, bool>.of(state.isDeletingItemsMap)
+        ..update(itemId, (oldValue) {
+          return false;
+        });
       return emit(state.copyWith(isDeletingItemsMap: temp));
     } else {
-      cartItems.removeWhere((item) => item is CartProductWithRealValues ? item.cartProductEntity.cartItemId! == itemId : (item as CartOfferWithRealProductValues).cartOfferEntity.cartItemId! == itemId);
+      cartItems.removeWhere(
+        (item) => item is CartProductWithRealValues
+            ? item.cartProductEntity.cartItemId! == itemId
+            : (item as CartOfferWithRealProductValues)
+                      .cartOfferEntity
+                      .cartItemId! ==
+                  itemId,
+      );
       temp = Map<String, bool>.of(state.isDeletingItemsMap)..remove(itemId);
       start();
     }

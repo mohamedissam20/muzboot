@@ -11,43 +11,47 @@ import 'package:shopping/shared/Themes/text_styles.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_product_with_real_products_values.dart';
 import 'package:shopping/user/core/app_cubit/presentation/controller/app_cubit.dart';
 import 'package:shopping/user/core/app_cubit/presentation/controller/app_states.dart';
-import 'package:shopping/shared/if_text_big_then_slide_helper/dart/if_text_big_then_slide.dart';
+import 'package:shopping/shared/components/if_text_big_then_slide.dart';
 import 'package:shopping/user/core/constants.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_with_real_products_values.dart';
 
 import '../Themes/color_manager.dart';
 import '../app_constants.dart';
-import '../validators/contains_arabic.dart';
+import '../utils/contains_arabic.dart';
 import '../shared_entities_and_models/address_headers/offer/offer_address_headers_entity.dart';
 import '../shared_entities_and_models/address_headers/product/product_address_headers_entity.dart';
 import '../../user/core/routes.dart';
 
 class OfferBuilder extends StatelessWidget {
-
   static double offerWidth = 176.w;
   static double theOldPrice = 0;
 
   final OfferWithRealProductsValues offer;
   final bool isUserScreen;
 
-  const OfferBuilder({super.key,required this.offer,required this.isUserScreen});
+  const OfferBuilder({
+    super.key,
+    required this.offer,
+    required this.isUserScreen,
+  });
 
   @override
   Widget build(BuildContext navigationContext) {
-
     AppCubit? cubit;
-    if(isUserScreen){
+    if (isUserScreen) {
       cubit = navigationContext.read<AppCubit>();
     }
 
-    for(OfferProductWithRealProductsValues offerProduct in offer.offerProducts)
-    {
-      theOldPrice += (offerProduct.offerProduct.productPrice + offerProduct.offerProductOfferPieces);
+    for (OfferProductWithRealProductsValues offerProduct
+        in offer.offerProducts) {
+      theOldPrice +=
+          (offerProduct.offerProduct.productPrice +
+          offerProduct.offerProductOfferPieces);
     }
 
     return GestureDetector(
       onTap: () {
-        if(isUserScreen){
+        if (isUserScreen) {
           cubit!.selectedOffer(pageContext: navigationContext, offer: offer);
         }
       },
@@ -58,10 +62,12 @@ class OfferBuilder extends StatelessWidget {
           borderRadius: BorderRadius.circular(12.r),
           boxShadow: [
             BoxShadow(
-              color: ColorManager.themeReverseColor(context: navigationContext).withOpacity(.1),
+              color: ColorManager.themeReverseColor(
+                context: navigationContext,
+              ).withOpacity(.1),
               blurRadius: 6,
               offset: Offset(0, 3),
-            )
+            ),
           ],
         ),
         clipBehavior: Clip.antiAliasWithSaveLayer,
@@ -75,62 +81,46 @@ class OfferBuilder extends StatelessWidget {
                   aspectRatio: 1,
                   child: ConditionalBuilder(
                     condition: offer.offerProducts.length == 1,
-                    builder: (_)=> Column(
+                    builder: (_) => Column(
                       children: [
                         Expanded(
                           child: CachedNetworkImage(
-                            imageUrl: offer.offerProducts[0].offerProduct.productImages![0],
+                            imageUrl: offer
+                                .offerProducts[0]
+                                .offerProduct
+                                .productImages![0],
                             fit: BoxFit.cover,
                             placeholder: (_, url) => Center(
-                              child: Platform.isIOS ? CupertinoActivityIndicator() : CircularProgressIndicator(),
+                              child: Platform.isIOS
+                                  ? CupertinoActivityIndicator()
+                                  : CircularProgressIndicator(),
                             ),
                             errorWidget: (_, url, error) => Center(
                               child: Icon(
                                 Icons.broken_image,
                                 size: 25.r,
-                                color: ColorManager.grey(context: navigationContext),
+                                color: ColorManager.grey(
+                                  context: navigationContext,
+                                ),
                               ),
                             ),
                           ),
                         ),
                       ],
                     ),
-                    fallback: (_)=> ConditionalBuilder(
+                    fallback: (_) => ConditionalBuilder(
                       condition: offer.offerProducts.length == 2,
-                      builder: (_)=> Row(
+                      builder: (_) => Row(
                         children: [
                           Expanded(
                             child: Column(
                               children: [
                                 Expanded(
                                   child: CachedNetworkImage(
-                                    imageUrl: offer.offerProducts[0].offerProduct.productImages![0],
-                                    fit: BoxFit.cover,
-                                    placeholder: (_, url) => Center(
-                                      child: Platform.isIOS ? CupertinoActivityIndicator() : CircularProgressIndicator(),
-                                    ),
-                                    errorWidget: (_, url, error) => Center(
-                                      child: Icon(
-                                        Icons.broken_image,
-                                        size: 25.r,
-                                        color: ColorManager.grey(context: navigationContext),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Container(
-                            width: 2,
-                            color: Colors.black ,
-                          ),
-                          Expanded(
-                            child: Column(
-                              children: [
-                                Expanded(
-                                  child: CachedNetworkImage(
-                                    imageUrl: offer.offerProducts[1].offerProduct.productImages![0],
+                                    imageUrl: offer
+                                        .offerProducts[0]
+                                        .offerProduct
+                                        .productImages![0],
                                     fit: BoxFit.cover,
                                     placeholder: (_, url) => Center(
                                       child: Platform.isIOS
@@ -141,7 +131,39 @@ class OfferBuilder extends StatelessWidget {
                                       child: Icon(
                                         Icons.broken_image,
                                         size: 25.r,
-                                        color: ColorManager.grey(context: navigationContext),
+                                        color: ColorManager.grey(
+                                          context: navigationContext,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Container(width: 2, color: Colors.black),
+                          Expanded(
+                            child: Column(
+                              children: [
+                                Expanded(
+                                  child: CachedNetworkImage(
+                                    imageUrl: offer
+                                        .offerProducts[1]
+                                        .offerProduct
+                                        .productImages![0],
+                                    fit: BoxFit.cover,
+                                    placeholder: (_, url) => Center(
+                                      child: Platform.isIOS
+                                          ? CupertinoActivityIndicator()
+                                          : CircularProgressIndicator(),
+                                    ),
+                                    errorWidget: (_, url, error) => Center(
+                                      child: Icon(
+                                        Icons.broken_image,
+                                        size: 25.r,
+                                        color: ColorManager.grey(
+                                          context: navigationContext,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -151,9 +173,9 @@ class OfferBuilder extends StatelessWidget {
                           ),
                         ],
                       ),
-                      fallback: (_)=> ConditionalBuilder(
+                      fallback: (_) => ConditionalBuilder(
                         condition: offer.offerProducts.length == 3,
-                        builder: (_)=> Column(
+                        builder: (_) => Column(
                           children: [
                             Expanded(
                               child: Row(
@@ -163,48 +185,59 @@ class OfferBuilder extends StatelessWidget {
                                       children: [
                                         Expanded(
                                           child: CachedNetworkImage(
-                                            imageUrl: offer.offerProducts[0].offerProduct.productImages![0],
+                                            imageUrl: offer
+                                                .offerProducts[0]
+                                                .offerProduct
+                                                .productImages![0],
                                             fit: BoxFit.cover,
                                             placeholder: (_, url) => Center(
                                               child: Platform.isIOS
                                                   ? CupertinoActivityIndicator()
                                                   : CircularProgressIndicator(),
                                             ),
-                                            errorWidget: (_, url, error) => Center(
-                                              child: Icon(
-                                                Icons.broken_image,
-                                                size: 25.r,
-                                                color: ColorManager.grey(context: navigationContext),
-                                              ),
-                                            ),
+                                            errorWidget: (_, url, error) =>
+                                                Center(
+                                                  child: Icon(
+                                                    Icons.broken_image,
+                                                    size: 25.r,
+                                                    color: ColorManager.grey(
+                                                      context:
+                                                          navigationContext,
+                                                    ),
+                                                  ),
+                                                ),
                                           ),
                                         ),
                                       ],
                                     ),
                                   ),
-                                  Container(
-                                    width: 2,
-                                    color: Colors.black ,
-                                  ),
+                                  Container(width: 2, color: Colors.black),
                                   Expanded(
                                     child: Column(
                                       children: [
                                         Expanded(
                                           child: CachedNetworkImage(
-                                            imageUrl: offer.offerProducts[1].offerProduct.productImages![0],
+                                            imageUrl: offer
+                                                .offerProducts[1]
+                                                .offerProduct
+                                                .productImages![0],
                                             fit: BoxFit.cover,
                                             placeholder: (_, url) => Center(
                                               child: Platform.isIOS
                                                   ? CupertinoActivityIndicator()
                                                   : CircularProgressIndicator(),
                                             ),
-                                            errorWidget: (_, url, error) => Center(
-                                              child: Icon(
-                                                Icons.broken_image,
-                                                size: 25.r,
-                                                color: ColorManager.grey(context: navigationContext),
-                                              ),
-                                            ),
+                                            errorWidget: (_, url, error) =>
+                                                Center(
+                                                  child: Icon(
+                                                    Icons.broken_image,
+                                                    size: 25.r,
+                                                    color: ColorManager.grey(
+                                                      context:
+                                                          navigationContext,
+                                                    ),
+                                                  ),
+                                                ),
                                           ),
                                         ),
                                       ],
@@ -213,10 +246,7 @@ class OfferBuilder extends StatelessWidget {
                                 ],
                               ),
                             ),
-                            Container(
-                              height: 2 ,
-                              color: Colors.black ,
-                            ),
+                            Container(height: 2, color: Colors.black),
                             Expanded(
                               child: Row(
                                 children: [
@@ -225,46 +255,50 @@ class OfferBuilder extends StatelessWidget {
                                       children: [
                                         Expanded(
                                           child: CachedNetworkImage(
-                                            imageUrl: offer.offerProducts[2].offerProduct.productImages![0],
+                                            imageUrl: offer
+                                                .offerProducts[2]
+                                                .offerProduct
+                                                .productImages![0],
                                             fit: BoxFit.cover,
                                             placeholder: (_, url) => Center(
                                               child: Platform.isIOS
                                                   ? CupertinoActivityIndicator()
                                                   : CircularProgressIndicator(),
                                             ),
-                                            errorWidget: (_, url, error) => Center(
-                                              child: Icon(
-                                                Icons.broken_image,
-                                                size: 25.r,
-                                                color: ColorManager.grey(context: navigationContext),
-                                              ),
-                                            ),
+                                            errorWidget: (_, url, error) =>
+                                                Center(
+                                                  child: Icon(
+                                                    Icons.broken_image,
+                                                    size: 25.r,
+                                                    color: ColorManager.grey(
+                                                      context:
+                                                          navigationContext,
+                                                    ),
+                                                  ),
+                                                ),
                                           ),
                                         ),
                                       ],
                                     ),
                                   ),
-                                  Container(
-                                    width: 2,
-                                    color: Colors.black ,
-                                  ),
+                                  Container(width: 2, color: Colors.black),
                                   Expanded(
                                     child: Column(
                                       children: [
                                         Expanded(
-                                          child: Container(color: Colors.white,),
+                                          child: Container(color: Colors.white),
                                         ),
                                       ],
                                     ),
                                   ),
                                 ],
                               ),
-                            )
+                            ),
                           ],
                         ),
-                        fallback: (_)=> ConditionalBuilder(
+                        fallback: (_) => ConditionalBuilder(
                           condition: offer.offerProducts.length == 4,
-                          builder: (_)=> Column(
+                          builder: (_) => Column(
                             children: [
                               Expanded(
                                 child: Row(
@@ -274,48 +308,59 @@ class OfferBuilder extends StatelessWidget {
                                         children: [
                                           Expanded(
                                             child: CachedNetworkImage(
-                                              imageUrl: offer.offerProducts[0].offerProduct.productImages![0],
+                                              imageUrl: offer
+                                                  .offerProducts[0]
+                                                  .offerProduct
+                                                  .productImages![0],
                                               fit: BoxFit.cover,
                                               placeholder: (_, url) => Center(
                                                 child: Platform.isIOS
                                                     ? CupertinoActivityIndicator()
                                                     : CircularProgressIndicator(),
                                               ),
-                                              errorWidget: (_, url, error) => Center(
-                                                child: Icon(
-                                                  Icons.broken_image,
-                                                  size: 25.r,
-                                                  color: ColorManager.grey(context: navigationContext),
-                                                ),
-                                              ),
+                                              errorWidget: (_, url, error) =>
+                                                  Center(
+                                                    child: Icon(
+                                                      Icons.broken_image,
+                                                      size: 25.r,
+                                                      color: ColorManager.grey(
+                                                        context:
+                                                            navigationContext,
+                                                      ),
+                                                    ),
+                                                  ),
                                             ),
                                           ),
                                         ],
                                       ),
                                     ),
-                                    Container(
-                                      width: 2,
-                                      color: Colors.black ,
-                                    ),
+                                    Container(width: 2, color: Colors.black),
                                     Expanded(
                                       child: Column(
                                         children: [
                                           Expanded(
                                             child: CachedNetworkImage(
-                                              imageUrl: offer.offerProducts[1].offerProduct.productImages![0],
+                                              imageUrl: offer
+                                                  .offerProducts[1]
+                                                  .offerProduct
+                                                  .productImages![0],
                                               fit: BoxFit.cover,
                                               placeholder: (_, url) => Center(
                                                 child: Platform.isIOS
                                                     ? CupertinoActivityIndicator()
                                                     : CircularProgressIndicator(),
                                               ),
-                                              errorWidget: (_, url, error) => Center(
-                                                child: Icon(
-                                                  Icons.broken_image,
-                                                  size: 25.r,
-                                                  color: ColorManager.grey(context: navigationContext),
-                                                ),
-                                              ),
+                                              errorWidget: (_, url, error) =>
+                                                  Center(
+                                                    child: Icon(
+                                                      Icons.broken_image,
+                                                      size: 25.r,
+                                                      color: ColorManager.grey(
+                                                        context:
+                                                            navigationContext,
+                                                      ),
+                                                    ),
+                                                  ),
                                             ),
                                           ),
                                         ],
@@ -324,10 +369,7 @@ class OfferBuilder extends StatelessWidget {
                                   ],
                                 ),
                               ),
-                              Container(
-                                height: 2 ,
-                                color: Colors.black ,
-                              ),
+                              Container(height: 2, color: Colors.black),
                               Expanded(
                                 child: Row(
                                   children: [
@@ -336,48 +378,59 @@ class OfferBuilder extends StatelessWidget {
                                         children: [
                                           Expanded(
                                             child: CachedNetworkImage(
-                                              imageUrl: offer.offerProducts[2].offerProduct.productImages![0],
+                                              imageUrl: offer
+                                                  .offerProducts[2]
+                                                  .offerProduct
+                                                  .productImages![0],
                                               fit: BoxFit.cover,
                                               placeholder: (_, url) => Center(
                                                 child: Platform.isIOS
                                                     ? CupertinoActivityIndicator()
                                                     : CircularProgressIndicator(),
                                               ),
-                                              errorWidget: (_, url, error) => Center(
-                                                child: Icon(
-                                                  Icons.broken_image,
-                                                  size: 25.r,
-                                                  color: ColorManager.grey(context: navigationContext),
-                                                ),
-                                              ),
+                                              errorWidget: (_, url, error) =>
+                                                  Center(
+                                                    child: Icon(
+                                                      Icons.broken_image,
+                                                      size: 25.r,
+                                                      color: ColorManager.grey(
+                                                        context:
+                                                            navigationContext,
+                                                      ),
+                                                    ),
+                                                  ),
                                             ),
                                           ),
                                         ],
                                       ),
                                     ),
-                                    Container(
-                                      width: 2,
-                                      color: Colors.black ,
-                                    ),
+                                    Container(width: 2, color: Colors.black),
                                     Expanded(
                                       child: Column(
                                         children: [
                                           Expanded(
                                             child: CachedNetworkImage(
-                                              imageUrl: offer.offerProducts[3].offerProduct.productImages![0],
+                                              imageUrl: offer
+                                                  .offerProducts[3]
+                                                  .offerProduct
+                                                  .productImages![0],
                                               fit: BoxFit.cover,
                                               placeholder: (_, url) => Center(
                                                 child: Platform.isIOS
                                                     ? CupertinoActivityIndicator()
                                                     : CircularProgressIndicator(),
                                               ),
-                                              errorWidget: (_, url, error) => Center(
-                                                child: Icon(
-                                                  Icons.broken_image,
-                                                  size: 25.r,
-                                                  color: ColorManager.grey(context: navigationContext),
-                                                ),
-                                              ),
+                                              errorWidget: (_, url, error) =>
+                                                  Center(
+                                                    child: Icon(
+                                                      Icons.broken_image,
+                                                      size: 25.r,
+                                                      color: ColorManager.grey(
+                                                        context:
+                                                            navigationContext,
+                                                      ),
+                                                    ),
+                                                  ),
                                             ),
                                           ),
                                         ],
@@ -385,10 +438,10 @@ class OfferBuilder extends StatelessWidget {
                                     ),
                                   ],
                                 ),
-                              )
+                              ),
                             ],
                           ),
-                          fallback: (_)=> Column(
+                          fallback: (_) => Column(
                             children: [
                               Expanded(
                                 child: Row(
@@ -398,46 +451,59 @@ class OfferBuilder extends StatelessWidget {
                                         children: [
                                           Expanded(
                                             child: CachedNetworkImage(
-                                              imageUrl: offer.offerProducts[0].offerProduct.productImages![0],
+                                              imageUrl: offer
+                                                  .offerProducts[0]
+                                                  .offerProduct
+                                                  .productImages![0],
                                               fit: BoxFit.cover,
                                               placeholder: (_, url) => Center(
                                                 child: Platform.isIOS
                                                     ? CupertinoActivityIndicator()
                                                     : CircularProgressIndicator(),
                                               ),
-                                              errorWidget: (_, url, error) => Center(
-                                                child: Icon(
-                                                  Icons.broken_image,
-                                                  size: 25.r,
-                                                  color: ColorManager.grey(context: navigationContext),
-                                                ),
-                                              ),
+                                              errorWidget: (_, url, error) =>
+                                                  Center(
+                                                    child: Icon(
+                                                      Icons.broken_image,
+                                                      size: 25.r,
+                                                      color: ColorManager.grey(
+                                                        context:
+                                                            navigationContext,
+                                                      ),
+                                                    ),
+                                                  ),
                                             ),
                                           ),
                                         ],
                                       ),
                                     ),
-                                    Container(
-                                      width: 2,
-                                      color: Colors.black ,
-                                    ),
+                                    Container(width: 2, color: Colors.black),
                                     Expanded(
                                       child: Column(
                                         children: [
                                           Expanded(
                                             child: CachedNetworkImage(
-                                              imageUrl: offer.offerProducts[1].offerProduct.productImages![0],
+                                              imageUrl: offer
+                                                  .offerProducts[1]
+                                                  .offerProduct
+                                                  .productImages![0],
                                               fit: BoxFit.cover,
                                               placeholder: (_, url) => Center(
-                                                child: Platform.isIOS ? CupertinoActivityIndicator() : CircularProgressIndicator(),
+                                                child: Platform.isIOS
+                                                    ? CupertinoActivityIndicator()
+                                                    : CircularProgressIndicator(),
                                               ),
-                                              errorWidget: (_, url, error) => Center(
-                                                child: Icon(
-                                                  Icons.broken_image,
-                                                  size: 25.r,
-                                                  color: ColorManager.grey(context: navigationContext),
-                                                ),
-                                              ),
+                                              errorWidget: (_, url, error) =>
+                                                  Center(
+                                                    child: Icon(
+                                                      Icons.broken_image,
+                                                      size: 25.r,
+                                                      color: ColorManager.grey(
+                                                        context:
+                                                            navigationContext,
+                                                      ),
+                                                    ),
+                                                  ),
                                             ),
                                           ),
                                         ],
@@ -446,10 +512,7 @@ class OfferBuilder extends StatelessWidget {
                                   ],
                                 ),
                               ),
-                              Container(
-                                height: 2 ,
-                                color: Colors.black ,
-                              ),
+                              Container(height: 2, color: Colors.black),
                               Expanded(
                                 child: Row(
                                   children: [
@@ -458,29 +521,33 @@ class OfferBuilder extends StatelessWidget {
                                         children: [
                                           Expanded(
                                             child: CachedNetworkImage(
-                                              imageUrl: offer.offerProducts[2].offerProduct.productImages![0],
+                                              imageUrl: offer
+                                                  .offerProducts[2]
+                                                  .offerProduct
+                                                  .productImages![0],
                                               fit: BoxFit.cover,
                                               placeholder: (_, url) => Center(
                                                 child: Platform.isIOS
                                                     ? CupertinoActivityIndicator()
                                                     : CircularProgressIndicator(),
                                               ),
-                                              errorWidget: (_, url, error) => Center(
-                                                child: Icon(
-                                                  Icons.broken_image,
-                                                  size: 25.r,
-                                                  color: ColorManager.grey(context: navigationContext),
-                                                ),
-                                              ),
+                                              errorWidget: (_, url, error) =>
+                                                  Center(
+                                                    child: Icon(
+                                                      Icons.broken_image,
+                                                      size: 25.r,
+                                                      color: ColorManager.grey(
+                                                        context:
+                                                            navigationContext,
+                                                      ),
+                                                    ),
+                                                  ),
                                             ),
                                           ),
                                         ],
                                       ),
                                     ),
-                                    Container(
-                                      width: 2,
-                                      color: Colors.black ,
-                                    ),
+                                    Container(width: 2, color: Colors.black),
                                     Expanded(
                                       child: Column(
                                         children: [
@@ -489,30 +556,43 @@ class OfferBuilder extends StatelessWidget {
                                               alignment: Alignment.center,
                                               children: [
                                                 CachedNetworkImage(
-                                                  imageUrl: offer.offerProducts[3].offerProduct.productImages![0],
+                                                  imageUrl: offer
+                                                      .offerProducts[3]
+                                                      .offerProduct
+                                                      .productImages![0],
                                                   fit: BoxFit.cover,
                                                   placeholder: (_, url) => Center(
                                                     child: Platform.isIOS
                                                         ? CupertinoActivityIndicator()
                                                         : CircularProgressIndicator(),
                                                   ),
-                                                  errorWidget: (_, url, error) => Center(
-                                                    child: Icon(
-                                                      Icons.broken_image,
-                                                      size: 25.r,
-                                                      color: ColorManager.grey(context: navigationContext),
-                                                    ),
-                                                  ),
+                                                  errorWidget:
+                                                      (_, url, error) => Center(
+                                                        child: Icon(
+                                                          Icons.broken_image,
+                                                          size: 25.r,
+                                                          color: ColorManager.grey(
+                                                            context:
+                                                                navigationContext,
+                                                          ),
+                                                        ),
+                                                      ),
                                                 ),
                                                 Container(
-                                                  color:Colors.black54,
+                                                  color: Colors.black54,
                                                   child: Center(
                                                     child: Text(
                                                       "+${offer.offerProducts.length - 4}",
-                                                      style: TextStyles.font15Regular(context: navigationContext).copyWith(color: Colors.white,),
+                                                      style:
+                                                          TextStyles.font15Regular(
+                                                            context:
+                                                                navigationContext,
+                                                          ).copyWith(
+                                                            color: Colors.white,
+                                                          ),
                                                     ),
                                                   ),
-                                                )
+                                                ),
                                               ],
                                             ),
                                           ),
@@ -521,7 +601,7 @@ class OfferBuilder extends StatelessWidget {
                                     ),
                                   ],
                                 ),
-                              )
+                              ),
                             ],
                           ),
                         ),
@@ -529,7 +609,7 @@ class OfferBuilder extends StatelessWidget {
                     ),
                   ),
                 ),
-                if(isUserScreen)
+                if (isUserScreen)
                   Positioned(
                     top: 6.r,
                     right: 6.r,
@@ -545,9 +625,12 @@ class OfferBuilder extends StatelessWidget {
                       builder: (_, isLiked) {
                         return GestureDetector(
                           onTap: () {
-                            if(Constants.user == null){
-                              navigationContext.push(Routes.registerScreen,extra: true);
-                              return ;
+                            if (Constants.user == null) {
+                              navigationContext.push(
+                                Routes.registerScreen,
+                                extra: true,
+                              );
+                              return;
                             }
                             if (isLiked) {
                               cubit!.unlike(item: offer);
@@ -562,9 +645,7 @@ class OfferBuilder extends StatelessWidget {
                               shape: BoxShape.circle,
                             ),
                             child: Icon(
-                              isLiked
-                                  ? Icons.favorite
-                                  : Icons.favorite_outline,
+                              isLiked ? Icons.favorite : Icons.favorite_outline,
                               color: Colors.white,
                               size: 20.r,
                             ),
@@ -577,13 +658,16 @@ class OfferBuilder extends StatelessWidget {
                   left: 0,
                   top: 0,
                   child: Container(
-                    padding: EdgeInsets.symmetric(horizontal: 6.r, vertical: 2.r),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 6.r,
+                      vertical: 2.r,
+                    ),
                     color: Colors.yellowAccent,
                     child: Text(
                       "${((theOldPrice - offer.offerNewPrice) / theOldPrice * 100).toStringAsFixed(0)}%",
-                      style: TextStyles.font14Bold(context: navigationContext).copyWith(
-                        color: Colors.black,
-                      ),
+                      style: TextStyles.font14Bold(
+                        context: navigationContext,
+                      ).copyWith(color: Colors.black),
                     ),
                   ),
                 ),
@@ -597,45 +681,99 @@ class OfferBuilder extends StatelessWidget {
                 children: [
                   IfTextBigThenSlide(
                     text: offer.offerName,
-                    textStyle: TextStyles.font16Bold(context: navigationContext),
+                    textStyle: TextStyles.font16Bold(
+                      context: navigationContext,
+                    ),
                     ifTextIsNotBig: TextPositionIfNotSliding.notCenter,
                   ),
                   SizedBox(height: 4.r),
                   Row(
-                    mainAxisAlignment: containsArabic(offer.offerDescription ?? "No Description") ? MainAxisAlignment.end : MainAxisAlignment.start,
+                    mainAxisAlignment:
+                        containsArabic(
+                          offer.offerDescription ?? "No Description",
+                        )
+                        ? MainAxisAlignment.end
+                        : MainAxisAlignment.start,
                     children: [
                       Expanded(
                         child: Text(
-                            offer.offerDescription ?? "No Description",
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            textDirection: containsArabic(offer.offerDescription ?? "No Description",) ? TextDirection.rtl : TextDirection.ltr,
-                            style: TextStyles.font12Regular(context: navigationContext).copyWith(
-                              color: ColorManager.grey(context: navigationContext),
-                            )
+                          offer.offerDescription ?? "No Description",
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textDirection:
+                              containsArabic(
+                                offer.offerDescription ?? "No Description",
+                              )
+                              ? TextDirection.rtl
+                              : TextDirection.ltr,
+                          style:
+                              TextStyles.font12Regular(
+                                context: navigationContext,
+                              ).copyWith(
+                                color: ColorManager.grey(
+                                  context: navigationContext,
+                                ),
+                              ),
                         ),
                       ),
                     ],
                   ),
                   SizedBox(height: 4.r),
                   ConditionalBuilder(
-                    condition: AppConstants.offerDateInlineCondition(theOffer: offer) == AppConstants.expiredText || AppConstants.offerDateInlineCondition(theOffer: offer) == AppConstants.untilStocksLastText,
-                    builder: (_)=>Text(
-                        AppConstants.offerDateInlineCondition(theOffer: offer),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyles.font16Bold(context: navigationContext)
-                            .copyWith(color: AppConstants.offerDateInlineCondition(theOffer: offer) == AppConstants.expiredText ? ColorManager.grey(context: navigationContext) : ColorManager.themeReverseColor(context: navigationContext)),
+                    condition:
+                        AppConstants.offerDateInlineCondition(
+                              theOffer: offer,
+                            ) ==
+                            AppConstants.expiredText ||
+                        AppConstants.offerDateInlineCondition(
+                              theOffer: offer,
+                            ) ==
+                            AppConstants.untilStocksLastText,
+                    builder: (_) => Text(
+                      AppConstants.offerDateInlineCondition(theOffer: offer),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyles.font16Bold(context: navigationContext)
+                          .copyWith(
+                            color:
+                                AppConstants.offerDateInlineCondition(
+                                      theOffer: offer,
+                                    ) ==
+                                    AppConstants.expiredText
+                                ? ColorManager.grey(context: navigationContext)
+                                : ColorManager.themeReverseColor(
+                                    context: navigationContext,
+                                  ),
+                          ),
                     ),
-                    fallback: (_)=>StreamBuilder<int>(
-                      stream: Stream.periodic(const Duration(seconds: 1), (count) => count),
+                    fallback: (_) => StreamBuilder<int>(
+                      stream: Stream.periodic(
+                        const Duration(seconds: 1),
+                        (count) => count,
+                      ),
                       builder: (context, snapshot) {
                         return Text(
-                            AppConstants.offerDateInlineCondition(theOffer: offer),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          style: TextStyles.font16Bold(context: navigationContext)
-                              .copyWith(color: AppConstants.offerDateInlineCondition(theOffer: offer) == AppConstants.expiredText ? ColorManager.grey(context: navigationContext) : ColorManager.themeReverseColor(context: navigationContext)),
+                          AppConstants.offerDateInlineCondition(
+                            theOffer: offer,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style:
+                              TextStyles.font16Bold(
+                                context: navigationContext,
+                              ).copyWith(
+                                color:
+                                    AppConstants.offerDateInlineCondition(
+                                          theOffer: offer,
+                                        ) ==
+                                        AppConstants.expiredText
+                                    ? ColorManager.grey(
+                                        context: navigationContext,
+                                      )
+                                    : ColorManager.themeReverseColor(
+                                        context: navigationContext,
+                                      ),
+                              ),
                         );
                       },
                     ),
@@ -646,18 +784,24 @@ class OfferBuilder extends StatelessWidget {
                       children: [
                         ...List.generate(
                           offer.offerFullStars.toInt(),
-                              (_) => Icon(Icons.star,
-                              color: Colors.amber, size: 14.r),
+                          (_) =>
+                              Icon(Icons.star, color: Colors.amber, size: 14.r),
                         ),
                         ...List.generate(
                           offer.offerHalfStars.toInt(),
-                              (_) => Icon(Icons.star_half,
-                              color: Colors.amber, size: 14.r),
+                          (_) => Icon(
+                            Icons.star_half,
+                            color: Colors.amber,
+                            size: 14.r,
+                          ),
                         ),
                         ...List.generate(
                           offer.offerEmptyStars.toInt(),
-                              (_) => Icon(Icons.star_border,
-                              color: Colors.amber, size: 14.r),
+                          (_) => Icon(
+                            Icons.star_border,
+                            color: Colors.amber,
+                            size: 14.r,
+                          ),
                         ),
                       ],
                     ),
@@ -673,12 +817,17 @@ class OfferBuilder extends StatelessWidget {
                             children: [
                               Text(
                                 theOldPrice.toStringAsFixed(1),
-                                style: TextStyles.font12Bold(context: navigationContext).copyWith(
-                                  decoration: TextDecoration.lineThrough,
-                                  decorationColor: Colors.red,
-                                  decorationThickness: 2.5,
-                                  color: ColorManager.grey(context: navigationContext),
-                                ),
+                                style:
+                                    TextStyles.font12Bold(
+                                      context: navigationContext,
+                                    ).copyWith(
+                                      decoration: TextDecoration.lineThrough,
+                                      decorationColor: Colors.red,
+                                      decorationThickness: 2.5,
+                                      color: ColorManager.grey(
+                                        context: navigationContext,
+                                      ),
+                                    ),
                               ),
                             ],
                           ),
@@ -686,13 +835,20 @@ class OfferBuilder extends StatelessWidget {
                             children: [
                               Text(
                                 offer.offerNewPrice.toStringAsFixed(1),
-                                style: TextStyles.font14Bold(context: navigationContext),
+                                style: TextStyles.font14Bold(
+                                  context: navigationContext,
+                                ),
                               ),
                             ],
                           ),
                         ],
                       ),
-                      Text("EGP",style: TextStyles.font40ExtraLight(context: navigationContext).copyWith(height: .8),),
+                      Text(
+                        "EGP",
+                        style: TextStyles.font40ExtraLight(
+                          context: navigationContext,
+                        ).copyWith(height: .8),
+                      ),
                     ],
                   ),
                 ],

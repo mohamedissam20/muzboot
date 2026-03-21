@@ -7,7 +7,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shopping/user/core/constants.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
-import 'package:shopping/shared/toast/toast.dart';
+import 'package:shopping/shared/components/toast.dart';
 import 'package:shopping/user/core/shared_entities_and_models/user/user/user_entity.dart';
 import 'package:shopping/shared/features/google_maps/domain/entities/searched_location_entity.dart';
 import 'package:shopping/shared/features/google_maps/domain/use_cases/get_user_current_position_use_case.dart';

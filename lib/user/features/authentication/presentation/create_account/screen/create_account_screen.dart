@@ -6,11 +6,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:shopping/shared/drop_down_menu_helper/drop_down_menu_helper.dart';
-import 'package:shopping/shared/if_text_big_then_slide_helper/dart/if_text_big_then_slide.dart';
+import 'package:shopping/shared/components/drop_down_menu.dart';
+import 'package:shopping/shared/components/if_text_big_then_slide.dart';
 import 'package:shopping/user/core/constants.dart';
 import 'package:shopping/user/core/routes.dart';
-import 'package:shopping/shared/shared_button/shared_button.dart';
+import 'package:shopping/shared/components/shared_button.dart';
 import 'package:shopping/shared/text_form_fields/location_form_field/location_form_field.dart';
 import 'package:shopping/shared/text_form_fields/name/name_form_field.dart';
 import 'package:shopping/shared/text_form_fields/password/password_form_field.dart';
@@ -23,7 +23,7 @@ import 'package:shopping/shared/features/google_maps/presentation/map/screen/map
 import '../../../../../../shared/Themes/color_manager.dart';
 import '../../../../../../shared/Themes/text_styles.dart';
 import '../../../../../../shared/app_constants.dart';
-import '../../../../../../shared/start_animation/custom_slide_fade_in_animation.dart';
+import '../../../../../../shared/components/custom_slide_fade_in_animation.dart';
 
 class CreateAccountScreen extends StatelessWidget {
   final String email;

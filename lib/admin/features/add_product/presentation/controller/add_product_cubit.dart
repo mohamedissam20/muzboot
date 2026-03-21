@@ -17,10 +17,10 @@ import '../../../../../shared/Themes/text_styles.dart';
 import '../../../../../shared/failures/failure_abstract_class.dart';
 import '../../../../../shared/failures/image_failure.dart';
 import '../../../../../shared/failures/permission_failures.dart';
-import '../../../../../shared/get_images_helper/get_images_helper.dart';
+import '../../../../../shared/services/get_images_helper.dart';
 import '../../../../../shared/shared_entities_and_models/items_screen_parameters/items_screen_parameters_entity.dart';
 import '../../../../../shared/text_form_fields/price/cubit/price_form_field_cubit.dart';
-import '../../../../../shared/toast/toast.dart';
+import '../../../../../shared/components/toast.dart';
 import '../../domain/use_cases/add_product_get_categories_use_case.dart';
 import '../../domain/use_cases/get_brand_products_names_use_case.dart';
 import '../../domain/use_cases/submit_product_use_case.dart';
@@ -29,7 +29,6 @@ import 'add_product_states.dart';
 import 'package:shopping/admin/injection_container.dart' as admin_di;
 
 class AddProductCubit extends Cubit<AddProductStates> {
-
   final AddProductGetCategoriesUseCase addProductGetCategoriesUseCase;
   final GetBrandProductsNamesUseCase getBrandProductsNamesUseCase;
   final SubmitProductUseCase submitProductUseCase;
@@ -44,8 +43,10 @@ class AddProductCubit extends Cubit<AddProductStates> {
     return BlocProvider.of(context);
   }
 
-  ConditionalNameFormFieldCubit categoryName = admin_di.sl<ConditionalNameFormFieldCubit>();
-  ConditionalNameFormFieldCubit productName = admin_di.sl<ConditionalNameFormFieldCubit>();
+  ConditionalNameFormFieldCubit categoryName = admin_di
+      .sl<ConditionalNameFormFieldCubit>();
+  ConditionalNameFormFieldCubit productName = admin_di
+      .sl<ConditionalNameFormFieldCubit>();
   PriceFormFieldCubit price = admin_di.sl<PriceFormFieldCubit>();
 
   bool categoryChoiceShake = false;
@@ -56,7 +57,7 @@ class AddProductCubit extends Cubit<AddProductStates> {
 
   PageController pageController = PageController();
 
-  int maxPieces = 1 ;
+  int maxPieces = 1;
 
   List<String>? categories;
   List<String>? brandProductsNames;
@@ -79,18 +80,28 @@ class AddProductCubit extends Cubit<AddProductStates> {
     super.emit(state);
   }
 
-  Future<void> start({required ItemsScreenParametersEntity itemsScreenParametersEntity})
-  async{
+  Future<void> start({
+    required ItemsScreenParametersEntity itemsScreenParametersEntity,
+  }) async {
     emit(state.copyWith(startLoadingState: Loading()));
 
     getCategoriesCancelToken?.cancel();
     getCategoriesCancelToken = CancelToken();
 
-    final Either<Failure,List<String>> getCategoriesResult = await addProductGetCategoriesUseCase.call(partitionId: itemsScreenParametersEntity.partitionId, brandId: itemsScreenParametersEntity.brandEntity.brandName, cancelToken: getCategoriesCancelToken!);
+    final Either<Failure, List<String>> getCategoriesResult =
+        await addProductGetCategoriesUseCase.call(
+          partitionId: itemsScreenParametersEntity.partitionId,
+          brandId: itemsScreenParametersEntity.brandEntity.brandName,
+          cancelToken: getCategoriesCancelToken!,
+        );
 
     if (getCategoriesResult.isLeft()) {
-      final failure = getCategoriesResult.swap().getOrElse(() => throw Exception());
-      return emit(state.copyWith(startLoadingState: FailureLoading(failure.message)));
+      final failure = getCategoriesResult.swap().getOrElse(
+        () => throw Exception(),
+      );
+      return emit(
+        state.copyWith(startLoadingState: FailureLoading(failure.message)),
+      );
     }
 
     categories = getCategoriesResult.getOrElse(() => throw Exception());
@@ -98,27 +109,34 @@ class AddProductCubit extends Cubit<AddProductStates> {
     getBrandProductsNamesCancelToken?.cancel();
     getBrandProductsNamesCancelToken = CancelToken();
 
-    final Either<Failure,List<String>> getBrandProductsResult = await getBrandProductsNamesUseCase.call(partitionId: itemsScreenParametersEntity.partitionId, brandId: itemsScreenParametersEntity.brandEntity.brandName, cancelToken: getBrandProductsNamesCancelToken!);
+    final Either<Failure, List<String>> getBrandProductsResult =
+        await getBrandProductsNamesUseCase.call(
+          partitionId: itemsScreenParametersEntity.partitionId,
+          brandId: itemsScreenParametersEntity.brandEntity.brandName,
+          cancelToken: getBrandProductsNamesCancelToken!,
+        );
 
     if (getBrandProductsResult.isLeft()) {
-      final failure = getBrandProductsResult.swap().getOrElse(() => throw Exception());
-      return emit(state.copyWith(startLoadingState: FailureLoading(failure.message)));
+      final failure = getBrandProductsResult.swap().getOrElse(
+        () => throw Exception(),
+      );
+      return emit(
+        state.copyWith(startLoadingState: FailureLoading(failure.message)),
+      );
     }
 
-    brandProductsNames = getBrandProductsResult.getOrElse(() => throw Exception());
+    brandProductsNames = getBrandProductsResult.getOrElse(
+      () => throw Exception(),
+    );
 
-
-    if(categories!.isNotEmpty)
-    {
+    if (categories!.isNotEmpty) {
       emit(
         state.copyWith(
           enableCategories: false,
           startLoadingState: SuccessfulLoading(),
         ),
       );
-    }
-    else
-    {
+    } else {
       emit(
         state.copyWith(
           enableCategories: true,
@@ -128,77 +146,68 @@ class AddProductCubit extends Cubit<AddProductStates> {
     }
   }
 
-  void changeLevel(double value)
-  {
+  void changeLevel(double value) {
     maxPieces = (value.round() + state.counter);
-    emit(
-      state.copyWith(
-        range: value,
-        counter: value == 0 ? 1 : state.counter,
-      ),
-    );
+    emit(state.copyWith(range: value, counter: value == 0 ? 1 : state.counter));
   }
 
-  void counterDecrease()
-  {
+  void counterDecrease() {
     maxPieces = (state.range.round() + (state.counter - 1));
-    emit(
-      state.copyWith(
-        counter: state.counter - 1 ,
-      ),
-    );
+    emit(state.copyWith(counter: state.counter - 1));
   }
 
-  void counterIncrease()
-  {
+  void counterIncrease() {
     maxPieces = (state.range.round() + (state.counter + 1));
-    emit(
-      state.copyWith(
-        counter: state.counter + 1,
-      ),
-    );
+    emit(state.copyWith(counter: state.counter + 1));
   }
 
-  void maxPiecesToggle()
-  {
-    emit(
-      state.copyWith(
-        enableMaxPieces : !state.enableMaxPieces,
-      ),
-    );
+  void maxPiecesToggle() {
+    emit(state.copyWith(enableMaxPieces: !state.enableMaxPieces));
   }
 
-  Future<void> getImage({required ImageSource imageSource})async{
+  Future<void> getImage({required ImageSource imageSource}) async {
     final GetImagesHelper getImagesHelper = admin_di.sl<GetImagesHelper>();
-    final Either<Failure,File> result = await getImagesHelper.getImage(imageSource: imageSource);
+    final Either<Failure, File> result = await getImagesHelper.getImage(
+      imageSource: imageSource,
+    );
 
     return result.fold(
-          (Failure failure){
-        if(failure is CancelImageFailure) {
-          return ;
-        } else if(failure is CameraPermissionFailure){
-          emit(AccessDeniedState(previousState: state, imageSource: ImageSource.camera));
-        } else if(failure is GalleryPermissionFailure){
-          emit(AccessDeniedState(previousState: state, imageSource: ImageSource.gallery));
-        } else{
+      (Failure failure) {
+        if (failure is CancelImageFailure) {
+          return;
+        } else if (failure is CameraPermissionFailure) {
+          emit(
+            AccessDeniedState(
+              previousState: state,
+              imageSource: ImageSource.camera,
+            ),
+          );
+        } else if (failure is GalleryPermissionFailure) {
+          emit(
+            AccessDeniedState(
+              previousState: state,
+              imageSource: ImageSource.gallery,
+            ),
+          );
+        } else {
           return showToast(text: failure.message, state: ToastStates.error);
         }
       },
-          (File file) {
-            if (pageController.hasClients) {
-              pageController.animateToPage(
-                state.croppedImages.length,
-                duration: Duration(milliseconds: 400),
-                curve: Curves.decelerate,
-              );
-            }
-            emit(
-              state.copyWith(
-                croppedImages: List<File>.from(state.croppedImages)..add(file),
-                selectedImage: state.croppedImages.length,
-                imageSuccessColor: true,
-              ),
-            );
+      (File file) {
+        if (pageController.hasClients) {
+          pageController.animateToPage(
+            state.croppedImages.length,
+            duration: Duration(milliseconds: 400),
+            curve: Curves.decelerate,
+          );
+        }
+        emit(
+          state.copyWith(
+            croppedImages: List<File>.from(state.croppedImages)..add(file),
+            selectedImage: state.croppedImages.length,
+            imageSuccessColor: true,
+          ),
+        );
       },
     );
   }
@@ -206,16 +215,23 @@ class AddProductCubit extends Cubit<AddProductStates> {
   void showPermissionDialog({
     required BuildContext context,
     required ImageSource imageSource,
-  })
-  {
+  }) {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        title: Text(imageSource == ImageSource.camera ? "Camera Permission Required" : "Gallery Permission Required"),
-        content: Text(imageSource == ImageSource.camera ? "Please enable camera access from settings." : "Please enable gallery access from settings."),
+        title: Text(
+          imageSource == ImageSource.camera
+              ? "Camera Permission Required"
+              : "Gallery Permission Required",
+        ),
+        content: Text(
+          imageSource == ImageSource.camera
+              ? "Please enable camera access from settings."
+              : "Please enable gallery access from settings.",
+        ),
         actions: [
           TextButton(
-            onPressed: (){
+            onPressed: () {
               Navigator.of(context).pop();
             },
             child: const Text('Cancel'),
@@ -232,16 +248,18 @@ class AddProductCubit extends Cubit<AddProductStates> {
     );
   }
 
-  Future<void> onSubmitWithoutPhoto()
-  async {
+  Future<void> onSubmitWithoutPhoto() async {
     imageShake = true;
-    emit(state.copyWith(imageSuccessColor: false,submitting: false));
+    emit(state.copyWith(imageSuccessColor: false, submitting: false));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       imageShake = false;
     });
   }
 
-  Future<void> backDialog({required BuildContext context,required BuildContext navigationContext})async{
+  Future<void> backDialog({
+    required BuildContext context,
+    required BuildContext navigationContext,
+  }) async {
     return showDialog(
       barrierDismissible: false,
       context: context,
@@ -249,7 +267,9 @@ class AddProductCubit extends Cubit<AddProductStates> {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20.r),
         ),
-        backgroundColor: ColorManager.themeSameColor(context: dialogBuilderContext),
+        backgroundColor: ColorManager.themeSameColor(
+          context: dialogBuilderContext,
+        ),
         title: Text(
           'WARNING',
           style: TextStyles.font24Bold(context: dialogBuilderContext),
@@ -265,23 +285,32 @@ class AddProductCubit extends Cubit<AddProductStates> {
             onTap: () {
               Navigator.pop(dialogBuilderContext); // Close the dialog
             },
-            child: Text('cancel',style: TextStyles.font20Bold(context: dialogBuilderContext).copyWith(color: Colors.green),),
+            child: Text(
+              'cancel',
+              style: TextStyles.font20Bold(
+                context: dialogBuilderContext,
+              ).copyWith(color: Colors.green),
+            ),
           ),
-          SizedBox(width: 5,),
+          SizedBox(width: 5),
           GestureDetector(
             onTap: () {
               Navigator.pop(dialogBuilderContext);
               navigationContext.pop();
             },
-            child: Text('yes',style: TextStyles.font20Bold(context: dialogBuilderContext).copyWith(color: Colors.green),),
+            child: Text(
+              'yes',
+              style: TextStyles.font20Bold(
+                context: dialogBuilderContext,
+              ).copyWith(color: Colors.green),
+            ),
           ),
         ],
       ),
     );
   }
 
-  void deletePhoto(int index)
-  {
+  void deletePhoto(int index) {
     emit(
       state.copyWith(
         croppedImages: List<File>.from(state.croppedImages)..removeAt(index),
@@ -289,22 +318,17 @@ class AddProductCubit extends Cubit<AddProductStates> {
     );
   }
 
-
-  void selectCategory(String value)
-  {
+  void selectCategory(String value) {
     categoryName.controller.text = value;
 
-    if(value.isEmpty)
-    {
+    if (value.isEmpty) {
       emit(
         state.copyWith(
           enableCategories: true,
           categoryChoiceSuccessColor: true,
         ),
       );
-    }
-    else
-    {
+    } else {
       categoryName.emit(categoryName.state.copyWith(isValidField: true));
       emit(
         state.copyWith(
@@ -317,28 +341,39 @@ class AddProductCubit extends Cubit<AddProductStates> {
 
   Future<void> submitNoCategoryChoice() async {
     categoryChoiceShake = true;
-    emit(state.copyWith(categoryChoiceSuccessColor: false,submitting: false));
+    emit(state.copyWith(categoryChoiceSuccessColor: false, submitting: false));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       categoryChoiceShake = false;
     });
   }
 
-  void selectImage(int selectedImageIndex){
+  void selectImage(int selectedImageIndex) {
     emit(state.copyWith(selectedImage: selectedImageIndex));
   }
 
   void addSpecifyOption(int specifyIndex) {
-    List<ConditionalNameFormFieldCubit> temp = List<ConditionalNameFormFieldCubit>.from(state.specifyOptions[specifyIndex]!);
+    List<ConditionalNameFormFieldCubit> temp =
+        List<ConditionalNameFormFieldCubit>.from(
+          state.specifyOptions[specifyIndex]!,
+        );
     temp.add(admin_di.sl<ConditionalNameFormFieldCubit>());
     emit(
       state.copyWith(
-        specifyOptions: Map<int,List<ConditionalNameFormFieldCubit>>.of(state.specifyOptions)..update(specifyIndex, (List<ConditionalNameFormFieldCubit> oldValue){return temp;}),
+        specifyOptions:
+            Map<int, List<ConditionalNameFormFieldCubit>>.of(
+              state.specifyOptions,
+            )..update(specifyIndex, (
+              List<ConditionalNameFormFieldCubit> oldValue,
+            ) {
+              return temp;
+            }),
       ),
     );
   }
 
   void removeSpecify(int specifyIndex) {
-    final Map<int,List<ConditionalNameFormFieldCubit>> updatedSpecifyOptions = Map<int, List<ConditionalNameFormFieldCubit>>.of({});
+    final Map<int, List<ConditionalNameFormFieldCubit>> updatedSpecifyOptions =
+        Map<int, List<ConditionalNameFormFieldCubit>>.of({});
 
     int newIndex = 0;
     for (int oldIndex = 0; oldIndex < state.specifyOptions.length; oldIndex++) {
@@ -349,58 +384,63 @@ class AddProductCubit extends Cubit<AddProductStates> {
 
     emit(
       state.copyWith(
-        specifies: List<ConditionalNameFormFieldCubit>.from(state.specifies)..removeAt(specifyIndex),
+        specifies: List<ConditionalNameFormFieldCubit>.from(state.specifies)
+          ..removeAt(specifyIndex),
         specifyOptions: updatedSpecifyOptions,
       ),
     );
   }
 
   void addSpecify() {
-    List<ConditionalNameFormFieldCubit> temp = List<ConditionalNameFormFieldCubit>.from(state.specifies);
+    List<ConditionalNameFormFieldCubit> temp =
+        List<ConditionalNameFormFieldCubit>.from(state.specifies);
     temp.add(admin_di.sl<ConditionalNameFormFieldCubit>());
-    Map<int,List<ConditionalNameFormFieldCubit>> temp2 = Map<int,List<ConditionalNameFormFieldCubit>>.of(state.specifyOptions);
+    Map<int, List<ConditionalNameFormFieldCubit>> temp2 =
+        Map<int, List<ConditionalNameFormFieldCubit>>.of(state.specifyOptions);
     temp2.addAll({
-      (temp.length - 1) : [admin_di.sl<ConditionalNameFormFieldCubit>()],
+      (temp.length - 1): [admin_di.sl<ConditionalNameFormFieldCubit>()],
     });
 
     print(temp.length);
     print(temp2.length);
 
-    emit(
-      state.copyWith(
-        specifies: temp,
-        specifyOptions: temp2,
-      ),
-    );
+    emit(state.copyWith(specifies: temp, specifyOptions: temp2));
   }
 
   void removeSpecifyOptions(int specifyIndex, int optionIndex) {
-    List<ConditionalNameFormFieldCubit> temp = List<ConditionalNameFormFieldCubit>.from(state.specifyOptions[specifyIndex]!);
+    List<ConditionalNameFormFieldCubit> temp =
+        List<ConditionalNameFormFieldCubit>.from(
+          state.specifyOptions[specifyIndex]!,
+        );
     temp.removeAt(optionIndex);
     emit(
       state.copyWith(
-        specifyOptions: Map<int,List<ConditionalNameFormFieldCubit>>.of(state.specifyOptions)..update(specifyIndex, (List<ConditionalNameFormFieldCubit> oldValue){return temp;}),
+        specifyOptions:
+            Map<int, List<ConditionalNameFormFieldCubit>>.of(
+              state.specifyOptions,
+            )..update(specifyIndex, (
+              List<ConditionalNameFormFieldCubit> oldValue,
+            ) {
+              return temp;
+            }),
       ),
     );
   }
 
   void addAddition() {
-    List<ConditionalNameFormFieldCubit> temp = List<ConditionalNameFormFieldCubit>.from(state.additions);
+    List<ConditionalNameFormFieldCubit> temp =
+        List<ConditionalNameFormFieldCubit>.from(state.additions);
     temp.add(admin_di.sl<ConditionalNameFormFieldCubit>());
-    Map<int,PriceFormFieldCubit> temp2 = Map<int,PriceFormFieldCubit>.of(state.additionsCosts);
-    temp2.addAll({
-      (temp.length - 1) : admin_di.sl<PriceFormFieldCubit>(),
-    });
-    emit(
-      state.copyWith(
-        additions: temp,
-        additionsCosts: temp2,
-      ),
+    Map<int, PriceFormFieldCubit> temp2 = Map<int, PriceFormFieldCubit>.of(
+      state.additionsCosts,
     );
+    temp2.addAll({(temp.length - 1): admin_di.sl<PriceFormFieldCubit>()});
+    emit(state.copyWith(additions: temp, additionsCosts: temp2));
   }
 
   void removeAddition(int additionIndex) {
-    final Map<int, PriceFormFieldCubit> newAdditionsCosts = Map<int, PriceFormFieldCubit>.of({});
+    final Map<int, PriceFormFieldCubit> newAdditionsCosts =
+        Map<int, PriceFormFieldCubit>.of({});
 
     for (int i = 0; i < state.additionsCosts.length; i++) {
       if (i < additionIndex) {
@@ -412,109 +452,130 @@ class AddProductCubit extends Cubit<AddProductStates> {
 
     emit(
       state.copyWith(
-        additions: List<ConditionalNameFormFieldCubit>.from(state.additions)..removeAt(additionIndex),
+        additions: List<ConditionalNameFormFieldCubit>.from(state.additions)
+          ..removeAt(additionIndex),
         additionsCosts: newAdditionsCosts,
       ),
     );
   }
 
-  bool checkIfConditionalNameFormFieldRepeated({required ConditionalNameFormFieldCubit conditionalNameFormFieldCubit,required bool repeatCondition}){
-    if(conditionalNameFormFieldCubit.formKey.currentState != null)
-    {
-      if(conditionalNameFormFieldCubit.formKey.currentState!.validate()) {
+  bool checkIfConditionalNameFormFieldRepeated({
+    required ConditionalNameFormFieldCubit conditionalNameFormFieldCubit,
+    required bool repeatCondition,
+  }) {
+    if (conditionalNameFormFieldCubit.formKey.currentState != null) {
+      if (conditionalNameFormFieldCubit.formKey.currentState!.validate()) {
         if (repeatCondition) {
           conditionalNameFormFieldCubit.isExistsName = true;
           if (!conditionalNameFormFieldCubit.formKey.currentState!.validate()) {
             conditionalNameFormFieldCubit.onSubmitInvalidForm();
           }
           return true;
-        }
-        else
-        {
+        } else {
           return false;
         }
-      }
-      else
-      {
+      } else {
         conditionalNameFormFieldCubit.onSubmitInvalidForm();
         return true;
       }
-    }
-    else
-    {
+    } else {
       showToast(text: "something went error", state: ToastStates.error);
       return true;
     }
   }
 
-  bool checkIfWrittenCategoryRepeated(){
+  bool checkIfWrittenCategoryRepeated() {
     return checkIfConditionalNameFormFieldRepeated(
       conditionalNameFormFieldCubit: categoryName,
-      repeatCondition: categories!.any((category) => category.trim().toLowerCase() == categoryName.controller.text.trim().toLowerCase()),
+      repeatCondition: categories!.any(
+        (category) =>
+            category.trim().toLowerCase() ==
+            categoryName.controller.text.trim().toLowerCase(),
+      ),
     );
   }
 
-  bool checkIfProductNameRepeated(){
+  bool checkIfProductNameRepeated() {
     return checkIfConditionalNameFormFieldRepeated(
       conditionalNameFormFieldCubit: productName,
-      repeatCondition: brandProductsNames!.any((brandProductName) => brandProductName.trim().toLowerCase() == productName.controller.text.trim().toLowerCase()),
+      repeatCondition: brandProductsNames!.any(
+        (brandProductName) =>
+            brandProductName.trim().toLowerCase() ==
+            productName.controller.text.trim().toLowerCase(),
+      ),
     );
   }
 
-  bool checkIfSpecifyRepeated({required ConditionalNameFormFieldCubit conditionalNameFormFieldCubit}){
+  bool checkIfSpecifyRepeated({
+    required ConditionalNameFormFieldCubit conditionalNameFormFieldCubit,
+  }) {
     return checkIfConditionalNameFormFieldRepeated(
       conditionalNameFormFieldCubit: conditionalNameFormFieldCubit,
-      repeatCondition: sendingSpecifies.keys.any((specify)=> specify.trim().toLowerCase() == conditionalNameFormFieldCubit.controller.text.trim().toLowerCase()),
+      repeatCondition: sendingSpecifies.keys.any(
+        (specify) =>
+            specify.trim().toLowerCase() ==
+            conditionalNameFormFieldCubit.controller.text.trim().toLowerCase(),
+      ),
     );
   }
 
-  bool checkIfSpecifyOptionRepeated({required ConditionalNameFormFieldCubit conditionalNameFormFieldCubit}){
+  bool checkIfSpecifyOptionRepeated({
+    required ConditionalNameFormFieldCubit conditionalNameFormFieldCubit,
+  }) {
     return checkIfConditionalNameFormFieldRepeated(
       conditionalNameFormFieldCubit: conditionalNameFormFieldCubit,
-      repeatCondition: sendingSpecifyOptions.any((specifyOption)=> specifyOption.trim().toLowerCase() == conditionalNameFormFieldCubit.controller.text.trim().toLowerCase()),
+      repeatCondition: sendingSpecifyOptions.any(
+        (specifyOption) =>
+            specifyOption.trim().toLowerCase() ==
+            conditionalNameFormFieldCubit.controller.text.trim().toLowerCase(),
+      ),
     );
   }
 
-  bool checkIfAdditionRepeated({required ConditionalNameFormFieldCubit conditionalNameFormFieldCubit}){
+  bool checkIfAdditionRepeated({
+    required ConditionalNameFormFieldCubit conditionalNameFormFieldCubit,
+  }) {
     return checkIfConditionalNameFormFieldRepeated(
       conditionalNameFormFieldCubit: conditionalNameFormFieldCubit,
-      repeatCondition: sendingAdditions.keys.any((addition)=> addition.trim().toLowerCase() == conditionalNameFormFieldCubit.controller.text.trim().toLowerCase()),
+      repeatCondition: sendingAdditions.keys.any(
+        (addition) =>
+            addition.trim().toLowerCase() ==
+            conditionalNameFormFieldCubit.controller.text.trim().toLowerCase(),
+      ),
     );
   }
 
-  Map<String,List<String>> sendingSpecifies = {};
+  Map<String, List<String>> sendingSpecifies = {};
   List<String> sendingSpecifyOptions = [];
-  Map<String,double> sendingAdditions = {};
+  Map<String, double> sendingAdditions = {};
 
-  Future<void> submit({required String partitionId,required String brandId})async {
+  Future<void> submit({
+    required String partitionId,
+    required String brandId,
+  }) async {
     bool isAllFieldsValid = true;
 
-    if(state.enableCategories)
-    {
-      if(checkIfWrittenCategoryRepeated())
-      {
+    if (state.enableCategories) {
+      if (checkIfWrittenCategoryRepeated()) {
         isAllFieldsValid = false;
       }
-    }
-    else
-    {
-      if(categoryName.controller.text.isEmpty)
-      {
+    } else {
+      if (categoryName.controller.text.isEmpty) {
         submitNoCategoryChoice();
         isAllFieldsValid = false;
       }
     }
 
-    if(checkIfProductNameRepeated()){
+    if (checkIfProductNameRepeated()) {
       isAllFieldsValid = false;
     }
 
-    if(state.croppedImages.isEmpty){
+    if (state.croppedImages.isEmpty) {
       onSubmitWithoutPhoto();
       isAllFieldsValid = false;
     }
 
-    if(!price.formKey.currentState!.validate()){
+    if (!price.formKey.currentState!.validate()) {
       price.onSubmitInvalidForm();
       isAllFieldsValid = false;
     }
@@ -536,13 +597,13 @@ class AddProductCubit extends Cubit<AddProductStates> {
         final specifyCubit = state.specifies[i];
         final specifyName = specifyCubit.controller.text.trim();
 
-        final specifyRepeated =
-        checkIfSpecifyRepeated(conditionalNameFormFieldCubit: specifyCubit);
+        final specifyRepeated = checkIfSpecifyRepeated(
+          conditionalNameFormFieldCubit: specifyCubit,
+        );
 
-        if(!specifyCubit.formKey.currentState!.validate()){
+        if (!specifyCubit.formKey.currentState!.validate()) {
           markSpecifyInvalid(i);
-        }
-        else if(specifyRepeated) {
+        } else if (specifyRepeated) {
           specifyCubit.isExistsName = true;
           if (!specifyCubit.formKey.currentState!.validate()) {
             specifyCubit.onSubmitInvalidForm();
@@ -556,14 +617,14 @@ class AddProductCubit extends Cubit<AddProductStates> {
         for (int j = 0; j < optionCubits.length; j++) {
           final optionCubit = optionCubits[j];
           final optionText = optionCubit.controller.text.trim();
-          final optionRepeated =
-          checkIfSpecifyOptionRepeated(conditionalNameFormFieldCubit: optionCubit);
+          final optionRepeated = checkIfSpecifyOptionRepeated(
+            conditionalNameFormFieldCubit: optionCubit,
+          );
 
-          if(!optionCubit.formKey.currentState!.validate()){
+          if (!optionCubit.formKey.currentState!.validate()) {
             markOptionInvalid(i, j);
             continue;
-          }
-          else if (optionRepeated) {
+          } else if (optionRepeated) {
             optionCubit.isExistsName = true;
             if (!optionCubit.formKey.currentState!.validate()) {
               optionCubit.onSubmitInvalidForm();
@@ -605,13 +666,13 @@ class AddProductCubit extends Cubit<AddProductStates> {
 
         final name = additionCubit.controller.text.trim();
 
-        final nameRepeated =
-        checkIfAdditionRepeated(conditionalNameFormFieldCubit: additionCubit);
+        final nameRepeated = checkIfAdditionRepeated(
+          conditionalNameFormFieldCubit: additionCubit,
+        );
 
-        if(!additionCubit.formKey.currentState!.validate()){
+        if (!additionCubit.formKey.currentState!.validate()) {
           markAdditionInvalid(k);
-        }
-        else if (nameRepeated) {
+        } else if (nameRepeated) {
           additionCubit.isExistsName = true;
           if (!additionCubit.formKey.currentState!.validate()) {
             additionCubit.onSubmitInvalidForm();
@@ -631,9 +692,7 @@ class AddProductCubit extends Cubit<AddProductStates> {
       }
     }
 
-
-    if(isAllFieldsValid)
-    {
+    if (isAllFieldsValid) {
       submitProductCancelToken?.cancel();
       submitProductCancelToken = CancelToken();
 
@@ -644,7 +703,9 @@ class AddProductCubit extends Cubit<AddProductStates> {
         productFullStars: 0,
         productHalfStars: 0,
         productEmptyStars: 0,
-        productDescription: descriptionController.text.trim().isNotEmpty ? descriptionController.text.trim() : null ,
+        productDescription: descriptionController.text.trim().isNotEmpty
+            ? descriptionController.text.trim()
+            : null,
         productImages: null,
         productName: productName.controller.text.trim(),
         productPrice: double.parse(price.controller.text.trim()),
@@ -656,14 +717,19 @@ class AddProductCubit extends Cubit<AddProductStates> {
         productMaxPieces: state.enableMaxPieces ? maxPieces : null,
       );
 
-      final Either<Failure,Unit> submitResult = await submitProductUseCase.call(productEntity: tempProductEntity, images: state.croppedImages, cancelToken: submitProductCancelToken!);
+      final Either<Failure, Unit> submitResult = await submitProductUseCase
+          .call(
+            productEntity: tempProductEntity,
+            images: state.croppedImages,
+            cancelToken: submitProductCancelToken!,
+          );
 
       submitResult.fold(
-        (Failure failure){
+        (Failure failure) {
           showToast(text: failure.message, state: ToastStates.error);
           emit(state.copyWith(submitting: false));
         },
-        (_){
+        (_) {
           emit(FinishSubmittingProduct(previousState: state));
         },
       );

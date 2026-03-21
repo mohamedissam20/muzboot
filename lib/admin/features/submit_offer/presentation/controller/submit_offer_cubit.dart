@@ -12,7 +12,7 @@ import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_prod
 import '../../../../../shared/failures/failure_abstract_class.dart';
 import '../../../../../shared/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';
 import '../../../../../shared/text_form_fields/price/cubit/price_form_field_cubit.dart';
-import '../../../../../shared/toast/toast.dart';
+import '../../../../../shared/components/toast.dart';
 import '../../../../../user/injection_container.dart' as admin_di;
 import '../../domain/use_cases/get_brand_offers_names_use_case.dart';
 import '../../domain/use_cases/submit_offer_use_case.dart';
@@ -21,7 +21,10 @@ class SubmitOfferCubit extends Cubit<SubmitOfferStates> {
   final GetBrandOffersNamesUseCase getBrandOffersNamesUseCase;
   final SubmitOfferUseCase submitOfferUseCase;
 
-  SubmitOfferCubit({required this.getBrandOffersNamesUseCase, required this.submitOfferUseCase}) : super(SubmitOfferStates.initial());
+  SubmitOfferCubit({
+    required this.getBrandOffersNamesUseCase,
+    required this.submitOfferUseCase,
+  }) : super(SubmitOfferStates.initial());
 
   @override
   void emit(SubmitOfferStates state) {
@@ -41,134 +44,145 @@ class SubmitOfferCubit extends Cubit<SubmitOfferStates> {
 
   List<String> brandOffersNames = [];
 
-  ConditionalNameFormFieldCubit offerName = admin_di.sl<ConditionalNameFormFieldCubit>();
+  ConditionalNameFormFieldCubit offerName = admin_di
+      .sl<ConditionalNameFormFieldCubit>();
   PriceFormFieldCubit offerPrice = admin_di.sl<PriceFormFieldCubit>();
   PriceFormFieldCubit offerOldPrice = admin_di.sl<PriceFormFieldCubit>();
   TextEditingController descriptionController = TextEditingController();
-  int maxPieces = 1 ;
+  int maxPieces = 1;
   bool offerExpirationDateShake = false;
 
-  Future<void> start({required String partitionId, required String brandId,required List<OfferProductWithRealProductsValues> selectedOfferProducts}) async {
+  Future<void> start({
+    required String partitionId,
+    required String brandId,
+    required List<OfferProductWithRealProductsValues> selectedOfferProducts,
+  }) async {
     emit(state.copyWith(startLoading: Loading()));
-    List<OfferProductWithRealProductsValues> temp = List<OfferProductWithRealProductsValues>.from(selectedOfferProducts);
+    List<OfferProductWithRealProductsValues> temp =
+        List<OfferProductWithRealProductsValues>.from(selectedOfferProducts);
     double theOldPriceTemp = 0;
-    for(OfferProductWithRealProductsValues offerProduct in temp)
-    {
-      theOldPriceTemp += (offerProduct.offerProduct.productPrice * offerProduct.offerProductOfferPieces);
+    for (OfferProductWithRealProductsValues offerProduct in temp) {
+      theOldPriceTemp +=
+          (offerProduct.offerProduct.productPrice *
+          offerProduct.offerProductOfferPieces);
     }
 
     offerOldPrice.controller.text = "${theOldPriceTemp.toStringAsFixed(1)} EGP";
 
-    offerName.controller.text = temp.map((e) => ' ${e.offerProduct.productName} ').toSet().join(',');
+    offerName.controller.text = temp
+        .map((e) => ' ${e.offerProduct.productName} ')
+        .toSet()
+        .join(',');
 
-    final Either<Failure, List<String>> brandOffersNamesResult = await getBrandOffersNames(accessToken: null, partitionId: partitionId, brandId: brandId);
+    final Either<Failure, List<String>> brandOffersNamesResult =
+        await getBrandOffersNames(
+          accessToken: null,
+          partitionId: partitionId,
+          brandId: brandId,
+        );
 
-    if (brandOffersNamesResult.isLeft())
-    {
-      final failure = brandOffersNamesResult.swap().getOrElse(() => throw Exception());
-      return emit(state.copyWith(startLoading: FailureLoading(failure.message,),),);
-    }
-    else
-    {
+    if (brandOffersNamesResult.isLeft()) {
+      final failure = brandOffersNamesResult.swap().getOrElse(
+        () => throw Exception(),
+      );
+      return emit(
+        state.copyWith(startLoading: FailureLoading(failure.message)),
+      );
+    } else {
       final data = brandOffersNamesResult.getOrElse(() => throw Exception());
       brandOffersNames = data;
-      return emit(state.copyWith(startLoading: SuccessfulLoading(),offerProducts: temp,),);
+      return emit(
+        state.copyWith(startLoading: SuccessfulLoading(), offerProducts: temp),
+      );
     }
   }
 
-  Future<Either<Failure, List<String>>> getBrandOffersNames({required String? accessToken, required String partitionId, required String brandId}) async {
+  Future<Either<Failure, List<String>>> getBrandOffersNames({
+    required String? accessToken,
+    required String partitionId,
+    required String brandId,
+  }) async {
     getBrandOffersNamesCancelToken?.cancel();
     getBrandOffersNamesCancelToken = CancelToken();
-    Either<Failure, List<String>> result = await getBrandOffersNamesUseCase.call(accessToken: accessToken, partitionId: partitionId, brandId: brandId, cancelToken: getBrandOffersNamesCancelToken!);
+    Either<Failure, List<String>> result = await getBrandOffersNamesUseCase
+        .call(
+          accessToken: accessToken,
+          partitionId: partitionId,
+          brandId: brandId,
+          cancelToken: getBrandOffersNamesCancelToken!,
+        );
     getBrandOffersNamesCancelToken?.cancel();
     if (result.isLeft()) {
       final Failure failure = result.swap().getOrElse(() => throw Exception());
       return Left(failure);
     } else {
-      final List<String> brandOfferNamesList = result.getOrElse(() => throw Exception());
+      final List<String> brandOfferNamesList = result.getOrElse(
+        () => throw Exception(),
+      );
       return Right(brandOfferNamesList);
     }
   }
 
-  void changeLevel(double value)
-  {
+  void changeLevel(double value) {
     maxPieces = (value.round() + state.counter);
-    emit(
-      state.copyWith(
-        range: value,
-        counter: value == 0 ? 1 : state.counter,
-      ),
-    );
+    emit(state.copyWith(range: value, counter: value == 0 ? 1 : state.counter));
   }
 
-  void counterDecrease()
-  {
+  void counterDecrease() {
     maxPieces = (state.range.round() + (state.counter - 1));
-    emit(
-      state.copyWith(
-        counter: state.counter - 1 ,
-      ),
-    );
+    emit(state.copyWith(counter: state.counter - 1));
   }
 
-  void counterIncrease()
-  {
+  void counterIncrease() {
     maxPieces = (state.range.round() + (state.counter + 1));
-    emit(
-      state.copyWith(
-        counter: state.counter + 1,
-      ),
-    );
+    emit(state.copyWith(counter: state.counter + 1));
   }
 
-  void maxPiecesToggle()
-  {
-    emit(
-      state.copyWith(
-        enableMaxPieces : !state.enableMaxPieces,
-      ),
-    );
+  void maxPiecesToggle() {
+    emit(state.copyWith(enableMaxPieces: !state.enableMaxPieces));
   }
 
-  bool checkIfConditionalNameFormFieldRepeated({required ConditionalNameFormFieldCubit conditionalNameFormFieldCubit,required bool repeatCondition}){
-    if(conditionalNameFormFieldCubit.formKey.currentState != null)
-    {
-      if(conditionalNameFormFieldCubit.formKey.currentState!.validate()) {
+  bool checkIfConditionalNameFormFieldRepeated({
+    required ConditionalNameFormFieldCubit conditionalNameFormFieldCubit,
+    required bool repeatCondition,
+  }) {
+    if (conditionalNameFormFieldCubit.formKey.currentState != null) {
+      if (conditionalNameFormFieldCubit.formKey.currentState!.validate()) {
         if (repeatCondition) {
           conditionalNameFormFieldCubit.isExistsName = true;
           if (!conditionalNameFormFieldCubit.formKey.currentState!.validate()) {
             conditionalNameFormFieldCubit.onSubmitInvalidForm();
           }
           return true;
-        }
-        else
-        {
+        } else {
           return false;
         }
-      }
-      else
-      {
+      } else {
         conditionalNameFormFieldCubit.onSubmitInvalidForm();
         return true;
       }
-    }
-    else
-    {
+    } else {
       showToast(text: "something went error", state: ToastStates.error);
       return true;
     }
   }
 
-  bool checkIfOfferNameRepeated(){
+  bool checkIfOfferNameRepeated() {
     return checkIfConditionalNameFormFieldRepeated(
       conditionalNameFormFieldCubit: offerName,
-      repeatCondition: brandOffersNames.any((brandProductName) => brandProductName.trim().toLowerCase() == offerName.controller.text.trim().toLowerCase()),
+      repeatCondition: brandOffersNames.any(
+        (brandProductName) =>
+            brandProductName.trim().toLowerCase() ==
+            offerName.controller.text.trim().toLowerCase(),
+      ),
     );
   }
 
   Future<void> submitNoOfferExpirationDate() async {
     offerExpirationDateShake = true;
-    emit(state.copyWith(offerExpirationDateSuccessColor: false,submitting: false));
+    emit(
+      state.copyWith(offerExpirationDateSuccessColor: false, submitting: false),
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       offerExpirationDateShake = false;
     });
@@ -185,19 +199,19 @@ class SubmitOfferCubit extends Cubit<SubmitOfferStates> {
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-              colorScheme: ColorScheme.light(
-                primary: Colors.green, // header background & selected date
-                onPrimary: Colors.white,    // text on primary color
-                onSurface: Colors.black,    // default text color
+            colorScheme: ColorScheme.light(
+              primary: Colors.green, // header background & selected date
+              onPrimary: Colors.white, // text on primary color
+              onSurface: Colors.black, // default text color
+            ),
+            textButtonTheme: TextButtonThemeData(
+              style: TextButton.styleFrom(
+                foregroundColor: Colors.green, // button text color
               ),
-              textButtonTheme: TextButtonThemeData(
-                style: TextButton.styleFrom(
-                  foregroundColor: Colors.green, // button text color
-                ),
-              ),
-              textTheme: TextTheme(
-                  bodyMedium: Theme.of(context).textTheme.bodyMedium!
-              )
+            ),
+            textTheme: TextTheme(
+              bodyMedium: Theme.of(context).textTheme.bodyMedium!,
+            ),
           ),
           child: child!,
         );
@@ -205,30 +219,30 @@ class SubmitOfferCubit extends Cubit<SubmitOfferStates> {
     );
 
     if (pickedDate != null) {
-      emit(FinishSelectingDate(previousState: state,pickedDate: pickedDate));
+      emit(FinishSelectingDate(previousState: state, pickedDate: pickedDate));
     }
   }
 
-  void timePicker(BuildContext context,DateTime pickedDate)async{
+  void timePicker(BuildContext context, DateTime pickedDate) async {
     TimeOfDay? pickedTime = await showTimePicker(
       context: context,
       initialTime: TimeOfDay.now(),
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-              colorScheme: ColorScheme.light(
-                primary: Colors.green, // header background & selected date
-                onPrimary: Colors.white,    // text on primary color
-                onSurface: Colors.black,    // default text color
+            colorScheme: ColorScheme.light(
+              primary: Colors.green, // header background & selected date
+              onPrimary: Colors.white, // text on primary color
+              onSurface: Colors.black, // default text color
+            ),
+            textButtonTheme: TextButtonThemeData(
+              style: TextButton.styleFrom(
+                foregroundColor: Colors.green, // button text color
               ),
-              textButtonTheme: TextButtonThemeData(
-                style: TextButton.styleFrom(
-                  foregroundColor: Colors.green, // button text color
-                ),
-              ),
-              textTheme: TextTheme(
-                  bodyMedium: Theme.of(context).textTheme.bodyMedium!
-              )
+            ),
+            textTheme: TextTheme(
+              bodyMedium: Theme.of(context).textTheme.bodyMedium!,
+            ),
           ),
           child: child!,
         );
@@ -254,57 +268,58 @@ class SubmitOfferCubit extends Cubit<SubmitOfferStates> {
     }
   }
 
-  void deletingProduct(int index)
-  {
-    List<OfferProductWithRealProductsValues> temp = List<OfferProductWithRealProductsValues>.from(state.offerProducts)..removeAt(index);
+  void deletingProduct(int index) {
+    List<OfferProductWithRealProductsValues> temp =
+        List<OfferProductWithRealProductsValues>.from(state.offerProducts)
+          ..removeAt(index);
     double theOldPriceTemp = 0;
-    for(OfferProductWithRealProductsValues offerProduct in temp)
-    {
-      theOldPriceTemp += (offerProduct.offerProduct.productPrice * offerProduct.offerProductOfferPieces);
+    for (OfferProductWithRealProductsValues offerProduct in temp) {
+      theOldPriceTemp +=
+          (offerProduct.offerProduct.productPrice *
+          offerProduct.offerProductOfferPieces);
     }
 
     offerOldPrice.controller.text = "${theOldPriceTemp.toStringAsFixed(1)} EGP";
 
-    offerName.controller.text = temp.map((e) => ' ${e.offerProduct.productName} ').toSet().join(',');
+    offerName.controller.text = temp
+        .map((e) => ' ${e.offerProduct.productName} ')
+        .toSet()
+        .join(',');
 
-    emit(
-      state.copyWith(
-        offerProducts: temp,
-      ),
-    );
+    emit(state.copyWith(offerProducts: temp));
   }
 
-  void dateToggle()
-  {
+  void dateToggle() {
     emit(
       state.copyWith(
         expirationDate: null,
-        hasNoExpirationDate : !state.hasNoExpirationDate,
+        hasNoExpirationDate: !state.hasNoExpirationDate,
         offerExpirationDateSuccessColor: true,
       ),
     );
   }
 
-  Future<void> submit({required String partitionId,required String brandId})async{
+  Future<void> submit({
+    required String partitionId,
+    required String brandId,
+  }) async {
     bool isAllFieldsValid = true;
 
-    if(checkIfOfferNameRepeated()){
+    if (checkIfOfferNameRepeated()) {
       isAllFieldsValid = false;
     }
 
-    if(!offerPrice.formKey.currentState!.validate()){
+    if (!offerPrice.formKey.currentState!.validate()) {
       offerPrice.onSubmitInvalidForm();
       isAllFieldsValid = false;
     }
 
-    if(!state.hasNoExpirationDate && state.expirationDate == null)
-    {
+    if (!state.hasNoExpirationDate && state.expirationDate == null) {
       submitNoOfferExpirationDate();
       isAllFieldsValid = false;
     }
 
-    if(isAllFieldsValid)
-    {
+    if (isAllFieldsValid) {
       submitOfferCancelToken?.cancel();
       submitOfferCancelToken = CancelToken();
 
@@ -312,23 +327,35 @@ class SubmitOfferCubit extends Cubit<SubmitOfferStates> {
 
       final OfferEntity tempOfferEntity = OfferEntity(
         offerId: null,
-        offerProducts: state.offerProducts.map(
-              (offerProductWithRealValue)=> OfferProductEntity(
+        offerProducts: state.offerProducts
+            .map(
+              (offerProductWithRealValue) => OfferProductEntity(
                 productAddressHeadersEntity: ProductAddressHeadersEntity(
-                  productPartition: offerProductWithRealValue.offerProduct.productPartition,
-                  productBrand: offerProductWithRealValue.offerProduct.productBrand,
-                  productCategory: offerProductWithRealValue.offerProduct.productCategory,
+                  productPartition:
+                      offerProductWithRealValue.offerProduct.productPartition,
+                  productBrand:
+                      offerProductWithRealValue.offerProduct.productBrand,
+                  productCategory:
+                      offerProductWithRealValue.offerProduct.productCategory,
                   productId: offerProductWithRealValue.offerProduct.productId!,
                 ),
-                offerProductOfferPieces: offerProductWithRealValue.offerProductOfferPieces,
-                productSpecifies: offerProductWithRealValue.offerProduct.productSpecifies,
-                productAdditions: offerProductWithRealValue.offerProduct.productAdditions,
+                offerProductOfferPieces:
+                    offerProductWithRealValue.offerProductOfferPieces,
+                productSpecifies:
+                    offerProductWithRealValue.offerProduct.productSpecifies,
+                productAdditions:
+                    offerProductWithRealValue.offerProduct.productAdditions,
               ),
-        ).toList(),
+            )
+            .toList(),
         offerName: offerName.controller.text.trim(),
-        offerDescription: descriptionController.text.trim().isNotEmpty ? descriptionController.text.trim() : null ,
+        offerDescription: descriptionController.text.trim().isNotEmpty
+            ? descriptionController.text.trim()
+            : null,
         offerNewPrice: double.parse(offerPrice.controller.text.trim()),
-        offerExpirationDate: state.hasNoExpirationDate ? null : state.expirationDate,
+        offerExpirationDate: state.hasNoExpirationDate
+            ? null
+            : state.expirationDate,
         offerMaxPieces: state.enableMaxPieces ? maxPieces : null,
         offerPartition: partitionId,
         offerBrand: brandId,
@@ -337,7 +364,7 @@ class SubmitOfferCubit extends Cubit<SubmitOfferStates> {
         offerEmptyStars: 5,
       );
 
-      final Either<Failure,Unit> submitResult = await submitOfferUseCase.call(
+      final Either<Failure, Unit> submitResult = await submitOfferUseCase.call(
         accessToken: null,
         offerEntity: tempOfferEntity,
         cancelToken: submitOfferCancelToken!,
@@ -345,14 +372,13 @@ class SubmitOfferCubit extends Cubit<SubmitOfferStates> {
 
       submitOfferCancelToken?.cancel();
 
-      if(submitResult.isLeft())
-      {
-        final Failure failure = submitResult.swap().getOrElse(() => throw Exception());
+      if (submitResult.isLeft()) {
+        final Failure failure = submitResult.swap().getOrElse(
+          () => throw Exception(),
+        );
         emit(state.copyWith(submitting: false));
         showToast(text: failure.message, state: ToastStates.error);
-      }
-      else
-      {
+      } else {
         return emit(FinishSubmitting(previousState: state));
       }
     }

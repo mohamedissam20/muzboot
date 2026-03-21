@@ -8,10 +8,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:shopping/shared/if_text_big_then_slide_helper/dart/if_text_big_then_slide.dart';
+import 'package:shopping/shared/components/if_text_big_then_slide.dart';
 import 'package:shopping/user/core/routes.dart';
-import 'package:shopping/shared/offer_builder/offer_builder.dart';
-import 'package:shopping/shared/product_builder/product_builder.dart';
+import 'package:shopping/shared/components/offer_builder.dart';
+import 'package:shopping/shared/components/product_builder.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_with_real_products_values.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/product/product_with_real_values.dart';
 
@@ -19,7 +19,7 @@ import '../../../../../shared/Themes/color_manager.dart';
 import '../../../../../shared/Themes/text_styles.dart';
 import '../../../../../shared/app_constants.dart';
 import '../../../../core/constants.dart';
-import '../../../../../shared/validators/contains_arabic.dart';
+import '../../../../../shared/utils/contains_arabic.dart';
 import '../controller/home_cubit.dart';
 import '../controller/home_states.dart';
 
@@ -28,17 +28,16 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext navigationContext) {
-
     HomeCubit cubit = navigationContext.read<HomeCubit>();
 
-    return BlocSelector<HomeCubit,HomeStates,LoadingState>(
-      selector: (HomeStates state)=> state.loadingState,
-      builder: (BuildContext homeContext,LoadingState loadingState){
+    return BlocSelector<HomeCubit, HomeStates, LoadingState>(
+      selector: (HomeStates state) => state.loadingState,
+      builder: (BuildContext homeContext, LoadingState loadingState) {
         if (loadingState is Loading) {
           return const Center(child: CircularProgressIndicator());
         } else if (loadingState is SuccessfulLoading) {
           return RefreshIndicator(
-            onRefresh: ()async{
+            onRefresh: () async {
               await cubit.getHomeScreenData();
             },
             child: SingleChildScrollView(
@@ -47,9 +46,7 @@ class HomeScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Padding(
-                    padding: EdgeInsetsDirectional.only(
-                      start: 14.r,
-                    ),
+                    padding: EdgeInsetsDirectional.only(start: 14.r),
                     child: Text(
                       "Special offers",
                       overflow: TextOverflow.ellipsis,
@@ -57,36 +54,43 @@ class HomeScreen extends StatelessWidget {
                       style: TextStyles.font20Bold(context: homeContext),
                     ),
                   ),
-                  SizedBox(height: 12.r,),
+                  SizedBox(height: 12.r),
                   SizedBox(
                     width: MediaQuery.of(homeContext).size.width,
                     child: ConditionalBuilder(
                       condition: cubit.banners.isNotEmpty,
-                      builder: (_)=> CarouselSlider(
-                        items: cubit.banners.map(
-                              (banner)=> GestureDetector(
-                            onTap: (){
-                              Constants.appCubit.selectedOffer(pageContext: homeContext, offer: banner.bannerOffer);
-                            },
-                            child: CachedNetworkImage(
-                              imageUrl: banner.bannerImage,
-                              fit: BoxFit.cover,
-                              width: double.infinity,
-                              placeholder: (_, url) => Center(
-                                child: Platform.isIOS
-                                    ? CupertinoActivityIndicator()
-                                    : CircularProgressIndicator(),
-                              ),
-                              errorWidget: (_, url, error) => Center(
-                                child: Icon(
-                                  Icons.broken_image,
-                                  size: 25.r,
-                                  color: ColorManager.grey(context: homeContext),
+                      builder: (_) => CarouselSlider(
+                        items: cubit.banners
+                            .map(
+                              (banner) => GestureDetector(
+                                onTap: () {
+                                  Constants.appCubit.selectedOffer(
+                                    pageContext: homeContext,
+                                    offer: banner.bannerOffer,
+                                  );
+                                },
+                                child: CachedNetworkImage(
+                                  imageUrl: banner.bannerImage,
+                                  fit: BoxFit.cover,
+                                  width: double.infinity,
+                                  placeholder: (_, url) => Center(
+                                    child: Platform.isIOS
+                                        ? CupertinoActivityIndicator()
+                                        : CircularProgressIndicator(),
+                                  ),
+                                  errorWidget: (_, url, error) => Center(
+                                    child: Icon(
+                                      Icons.broken_image,
+                                      size: 25.r,
+                                      color: ColorManager.grey(
+                                        context: homeContext,
+                                      ),
+                                    ),
+                                  ),
                                 ),
                               ),
-                            ),
-                          ),
-                        ).toList(),
+                            )
+                            .toList(),
                         options: CarouselOptions(
                           height: 153.6.w,
                           initialPage: 0,
@@ -102,18 +106,21 @@ class HomeScreen extends StatelessWidget {
                           scrollDirection: Axis.horizontal,
                         ),
                       ),
-                      fallback: (_)=> IfTextBigThenSlide(
+                      fallback: (_) => IfTextBigThenSlide(
                         text: "No offers yet",
-                        textStyle: TextStyles.font20Regular(context: homeContext).copyWith(color: ColorManager.grey(context: homeContext)),
+                        textStyle:
+                            TextStyles.font20Regular(
+                              context: homeContext,
+                            ).copyWith(
+                              color: ColorManager.grey(context: homeContext),
+                            ),
                         ifTextIsNotBig: TextPositionIfNotSliding.center,
                       ),
                     ),
                   ),
-                  SizedBox(height: 12.r,),
+                  SizedBox(height: 12.r),
                   Padding(
-                    padding: EdgeInsetsDirectional.only(
-                      start: 14.r,
-                    ),
+                    padding: EdgeInsetsDirectional.only(start: 14.r),
                     child: Text(
                       "Partitions",
                       overflow: TextOverflow.ellipsis,
@@ -121,105 +128,124 @@ class HomeScreen extends StatelessWidget {
                       style: TextStyles.font20Bold(context: homeContext),
                     ),
                   ),
-                  SizedBox(height: 12.r,),
+                  SizedBox(height: 12.r),
                   SizedBox(
                     height: 130.r + (20.r * 1.2.r) + 40.r,
                     child: ListView.builder(
                       scrollDirection: Axis.horizontal,
-                      itemBuilder: (BuildContext partitionContext,int index)=> Row(
-                        children: [
-                          SizedBox(width: 10.r,),
-                          GestureDetector(
-                            onTap: (){
-                              navigationContext.push(
-                                Routes.brandsScreen,
-                                extra: cubit.partitions[index],
-                              );
-                            },
-                            child: Container(
-                              height: 130.r + (20.r * 1.2.r) + 14.r,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(10.r),
-                                gradient: LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: [
-                                    Colors.white,
-                                    Colors.white,
-                                    ColorManager.appMainColorReverse(context: partitionContext),
-                                    ColorManager.appMainColorReverse(context: partitionContext),
-                                  ],
-                                  stops: [
-                                    0,
-                                    130.r / (130.r + (20.r * 1.2.r) + 14.r),
-                                    130.r / (130.r + (20.r * 1.2.r) + 14.r),
-                                    1,
-                                  ],
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: ColorManager.themeReverseColor(context: partitionContext).withOpacity(.1),
-                                    blurRadius: 6,
-                                    offset: Offset(0, 3),
-                                  )
-                                ],
-                              ),
-                              clipBehavior: Clip.antiAliasWithSaveLayer,
-                              child: Column(
-                                children: [
-                                  SizedBox(
-                                    height: 130.r,
-                                    child: AspectRatio(
-                                      aspectRatio: 1,
-                                      child: CachedNetworkImage(
-                                        imageUrl: cubit.partitions[index].partitionImage,
-                                        fit: BoxFit.cover,
-                                        placeholder: (context, url) => Center(
-                                          child: Platform.isIOS
-                                              ? CupertinoActivityIndicator()
-                                              : CircularProgressIndicator(),
+                      itemBuilder: (BuildContext partitionContext, int index) =>
+                          Row(
+                            children: [
+                              SizedBox(width: 10.r),
+                              GestureDetector(
+                                onTap: () {
+                                  navigationContext.push(
+                                    Routes.brandsScreen,
+                                    extra: cubit.partitions[index],
+                                  );
+                                },
+                                child: Container(
+                                  height: 130.r + (20.r * 1.2.r) + 14.r,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(10.r),
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: [
+                                        Colors.white,
+                                        Colors.white,
+                                        ColorManager.appMainColorReverse(
+                                          context: partitionContext,
                                         ),
-                                        errorWidget: (context, url, error) => Center(
-                                          child: Icon(
-                                            Icons.broken_image,
-                                            size: 28.r,
-                                            color: ColorManager.grey(context: homeContext),
+                                        ColorManager.appMainColorReverse(
+                                          context: partitionContext,
+                                        ),
+                                      ],
+                                      stops: [
+                                        0,
+                                        130.r / (130.r + (20.r * 1.2.r) + 14.r),
+                                        130.r / (130.r + (20.r * 1.2.r) + 14.r),
+                                        1,
+                                      ],
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: ColorManager.themeReverseColor(
+                                          context: partitionContext,
+                                        ).withOpacity(.1),
+                                        blurRadius: 6,
+                                        offset: Offset(0, 3),
+                                      ),
+                                    ],
+                                  ),
+                                  clipBehavior: Clip.antiAliasWithSaveLayer,
+                                  child: Column(
+                                    children: [
+                                      SizedBox(
+                                        height: 130.r,
+                                        child: AspectRatio(
+                                          aspectRatio: 1,
+                                          child: CachedNetworkImage(
+                                            imageUrl: cubit
+                                                .partitions[index]
+                                                .partitionImage,
+                                            fit: BoxFit.cover,
+                                            placeholder: (context, url) => Center(
+                                              child: Platform.isIOS
+                                                  ? CupertinoActivityIndicator()
+                                                  : CircularProgressIndicator(),
+                                            ),
+                                            errorWidget:
+                                                (context, url, error) => Center(
+                                                  child: Icon(
+                                                    Icons.broken_image,
+                                                    size: 28.r,
+                                                    color: ColorManager.grey(
+                                                      context: homeContext,
+                                                    ),
+                                                  ),
+                                                ),
                                           ),
                                         ),
                                       ),
-                                    ),
+                                      SizedBox(height: 3.5.r),
+                                      Container(
+                                        padding: EdgeInsetsDirectional.only(
+                                          start: 7.r,
+                                          end: 7.r,
+                                        ),
+                                        child: Text(
+                                          cubit.partitions[index].partitionName,
+                                          textAlign: TextAlign.center,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyles.font20Regular(
+                                            context: homeContext,
+                                          ),
+                                          textDirection:
+                                              containsArabic(
+                                                cubit
+                                                    .partitions[index]
+                                                    .partitionName,
+                                              )
+                                              ? TextDirection.rtl
+                                              : TextDirection.ltr,
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                  SizedBox(height: 3.5.r,),
-                                  Container(
-                                    padding: EdgeInsetsDirectional.only(
-                                      start: 7.r,
-                                      end: 7.r,
-                                    ),
-                                    child: Text(
-                                      cubit.partitions[index].partitionName,
-                                      textAlign: TextAlign.center,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyles.font20Regular(context: homeContext),
-                                      textDirection: containsArabic(cubit.partitions[index].partitionName) ? TextDirection.rtl : TextDirection.ltr,
-                                    ),
-                                  )
-                                ],
+                                ),
                               ),
-                            ),
+                              if (index == cubit.partitions.length - 1)
+                                SizedBox(width: 10.r),
+                            ],
                           ),
-                          if(index == cubit.partitions.length-1)
-                            SizedBox(width: 10.r,),
-                        ],
-                      ),
                       itemCount: cubit.partitions.length,
                     ),
                   ),
-                  SizedBox(height: 12.r,),
+                  SizedBox(height: 12.r),
                   Padding(
-                    padding: EdgeInsetsDirectional.only(
-                      start: 14.r,
-                    ),
+                    padding: EdgeInsetsDirectional.only(start: 14.r),
                     child: Text(
                       "Top rated",
                       overflow: TextOverflow.ellipsis,
@@ -227,45 +253,48 @@ class HomeScreen extends StatelessWidget {
                       style: TextStyles.font20Bold(context: homeContext),
                     ),
                   ),
-                  SizedBox(height: 12.r,),
+                  SizedBox(height: 12.r),
                   ConditionalBuilder(
                     condition: cubit.topRated.isNotEmpty,
-                    builder: (_)=> SizedBox(
+                    builder: (_) => SizedBox(
                       height: 305,
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
-                        itemBuilder: (BuildContext itemContext,int index){
+                        itemBuilder: (BuildContext itemContext, int index) {
                           final theItem = cubit.topRated[index];
                           return Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              if(index == 0)
-                                SizedBox(width: 10.r,),
-                              if(theItem is OfferWithRealProductsValues)
+                              if (index == 0) SizedBox(width: 10.r),
+                              if (theItem is OfferWithRealProductsValues)
                                 OfferBuilder(
-                                  offer: theItem,isUserScreen: true,
-                                ),
-                              if(theItem is ProductWithRealValues)
-                                ProductBuilder(
-                                  product:  theItem,
+                                  offer: theItem,
                                   isUserScreen: true,
                                 ),
-                              if(index == cubit.topRated.length - 1)
-                                SizedBox(width: 10.r,),
+                              if (theItem is ProductWithRealValues)
+                                ProductBuilder(
+                                  product: theItem,
+                                  isUserScreen: true,
+                                ),
+                              if (index == cubit.topRated.length - 1)
+                                SizedBox(width: 10.r),
                             ],
                           );
                         },
-                        separatorBuilder: (_,index)=> SizedBox(width: 10.r,),
+                        separatorBuilder: (_, index) => SizedBox(width: 10.r),
                         itemCount: cubit.topRated.length,
                       ),
                     ),
-                    fallback: (_)=> IfTextBigThenSlide(
+                    fallback: (_) => IfTextBigThenSlide(
                       text: "No products yet",
-                      textStyle: TextStyles.font20Regular(context: homeContext).copyWith(color: ColorManager.grey(context: homeContext)),
+                      textStyle: TextStyles.font20Regular(context: homeContext)
+                          .copyWith(
+                            color: ColorManager.grey(context: homeContext),
+                          ),
                       ifTextIsNotBig: TextPositionIfNotSliding.center,
                     ),
                   ),
-                  SizedBox(height: MediaQuery.of(homeContext).padding.bottom.r,),
+                  SizedBox(height: MediaQuery.of(homeContext).padding.bottom.r),
                 ],
               ),
             ),
@@ -281,7 +310,7 @@ class HomeScreen extends StatelessWidget {
                   textAlign: TextAlign.center,
                 ),
                 GestureDetector(
-                  onTap: ()async{
+                  onTap: () async {
                     await cubit.getHomeScreenData();
                   },
                   child: Icon(

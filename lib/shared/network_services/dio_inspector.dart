@@ -9,13 +9,13 @@ import '../app_constants.dart';
 import '../failures/dio_failures.dart';
 import '../failures/failure_abstract_class.dart';
 import '../failures/failure_mapper.dart';
-import '../secure_storage_helper/secure_storage_helper.dart';
-import '../toast/toast.dart';
+import '../services/secure_storage_helper.dart';
+import '../components/toast.dart';
 
 class ExpiredTokenInspector extends Interceptor {
   final Dio dio;
   final Function() logoutFunction;
-  ExpiredTokenInspector(this.dio,this.logoutFunction);
+  ExpiredTokenInspector(this.dio, this.logoutFunction);
 
   Future<void>? _refreshTask;
   final Queue<_PendingRequest> _pending = Queue<_PendingRequest>();
@@ -73,8 +73,9 @@ class ExpiredTokenInspector extends Interceptor {
 
   Future<void> _refreshAndReplay() async {
     try {
-
-      final RefreshTokenHelper refreshTokenHelper = RefreshTokenHelper(dio: dio);
+      final RefreshTokenHelper refreshTokenHelper = RefreshTokenHelper(
+        dio: dio,
+      );
 
       final result = await refreshTokenHelper.refreshToken(
         refreshToken: AppConstants.refreshToken!,
@@ -84,19 +85,22 @@ class ExpiredTokenInspector extends Interceptor {
       );
 
       await result.fold(
-            (failure) async {
+        (failure) async {
           // Unauthorized => logout immediately
           if (failure is UnauthorizedFailure) {
             showToast(text: 'Unauthorized', state: ToastStates.error);
-            final SecureStorageHelper secureStorageHelper = SecureStorageHelper(flutterSecureStorage: FlutterSecureStorage());
-            await secureStorageHelper.removeData(key: secureStorageHelper.refreshTokenEndPoint);
+            final SecureStorageHelper secureStorageHelper = SecureStorageHelper(
+              flutterSecureStorage: FlutterSecureStorage(),
+            );
+            await secureStorageHelper.removeData(
+              key: secureStorageHelper.refreshTokenEndPoint,
+            );
             logoutFunction();
-          }
-          else{
+          } else {
             _rejectAllWithFailure(failure);
           }
         },
-            (token) async {
+        (token) async {
           AppConstants.accessToken = token.accessToken;
 
           while (_pending.isNotEmpty) {
@@ -122,10 +126,14 @@ class ExpiredTokenInspector extends Interceptor {
               p.completer.complete(response);
             } on DioException catch (e) {
               final f = FailureMapper.fromException(e);
-              p.completer.completeError(_asDioFailure(f, p.requestOptions, e.response));
+              p.completer.completeError(
+                _asDioFailure(f, p.requestOptions, e.response),
+              );
             } on Exception catch (e) {
               final f = FailureMapper.fromException(e);
-              p.completer.completeError(_asDioFailure(f, p.requestOptions, null));
+              p.completer.completeError(
+                _asDioFailure(f, p.requestOptions, null),
+              );
             }
           }
         },
@@ -149,10 +157,10 @@ class ExpiredTokenInspector extends Interceptor {
   }
 
   DioException _asDioFailure(
-      Failure failure,
-      RequestOptions requestOptions,
-      Response? response,
-      ) {
+    Failure failure,
+    RequestOptions requestOptions,
+    Response? response,
+  ) {
     return DioException(
       requestOptions: requestOptions,
       response: response,
@@ -162,9 +170,9 @@ class ExpiredTokenInspector extends Interceptor {
   }
 
   Future<Response<dynamic>> _retryWithNewToken(
-      RequestOptions requestOptions,
-      String accessToken,
-      ) async {
+    RequestOptions requestOptions,
+    String accessToken,
+  ) async {
     final headers = Map<String, dynamic>.from(requestOptions.headers);
     headers['Authorization'] = 'Bearer $accessToken';
 
@@ -202,10 +210,7 @@ class ExpiredTokenInspector extends Interceptor {
 }
 
 class _PendingRequest {
-  _PendingRequest({
-    required this.requestOptions,
-    required this.originalError,
-  });
+  _PendingRequest({required this.requestOptions, required this.originalError});
 
   final RequestOptions requestOptions;
   final DioException originalError;

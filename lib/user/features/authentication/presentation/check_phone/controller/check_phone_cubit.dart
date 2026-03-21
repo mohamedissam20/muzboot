@@ -9,13 +9,13 @@ import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/features/authentication/domain/use_cases/send_whatsapp_verification_use_case.dart';
 import '../../../../../../shared/Themes/color_manager.dart';
 import '../../../../../../shared/Themes/text_styles.dart';
-import '../../../../../../shared/toast/toast.dart';
+import '../../../../../../shared/components/toast.dart';
 import 'check_phone_states.dart';
-
 
 class CheckPhoneCubit extends Cubit<CheckPhoneStates> {
   final SendWhatsappVerificationUseCase sendWhatsappVerificationUseCase;
-  CheckPhoneCubit({required this.sendWhatsappVerificationUseCase}) : super(CheckPhoneStates.initial());
+  CheckPhoneCubit({required this.sendWhatsappVerificationUseCase})
+    : super(CheckPhoneStates.initial());
 
   String? myCode;
   bool clearText = false;
@@ -32,7 +32,7 @@ class CheckPhoneCubit extends Cubit<CheckPhoneStates> {
   void startTimer() {
     timer = Timer.periodic(Duration(seconds: 1), (timer) {
       if (state.seconds > 0) {
-        emit(state.copyWith(seconds: state.seconds-1));
+        emit(state.copyWith(seconds: state.seconds - 1));
       } else {
         timer.cancel();
       }
@@ -46,44 +46,49 @@ class CheckPhoneCubit extends Cubit<CheckPhoneStates> {
     return super.close();
   }
 
-  Future<void> sendMessage({required String phone,})async{
-
+  Future<void> sendMessage({required String phone}) async {
     cancelToken = CancelToken();
 
-    final Either<Failure,String> result = await sendWhatsappVerificationUseCase.call(fullPhoneNumberWithPlusAndCountryKey: phone, cancelToken: cancelToken!);
+    final Either<Failure, String> result = await sendWhatsappVerificationUseCase
+        .call(
+          fullPhoneNumberWithPlusAndCountryKey: phone,
+          cancelToken: cancelToken!,
+        );
 
     result.fold(
       (Failure failure) {
         showToast(text: failure.message, state: ToastStates.error);
         emit(FailToSendPhone(previousState: state));
       },
-      (String smsC){
+      (String smsC) {
         showToast(text: smsC, state: ToastStates.success);
         smsCode = smsC;
         emit(state.copyWith(startLoading: false));
         startTimer();
-      }
+      },
     );
   }
 
-  void submitCode(String code){
+  void submitCode(String code) {
     emit(state.copyWith(startLoading: true));
-    if(smsCode == code) {
+    if (smsCode == code) {
       emit(SuccessfulState(previousState: state));
-    }
-    else{
-      showToast(text: "Wrong code" , state: ToastStates.error);
+    } else {
+      showToast(text: "Wrong code", state: ToastStates.error);
       myCode = null;
       clearText = true;
-      emit(state.copyWith(startLoading: false,activeContinueButton : false));
+      emit(state.copyWith(startLoading: false, activeContinueButton: false));
     }
   }
 
   void enableOrDisableContinueButton(bool activeContinueButton) {
-    emit(state.copyWith(activeContinueButton : activeContinueButton));
+    emit(state.copyWith(activeContinueButton: activeContinueButton));
   }
 
-  Future<void> backDialog({required BuildContext context,required BuildContext navigationContext})async{
+  Future<void> backDialog({
+    required BuildContext context,
+    required BuildContext navigationContext,
+  }) async {
     return showDialog(
       barrierDismissible: false,
       context: context,
@@ -91,7 +96,9 @@ class CheckPhoneCubit extends Cubit<CheckPhoneStates> {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20.r),
         ),
-        backgroundColor: ColorManager.themeSameColor(context: dialogBuilderContext),
+        backgroundColor: ColorManager.themeSameColor(
+          context: dialogBuilderContext,
+        ),
         title: Text(
           'WARNING',
           style: TextStyles.font24Bold(context: dialogBuilderContext),
@@ -107,15 +114,25 @@ class CheckPhoneCubit extends Cubit<CheckPhoneStates> {
             onTap: () {
               Navigator.pop(dialogBuilderContext); // Close the dialog
             },
-            child: Text('cancel',style: TextStyles.font20Bold(context: dialogBuilderContext).copyWith(color: Colors.green),),
+            child: Text(
+              'cancel',
+              style: TextStyles.font20Bold(
+                context: dialogBuilderContext,
+              ).copyWith(color: Colors.green),
+            ),
           ),
-          SizedBox(width: 5,),
+          SizedBox(width: 5),
           GestureDetector(
             onTap: () {
               Navigator.pop(dialogBuilderContext);
               navigationContext.pop();
             },
-            child: Text('yes',style: TextStyles.font20Bold(context: dialogBuilderContext).copyWith(color: Colors.green),),
+            child: Text(
+              'yes',
+              style: TextStyles.font20Bold(
+                context: dialogBuilderContext,
+              ).copyWith(color: Colors.green),
+            ),
           ),
         ],
       ),

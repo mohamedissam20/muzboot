@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/shared/app_constants.dart';
 import 'package:shopping/shared/failures/dio_failures.dart';
-import 'package:shopping/shared/toast/toast.dart';
+import 'package:shopping/shared/components/toast.dart';
 import 'package:shopping/shared/features/authentication/domain/use_cases/refresh_token_use_case.dart';
 import 'package:shopping/user/features/authentication/presentation/remind_me/controller/remind_me_states.dart';
 
@@ -12,8 +12,7 @@ import '../../../../../core/constants.dart';
 import '../../../../../../shared/features/authentication/domain/use_cases/get_likes_use_case.dart';
 import '../../../../../../shared/features/authentication/domain/use_cases/get_user_use_case.dart';
 
-
-class RemindMeCubit extends Cubit<RemindMeStates>{
+class RemindMeCubit extends Cubit<RemindMeStates> {
   final RefreshTokenUseCase refreshTokenUseCase;
   final GetUserUseCase getUserUseCase;
   final GetLikesUseCase getLikesUseCase;
@@ -37,7 +36,7 @@ class RemindMeCubit extends Cubit<RemindMeStates>{
 
   @override
   void emit(RemindMeStates state) {
-    if(isClosed) return;
+    if (isClosed) return;
     super.emit(state);
   }
 
@@ -45,23 +44,25 @@ class RemindMeCubit extends Cubit<RemindMeStates>{
   String? image;
   GlobalKey<FormState> key = GlobalKey<FormState>();
 
-
   Failure? failure;
 
   Future<void> getUserData() async {
-
-    if(Constants.user != null){
+    if (Constants.user != null) {
       name = '${Constants.user!.firstname} ${Constants.user!.lastname}';
       image = Constants.user!.image;
-      return ;
+      return;
     }
 
-    emit(state.copyWith(startLoading: true,));
+    emit(state.copyWith(startLoading: true));
 
-    final refreshTokenResult = await Constants.secureStorageHelper.getData(key: Constants.secureStorageHelper.refreshTokenEndPoint,);
+    final refreshTokenResult = await Constants.secureStorageHelper.getData(
+      key: Constants.secureStorageHelper.refreshTokenEndPoint,
+    );
 
     if (refreshTokenResult.isLeft()) {
-      final failure = refreshTokenResult.swap().getOrElse(() => throw Exception());
+      final failure = refreshTokenResult.swap().getOrElse(
+        () => throw Exception(),
+      );
       showToast(text: failure.message, state: ToastStates.error);
       return emit(FailureState(previousState: state));
     }
@@ -78,12 +79,13 @@ class RemindMeCubit extends Cubit<RemindMeStates>{
     );
 
     if (refreshResult.isLeft()) {
-      final Failure failure = refreshResult.swap().getOrElse(() => throw Exception());
+      final Failure failure = refreshResult.swap().getOrElse(
+        () => throw Exception(),
+      );
       showToast(text: failure.message, state: ToastStates.error);
-      if(failure is UnauthorizedFailure){
+      if (failure is UnauthorizedFailure) {
         return emit(FailureState(previousState: state));
-      }
-      else{
+      } else {
         this.failure = failure;
         return emit(state.copyWith(startLoading: false));
       }
@@ -128,9 +130,7 @@ class RemindMeCubit extends Cubit<RemindMeStates>{
     }
 
     final likes = getLikesResult.getOrElse(() => []);
-    Constants.appCubit.emit(
-      Constants.appCubit.state.copyWith(likes: likes),
-    );
+    Constants.appCubit.emit(Constants.appCubit.state.copyWith(likes: likes));
 
     name = '${Constants.user!.firstname} ${Constants.user!.lastname}';
     image = Constants.user!.image;

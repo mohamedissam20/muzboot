@@ -8,7 +8,7 @@ import 'package:shopping/shared/Themes/text_styles.dart';
 import 'package:shopping/user/features/edit_profile/presentation/controller/edit_profile_cubit.dart';
 import '../../Themes/color_manager.dart';
 import '../../app_constants.dart';
-import '../../text_input_formatters/only_english_digits_for_phone.dart';
+import '../../utils/only_english_digits_for_phone.dart';
 import '../shake.dart';
 import '../shared_field_components.dart';
 import 'cubit/phone_form_field_cubit.dart';

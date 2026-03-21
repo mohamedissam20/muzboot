@@ -11,7 +11,7 @@ import 'package:shopping/shared/shared_entities_and_models/partition/partition_e
 
 import '../../shared/Themes/color_manager.dart';
 import '../../shared/Themes/text_styles.dart';
-import '../../shared/validators/contains_arabic.dart';
+import '../../shared/utils/contains_arabic.dart';
 
 class Home extends StatelessWidget {
   const Home({super.key});
