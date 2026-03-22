@@ -1,8 +1,5 @@
-import 'dart:io';
-
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -15,22 +12,9 @@ import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/shared_entities_and_models/brand/brand_entity.dart';
 import 'package:shopping/shared/shared_entities_and_models/login_or_sign_up/login_or_sign_up_result_entity.dart';
 import 'package:shopping/shared/toast/toast.dart';
-
-import '../../../../../shared/Themes/color_manager.dart';
-import '../../../../../shared/Themes/text_styles.dart';
-import '../../../../../shared/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';
-import '../../../../../admin/injection_container.dart' as admin_di;
-import '../../../../../shared/text_form_fields/email/cubit/email_form_field_cubit.dart';
-import '../../../../../shared/text_form_fields/phone/cubit/phone_form_field_cubit.dart';
 import '../../domain/use_cases/get_partition_brands_emails_use_case.dart';
 import '../../domain/use_cases/get_partition_brands_phones_use_case.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:shopping/admin/features/create_brand/presentation/controller/create_brand_states.dart';
-import 'package:shopping/shared/app_constants.dart';
 import 'package:shopping/shared/shared_entities_and_models/partition/partition_entity.dart';
 import 'package:shopping/shared/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';
 import 'package:shopping/shared/text_form_fields/email/cubit/email_form_field_cubit.dart';
