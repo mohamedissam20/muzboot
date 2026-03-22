@@ -14,9 +14,6 @@ import 'package:shopping/admin/features/add_offer/presentation/controller/add_of
 import 'package:shopping/admin/features/submit_offer/domain/entity/submit_offer_screen_entity.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/product/product_with_real_values.dart';
 import 'package:shopping/shared/shared_entities_and_models/items_screen_parameters/items_screen_parameters_entity.dart';
-
-import '../../../../../shared/Themes/color_manager.dart';
-import '../../../../../shared/Themes/text_styles.dart';
 import '../../../../../shared/components/after_loading_custom_widget.dart';
 import '../../../../../shared/app_constants.dart';
 import '../../../../../shared/components/if_text_big_then_slide.dart';
@@ -24,6 +21,8 @@ import '../../../../../shared/components/shared_button.dart';
 import '../../../../../shared/shared_entities_and_models/item/offer/offer_product_with_real_products_values.dart';
 import '../../../../../shared/text_form_fields/shared_field_components.dart';
 import '../../../../../shared/components/product_builder.dart';
+import '../../../../../shared/utils/color_manager.dart';
+import '../../../../../shared/utils/text_styles.dart';
 
 class SearchModel extends Equatable {
   final String? searchWord;

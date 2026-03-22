@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
 
-import 'package:shopping/shared/Themes/color_manager.dart';
+import 'package:shopping/shared/utils/color_manager.dart';
 
 class ProductImageNavigator extends StatefulWidget {
   final PageController controller;

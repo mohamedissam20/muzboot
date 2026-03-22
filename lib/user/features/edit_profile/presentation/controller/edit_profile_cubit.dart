@@ -18,8 +18,8 @@ import 'package:shopping/user/features/edit_profile/presentation/screen/edit_pro
 import 'package:shopping/user/injection_container.dart' as user_di;
 import 'package:permission_handler/permission_handler.dart' as app_settings;
 
-import '../../../../../shared/Themes/color_manager.dart';
-import '../../../../../shared/Themes/text_styles.dart';
+import '../../../../../shared/utils/color_manager.dart';
+import '../../../../../shared/utils/text_styles.dart';
 import '../../../../../shared/app_constants.dart';
 import '../../../../../shared/failures/failure_abstract_class.dart';
 import '../../../../../shared/failures/image_failure.dart';

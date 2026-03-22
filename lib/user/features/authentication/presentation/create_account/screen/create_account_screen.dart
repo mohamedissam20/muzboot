@@ -20,8 +20,8 @@ import 'package:shopping/user/features/authentication/presentation/create_accoun
 import 'package:shopping/user/features/authentication/presentation/create_account/controller/create_account_states.dart';
 import 'package:shopping/user/features/authentication/presentation/widgets.dart';
 import 'package:shopping/shared/features/google_maps/presentation/map/screen/map_screen.dart';
-import '../../../../../../shared/Themes/color_manager.dart';
-import '../../../../../../shared/Themes/text_styles.dart';
+import '../../../../../../shared/utils/color_manager.dart';
+import '../../../../../../shared/utils/text_styles.dart';
 import '../../../../../../shared/app_constants.dart';
 import '../../../../../../shared/components/custom_slide_fade_in_animation.dart';
 

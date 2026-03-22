@@ -9,8 +9,8 @@ import 'package:shopping/shared/components/if_text_big_then_slide.dart';
 import 'package:shopping/user/core/routes.dart';
 import 'package:shopping/shared/components/shared_button.dart';
 
-import '../../../../../Themes/color_manager.dart';
-import '../../../../../Themes/text_styles.dart';
+import '../../../../../utils/color_manager.dart';
+import '../../../../../utils/text_styles.dart';
 import '../../../../../components/loading_dialog.dart';
 import '../controller/google_maps_cubit.dart';
 import '../controller/google_maps_states.dart';

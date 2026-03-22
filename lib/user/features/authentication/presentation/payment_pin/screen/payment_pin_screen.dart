@@ -8,7 +8,7 @@ import 'package:shopping/user/core/constants.dart';
 import 'package:shopping/user/core/routes.dart';
 import 'package:shopping/shared/components/shared_button.dart';
 
-import '../../../../../../shared/Themes/text_styles.dart';
+import '../../../../../../shared/utils/text_styles.dart';
 import '../../../../home_layout/presentation/controller/home_layout_cubit.dart';
 import '../../widgets.dart';
 import '../controller/payment_pin_cubit.dart';

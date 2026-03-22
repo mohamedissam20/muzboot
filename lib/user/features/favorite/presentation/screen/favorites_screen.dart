@@ -16,8 +16,8 @@ import 'package:shopping/user/features/favorite/presentation/controller/favorite
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:shopping/shared/components/offer_builder.dart';
 
-import '../../../../../shared/Themes/color_manager.dart';
-import '../../../../../shared/Themes/text_styles.dart';
+import '../../../../../shared/utils/color_manager.dart';
+import '../../../../../shared/utils/text_styles.dart';
 import '../../../../../shared/app_constants.dart';
 import '../../../../../shared/components/product_builder.dart';
 import '../../../../core/routes.dart';

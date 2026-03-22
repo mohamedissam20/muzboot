@@ -8,8 +8,8 @@ import 'package:go_router/go_router.dart';
 import 'package:shopping/shared/features/authentication/domain/use_cases/send_email_verification_use_case.dart';
 import 'package:shopping/user/features/authentication/presentation/check_email/controller/check_email_states.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
-import '../../../../../../shared/Themes/color_manager.dart';
-import '../../../../../../shared/Themes/text_styles.dart';
+import '../../../../../../shared/utils/color_manager.dart';
+import '../../../../../../shared/utils/text_styles.dart';
 import '../../../../../../shared/components/toast.dart';
 
 class CheckMailCubit extends Cubit<CheckMailStates> {

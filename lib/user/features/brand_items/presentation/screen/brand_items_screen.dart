@@ -7,23 +7,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:shopping/shared/Themes/text_styles.dart';
+import 'package:shopping/shared/utils/text_styles.dart';
 import 'package:shopping/shared/components/after_loading_custom_widget.dart';
 import 'package:shopping/shared/components/if_text_big_then_slide.dart';
 import 'package:shopping/shared/components/shared_button.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/offer_or_product_abstract_class.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_with_real_products_values.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/product/product_with_real_values.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/real_values_abstract_class.dart';
 import 'package:shopping/shared/shared_entities_and_models/items_screen_parameters/items_screen_parameters_entity.dart';
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_cubit.dart';
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_states.dart';
-import 'package:shopping/shared/shared_entities_and_models/brand/brand_entity.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 
 import '../../../../../shared/app_constants.dart';
 import '../../../../../shared/text_form_fields/shared_field_components.dart';
-import '../../../../../shared/Themes/color_manager.dart';
+import '../../../../../shared/utils/color_manager.dart';
 import '../../../../../shared/components/offer_builder.dart';
 import '../../../../../shared/components/product_builder.dart';
 

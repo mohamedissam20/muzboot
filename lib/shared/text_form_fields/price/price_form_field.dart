@@ -3,8 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/shared/utils/english_price.dart';
 
-import '../../Themes/color_manager.dart';
-import '../../Themes/text_styles.dart';
+import '../../utils/color_manager.dart';
+import '../../utils/text_styles.dart';
 import '../../app_constants.dart';
 import '../../utils/is_valid_price.dart';
 import '../shake.dart';

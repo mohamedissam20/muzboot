@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../Themes/color_manager.dart';
+import '../utils/color_manager.dart';
 
 class SharedFieldComponents{
 

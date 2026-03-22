@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../Themes/color_manager.dart';
-import '../Themes/text_styles.dart';
+import '../utils/color_manager.dart';
+import '../utils/text_styles.dart';
 import '../app_constants.dart';
 
 class SharedButton extends StatelessWidget {

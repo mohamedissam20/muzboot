@@ -15,8 +15,8 @@ import 'package:shopping/shared/components/product_builder.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_with_real_products_values.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/product/product_with_real_values.dart';
 
-import '../../../../../shared/Themes/color_manager.dart';
-import '../../../../../shared/Themes/text_styles.dart';
+import '../../../../../shared/utils/color_manager.dart';
+import '../../../../../shared/utils/text_styles.dart';
 import '../../../../../shared/app_constants.dart';
 import '../../../../core/constants.dart';
 import '../../../../../shared/utils/contains_arabic.dart';

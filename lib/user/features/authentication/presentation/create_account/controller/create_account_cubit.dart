@@ -17,8 +17,8 @@ import 'package:shopping/shared/text_form_fields/phone/cubit/phone_form_field_cu
 import 'package:shopping/shared/components/toast.dart';
 import 'package:shopping/user/core/shared_entities_and_models/user/user/user_entity.dart';
 import 'package:shopping/user/injection_container.dart' as user_di;
-import '../../../../../../shared/Themes/color_manager.dart';
-import '../../../../../../shared/Themes/text_styles.dart';
+import '../../../../../../shared/utils/color_manager.dart';
+import '../../../../../../shared/utils/text_styles.dart';
 import '../../../../../../shared/app_constants.dart';
 import '../../../../../../shared/features/authentication/domain/use_cases/check_phone_existing_use_case.dart';
 import '../../../../../../shared/features/authentication/domain/use_cases/create_account_use_case.dart';

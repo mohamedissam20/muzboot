@@ -1,4 +1,4 @@
-import 'package:shopping/shared/Themes/text_styles.dart';
+import 'package:shopping/shared/utils/text_styles.dart';
 import 'package:shopping/shared/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';
 import 'package:shopping/shared/text_form_fields/conditional_name/cubit/conditional_name_form_field_states.dart';
 import 'package:shopping/shared/text_form_fields/shake.dart';
@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/shared/text_form_fields/special_condition_entity.dart';
-import '../../Themes/color_manager.dart';
+import '../../utils/color_manager.dart';
 import '../../app_constants.dart';
 import '../../utils/restricted_names.dart';
 import '../shared_field_components.dart';

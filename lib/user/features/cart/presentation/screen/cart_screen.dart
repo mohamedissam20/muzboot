@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:shopping/shared/Themes/text_styles.dart';
+import 'package:shopping/shared/utils/text_styles.dart';
 import 'package:shopping/shared/components/after_loading_custom_widget.dart';
 import 'package:shopping/shared/components/shared_button.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_entity.dart';
@@ -16,7 +16,7 @@ import 'package:shopping/user/features/cart/presentation/controller/cart_states.
 import 'package:shopping/user/features/cart/presentation/screen/widgets/cart_offer_builder/cart_offer_builder.dart';
 import 'package:shopping/user/features/cart/presentation/screen/widgets/cart_product_builder/cart_product_builder.dart';
 
-import '../../../../../shared/Themes/color_manager.dart';
+import '../../../../../shared/utils/color_manager.dart';
 import '../../domain/entities/cart_item_with_real_values.dart';
 
 class CartScreen extends StatelessWidget {

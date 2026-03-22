@@ -12,8 +12,8 @@ import 'package:shopping/user/core/app_cubit/presentation/select_item/presentati
 import '../../../../../../../../shared/shared_entities_and_models/address_headers/offer/offer_address_headers_entity.dart';
 import '../../../../../../../../shared/shared_entities_and_models/address_headers/product/product_address_headers_entity.dart';
 import '../../../../../../../../user/core/routes.dart';
-import '../../../../../../../../shared/Themes/color_manager.dart';
-import '../../../../../../../../shared/Themes/text_styles.dart';
+import '../../../../../../../../shared/utils/color_manager.dart';
+import '../../../../../../../../shared/utils/text_styles.dart';
 import '../../../../../../../../shared/components/if_text_big_then_slide.dart';
 import '../../../../../../../../shared/components/shared_button.dart';
 import '../../../../../../../../shared/shared_entities_and_models/item/product/product_with_real_values.dart';

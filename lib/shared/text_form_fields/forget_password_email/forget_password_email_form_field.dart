@@ -1,10 +1,10 @@
-import 'package:shopping/shared/Themes/text_styles.dart';
+import 'package:shopping/shared/utils/text_styles.dart';
 import 'package:shopping/shared/text_form_fields/shake.dart';
 import 'package:email_validator/email_validator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../Themes/color_manager.dart';
+import '../../utils/color_manager.dart';
 import '../../app_constants.dart';
 import '../../utils/email_text_input_formatter.dart';
 import '../shared_field_components.dart';

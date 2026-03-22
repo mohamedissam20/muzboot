@@ -7,7 +7,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:shopping/shared/Themes/color_manager.dart';
 import 'package:shopping/shared/components/after_loading_custom_widget.dart';
 import 'package:shopping/shared/components/drop_down_menu.dart';
 import 'package:shopping/shared/components/shared_button.dart';
@@ -17,10 +16,11 @@ import 'package:shopping/shared/text_form_fields/notes_or_description_text_field
 import 'package:shopping/shared/text_form_fields/price/cubit/price_form_field_cubit.dart';
 import 'package:shopping/shared/text_form_fields/price/price_form_field.dart';
 
-import '../../../../../shared/Themes/text_styles.dart';
 import '../../../../../shared/components/loading_dialog.dart';
 import '../../../../../shared/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';
 import '../../../../../shared/text_form_fields/shake.dart';
+import '../../../../../shared/utils/color_manager.dart';
+import '../../../../../shared/utils/text_styles.dart';
 import '../controller/add_product_cubit.dart';
 import '../controller/add_product_states.dart';
 

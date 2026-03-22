@@ -13,8 +13,8 @@ import 'package:shopping/user/features/brand_items/presentation/screen/brand_ite
 import 'package:shopping/user/features/brands/presentation/controller/brands_cubit.dart';
 import 'package:shopping/user/features/brands/presentation/controller/brands_states.dart';
 
-import '../../../../../shared/Themes/color_manager.dart';
-import '../../../../../shared/Themes/text_styles.dart';
+import '../../../../../shared/utils/color_manager.dart';
+import '../../../../../shared/utils/text_styles.dart';
 import '../../../../../shared/app_constants.dart';
 import '../../../../../shared/shared_entities_and_models/items_screen_parameters/items_screen_parameters_entity.dart';
 import '../../../../../shared/utils/contains_arabic.dart';

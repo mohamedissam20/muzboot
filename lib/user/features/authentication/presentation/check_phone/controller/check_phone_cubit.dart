@@ -7,8 +7,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/features/authentication/domain/use_cases/send_whatsapp_verification_use_case.dart';
-import '../../../../../../shared/Themes/color_manager.dart';
-import '../../../../../../shared/Themes/text_styles.dart';
+import '../../../../../../shared/utils/color_manager.dart';
+import '../../../../../../shared/utils/text_styles.dart';
 import '../../../../../../shared/components/toast.dart';
 import 'check_phone_states.dart';
 

@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:shopping/shared/Themes/text_styles.dart';
+import 'package:shopping/shared/utils/text_styles.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_product_with_real_products_values.dart';
 import 'package:shopping/user/core/app_cubit/presentation/controller/app_cubit.dart';
 import 'package:shopping/user/core/app_cubit/presentation/controller/app_states.dart';
@@ -15,7 +15,7 @@ import 'package:shopping/shared/components/if_text_big_then_slide.dart';
 import 'package:shopping/user/core/constants.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_with_real_products_values.dart';
 
-import '../Themes/color_manager.dart';
+import '../utils/color_manager.dart';
 import '../app_constants.dart';
 import '../utils/contains_arabic.dart';
 import '../shared_entities_and_models/address_headers/offer/offer_address_headers_entity.dart';

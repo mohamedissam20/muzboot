@@ -12,9 +12,6 @@ import 'package:shopping/admin/features/add_offer/presentation/controller/add_of
 import 'package:shopping/shared/failures/dio_failures.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_product_with_real_products_values.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/product/product_entity.dart';
-
-import '../../../../../shared/Themes/color_manager.dart';
-import '../../../../../shared/Themes/text_styles.dart';
 import '../../../../../shared/app_constants.dart';
 import '../../../../../shared/failures/failure_abstract_class.dart';
 import '../../../../../shared/features/brand_items/domain/use_ceses/get_categories_use_case.dart';
@@ -26,7 +23,9 @@ import '../../../../../shared/components/shared_button.dart';
 import '../../../../../shared/shared_entities_and_models/item/offer_or_product_abstract_class.dart';
 import '../../../../../shared/shared_entities_and_models/item/product/product_with_real_values.dart';
 import '../../../../../shared/shared_entities_and_models/brand/brand_entity.dart';
+import '../../../../../shared/utils/color_manager.dart';
 import '../../../../../shared/utils/contains_arabic.dart';
+import '../../../../../shared/utils/text_styles.dart';
 
 class AddOfferCubit extends Cubit<AddOfferStates> {
   final GetCategoriesUseCase getCategoriesUseCase;

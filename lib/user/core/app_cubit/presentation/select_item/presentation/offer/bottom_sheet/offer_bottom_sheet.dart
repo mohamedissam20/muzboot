@@ -13,8 +13,8 @@ import '../../../../../../../../shared/shared_entities_and_models/address_header
 import '../../../../../../../../shared/shared_entities_and_models/address_headers/product/product_address_headers_entity.dart';
 import '../../../../../../../../shared/shared_entities_and_models/item/offer/offer_product_with_real_products_values.dart';
 import '../../../../../../routes.dart';
-import '../../../../../../../../shared/Themes/color_manager.dart';
-import '../../../../../../../../shared/Themes/text_styles.dart';
+import '../../../../../../../../shared/utils/color_manager.dart';
+import '../../../../../../../../shared/utils/text_styles.dart';
 import '../../../../../../../../shared/app_constants.dart';
 import '../../../../../../../../shared/components/if_text_big_then_slide.dart';
 import '../../../../../../../../shared/components/shared_button.dart';

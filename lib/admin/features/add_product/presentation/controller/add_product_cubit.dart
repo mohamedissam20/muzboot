@@ -11,9 +11,6 @@ import 'package:permission_handler/permission_handler.dart' as app_settings;
 import 'package:shopping/shared/app_constants.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/product/product_entity.dart';
 import 'package:shopping/shared/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';
-
-import '../../../../../shared/Themes/color_manager.dart';
-import '../../../../../shared/Themes/text_styles.dart';
 import '../../../../../shared/failures/failure_abstract_class.dart';
 import '../../../../../shared/failures/image_failure.dart';
 import '../../../../../shared/failures/permission_failures.dart';
@@ -21,10 +18,11 @@ import '../../../../../shared/services/get_images_helper.dart';
 import '../../../../../shared/shared_entities_and_models/items_screen_parameters/items_screen_parameters_entity.dart';
 import '../../../../../shared/text_form_fields/price/cubit/price_form_field_cubit.dart';
 import '../../../../../shared/components/toast.dart';
+import '../../../../../shared/utils/color_manager.dart';
+import '../../../../../shared/utils/text_styles.dart';
 import '../../domain/use_cases/add_product_get_categories_use_case.dart';
 import '../../domain/use_cases/get_brand_products_names_use_case.dart';
 import '../../domain/use_cases/submit_product_use_case.dart';
-import '../screen/add_product_screen.dart';
 import 'add_product_states.dart';
 import 'package:shopping/admin/injection_container.dart' as admin_di;
 

@@ -3,15 +3,12 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/admin/core/routes.dart';
-import 'package:shopping/admin/features/add_product/presentation/screen/add_product_screen.dart';
 import 'package:shopping/shared/shared_entities_and_models/brand/brand_entity.dart';
 import 'package:shopping/shared/shared_entities_and_models/items_screen_parameters/items_screen_parameters_entity.dart';
 import 'package:shopping/shared/shared_entities_and_models/partition/partition_entity.dart';
-import 'package:shopping/shared/shared_entities_and_models/partition/partition_entity.dart';
-
-import '../../shared/Themes/color_manager.dart';
-import '../../shared/Themes/text_styles.dart';
+import '../../shared/utils/color_manager.dart';
 import '../../shared/utils/contains_arabic.dart';
+import '../../shared/utils/text_styles.dart';
 
 class Home extends StatelessWidget {
   const Home({super.key});

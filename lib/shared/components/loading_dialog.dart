@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:shopping/shared/Themes/color_manager.dart';
-import 'package:shopping/shared/Themes/text_styles.dart';
+import 'package:shopping/shared/utils/color_manager.dart';
+import 'package:shopping/shared/utils/text_styles.dart';
 
 class LoadingDialog extends StatelessWidget {
   final String title;

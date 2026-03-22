@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:shopping/shared/Themes/text_styles.dart';
-import '../Themes/color_manager.dart';
+import 'package:shopping/shared/utils/text_styles.dart';
+import '../utils/color_manager.dart';
 import '../app_constants.dart';
 
 class DropDownMenuHelper extends StatelessWidget {
