@@ -19,7 +19,6 @@ import 'package:shopping/shared/shared_entities_and_models/partition/partition_e
 import 'package:shopping/shared/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';
 import 'package:shopping/shared/text_form_fields/email/cubit/email_form_field_cubit.dart';
 import 'package:shopping/admin/injection_container.dart' as admin_di;
-import 'package:shopping/shared/text_form_fields/location_form_field/cubit/location_form_field_cubit.dart';
 import 'package:shopping/shared/text_form_fields/phone/cubit/phone_form_field_cubit.dart';
 import 'package:shopping/shared/utils/color_manager.dart';
 import 'package:shopping/shared/utils/text_styles.dart';
