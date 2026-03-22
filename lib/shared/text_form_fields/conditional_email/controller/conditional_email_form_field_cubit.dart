@@ -1,10 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
-import 'create_account_email_states.dart';
+import 'conditional_email_form_field_states.dart';
 
-class CreateAccountEmailCubit extends Cubit<CreateAccountEmailStates> {
+class ConditionalEmailFormFieldCubit extends Cubit<ConditionalEmailFormFieldStates> {
 
-  CreateAccountEmailCubit() : super(CreateAccountEmailStates.initial());
+  ConditionalEmailFormFieldCubit() : super(ConditionalEmailFormFieldStates.initial());
 
   GlobalKey<FormState> formKey = GlobalKey<FormState>();
   TextEditingController controller = TextEditingController();
@@ -16,7 +16,7 @@ class CreateAccountEmailCubit extends Cubit<CreateAccountEmailStates> {
   bool? isExistsEmail;
 
   @override
-  void emit(CreateAccountEmailStates state) {
+  void emit(ConditionalEmailFormFieldStates state) {
     if (isClosed) return;
     super.emit(state);
   }
@@ -67,21 +67,18 @@ class CreateAccountEmailCubit extends Cubit<CreateAccountEmailStates> {
     });
   }
 
-  // void onFieldSubmitted({required FocusNode? nextFocus,required BuildContext context}){
-  //
-  //   isExistsEmail = false;
-  //
-  //   if(formKey.currentState != null)
-  //   {
-  //     if(formKey.currentState!.validate()){
-  //       nextFocus == null ?
-  //       FocusScope.of(context).unfocus()
-  //           :
-  //       FocusScope.of(context).requestFocus(nextFocus);
-  //     }
-  //     else {
-  //       onSubmitInvalidForm();
-  //     }
-  //   }
-  // }
+  void onFieldSubmitted({required FocusNode? nextFocus,required BuildContext context}){
+    if(formKey.currentState != null)
+    {
+      if(formKey.currentState!.validate()){
+        nextFocus == null ?
+        FocusScope.of(context).unfocus()
+            :
+        FocusScope.of(context).requestFocus(nextFocus);
+      }
+      else{
+        onSubmitInvalidForm();
+      }
+    }
+  }
 }

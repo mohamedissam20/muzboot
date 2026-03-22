@@ -16,6 +16,8 @@ class ConditionalNameFormField extends StatelessWidget {
   final bool isEnabled;
   final String fieldLabel;
   final SpecialConditionEntity? specialCondition;
+  final BuildContext fullFormContextForFocusNodes;
+  final FocusNode? nextFocus;
 
   const ConditionalNameFormField({
     super.key,
@@ -23,6 +25,8 @@ class ConditionalNameFormField extends StatelessWidget {
     required this.isEnabled,
     required this.fieldLabel,
     this.specialCondition,
+    required this.fullFormContextForFocusNodes,
+    this.nextFocus,
   });
 
   @override
@@ -80,7 +84,7 @@ class ConditionalNameFormField extends StatelessWidget {
                       return null;
                     },
                     onFieldSubmitted: (_) {
-                      // cubit.onFieldSubmitted(nextFocus: nextFocus, context: fullPageContextForFocusNodes);
+                      cubit.onFieldSubmitted(nextFocus: nextFocus, context: fullFormContextForFocusNodes);
                     },
                     onChanged: (String _) => cubit.onFieldChange(),
                     enabled: isEnabled,
