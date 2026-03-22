@@ -9,10 +9,14 @@ import 'package:shopping/admin/features/add_product/domain/use_cases/add_product
 import 'package:shopping/admin/features/add_product/domain/use_cases/get_brand_products_names_use_case.dart';
 import 'package:shopping/admin/features/add_product/domain/use_cases/submit_product_use_case.dart';
 import 'package:shopping/admin/features/add_product/presentation/controller/add_product_cubit.dart';
+import 'package:shopping/admin/features/create_brand/domain/use_cases/create_brand_use_case.dart';
+import 'package:shopping/admin/features/create_brand/presentation/controller/create_brand_cubit.dart';
 import 'package:shopping/admin/features/submit_offer/data/data_source/submit_offer_remote_data_source_implementation.dart';
+import 'package:shopping/shared/network_services/create_brand_helper.dart';
 import 'package:shopping/shared/network_services/get_brand_offers_names_helper.dart';
 import 'package:shopping/shared/network_services/get_brand_products_names_helper.dart';
 import 'package:shopping/shared/network_services/get_categories_helper.dart';
+import 'package:shopping/shared/network_services/get_partition_brands_names_helper.dart';
 import 'package:shopping/shared/network_services/submit_offer_helper.dart';
 import 'package:shopping/shared/network_services/submit_product_helper.dart';
 import 'package:shopping/shared/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';
@@ -28,6 +32,8 @@ import '../shared/get_images_helper/get_images_helper.dart';
 import '../shared/loading_dialog/loading_dialog.dart';
 import '../shared/network_services/dio_inspector.dart';
 import '../shared/network_services/get_category_products_helper.dart';
+import '../shared/network_services/get_partition_brands_emails_helper.dart';
+import '../shared/network_services/get_partition_brands_phones_helper.dart';
 import '../shared/network_services/get_searched_products_and_offers_helper.dart';
 import '../shared/network_services/load_more_category_products_helper.dart';
 import '../shared/network_services/refresh_token_helper.dart';
@@ -38,6 +44,13 @@ import 'features/add_offer/data/data_source/add_offer_remote_data_source_impleme
 import 'features/add_offer/data/repository_abstraction/add_offer_repository_implementation.dart';
 import 'features/add_offer/presentation/controller/add_offer_cubit.dart';
 import 'features/add_product/data/data_source/add_product_remote_data_source_abstraction.dart';
+import 'features/create_brand/data/data_source/create_brand_remote_data_source_abstraction.dart';
+import 'features/create_brand/data/data_source/create_brand_remote_data_source_implementation.dart';
+import 'features/create_brand/data/repository_implementation/create_brand_repository_implementation.dart';
+import 'features/create_brand/domain/repository_abstraction/create_brand_repository_abstraction.dart';
+import 'features/create_brand/domain/use_cases/get_partition_brands_emails_use_case.dart';
+import 'features/create_brand/domain/use_cases/get_partition_brands_names_use_case.dart';
+import 'features/create_brand/domain/use_cases/get_partition_brands_phones_use_case.dart';
 import 'features/submit_offer/data/data_source/submit_offer_remote_data_source_abstraction.dart';
 import 'features/submit_offer/data/repository_implementation/submit_offer_repository_implementation.dart';
 import 'features/submit_offer/domain/repository_abstraction/submit_offer_repository_abstraction.dart';
@@ -123,6 +136,34 @@ Future<void> init()async{
     submitOfferHelper: sl<SubmitOfferHelper>(),
   ));
 
+
+  /// 1- Create Brand
+
+  // Bloc
+  sl.registerFactory<CreateBrandCubit>(()=> CreateBrandCubit(
+    createBrandUseCase: sl<CreateBrandUseCase>(),
+    getPartitionBrandsNamesUseCase: sl<GetPartitionBrandsNamesUseCase>(),
+    getPartitionBrandsEmailsUseCase: sl<GetPartitionBrandsEmailsUseCase>(),
+    getPartitionBrandsPhonesUseCase: sl<GetPartitionBrandsPhonesUseCase>(),
+  ));
+
+  // UseCases
+  sl.registerLazySingleton<CreateBrandUseCase>(()=> CreateBrandUseCase(repositoryAbstraction: sl<CreateBrandRepositoryAbstraction>()));
+  sl.registerLazySingleton<GetPartitionBrandsNamesUseCase>(()=> GetPartitionBrandsNamesUseCase(repositoryAbstraction: sl<CreateBrandRepositoryAbstraction>()));
+  sl.registerLazySingleton<GetPartitionBrandsEmailsUseCase>(()=> GetPartitionBrandsEmailsUseCase(repositoryAbstraction: sl<CreateBrandRepositoryAbstraction>()));
+  sl.registerLazySingleton<GetPartitionBrandsPhonesUseCase>(()=> GetPartitionBrandsPhonesUseCase(repositoryAbstraction: sl<CreateBrandRepositoryAbstraction>()));
+
+  // Repository
+  sl.registerLazySingleton<CreateBrandRepositoryAbstraction>(()=> CreateBrandRepositoryImplementation(remoteDataSourceAbstraction: sl<CreateBrandRemoteDataSourceAbstraction>()));
+
+  // DataSources
+  sl.registerLazySingleton<CreateBrandRemoteDataSourceAbstraction>(()=> CreateBrandRemoteDataSourceImplementation(
+    createBrandHelper: sl<CreateBrandHelper>(),
+    getPartitionBrandsNamesHelper: sl<GetPartitionBrandsNamesHelper>(),
+    getPartitionBrandsEmailsHelper: sl<GetPartitionBrandsEmailsHelper>(),
+    getPartitionBrandsPhonesHelper: sl<GetPartitionBrandsPhonesHelper>(),
+  ));
+
   /// Core
 
   // Local Data helpers
@@ -156,6 +197,10 @@ Future<void> init()async{
   sl.registerLazySingleton<GetSearchedProductsAndOffersHelper>(()=>GetSearchedProductsAndOffersHelper(dio: sl<Dio>()));
   sl.registerLazySingleton<GetBrandOffersNamesHelper>(()=>GetBrandOffersNamesHelper(dio: sl<Dio>()));
   sl.registerLazySingleton<SubmitOfferHelper>(()=>SubmitOfferHelper(dio: sl<Dio>()));
+  sl.registerLazySingleton<CreateBrandHelper>(()=>CreateBrandHelper(dio: sl<Dio>()));
+  sl.registerLazySingleton<GetPartitionBrandsNamesHelper>(()=>GetPartitionBrandsNamesHelper(dio: sl<Dio>()));
+  sl.registerLazySingleton<GetPartitionBrandsEmailsHelper>(()=>GetPartitionBrandsEmailsHelper(dio: sl<Dio>()));
+  sl.registerLazySingleton<GetPartitionBrandsPhonesHelper>(()=>GetPartitionBrandsPhonesHelper(dio: sl<Dio>()));
 
   // Helpers
 
