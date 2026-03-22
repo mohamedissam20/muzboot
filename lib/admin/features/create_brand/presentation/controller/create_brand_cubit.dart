@@ -59,7 +59,6 @@ class CreateBrandCubit extends Cubit<CreateBrandStates> {
       .sl<PhoneFormFieldCubit>();
 
   final TextEditingController brandDescriptionController = TextEditingController();
-  final FocusNode brandDescriptionFocusNode = FocusNode();
 
   bool locationShake = false;
 
@@ -72,13 +71,15 @@ class CreateBrandCubit extends Cubit<CreateBrandStates> {
   Future<void> start({required PartitionEntity partitionEntity}) async {
     emit(state.copyWith(startLoading: Loading()));
 
-    Failure? anyFailure;
+    // Failure? anyFailure;
+    //
+    // await Future.wait([getPartitionBrandsNames(partitionId: partitionEntity.partitionId, setFailure: (f) => anyFailure ??= f), getPartitionBrandsEmails(partitionId: partitionEntity.partitionId, setFailure: (f) => anyFailure ??= f), getPartitionBrandsPhones(partitionId: partitionEntity.partitionId, setFailure: (f) => anyFailure ??= f)]);
+    //
+    // if (anyFailure != null) {
+    //   return emit(state.copyWith(startLoading: FailureLoading(anyFailure!.message)));
+    // }
 
-    await Future.wait([getPartitionBrandsNames(partitionId: partitionEntity.partitionId, setFailure: (f) => anyFailure ??= f), getPartitionBrandsEmails(partitionId: partitionEntity.partitionId, setFailure: (f) => anyFailure ??= f), getPartitionBrandsPhones(partitionId: partitionEntity.partitionId, setFailure: (f) => anyFailure ??= f)]);
-
-    if (anyFailure != null) {
-      return emit(state.copyWith(startLoading: FailureLoading(anyFailure!.message)));
-    }
+    await Future.delayed(const Duration(seconds: 3));
 
     emit(state.copyWith(startLoading: SuccessfulLoading()));
   }
