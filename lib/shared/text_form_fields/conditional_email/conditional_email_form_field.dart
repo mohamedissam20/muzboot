@@ -11,18 +11,14 @@ import '../../app_constants.dart';
 import '../../utils/email_text_input_formatter.dart';
 import '../shared_field_components.dart';
 
-class CreateAccountEmailFormField extends StatelessWidget {
+class ConditionalEmailFormField extends StatelessWidget {
   final ConditionalEmailFormFieldCubit cubit;
   final bool isEnabled;
-  final BuildContext fullFormContextForFocusNodes;
-  final FocusNode? nextFocus;
 
-  const CreateAccountEmailFormField({
+  const ConditionalEmailFormField({
     super.key,
     required this.cubit,
     required this.isEnabled,
-    required this.fullFormContextForFocusNodes,
-    this.nextFocus,
   });
 
   @override
@@ -69,9 +65,6 @@ class CreateAccountEmailFormField extends StatelessWidget {
                     return "Email already exists";
                   }
                   return null;
-                },
-                onFieldSubmitted: (_) {
-                  cubit.onFieldSubmitted(nextFocus: nextFocus, context: fullFormContextForFocusNodes);
                 },
                 onChanged: (String _) => cubit.onFieldChange(),
                 enabled: isEnabled,

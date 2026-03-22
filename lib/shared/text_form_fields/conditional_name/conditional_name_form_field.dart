@@ -8,7 +8,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/shared/text_form_fields/special_condition_entity.dart';
 import '../../utils/color_manager.dart';
 import '../../app_constants.dart';
-import '../../utils/restricted_names.dart';
 import '../shared_field_components.dart';
 
 class ConditionalNameFormField extends StatelessWidget {
@@ -16,8 +15,6 @@ class ConditionalNameFormField extends StatelessWidget {
   final bool isEnabled;
   final String fieldLabel;
   final SpecialConditionEntity? specialCondition;
-  final BuildContext fullFormContextForFocusNodes;
-  final FocusNode? nextFocus;
 
   const ConditionalNameFormField({
     super.key,
@@ -25,8 +22,6 @@ class ConditionalNameFormField extends StatelessWidget {
     required this.isEnabled,
     required this.fieldLabel,
     this.specialCondition,
-    required this.fullFormContextForFocusNodes,
-    this.nextFocus,
   });
 
   @override
@@ -82,9 +77,6 @@ class ConditionalNameFormField extends StatelessWidget {
                         return specialCondition!.message;
                       }
                       return null;
-                    },
-                    onFieldSubmitted: (_) {
-                      cubit.onFieldSubmitted(nextFocus: nextFocus, context: fullFormContextForFocusNodes);
                     },
                     onChanged: (String _) => cubit.onFieldChange(),
                     enabled: isEnabled,

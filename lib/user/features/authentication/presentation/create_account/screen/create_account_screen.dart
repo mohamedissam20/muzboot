@@ -411,10 +411,6 @@ class CreateAccountScreen extends StatelessWidget {
                                     children: [
                                       NameFormField(
                                         cubit: cubit.firstNameCubit,
-                                        fullPageContextForFocusNodes:
-                                            blocSelectorContext,
-                                        nextFocus:
-                                            cubit.lastNameCubit.focusNode,
                                         isEnabled: !startLoading,
                                         fieldLabel: 'firstname',
                                       ),
@@ -435,10 +431,6 @@ class CreateAccountScreen extends StatelessWidget {
                                     children: [
                                       NameFormField(
                                         cubit: cubit.lastNameCubit,
-                                        fullPageContextForFocusNodes:
-                                            blocSelectorContext,
-                                        nextFocus:
-                                            cubit.passwordCubit.focusNode,
                                         isEnabled: !startLoading,
                                         fieldLabel: "lastname",
                                       ),
@@ -463,11 +455,6 @@ class CreateAccountScreen extends StatelessWidget {
                                     children: [
                                       PasswordFormField(
                                         cubit: cubit.passwordCubit,
-                                        fullPageContextForFocusNodes:
-                                            blocSelectorContext,
-                                        nextFocus: cubit
-                                            .confirmPasswordCubit
-                                            .focusNode,
                                         isEnabled: !startLoading,
                                         isConfirmPassword: false,
                                       ),
@@ -488,9 +475,6 @@ class CreateAccountScreen extends StatelessWidget {
                                     children: [
                                       PasswordFormField(
                                         cubit: cubit.confirmPasswordCubit,
-                                        fullPageContextForFocusNodes:
-                                            blocSelectorContext,
-                                        nextFocus: cubit.phoneCubit.focusNode,
                                         isEnabled: !startLoading,
                                         isConfirmPassword: true,
                                       ),
@@ -528,6 +512,7 @@ class CreateAccountScreen extends StatelessWidget {
                                                   : isPhoneVerified
                                                   ? false
                                                   : true,
+                                              fullFormContextForFocusNodes: verifyPhoneButtonContext,
                                             ),
                                             SizedBox(height: 5.h),
                                             SharedButton(
@@ -853,9 +838,6 @@ class CreateAccountScreen extends StatelessWidget {
                                               animate: cubit.performAnimation,
                                               child: LocationFormField(
                                                 cubit: cubit.locationCubit,
-                                                fullPageContextForFocusNodes:
-                                                    locationBuilderContext,
-                                                nextFocus: null,
                                                 isEnabled: startLoading
                                                     ? false
                                                     : userLocationModel

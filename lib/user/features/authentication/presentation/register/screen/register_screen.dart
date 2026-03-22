@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 import 'package:scrollable_tab_view/scrollable_tab_view.dart';
 import 'package:shopping/shared/utils/color_manager.dart';
 import 'package:shopping/shared/utils/text_styles.dart';
-import 'package:shopping/user/core/app_cubit/presentation/controller/app_states.dart';
 import 'package:shopping/user/core/constants.dart';
 import 'package:shopping/user/core/routes.dart';
 import 'package:shopping/shared/components/shared_button.dart';
@@ -15,7 +14,7 @@ import 'package:shopping/user/features/authentication/presentation/register/cont
 import 'package:shopping/user/features/authentication/presentation/register/controller/register_states.dart';
 import '../../../../../../shared/app_constants.dart';
 import '../../../../../../shared/components/custom_slide_fade_in_animation.dart';
-import '../../../../../../shared/text_form_fields/create_account_email/create_account_email_form_field.dart';
+import '../../../../../../shared/text_form_fields/conditional_email/conditional_email_form_field.dart';
 import '../../../../../../shared/text_form_fields/email/email_form_field.dart';
 import '../../../../../../shared/text_form_fields/password/password_form_field.dart';
 import '../../check_email/screen/check_mail_screen.dart';
@@ -251,11 +250,6 @@ class RegisterScreen extends StatelessWidget {
                                       animate: cubit.performTheAnimation,
                                       child: EmailFormField(
                                         cubit: cubit.emailFormFieldCubit,
-                                        fullPageContextForFocusNodes:
-                                            tabBarViewContext,
-                                        nextFocus: cubit
-                                            .passwordFormFieldCubit
-                                            .focusNode,
                                         isEnabled:
                                             !formBlocSelectorModel.startLoading,
                                       ),
@@ -270,9 +264,6 @@ class RegisterScreen extends StatelessWidget {
                                       animate: cubit.performTheAnimation,
                                       child: PasswordFormField(
                                         cubit: cubit.passwordFormFieldCubit,
-                                        fullPageContextForFocusNodes:
-                                            tabBarViewContext,
-                                        nextFocus: null,
                                         isEnabled:
                                             !formBlocSelectorModel.startLoading,
                                         isConfirmPassword: false,
@@ -438,10 +429,9 @@ class RegisterScreen extends StatelessWidget {
                                       slideAxis: SlideAxis.x,
                                       slideFromOffset: 0.1,
                                       animate: cubit.performTheAnimation,
-                                      child: CreateAccountEmailFormField(
+                                      child: ConditionalEmailFormField(
                                         cubit: cubit.createAccountEmailCubit,
-                                        isEnabled:
-                                            !formBlocSelectorModel.startLoading,
+                                        isEnabled: !formBlocSelectorModel.startLoading,
                                       ),
                                     ),
                                     SizedBox(height: 8.h),

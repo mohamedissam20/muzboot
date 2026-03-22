@@ -49,6 +49,7 @@ class SubmitOfferCubit extends Cubit<SubmitOfferStates> {
   PriceFormFieldCubit offerPrice = admin_di.sl<PriceFormFieldCubit>();
   PriceFormFieldCubit offerOldPrice = admin_di.sl<PriceFormFieldCubit>();
   TextEditingController descriptionController = TextEditingController();
+  FocusNode descriptionFocusNode = FocusNode();
   int maxPieces = 1;
   bool offerExpirationDateShake = false;
 

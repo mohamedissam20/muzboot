@@ -12,12 +12,10 @@ import 'cubit/password_form_field_states.dart';
 
 class PasswordFormField extends StatelessWidget {
   final PasswordFormFieldCubit cubit;
-  final BuildContext fullPageContextForFocusNodes;
-  final FocusNode? nextFocus;
   final bool isEnabled;
   final bool isConfirmPassword;
 
-  const PasswordFormField({super.key, required this.cubit, required this.fullPageContextForFocusNodes, required this.nextFocus, required this.isEnabled,required this.isConfirmPassword});
+  const PasswordFormField({super.key, required this.cubit,required this.isEnabled,required this.isConfirmPassword});
 
   @override
   Widget build(BuildContext _) {
@@ -52,9 +50,6 @@ class PasswordFormField extends StatelessWidget {
                       return "Password length can't be < 6";
                     }
                     return null;
-                  },
-                  onFieldSubmitted: (_){
-                    cubit.onFieldSubmitted(nextFocus: nextFocus, context: fullPageContextForFocusNodes);
                   },
                   onChanged: (String _ )=> cubit.onFieldChange(),
                   enabled: isEnabled,

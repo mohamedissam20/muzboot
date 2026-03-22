@@ -12,11 +12,9 @@ import 'cubit/location_form_field_states.dart';
 
 class LocationFormField extends StatelessWidget {
   final LocationFormFieldCubit cubit;
-  final BuildContext fullPageContextForFocusNodes;
-  final FocusNode? nextFocus;
   final bool isEnabled;
 
-  const LocationFormField({super.key, required this.cubit, required this.fullPageContextForFocusNodes, required this.nextFocus, required this.isEnabled});
+  const LocationFormField({super.key, required this.cubit,required this.isEnabled});
 
   @override
   Widget build(BuildContext _) {
@@ -44,9 +42,6 @@ class LocationFormField extends StatelessWidget {
                     return "Location can't be empty";
                   }
                   return null;
-                },
-                onFieldSubmitted: (_){
-                  cubit.onFieldSubmitted(nextFocus: nextFocus, context: fullPageContextForFocusNodes);
                 },
                 onChanged: (String _ )=> cubit.onFieldChange(),
                 enabled: isEnabled,

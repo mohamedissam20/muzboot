@@ -63,20 +63,5 @@ class PasswordFormFieldCubit extends Cubit<PasswordFormFieldStates> {
     });
   }
 
-  void onFieldSubmitted({required FocusNode? nextFocus,required BuildContext context}){
-    if(formKey.currentState != null)
-    {
-      if(formKey.currentState!.validate()){
-        nextFocus == null ?
-        FocusScope.of(context).unfocus()
-            :
-        FocusScope.of(context).requestFocus(nextFocus);
-      }
-      else{
-        onSubmitInvalidForm();
-      }
-    }
-  }
-
   void passwordVisibilityToggle()=>emit(state.copyWith(isVisiblePassword: !state.isVisiblePassword,));
 }

@@ -4,6 +4,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:shopping/shared/network_services/get_cart_items_helper.dart';
 import 'package:shopping/shared/network_services/increase_cart_product_quantity_helper.dart';
 import 'package:shopping/shared/network_services/remove_from_cart_helper.dart';
+import 'package:shopping/shared/text_form_fields/conditional_email/controller/conditional_email_form_field_cubit.dart';
 import 'package:shopping/user/core/app_cubit/presentation/controller/app_cubit.dart';
 import 'package:shopping/shared/network_services/check_email_existence_helper.dart';
 import 'package:shopping/shared/network_services/create_account_helper.dart';
@@ -119,7 +120,6 @@ import '../shared/network_services/dio_inspector.dart';
 import '../shared/network_services/get_banners_helper.dart';
 import '../shared/network_services/increase_cart_offer_quantity_helper.dart';
 import '../shared/network_services/refresh_token_helper.dart';
-import '../shared/text_form_fields/create_account_email/cubit/create_account_email_cubit.dart';
 import '../shared/text_form_fields/forget_password_email/cubit/forget_password_email_cubit.dart';
 import 'package:shopping/shared/features/get_item/domain/use_cases/get_offer_use_case.dart';
 import 'package:shopping/shared/features/get_item/domain/use_cases/get_product_use_case.dart';
@@ -1413,7 +1413,7 @@ Future<void> init() async {
   // Form fields
   sl.registerFactory<EmailFormFieldCubit>(() => EmailFormFieldCubit());
   sl.registerFactory<PasswordFormFieldCubit>(() => PasswordFormFieldCubit());
-  sl.registerFactory<CreateAccountEmailCubit>(() => CreateAccountEmailCubit());
+  sl.registerFactory<ConditionalEmailFormFieldCubit>(() => ConditionalEmailFormFieldCubit());
   sl.registerFactory<ForgetPasswordEmailCubit>(
     () => ForgetPasswordEmailCubit(),
   );

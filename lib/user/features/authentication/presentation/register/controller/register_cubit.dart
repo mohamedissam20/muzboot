@@ -3,7 +3,6 @@ import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/shared/failures/dio_failures.dart';
 import 'package:shopping/shared/failures/unknown_failure.dart';
-import 'package:shopping/shared/text_form_fields/create_account_email/cubit/create_account_email_cubit.dart';
 import 'package:shopping/shared/components/toast.dart';
 import 'package:shopping/shared/shared_entities_and_models/login_or_sign_up/login_or_sign_up_result_entity.dart';
 import 'package:shopping/shared/features/authentication/domain/use_cases/check_email_existing_use_case.dart';
@@ -12,6 +11,7 @@ import 'package:shopping/shared/features/authentication/domain/use_cases/delete_
 import 'package:shopping/shared/features/authentication/domain/use_cases/get_likes_use_case.dart';
 import 'package:shopping/shared/features/authentication/domain/use_cases/get_user_use_case.dart';
 import 'package:shopping/shared/features/authentication/domain/use_cases/login_with_email_and_password_use_case.dart';
+import 'package:shopping/shared/text_form_fields/conditional_email/controller/conditional_email_form_field_cubit.dart';
 import 'package:shopping/user/features/authentication/presentation/register/controller/register_states.dart';
 import '../../../../../../shared/app_constants.dart';
 import '../../../../../core/constants.dart';
@@ -44,8 +44,8 @@ class RegisterCubit extends Cubit<RegisterStates> {
       .sl<EmailFormFieldCubit>();
   final PasswordFormFieldCubit passwordFormFieldCubit = user_di
       .sl<PasswordFormFieldCubit>();
-  final CreateAccountEmailCubit createAccountEmailCubit = user_di
-      .sl<CreateAccountEmailCubit>();
+  final ConditionalEmailFormFieldCubit createAccountEmailCubit = user_di
+      .sl<ConditionalEmailFormFieldCubit>();
 
   CancelToken? cancelLoginToken;
   CancelToken? cancelCheckEmailExistenceToken;

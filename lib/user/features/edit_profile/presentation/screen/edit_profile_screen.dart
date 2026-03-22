@@ -602,11 +602,6 @@ class EditProfileScreen extends StatelessWidget {
                                     SizedBox(height: 8.h),
                                     NameFormField(
                                       cubit: cubit.firstnameFormFieldCubit,
-                                      fullPageContextForFocusNodes:
-                                          blocSelectorContext,
-                                      nextFocus: cubit
-                                          .lastnameFormFieldCubit
-                                          .focusNode,
                                       isEnabled: !backModel.startLoading,
                                       fieldLabel: "firstname",
                                       editProfileCubit: cubit,
@@ -624,10 +619,6 @@ class EditProfileScreen extends StatelessWidget {
                                     SizedBox(height: 8.h),
                                     NameFormField(
                                       cubit: cubit.lastnameFormFieldCubit,
-                                      fullPageContextForFocusNodes:
-                                          blocSelectorContext,
-                                      nextFocus:
-                                          cubit.phoneFormFieldCubit.focusNode,
                                       isEnabled: !backModel.startLoading,
                                       fieldLabel: "lastname",
                                       editProfileCubit: cubit,
@@ -656,6 +647,7 @@ class EditProfileScreen extends StatelessWidget {
                                       isEnabled: !backModel.startLoading,
                                       editProfileCubit: cubit,
                                       verifiedPhones: cubit.verifiedPhones,
+                                      fullFormContextForFocusNodes: blocSelectorContext,
                                     ),
                                   ],
                                 ),

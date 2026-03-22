@@ -14,8 +14,6 @@ import 'cubit/email_form_field_states.dart';
 
 class EmailFormField extends StatelessWidget {
   final EmailFormFieldCubit cubit;
-  final BuildContext fullPageContextForFocusNodes;
-  final FocusNode? nextFocus;
   final bool isEnabled;
   final SpecialConditionEntity? specialCondition;
   final String? labelText;
@@ -23,8 +21,6 @@ class EmailFormField extends StatelessWidget {
   const EmailFormField({
     super.key,
     required this.cubit,
-    required this.fullPageContextForFocusNodes,
-    required this.nextFocus,
     required this.isEnabled,
     this.specialCondition,
     this.labelText,
@@ -74,12 +70,6 @@ class EmailFormField extends StatelessWidget {
                     return specialCondition!.message;
                   }
                   return null;
-                },
-                onFieldSubmitted: (_) {
-                  cubit.onFieldSubmitted(
-                    nextFocus: nextFocus,
-                    context: fullPageContextForFocusNodes,
-                  );
                 },
                 onChanged: (String _) => cubit.onFieldChange(),
                 enabled: isEnabled,

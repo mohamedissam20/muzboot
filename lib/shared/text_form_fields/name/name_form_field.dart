@@ -13,8 +13,6 @@ import 'cubit/name_form_field_states.dart';
 
 class NameFormField extends StatelessWidget {
   final NameFormFieldCubit cubit;
-  final BuildContext fullPageContextForFocusNodes;
-  final FocusNode? nextFocus;
   final bool isEnabled;
   final String fieldLabel;
   final EditProfileCubit? editProfileCubit;
@@ -23,8 +21,6 @@ class NameFormField extends StatelessWidget {
   const NameFormField({
     super.key,
     required this.cubit,
-    required this.fullPageContextForFocusNodes,
-    required this.nextFocus,
     required this.isEnabled,
     required this.fieldLabel,
     this.editProfileCubit,
@@ -65,12 +61,6 @@ class NameFormField extends StatelessWidget {
                     return "$fieldLabel can't be empty";
                   }
                   return null;
-                },
-                onFieldSubmitted: (_) {
-                  cubit.onFieldSubmitted(
-                    nextFocus: nextFocus,
-                    context: fullPageContextForFocusNodes,
-                  );
                 },
                 onChanged: (String value) {
                   cubit.onFieldChange(

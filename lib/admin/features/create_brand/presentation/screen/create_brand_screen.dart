@@ -140,9 +140,7 @@ class CreateBrandScreen extends StatelessWidget {
                             Expanded(
                               child: EmailFormField(
                                 cubit: cubit.brandEmailCubit,
-                                fullPageContextForFocusNodes: willPopContext,
                                 labelText: "Brand Email",
-                                nextFocus: cubit.brandEmailCubit.focusNode,
                                 isEnabled: !startLoading,
                               ),
                             ),
@@ -152,6 +150,8 @@ class CreateBrandScreen extends StatelessWidget {
                                 cubit: cubit.brandPhoneCubit,
                                 labelText: "Brand Phone",
                                 isEnabled: !startLoading,
+                                fullFormContextForFocusNodes: willPopContext,
+                                nextFocus: cubit.brandDescriptionFocusNode,
                               ),
                             ),
                           ],

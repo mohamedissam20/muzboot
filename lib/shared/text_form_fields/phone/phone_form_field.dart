@@ -20,6 +20,8 @@ class PhoneFormField extends StatelessWidget {
   final EditProfileCubit? editProfileCubit;
   final List<String>? verifiedPhones;
   final String? labelText;
+  final BuildContext fullFormContextForFocusNodes;
+  final FocusNode? nextFocus;
 
   const PhoneFormField({
     super.key,
@@ -28,6 +30,8 @@ class PhoneFormField extends StatelessWidget {
     this.editProfileCubit,
     this.verifiedPhones,
     this.labelText,
+    required this.fullFormContextForFocusNodes,
+    this.nextFocus,
   });
 
   @override
@@ -104,10 +108,6 @@ class PhoneFormField extends StatelessWidget {
                         return "This phone is already exists";
                       }
                       return null;
-                    },
-                    onSubmitted: (_) {
-                      FocusScope.of(phoneFormBuilderContext).unfocus();
-                      // cubit.onFieldSubmitted(nextFocus: nextFocus, context: fullPageContextForFocusNodes);
                     },
                     onChanged: (PhoneNumber value) {
                       cubit.onChangePhone(

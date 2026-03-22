@@ -58,8 +58,8 @@ class CreateBrandCubit extends Cubit<CreateBrandStates> {
   final PhoneFormFieldCubit brandPhoneCubit = admin_di
       .sl<PhoneFormFieldCubit>();
 
-  final TextEditingController brandDescriptionController =
-  TextEditingController();
+  final TextEditingController brandDescriptionController = TextEditingController();
+  final FocusNode brandDescriptionFocusNode = FocusNode();
 
   bool locationShake = false;
 

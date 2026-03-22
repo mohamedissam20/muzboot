@@ -52,6 +52,7 @@ class AddProductCubit extends Cubit<AddProductStates> {
   bool imageShake = false;
 
   TextEditingController descriptionController = TextEditingController();
+  FocusNode descriptionFocusNode = FocusNode();
 
   PageController pageController = PageController();
 

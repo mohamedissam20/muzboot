@@ -424,11 +424,6 @@ class SubmitOfferScreen extends StatelessWidget {
                             ),
                           ],
                         ),
-                        NotesOrDescriptionTextField(
-                          controller: cubit.descriptionController,
-                          enable: !submitting,
-                          label: "offer description (optional)",
-                        ),
                         SizedBox(height: 10.h),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.start,
@@ -457,6 +452,11 @@ class SubmitOfferScreen extends StatelessWidget {
                               ),
                             ),
                           ],
+                        ),
+                        NotesOrDescriptionTextField(
+                          controller: cubit.descriptionController,
+                          enable: !submitting,
+                          label: "offer description (optional)",
                         ),
                         SizedBox(height: 10.h),
                         BlocSelector<SubmitOfferCubit, SubmitOfferStates, bool>(

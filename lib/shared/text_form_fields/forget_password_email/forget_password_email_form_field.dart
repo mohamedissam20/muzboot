@@ -73,9 +73,6 @@ class ForgetPasswordEmailFormField extends StatelessWidget {
                       }
                       return null;
                     },
-                    onFieldSubmitted: (_) {
-                      // cubit.onFieldSubmitted(nextFocus: nextFocus, context: fullPageContextForFocusNodes);
-                    },
                     onChanged: (String _) => cubit.onFieldChange(),
                     enabled: isEnabled,
                     inputFormatters: [EmailTextInputFormatter()],

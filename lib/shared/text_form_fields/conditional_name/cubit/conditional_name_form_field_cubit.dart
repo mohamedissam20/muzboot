@@ -66,19 +66,4 @@ class ConditionalNameFormFieldCubit extends Cubit<ConditionalNameFormFieldStates
       shake = false;
     });
   }
-
-  void onFieldSubmitted({required FocusNode? nextFocus,required BuildContext context}){
-    if(formKey.currentState != null)
-    {
-      if(formKey.currentState!.validate()){
-        nextFocus == null ?
-        FocusScope.of(context).unfocus()
-            :
-        FocusScope.of(context).requestFocus(nextFocus);
-      }
-      else{
-        onSubmitInvalidForm();
-      }
-    }
-  }
 }

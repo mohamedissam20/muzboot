@@ -64,9 +64,6 @@ class PriceFormField extends StatelessWidget {
                   }
                   return null;
                 },
-                onFieldSubmitted: (_) {
-                  FocusScope.of(priceFormBuilderContext).unfocus();
-                },
                 onChanged: (String value) {
                   cubit.onFieldChange();
                 },

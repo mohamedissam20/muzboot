@@ -316,22 +316,4 @@ class PhoneFormFieldCubit extends Cubit<PhoneFormFieldStates> {
       shake = false;
     });
   }
-
-  // void onFieldSubmitted({required FocusNode? nextFocus,required BuildContext context}){
-  //
-  //   isExistsPhone = false;
-  //
-  //   if(formKey.currentState != null)
-  //   {
-  //     if(formKey.currentState!.validate()){
-  //       nextFocus == null ?
-  //       FocusScope.of(context).unfocus()
-  //           :
-  //       FocusScope.of(context).requestFocus(nextFocus);
-  //     }
-  //     else {
-  //       onSubmitInvalidForm();
-  //     }
-  //   }
-  // }
 }
