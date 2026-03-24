@@ -1,11 +1,8 @@
 import 'package:shopping/shared/text_form_fields/shake.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../user/features/edit_profile/presentation/controller/edit_profile_cubit.dart';
 import '../../utils/color_manager.dart';
-import '../../utils/text_styles.dart';
-import '../../app_constants.dart';
 import '../../utils/restricted_names.dart';
 import '../shared_field_components.dart';
 import 'cubit/name_form_field_cubit.dart';
@@ -42,15 +39,11 @@ class NameFormField extends StatelessWidget {
                 controller: cubit.controller,
                 focusNode: cubit.focusNode,
                 textAlignVertical: SharedFieldComponents.textAlignVertical,
-                style: TextStyles.font14Regular(context: nameFormBuilderContext)
-                    .copyWith(
-                      color: isValidField
-                          ? ColorManager.themeReverseColor(
-                              context: nameFormBuilderContext,
-                            )
-                          : ColorManager.error(context: nameFormBuilderContext),
-                    ),
-                cursorColor: ColorManager.appMainColor(
+                style: SharedFieldComponents.fieldStyle(
+                  context: nameFormBuilderContext,
+                  isValidField: isValidField,
+                ),
+                cursorColor: SharedFieldComponents.cursorColor(
                   context: nameFormBuilderContext,
                 ),
                 cursorHeight: SharedFieldComponents.cursorHeight,
@@ -70,32 +63,11 @@ class NameFormField extends StatelessWidget {
                 },
                 enabled: isEnabled,
                 inputFormatters: [RestrictedNames()],
-                decoration: InputDecoration(
-                  isDense: true,
-                  filled: true,
-                  isCollapsed: true,
-                  fillColor: SharedFieldComponents.formFieldFillColor(
-                    isEnabled: isEnabled,
-                    context: nameFormBuilderContext,
-                  ),
-                  enabledBorder: SharedFieldComponents.enableBorder(
-                    context: nameFormBuilderContext,
-                    isValidField: isValidField,
-                  ),
-                  focusedBorder: SharedFieldComponents.focusedBorder(
-                    context: nameFormBuilderContext,
-                    isValidField: isValidField,
-                  ),
-                  border: SharedFieldComponents.border(),
-                  disabledBorder: SharedFieldComponents.disabledBorder(
-                    context: nameFormBuilderContext,
-                  ),
-                  prefixIconConstraints: BoxConstraints(
-                    minHeight: AppConstants.formFieldsAndButtonsHeight,
-                    minWidth: 33.r,
-                    maxHeight: AppConstants.formFieldsAndButtonsHeight,
-                    maxWidth: 33.r,
-                  ),
+                decoration: SharedFieldComponents.decoration(
+                  context: nameFormBuilderContext,
+                  isValidField: isValidField,
+                  isEnabled: isEnabled,
+                  labelText: fieldLabel,
                   prefixIcon: Icon(
                     fieldLabel == "firstname"
                         ? Icons.person
@@ -108,19 +80,6 @@ class NameFormField extends StatelessWidget {
                           )
                         : ColorManager.error(context: nameFormBuilderContext),
                   ),
-                  labelText: fieldLabel,
-                  labelStyle:
-                      TextStyles.font14Regular(
-                        context: nameFormBuilderContext,
-                      ).copyWith(
-                        color: isValidField
-                            ? ColorManager.themeReverseColor(
-                                context: nameFormBuilderContext,
-                              )
-                            : ColorManager.error(
-                                context: nameFormBuilderContext,
-                              ),
-                      ),
                 ),
               ),
             ),

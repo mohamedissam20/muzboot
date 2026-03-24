@@ -1,24 +1,32 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:shopping/shared/utils/color_manager.dart';
-import 'package:shopping/shared/utils/text_styles.dart';
 import 'package:shopping/shared/text_form_fields/shared_field_components.dart';
+import '../utils/color_manager.dart';
+import '../utils/text_styles.dart';
 
 class NotesOrDescriptionTextField extends StatelessWidget {
   final TextEditingController controller;
   final bool enable;
   final String label;
 
-  const NotesOrDescriptionTextField({super.key, required this.controller, required this.enable, required this.label});
+  const NotesOrDescriptionTextField({
+    super.key,
+    required this.controller,
+    required this.enable,
+    required this.label,
+  });
 
   @override
   Widget build(BuildContext navigationContext) {
     return TextField(
-      textAlignVertical: TextAlignVertical.center,
+      textAlignVertical: SharedFieldComponents.textAlignVertical,
       maxLines: 3,
-      style: TextStyles.font13Bold(context: navigationContext),
+      style: SharedFieldComponents.fieldStyle(
+        context: navigationContext,
+        isValidField: true, // Assuming always valid for this simple field
+      ),
       enabled: enable,
-      cursorColor: Colors.green,
+      cursorColor: SharedFieldComponents.cursorColor(context: navigationContext),
+      cursorHeight: SharedFieldComponents.cursorHeight,
       keyboardType: TextInputType.text,
       onTapOutside: (_) {
         FocusScope.of(navigationContext).unfocus();
@@ -28,23 +36,14 @@ class NotesOrDescriptionTextField extends StatelessWidget {
       },
       controller: controller,
       autofocus: false,
-      decoration: InputDecoration(
-        isDense: true,
-        filled: true,
-        enabled: enable,
-        fillColor: SharedFieldComponents.formFieldFillColor(isEnabled: enable, context: navigationContext),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10.r),
-          borderSide: BorderSide(color: ColorManager.grey(context: navigationContext)),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10.r),
-          borderSide: BorderSide(color: ColorManager.appMainColor(context: navigationContext)),
-        ),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10.r)),
+      decoration: SharedFieldComponents.decoration(
+        context: navigationContext,
+        isValidField: true,
+        isEnabled: enable,
         hintText: label,
-        hintStyle: TextStyles.font14Regular(context: navigationContext).copyWith(color: ColorManager.themeReverseColor(context: navigationContext)),
-        hintMaxLines: 3,
+        hintStyle: TextStyles.font14Regular(context: navigationContext).copyWith(
+          color: ColorManager.themeReverseColor(context: navigationContext),
+        ),
       ),
     );
   }

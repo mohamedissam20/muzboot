@@ -1,13 +1,10 @@
-import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl_phone_field/countries.dart';
-import 'package:intl_phone_field/intl_phone_field.dart';
-import 'package:intl_phone_field/phone_number.dart';
-import 'package:shopping/shared/utils/text_styles.dart';
+import 'package:shopping/shared/app_constants.dart';
+import 'package:shopping/shared/components/custom_country_picker/cubit/countries.dart';
+import 'package:shopping/shared/components/custom_country_picker/presentation/widgets/custom_country_picker_button.dart';
 import 'package:shopping/user/features/edit_profile/presentation/controller/edit_profile_cubit.dart';
-import '../../utils/color_manager.dart';
-import '../../app_constants.dart';
+import 'package:equatable/equatable.dart';
 import '../../utils/only_english_digits_for_phone.dart';
 import '../shake.dart';
 import '../shared_field_components.dart';
@@ -38,86 +35,62 @@ class PhoneFormField extends StatelessWidget {
   Widget build(BuildContext _) {
     return BlocProvider.value(
       value: cubit,
-      child: BlocSelector<PhoneFormFieldCubit, PhoneFormFieldStates, PhoneBlocSelectorModel>(
-        selector: (PhoneFormFieldStates state) => PhoneBlocSelectorModel(
-          isValidField: state.isValidField,
-          countryCode: state.countryCode,
-          writtenPhoneLength: state.writtenPhoneLength,
-          finalNumberLength: state.finalNumberLength,
-          countryKey: state.countryKey,
-        ),
-        builder:
-            (
-              BuildContext phoneFormBuilderContext,
-              PhoneBlocSelectorModel phoneBlocSelectorModel,
-            ) {
-              return ShakeWidget(
-                shake: cubit.shake,
-                child: Form(
-                  key: cubit.formKey,
-                  child: IntlPhoneField(
-                    disableLengthCheck: true,
-                    controller: cubit.controller,
-                    focusNode: cubit.focusNode,
-                    dropdownTextStyle:
-                        TextStyles.font14Regular(
-                          context: phoneFormBuilderContext,
-                        ).copyWith(
-                          color: phoneBlocSelectorModel.isValidField
-                              ? ColorManager.themeReverseColor(
-                                  context: phoneFormBuilderContext,
-                                )
-                              : ColorManager.error(
-                                  context: phoneFormBuilderContext,
-                                ),
-                        ),
-                    keyboardType: TextInputType.phone,
-                    initialCountryCode: phoneBlocSelectorModel.countryCode,
-                    autovalidateMode: AutovalidateMode.disabled,
-                    textAlignVertical: SharedFieldComponents.textAlignVertical,
-                    style:
-                        TextStyles.font14Regular(
-                          context: phoneFormBuilderContext,
-                        ).copyWith(
-                          color: phoneBlocSelectorModel.isValidField
-                              ? ColorManager.themeReverseColor(
-                                  context: phoneFormBuilderContext,
-                                )
-                              : ColorManager.error(
-                                  context: phoneFormBuilderContext,
-                                ),
-                        ),
-                    cursorColor: ColorManager.appMainColor(
+      child:
+          BlocSelector<
+            PhoneFormFieldCubit,
+            PhoneFormFieldStates,
+            PhoneBlocSelectorModel
+          >(
+            selector: (PhoneFormFieldStates state) => PhoneBlocSelectorModel(
+              isValidField: state.isValidField,
+              countryCode: state.countryCode,
+              writtenPhoneLength: state.writtenPhoneLength,
+              finalNumberLength: state.finalNumberLength,
+              countryKey: state.countryKey,
+            ),
+            builder:
+                (
+                  BuildContext phoneFormBuilderContext,
+                  PhoneBlocSelectorModel phoneBlocSelectorModel,
+                ) {
+                  return ShakeWidget(
+                    shake: cubit.shake,
+                    child: Form(
+                      key: cubit.formKey,
+                      child: TextFormField(
+                        controller: cubit.controller,
+                        focusNode: cubit.focusNode,
+                        keyboardType: TextInputType.phone,
+                        autovalidateMode: AutovalidateMode.disabled,
+                        textAlignVertical: SharedFieldComponents.textAlignVertical,
+                    style: SharedFieldComponents.fieldStyle(
+                      context: phoneFormBuilderContext,
+                      isValidField: phoneBlocSelectorModel.isValidField,
+                    ),
+                    cursorColor: SharedFieldComponents.cursorColor(
                       context: phoneFormBuilderContext,
                     ),
                     cursorHeight: SharedFieldComponents.cursorHeight,
                     textInputAction: TextInputAction.next,
-                    validator: (PhoneNumber? value) {
-                      if (value == null) {
-                        return "Email can't be empty";
+                    validator: (String? value) {
+                      if (value == null || value.isEmpty) {
+                        return "Phone number can't be empty";
                       }
                       if (!cubit.isValidPhoneLength) {
                         return "Invalid phone number length";
                       }
                       if (!cubit.isValidPhoneNumber(
-                        countryCode: cubit.state.countryCode,
+                        countryCode: phoneBlocSelectorModel.countryCode,
                       )) {
                         return "Invalid phone number";
                       }
                       if (cubit.isExistsPhone == true) {
-                        return "This phone is already exists";
+                        return "This phone already exists";
                       }
                       return null;
                     },
-                    onChanged: (PhoneNumber value) {
+                    onChanged: (String value) {
                       cubit.onChangePhone(
-                        editProfileCubit: editProfileCubit,
-                        verifiedPhones: verifiedPhones,
-                      );
-                    },
-                    onCountryChanged: (Country country) {
-                      cubit.changePhoneCountry(
-                        country: country,
                         editProfileCubit: editProfileCubit,
                         verifiedPhones: verifiedPhones,
                       );
@@ -130,7 +103,8 @@ class PhoneFormField extends StatelessWidget {
                                     .countryCode] ==
                                 null
                             ? 10
-                            : cubit.countriesAndLengths[phoneBlocSelectorModel
+                            : cubit
+                                  .countriesAndLengths[phoneBlocSelectorModel
                                   .countryCode]![cubit
                                       .countriesAndLengths[phoneBlocSelectorModel
                                           .countryCode]!
@@ -138,89 +112,39 @@ class PhoneFormField extends StatelessWidget {
                                   1],
                       ),
                     ],
-                    showCountryFlag: false,
-                    dropdownIcon: Icon(
-                      Icons.arrow_drop_down,
-                      color: phoneBlocSelectorModel.isValidField
-                          ? Theme.of(
-                              phoneFormBuilderContext,
-                            ).textTheme.bodyMedium!.color
-                          : ColorManager.error(
-                              context: phoneFormBuilderContext,
-                            ),
-                      size: 0,
-                    ),
-                    decoration: InputDecoration(
-                      isDense: true,
-                      filled: true,
-                      isCollapsed: true,
-                      fillColor: SharedFieldComponents.formFieldFillColor(
-                        isEnabled: isEnabled,
-                        context: phoneFormBuilderContext,
-                      ),
-                      enabledBorder: SharedFieldComponents.enableBorder(
-                        context: phoneFormBuilderContext,
-                        isValidField: phoneBlocSelectorModel.isValidField,
-                      ),
-                      focusedBorder: SharedFieldComponents.focusedBorder(
-                        context: phoneFormBuilderContext,
-                        isValidField: phoneBlocSelectorModel.isValidField,
-                      ),
-                      border: SharedFieldComponents.border(),
-                      disabledBorder: SharedFieldComponents.disabledBorder(
-                        context: phoneFormBuilderContext,
-                      ),
+                    decoration: SharedFieldComponents.decoration(
+                      context: phoneFormBuilderContext,
+                      isValidField: phoneBlocSelectorModel.isValidField,
+                      isEnabled: isEnabled,
+                      labelText: labelText ?? "whatsapp",
                       prefixIconConstraints: BoxConstraints(
                         minHeight: AppConstants.formFieldsAndButtonsHeight,
                         maxHeight: AppConstants.formFieldsAndButtonsHeight,
                       ),
-                      prefixIcon: Icon(
-                        Icons.phone_outlined,
-                        color: phoneBlocSelectorModel.isValidField
-                            ? Theme.of(
-                                phoneFormBuilderContext,
-                              ).textTheme.bodyMedium!.color
-                            : ColorManager.error(
-                                context: phoneFormBuilderContext,
-                              ),
+                      prefixIcon: CustomCountryPickerButton(
+                        languageCode: 'en', // Can be dynamic if needed
+                        initialCountryCode: phoneBlocSelectorModel.countryCode,
+                        onCountryChanged: (Country country) {
+                          cubit.changePhoneCountry(
+                            country: country,
+                            editProfileCubit: editProfileCubit,
+                            verifiedPhones: verifiedPhones,
+                          );
+                        },
                       ),
-                      labelText: labelText ?? "whatsapp",
-                      labelStyle:
-                          TextStyles.font14Regular(
-                            context: phoneFormBuilderContext,
-                          ).copyWith(
-                            color: phoneBlocSelectorModel.isValidField
-                                ? ColorManager.themeReverseColor(
-                                    context: phoneFormBuilderContext,
-                                  )
-                                : ColorManager.error(
-                                    context: phoneFormBuilderContext,
-                                  ),
-                          ),
-                      suffixText:
-                          "${phoneBlocSelectorModel.writtenPhoneLength}/${phoneBlocSelectorModel.finalNumberLength}  ",
-                      suffixStyle:
-                          TextStyles.font14Regular(
-                            context: phoneFormBuilderContext,
-                          ).copyWith(
-                            color: phoneBlocSelectorModel.isValidField
-                                ? ColorManager.themeReverseColor(
-                                    context: phoneFormBuilderContext,
-                                  )
-                                : ColorManager.error(
-                                    context: phoneFormBuilderContext,
-                                  ),
-                          ),
-                      counterText: "",
-                      counterStyle: Theme.of(
-                        phoneFormBuilderContext,
-                      ).textTheme.bodyMedium!.copyWith(fontSize: 0),
+                      counter: Text(
+                        "${phoneBlocSelectorModel.writtenPhoneLength}/${phoneBlocSelectorModel.finalNumberLength} ",
+                        style: SharedFieldComponents.fieldStyle(
+                          context: phoneFormBuilderContext,
+                          isValidField: phoneBlocSelectorModel.isValidField,
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              );
-            },
-      ),
+                    ),
+                  );
+                },
+          ),
     );
   }
 }

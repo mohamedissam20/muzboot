@@ -8,17 +8,29 @@ import 'custom_country_picker_dialog.dart';
 class CustomCountryPickerButton extends StatelessWidget {
   final ValueChanged<Country>? onCountryChanged;
   final String languageCode;
+  final String? initialCountryCode;
 
   const CustomCountryPickerButton({
     super.key,
     this.onCountryChanged,
     this.languageCode = 'en',
+    this.initialCountryCode,
   });
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => CustomCountryPickerCubit(),
+      create: (context) {
+        final cubit = CustomCountryPickerCubit();
+        if (initialCountryCode != null) {
+          final initialCountry = countries.firstWhere(
+            (c) => c.code == initialCountryCode,
+            orElse: () => countries.firstWhere((c) => c.code == 'EG'),
+          );
+          cubit.selectCountry(initialCountry);
+        }
+        return cubit;
+      },
       child: BlocConsumer<CustomCountryPickerCubit, CustomCountryPickerStates>(
         listener: (context, state) {
           if (onCountryChanged != null) {
@@ -36,32 +48,37 @@ class CustomCountryPickerButton extends StatelessWidget {
                 ),
               );
               if (selected != null && onCountryChanged != null) {
-                // The listener will also fire, but we handle it explicitly if needed.
+                // The selectCountry call is already handled inside the dialog if we pass the same cubit
               }
             },
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
-                color: Colors.grey[100],
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.grey[300]!),
+                color: Colors.transparent,
+                borderRadius: BorderRadius.circular(8),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Image.asset(
-                    'assets/flags/${state.selectedCountry.code.toLowerCase()}.png',
-                    width: 24,
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: Image.asset(
+                      'assets/flags/${state.selectedCountry.code.toLowerCase()}.png',
+                      width: 24,
+                      errorBuilder: (context, error, stackTrace) => const Icon(Icons.flag, size: 24),
+                    ),
                   ),
                   const SizedBox(width: 8),
                   Text(
                     "+${state.selectedCountry.dialCode}",
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      fontSize: 16,
+                      fontSize: 14,
+                      color: Theme.of(context).textTheme.bodyMedium?.color,
                     ),
                   ),
-                  const Icon(Icons.arrow_drop_down, color: Colors.grey),
+                  const SizedBox(width: 4),
+                  const Icon(Icons.arrow_drop_down, color: Colors.grey, size: 18),
                 ],
               ),
             ),

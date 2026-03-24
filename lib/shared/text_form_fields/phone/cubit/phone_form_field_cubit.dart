@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
-import 'package:intl_phone_field/countries.dart';
+import 'package:shopping/shared/components/custom_country_picker/cubit/countries.dart';
 import 'package:shopping/user/features/edit_profile/presentation/controller/edit_profile_cubit.dart';
 import '../../../utils/is_valid_phone.dart';
 import 'phone_form_field_states.dart';

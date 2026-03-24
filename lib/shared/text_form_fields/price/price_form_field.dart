@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/shared/utils/english_price.dart';
-
 import '../../utils/color_manager.dart';
 import '../../utils/text_styles.dart';
 import '../../app_constants.dart';
@@ -37,19 +36,11 @@ class PriceFormField extends StatelessWidget {
                 controller: cubit.controller,
                 focusNode: cubit.focusNode,
                 textAlignVertical: SharedFieldComponents.textAlignVertical,
-                style:
-                    TextStyles.font14Regular(
-                      context: priceFormBuilderContext,
-                    ).copyWith(
-                      color: isValidField
-                          ? ColorManager.themeReverseColor(
-                              context: priceFormBuilderContext,
-                            )
-                          : ColorManager.error(
-                              context: priceFormBuilderContext,
-                            ),
-                    ),
-                cursorColor: ColorManager.appMainColor(
+                style: SharedFieldComponents.fieldStyle(
+                  context: priceFormBuilderContext,
+                  isValidField: isValidField,
+                ),
+                cursorColor: SharedFieldComponents.cursorColor(
                   context: priceFormBuilderContext,
                 ),
                 cursorHeight: SharedFieldComponents.cursorHeight,
@@ -69,32 +60,11 @@ class PriceFormField extends StatelessWidget {
                 },
                 enabled: isEnabled,
                 inputFormatters: [EnglishPrices()],
-                decoration: InputDecoration(
-                  isDense: true,
-                  filled: true,
-                  isCollapsed: true,
-                  fillColor: SharedFieldComponents.formFieldFillColor(
-                    isEnabled: isEnabled,
-                    context: priceFormBuilderContext,
-                  ),
-                  enabledBorder: SharedFieldComponents.enableBorder(
-                    context: priceFormBuilderContext,
-                    isValidField: isValidField,
-                  ),
-                  focusedBorder: SharedFieldComponents.focusedBorder(
-                    context: priceFormBuilderContext,
-                    isValidField: isValidField,
-                  ),
-                  border: SharedFieldComponents.border(),
-                  disabledBorder: SharedFieldComponents.disabledBorder(
-                    context: priceFormBuilderContext,
-                  ),
-                  prefixIconConstraints: BoxConstraints(
-                    minHeight: AppConstants.formFieldsAndButtonsHeight,
-                    minWidth: 33.r,
-                    maxHeight: AppConstants.formFieldsAndButtonsHeight,
-                    maxWidth: 33.r,
-                  ),
+                decoration: SharedFieldComponents.decoration(
+                  context: priceFormBuilderContext,
+                  isValidField: isValidField,
+                  isEnabled: isEnabled,
+                  labelText: "product price",
                   prefixIcon: Icon(
                     Icons.price_change,
                     color: isValidField
@@ -125,19 +95,6 @@ class PriceFormField extends StatelessWidget {
                       ),
                     ],
                   ),
-                  labelText: "product price",
-                  labelStyle:
-                      TextStyles.font14Regular(
-                        context: priceFormBuilderContext,
-                      ).copyWith(
-                        color: isValidField
-                            ? ColorManager.themeReverseColor(
-                                context: priceFormBuilderContext,
-                              )
-                            : ColorManager.error(
-                                context: priceFormBuilderContext,
-                              ),
-                      ),
                 ),
               ),
             ),

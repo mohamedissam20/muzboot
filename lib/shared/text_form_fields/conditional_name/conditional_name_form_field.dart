@@ -1,14 +1,11 @@
-import 'package:shopping/shared/utils/text_styles.dart';
-import 'package:shopping/shared/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';
-import 'package:shopping/shared/text_form_fields/conditional_name/cubit/conditional_name_form_field_states.dart';
 import 'package:shopping/shared/text_form_fields/shake.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:shopping/shared/text_form_fields/shared_field_components.dart';
+import 'package:shopping/shared/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';
+import 'package:shopping/shared/text_form_fields/conditional_name/cubit/conditional_name_form_field_states.dart';
 import 'package:shopping/shared/text_form_fields/special_condition_entity.dart';
 import '../../utils/color_manager.dart';
-import '../../app_constants.dart';
-import '../shared_field_components.dart';
 
 class ConditionalNameFormField extends StatelessWidget {
   final ConditionalNameFormFieldCubit cubit;
@@ -45,19 +42,11 @@ class ConditionalNameFormField extends StatelessWidget {
                     controller: cubit.controller,
                     focusNode: cubit.focusNode,
                     textAlignVertical: SharedFieldComponents.textAlignVertical,
-                    style:
-                        TextStyles.font14Regular(
-                          context: nameFormBuilderContext,
-                        ).copyWith(
-                          color: isValidField
-                              ? ColorManager.themeReverseColor(
-                                  context: nameFormBuilderContext,
-                                )
-                              : ColorManager.error(
-                                  context: nameFormBuilderContext,
-                                ),
-                        ),
-                    cursorColor: ColorManager.appMainColor(
+                    style: SharedFieldComponents.fieldStyle(
+                      context: nameFormBuilderContext,
+                      isValidField: isValidField,
+                    ),
+                    cursorColor: SharedFieldComponents.cursorColor(
                       context: nameFormBuilderContext,
                     ),
                     cursorHeight: SharedFieldComponents.cursorHeight,
@@ -83,32 +72,11 @@ class ConditionalNameFormField extends StatelessWidget {
                     inputFormatters: [
                       // RestrictedNames(),
                     ],
-                    decoration: InputDecoration(
-                      isDense: true,
-                      filled: true,
-                      isCollapsed: true,
-                      fillColor: SharedFieldComponents.formFieldFillColor(
-                        isEnabled: isEnabled,
-                        context: nameFormBuilderContext,
-                      ),
-                      enabledBorder: SharedFieldComponents.enableBorder(
-                        context: nameFormBuilderContext,
-                        isValidField: isValidField,
-                      ),
-                      focusedBorder: SharedFieldComponents.focusedBorder(
-                        context: nameFormBuilderContext,
-                        isValidField: isValidField,
-                      ),
-                      border: SharedFieldComponents.border(),
-                      disabledBorder: SharedFieldComponents.disabledBorder(
-                        context: nameFormBuilderContext,
-                      ),
-                      prefixIconConstraints: BoxConstraints(
-                        minHeight: AppConstants.formFieldsAndButtonsHeight,
-                        minWidth: 33.r,
-                        maxHeight: AppConstants.formFieldsAndButtonsHeight,
-                        maxWidth: 33.r,
-                      ),
+                    decoration: SharedFieldComponents.decoration(
+                      context: nameFormBuilderContext,
+                      isValidField: isValidField,
+                      isEnabled: isEnabled,
+                      labelText: fieldLabel,
                       prefixIcon: Icon(
                         Icons.type_specimen,
                         color: isValidField
@@ -119,19 +87,6 @@ class ConditionalNameFormField extends StatelessWidget {
                                 context: nameFormBuilderContext,
                               ),
                       ),
-                      labelText: fieldLabel,
-                      labelStyle:
-                          TextStyles.font14Regular(
-                            context: nameFormBuilderContext,
-                          ).copyWith(
-                            color: isValidField
-                                ? ColorManager.themeReverseColor(
-                                    context: nameFormBuilderContext,
-                                  )
-                                : ColorManager.error(
-                                    context: nameFormBuilderContext,
-                                  ),
-                          ),
                     ),
                   ),
                 ),

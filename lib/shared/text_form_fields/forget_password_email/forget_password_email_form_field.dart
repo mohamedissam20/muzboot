@@ -1,11 +1,8 @@
-import 'package:shopping/shared/utils/text_styles.dart';
 import 'package:shopping/shared/text_form_fields/shake.dart';
 import 'package:email_validator/email_validator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../utils/color_manager.dart';
-import '../../app_constants.dart';
 import '../../utils/email_text_input_formatter.dart';
 import '../shared_field_components.dart';
 import 'cubit/forget_password_email_cubit.dart';
@@ -41,19 +38,11 @@ class ForgetPasswordEmailFormField extends StatelessWidget {
                     controller: cubit.controller,
                     focusNode: cubit.focusNode,
                     textAlignVertical: SharedFieldComponents.textAlignVertical,
-                    style:
-                        TextStyles.font14Regular(
-                          context: emailFormBuilderContext,
-                        ).copyWith(
-                          color: isValidField
-                              ? ColorManager.themeReverseColor(
-                                  context: emailFormBuilderContext,
-                                )
-                              : ColorManager.error(
-                                  context: emailFormBuilderContext,
-                                ),
-                        ),
-                    cursorColor: ColorManager.appMainColor(
+                    style: SharedFieldComponents.fieldStyle(
+                      context: emailFormBuilderContext,
+                      isValidField: isValidField,
+                    ),
+                    cursorColor: SharedFieldComponents.cursorColor(
                       context: emailFormBuilderContext,
                     ),
                     cursorHeight: SharedFieldComponents.cursorHeight,
@@ -76,32 +65,11 @@ class ForgetPasswordEmailFormField extends StatelessWidget {
                     onChanged: (String _) => cubit.onFieldChange(),
                     enabled: isEnabled,
                     inputFormatters: [EmailTextInputFormatter()],
-                    decoration: InputDecoration(
-                      isDense: true,
-                      filled: true,
-                      isCollapsed: true,
-                      fillColor: SharedFieldComponents.formFieldFillColor(
-                        isEnabled: isEnabled,
-                        context: emailFormBuilderContext,
-                      ),
-                      enabledBorder: SharedFieldComponents.enableBorder(
-                        context: emailFormBuilderContext,
-                        isValidField: isValidField,
-                      ),
-                      focusedBorder: SharedFieldComponents.focusedBorder(
-                        context: emailFormBuilderContext,
-                        isValidField: isValidField,
-                      ),
-                      border: SharedFieldComponents.border(),
-                      disabledBorder: SharedFieldComponents.disabledBorder(
-                        context: emailFormBuilderContext,
-                      ),
-                      prefixIconConstraints: BoxConstraints(
-                        minHeight: AppConstants.formFieldsAndButtonsHeight,
-                        minWidth: 33.r,
-                        maxHeight: AppConstants.formFieldsAndButtonsHeight,
-                        maxWidth: 33.r,
-                      ),
+                    decoration: SharedFieldComponents.decoration(
+                      context: emailFormBuilderContext,
+                      isValidField: isValidField,
+                      isEnabled: isEnabled,
+                      labelText: "email address",
                       prefixIcon: Icon(
                         Icons.email_outlined,
                         color: isValidField
@@ -112,19 +80,6 @@ class ForgetPasswordEmailFormField extends StatelessWidget {
                                 context: emailFormBuilderContext,
                               ),
                       ),
-                      labelText: "email address",
-                      labelStyle:
-                          TextStyles.font14Regular(
-                            context: emailFormBuilderContext,
-                          ).copyWith(
-                            color: isValidField
-                                ? ColorManager.themeReverseColor(
-                                    context: emailFormBuilderContext,
-                                  )
-                                : ColorManager.error(
-                                    context: emailFormBuilderContext,
-                                  ),
-                          ),
                     ),
                   ),
                 ),
