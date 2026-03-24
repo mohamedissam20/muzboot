@@ -70,10 +70,7 @@ class SplashScreen extends StatelessWidget {
                   child: Column(
                     children: [
                       Stack(
-                        alignment: AlignmentGeometry.directional(
-                          0,
-                          0,
-                        ), // AlignmentGeometry.center
+                        alignment: Alignment.center, // AlignmentGeometry.center
                         children: [
                           Opacity(
                             opacity: 0.2,
