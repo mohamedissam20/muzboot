@@ -18,6 +18,9 @@ import 'package:shopping/shared/services/get_images_helper.dart';
 Future<void> showImagePickerOptions({
   required BuildContext context1,
   required Function(File) onGetImage,
+  bool isCover = false,
+  bool showDeleteOption = false,
+  VoidCallback? onDelete,
 }) {
   return showModalBottomSheet(
     context: context1,
@@ -59,6 +62,7 @@ Future<void> showImagePickerOptions({
                     pageContextNotSelectImageSourceDialog: context1,
                     imageSource: ImageSource.camera,
                     onGetImage: onGetImage,
+                    isCover: isCover,
                   );
                 },
               ),
@@ -72,9 +76,20 @@ Future<void> showImagePickerOptions({
                     pageContextNotSelectImageSourceDialog: context1,
                     imageSource: ImageSource.gallery,
                     onGetImage: onGetImage,
+                    isCover: isCover,
                   );
                 },
               ),
+              if (showDeleteOption)
+                _PickerOption(
+                  icon: Icons.delete_outline_rounded,
+                  label: "Delete",
+                  color: Colors.red,
+                  onTap: () {
+                    Navigator.pop(context);
+                    onDelete?.call();
+                  },
+                ),
             ],
           ),
           SizedBox(height: 32.h),
@@ -89,12 +104,14 @@ Future<void> getImage({
   required BuildContext pageContextNotSelectImageSourceDialog,
   required ImageSource imageSource,
   required Function(File) onGetImage,
+  bool isCover = false,
 }) async {
   final GetImagesHelper getImagesHelper = GetImagesHelper(
     permissionHandler: PermissionHandlerService(),
   );
   final Either<Failure, File> result = await getImagesHelper.getImage(
     imageSource: imageSource,
+    isCover: isCover,
   );
 
   return result.fold((Failure failure) {
