@@ -10,7 +10,7 @@ import '../../utils/color_manager.dart';
 class ConditionalNameFormField extends StatelessWidget {
   final ConditionalNameFormFieldCubit cubit;
   final bool isEnabled;
-  final String fieldLabel;
+  final String? fieldLabel;
   final String? hintText;
   final SpecialConditionEntity? specialCondition;
 
@@ -18,7 +18,7 @@ class ConditionalNameFormField extends StatelessWidget {
     super.key,
     required this.cubit,
     required this.isEnabled,
-    required this.fieldLabel,
+    this.fieldLabel,
     this.hintText,
     this.specialCondition,
   });
