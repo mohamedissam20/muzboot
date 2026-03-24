@@ -5,9 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:shopping/shared/components/drop_down_menu.dart';
 import 'package:shopping/shared/components/if_text_big_then_slide.dart';
+import 'package:shopping/shared/functions/dialog.dart';
 import 'package:shopping/user/core/constants.dart';
 import 'package:shopping/user/core/routes.dart';
 import 'package:shopping/shared/components/shared_button.dart';
@@ -24,6 +24,7 @@ import '../../../../../../shared/utils/color_manager.dart';
 import '../../../../../../shared/utils/text_styles.dart';
 import '../../../../../../shared/app_constants.dart';
 import '../../../../../../shared/components/custom_slide_fade_in_animation.dart';
+import '../../../../../../shared/functions/pick_image.dart';
 
 class CreateAccountScreen extends StatelessWidget {
   final String email;
@@ -37,12 +38,7 @@ class CreateAccountScreen extends StatelessWidget {
     return BlocListener<CreateAccountCubit, CreateAccountStates>(
       listener:
           (BuildContext listenerContext, CreateAccountStates state) async {
-            if (state is AccessDeniedState) {
-              cubit.showPermissionDialog(
-                context: listenerContext,
-                imageSource: state.imageSource,
-              );
-            } else if (state is VerifyPhoneState) {
+            if (state is VerifyPhoneState) {
               final result = await listenerContext.push(
                 Routes.checkPhoneScreen,
                 extra: cubit.phoneCubit.theCompletePhoneNumber,
@@ -68,9 +64,15 @@ class CreateAccountScreen extends StatelessWidget {
                     return false;
                   }
                 : () async {
-                    await cubit.backDialog(
+                    await showAppDialog(
                       context: blocSelectorContext,
-                      navigationContext: navigationContext,
+                      title: "Exit",
+                      content: "Are you sure you want to exit?",
+                      cancelText: "Cancel",
+                      confirmText: "Yes",
+                      onConfirm: () {
+                        Navigator.pop(navigationContext);
+                      },
                     );
                     return false;
                   },
@@ -80,9 +82,15 @@ class CreateAccountScreen extends StatelessWidget {
                   onPressed: startLoading
                       ? null
                       : () async {
-                          await cubit.backDialog(
+                          await showAppDialog(
                             context: blocSelectorContext,
-                            navigationContext: navigationContext,
+                            title: "Exit",
+                            content: "Are you sure you want to exit?",
+                            cancelText: "Cancel",
+                            confirmText: "Yes",
+                            onConfirm: () {
+                              Navigator.pop(navigationContext);
+                            },
                           );
                         },
                   padding: EdgeInsetsDirectional.zero,
@@ -156,79 +164,13 @@ class CreateAccountScreen extends StatelessWidget {
                                               ? null
                                               : () {
                                                   if (croppedImage == null) {
-                                                    showModalBottomSheet(
-                                                      context: imageContext,
-                                                      builder:
-                                                          (
-                                                            BuildContext
-                                                            showModalBottomSheetContext,
-                                                          ) => Container(
-                                                            height: 50.h,
-                                                            color: ColorManager.themeSameColor(
-                                                              context:
-                                                                  showModalBottomSheetContext,
-                                                            ),
-                                                            child: Row(
-                                                              children: [
-                                                                Expanded(
-                                                                  child: Material(
-                                                                    color: ColorManager.themeSameColor(
-                                                                      context:
-                                                                          showModalBottomSheetContext,
-                                                                    ),
-                                                                    child: InkWell(
-                                                                      onTap: () {
-                                                                        Navigator.pop(
-                                                                          showModalBottomSheetContext,
-                                                                        );
-                                                                        cubit.getImage(
-                                                                          imageSource:
-                                                                              ImageSource.camera,
-                                                                        );
-                                                                      },
-                                                                      child: Center(
-                                                                        child: Text(
-                                                                          'Camera',
-                                                                          style: TextStyles.font15Regular(
-                                                                            context:
-                                                                                showModalBottomSheetContext,
-                                                                          ),
-                                                                        ),
-                                                                      ),
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                                Expanded(
-                                                                  child: Material(
-                                                                    color: ColorManager.themeSameColor(
-                                                                      context:
-                                                                          showModalBottomSheetContext,
-                                                                    ),
-                                                                    child: InkWell(
-                                                                      onTap: () {
-                                                                        Navigator.pop(
-                                                                          showModalBottomSheetContext,
-                                                                        );
-                                                                        cubit.getImage(
-                                                                          imageSource:
-                                                                              ImageSource.gallery,
-                                                                        );
-                                                                      },
-                                                                      child: Center(
-                                                                        child: Text(
-                                                                          'Gallery',
-                                                                          style: TextStyles.font15Regular(
-                                                                            context:
-                                                                                showModalBottomSheetContext,
-                                                                          ),
-                                                                        ),
-                                                                      ),
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                              ],
-                                                            ),
-                                                          ),
+                                                    showImagePickerOptions(
+                                                      context1: imageContext,
+                                                      onGetImage: (file) {
+                                                        cubit.setImage(
+                                                          file: file,
+                                                        );
+                                                      },
                                                     );
                                                   }
                                                 },
@@ -270,102 +212,16 @@ class CreateAccountScreen extends StatelessWidget {
                                               onTap: startLoading
                                                   ? null
                                                   : () {
-                                                      showModalBottomSheet(
-                                                        context: imageContext,
-                                                        builder:
-                                                            (
-                                                              BuildContext
-                                                              showModalBottomSheetContext,
-                                                            ) => Container(
-                                                              height: 50.h,
-                                                              color: ColorManager.themeSameColor(
-                                                                context:
-                                                                    showModalBottomSheetContext,
-                                                              ),
-                                                              child: Row(
-                                                                children: [
-                                                                  Expanded(
-                                                                    child: Material(
-                                                                      color: ColorManager.themeSameColor(
-                                                                        context:
-                                                                            showModalBottomSheetContext,
-                                                                      ),
-                                                                      child: InkWell(
-                                                                        onTap: () {
-                                                                          Navigator.pop(
-                                                                            showModalBottomSheetContext,
-                                                                          );
-                                                                          cubit.getImage(
-                                                                            imageSource:
-                                                                                ImageSource.camera,
-                                                                          );
-                                                                        },
-                                                                        child: Center(
-                                                                          child: Text(
-                                                                            'Camera',
-                                                                            style: TextStyles.font15Regular(
-                                                                              context: showModalBottomSheetContext,
-                                                                            ),
-                                                                          ),
-                                                                        ),
-                                                                      ),
-                                                                    ),
-                                                                  ),
-                                                                  Expanded(
-                                                                    child: Material(
-                                                                      color: ColorManager.themeSameColor(
-                                                                        context:
-                                                                            showModalBottomSheetContext,
-                                                                      ),
-                                                                      child: InkWell(
-                                                                        onTap: () {
-                                                                          Navigator.pop(
-                                                                            showModalBottomSheetContext,
-                                                                          );
-                                                                          cubit.getImage(
-                                                                            imageSource:
-                                                                                ImageSource.gallery,
-                                                                          );
-                                                                        },
-                                                                        child: Center(
-                                                                          child: Text(
-                                                                            'Gallery',
-                                                                            style: TextStyles.font15Regular(
-                                                                              context: showModalBottomSheetContext,
-                                                                            ),
-                                                                          ),
-                                                                        ),
-                                                                      ),
-                                                                    ),
-                                                                  ),
-                                                                  Expanded(
-                                                                    child: Material(
-                                                                      color: ColorManager.themeSameColor(
-                                                                        context:
-                                                                            showModalBottomSheetContext,
-                                                                      ),
-                                                                      child: InkWell(
-                                                                        onTap: () {
-                                                                          Navigator.pop(
-                                                                            showModalBottomSheetContext,
-                                                                          );
-                                                                          cubit
-                                                                              .deleteImage();
-                                                                        },
-                                                                        child: Center(
-                                                                          child: Text(
-                                                                            'Delete',
-                                                                            style: TextStyles.font15Regular(
-                                                                              context: showModalBottomSheetContext,
-                                                                            ),
-                                                                          ),
-                                                                        ),
-                                                                      ),
-                                                                    ),
-                                                                  ),
-                                                                ],
-                                                              ),
-                                                            ),
+                                                      showImagePickerOptions(
+                                                        context1: imageContext,
+                                                        showDeleteOption: true,
+                                                        onDelete:
+                                                            cubit.deleteImage,
+                                                        onGetImage: (file) {
+                                                          cubit.setImage(
+                                                            file: file,
+                                                          );
+                                                        },
                                                       );
                                                     },
                                               child: Text(
@@ -512,7 +368,8 @@ class CreateAccountScreen extends StatelessWidget {
                                                   : isPhoneVerified
                                                   ? false
                                                   : true,
-                                              fullFormContextForFocusNodes: verifyPhoneButtonContext,
+                                              fullFormContextForFocusNodes:
+                                                  verifyPhoneButtonContext,
                                             ),
                                             SizedBox(height: 5.h),
                                             SharedButton(

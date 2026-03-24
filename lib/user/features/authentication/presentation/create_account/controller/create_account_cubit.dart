@@ -7,9 +7,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:shopping/shared/failures/image_failure.dart';
-import 'package:shopping/shared/failures/permission_failures.dart';
-import 'package:shopping/shared/services/get_images_helper.dart';
 import 'package:shopping/shared/text_form_fields/location_form_field/cubit/location_form_field_cubit.dart';
 import 'package:shopping/shared/text_form_fields/name/cubit/name_form_field_cubit.dart';
 import 'package:shopping/shared/text_form_fields/password/cubit/password_form_field_cubit.dart';
@@ -80,123 +77,8 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
 
   LatLng? userLocation;
 
-  Future<void> backDialog({
-    required BuildContext context,
-    required BuildContext navigationContext,
-  }) async {
-    return showDialog(
-      barrierDismissible: false,
-      context: context,
-      builder: (BuildContext dialogBuilderContext) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20.r),
-        ),
-        backgroundColor: ColorManager.themeSameColor(
-          context: dialogBuilderContext,
-        ),
-        title: Text(
-          'WARNING',
-          style: TextStyles.font24Bold(context: dialogBuilderContext),
-        ),
-        content: Text(
-          "Are you sure that you want to cancel this form ?",
-          maxLines: 3,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyles.font20Regular(context: dialogBuilderContext),
-        ),
-        actions: [
-          GestureDetector(
-            onTap: () {
-              Navigator.pop(dialogBuilderContext); // Close the dialog
-            },
-            child: Text(
-              'cancel',
-              style: TextStyles.font20Bold(
-                context: dialogBuilderContext,
-              ).copyWith(color: Colors.green),
-            ),
-          ),
-          SizedBox(width: 5),
-          GestureDetector(
-            onTap: () {
-              Navigator.pop(dialogBuilderContext);
-              navigationContext.pop();
-            },
-            child: Text(
-              'yes',
-              style: TextStyles.font20Bold(
-                context: dialogBuilderContext,
-              ).copyWith(color: Colors.green),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> getImage({required ImageSource imageSource}) async {
-    final GetImagesHelper getImagesHelper = user_di.sl<GetImagesHelper>();
-    final Either<Failure, File> result = await getImagesHelper.getImage(
-      imageSource: imageSource,
-    );
-
-    return result.fold((Failure failure) {
-      if (failure is CancelImageFailure) {
-        return;
-      } else if (failure is CameraPermissionFailure) {
-        emit(
-          AccessDeniedState(
-            previousState: state,
-            imageSource: ImageSource.camera,
-          ),
-        );
-      } else if (failure is GalleryPermissionFailure) {
-        emit(
-          AccessDeniedState(
-            previousState: state,
-            imageSource: ImageSource.gallery,
-          ),
-        );
-      } else {
-        return showToast(text: failure.message, state: ToastStates.error);
-      }
-    }, (File file) => emit(state.copyWith(croppedImage: file)));
-  }
-
-  void showPermissionDialog({
-    required BuildContext context,
-    required ImageSource imageSource,
-  }) {
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: Text(
-          imageSource == ImageSource.camera
-              ? "Camera Permission Required"
-              : "Gallery Permission Required",
-        ),
-        content: Text(
-          imageSource == ImageSource.camera
-              ? "Please enable camera access from settings."
-              : "Please enable gallery access from settings.",
-        ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-            },
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-              app_settings.openAppSettings();
-            },
-            child: const Text('Open Settings'),
-          ),
-        ],
-      ),
-    );
+  void setImage({File? file}) {
+    emit(state.copyWith(croppedImage: file));
   }
 
   void deleteImage() => emit(state.copyWith(croppedImage: null));
