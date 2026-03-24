@@ -19,6 +19,7 @@ class GetImagesHelper {
 
   Future<Either<Failure, File>> getImage({
     required ImageSource imageSource,
+    bool isCover = false,
   }) async {
     final Either<Failure, Unit> granted = await permissionHandler
         .requestPermission(
@@ -35,6 +36,7 @@ class GetImagesHelper {
       ) async {
         final Either<Failure, CroppedFile> crop = await _cropImage(
           pickedImage.path,
+          isCover: isCover,
         );
         return crop.fold(
           (Failure failure) => Left(failure),
@@ -71,11 +73,16 @@ class GetImagesHelper {
     }
   }
 
-  Future<Either<Failure, CroppedFile>> _cropImage(String path) async {
+  Future<Either<Failure, CroppedFile>> _cropImage(
+    String path, {
+    bool isCover = false,
+  }) async {
     try {
       final CroppedFile? result = await ImageCropper().cropImage(
         sourcePath: path,
-        aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
+        aspectRatio: isCover
+            ? const CropAspectRatio(ratioX: 16, ratioY: 9)
+            : const CropAspectRatio(ratioX: 1, ratioY: 1),
         uiSettings: [
           AndroidUiSettings(
             toolbarTitle: 'Cropper',
@@ -83,7 +90,9 @@ class GetImagesHelper {
             activeControlsWidgetColor: Colors.green,
             toolbarColor: Colors.black,
             toolbarWidgetColor: Colors.white,
-            initAspectRatio: CropAspectRatioPreset.square,
+            initAspectRatio: isCover
+                ? CropAspectRatioPreset.ratio16x9
+                : CropAspectRatioPreset.square,
             lockAspectRatio: true,
           ),
           IOSUiSettings(
