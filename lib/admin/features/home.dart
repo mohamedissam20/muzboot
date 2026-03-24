@@ -3,6 +3,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/admin/core/routes.dart';
+import 'package:shopping/shared/components/custom_country_picker/cubit/countries.dart';
+import 'package:shopping/shared/components/custom_country_picker/presentation/widgets/custom_country_picker_button.dart';
 import 'package:shopping/shared/shared_entities_and_models/brand/brand_entity.dart';
 import 'package:shopping/shared/shared_entities_and_models/items_screen_parameters/items_screen_parameters_entity.dart';
 import 'package:shopping/shared/shared_entities_and_models/partition/partition_entity.dart';
@@ -55,7 +57,6 @@ class Home extends StatelessWidget {
                         print("Add partition");
                         break;
                       case (2):
-                        print("Add top rated item");
                         break;
                       case (3):
                         navigationContext.push(
@@ -141,72 +142,78 @@ class Home extends StatelessWidget {
                         break;
                     }
                   },
-                  child: Container(
-                    height: 130.r + (20.r * 1.2.r) + 14.r,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10.r),
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.white,
-                          Colors.white,
-                          ColorManager.appMainColorReverse(
-                            context: navigationContext,
-                          ),
-                          ColorManager.appMainColorReverse(
-                            context: navigationContext,
-                          ),
-                        ],
-                        stops: [
-                          0,
-                          130.r / (130.r + (20.r * 1.2.r) + 14.r),
-                          130.r / (130.r + (20.r * 1.2.r) + 14.r),
-                          1,
-                        ],
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: ColorManager.themeReverseColor(
-                            context: navigationContext,
-                          ).withOpacity(.1),
-                          blurRadius: 6,
-                          offset: Offset(0, 3),
-                        ),
-                      ],
-                    ),
-                    clipBehavior: Clip.antiAliasWithSaveLayer,
-                    child: Column(
-                      children: [
-                        SizedBox(
-                          height: 130.r,
-                          child: AspectRatio(
-                            aspectRatio: 1,
-                            child: Image.asset(indexImage),
-                          ),
-                        ),
-                        SizedBox(height: 3.5.r),
-                        Container(
-                          padding: EdgeInsetsDirectional.only(
-                            start: 7.r,
-                            end: 7.r,
-                          ),
-                          child: Text(
-                            indexName,
-                            textAlign: TextAlign.center,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyles.font20Regular(
-                              context: navigationContext,
+                  child: index == 2
+                      ? CustomCountryPickerButton(
+                          onCountryChanged: (Country country) {
+                            print(country);
+                          },
+                        )
+                      : Container(
+                          height: 130.r + (20.r * 1.2.r) + 14.r,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(10.r),
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                Colors.white,
+                                Colors.white,
+                                ColorManager.appMainColorReverse(
+                                  context: navigationContext,
+                                ),
+                                ColorManager.appMainColorReverse(
+                                  context: navigationContext,
+                                ),
+                              ],
+                              stops: [
+                                0,
+                                130.r / (130.r + (20.r * 1.2.r) + 14.r),
+                                130.r / (130.r + (20.r * 1.2.r) + 14.r),
+                                1,
+                              ],
                             ),
-                            textDirection: containsArabic(indexName)
-                                ? TextDirection.rtl
-                                : TextDirection.ltr,
+                            boxShadow: [
+                              BoxShadow(
+                                color: ColorManager.themeReverseColor(
+                                  context: navigationContext,
+                                ).withOpacity(.1),
+                                blurRadius: 6,
+                                offset: Offset(0, 3),
+                              ),
+                            ],
+                          ),
+                          clipBehavior: Clip.antiAliasWithSaveLayer,
+                          child: Column(
+                            children: [
+                              SizedBox(
+                                height: 130.r,
+                                child: AspectRatio(
+                                  aspectRatio: 1,
+                                  child: Image.asset(indexImage),
+                                ),
+                              ),
+                              SizedBox(height: 3.5.r),
+                              Container(
+                                padding: EdgeInsetsDirectional.only(
+                                  start: 7.r,
+                                  end: 7.r,
+                                ),
+                                child: Text(
+                                  indexName,
+                                  textAlign: TextAlign.center,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyles.font20Regular(
+                                    context: navigationContext,
+                                  ),
+                                  textDirection: containsArabic(indexName)
+                                      ? TextDirection.rtl
+                                      : TextDirection.ltr,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ],
-                    ),
-                  ),
                 );
               }),
             ),
