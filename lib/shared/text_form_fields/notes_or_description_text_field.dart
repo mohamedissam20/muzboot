@@ -6,13 +6,13 @@ import '../utils/text_styles.dart';
 class NotesOrDescriptionTextField extends StatelessWidget {
   final TextEditingController controller;
   final bool enable;
-  final String label;
+  final String? label;
 
   const NotesOrDescriptionTextField({
     super.key,
     required this.controller,
     required this.enable,
-    required this.label,
+    this.label,
   });
 
   @override
@@ -25,7 +25,9 @@ class NotesOrDescriptionTextField extends StatelessWidget {
         isValidField: true, // Assuming always valid for this simple field
       ),
       enabled: enable,
-      cursorColor: SharedFieldComponents.cursorColor(context: navigationContext),
+      cursorColor: SharedFieldComponents.cursorColor(
+        context: navigationContext,
+      ),
       cursorHeight: SharedFieldComponents.cursorHeight,
       keyboardType: TextInputType.text,
       onTapOutside: (_) {
@@ -41,9 +43,10 @@ class NotesOrDescriptionTextField extends StatelessWidget {
         isValidField: true,
         isEnabled: enable,
         hintText: label,
-        hintStyle: TextStyles.font14Regular(context: navigationContext).copyWith(
-          color: ColorManager.themeReverseColor(context: navigationContext),
-        ),
+        hintStyle: TextStyles.font14Regular(context: navigationContext)
+            .copyWith(
+              color: ColorManager.themeReverseColor(context: navigationContext),
+            ),
       ),
     );
   }

@@ -168,12 +168,14 @@ class GoogleMapsCubit extends Cubit<GoogleMapsStates> {
       },
       (Position position) {
         currentLocation = LatLng(position.latitude, position.longitude);
-        mapController!.animateCamera(
-          CameraUpdate.newLatLngZoom(
-            LatLng(position.latitude, position.longitude),
-            18,
-          ),
-        );
+        if (mapController != null) {
+          mapController!.animateCamera(
+            CameraUpdate.newLatLngZoom(
+              LatLng(position.latitude, position.longitude),
+              18,
+            ),
+          );
+        }
       },
     );
   }

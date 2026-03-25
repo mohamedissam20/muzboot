@@ -14,11 +14,15 @@ import 'cubit/price_form_field_states.dart';
 class PriceFormField extends StatelessWidget {
   final PriceFormFieldCubit cubit;
   final bool isEnabled;
+  final String? labelText;
+  final String? hintText;
 
   const PriceFormField({
     super.key,
     required this.cubit,
     required this.isEnabled,
+    this.labelText,
+    this.hintText,
   });
 
   @override
@@ -64,7 +68,8 @@ class PriceFormField extends StatelessWidget {
                   context: priceFormBuilderContext,
                   isValidField: isValidField,
                   isEnabled: isEnabled,
-                  labelText: "product price",
+                  labelText: labelText,
+                  hintText: hintText,
                   prefixIcon: Icon(
                     Icons.price_change,
                     color: isValidField
