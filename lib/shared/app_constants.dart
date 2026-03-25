@@ -4,7 +4,7 @@ import 'package:equatable/equatable.dart';
 import '../user/features/cart/domain/entities/cart_item_with_real_values.dart';
 import 'shared_entities_and_models/item/offer/offer_with_real_products_values.dart';
 
-class AppConstants{
+class AppConstants {
   static double formFieldsAndButtonsHeight = 40.r;
 
   static bool? isIOS;
@@ -14,96 +14,135 @@ class AppConstants{
   static String? accessToken;
   static String? refreshToken;
 
-  static const String isOfferCheckToHelpLikesAndCartAndSearchAndTopRated = "is_offer";
+  static const String isOfferCheckToHelpLikesAndCartAndSearchAndTopRated =
+      "is_offer";
 
-  static String expiredText = "Expired" ;
+  static String expiredText = "Expired";
   static String untilStocksLastText = "Until stocks last";
 
   static String offerDateInlineCondition({required theOffer}) {
-    if(theOffer is OfferWithRealProductsValues) {
+    if (theOffer is OfferWithRealProductsValues) {
       return theOffer.offerExpirationDate == null
           ? untilStocksLastText
           : (DateTime(
-        theOffer.offerExpirationDate!.year,
-        theOffer.offerExpirationDate!.month,
-        theOffer.offerExpirationDate!.day,
-        theOffer.offerExpirationDate!.hour,
-        theOffer.offerExpirationDate!.minute,
-        theOffer.offerExpirationDate!.second,
-      ).isBefore(DateTime.now()) ||
-          DateTime(
-            theOffer.offerExpirationDate!.year,
-            theOffer.offerExpirationDate!.month,
-            theOffer.offerExpirationDate!.day,
-            theOffer.offerExpirationDate!.hour,
-            theOffer.offerExpirationDate!.minute,
-            theOffer.offerExpirationDate!.second,
-          ).isAtSameMomentAs(DateTime.now()))
+                  theOffer.offerExpirationDate!.year,
+                  theOffer.offerExpirationDate!.month,
+                  theOffer.offerExpirationDate!.day,
+                  theOffer.offerExpirationDate!.hour,
+                  theOffer.offerExpirationDate!.minute,
+                  theOffer.offerExpirationDate!.second,
+                ).isBefore(DateTime.now()) ||
+                DateTime(
+                  theOffer.offerExpirationDate!.year,
+                  theOffer.offerExpirationDate!.month,
+                  theOffer.offerExpirationDate!.day,
+                  theOffer.offerExpirationDate!.hour,
+                  theOffer.offerExpirationDate!.minute,
+                  theOffer.offerExpirationDate!.second,
+                ).isAtSameMomentAs(DateTime.now()))
           ? expiredText
           : () {
-        final expirationDate = DateTime(
-          theOffer.offerExpirationDate!.year,
-          theOffer.offerExpirationDate!.month,
-          theOffer.offerExpirationDate!.day,
-          theOffer.offerExpirationDate!.hour,
-          theOffer.offerExpirationDate!.minute,
-          theOffer.offerExpirationDate!.second,
-        );
-        final duration = expirationDate.difference(DateTime.now());
-        return '${duration.inHours.toString().padLeft(2, '0')}:'
-            '${(duration.inMinutes % 60).toString().padLeft(2, '0')}:'
-            '${(duration.inSeconds % 60).toString().padLeft(2, '0')}';
-      }();
-    }
-    else if(theOffer is CartOfferWithRealProductValues){
+              final expirationDate = DateTime(
+                theOffer.offerExpirationDate!.year,
+                theOffer.offerExpirationDate!.month,
+                theOffer.offerExpirationDate!.day,
+                theOffer.offerExpirationDate!.hour,
+                theOffer.offerExpirationDate!.minute,
+                theOffer.offerExpirationDate!.second,
+              );
+              final duration = expirationDate.difference(DateTime.now());
+              return '${duration.inHours.toString().padLeft(2, '0')}:'
+                  '${(duration.inMinutes % 60).toString().padLeft(2, '0')}:'
+                  '${(duration.inSeconds % 60).toString().padLeft(2, '0')}';
+            }();
+    } else if (theOffer is CartOfferWithRealProductValues) {
       return theOffer.offerWithRealProductsValues.offerExpirationDate == null
           ? untilStocksLastText
           : (DateTime(
-        theOffer.offerWithRealProductsValues.offerExpirationDate!.year,
-        theOffer.offerWithRealProductsValues.offerExpirationDate!.month,
-        theOffer.offerWithRealProductsValues.offerExpirationDate!.day,
-        theOffer.offerWithRealProductsValues.offerExpirationDate!.hour,
-        theOffer.offerWithRealProductsValues.offerExpirationDate!.minute,
-        theOffer.offerWithRealProductsValues.offerExpirationDate!.second,
-      ).isBefore(DateTime.now()) ||
-          DateTime(
-            theOffer.offerWithRealProductsValues.offerExpirationDate!.year,
-            theOffer.offerWithRealProductsValues.offerExpirationDate!.month,
-            theOffer.offerWithRealProductsValues.offerExpirationDate!.day,
-            theOffer.offerWithRealProductsValues.offerExpirationDate!.hour,
-            theOffer.offerWithRealProductsValues.offerExpirationDate!.minute,
-            theOffer.offerWithRealProductsValues.offerExpirationDate!.second,
-          ).isAtSameMomentAs(DateTime.now()))
+                  theOffer
+                      .offerWithRealProductsValues
+                      .offerExpirationDate!
+                      .year,
+                  theOffer
+                      .offerWithRealProductsValues
+                      .offerExpirationDate!
+                      .month,
+                  theOffer.offerWithRealProductsValues.offerExpirationDate!.day,
+                  theOffer
+                      .offerWithRealProductsValues
+                      .offerExpirationDate!
+                      .hour,
+                  theOffer
+                      .offerWithRealProductsValues
+                      .offerExpirationDate!
+                      .minute,
+                  theOffer
+                      .offerWithRealProductsValues
+                      .offerExpirationDate!
+                      .second,
+                ).isBefore(DateTime.now()) ||
+                DateTime(
+                  theOffer
+                      .offerWithRealProductsValues
+                      .offerExpirationDate!
+                      .year,
+                  theOffer
+                      .offerWithRealProductsValues
+                      .offerExpirationDate!
+                      .month,
+                  theOffer.offerWithRealProductsValues.offerExpirationDate!.day,
+                  theOffer
+                      .offerWithRealProductsValues
+                      .offerExpirationDate!
+                      .hour,
+                  theOffer
+                      .offerWithRealProductsValues
+                      .offerExpirationDate!
+                      .minute,
+                  theOffer
+                      .offerWithRealProductsValues
+                      .offerExpirationDate!
+                      .second,
+                ).isAtSameMomentAs(DateTime.now()))
           ? expiredText
           : () {
-        final expirationDate = DateTime(
-          theOffer.offerWithRealProductsValues.offerExpirationDate!.year,
-          theOffer.offerWithRealProductsValues.offerExpirationDate!.month,
-          theOffer.offerWithRealProductsValues.offerExpirationDate!.day,
-          theOffer.offerWithRealProductsValues.offerExpirationDate!.hour,
-          theOffer.offerWithRealProductsValues.offerExpirationDate!.minute,
-          theOffer.offerWithRealProductsValues.offerExpirationDate!.second,
-        );
-        final duration = expirationDate.difference(DateTime.now());
-        return '${duration.inHours.toString().padLeft(2, '0')}:'
-            '${(duration.inMinutes % 60).toString().padLeft(2, '0')}:'
-            '${(duration.inSeconds % 60).toString().padLeft(2, '0')}';
-      }();
+              final expirationDate = DateTime(
+                theOffer.offerWithRealProductsValues.offerExpirationDate!.year,
+                theOffer.offerWithRealProductsValues.offerExpirationDate!.month,
+                theOffer.offerWithRealProductsValues.offerExpirationDate!.day,
+                theOffer.offerWithRealProductsValues.offerExpirationDate!.hour,
+                theOffer
+                    .offerWithRealProductsValues
+                    .offerExpirationDate!
+                    .minute,
+                theOffer
+                    .offerWithRealProductsValues
+                    .offerExpirationDate!
+                    .second,
+              );
+              final duration = expirationDate.difference(DateTime.now());
+              return '${duration.inHours.toString().padLeft(2, '0')}:'
+                  '${(duration.inMinutes % 60).toString().padLeft(2, '0')}:'
+                  '${(duration.inSeconds % 60).toString().padLeft(2, '0')}';
+            }();
     }
     return "";
   }
 }
 
-abstract class LoadMoreButtonStatus extends Equatable{
+abstract class LoadMoreButtonStatus extends Equatable {
   const LoadMoreButtonStatus();
   @override
   List<Object?> get props => [];
 }
 
-class ShowButton extends LoadMoreButtonStatus{}
-class HideButton extends LoadMoreButtonStatus{}
-class LoadingButton extends LoadMoreButtonStatus{}
-class ErrorButton extends LoadMoreButtonStatus{
+class ShowButton extends LoadMoreButtonStatus {}
+
+class HideButton extends LoadMoreButtonStatus {}
+
+class LoadingButton extends LoadMoreButtonStatus {}
+
+class ErrorButton extends LoadMoreButtonStatus {
   final String message;
   const ErrorButton(this.message);
 

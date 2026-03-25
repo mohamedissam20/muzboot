@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:shopping/shared/app_constants.dart';
+import 'package:shopping/shared/utils/color_manager.dart';
 import 'package:shopping/shared/components/custom_country_picker/cubit/countries.dart';
 import 'package:shopping/shared/components/custom_country_picker/cubit/custom_country_picker_cubit.dart';
 import 'package:shopping/shared/components/custom_country_picker/cubit/custom_country_picker_states.dart';
@@ -52,33 +55,63 @@ class CustomCountryPickerButton extends StatelessWidget {
               }
             },
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              padding: EdgeInsets.only(left: 5.w),
               decoration: BoxDecoration(
-                color: Colors.transparent,
-                borderRadius: BorderRadius.circular(8),
+                color: ColorManager.appMainColor(
+                  context: context,
+                ).withOpacity(0.06),
+                borderRadius: BorderRadius.circular(12.r),
+                border: Border.all(
+                  color: ColorManager.appMainColor(
+                    context: context,
+                  ).withOpacity(0.12),
+                  width: 1.2,
+                ),
               ),
+              clipBehavior: Clip.antiAlias,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
-                    child: Image.asset(
-                      'assets/flags/${state.selectedCountry.code.toLowerCase()}.png',
-                      width: 24,
-                      errorBuilder: (context, error, stackTrace) => const Icon(Icons.flag, size: 24),
+                  // Circular Flag with subtle glow/shadow
+                  Container(
+                    width: 24.r,
+                    height: 24.r,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.1),
+                          blurRadius: 6,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                      border: Border.all(color: Colors.white, width: 2),
+                    ),
+                    child: ClipOval(
+                      child: Image.asset(
+                        'assets/flags/${state.selectedCountry.code.toLowerCase()}.png',
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) =>
+                            const Icon(Icons.flag, size: 14),
+                      ),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  SizedBox(width: 8.w),
                   Text(
                     "+${state.selectedCountry.dialCode}",
                     style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                      color: Theme.of(context).textTheme.bodyMedium?.color,
+                      fontWeight: FontWeight.w900, // Ultra-premium bold
+                      fontSize: 15.sp,
+                      letterSpacing: 0.5,
+                      color: ColorManager.themeReverseColor(context: context),
                     ),
                   ),
-                  const SizedBox(width: 4),
-                  const Icon(Icons.arrow_drop_down, color: Colors.grey, size: 18),
+                  SizedBox(width: 4.w),
+                  Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    color: ColorManager.appMainColor(context: context),
+                    size: 20.r,
+                  ),
                 ],
               ),
             ),

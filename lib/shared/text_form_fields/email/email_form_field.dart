@@ -14,6 +14,7 @@ class EmailFormField extends StatelessWidget {
   final bool isEnabled;
   final SpecialConditionEntity? specialCondition;
   final String? labelText;
+  final String? hintText;
 
   const EmailFormField({
     super.key,
@@ -21,6 +22,7 @@ class EmailFormField extends StatelessWidget {
     required this.isEnabled,
     this.specialCondition,
     this.labelText,
+    this.hintText,
   });
 
   @override
@@ -67,7 +69,8 @@ class EmailFormField extends StatelessWidget {
                   context: emailFormBuilderContext,
                   isValidField: isValidField,
                   isEnabled: isEnabled,
-                  labelText: labelText ?? "email address",
+                  labelText: labelText,
+                  hintText: hintText,
                   prefixIcon: Icon(
                     Icons.email_outlined,
                     color: isValidField

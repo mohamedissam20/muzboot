@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/shared/app_constants.dart';
 import 'package:shopping/shared/components/custom_country_picker/cubit/countries.dart';
 import 'package:shopping/shared/components/custom_country_picker/presentation/widgets/custom_country_picker_button.dart';
@@ -19,6 +20,7 @@ class PhoneFormField extends StatelessWidget {
   final String? labelText;
   final BuildContext fullFormContextForFocusNodes;
   final FocusNode? nextFocus;
+  final String? hintText;
 
   const PhoneFormField({
     super.key,
@@ -29,6 +31,7 @@ class PhoneFormField extends StatelessWidget {
     this.labelText,
     required this.fullFormContextForFocusNodes,
     this.nextFocus,
+    this.hintText,
   });
 
   @override
@@ -62,85 +65,88 @@ class PhoneFormField extends StatelessWidget {
                         focusNode: cubit.focusNode,
                         keyboardType: TextInputType.phone,
                         autovalidateMode: AutovalidateMode.disabled,
-                        textAlignVertical: SharedFieldComponents.textAlignVertical,
-                    style: SharedFieldComponents.fieldStyle(
-                      context: phoneFormBuilderContext,
-                      isValidField: phoneBlocSelectorModel.isValidField,
-                    ),
-                    cursorColor: SharedFieldComponents.cursorColor(
-                      context: phoneFormBuilderContext,
-                    ),
-                    cursorHeight: SharedFieldComponents.cursorHeight,
-                    textInputAction: TextInputAction.next,
-                    validator: (String? value) {
-                      if (value == null || value.isEmpty) {
-                        return "Phone number can't be empty";
-                      }
-                      if (!cubit.isValidPhoneLength) {
-                        return "Invalid phone number length";
-                      }
-                      if (!cubit.isValidPhoneNumber(
-                        countryCode: phoneBlocSelectorModel.countryCode,
-                      )) {
-                        return "Invalid phone number";
-                      }
-                      if (cubit.isExistsPhone == true) {
-                        return "This phone already exists";
-                      }
-                      return null;
-                    },
-                    onChanged: (String value) {
-                      cubit.onChangePhone(
-                        editProfileCubit: editProfileCubit,
-                        verifiedPhones: verifiedPhones,
-                      );
-                    },
-                    enabled: isEnabled,
-                    inputFormatters: [
-                      OnlyEnglishDigitsForPhone(
-                        maxValue:
-                            cubit.countriesAndLengths[phoneBlocSelectorModel
-                                    .countryCode] ==
-                                null
-                            ? 10
-                            : cubit
-                                  .countriesAndLengths[phoneBlocSelectorModel
-                                  .countryCode]![cubit
-                                      .countriesAndLengths[phoneBlocSelectorModel
-                                          .countryCode]!
-                                      .length -
-                                  1],
-                      ),
-                    ],
-                    decoration: SharedFieldComponents.decoration(
-                      context: phoneFormBuilderContext,
-                      isValidField: phoneBlocSelectorModel.isValidField,
-                      isEnabled: isEnabled,
-                      labelText: labelText ?? "whatsapp",
-                      prefixIconConstraints: BoxConstraints(
-                        minHeight: AppConstants.formFieldsAndButtonsHeight,
-                        maxHeight: AppConstants.formFieldsAndButtonsHeight,
-                      ),
-                      prefixIcon: CustomCountryPickerButton(
-                        languageCode: 'en', // Can be dynamic if needed
-                        initialCountryCode: phoneBlocSelectorModel.countryCode,
-                        onCountryChanged: (Country country) {
-                          cubit.changePhoneCountry(
-                            country: country,
-                            editProfileCubit: editProfileCubit,
-                            verifiedPhones: verifiedPhones,
-                          );
-                        },
-                      ),
-                      counter: Text(
-                        "${phoneBlocSelectorModel.writtenPhoneLength}/${phoneBlocSelectorModel.finalNumberLength} ",
+                        textAlignVertical:
+                            SharedFieldComponents.textAlignVertical,
                         style: SharedFieldComponents.fieldStyle(
                           context: phoneFormBuilderContext,
                           isValidField: phoneBlocSelectorModel.isValidField,
                         ),
+                        cursorColor: SharedFieldComponents.cursorColor(
+                          context: phoneFormBuilderContext,
+                        ),
+                        cursorHeight: SharedFieldComponents.cursorHeight,
+                        textInputAction: TextInputAction.next,
+                        validator: (String? value) {
+                          if (value == null || value.isEmpty) {
+                            return "Phone number can't be empty";
+                          }
+                          if (!cubit.isValidPhoneLength) {
+                            return "Invalid phone number length";
+                          }
+                          if (!cubit.isValidPhoneNumber(
+                            countryCode: phoneBlocSelectorModel.countryCode,
+                          )) {
+                            return "Invalid phone number";
+                          }
+                          if (cubit.isExistsPhone == true) {
+                            return "This phone already exists";
+                          }
+                          return null;
+                        },
+                        onChanged: (String value) {
+                          cubit.onChangePhone(
+                            editProfileCubit: editProfileCubit,
+                            verifiedPhones: verifiedPhones,
+                          );
+                        },
+                        enabled: isEnabled,
+                        inputFormatters: [
+                          OnlyEnglishDigitsForPhone(
+                            maxValue:
+                                cubit.countriesAndLengths[phoneBlocSelectorModel
+                                        .countryCode] ==
+                                    null
+                                ? 10
+                                : cubit
+                                      .countriesAndLengths[phoneBlocSelectorModel
+                                      .countryCode]![cubit
+                                          .countriesAndLengths[phoneBlocSelectorModel
+                                              .countryCode]!
+                                          .length -
+                                      1],
+                          ),
+                        ],
+                        decoration: SharedFieldComponents.decoration(
+                          context: phoneFormBuilderContext,
+                          isValidField: phoneBlocSelectorModel.isValidField,
+                          isEnabled: isEnabled,
+                          labelText: labelText,
+                          hintText: hintText,
+                          prefixIconConstraints: BoxConstraints(
+                            minHeight: AppConstants.formFieldsAndButtonsHeight,
+                            maxHeight: AppConstants.formFieldsAndButtonsHeight,
+                          ),
+                          prefixIcon: CustomCountryPickerButton(
+                            languageCode: 'en', // Can be dynamic if needed
+                            initialCountryCode:
+                                phoneBlocSelectorModel.countryCode,
+                            onCountryChanged: (Country country) {
+                              cubit.changePhoneCountry(
+                                country: country,
+                                editProfileCubit: editProfileCubit,
+                                verifiedPhones: verifiedPhones,
+                              );
+                            },
+                          ),
+                          counter: Text(
+                            "${phoneBlocSelectorModel.writtenPhoneLength}/${phoneBlocSelectorModel.finalNumberLength} ",
+                            style: SharedFieldComponents.fieldStyle(
+                              context: phoneFormBuilderContext,
+                              isValidField: phoneBlocSelectorModel.isValidField,
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
                     ),
                   );
                 },

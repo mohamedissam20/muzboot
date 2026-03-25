@@ -55,16 +55,16 @@ class SharedFieldComponents {
   }
 
   static InputBorder border() {
-    return OutlineInputBorder(
-      borderRadius: BorderRadius.circular(16.r),
-    );
+    return OutlineInputBorder(borderRadius: BorderRadius.circular(16.r));
   }
 
   static InputBorder disabledBorder({required BuildContext context}) {
     return OutlineInputBorder(
       borderRadius: BorderRadius.circular(16.r),
       borderSide: BorderSide(
-        color: ColorManager.themeReverseColor(context: context).withOpacity(0.05),
+        color: ColorManager.themeReverseColor(
+          context: context,
+        ).withOpacity(0.05),
       ),
     );
   }
@@ -100,23 +100,25 @@ class SharedFieldComponents {
       isDense: isDense,
       filled: filled,
       isCollapsed: isCollapsed,
-      contentPadding: EdgeInsets.symmetric(
-        horizontal: 16.w,
-        vertical: 12.h,
-      ),
+      contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
       fillColor: formFieldFillColor(isEnabled: isEnabled, context: context),
       enabledBorder: enableBorder(context: context, isValidField: isValidField),
-      focusedBorder: focusedBorder(context: context, isValidField: isValidField),
+      focusedBorder: focusedBorder(
+        context: context,
+        isValidField: isValidField,
+      ),
       border: border(),
       disabledBorder: disabledBorder(context: context),
-      prefixIconConstraints: prefixIconConstraints ??
+      prefixIconConstraints:
+          prefixIconConstraints ??
           BoxConstraints(
             minHeight: AppConstants.formFieldsAndButtonsHeight,
             minWidth: 44.r,
             maxHeight: AppConstants.formFieldsAndButtonsHeight,
             maxWidth: 44.r,
           ),
-      suffixIconConstraints: suffixIconConstraints ??
+      suffixIconConstraints:
+          suffixIconConstraints ??
           BoxConstraints(
             minHeight: AppConstants.formFieldsAndButtonsHeight,
             minWidth: 44.r,
@@ -138,9 +140,12 @@ class SharedFieldComponents {
             : ColorManager.error(context: context),
       ),
       hintText: hintText,
-      hintStyle: hintStyle ??
+      hintStyle:
+          hintStyle ??
           TextStyles.font14Regular(context: context).copyWith(
-            color: ColorManager.themeReverseColor(context: context).withOpacity(0.4),
+            color: ColorManager.themeReverseColor(
+              context: context,
+            ).withOpacity(0.4),
           ),
       suffix: suffix,
       counter: counter,
