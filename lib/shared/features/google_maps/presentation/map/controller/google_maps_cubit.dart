@@ -111,18 +111,21 @@ class GoogleMapsCubit extends Cubit<GoogleMapsStates> {
   }
 
   Future<void> onCameraIdle({LatLng? initialLocation}) async {
-    if (initialLocation != null) {
-      initialCameraPosition = CameraPosition(
-        target: initialLocation,
-        zoom: 18.0,
-      );
-    } else {
-      initialCameraPosition = CameraPosition(
-        target: const LatLng(29.3152704076674, 30.852594673633572),
-        zoom: 18.0,
-      );
-    }
     if (currentLocation == null) {
+      if (initialLocation != null) {
+        initialCameraPosition = CameraPosition(
+          target: initialLocation,
+          zoom: 18.0,
+        );
+      } else {
+        initialCameraPosition = CameraPosition(
+          target: const LatLng(29.3152704076674, 30.852594673633572),
+          zoom: 18.0,
+        );
+      }
+
+      zoom = initialCameraPosition!.zoom;
+      currentLocation = initialCameraPosition!.target;
       onCameraMove(initialCameraPosition!);
     }
 
