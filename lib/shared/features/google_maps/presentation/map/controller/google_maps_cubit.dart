@@ -123,9 +123,6 @@ class GoogleMapsCubit extends Cubit<GoogleMapsStates> {
           zoom: 18.0,
         );
       }
-
-      zoom = initialCameraPosition!.zoom;
-      currentLocation = initialCameraPosition!.target;
       onCameraMove(initialCameraPosition!);
     }
 
