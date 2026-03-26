@@ -93,7 +93,6 @@ class SetDeliveryZonesScreen extends StatelessWidget {
 
           BlocBuilder<SetDeliveryZonesCubit, SetDeliveryZonesStates>(
             builder: (context, state) {
-              final cubit = context.read<SetDeliveryZonesCubit>();
               return Stack(
                 children: [
                   if (state.activeNodeIndex != null)
@@ -408,3 +407,15 @@ class ManageZonesWidget extends StatelessWidget {
 // وثانيا بقا الsection بتاع manage zones دا هيبقا اسم كل زون و لونه وكام node وبالنسبة للاسم فيبقا zone1 . zone2 وهكذا
 
 // فاهمنييييييييييي
+
+
+
+
+
+
+// enable delete edge 
+
+
+
+
+// المثلثل كبير وبيبدا ب mark اصلا 
