@@ -71,8 +71,6 @@ dependencies:
   scrollable_tab_view: ^1.0.14
   mime: ^2.0.0
   collection: ^1.19.1
-  intl_phone_field:
-    path: intl_phone_field-3.2.0
 
 dev_dependencies:
   flutter_test:
