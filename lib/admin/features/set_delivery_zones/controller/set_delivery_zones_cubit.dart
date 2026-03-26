@@ -10,7 +10,6 @@ import 'package:shopping/shared/components/free_draggable_container.dart';
 class SetDeliveryZonesCubit extends Cubit<SetDeliveryZonesStates> {
   SetDeliveryZonesCubit() : super(SetDeliveryZonesStates.initial());
 
-  double? zoom;
   LatLng? currentLocation;
   GoogleMapController? mapController;
   CameraPosition? initialCameraPosition;
@@ -153,7 +152,6 @@ class SetDeliveryZonesCubit extends Cubit<SetDeliveryZonesStates> {
   }
 
   void onCameraMove(CameraPosition position) {
-    zoom = position.zoom;
     currentLocation = position.target;
 
     if (state.activeNodeIndex != null) {
@@ -190,12 +188,6 @@ class SetDeliveryZonesCubit extends Cubit<SetDeliveryZonesStates> {
     }
 
     initPolygonIfNeeded(); // Init the 3-edge shape if needed
-
-    if (zoom! < 18) {
-      emit(state.copyWith(hintText: 'zoom in to detect your location'));
-    } else {
-      emit(state.copyWith(hintText: null));
-    }
   }
 
   void toggleMapType() {

@@ -400,3 +400,11 @@ class ManageZonesWidget extends StatelessWidget {
     return Center(child: Text("manage zones"));
   }
 }
+
+
+// حلو اوووي لحد كدا....
+// انا عايز بقا زرار الadd الي تحت دا يكون بيعمل create new zone وعايز الfeature تبقا اضافة اكتر من zone 
+// وطبعا يبقا في في الاعتبار ان الzones تبقا ب الوان مختلفة وكمان يبقا في مراعاة للselected zone عشان مجيش اعمل add node في zone 1 الاقيه عملهالي في zone 2 فبالتالي كدا هناخد في الاعتبار ان في selected zone وكمان هنخلي الselected zone يبقا فيها opacity اكتر من الباقي 
+// وثانيا بقا الsection بتاع manage zones دا هيبقا اسم كل زون و لونه وكام node وبالنسبة للاسم فيبقا zone1 . zone2 وهكذا
+
+// فاهمنييييييييييي
