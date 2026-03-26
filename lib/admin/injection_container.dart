@@ -77,6 +77,7 @@ import 'features/submit_offer/domain/repository_abstraction/submit_offer_reposit
 import 'features/submit_offer/domain/use_cases/get_brand_offers_names_use_case.dart';
 import 'features/submit_offer/domain/use_cases/submit_offer_use_case.dart';
 import 'features/submit_offer/presentation/controller/submit_offer_cubit.dart';
+import 'features/set_delivery_zones/controller/set_delivery_zones_cubit.dart';
 
 final GetIt sl = GetIt.instance;
 
@@ -269,6 +270,11 @@ Future<void> init() async {
       getPartitionBrandsPhonesHelper: sl<GetPartitionBrandsPhonesHelper>(),
     ),
   );
+
+  /// 5- Set Delivery Zones
+
+  // Bloc
+  sl.registerFactory<SetDeliveryZonesCubit>(() => SetDeliveryZonesCubit());
 
   /// 4-Google Maps
 

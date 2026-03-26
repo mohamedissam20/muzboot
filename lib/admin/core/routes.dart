@@ -1,11 +1,14 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/admin/features/add_offer/presentation/screen/add_offer_screen.dart';
 import 'package:shopping/admin/features/add_product/presentation/screen/add_product_screen.dart';
 import 'package:shopping/admin/features/create_brand/presentation/controller/create_brand_cubit.dart';
 import 'package:shopping/admin/features/create_brand/presentation/screen/create_brand_screen.dart';
 import 'package:shopping/admin/features/home.dart';
+import 'package:shopping/admin/features/set_delivery_zones/controller/set_delivery_zones_cubit.dart';
+import 'package:shopping/admin/features/set_delivery_zones/screen/set_delivery_zones_screen.dart';
 import 'package:shopping/admin/features/submit_offer/presentation/controller/submit_offer_cubit.dart';
 import 'package:shopping/admin/features/submit_offer/presentation/screen/submit_offer_screen.dart';
 import 'package:shopping/admin/injection_container.dart' as admin_di;
@@ -27,9 +30,11 @@ class Routes {
   static const String createBrandScreen = "/createBrandScreen";
   static const String mapScreen = "/mapScreen";
   static const String searchPlacesScreen = "/searchPlacesScreen";
+  static const String setDeliveryZonesScreen = "/setDeliveryZonesScreen";
 
   static GoRouter router = GoRouter(
-    initialLocation: homeScreen,
+    initialLocation: setDeliveryZonesScreen,
+    initialExtra: const LatLng(31.2001, 29.9187),
     routes: [
       GoRoute(
         path: homeScreen,
@@ -288,6 +293,44 @@ class Routes {
             child: BlocProvider(
               create: (_) => admin_di.sl<SearchLocationCubit>(),
               child: SearchLocationScreen(),
+            ),
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
+                  final slideIn =
+                      Tween<Offset>(begin: const Offset(1, 0), end: Offset.zero)
+                          .chain(CurveTween(curve: Curves.easeInOut))
+                          .animate(animation);
+
+                  final slideOut =
+                      Tween<Offset>(
+                            begin: Offset.zero,
+                            end: const Offset(-1, 0),
+                          )
+                          .chain(CurveTween(curve: Curves.easeInOut))
+                          .animate(secondaryAnimation);
+
+                  return SlideTransition(
+                    position: slideIn,
+                    child: SlideTransition(position: slideOut, child: child),
+                  );
+                },
+          );
+        },
+      ),
+      GoRoute(
+        path: setDeliveryZonesScreen,
+        pageBuilder: (BuildContext context, GoRouterState state) {
+          final LatLng initialLocation = state.extra as LatLng;
+          return CustomTransitionPage(
+            name: state.matchedLocation,
+            fullscreenDialog: false,
+            transitionDuration: const Duration(milliseconds: 300),
+            key: state.pageKey,
+            child: BlocProvider(
+              create: (_) =>
+                  admin_di.sl<SetDeliveryZonesCubit>()
+                    ..onCameraIdle(initialLocation: null),
+              child: SetDeliveryZonesScreen(),
             ),
             transitionsBuilder:
                 (context, animation, secondaryAnimation, child) {

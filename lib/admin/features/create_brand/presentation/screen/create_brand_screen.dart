@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:shopping/admin/core/routes.dart';
 import 'package:shopping/admin/features/create_brand/presentation/controller/create_brand_cubit.dart';
 import 'package:shopping/admin/features/create_brand/presentation/controller/create_brand_states.dart';
 import 'package:shopping/shared/components/after_loading_custom_widget.dart';
@@ -21,7 +21,6 @@ import 'package:shopping/shared/text_form_fields/phone/phone_form_field.dart';
 import 'package:shopping/shared/text_form_fields/price/price_form_field.dart';
 import 'package:shopping/shared/text_form_fields/shake.dart';
 import 'package:shopping/shared/utils/text_styles.dart';
-import 'package:shopping/user/core/routes.dart';
 
 import '../../../../../shared/components/loading_dialog.dart';
 import '../../../../../shared/utils/color_manager.dart';
@@ -813,7 +812,11 @@ class CreateBrandScreen extends StatelessWidget {
                                         ),
                                       ),
                                       TextButton(
-                                        onPressed: () {},
+                                        onPressed: () {
+                                          navigateContext.push(
+                                            Routes.setDeliveryZonesScreen,
+                                          );
+                                        },
                                         child: Text(
                                           "Set Now",
                                           style:
