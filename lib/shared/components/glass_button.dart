@@ -6,8 +6,14 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 class GlassButton extends StatelessWidget {
   final VoidCallback onTap;
   final Widget child;
+  final Color? buttonColor;
 
-  const GlassButton({super.key, required this.onTap, required this.child});
+  const GlassButton({
+    super.key,
+    required this.onTap,
+    required this.child,
+    this.buttonColor,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +26,9 @@ class GlassButton extends StatelessWidget {
           child: Container(
             padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.2),
+              color: buttonColor != null
+                  ? buttonColor!.withValues(alpha: .22)
+                  : Colors.transparent,
               borderRadius: BorderRadius.circular(14.r),
               border: Border.all(
                 color: Colors.white.withValues(alpha: 0.3),

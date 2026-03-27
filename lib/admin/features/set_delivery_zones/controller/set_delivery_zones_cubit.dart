@@ -26,7 +26,7 @@ class SetDeliveryZonesCubit extends Cubit<SetDeliveryZonesStates> {
   Future<void> initIcons() async {
     if (dotIcon != null) return;
     dotIcon = await _createCircleBitmap(Colors.blue, 30);
-    centerIcon = await _createCircleBitmap(Colors.orange, 44);
+    centerIcon = await _createCircleBitmap(Colors.orange, 28);
     emit(state.copyWith(areIconsLoaded: true));
   }
 
@@ -55,23 +55,35 @@ class SetDeliveryZonesCubit extends Cubit<SetDeliveryZonesStates> {
   }
 
   LatLng get getPolygonCenter {
-    if (state.polygonPoints.isEmpty) return const LatLng(0, 0);
+    if (state.activeZoneId == null || state.zones.isEmpty) {
+      return const LatLng(0, 0);
+    }
+    final activeZone = state.zones.firstWhere(
+      (z) => z.id == state.activeZoneId,
+      orElse: () => state.zones.first,
+    );
+    if (activeZone.points.isEmpty) return const LatLng(0, 0);
+
     double lat = 0;
     double lng = 0;
-    for (var p in state.polygonPoints) {
+    for (var p in activeZone.points) {
       lat += p.latitude;
       lng += p.longitude;
     }
     return LatLng(
-      lat / state.polygonPoints.length,
-      lng / state.polygonPoints.length,
+      lat / activeZone.points.length,
+      lng / activeZone.points.length,
     );
   }
 
   void setActiveNode(int index) {
-    if (index < 0 || index >= state.polygonPoints.length) return;
+    if (state.activeZoneId == null) return;
+    final activeZone = state.zones.firstWhere(
+      (z) => z.id == state.activeZoneId,
+    );
+    if (index < 0 || index >= activeZone.points.length) return;
     mapController?.animateCamera(
-      CameraUpdate.newLatLng(state.polygonPoints[index]),
+      CameraUpdate.newLatLng(activeZone.points[index]),
     );
     emit(state.copyWith(activeNodeIndex: index, isMovingPolygon: false));
   }
@@ -89,23 +101,31 @@ class SetDeliveryZonesCubit extends Cubit<SetDeliveryZonesStates> {
   }
 
   void deleteEdge() {
-    if (state.activeNodeIndex == null) return;
-    if (state.polygonPoints.length <= 3)
-      return; // Polygon must have at least 3 points
+    if (state.activeZoneId == null || state.activeNodeIndex == null) return;
+    final activeZone = state.zones.firstWhere(
+      (z) => z.id == state.activeZoneId,
+    );
+    if (activeZone.points.length <= 3) return;
 
-    List<LatLng> points = List.from(state.polygonPoints);
+    List<LatLng> points = List.from(activeZone.points);
     points.removeAt(state.activeNodeIndex!);
 
-    emit(state.copyWith(polygonPoints: points, activeNodeIndex: null));
+    final updatedZone = activeZone.copyWith(points: points);
+    final updatedZones = state.zones
+        .map((z) => z.id == updatedZone.id ? updatedZone : z)
+        .toList();
+
+    emit(state.copyWith(zones: updatedZones, activeNodeIndex: null));
   }
 
   void initPolygonIfNeeded() {
-    if (state.polygonPoints.isNotEmpty) return;
+    if (state.zones.isNotEmpty) return;
+    addNewZone();
+  }
 
-    // Default center or current location
+  void addNewZone() {
     LatLng center =
         currentLocation ?? const LatLng(29.3152704076674, 30.852594673633572);
-
     double offset = 0.005; // rough translation of radius
     List<LatLng> points = [];
     for (int i = 0; i < 3; i++) {
@@ -117,12 +137,101 @@ class SetDeliveryZonesCubit extends Cubit<SetDeliveryZonesStates> {
         ),
       );
     }
-    emit(state.copyWith(polygonPoints: points));
+
+    int newIndex = state.zones.length + 1;
+    String id = DateTime.now().microsecondsSinceEpoch.toString();
+    Color color = _getAvailableColor();
+    DeliveryZone newZone = DeliveryZone(
+      id: id,
+      name: "zone$newIndex",
+      color: color,
+      points: points,
+    );
+
+    emit(
+      state.copyWith(
+        zones: [...state.zones, newZone],
+        activeZoneId: id,
+        activeNodeIndex: null,
+        isMovingPolygon: false,
+      ),
+    );
+    if (mapController != null && center.latitude != 0) {
+      mapController?.animateCamera(CameraUpdate.newLatLng(center));
+    }
+  }
+
+  void deleteZone(String id) {
+    if (state.zones.length <= 1) return;
+
+    final updatedZones = state.zones.where((z) => z.id != id).toList();
+
+    // Re-sequence zone names
+    for (int i = 0; i < updatedZones.length; i++) {
+      updatedZones[i] = updatedZones[i].copyWith(name: "zone${i + 1}");
+    }
+
+    String? newActiveId = state.activeZoneId;
+    if (state.activeZoneId == id) {
+      newActiveId = updatedZones.last.id;
+    }
+
+    emit(
+      state.copyWith(
+        zones: updatedZones,
+        activeZoneId: newActiveId,
+        isMovingPolygon: false,
+        activeNodeIndex: null,
+      ),
+    );
+  }
+
+  Color _getAvailableColor() {
+    const colors = [
+      Colors.blue,
+      Colors.red,
+      Colors.green,
+      Colors.purple,
+      Colors.orange,
+      Colors.teal,
+      Colors.pink,
+      Colors.indigo,
+      Colors.brown,
+      Colors.cyan,
+    ];
+    final usedColors = state.zones.map((z) => z.color).toSet();
+    for (var color in colors) {
+      if (!usedColors.contains(color)) {
+        return color;
+      }
+    }
+    return colors[state.zones.length % colors.length];
+  }
+
+  void setActiveZone(String id) {
+    if (state.activeZoneId == id) return;
+
+    emit(
+      state.copyWith(
+        activeZoneId: id,
+        activeNodeIndex: null,
+        isMovingPolygon: false,
+      ),
+    );
+
+    final center = getPolygonCenter;
+    if (center.latitude != 0 && center.longitude != 0) {
+      mapController?.animateCamera(CameraUpdate.newLatLng(center));
+    }
   }
 
   void addEdge() {
-    if (state.polygonPoints.length >= 20) return;
-    List<LatLng> points = List.from(state.polygonPoints);
+    if (state.activeZoneId == null) return;
+    final activeZone = state.zones.firstWhere(
+      (z) => z.id == state.activeZoneId,
+    );
+    if (activeZone.points.length >= 20) return;
+    List<LatLng> points = List.from(activeZone.points);
     if (points.length < 3) return;
 
     double maxDistSq = -1;
@@ -150,34 +259,56 @@ class SetDeliveryZonesCubit extends Cubit<SetDeliveryZonesStates> {
 
     if (insertIndex != -1) {
       points.insert(insertIndex, newPoint);
-      emit(state.copyWith(polygonPoints: points));
+      final updatedZone = activeZone.copyWith(points: points);
+      final updatedZones = state.zones
+          .map((z) => z.id == updatedZone.id ? updatedZone : z)
+          .toList();
+      emit(state.copyWith(zones: updatedZones));
     }
   }
 
   void updatePointPosition(int index, LatLng newPos) {
-    List<LatLng> points = List.from(state.polygonPoints);
+    if (state.activeZoneId == null) return;
+    final activeZone = state.zones.firstWhere(
+      (z) => z.id == state.activeZoneId,
+    );
+    List<LatLng> points = List.from(activeZone.points);
+
     if (index >= 0 && index < points.length) {
       points[index] = newPos;
-      emit(state.copyWith(polygonPoints: points));
+      final updatedZone = activeZone.copyWith(points: points);
+      final updatedZones = state.zones
+          .map((z) => z.id == updatedZone.id ? updatedZone : z)
+          .toList();
+      emit(state.copyWith(zones: updatedZones));
     }
   }
 
   void onCameraMove(CameraPosition position) {
     currentLocation = position.target;
 
-    if (state.activeNodeIndex != null) {
-      updatePointPosition(state.activeNodeIndex!, position.target);
-    } else if (state.isMovingPolygon && _lastCenter != null) {
-      LatLng newCenter = position.target;
-      double dLat = newCenter.latitude - _lastCenter!.latitude;
-      double dLng = newCenter.longitude - _lastCenter!.longitude;
+    if (state.activeZoneId != null) {
+      if (state.activeNodeIndex != null) {
+        updatePointPosition(state.activeNodeIndex!, position.target);
+      } else if (state.isMovingPolygon && _lastCenter != null) {
+        LatLng newCenter = position.target;
+        double dLat = newCenter.latitude - _lastCenter!.latitude;
+        double dLng = newCenter.longitude - _lastCenter!.longitude;
 
-      List<LatLng> newPoints = state.polygonPoints.map((p) {
-        return LatLng(p.latitude + dLat, p.longitude + dLng);
-      }).toList();
+        final activeZone = state.zones.firstWhere(
+          (z) => z.id == state.activeZoneId,
+        );
+        List<LatLng> newPoints = activeZone.points.map((p) {
+          return LatLng(p.latitude + dLat, p.longitude + dLng);
+        }).toList();
 
-      _lastCenter = newCenter;
-      emit(state.copyWith(polygonPoints: newPoints));
+        _lastCenter = newCenter;
+        final updatedZone = activeZone.copyWith(points: newPoints);
+        final updatedZones = state.zones
+            .map((z) => z.id == updatedZone.id ? updatedZone : z)
+            .toList();
+        emit(state.copyWith(zones: updatedZones));
+      }
     }
   }
 
@@ -209,5 +340,10 @@ class SetDeliveryZonesCubit extends Cubit<SetDeliveryZonesStates> {
             : MapType.normal,
       ),
     );
+  }
+
+  void changeTab(int index) {
+    if (state.activeTabIndex == index) return;
+    emit(state.copyWith(activeTabIndex: index));
   }
 }
