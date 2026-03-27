@@ -22,80 +22,104 @@ class SetDeliveryZonesScreen extends StatelessWidget {
     return Scaffold(
       body: Stack(
         children: [
-          BlocBuilder<SetDeliveryZonesCubit, SetDeliveryZonesStates>(
-            builder:
-                (BuildContext mapBuilderContext, SetDeliveryZonesStates state) {
-                  return GoogleMap(
-                    onMapCreated: cubit.onMapCreated,
-                    initialCameraPosition: cubit.initialCameraPosition!,
-                    mapType: state.mapType,
-                    onCameraMove: cubit.onCameraMove,
-                    onCameraIdle: cubit.onCameraIdle,
-                    myLocationEnabled: false,
-                    myLocationButtonEnabled: false,
-                    zoomControlsEnabled: false,
-                    polygons: state.polygonPoints.isEmpty
-                        ? {}
-                        : {
-                            Polygon(
-                              polygonId: const PolygonId('delivery_zone_poly'),
-                              points: state.polygonPoints,
-                              strokeColor: ColorManager.appMainColor(
-                                context: navigationContext,
-                              ),
-                              strokeWidth: 3,
-                              fillColor: ColorManager.appMainColor(
-                                context: navigationContext,
-                              ).withValues(alpha: 0.2),
-                            ),
-                          },
-                    markers: {
-                      ...state.polygonPoints.asMap().entries.map((e) {
-                        if (state.activeNodeIndex == e.key) return null;
-                        return Marker(
-                          markerId: MarkerId('point_${e.key}'),
-                          position: e.value,
-                          draggable: false,
-                          consumeTapEvents: true,
-                          anchor: const Offset(0.5, 0.5),
-                          icon:
-                              cubit.dotIcon ??
-                              BitmapDescriptor.defaultMarkerWithHue(
-                                BitmapDescriptor.hueAzure,
-                              ),
-                          onTap: () {
-                            cubit.setActiveNode(e.key);
-                          },
-                        );
-                      }).whereType<Marker>(),
-                      if (state.polygonPoints.isNotEmpty &&
-                          !state.isMovingPolygon)
-                        Marker(
-                          markerId: const MarkerId('polygon_center'),
-                          position: cubit.getPolygonCenter,
-                          draggable: false,
-                          consumeTapEvents: true,
-                          anchor: const Offset(0.5, 0.5),
-                          icon:
-                              cubit.centerIcon ??
-                              BitmapDescriptor.defaultMarkerWithHue(
-                                BitmapDescriptor.hueOrange,
-                              ),
-                          onTap: () {
-                            cubit.setActivePolygonMoving();
-                          },
-                          zIndex: 10,
+          BlocSelector<
+            SetDeliveryZonesCubit,
+            SetDeliveryZonesStates,
+            ({
+              MapType mapType,
+              bool areIconsLoaded,
+              List<LatLng> polygonPoints,
+              int? activeNodeIndex,
+              bool isMovingPolygon,
+            })
+          >(
+            selector: (state) => (
+              mapType: state.mapType,
+              areIconsLoaded: state.areIconsLoaded,
+              polygonPoints: state.polygonPoints,
+              activeNodeIndex: state.activeNodeIndex,
+              isMovingPolygon: state.isMovingPolygon,
+            ),
+            builder: (context, mapState) {
+              return GoogleMap(
+                onMapCreated: cubit.onMapCreated,
+                initialCameraPosition: cubit.initialCameraPosition!,
+                mapType: mapState.mapType,
+                onCameraMove: cubit.onCameraMove,
+                onCameraIdle: cubit.onCameraIdle,
+                myLocationEnabled: false,
+                myLocationButtonEnabled: false,
+                zoomControlsEnabled: false,
+                polygons: mapState.polygonPoints.isEmpty
+                    ? {}
+                    : {
+                        Polygon(
+                          polygonId: const PolygonId('delivery_zone_poly'),
+                          points: mapState.polygonPoints,
+                          strokeColor: ColorManager.appMainColor(
+                            context: navigationContext,
+                          ),
+                          strokeWidth: 3,
+                          fillColor: ColorManager.appMainColor(
+                            context: navigationContext,
+                          ).withValues(alpha: 0.2),
                         ),
-                    }.toSet(),
-                  );
-                },
+                      },
+                markers:
+                    mapState.areIconsLoaded == false ||
+                        cubit.dotIcon == null ||
+                        cubit.centerIcon == null
+                    ? {}
+                    : {
+                        ...mapState.polygonPoints.asMap().entries.map((e) {
+                          if (mapState.activeNodeIndex == e.key) {
+                            return null;
+                          }
+                          return Marker(
+                            markerId: MarkerId('point_${e.key}'),
+                            position: e.value,
+                            draggable: false,
+                            consumeTapEvents: true,
+                            anchor: const Offset(0.5, 0.5),
+                            icon: cubit.dotIcon!,
+                            onTap: () {
+                              cubit.setActiveNode(e.key);
+                            },
+                          );
+                        }).whereType<Marker>(),
+                        if (mapState.polygonPoints.isNotEmpty &&
+                            !mapState.isMovingPolygon)
+                          Marker(
+                            markerId: const MarkerId('polygon_center'),
+                            position: cubit.getPolygonCenter,
+                            draggable: false,
+                            consumeTapEvents: true,
+                            anchor: const Offset(0.5, 0.5),
+                            icon: cubit.centerIcon!,
+                            onTap: () {
+                              cubit.setActivePolygonMoving();
+                            },
+                            zIndex: 10,
+                          ),
+                      }.toSet(),
+              );
+            },
           ),
 
-          BlocBuilder<SetDeliveryZonesCubit, SetDeliveryZonesStates>(
-            builder: (context, state) {
+          BlocSelector<
+            SetDeliveryZonesCubit,
+            SetDeliveryZonesStates,
+            ({int? activeNodeIndex, bool isMovingPolygon, int pointsLength})
+          >(
+            selector: (state) => (
+              activeNodeIndex: state.activeNodeIndex,
+              isMovingPolygon: state.isMovingPolygon,
+              pointsLength: state.polygonPoints.length,
+            ),
+            builder: (context, overlayState) {
               return Stack(
                 children: [
-                  if (state.activeNodeIndex != null)
+                  if (overlayState.activeNodeIndex != null)
                     Align(
                       alignment: Alignment.center,
                       child: Container(
@@ -112,7 +136,7 @@ class SetDeliveryZonesScreen extends StatelessWidget {
                       ),
                     ),
 
-                  if (state.isMovingPolygon)
+                  if (overlayState.isMovingPolygon)
                     Align(
                       alignment: Alignment.center,
                       child: Container(
@@ -129,28 +153,56 @@ class SetDeliveryZonesScreen extends StatelessWidget {
                       ),
                     ),
 
-                  if (state.activeNodeIndex != null || state.isMovingPolygon)
+                  if (overlayState.activeNodeIndex != null ||
+                      overlayState.isMovingPolygon)
                     Positioned(
                       bottom: 180.h,
                       left: 0,
                       right: 0,
-                      child: Center(
-                        child: ElevatedButton.icon(
-                          onPressed: () => cubit.confirmMove(),
-                          icon: const Icon(Icons.check, color: Colors.white),
-                          label: const Text(
-                            "Confirm Location",
-                            style: TextStyle(color: Colors.white),
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.green,
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 24.w,
-                              vertical: 12.h,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          if (overlayState.activeNodeIndex != null &&
+                              overlayState.pointsLength > 3)
+                            Padding(
+                              padding: EdgeInsets.only(right: 12.w),
+                              child: ElevatedButton.icon(
+                                onPressed: () => cubit.deleteEdge(),
+                                icon: const Icon(
+                                  Icons.delete,
+                                  color: Colors.white,
+                                ),
+                                label: const Text(
+                                  "Delete Edge",
+                                  style: TextStyle(color: Colors.white),
+                                ),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.red,
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 24.w,
+                                    vertical: 12.h,
+                                  ),
+                                  elevation: 10,
+                                ),
+                              ),
                             ),
-                            elevation: 10,
+                          ElevatedButton.icon(
+                            onPressed: () => cubit.confirmMove(),
+                            icon: const Icon(Icons.check, color: Colors.white),
+                            label: const Text(
+                              "Confirm Location",
+                              style: TextStyle(color: Colors.white),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.green,
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 24.w,
+                                vertical: 12.h,
+                              ),
+                              elevation: 10,
+                            ),
                           ),
-                        ),
+                        ],
                       ),
                     ),
                 ],
@@ -340,8 +392,9 @@ class SelectedZoneWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<SetDeliveryZonesCubit>();
-    return BlocBuilder<SetDeliveryZonesCubit, SetDeliveryZonesStates>(
-      builder: (context, state) {
+    return BlocSelector<SetDeliveryZonesCubit, SetDeliveryZonesStates, int>(
+      selector: (state) => state.polygonPoints.length,
+      builder: (context, pointsLength) {
         return Padding(
           padding: EdgeInsets.all(16.r),
           child: Column(
@@ -363,14 +416,14 @@ class SelectedZoneWidget extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    "Edges: ${state.polygonPoints.length} / 20",
+                    "Edges: $pointsLength / 20",
                     style: TextStyles.font14Bold(context: context),
                   ),
-                  if (state.polygonPoints.length < 20)
+                  if (pointsLength < 20)
                     ElevatedButton.icon(
                       onPressed: () => cubit.addEdge(),
                       icon: Icon(Icons.add, size: 18.r),
-                      label: Text("Add"),
+                      label: const Text("Add"),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: ColorManager.appMainColor(
                           context: context,

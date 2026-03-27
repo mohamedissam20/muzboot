@@ -8,12 +8,14 @@ class SetDeliveryZonesStates extends Equatable {
   final List<LatLng> polygonPoints;
   final int? activeNodeIndex;
   final bool isMovingPolygon;
+  final bool areIconsLoaded;
 
   const SetDeliveryZonesStates({
     required this.mapType,
     this.polygonPoints = const [],
     this.activeNodeIndex,
     this.isMovingPolygon = false,
+    this.areIconsLoaded = false,
   });
 
   factory SetDeliveryZonesStates.initial() {
@@ -25,6 +27,7 @@ class SetDeliveryZonesStates extends Equatable {
     List<LatLng>? polygonPoints,
     Object? activeNodeIndex = _unset,
     bool? isMovingPolygon,
+    bool? areIconsLoaded,
   }) {
     return SetDeliveryZonesStates(
       mapType: mapType ?? this.mapType,
@@ -33,6 +36,7 @@ class SetDeliveryZonesStates extends Equatable {
           ? this.activeNodeIndex
           : activeNodeIndex as int?,
       isMovingPolygon: isMovingPolygon ?? this.isMovingPolygon,
+      areIconsLoaded: areIconsLoaded ?? this.areIconsLoaded,
     );
   }
 
@@ -42,5 +46,6 @@ class SetDeliveryZonesStates extends Equatable {
     polygonPoints,
     activeNodeIndex,
     isMovingPolygon,
+    areIconsLoaded,
   ];
 }

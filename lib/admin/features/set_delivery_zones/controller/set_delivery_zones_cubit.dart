@@ -27,7 +27,7 @@ class SetDeliveryZonesCubit extends Cubit<SetDeliveryZonesStates> {
     if (dotIcon != null) return;
     dotIcon = await _createCircleBitmap(Colors.blue, 30);
     centerIcon = await _createCircleBitmap(Colors.orange, 44);
-    emit(state);
+    emit(state.copyWith(areIconsLoaded: true));
   }
 
   Future<BitmapDescriptor> _createCircleBitmap(Color color, double size) async {
@@ -86,6 +86,17 @@ class SetDeliveryZonesCubit extends Cubit<SetDeliveryZonesStates> {
   void confirmMove() {
     _lastCenter = null;
     emit(state.copyWith(activeNodeIndex: null, isMovingPolygon: false));
+  }
+
+  void deleteEdge() {
+    if (state.activeNodeIndex == null) return;
+    if (state.polygonPoints.length <= 3)
+      return; // Polygon must have at least 3 points
+
+    List<LatLng> points = List.from(state.polygonPoints);
+    points.removeAt(state.activeNodeIndex!);
+
+    emit(state.copyWith(polygonPoints: points, activeNodeIndex: null));
   }
 
   void initPolygonIfNeeded() {
