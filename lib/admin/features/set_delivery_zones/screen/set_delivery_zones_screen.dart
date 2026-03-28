@@ -675,4 +675,4 @@ class ManageZonesWidget extends StatelessWidget {
 
 // cancel movement button
 
-// circle or custom shape
+// circle or custom shape and if circle make radius adjustable
