@@ -26,6 +26,7 @@ import '../../../../../shared/components/loading_dialog.dart';
 import '../../../../../shared/utils/color_manager.dart';
 import '../../../../../shared/text_form_fields/shared_field_components.dart';
 import '../../../../../shared/functions/pick_image.dart';
+import '../../../set_delivery_zones/controller/set_delivery_zones_states.dart';
 
 class CreateBrandScreen extends StatelessWidget {
   final PartitionEntity partitionEntity;
@@ -793,42 +794,179 @@ class CreateBrandScreen extends StatelessWidget {
                                     ).withOpacity(0.04),
                                     borderRadius: BorderRadius.circular(12.r),
                                   ),
-                                  child: Row(
+                                  child: Column(
+                                    // crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Icon(
-                                        Icons.map_outlined,
-                                        color: ColorManager.appMainColor(
-                                          context: scffoldContext,
-                                        ),
-                                        size: 18.r,
-                                      ),
-                                      SizedBox(width: 8.w),
-                                      Expanded(
-                                        child: Text(
-                                          "Delivery Zone",
-                                          style: TextStyles.font14Regular(
-                                            context: scffoldContext,
+                                      Row(
+                                        children: [
+                                          Icon(
+                                            Icons.map_outlined,
+                                            color: cubit.state.userTextLocation == null ? ColorManager.grey(context: scffoldContext) : ColorManager.appMainColor(
+                                              context: scffoldContext,
+                                            ),
+                                            size: 18.r,
                                           ),
-                                        ),
-                                      ),
-                                      TextButton(
-                                        onPressed: () {
-                                          navigateContext.push(
-                                            Routes.setDeliveryZonesScreen,
-                                          );
-                                        },
-                                        child: Text(
-                                          "Set Now",
-                                          style:
-                                              TextStyles.font14Bold(
+                                          SizedBox(width: 8.w),
+                                          Expanded(
+                                            child: Text(
+                                              "Delivery Zone",
+                                              style: TextStyles.font14Regular(
                                                 context: scffoldContext,
                                               ).copyWith(
-                                                color:
-                                                    ColorManager.appMainColor(
-                                                      context: scffoldContext,
-                                                    ),
+                                                color: cubit.state.userTextLocation == null ? ColorManager.grey(context: scffoldContext) : ColorManager.appMainColor(context: scffoldContext),
                                               ),
+                                            ),
+                                          ),
+                                          TextButton(
+                                            onPressed: cubit.state.userTextLocation == null ? null :() async {
+                                              final result = await navigateContext.push(
+                                                Routes.setDeliveryZonesScreen,
+                                                extra: {
+                                                  'initialLocation': cubit.brandLocation,
+                                                  'deliveryZones': cubit.state.deliveryZones,
+                                                },
+                                              );
+
+                                              if(result != null && result is List<DeliveryZone>) {
+                                                cubit.setDeliveryZones(zones: result);
+                                              }
+                                            },
+                                            child: BlocSelector<
+                                              CreateBrandCubit,
+                                              CreateBrandStates,
+                                              bool
+                                            >(
+                                              selector: (state) =>
+                                                  state.deliveryZones.isNotEmpty,
+                                              builder: (context, hasZones) {
+                                                return Text(
+                                                  hasZones ? "Edit" : "Set Now",
+                                                  style:
+                                                      TextStyles.font14Bold(
+                                                        context: scffoldContext,
+                                                      ).copyWith(
+                                                        color:
+                                                        cubit.state.userTextLocation == null ? ColorManager.grey(context: scffoldContext) : ColorManager.appMainColor(
+                                                              context: scffoldContext,
+                                                            ),
+                                                      ),
+                                                );
+                                              },
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      if(cubit.state.userTextLocation == null)
+                                      Text(
+                                        """ "select brand location first" """,
+                                        style: TextStyles.font10Bold(context: scffoldContext).copyWith(
+                                          color: ColorManager.grey(context: scffoldContext),
                                         ),
+                                      ),
+                                      BlocSelector<
+                                        CreateBrandCubit,
+                                        CreateBrandStates,
+                                        List<DeliveryZone>
+                                      >(
+                                        selector: (state) => state.deliveryZones,
+                                        builder: (context, deliveryZones) {
+                                          if (deliveryZones.isEmpty) {
+                                            return const SizedBox.shrink();
+                                          }
+
+                                          return Column(
+                                            children: [
+                                              SizedBox(height: 8.h),
+                                              SizedBox(
+                                                height: 50.h,
+                                                child: ListView.separated(
+                                                  scrollDirection: Axis.horizontal,
+                                                  itemCount: deliveryZones.length,
+                                                  separatorBuilder: (_, __) =>
+                                                      SizedBox(width: 8.w),
+                                                  itemBuilder: (_, index) {
+                                                    final zone = deliveryZones[index];
+                                                    return Container(
+                                                      width: 90.w,
+                                                      padding: EdgeInsets.symmetric(
+                                                        horizontal: 10.w,
+                                                        vertical: 8.h,
+                                                      ),
+                                                      decoration: BoxDecoration(
+                                                        color: zone.color
+                                                            .withOpacity(0.08),
+                                                        borderRadius:
+                                                            BorderRadius.circular(
+                                                              10.r,
+                                                            ),
+                                                        border: Border.all(
+                                                          color: zone.color
+                                                              .withOpacity(0.35),
+                                                        ),
+                                                      ),
+                                                      child: Row(
+                                                        children: [
+                                                          Container(
+                                                            width: 12.r,
+                                                            height: 12.r,
+                                                            decoration: BoxDecoration(
+                                                              color: zone.color,
+                                                              shape: BoxShape.circle,
+                                                            ),
+                                                          ),
+                                                          SizedBox(width: 8.w),
+                                                          Expanded(
+                                                            child: Column(
+                                                              mainAxisAlignment:
+                                                                  MainAxisAlignment
+                                                                      .center,
+                                                              crossAxisAlignment:
+                                                                  CrossAxisAlignment
+                                                                      .start,
+                                                              children: [
+                                                                Text(
+                                                                  zone.name,
+                                                                  maxLines: 1,
+                                                                  overflow:
+                                                                      TextOverflow
+                                                                          .ellipsis,
+                                                                  style: TextStyles
+                                                                      .font12Bold(
+                                                                    context:
+                                                                        scffoldContext,
+                                                                  ),
+                                                                ),
+                                                                Text(
+                                                                  "${zone.points.length} nodes",
+                                                                  maxLines: 1,
+                                                                  overflow:
+                                                                      TextOverflow
+                                                                          .ellipsis,
+                                                                  style: TextStyles
+                                                                      .font10Regular(
+                                                                    context:
+                                                                        scffoldContext,
+                                                                  ).copyWith(
+                                                                    color:
+                                                                        ColorManager
+                                                                            .grey(
+                                                                      context:
+                                                                          scffoldContext,
+                                                                    ),
+                                                                  ),
+                                                                ),
+                                                              ],
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    );
+                                                  },
+                                                ),
+                                              ),
+                                            ],
+                                          );
+                                        },
                                       ),
                                     ],
                                   ),

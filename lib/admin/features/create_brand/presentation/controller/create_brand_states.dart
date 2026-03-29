@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:equatable/equatable.dart';
 import 'package:shopping/shared/app_constants.dart';
 
+import '../../../set_delivery_zones/controller/set_delivery_zones_states.dart';
+
 class CreateBrandStates extends Equatable {
   static const _unset = Object();
 
@@ -16,6 +18,7 @@ class CreateBrandStates extends Equatable {
   final bool coverImageSuccessColor;
   final int? deliveryTimeFrom;
   final int? deliveryTimeTo;
+  final List<DeliveryZone> deliveryZones;
 
   const CreateBrandStates({
     required this.startLoading,
@@ -28,6 +31,7 @@ class CreateBrandStates extends Equatable {
     required this.coverImageSuccessColor,
     required this.deliveryTimeFrom,
     required this.deliveryTimeTo,
+    required this.deliveryZones,
   });
 
   factory CreateBrandStates.initial() => CreateBrandStates(
@@ -41,6 +45,7 @@ class CreateBrandStates extends Equatable {
     coverImageSuccessColor: true,
     deliveryTimeFrom: null,
     deliveryTimeTo: null,
+    deliveryZones: [],
   );
 
   CreateBrandStates copyWith({
@@ -54,6 +59,7 @@ class CreateBrandStates extends Equatable {
     bool? coverImageSuccessColor,
     Object? deliveryTimeFrom = _unset,
     Object? deliveryTimeTo = _unset,
+    List<DeliveryZone>? deliveryZones,
   }) {
     return CreateBrandStates(
       startLoading: startLoading ?? this.startLoading,
@@ -74,6 +80,7 @@ class CreateBrandStates extends Equatable {
       deliveryTimeTo: deliveryTimeTo == _unset
           ? this.deliveryTimeTo
           : deliveryTimeTo as int?,
+      deliveryZones: deliveryZones ?? this.deliveryZones,
     );
   }
 
@@ -89,6 +96,7 @@ class CreateBrandStates extends Equatable {
     coverImageSuccessColor,
     deliveryTimeFrom,
     deliveryTimeTo,
+    deliveryZones,
   ];
 }
 
@@ -105,5 +113,6 @@ class SuccessCreation extends CreateBrandStates {
         coverImageSuccessColor: previousState.coverImageSuccessColor,
         deliveryTimeFrom: previousState.deliveryTimeFrom,
         deliveryTimeTo: previousState.deliveryTimeTo,
+        deliveryZones: previousState.deliveryZones,
       );
 }

@@ -8,6 +8,7 @@ import 'package:shopping/admin/features/create_brand/presentation/controller/cre
 import 'package:shopping/admin/features/create_brand/presentation/screen/create_brand_screen.dart';
 import 'package:shopping/admin/features/home.dart';
 import 'package:shopping/admin/features/set_delivery_zones/controller/set_delivery_zones_cubit.dart';
+import 'package:shopping/admin/features/set_delivery_zones/controller/set_delivery_zones_states.dart';
 import 'package:shopping/admin/features/set_delivery_zones/screen/set_delivery_zones_screen.dart';
 import 'package:shopping/admin/features/submit_offer/presentation/controller/submit_offer_cubit.dart';
 import 'package:shopping/admin/features/submit_offer/presentation/screen/submit_offer_screen.dart';
@@ -33,8 +34,7 @@ class Routes {
   static const String setDeliveryZonesScreen = "/setDeliveryZonesScreen";
 
   static GoRouter router = GoRouter(
-    initialLocation: setDeliveryZonesScreen,
-    initialExtra: const LatLng(31.2001, 29.9187),
+    initialLocation: homeScreen,
     routes: [
       GoRoute(
         path: homeScreen,
@@ -320,16 +320,35 @@ class Routes {
       GoRoute(
         path: setDeliveryZonesScreen,
         pageBuilder: (BuildContext context, GoRouterState state) {
-          final LatLng initialLocation = state.extra as LatLng;
+          LatLng initialLocation;
+          List<DeliveryZone> initialZones = const [];
+
+          final extra = state.extra;
+          if (extra is LatLng) {
+            initialLocation = extra;
+          } else if (extra is Map<String, dynamic>) {
+            initialLocation =
+                (extra['initialLocation'] as LatLng?) ?? const LatLng(0, 0);
+            final zones = extra['deliveryZones'];
+            if (zones is List<DeliveryZone>) {
+              initialZones = zones;
+            }
+          } else {
+            initialLocation = const LatLng(0, 0);
+          }
+
           return CustomTransitionPage(
             name: state.matchedLocation,
             fullscreenDialog: false,
             transitionDuration: const Duration(milliseconds: 300),
             key: state.pageKey,
             child: BlocProvider(
-              create: (_) =>
-                  admin_di.sl<SetDeliveryZonesCubit>()
-                    ..onCameraIdle(initialLocation: null),
+              create: (_) {
+                final cubit = admin_di.sl<SetDeliveryZonesCubit>();
+                cubit.initializeZones(initialZones);
+                cubit.onCameraIdle(initialLocation: initialLocation);
+                return cubit;
+              },
               child: SetDeliveryZonesScreen(),
             ),
             transitionsBuilder:

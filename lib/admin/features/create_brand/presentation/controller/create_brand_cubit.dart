@@ -7,6 +7,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/admin/features/create_brand/domain/use_cases/create_brand_use_case.dart';
 import 'package:shopping/admin/features/create_brand/domain/use_cases/get_partition_brands_names_use_case.dart';
 import 'package:shopping/admin/features/create_brand/presentation/controller/create_brand_states.dart';
+import 'package:shopping/admin/features/set_delivery_zones/controller/set_delivery_zones_states.dart';
 import 'package:shopping/shared/app_constants.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/shared_entities_and_models/brand/brand_entity.dart';
@@ -375,5 +376,9 @@ class CreateBrandCubit extends Cubit<CreateBrandStates> {
     } else {
       emit(state.copyWith(deliveryTimeTo: value));
     }
+  }
+
+  void setDeliveryZones({required List<DeliveryZone> zones}) {
+    emit(state.copyWith(deliveryZones: zones));
   }
 }
