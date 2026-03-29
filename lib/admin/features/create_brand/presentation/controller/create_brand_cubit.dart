@@ -194,34 +194,6 @@ class CreateBrandCubit extends Cubit<CreateBrandStates> {
     emit(state.copyWith(userTextLocation: null));
   }
 
-  Future<void> submitBrand({
-    required String partitionId,
-    required BrandEntity brandEntity,
-    required String password,
-  }) async {
-    emit(state.copyWith(submitting: true));
-    createBrandCancelToken?.cancel();
-    createBrandCancelToken = CancelToken();
-    final Either<Failure, LoginOrSignUpResultEntity> submitBrandDataResult =
-        await createBrandUseCase.call(
-          brandEntity: brandEntity,
-          password: password,
-          mainImage: state.mainImage!,
-          coverImage: state.coverImage!,
-          cancelToken: createBrandCancelToken!,
-        );
-    createBrandCancelToken?.cancel();
-    if (submitBrandDataResult.isLeft()) {
-      final Failure failure = submitBrandDataResult.swap().getOrElse(
-        () => throw Exception(),
-      );
-      showToast(text: failure.message, state: ToastStates.error);
-      return emit(state.copyWith(submitting: false));
-    } else {
-      emit(SuccessCreation(previousState: state));
-    }
-  }
-
   void setMainImage({File? file}) {
     emit(state.copyWith(mainImage: file));
   }
@@ -380,5 +352,33 @@ class CreateBrandCubit extends Cubit<CreateBrandStates> {
 
   void setDeliveryZones({required List<DeliveryZone> zones}) {
     emit(state.copyWith(deliveryZones: zones));
+  }
+
+  Future<void> submitBrand({
+    required String partitionId,
+    required BrandEntity brandEntity,
+    required String password,
+  }) async {
+    emit(state.copyWith(submitting: true));
+    createBrandCancelToken?.cancel();
+    createBrandCancelToken = CancelToken();
+    final Either<Failure, LoginOrSignUpResultEntity> submitBrandDataResult =
+    await createBrandUseCase.call(
+      brandEntity: brandEntity,
+      password: password,
+      mainImage: state.mainImage!,
+      coverImage: state.coverImage!,
+      cancelToken: createBrandCancelToken!,
+    );
+    createBrandCancelToken?.cancel();
+    if (submitBrandDataResult.isLeft()) {
+      final Failure failure = submitBrandDataResult.swap().getOrElse(
+            () => throw Exception(),
+      );
+      showToast(text: failure.message, state: ToastStates.error);
+      return emit(state.copyWith(submitting: false));
+    } else {
+      emit(SuccessCreation(previousState: state));
+    }
   }
 }

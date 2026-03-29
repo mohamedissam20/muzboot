@@ -2,10 +2,12 @@ import 'package:equatable/equatable.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/shared/shared_entities_and_models/partition/partition_entity.dart';
 
-class BrandDeliveryEntity extends Equatable{
+import '../../../admin/features/set_delivery_zones/controller/set_delivery_zones_states.dart';
+
+class BrandDeliveryEntity extends Equatable {
   final String deliveryPeriod;
   final double brandFee;
-  final List<List<LatLng>> deliveryZones;
+  final List<DeliveryZone> deliveryZones;
 
   const BrandDeliveryEntity({
     required this.deliveryPeriod,
@@ -21,7 +23,7 @@ class BrandDeliveryEntity extends Equatable{
   ];
 }
 
-class BrandDeliveryModel extends BrandDeliveryEntity{
+class BrandDeliveryModel extends BrandDeliveryEntity {
   static const String deliveryPeriodEndPoint = 'delivery_period';
   static const String brandFeeEndPoint = 'brand_fee';
   static const String deliveryZonesEndPoint = 'delivery_zones';
@@ -32,24 +34,35 @@ class BrandDeliveryModel extends BrandDeliveryEntity{
     required super.deliveryZones,
   });
 
-  factory BrandDeliveryModel.fromJson(Map<String,dynamic> json){
+  factory BrandDeliveryModel.fromJson(Map<String, dynamic> json) {
     return BrandDeliveryModel(
-      deliveryPeriod : json[deliveryPeriodEndPoint],
-      brandFee : json[brandFeeEndPoint],
-      deliveryZones : (json[deliveryZonesEndPoint] as List).map((zone) => (zone as List).map((point) => LatLng(point[0], point[1])).toList()).toList(),
+      deliveryPeriod: json[deliveryPeriodEndPoint],
+      brandFee: json[brandFeeEndPoint],
+      deliveryZones: (json[deliveryZonesEndPoint] as List)
+          .map((zone) => DeliveryZoneModel.fromJson(zone))
+          .toList(),
     );
   }
 
-  Map<String,dynamic> toMap(){
+  Map<String, dynamic> toMap() {
     return {
-      deliveryPeriodEndPoint : deliveryPeriod,
-      brandFeeEndPoint : brandFee,
-      deliveryZonesEndPoint : deliveryZones.map((zone) => zone.map((point) => [point.latitude, point.longitude]).toList()).toList(),
+      deliveryPeriodEndPoint: deliveryPeriod,
+      brandFeeEndPoint: brandFee,
+      deliveryZonesEndPoint: deliveryZones
+          .map(
+            (zone) => DeliveryZoneModel(
+              id: zone.id,
+              name: zone.name,
+              points: zone.points,
+              color: zone.color,
+            ).toJson(),
+          )
+          .toList(),
     };
   }
 }
 
-class BrandEntity extends Equatable{
+class BrandEntity extends Equatable {
   final String? brandId;
   final String brandName;
   final String brandImage;

@@ -33,6 +33,77 @@ class DeliveryZone extends Equatable {
   List<Object?> get props => [id, name, color, points];
 }
 
+class DeliveryZoneModel extends DeliveryZone {
+  static const String idEndPoint = 'id';
+  static const String nameEndPoint = 'name';
+  static const String colorEndPoint = 'color';
+  static const String pointsEndPoint = 'points';
+
+  const DeliveryZoneModel({
+    required super.id,
+    required super.name,
+    required super.color,
+    required super.points,
+  });
+
+  factory DeliveryZoneModel.fromJson(dynamic json) {
+    // Backward compatibility: old payload was a plain list of [lat, lng].
+    if (json is List) {
+      return DeliveryZoneModel(
+        id: '',
+        name: 'zone',
+        color: Colors.blue,
+        points: json
+            .map((point) => LatLng(point[0] as double, point[1] as double))
+            .toList(),
+      );
+    }
+
+    final map = json as Map<String, dynamic>;
+    final rawPoints = map[pointsEndPoint] as List;
+    return DeliveryZoneModel(
+      id: (map[idEndPoint] as String?) ?? '',
+      name: (map[nameEndPoint] as String?) ?? 'zone',
+      color: _parseColor(map[colorEndPoint]),
+      points: rawPoints
+          .map((point) => LatLng(point[0] as double, point[1] as double))
+          .toList(),
+    );
+  }
+
+  dynamic toJson({bool legacyArrayFormat = true}) {
+    final pointsJson = points
+        .map((point) => [point.latitude, point.longitude])
+        .toList();
+
+    if (legacyArrayFormat) {
+      return pointsJson;
+    }
+
+    return {
+      idEndPoint: id,
+      nameEndPoint: name,
+      colorEndPoint: color.toARGB32(),
+      pointsEndPoint: pointsJson,
+    };
+  }
+
+  static Color _parseColor(dynamic rawColor) {
+    if (rawColor is int) {
+      return Color(rawColor);
+    }
+    if (rawColor is String) {
+      final cleaned = rawColor.replaceFirst('#', '');
+      final normalized = cleaned.length == 6 ? 'FF$cleaned' : cleaned;
+      final value = int.tryParse(normalized, radix: 16);
+      if (value != null) {
+        return Color(value);
+      }
+    }
+    return Colors.blue;
+  }
+}
+
 class SetDeliveryZonesStates extends Equatable {
   static const _unset = Object();
 
