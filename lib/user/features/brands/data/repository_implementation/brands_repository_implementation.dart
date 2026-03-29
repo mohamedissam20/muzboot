@@ -29,7 +29,7 @@ class BrandsRepositoryImplementation implements BrandsRepositoryAbstraction{
         brandEmail: brand.brandEmail,
         brandLatLng: brand.brandLatLng,
         brandWrittenLocation: brand.brandWrittenLocation,
-        brandDelivery: BrandDeliveryEntity(deliveryPeriod: brand.brandDelivery.deliveryPeriod, brandFee: brand.brandDelivery.brandFee, deliveryZones: brand.brandDelivery.deliveryZones,),
+        brandDelivery: BrandDeliveryEntity(deliveryTimeFrom: brand.brandDelivery.deliveryTimeFrom,deliveryTimeTo: brand.brandDelivery.deliveryTimeTo, deliveryFee: brand.brandDelivery.deliveryFee, deliveryZones: brand.brandDelivery.deliveryZones,),
         isBrandVerified: brand.isBrandVerified,
         brandOrdersRate: brand.brandOrdersRate,
         brandRank: brand.brandRank,

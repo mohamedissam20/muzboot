@@ -10,12 +10,18 @@ class PasswordFormField extends StatelessWidget {
   final PasswordFormFieldCubit cubit;
   final bool isEnabled;
   final bool isConfirmPassword;
+  final bool hasLabel;
+  final TextEditingController? matchWithController;
+  final String mismatchErrorText;
 
   const PasswordFormField({
     super.key,
     required this.cubit,
     required this.isEnabled,
     required this.isConfirmPassword,
+    required this.hasLabel,
+    this.matchWithController,
+    this.mismatchErrorText = "password and confirm password must be the same",
   });
 
   @override
@@ -48,10 +54,15 @@ class PasswordFormField extends StatelessWidget {
                   textInputAction: TextInputAction.next,
                   validator: (String? value) {
                     if (value == null || value.isEmpty || value.trim().isEmpty) {
-                      return "Password can't be empty";
+                      return "${isConfirmPassword ? "Confirm Password" : "password"} can't be empty";
                     }
                     if (value.length < 6) {
-                      return "Password length can't be < 6";
+                      return "${isConfirmPassword ? "Confirm Password" : "password"} length can't be < 6";
+                    }
+                    if (isConfirmPassword &&
+                        matchWithController != null &&
+                        value != matchWithController!.text) {
+                      return mismatchErrorText;
                     }
                     return null;
                   },
@@ -62,7 +73,7 @@ class PasswordFormField extends StatelessWidget {
                     context: visibilityIconBuilderContext,
                     isValidField: isValidField,
                     isEnabled: isEnabled,
-                    labelText: isConfirmPassword ? "confirm password" : "password",
+                    labelText: hasLabel? isConfirmPassword ? "confirm password" : "password" : null,
                     prefixIcon: Icon(
                       Icons.lock_outline,
                       color: isValidField

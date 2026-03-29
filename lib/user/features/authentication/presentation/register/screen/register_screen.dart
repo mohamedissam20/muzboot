@@ -267,6 +267,7 @@ class RegisterScreen extends StatelessWidget {
                                         isEnabled:
                                             !formBlocSelectorModel.startLoading,
                                         isConfirmPassword: false,
+                                        hasLabel: true,
                                       ),
                                     ),
                                     SizedBox(height: 8.h),

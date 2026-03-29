@@ -66,83 +66,83 @@ class Home extends StatelessWidget {
                         navigationContext.push(
                           Routes.createBrandScreen,
                           extra: PartitionEntity(
-                            partitionId: "",
-                            partitionName: "",
-                            partitionImage: "",
+                            partitionId: "123123",
+                            partitionName: "trz",
+                            partitionImage: "111",
                           ),
                         );
                         break;
                       case (4):
-                        navigationContext.push(
-                          Routes.addProductScreen,
-                          extra: ItemsScreenParametersEntity(
-                            partitionId: "Snacks",
-                            brandEntity: BrandEntity(
-                              brandName: "Chips and crisps",
-                              brandImage:
-                                  "https://firebasestorage.googleapis.com/v0/b/furniture-1a005.appspot.com/o/PartitionsImages%2FSnacks%2FBrandsImages%2FChips_and_crisps%2Fimage_cropper_1755710480589.jpg?alt=media&token=1b01c43d-57df-43bc-a25f-ab81dbbc91be",
-                              brandCoverImage: "",
-                              brandId: '',
-                              brandDescription: '',
-                              brandPhone: '',
-                              brandCountryKey: '',
-                              brandCountryCode: '',
-                              brandEmail: '',
-                              brandLatLng: LatLng(0.0, 0.0),
-                              brandWrittenLocation: '',
-                              brandDelivery: BrandDeliveryEntity(
-                                deliveryPeriod: '30-45 mins',
-                                brandFee: 30,
-                                deliveryZones: [],
-                              ),
-                              isBrandVerified: false,
-                              brandOrdersRate: 3.5,
-                              brandRank: 4.8,
-                              isBrandOpen: true,
-                              brandPartition: PartitionEntity(
-                                partitionId: '',
-                                partitionName: '',
-                                partitionImage: '',
-                              ),
-                            ),
-                          ),
-                        );
+                        // navigationContext.push(
+                        //   Routes.addProductScreen,
+                        //   extra: ItemsScreenParametersEntity(
+                        //     partitionId: "Snacks",
+                        //     brandEntity: BrandEntity(
+                        //       brandName: "Chips and crisps",
+                        //       brandImage:
+                        //           "https://firebasestorage.googleapis.com/v0/b/furniture-1a005.appspot.com/o/PartitionsImages%2FSnacks%2FBrandsImages%2FChips_and_crisps%2Fimage_cropper_1755710480589.jpg?alt=media&token=1b01c43d-57df-43bc-a25f-ab81dbbc91be",
+                        //       brandCoverImage: "",
+                        //       brandId: '',
+                        //       brandDescription: '',
+                        //       brandPhone: '',
+                        //       brandCountryKey: '',
+                        //       brandCountryCode: '',
+                        //       brandEmail: '',
+                        //       brandLatLng: LatLng(0.0, 0.0),
+                        //       brandWrittenLocation: '',
+                        //       brandDelivery: BrandDeliveryEntity(
+                        //         deliveryPeriod: '30-45 mins',
+                        //         deliveryFee: 30,
+                        //         deliveryZones: [],
+                        //       ),
+                        //       isBrandVerified: false,
+                        //       brandOrdersRate: 3.5,
+                        //       brandRank: 4.8,
+                        //       isBrandOpen: true,
+                        //       brandPartition: PartitionEntity(
+                        //         partitionId: '',
+                        //         partitionName: '',
+                        //         partitionImage: '',
+                        //       ),
+                        //     ),
+                        //   ),
+                        // );
                         break;
                       case (5):
-                        navigationContext.push(
-                          Routes.addOfferScreen,
-                          extra: ItemsScreenParametersEntity(
-                            partitionId: "Snacks",
-                            brandEntity: BrandEntity(
-                              brandName: "Chips and crisps",
-                              brandImage:
-                                  "https://firebasestorage.googleapis.com/v0/b/furniture-1a005.appspot.com/o/PartitionsImages%2FSnacks%2FBrandsImages%2FChips_and_crisps%2Fimage_cropper_1755710480589.jpg?alt=media&token=1b01c43d-57df-43bc-a25f-ab81dbbc91be",
-                              brandCoverImage: "",
-                              brandId: '',
-                              brandDescription: '',
-                              brandPhone: '',
-                              brandCountryKey: '',
-                              brandCountryCode: '',
-                              brandEmail: '',
-                              brandLatLng: LatLng(0.0, 0.0),
-                              brandWrittenLocation: '',
-                              brandDelivery: BrandDeliveryEntity(
-                                deliveryPeriod: '30-45 mins',
-                                brandFee: 30,
-                                deliveryZones: [],
-                              ),
-                              isBrandVerified: false,
-                              brandOrdersRate: 3.5,
-                              brandRank: 4.8,
-                              isBrandOpen: true,
-                              brandPartition: PartitionEntity(
-                                partitionId: '',
-                                partitionName: '',
-                                partitionImage: '',
-                              ),
-                            ),
-                          ),
-                        );
+                        // navigationContext.push(
+                        //   Routes.addOfferScreen,
+                        //   extra: ItemsScreenParametersEntity(
+                        //     partitionId: "Snacks",
+                        //     brandEntity: BrandEntity(
+                        //       brandName: "Chips and crisps",
+                        //       brandImage:
+                        //           "https://firebasestorage.googleapis.com/v0/b/furniture-1a005.appspot.com/o/PartitionsImages%2FSnacks%2FBrandsImages%2FChips_and_crisps%2Fimage_cropper_1755710480589.jpg?alt=media&token=1b01c43d-57df-43bc-a25f-ab81dbbc91be",
+                        //       brandCoverImage: "",
+                        //       brandId: '',
+                        //       brandDescription: '',
+                        //       brandPhone: '',
+                        //       brandCountryKey: '',
+                        //       brandCountryCode: '',
+                        //       brandEmail: '',
+                        //       brandLatLng: LatLng(0.0, 0.0),
+                        //       brandWrittenLocation: '',
+                        //       brandDelivery: BrandDeliveryEntity(
+                        //         deliveryPeriod: '30-45 mins',
+                        //         deliveryFee: 30,
+                        //         deliveryZones: [],
+                        //       ),
+                        //       isBrandVerified: false,
+                        //       brandOrdersRate: 3.5,
+                        //       brandRank: 4.8,
+                        //       isBrandOpen: true,
+                        //       brandPartition: PartitionEntity(
+                        //         partitionId: '',
+                        //         partitionName: '',
+                        //         partitionImage: '',
+                        //       ),
+                        //     ),
+                        //   ),
+                        // );
                         break;
                     }
                   },

@@ -58,10 +58,10 @@ class ConditionalNameFormField extends StatelessWidget {
                       if (value == null ||
                           value.isEmpty ||
                           value.trim().isEmpty) {
-                        return "$fieldLabel can't be empty";
+                        return "${fieldLabel ?? 'name'} can't be empty";
                       }
                       if (cubit.isExistsName == true) {
-                        return "$fieldLabel already exists";
+                        return "${fieldLabel ?? 'name'} already exists";
                       }
                       if (specialCondition != null &&
                           specialCondition!.condition) {

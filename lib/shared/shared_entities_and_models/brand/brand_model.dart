@@ -117,7 +117,12 @@ class BrandModel extends BrandEntity{
       brandEmailEndPoint : brandEmail,
       brandLatLngEndPoint : brandLatLng.toJson(),
       brandWrittenLocationEndPoint : brandWrittenLocation,
-      brandDeliveryEndPoint : BrandDeliveryModel(deliveryPeriod: brandDelivery.deliveryPeriod, brandFee: brandDelivery.brandFee, deliveryZones: brandDelivery.deliveryZones).toMap(),
+      brandDeliveryEndPoint : BrandDeliveryModel(
+        deliveryTimeFrom: brandDelivery.deliveryTimeFrom,
+        deliveryTimeTo: brandDelivery.deliveryTimeTo,
+        deliveryFee: brandDelivery.deliveryFee,
+        deliveryZones: brandDelivery.deliveryZones,
+      ).toMap(),
       isBrandVerifiedEndPoint : isBrandVerified,
       brandOrdersRateEndPoint : brandOrdersRate,
       brandRankEndPoint : brandRank,

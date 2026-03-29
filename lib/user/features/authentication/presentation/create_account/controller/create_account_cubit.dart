@@ -228,13 +228,6 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
       confirmPasswordCubit.onSubmitInvalidForm();
       isAllFieldsValid = false;
     }
-    if (passwordCubit.controller.text != confirmPasswordCubit.controller.text) {
-      showToast(
-        text: "password and confirm password must be the same",
-        state: ToastStates.error,
-      );
-      isAllFieldsValid = false;
-    }
     if (!phoneCubit.formKey.currentState!.validate()) {
       phoneCubit.onSubmitInvalidForm();
       isAllFieldsValid = false;

@@ -39,8 +39,9 @@ class CreateBrandHelper with ToFirestoreValueMixin, UploadImageMixin, SignUpWith
         BrandModel.brandWrittenLocationEndPoint : firestoreValue(brandModel.brandWrittenLocation),
         BrandModel.brandDeliveryEndPoint : firestoreValue(
           BrandDeliveryModel(
-            deliveryPeriod: brandModel.brandDelivery.deliveryPeriod,
-            brandFee: brandModel.brandDelivery.brandFee,
+            deliveryTimeFrom: brandModel.brandDelivery.deliveryTimeFrom,
+            deliveryTimeTo: brandModel.brandDelivery.deliveryTimeTo,
+            deliveryFee: brandModel.brandDelivery.deliveryFee,
             deliveryZones: brandModel.brandDelivery.deliveryZones,
           ).toMap(),
         ),
@@ -69,7 +70,12 @@ class CreateBrandHelper with ToFirestoreValueMixin, UploadImageMixin, SignUpWith
         cancelToken: cancelToken,
       );
       return Right(unit);
+    } on DioException catch (e) {
+      print('CreateBrand Firestore error status: ${e.response?.statusCode}');
+      print('CreateBrand Firestore error data: ${e.response?.data}');
+      return Left(FailureMapper.fromException(e));
     } on Exception catch (e) {
+      print(e);
       return Left(FailureMapper.fromException(e));
     }
   }

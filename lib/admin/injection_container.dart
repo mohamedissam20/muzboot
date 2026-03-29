@@ -39,6 +39,7 @@ import 'package:shopping/shared/text_form_fields/conditional_email/controller/co
 import 'package:shopping/shared/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';
 import 'package:shopping/shared/text_form_fields/email/cubit/email_form_field_cubit.dart';
 import 'package:shopping/shared/text_form_fields/location_form_field/cubit/location_form_field_cubit.dart';
+import 'package:shopping/shared/text_form_fields/password/cubit/password_form_field_cubit.dart';
 import 'package:shopping/shared/text_form_fields/phone/cubit/phone_form_field_cubit.dart';
 
 import '../shared/services/cache_helper.dart';
@@ -443,4 +444,7 @@ Future<void> init() async {
   sl.registerFactory<EmailFormFieldCubit>(() => EmailFormFieldCubit());
   sl.registerFactory<PhoneFormFieldCubit>(() => PhoneFormFieldCubit());
   sl.registerFactory<LocationFormFieldCubit>(() => LocationFormFieldCubit());
+  sl.registerFactory<PasswordFormFieldCubit>(
+    () => PasswordFormFieldCubit(),
+  );
 }

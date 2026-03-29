@@ -13,7 +13,10 @@ class CreateBrandStates extends Equatable {
   final File? mainImage;
   final File? coverImage;
   final String? userTextLocation;
-  final bool isVerifiedLocation;
+  final bool locationSuccessColor;
+  final bool deliveryTimeFromSuccessColor;
+  final bool deliveryTimeToSuccessColor;
+  final bool deliveryZonesSuccessColor;
   final bool mainImageSuccessColor;
   final bool coverImageSuccessColor;
   final int? deliveryTimeFrom;
@@ -26,7 +29,10 @@ class CreateBrandStates extends Equatable {
     required this.mainImage,
     required this.coverImage,
     required this.userTextLocation,
-    required this.isVerifiedLocation,
+    required this.locationSuccessColor,
+    required this.deliveryTimeFromSuccessColor,
+    required this.deliveryTimeToSuccessColor,
+    required this.deliveryZonesSuccessColor,
     required this.mainImageSuccessColor,
     required this.coverImageSuccessColor,
     required this.deliveryTimeFrom,
@@ -40,7 +46,10 @@ class CreateBrandStates extends Equatable {
     mainImage: null,
     coverImage: null,
     userTextLocation: null,
-    isVerifiedLocation: true,
+    locationSuccessColor: true,
+    deliveryTimeFromSuccessColor: true,
+    deliveryTimeToSuccessColor: true,
+    deliveryZonesSuccessColor: true,
     mainImageSuccessColor: true,
     coverImageSuccessColor: true,
     deliveryTimeFrom: null,
@@ -54,7 +63,10 @@ class CreateBrandStates extends Equatable {
     Object? mainImage = _unset,
     Object? coverImage = _unset,
     Object? userTextLocation = _unset,
-    bool? isVerifiedLocation,
+    bool? locationSuccessColor,
+    bool? deliveryTimeFromSuccessColor,
+    bool? deliveryTimeToSuccessColor,
+    bool? deliveryZonesSuccessColor,
     bool? mainImageSuccessColor,
     bool? coverImageSuccessColor,
     Object? deliveryTimeFrom = _unset,
@@ -69,7 +81,13 @@ class CreateBrandStates extends Equatable {
       userTextLocation: userTextLocation == _unset
           ? this.userTextLocation
           : userTextLocation as String?,
-      isVerifiedLocation: isVerifiedLocation ?? this.isVerifiedLocation,
+      locationSuccessColor: locationSuccessColor ?? this.locationSuccessColor,
+      deliveryTimeFromSuccessColor:
+          deliveryTimeFromSuccessColor ?? this.deliveryTimeFromSuccessColor,
+      deliveryTimeToSuccessColor:
+          deliveryTimeToSuccessColor ?? this.deliveryTimeToSuccessColor,
+      deliveryZonesSuccessColor:
+          deliveryZonesSuccessColor ?? this.deliveryZonesSuccessColor,
       mainImageSuccessColor:
           mainImageSuccessColor ?? this.mainImageSuccessColor,
       coverImageSuccessColor:
@@ -91,7 +109,10 @@ class CreateBrandStates extends Equatable {
     mainImage,
     coverImage,
     userTextLocation,
-    isVerifiedLocation,
+    locationSuccessColor,
+    deliveryTimeFromSuccessColor,
+    deliveryTimeToSuccessColor,
+    deliveryZonesSuccessColor,
     mainImageSuccessColor,
     coverImageSuccessColor,
     deliveryTimeFrom,
@@ -107,7 +128,12 @@ class SuccessCreation extends CreateBrandStates {
         submitting: previousState.submitting,
         mainImage: previousState.mainImage,
         coverImage: previousState.coverImage,
-        isVerifiedLocation: previousState.isVerifiedLocation,
+        locationSuccessColor: previousState.locationSuccessColor,
+        deliveryTimeFromSuccessColor:
+            previousState.deliveryTimeFromSuccessColor,
+        deliveryTimeToSuccessColor:
+            previousState.deliveryTimeToSuccessColor,
+        deliveryZonesSuccessColor: previousState.deliveryZonesSuccessColor,
         userTextLocation: previousState.userTextLocation,
         mainImageSuccessColor: previousState.mainImageSuccessColor,
         coverImageSuccessColor: previousState.coverImageSuccessColor,
