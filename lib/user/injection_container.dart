@@ -6,29 +6,17 @@ import 'package:shopping/shared/network_services/increase_cart_product_quantity_
 import 'package:shopping/shared/network_services/remove_from_cart_helper.dart';
 import 'package:shopping/shared/text_form_fields/conditional_email/controller/conditional_email_form_field_cubit.dart';
 import 'package:shopping/user/core/app_cubit/presentation/controller/app_cubit.dart';
-import 'package:shopping/shared/network_services/check_email_existence_helper.dart';
-import 'package:shopping/shared/network_services/create_account_helper.dart';
-import 'package:shopping/shared/network_services/delete_fake_auth_account_helper.dart';
+import 'package:shopping/shared/features/feature/check_email_existence/network/check_email_existence_helper.dart';
+import 'package:shopping/shared/features/feature/create_account/network/create_account_helper.dart';
+import 'package:shopping/shared/features/feature/delete_fake_auth_account/network/delete_fake_auth_account_helper.dart';
 import 'package:shopping/shared/network_services/delete_fake_like_helper.dart';
 import 'package:shopping/shared/services/location_services/location_helper.dart';
-import 'package:shopping/shared/network_services/get_brand_offers_helper.dart';
 import 'package:shopping/shared/network_services/get_brands_helper.dart';
-import 'package:shopping/shared/network_services/get_categories_helper.dart';
-import 'package:shopping/shared/network_services/get_category_products_helper.dart';
-import 'package:shopping/shared/network_services/get_searched_products_and_offers_helper.dart';
-import 'package:shopping/shared/network_services/load_more_brand_offers_helper.dart';
-import 'package:shopping/shared/network_services/load_more_category_products_helper.dart';
 import 'package:shopping/shared/network_services/set_user_location_helper.dart';
 import 'package:shopping/shared/network_services/submit_edit_helper.dart';
-import 'package:shopping/shared/network_services/get_likes_helper.dart';
-import 'package:shopping/shared/network_services/get_offer_helper.dart';
 import 'package:shopping/shared/network_services/get_partitions_helper.dart';
-import 'package:shopping/shared/network_services/get_product_helper.dart';
 import 'package:shopping/shared/network_services/get_searched_places_helper.dart';
 import 'package:shopping/shared/network_services/get_top_rated_helper.dart';
-import 'package:shopping/shared/network_services/get_user_helper.dart';
-import 'package:shopping/shared/network_services/send_email_verification_helper.dart';
-import 'package:shopping/shared/network_services/send_phone_verification_helper.dart';
 import 'package:shopping/shared/network_services/send_reset_password_email.dart';
 import 'package:shopping/shared/services/permission_handler.dart';
 import 'package:shopping/shared/services/secure_storage_helper.dart';
@@ -90,7 +78,6 @@ import 'package:shopping/user/core/app_cubit/data/data_source/like_and_dislike_r
 import 'package:shopping/user/core/app_cubit/data/repository_implementation/like_and_dislike_repository_implementation.dart';
 import 'package:shopping/user/core/app_cubit/domain/repository_abstraction/like_and_dislike_repository_abstraction.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
-import 'package:shopping/shared/network_services/delete_fake_image_helper.dart';
 import 'package:shopping/user/features/brand_items/data/data_source/brand_items_remote_data_source_implementation.dart';
 import 'package:shopping/user/features/brand_items/data/repository_implementation/brand_items_repository_implementation.dart';
 import 'package:shopping/user/features/favorite/data/data_source/favorite_remote_data_source_abstraction.dart';
@@ -102,6 +89,21 @@ import 'package:shopping/shared/features/authentication/domain/use_cases/get_lik
 import 'package:shopping/user/features/home_layout/data/data_source/home_layout_remote_data_source_implementation.dart';
 import 'package:shopping/user/core/app_cubit/domain/use_cases/like_use_case.dart';
 import 'package:shopping/user/core/app_cubit/domain/use_cases/unlike_use_case.dart';
+import '../shared/features/feature/delete_fake_image/network/delete_fake_image_helper.dart';
+import '../shared/features/feature/get_brand_offers/network/get_brand_offers_helper.dart';
+import '../shared/features/feature/get_categories/network/get_categories_helper.dart';
+import '../shared/features/feature/get_category_products/network/get_category_products_helper.dart';
+import '../shared/features/feature/get_likes/network/get_likes_helper.dart';
+import '../shared/features/feature/get_product/network/get_product_helper.dart';
+import '../shared/features/feature/get_searched_products_and_offers/network/get_searched_products_and_offers_helper.dart';
+import '../shared/features/feature/get_user/network/get_user_helper.dart';
+import '../shared/features/feature/load_more_brand_offers/network/load_more_brand_offers_helper.dart';
+import '../shared/features/feature/load_more_category_products/network/load_more_category_products_helper.dart';
+import '../shared/features/feature/login_with_email_and_password/network/login_helper.dart';
+import '../shared/features/feature/refresh_token/network/refresh_token_helper.dart';
+import '../shared/features/feature/send_email_verification/network/send_email_verification_helper.dart';
+import '../shared/features/feature/send_phone_verification/network/send_phone_verification_helper.dart';
+import '../shared/features/feature/set_pin/network/set_pin_helper.dart';
 import '../shared/services/cache_helper.dart';
 import '../shared/features/authentication/domain/use_cases/check_phone_existing_use_case.dart';
 import '../shared/features/authentication/domain/use_cases/create_account_use_case.dart';
@@ -119,7 +121,6 @@ import '../shared/network_services/check_product_existence_helper.dart';
 import '../shared/network_services/dio_inspector.dart';
 import '../shared/network_services/get_banners_helper.dart';
 import '../shared/network_services/increase_cart_offer_quantity_helper.dart';
-import '../shared/network_services/refresh_token_helper.dart';
 import '../shared/text_form_fields/forget_password_email/cubit/forget_password_email_cubit.dart';
 import 'package:shopping/shared/features/get_item/domain/use_cases/get_offer_use_case.dart';
 import 'package:shopping/shared/features/get_item/domain/use_cases/get_product_use_case.dart';
@@ -138,11 +139,9 @@ import 'features/cart/presentation/controller/cart_cubit.dart';
 import 'features/favorite/domain/use_cases/delete_fake_like_use_case.dart';
 import 'package:shopping/user/features/edit_profile/data/repository_implementation/edit_profile_repository_implementation.dart';
 import 'package:shopping/user/features/edit_profile/domain/use_case/submit_edit_use_case.dart';
-import '../shared/network_services/check_phone_existence_helper.dart';
+import '../shared/features/feature/check_phone_existence/network/check_phone_existence_helper.dart';
 import '../shared/services/location_services/get_user_current_position_helper.dart';
 import '../shared/network_services/like_helper.dart';
-import '../shared/network_services/login_helper.dart';
-import '../shared/network_services/set_pin_helper.dart';
 import '../shared/network_services/get_place_name_helper.dart';
 import '../shared/network_services/unlike_helper.dart';
 import '../shared/features/authentication/domain/use_cases/check_email_existing_use_case.dart';
@@ -866,7 +865,7 @@ Future<void> init() async {
       getPartitionsHelper: sl<GetPartitionsHelper>(),
       getTopRatedHelper: sl<GetTopRatedHelper>(),
       getProductHelper: sl<GetProductHelper>(),
-      getOfferHelper: sl<GetOfferHelper>(),
+      getOfferHelper: sl<GetBrandOffersHelper>(),
     ),
   );
 
@@ -951,7 +950,7 @@ Future<void> init() async {
   sl.registerLazySingleton<FavoriteRemoteDataSourceImplementation>(
     () => FavoriteRemoteDataSourceImplementation(
       getProductHelper: sl<GetProductHelper>(),
-      getOfferHelper: sl<GetOfferHelper>(),
+      getOfferHelper: sl<GetBrandOffersHelper>(),
       deleteFakeLikeHelper: sl<DeleteFakeLikeHelper>(),
     ),
   );
@@ -1222,7 +1221,7 @@ Future<void> init() async {
     () => CartRemoteDataSourceImplementation(
       getCartItemsHelper: sl<GetCartItemsHelper>(),
       getProductHelper: sl<GetProductHelper>(),
-      getOfferHelper: sl<GetOfferHelper>(),
+      getOfferHelper: sl<GetBrandOffersHelper>(),
       removeItemFromCartHelper: sl<RemoveItemFromCartHelper>(),
     ),
   );
@@ -1319,8 +1318,8 @@ Future<void> init() async {
   sl.registerLazySingleton<GetProductHelper>(
     () => GetProductHelper(dio: sl<Dio>()),
   );
-  sl.registerLazySingleton<GetOfferHelper>(
-    () => GetOfferHelper(dio: sl<Dio>()),
+  sl.registerLazySingleton<GetBrandOffersHelper>(
+    () => GetBrandOffersHelper(dio: sl<Dio>()),
   );
   sl.registerLazySingleton<DeleteFakeLikeHelper>(
     () => DeleteFakeLikeHelper(dio: sl<Dio>()),

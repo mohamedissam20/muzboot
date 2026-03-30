@@ -5,7 +5,7 @@ import 'package:shopping/user/features/edit_profile/data/data_source/edit_profil
 
 import '../../../../../shared/failures/failure_abstract_class.dart';
 import '../../../../../shared/failures/failure_mapper.dart';
-import '../../../../../shared/network_services/check_phone_existence_helper.dart';
+import '../../../../../shared/features/feature/check_phone_existence/network/check_phone_existence_helper.dart';
 import '../model/edit_profile_model.dart';
 
 class EditProfileRemoteDataSourceImplementation implements EditProfileRemoteDataSourceAbstraction{

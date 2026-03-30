@@ -1,8 +1,8 @@
 import 'dart:io';
-import 'package:shopping/shared/network_services/check_email_existence_helper.dart';
-import 'package:shopping/shared/network_services/check_phone_existence_helper.dart';
-import 'package:shopping/shared/network_services/create_account_helper.dart';
-import 'package:shopping/shared/network_services/delete_fake_auth_account_helper.dart';
+import 'package:shopping/shared/features/feature/check_email_existence/network/check_email_existence_helper.dart';
+import 'package:shopping/shared/features/feature/check_phone_existence/network/check_phone_existence_helper.dart';
+import 'package:shopping/shared/features/feature/create_account/network/create_account_helper.dart';
+import 'package:shopping/shared/features/feature/delete_fake_auth_account/network/delete_fake_auth_account_helper.dart';
 import 'package:shopping/shared/network_services/delete_fake_image_helper.dart';
 import 'package:shopping/shared/network_services/login_helper.dart';
 import 'package:shopping/shared/network_services/refresh_token_helper.dart';
