@@ -63,14 +63,6 @@ class BrandItemsCubit extends Cubit<BrandItemsStates>{
     }
   }
 
-  Map<String,List<CancelToken>> getSearchedOfferProductsCancelToken = {};
-  void cancelGetSearchedOfferProductsToken(){
-    for (final MapEntry<String, List<CancelToken>> entry in getSearchedOfferProductsCancelToken.entries) {
-      for (final CancelToken cancelToken in entry.value) {
-        cancelToken.cancel();
-      }
-    }
-  }
 
   CancelToken? loadMoreBrandOffersCancelToken;
   CancelToken? loadMoreCategoryProductsCancelToken;
@@ -96,7 +88,6 @@ class BrandItemsCubit extends Cubit<BrandItemsStates>{
     cancelGetCategoriesProductsToken();
     cancelGetBrandOffersToken();
     cancelGetBrandOfferProductsToken();
-    cancelGetSearchedOfferProductsToken();
     loadMoreBrandOffersCancelToken?.cancel();
     getSearchedProductsAndOffersCancelToken?.cancel();
     loadMoreCategoryProductsCancelToken?.cancel();
@@ -563,104 +554,13 @@ class BrandItemsCubit extends Cubit<BrandItemsStates>{
     }
 
     final productsAndOffers = result.getOrElse(() => throw Exception());
-    List<CancelToken> temp = [];
-    Failure? anyFailure;
-    final List<RealValuesAbstractClass?> searchedItems = await Future.wait(
-      productsAndOffers.map((element) async {
-        if(anyFailure != null) return null;
 
-        if (element is ProductEntity) {
-          return ProductWithRealValues(productEntity: element);
-        }
-
-        if (element is OfferEntity) {
-          final realOfferProducts = <OfferProductWithRealProductsValues>[];
-
-          for (final op in element.offerProducts) {
-            final ct = CancelToken();
-            temp.add(ct);
-            getSearchedOfferProductsCancelToken.addAll({element.offerId! : temp});
-
-            final productRes = await getProductUseCase.call(
-              accessToken: AppConstants.accessToken,
-              productAddressHeadersEntity: op.productAddressHeadersEntity,
-              cancelToken: ct,
-            );
-
-            if (productRes.isLeft()) {
-              final failure = productRes.swap().getOrElse(() => throw Exception());
-
-              if (failure is DocumentNotFoundFailure)
-              {
-                return null;
-              }
-              else
-              {
-                if (failure is! CancelTokenFailure) {
-                  anyFailure = failure;
-                  emit(
-                    state.copyWith(
-                      loadingSearchState: FailureLoading(failure.message),
-                      searchedItems: null,
-                      searchWord: null,
-                    ),
-                  );
-                }
-                return null;
-              }
-            }
-
-            final product = productRes.getOrElse(() => throw Exception());
-            final updatedProduct = product.copyWith(
-              productSpecifies: op.productSpecifies,
-              productAdditions: op.productAdditions,
-            );
-
-            realOfferProducts.add(
-              OfferProductWithRealProductsValues(
-                offerProduct: updatedProduct,
-                offerProductOfferPieces: op.offerProductOfferPieces,
-              ),
-            );
-          }
-
-          return OfferWithRealProductsValues(
-            offerId: element.offerId!,
-            offerProducts: realOfferProducts,
-            offerName: element.offerName,
-            offerDescription: element.offerDescription,
-            offerNewPrice: element.offerNewPrice,
-            offerExpirationDate: element.offerExpirationDate,
-            offerMaxPieces: element.offerMaxPieces,
-            offerPartition: element.offerPartition,
-            offerBrand: element.offerBrand,
-            offerFullStars: element.offerFullStars,
-            offerHalfStars: element.offerHalfStars,
-            offerEmptyStars: element.offerEmptyStars,
-          );
-        }
-
-        throw Exception();
-      }),
+    emit(
+      state.copyWith(
+        loadingSearchState: SuccessfulLoading(),
+        searchWord: "No results found",
+        searchedItems: productsAndOffers,
+      ),
     );
-    cancelGetSearchedOfferProductsToken();
-    if(anyFailure != null){
-      emit(
-        state.copyWith(
-          loadingSearchState: FailureLoading(anyFailure!.message),
-          searchedItems: null,
-          searchWord: null,
-        ),
-      );
-    }
-    else{
-      emit(
-        state.copyWith(
-          loadingSearchState: SuccessfulLoading(),
-          searchWord: "No results found",
-          searchedItems: searchedItems.whereType<RealValuesAbstractClass>().toList(),
-        ),
-      );
-    }
   }
 }

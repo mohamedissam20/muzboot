@@ -20,7 +20,6 @@ import '../../../../../shared/features/brand_items/domain/use_ceses/get_searched
 import '../../../../../shared/features/brand_items/domain/use_ceses/load_more_category_products_use_case.dart';
 import '../../../../../shared/components/if_text_big_then_slide.dart';
 import '../../../../../shared/components/shared_button.dart';
-import '../../../../../shared/shared_entities_and_models/item/offer_or_product_abstract_class.dart';
 import '../../../../../shared/shared_entities_and_models/item/product/product_with_real_values.dart';
 import '../../../../../shared/shared_entities_and_models/brand/brand_entity.dart';
 import '../../../../../shared/utils/color_manager.dart';
@@ -336,12 +335,7 @@ class AddOfferCubit extends Cubit<AddOfferStates> {
     }
 
     final productsAndOffers = result.getOrElse(() => throw Exception());
-    final List<ProductWithRealValues> searchedItems = [];
-    for (OfferOrProductAbstractClass element in productsAndOffers) {
-      searchedItems.add(
-        ProductWithRealValues(productEntity: element as ProductEntity),
-      );
-    }
+    final List<ProductWithRealValues> searchedItems = productsAndOffers.whereType<ProductWithRealValues>().toList();
     emit(
       state.copyWith(
         loadingSearchState: SuccessfulLoading(),

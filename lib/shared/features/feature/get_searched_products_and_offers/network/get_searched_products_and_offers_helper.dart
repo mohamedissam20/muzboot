@@ -1,12 +1,16 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:shopping/shared/failures/dio_failures.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/failures/failure_mapper.dart';
 import 'package:shopping/shared/network_services/firebase_helpers.dart';
 import 'package:shopping/shared/network_services/server_end_points.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_model.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/offer_or_product_abstract_class.dart';
+import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_product_with_real_products_values.dart';
+import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_with_real_products_values.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/product/product_model.dart';
+import 'package:shopping/shared/shared_entities_and_models/item/product/product_with_real_values.dart';
+import 'package:shopping/shared/shared_entities_and_models/item/real_values_abstract_class.dart';
 
 class GetSearchedProductsAndOffersHelper with FromFirestoreValueMixin {
   final Dio dio;
@@ -21,9 +25,7 @@ class GetSearchedProductsAndOffersHelper with FromFirestoreValueMixin {
       "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents:runQuery",
       options: accessToken == null
           ? null
-          : Options(
-              headers: {"Authorization": 'Bearer $accessToken'},
-            ),
+          : Options(headers: {"Authorization": 'Bearer $accessToken'}),
       cancelToken: cancelToken,
       data: {
         "structuredQuery": {
@@ -31,7 +33,7 @@ class GetSearchedProductsAndOffersHelper with FromFirestoreValueMixin {
             {
               "collectionId": ServerEndPoints.productsCollection,
               "allDescendants": true,
-            }
+            },
           ],
           "where": {
             "compositeFilter": {
@@ -41,30 +43,32 @@ class GetSearchedProductsAndOffersHelper with FromFirestoreValueMixin {
                   "fieldFilter": {
                     "field": {"fieldPath": ProductModel.productNameEndPoint},
                     "op": "GREATER_THAN_OR_EQUAL",
-                    "value": {"stringValue": searchText}
-                  }
+                    "value": {"stringValue": searchText},
+                  },
                 },
                 {
                   "fieldFilter": {
                     "field": {"fieldPath": ProductModel.productNameEndPoint},
                     "op": "LESS_THAN_OR_EQUAL",
-                    "value": {"stringValue": "$searchText\uf8ff"}
-                  }
-                }
-              ]
-            }
+                    "value": {"stringValue": "$searchText\uf8ff"},
+                  },
+                },
+              ],
+            },
           },
           "orderBy": [
             {
               "field": {"fieldPath": ProductModel.productNameEndPoint},
-              "direction": "ASCENDING"
-            }
-          ]
-        }
+              "direction": "ASCENDING",
+            },
+          ],
+        },
       },
     );
 
-    return result.data.where((e) => e["document"] != null).map<ProductModel>((e) {
+    return result.data.where((e) => e["document"] != null).map<ProductModel>((
+      e,
+    ) {
       final fields = e["document"]["fields"] as Map<String, dynamic>;
       return ProductModel.fromJson(
         fields.map((k, v) => MapEntry(k, fromFirestoreValue(v))),
@@ -81,9 +85,7 @@ class GetSearchedProductsAndOffersHelper with FromFirestoreValueMixin {
       "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents:runQuery",
       options: accessToken == null
           ? null
-          : Options(
-              headers: {"Authorization": 'Bearer $accessToken'},
-            ),
+          : Options(headers: {"Authorization": 'Bearer $accessToken'}),
       cancelToken: cancelToken,
       data: {
         "structuredQuery": {
@@ -91,7 +93,7 @@ class GetSearchedProductsAndOffersHelper with FromFirestoreValueMixin {
             {
               "collectionId": ServerEndPoints.offersCollection,
               "allDescendants": true,
-            }
+            },
           ],
           "where": {
             "compositeFilter": {
@@ -101,26 +103,26 @@ class GetSearchedProductsAndOffersHelper with FromFirestoreValueMixin {
                   "fieldFilter": {
                     "field": {"fieldPath": OfferModel.offerNameEndPoint},
                     "op": "GREATER_THAN_OR_EQUAL",
-                    "value": {"stringValue": searchText}
-                  }
+                    "value": {"stringValue": searchText},
+                  },
                 },
                 {
                   "fieldFilter": {
                     "field": {"fieldPath": OfferModel.offerNameEndPoint},
                     "op": "LESS_THAN_OR_EQUAL",
-                    "value": {"stringValue": "$searchText\uf8ff"}
-                  }
-                }
-              ]
-            }
+                    "value": {"stringValue": "$searchText\uf8ff"},
+                  },
+                },
+              ],
+            },
           },
           "orderBy": [
             {
               "field": {"fieldPath": OfferModel.offerNameEndPoint},
-              "direction": "ASCENDING"
-            }
-          ]
-        }
+              "direction": "ASCENDING",
+            },
+          ],
+        },
       },
     );
 
@@ -132,12 +134,39 @@ class GetSearchedProductsAndOffersHelper with FromFirestoreValueMixin {
     }).toList();
   }
 
-  Future<Either<Failure, List<OfferOrProductAbstractClass>>> search({
+  Future<ProductModel> _fetchProduct({
+    required String? accessToken,
+    required String partition,
+    required String brand,
+    required String category,
+    required String productId,
+    required CancelToken cancelToken,
+  }) async {
+    final Response result = await dio.get(
+      "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/$partition/$brand/${ServerEndPoints.productsCollection}/$category/${ServerEndPoints.productsCollection}/$productId",
+      options: accessToken == null
+          ? null
+          : Options(
+              headers: {"Authorization": 'Bearer $accessToken'},
+            ),
+      cancelToken: cancelToken,
+    );
+
+    final fields = result.data["fields"] as Map<String, dynamic>;
+    return ProductModel.fromJson(
+      fields.map((k, v) => MapEntry(k, fromFirestoreValue(v))),
+    );
+  }
+
+  Future<Either<Failure, List<RealValuesAbstractClass>>> search({
     required String? accessToken,
     required String searchText,
     required CancelToken cancelToken,
     required bool isUserApp,
   }) async {
+    bool isThereAnyError = false;
+    Failure? firstFailure;
+
     try {
       final results = await Future.wait([
         _searchProducts(
@@ -155,9 +184,80 @@ class GetSearchedProductsAndOffersHelper with FromFirestoreValueMixin {
 
       if (cancelToken.isCancelled) return const Right([]);
 
-      final all = <OfferOrProductAbstractClass>[
-        ...results[0] as List<ProductModel>,
-        if (isUserApp == true) ...results[1] as List<OfferModel>,
+      final List<ProductModel> products = results[0] as List<ProductModel>;
+      final List<OfferModel> offers =
+          isUserApp ? results[1] as List<OfferModel> : [];
+
+      // --- Map products → ProductWithRealValues (already fully hydrated) ---
+      final List<RealValuesAbstractClass> productItems =
+          products.map((p) => ProductWithRealValues(productEntity: p)).toList();
+
+      // --- Map offers → OfferWithRealProductsValues (need nested fetch) ---
+      final List<RealValuesAbstractClass?> offerItems = await Future.wait(
+        offers.map((offer) async {
+          if (isThereAnyError) return null;
+
+          final List<OfferProductWithRealProductsValues?> realProducts =
+              await Future.wait(
+            offer.offerProducts.map((op) async {
+              if (isThereAnyError) return null;
+
+              try {
+                final CancelToken ct = CancelToken();
+
+                final ProductModel product = await _fetchProduct(
+                  accessToken: accessToken,
+                  partition: op.productAddressHeadersEntity.productPartition,
+                  brand: op.productAddressHeadersEntity.productBrand,
+                  category: op.productAddressHeadersEntity.productCategory,
+                  productId: op.productAddressHeadersEntity.productId,
+                  cancelToken: ct,
+                );
+
+                return OfferProductWithRealProductsValues(
+                  offerProduct: product.copyWith(
+                    productSpecifies: op.productSpecifies,
+                    productAdditions: op.productAdditions,
+                  ),
+                  offerProductOfferPieces: op.offerProductOfferPieces,
+                );
+              } on Exception catch (e) {
+                final failure = FailureMapper.fromException(e);
+                if (failure is DocumentNotFoundFailure) return null;
+                isThereAnyError = true;
+                firstFailure ??= failure;
+                return null;
+              }
+            }),
+          );
+
+          if (isThereAnyError) return null;
+
+          final cleanedProducts =
+              realProducts.whereType<OfferProductWithRealProductsValues>().toList();
+
+          return OfferWithRealProductsValues(
+            offerId: offer.offerId!,
+            offerProducts: cleanedProducts,
+            offerName: offer.offerName,
+            offerDescription: offer.offerDescription,
+            offerNewPrice: offer.offerNewPrice,
+            offerExpirationDate: offer.offerExpirationDate,
+            offerMaxPieces: offer.offerMaxPieces,
+            offerPartition: offer.offerPartition,
+            offerBrand: offer.offerBrand,
+            offerFullStars: offer.offerFullStars,
+            offerHalfStars: offer.offerHalfStars,
+            offerEmptyStars: offer.offerEmptyStars,
+          );
+        }),
+      );
+
+      if (isThereAnyError) return Left(firstFailure!);
+
+      final List<RealValuesAbstractClass> all = [
+        ...productItems,
+        ...offerItems.whereType<RealValuesAbstractClass>(),
       ];
 
       return Right(all);
@@ -166,4 +266,3 @@ class GetSearchedProductsAndOffersHelper with FromFirestoreValueMixin {
     }
   }
 }
-

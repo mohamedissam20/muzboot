@@ -8,7 +8,7 @@ import 'package:shopping/shared/network_services/load_more_brand_offers_helper.d
 import 'package:shopping/shared/network_services/load_more_category_products_helper.dart';
 import 'package:shopping/shared/shared_entities_and_models/address_headers/offer/offer_address_headers_model.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_model.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/offer_or_product_abstract_class.dart';
+import 'package:shopping/shared/shared_entities_and_models/item/real_values_abstract_class.dart';
 
 import '../../../../../shared/failures/failure_abstract_class.dart';
 import '../../../../../shared/failures/failure_mapper.dart';
@@ -71,12 +71,12 @@ class BrandItemsRemoteDataSourceImplementation implements BrandItemsRemoteDataSo
   }
 
   @override
-  Future<List<OfferOrProductAbstractClass>> getSearchedProductsAndOffers({required String? accessToken,required String searchText, required CancelToken cancelToken}) async {
-    final Either<Failure, List<OfferOrProductAbstractClass>> result = await getSearchedProductsAndOffersHelper.search(accessToken: accessToken,searchText: searchText, cancelToken: cancelToken,isUserApp: true);
+  Future<List<RealValuesAbstractClass>> getSearchedProductsAndOffers({required String? accessToken,required String searchText, required CancelToken cancelToken}) async {
+    final Either<Failure, List<RealValuesAbstractClass>> result = await getSearchedProductsAndOffersHelper.search(accessToken: accessToken,searchText: searchText, cancelToken: cancelToken,isUserApp: true);
 
     return result.fold(
           (Failure failure) => throw FailureMapper.toException(failure),
-          (List<OfferOrProductAbstractClass> offersOrProducts) => offersOrProducts,
+          (List<RealValuesAbstractClass> items) => items,
     );
   }
 

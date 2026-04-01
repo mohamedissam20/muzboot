@@ -9,7 +9,7 @@ import '../../../../../shared/features/feature/get_categories/network/get_catego
 import '../../../../../shared/features/feature/get_category_products/network/get_category_products_helper.dart';
 import '../../../../../shared/features/feature/get_searched_products_and_offers/network/get_searched_products_and_offers_helper.dart';
 import '../../../../../shared/features/feature/load_more_category_products/network/load_more_category_products_helper.dart';
-import '../../../../../shared/shared_entities_and_models/item/offer_or_product_abstract_class.dart';
+import '../../../../../shared/shared_entities_and_models/item/real_values_abstract_class.dart';
 import '../../../../../shared/shared_entities_and_models/list_adn_load_more_result/product_list_and_load_more_entity.dart';
 
 class AddOfferRemoteDataSourceImplementation extends BrandItemsRemoteDataSourceAbstraction{
@@ -47,12 +47,12 @@ class AddOfferRemoteDataSourceImplementation extends BrandItemsRemoteDataSourceA
   }
 
   @override
-  Future<List<OfferOrProductAbstractClass>> getSearchedProductsAndOffers({required String? accessToken,required String searchText, required CancelToken cancelToken}) async {
-    final Either<Failure, List<OfferOrProductAbstractClass>> result = await getSearchedProductsAndOffersHelper.search(accessToken: accessToken,searchText: searchText, cancelToken: cancelToken,isUserApp: false);
+  Future<List<RealValuesAbstractClass>> getSearchedProductsAndOffers({required String? accessToken,required String searchText, required CancelToken cancelToken}) async {
+    final Either<Failure, List<RealValuesAbstractClass>> result = await getSearchedProductsAndOffersHelper.search(accessToken: accessToken,searchText: searchText, cancelToken: cancelToken,isUserApp: false);
 
     return result.fold(
           (Failure failure) => throw FailureMapper.toException(failure),
-          (List<OfferOrProductAbstractClass> offersOrProducts) => offersOrProducts,
+          (List<RealValuesAbstractClass> items) => items,
     );
   }
 

@@ -3,8 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/shared_entities_and_models/address_headers/offer/offer_address_headers_entity.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_entity.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_model.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/offer_or_product_abstract_class.dart';
+import 'package:shopping/shared/shared_entities_and_models/item/real_values_abstract_class.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/product/product_model.dart';
 import 'package:shopping/shared/shared_entities_and_models/list_adn_load_more_result/offer_list_and_load_more_entity.dart';
 import 'package:shopping/shared/shared_entities_and_models/list_adn_load_more_result/product_list_and_load_more_entity.dart';
@@ -59,51 +58,10 @@ class BrandItemsRepositoryImplementation implements BrandItemsRepositoryAbstract
   }
 
   @override
-  Future<Either<Failure, List<OfferOrProductAbstractClass>>> getSearchedProductsAndOffers({required String? accessToken,required String searchText, required CancelToken cancelToken}) async {
+  Future<Either<Failure, List<RealValuesAbstractClass>>> getSearchedProductsAndOffers({required String? accessToken,required String searchText, required CancelToken cancelToken}) async {
     try{
-      final List<OfferOrProductAbstractClass> result = await brandItemsRemoteDataSourceAbstraction.getSearchedProductsAndOffers(accessToken: accessToken,searchText: searchText, cancelToken: cancelToken,);
-
-      final List<OfferOrProductAbstractClass> finalResult = result.map((element){
-        if(element is ProductModel) {
-          return ProductEntity(
-            productId: element.productId,
-            productFullStars: element.productFullStars,
-            productHalfStars: element.productHalfStars,
-            productEmptyStars: element.productEmptyStars,
-            productDescription: element.productDescription,
-            productImages: element.productImages,
-            productName: element.productName,
-            productPrice: element.productPrice,
-            productPartition: element.productPartition,
-            productBrand: element.productBrand,
-            productCategory: element.productCategory,
-            productSpecifies: element.productSpecifies,
-            productAdditions: element.productAdditions,
-            productMaxPieces: element.productMaxPieces,
-          );
-        }
-        else if(element is OfferModel){
-          return OfferEntity(
-            offerId: element.offerId,
-            offerProducts: element.offerProducts,
-            offerName: element.offerName,
-            offerDescription: element.offerDescription,
-            offerNewPrice: element.offerNewPrice,
-            offerExpirationDate: element.offerExpirationDate,
-            offerMaxPieces: element.offerMaxPieces,
-            offerPartition: element.offerPartition,
-            offerBrand: element.offerBrand,
-            offerFullStars: element.offerFullStars,
-            offerHalfStars: element.offerHalfStars,
-            offerEmptyStars: element.offerEmptyStars,
-          );
-        }
-        else{
-          throw ArgumentError("Unknown element type: ${element.runtimeType}");
-        }
-      }).toList();
-
-      return Right(finalResult);
+      final List<RealValuesAbstractClass> result = await brandItemsRemoteDataSourceAbstraction.getSearchedProductsAndOffers(accessToken: accessToken,searchText: searchText, cancelToken: cancelToken,);
+      return Right(result);
     } on Exception catch (e) {
       return Left(FailureMapper.fromException(e));
     }
