@@ -90,10 +90,11 @@ import 'package:shopping/user/features/home_layout/data/data_source/home_layout_
 import 'package:shopping/user/core/app_cubit/domain/use_cases/like_use_case.dart';
 import 'package:shopping/user/core/app_cubit/domain/use_cases/unlike_use_case.dart';
 import '../shared/features/feature/authentication_features/delete_fake_image/network/delete_fake_image_helper.dart';
-import '../shared/features/feature/get_brand_offers/network/get_brand_offers_helper.dart';
-import '../shared/features/feature/get_categories/network/get_categories_helper.dart';
-import '../shared/features/feature/get_category_products/network/get_category_products_helper.dart';
+import '../shared/features/feature/brand_features/get_brand_offers/network/get_brand_offers_helper.dart';
+import '../shared/features/feature/brand_features/get_categories/network/get_categories_helper.dart';
+import '../shared/features/feature/brand_features/get_category_products/network/get_category_products_helper.dart';
 import '../shared/features/feature/authentication_features/get_likes/network/get_likes_helper.dart';
+import '../shared/features/feature/get_offer/network/get_offer_helper.dart';
 import '../shared/features/feature/get_product/network/get_product_helper.dart';
 import '../shared/features/feature/get_searched_products_and_offers/network/get_searched_products_and_offers_helper.dart';
 import '../shared/features/feature/authentication_features/get_user_data/network/get_user_data_helper.dart';
@@ -865,7 +866,7 @@ Future<void> init() async {
       getPartitionsHelper: sl<GetPartitionsHelper>(),
       getTopRatedHelper: sl<GetTopRatedHelper>(),
       getProductHelper: sl<GetProductHelper>(),
-      getOfferHelper: sl<GetBrandOffersHelper>(),
+      getOfferHelper: sl<GetOfferHelper>(),
     ),
   );
 
@@ -950,7 +951,7 @@ Future<void> init() async {
   sl.registerLazySingleton<FavoriteRemoteDataSourceImplementation>(
     () => FavoriteRemoteDataSourceImplementation(
       getProductHelper: sl<GetProductHelper>(),
-      getOfferHelper: sl<GetBrandOffersHelper>(),
+      getOfferHelper: sl<GetOfferHelper>(),
       deleteFakeLikeHelper: sl<DeleteFakeLikeHelper>(),
     ),
   );
@@ -1133,6 +1134,7 @@ Future<void> init() async {
       getSearchedProductsAndOffersHelper:
           sl<GetSearchedProductsAndOffersHelper>(),
       getProductHelper: sl<GetProductHelper>(),
+      getOfferHelper: sl<GetOfferHelper>(),
     ),
   );
 
@@ -1221,7 +1223,7 @@ Future<void> init() async {
     () => CartRemoteDataSourceImplementation(
       getCartItemsHelper: sl<GetCartItemsHelper>(),
       getProductHelper: sl<GetProductHelper>(),
-      getOfferHelper: sl<GetBrandOffersHelper>(),
+      getOfferHelper: sl<GetOfferHelper>(),
       removeItemFromCartHelper: sl<RemoveItemFromCartHelper>(),
     ),
   );
@@ -1317,6 +1319,9 @@ Future<void> init() async {
   );
   sl.registerLazySingleton<LikeHelper>(() => LikeHelper(dio: sl<Dio>()));
   sl.registerLazySingleton<UnlikeHelper>(() => UnlikeHelper(dio: sl<Dio>()));
+  sl.registerLazySingleton<GetOfferHelper>(
+    () => GetOfferHelper(dio: sl<Dio>()),
+  );
   sl.registerLazySingleton<GetProductHelper>(
     () => GetProductHelper(dio: sl<Dio>()),
   );
@@ -1340,9 +1345,6 @@ Future<void> init() async {
   );
   sl.registerLazySingleton<GetCategoryProductsHelper>(
     () => GetCategoryProductsHelper(dio: sl<Dio>()),
-  );
-  sl.registerLazySingleton<GetBrandOffersHelper>(
-    () => GetBrandOffersHelper(dio: sl<Dio>()),
   );
   sl.registerLazySingleton<LoadMoreCategoryProductsHelper>(
     () => LoadMoreCategoryProductsHelper(dio: sl<Dio>()),

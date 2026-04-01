@@ -13,8 +13,8 @@ import '../../../../../shared/network_services/get_offer_helper.dart';
 import '../../../../../shared/network_services/get_product_helper.dart';
 import '../../../../../shared/shared_entities_and_models/address_headers/offer/offer_address_headers_model.dart';
 import '../../../../../shared/shared_entities_and_models/address_headers/product/product_address_headers_model.dart';
-import '../../../../../shared/shared_entities_and_models/item/offer/offer_model.dart';
-import '../../../../../shared/shared_entities_and_models/item/product/product_model.dart';
+import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_with_real_products_values.dart';
+import 'package:shopping/shared/shared_entities_and_models/item/product/product_with_real_values.dart';
 import '../../../../../shared/shared_entities_and_models/banner/banner_model.dart';
 import '../../../../../shared/shared_entities_and_models/partition/partition_model.dart';
 
@@ -68,22 +68,22 @@ class HomeRemoteDataSourceImplementation implements GetItemRemoteDataSourceAbstr
   }
 
   @override
-  Future<OfferModel> getOffer({required String? accessToken,required OfferAddressHeadersModel offerAddressHeadersModel,required CancelToken cancelToken}) async {
-    final Either<Failure,OfferModel> result = await getOfferHelper.getOffer(accessToken: accessToken,offerAddressHeadersModel : offerAddressHeadersModel,cancelToken: cancelToken);
+  Future<OfferWithRealProductsValues> getOffer({required String? accessToken,required OfferAddressHeadersModel offerAddressHeadersModel,required CancelToken cancelToken}) async {
+    final Either<Failure,OfferWithRealProductsValues> result = await getOfferHelper.getOffer(accessToken: accessToken,offerAddressHeadersModel : offerAddressHeadersModel,cancelToken: cancelToken);
 
     return result.fold(
           (Failure failure) => throw FailureMapper.toException(failure),
-          (OfferModel offerModel) => offerModel,
+          (OfferWithRealProductsValues offer) => offer,
     );
   }
 
   @override
-  Future<ProductModel> getProduct({required String? accessToken,required ProductAddressHeadersModel productAddressHeadersModel,required CancelToken cancelToken}) async {
-    final Either<Failure,ProductModel> result = await getProductHelper.getProduct(accessToken: accessToken,productAddressHeadersModel: productAddressHeadersModel,cancelToken: cancelToken);
+  Future<ProductWithRealValues> getProduct({required String? accessToken,required ProductAddressHeadersModel productAddressHeadersModel,required CancelToken cancelToken}) async {
+    final Either<Failure,ProductWithRealValues> result = await getProductHelper.getProduct(accessToken: accessToken,productAddressHeadersModel: productAddressHeadersModel,cancelToken: cancelToken);
 
     return result.fold(
           (Failure failure) => throw FailureMapper.toException(failure),
-          (ProductModel productModel) => productModel,
+          (ProductWithRealValues product) => product,
     );
   }
 

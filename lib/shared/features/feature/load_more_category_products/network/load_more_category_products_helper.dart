@@ -6,6 +6,7 @@ import 'package:shopping/shared/failures/failure_mapper.dart';
 import 'package:shopping/shared/network_services/firebase_helpers.dart';
 import 'package:shopping/shared/network_services/server_end_points.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/product/product_model.dart';
+import 'package:shopping/shared/shared_entities_and_models/item/product/product_with_real_values.dart';
 import 'package:shopping/shared/shared_entities_and_models/list_adn_load_more_result/product_list_and_load_more_entity.dart';
 
 class LoadMoreCategoryProductsHelper with FromFirestoreValueMixin {
@@ -45,8 +46,8 @@ class LoadMoreCategoryProductsHelper with FromFirestoreValueMixin {
         );
       }
 
-      List<ProductModel> finalProducts = [];
-      final int startValueIndex = finalProducts.length + categoryProductsListLength;
+      List<ProductWithRealValues> finalProducts = [];
+      final int startValueIndex = categoryProductsListLength;
       final int endValueIndex = startValueIndex + fetchCount;
       for (int i = startValueIndex; i < endValueIndex; i++) {
         final product = products[i];
@@ -54,7 +55,7 @@ class LoadMoreCategoryProductsHelper with FromFirestoreValueMixin {
         final Map<String, dynamic> normalMapValues = docFields.map(
           (String k, v) => MapEntry(k.toString(), fromFirestoreValue(v)),
         );
-        finalProducts.add(ProductModel.fromJson(normalMapValues));
+        finalProducts.add(ProductWithRealValues(productEntity: ProductModel.fromJson(normalMapValues)));
       }
 
       final LoadMoreButtonStatus loadMoreButtonStatus =

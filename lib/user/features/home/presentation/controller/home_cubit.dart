@@ -189,69 +189,7 @@ class HomeCubit extends Cubit<HomeStates>{
         }
         else
         {
-          final OfferEntity offer = getBannerOfferResult.getOrElse(() => throw Exception());
-          List<CancelToken> temp = [];
-          final List<OfferProductWithRealProductsValues?> realProducts = await Future.wait(
-            offer.offerProducts.map((op) async {
-              final ct = CancelToken();
-              temp.add(ct);
-              getBannerOfferProductsCancelToken.addAll({offer.offerId! : temp});
-
-              if(isThereAnyError) return null;
-              final productRes = await getProductUseCase.call(
-                accessToken: AppConstants.accessToken,
-                productAddressHeadersEntity: op.productAddressHeadersEntity,
-                cancelToken: ct,
-              );
-
-              if (productRes.isLeft())
-              {
-
-                final failure = productRes.swap().getOrElse(() => throw Exception());
-                if (failure is DocumentNotFoundFailure)
-                {
-                  return null;
-                }
-                else
-                {
-                  isThereAnyError = true;
-                  setFailure(failure);
-                  return null;
-                }
-              }
-              else
-              {
-                final ProductEntity product = productRes.getOrElse(() => throw Exception());
-
-                ProductEntity updatedProduct = product.copyWith(
-                  productSpecifies: op.productSpecifies,
-                  productAdditions: op.productAdditions,
-                );
-
-                return OfferProductWithRealProductsValues(
-                  offerProduct: updatedProduct,
-                  offerProductOfferPieces: op.offerProductOfferPieces,
-                );
-              }
-            }),
-          );
-          cancelGetBannerOfferProductsToken();
-          final cleanedProducts = realProducts.whereType<OfferProductWithRealProductsValues>().toList();
-
-          final offerWithReal = OfferWithRealProductsValues(
-            offerId: offer.offerId!,
-            offerProducts: cleanedProducts,
-            offerName: offer.offerName,
-            offerDescription: offer.offerDescription,
-            offerNewPrice: offer.offerNewPrice,
-            offerExpirationDate: offer.offerExpirationDate,
-            offerMaxPieces: offer.offerMaxPieces,
-            offerPartition: offer.offerPartition,
-            offerBrand: offer.offerBrand,
-            offerFullStars: offer.offerFullStars,
-            offerHalfStars: offer.offerHalfStars,
-            offerEmptyStars: offer.offerEmptyStars,
-          );
+          final OfferWithRealProductsValues offerWithReal = getBannerOfferResult.getOrElse(() => throw Exception());
 
           return BannersWithRealOfferValues(
             bannerImage: banner.bannerImage,
@@ -336,8 +274,8 @@ class HomeCubit extends Cubit<HomeStates>{
             }
           }
           else {
-            final ProductEntity product = res.getOrElse(() => throw Exception());
-            return ProductWithRealValues(productEntity: product);
+            final ProductWithRealValues product = res.getOrElse(() => throw Exception());
+            return product;
           }
         }
         else
@@ -368,69 +306,8 @@ class HomeCubit extends Cubit<HomeStates>{
             }
           }
           else {
-            final OfferEntity offer = offerRes.getOrElse(() => throw Exception());
-            List<CancelToken> temp = [];
-            final List<OfferProductWithRealProductsValues?> realProducts = await Future.wait(
-              offer.offerProducts.map((op) async {
-                final ct = CancelToken();
-                temp.add(ct);
-                getTopRatedOfferProductsCancelToken.addAll({offer.offerId!: temp});
-
-                if (isThereAnyError) return null;
-
-                final productRes = await getProductUseCase.call(
-                  accessToken: AppConstants.accessToken,
-                  productAddressHeadersEntity: op.productAddressHeadersEntity,
-                  cancelToken: ct,
-                );
-
-                if (productRes.isLeft())
-                {
-                  isThereAnyError = true;
-                  final failure = productRes.swap().getOrElse(() => throw Exception());
-                  if (failure is DocumentNotFoundFailure)
-                  {
-                    return null;
-                  }
-                  else
-                  {
-                    setFailure(failure);
-                    return null;
-                  }
-                }
-                else
-                {
-                  final ProductEntity product = productRes.getOrElse(() => throw Exception());
-
-                  ProductEntity updatedProduct = product.copyWith(
-                    productSpecifies: op.productSpecifies,
-                    productAdditions: op.productAdditions,
-                  );
-
-                  return OfferProductWithRealProductsValues(
-                    offerProduct: updatedProduct,
-                    offerProductOfferPieces: op.offerProductOfferPieces,
-                  );
-                }
-              }),
-            );
-            cancelGetTopRatedOfferProductsToken();
-            final cleanedProducts = realProducts.whereType<OfferProductWithRealProductsValues>().toList();
-
-            return OfferWithRealProductsValues(
-              offerId: offer.offerId!,
-              offerProducts: cleanedProducts,
-              offerName: offer.offerName,
-              offerDescription: offer.offerDescription,
-              offerNewPrice: offer.offerNewPrice,
-              offerExpirationDate: offer.offerExpirationDate,
-              offerMaxPieces: offer.offerMaxPieces,
-              offerPartition: offer.offerPartition,
-              offerBrand: offer.offerBrand,
-              offerFullStars: offer.offerFullStars,
-              offerHalfStars: offer.offerHalfStars,
-              offerEmptyStars: offer.offerEmptyStars,
-            );
+            final OfferWithRealProductsValues offer = offerRes.getOrElse(() => throw Exception());
+            return offer;
           }
         }
       }));

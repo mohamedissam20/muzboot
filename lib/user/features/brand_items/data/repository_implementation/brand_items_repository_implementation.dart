@@ -2,9 +2,9 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/shared_entities_and_models/address_headers/offer/offer_address_headers_entity.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_entity.dart';
+import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_with_real_products_values.dart';
+import 'package:shopping/shared/shared_entities_and_models/item/product/product_with_real_values.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/real_values_abstract_class.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/product/product_model.dart';
 import 'package:shopping/shared/shared_entities_and_models/list_adn_load_more_result/offer_list_and_load_more_entity.dart';
 import 'package:shopping/shared/shared_entities_and_models/list_adn_load_more_result/product_list_and_load_more_entity.dart';
 
@@ -16,6 +16,7 @@ import '../../../../../shared/features/get_item/domain/repository_abstraction/ge
 import '../../../../../shared/shared_entities_and_models/address_headers/product/product_address_headers_entity.dart';
 import '../../../../../shared/shared_entities_and_models/address_headers/product/product_address_headers_model.dart';
 import '../../../../../shared/shared_entities_and_models/item/product/product_entity.dart';
+import '../../../../../shared/shared_entities_and_models/address_headers/offer/offer_address_headers_model.dart';
 
 class BrandItemsRepositoryImplementation implements BrandItemsRepositoryAbstraction,GetItemRepositoryAbstraction{
 
@@ -88,35 +89,23 @@ class BrandItemsRepositoryImplementation implements BrandItemsRepositoryAbstract
   }
 
   @override
-  Future<Either<Failure, ProductEntity>> getProduct({required String? accessToken,required ProductAddressHeadersEntity productAddressHeadersEntity, required CancelToken cancelToken}) async {
+  Future<Either<Failure, ProductWithRealValues>> getProduct({required String? accessToken,required ProductAddressHeadersEntity productAddressHeadersEntity, required CancelToken cancelToken}) async {
     try{
-      final ProductModel result = await getItemRemoteDataSourceAbstraction.getProduct(accessToken: accessToken,productAddressHeadersModel: ProductAddressHeadersModel(productPartition: productAddressHeadersEntity.productPartition, productBrand: productAddressHeadersEntity.productBrand, productCategory: productAddressHeadersEntity.productCategory, productId: productAddressHeadersEntity.productId,),cancelToken: cancelToken);
-      return Right(
-        ProductEntity(
-          productId: result.productId,
-          productFullStars: result.productFullStars,
-          productHalfStars: result.productHalfStars,
-          productEmptyStars: result.productEmptyStars,
-          productDescription: result.productDescription,
-          productImages: result.productImages,
-          productName: result.productName,
-          productPrice: result.productPrice,
-          productPartition: result.productPartition,
-          productBrand: result.productBrand,
-          productCategory: result.productCategory,
-          productSpecifies: result.productSpecifies,
-          productAdditions: result.productAdditions,
-          productMaxPieces: result.productMaxPieces,
-        ),
-      );
+      final ProductWithRealValues result = await getItemRemoteDataSourceAbstraction.getProduct(accessToken: accessToken,productAddressHeadersModel: ProductAddressHeadersModel(productPartition: productAddressHeadersEntity.productPartition, productBrand: productAddressHeadersEntity.productBrand, productCategory: productAddressHeadersEntity.productCategory, productId: productAddressHeadersEntity.productId,),cancelToken: cancelToken);
+      return Right(result);
     } on Exception catch (e) {
       return Left(FailureMapper.fromException(e));
     }
   }
 
   @override
-  Future<Either<Failure, OfferEntity>> getOffer({required String? accessToken, required OfferAddressHeadersEntity offerAddressHeadersEntity, required CancelToken cancelToken}) {
-    throw UnimplementedError();
+  Future<Either<Failure, OfferWithRealProductsValues>> getOffer({required String? accessToken, required OfferAddressHeadersEntity offerAddressHeadersEntity, required CancelToken cancelToken}) async {
+    try{
+      final OfferWithRealProductsValues result = await getItemRemoteDataSourceAbstraction.getOffer(accessToken: accessToken,offerAddressHeadersModel: OfferAddressHeadersModel(offerPartition: offerAddressHeadersEntity.offerPartition, offerBrand: offerAddressHeadersEntity.offerBrand, offerId: offerAddressHeadersEntity.offerId,),cancelToken: cancelToken);
+      return Right(result);
+    } on Exception catch (e) {
+      return Left(FailureMapper.fromException(e));
+    }
   }
 
 }

@@ -6,12 +6,13 @@ import 'package:shopping/shared/network_services/firebase_helpers.dart';
 import 'package:shopping/shared/network_services/server_end_points.dart';
 import 'package:shopping/shared/shared_entities_and_models/address_headers/product/product_address_headers_model.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/product/product_model.dart';
+import 'package:shopping/shared/shared_entities_and_models/item/product/product_with_real_values.dart';
 
 class GetProductHelper with FromFirestoreValueMixin {
   final Dio dio;
   GetProductHelper({required this.dio});
 
-  Future<Either<Failure, ProductModel>> getProduct({
+  Future<Either<Failure, ProductWithRealValues>> getProduct({
     required String? accessToken,
     required ProductAddressHeadersModel productAddressHeadersModel,
     required CancelToken cancelToken,
@@ -30,9 +31,11 @@ class GetProductHelper with FromFirestoreValueMixin {
       final Map<String, dynamic> fields = result.data["fields"];
 
       return Right(
-        ProductModel.fromJson(
-          fields.map(
-            (String k, v) => MapEntry(k.toString(), fromFirestoreValue(v)),
+        ProductWithRealValues(
+          productEntity: ProductModel.fromJson(
+            fields.map(
+              (String k, v) => MapEntry(k.toString(), fromFirestoreValue(v)),
+            ),
           ),
         ),
       );

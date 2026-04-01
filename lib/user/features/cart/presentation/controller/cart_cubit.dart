@@ -1,3 +1,4 @@
+import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/shared/app_constants.dart';
@@ -13,10 +14,7 @@ import '../../../../../shared/failures/dio_failures.dart';
 import '../../../../../shared/failures/failure_abstract_class.dart';
 import '../../../../../shared/features/get_item/domain/use_cases/get_offer_use_case.dart';
 import '../../../../../shared/features/get_item/domain/use_cases/get_product_use_case.dart';
-import '../../../../../shared/shared_entities_and_models/item/offer/offer_entity.dart';
-import '../../../../../shared/shared_entities_and_models/item/offer/offer_product_with_real_products_values.dart';
 import '../../../../../shared/shared_entities_and_models/item/offer/offer_with_real_products_values.dart';
-import '../../../../../shared/shared_entities_and_models/item/product/product_entity.dart';
 import '../../../../../shared/shared_entities_and_models/item/product/product_with_real_values.dart';
 import '../../../../../shared/components/toast.dart';
 import '../../domain/entities/cart_item_with_real_values.dart';
@@ -147,7 +145,7 @@ class CartCubit extends Cubit<CartStates> {
                 final CancelToken ct = CancelToken();
                 getCartProductCancelToken.add(ct);
 
-                final res = await getProductUseCase.call(
+                final Either<Failure, ProductWithRealValues> res = await getProductUseCase.call(
                   accessToken: AppConstants.accessToken,
                   productAddressHeadersEntity: cartItem.productAddressHeaders,
                   cancelToken: ct,
@@ -163,7 +161,7 @@ class CartCubit extends Cubit<CartStates> {
                     return null;
                   }
                 } else {
-                  final ProductEntity product = res.getOrElse(
+                  final ProductWithRealValues product = res.getOrElse(
                     () => throw Exception(),
                   );
                   return CartProductWithRealValues(
@@ -175,9 +173,7 @@ class CartCubit extends Cubit<CartStates> {
                       itemNotes: cartItem.itemNotes,
                       cartItemId: cartItem.cartItemId,
                     ),
-                    productWithRealValues: ProductWithRealValues(
-                      productEntity: product,
-                    ),
+                    productWithRealValues: product,
                   );
                 }
               } else {
@@ -187,7 +183,7 @@ class CartCubit extends Cubit<CartStates> {
                 final CancelToken ct = CancelToken();
                 getCartOfferCancelToken.add(ct);
 
-                final offerRes = await getOfferUseCase.call(
+                final Either<Failure, OfferWithRealProductsValues> offerRes = await getOfferUseCase.call(
                   accessToken: AppConstants.accessToken,
                   offerAddressHeadersEntity: cartOffer.offerAddressHeaders,
                   cancelToken: ct,
@@ -205,61 +201,9 @@ class CartCubit extends Cubit<CartStates> {
                     return null;
                   }
                 } else {
-                  final OfferEntity offer = offerRes.getOrElse(
+                  final OfferWithRealProductsValues offer = offerRes.getOrElse(
                     () => throw Exception(),
                   );
-                  List<CancelToken> temp = [];
-                  final List<OfferProductWithRealProductsValues?> realProducts =
-                      await Future.wait(
-                        offer.offerProducts.map((op) async {
-                          final ct = CancelToken();
-                          temp.add(ct);
-                          getCartOfferProductsCancelToken.addAll({
-                            offer.offerId!: temp,
-                          });
-
-                          if (isThereAnyError) return null;
-
-                          final productRes = await getProductUseCase.call(
-                            accessToken: AppConstants.accessToken,
-                            productAddressHeadersEntity:
-                                op.productAddressHeadersEntity,
-                            cancelToken: ct,
-                          );
-
-                          if (productRes.isLeft()) {
-                            isThereAnyError = true;
-                            final failure = productRes.swap().getOrElse(
-                              () => throw Exception(),
-                            );
-                            if (failure is DocumentNotFoundFailure) {
-                              return null;
-                            } else {
-                              setFailure(failure);
-                              return null;
-                            }
-                          } else {
-                            final ProductEntity product = productRes.getOrElse(
-                              () => throw Exception(),
-                            );
-
-                            ProductEntity updatedProduct = product.copyWith(
-                              productSpecifies: op.productSpecifies,
-                              productAdditions: op.productAdditions,
-                            );
-
-                            return OfferProductWithRealProductsValues(
-                              offerProduct: updatedProduct,
-                              offerProductOfferPieces:
-                                  op.offerProductOfferPieces,
-                            );
-                          }
-                        }),
-                      );
-                  cancelGetCartOfferProductsToken();
-                  final cleanedProducts = realProducts
-                      .whereType<OfferProductWithRealProductsValues>()
-                      .toList();
 
                   return CartOfferWithRealProductValues(
                     cartOfferEntity: CartOfferEntity(
@@ -269,20 +213,7 @@ class CartCubit extends Cubit<CartStates> {
                       itemNotes: cartItem.itemNotes,
                       cartItemId: cartItem.cartItemId,
                     ),
-                    offerWithRealProductsValues: OfferWithRealProductsValues(
-                      offerId: offer.offerId!,
-                      offerProducts: cleanedProducts,
-                      offerName: offer.offerName,
-                      offerDescription: offer.offerDescription,
-                      offerNewPrice: offer.offerNewPrice,
-                      offerExpirationDate: offer.offerExpirationDate,
-                      offerMaxPieces: offer.offerMaxPieces,
-                      offerPartition: offer.offerPartition,
-                      offerBrand: offer.offerBrand,
-                      offerFullStars: offer.offerFullStars,
-                      offerHalfStars: offer.offerHalfStars,
-                      offerEmptyStars: offer.offerEmptyStars,
-                    ),
+                    offerWithRealProductsValues: offer,
                   );
                 }
               }

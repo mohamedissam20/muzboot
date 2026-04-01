@@ -7,18 +7,21 @@ import 'package:shopping/shared/network_services/get_searched_products_and_offer
 import 'package:shopping/shared/network_services/load_more_brand_offers_helper.dart';
 import 'package:shopping/shared/network_services/load_more_category_products_helper.dart';
 import 'package:shopping/shared/shared_entities_and_models/address_headers/offer/offer_address_headers_model.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_model.dart';
+import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_with_real_products_values.dart';
+import 'package:shopping/shared/shared_entities_and_models/item/product/product_with_real_values.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/real_values_abstract_class.dart';
 
 import '../../../../../shared/failures/failure_abstract_class.dart';
+import 'package:shopping/shared/features/feature/get_offer/network/get_offer_helper.dart';
+import 'package:shopping/shared/features/feature/get_product/network/get_product_helper.dart';
+import 'package:shopping/shared/shared_entities_and_models/address_headers/product/product_address_headers_model.dart';
+import 'package:shopping/shared/shared_entities_and_models/item/product/product_with_real_values.dart';
+import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_with_real_products_values.dart';
 import '../../../../../shared/failures/failure_mapper.dart';
 import '../../../../../shared/features/brand_items/data/brand_items_remote_data_source_abstraction.dart';
 import '../../../../../shared/features/get_item/data/get_item_remote_data_source_abstraction.dart';
-import '../../../../../shared/network_services/get_product_helper.dart';
-import '../../../../../shared/shared_entities_and_models/address_headers/product/product_address_headers_model.dart';
-import '../../../../../shared/shared_entities_and_models/item/product/product_model.dart';
-import '../../../../../shared/shared_entities_and_models/list_adn_load_more_result/offer_list_and_load_more_entity.dart';
-import '../../../../../shared/shared_entities_and_models/list_adn_load_more_result/product_list_and_load_more_entity.dart';
+import 'package:shopping/shared/shared_entities_and_models/list_adn_load_more_result/offer_list_and_load_more_entity.dart';
+import 'package:shopping/shared/shared_entities_and_models/list_adn_load_more_result/product_list_and_load_more_entity.dart';
 
 class BrandItemsRemoteDataSourceImplementation implements BrandItemsRemoteDataSourceAbstraction,GetItemRemoteDataSourceAbstraction{
 
@@ -29,6 +32,7 @@ class BrandItemsRemoteDataSourceImplementation implements BrandItemsRemoteDataSo
   final LoadMoreBrandOffersHelper loadMoreBrandOffersHelper;
   final GetSearchedProductsAndOffersHelper getSearchedProductsAndOffersHelper;
   final GetProductHelper getProductHelper;
+  final GetOfferHelper getOfferHelper;
 
   const BrandItemsRemoteDataSourceImplementation({
     required this.getCategoriesHelper,
@@ -38,6 +42,7 @@ class BrandItemsRemoteDataSourceImplementation implements BrandItemsRemoteDataSo
     required this.loadMoreBrandOffersHelper,
     required this.getSearchedProductsAndOffersHelper,
     required this.getProductHelper,
+    required this.getOfferHelper,
   });
 
   @override
@@ -101,17 +106,22 @@ class BrandItemsRemoteDataSourceImplementation implements BrandItemsRemoteDataSo
   }
 
   @override
-  Future<ProductModel> getProduct({required String? accessToken,required ProductAddressHeadersModel productAddressHeadersModel,required CancelToken cancelToken}) async {
-    final Either<Failure,ProductModel> result = await getProductHelper.getProduct(accessToken: accessToken,productAddressHeadersModel: productAddressHeadersModel,cancelToken: cancelToken);
+  Future<ProductWithRealValues> getProduct({required String? accessToken,required ProductAddressHeadersModel productAddressHeadersModel,required CancelToken cancelToken}) async {
+    final Either<Failure,ProductWithRealValues> result = await getProductHelper.getProduct(accessToken: accessToken,productAddressHeadersModel: productAddressHeadersModel,cancelToken: cancelToken);
 
     return result.fold(
           (Failure failure) => throw FailureMapper.toException(failure),
-          (ProductModel productModel) => productModel,
+          (ProductWithRealValues product) => product,
     );
   }
 
   @override
-  Future<OfferModel> getOffer({required String? accessToken, required OfferAddressHeadersModel offerAddressHeadersModel, required CancelToken cancelToken}) {
-    throw UnimplementedError();
+  Future<OfferWithRealProductsValues> getOffer({required String? accessToken, required OfferAddressHeadersModel offerAddressHeadersModel, required CancelToken cancelToken}) async {
+    final Either<Failure,OfferWithRealProductsValues> result = await getOfferHelper.getOffer(accessToken: accessToken,offerAddressHeadersModel : offerAddressHeadersModel,cancelToken: cancelToken);
+
+    return result.fold(
+          (Failure failure) => throw FailureMapper.toException(failure),
+          (OfferWithRealProductsValues offer) => offer,
+    );
   }
 }

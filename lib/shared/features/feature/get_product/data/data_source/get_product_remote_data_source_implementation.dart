@@ -5,7 +5,7 @@ import 'package:shopping/shared/failures/failure_mapper.dart';
 import 'package:shopping/shared/features/feature/get_product/data/data_source/get_product_remote_data_source_abstraction.dart';
 import 'package:shopping/shared/features/feature/get_product/network/get_product_helper.dart';
 import 'package:shopping/shared/shared_entities_and_models/address_headers/product/product_address_headers_model.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/product/product_model.dart';
+import 'package:shopping/shared/shared_entities_and_models/item/product/product_with_real_values.dart';
 
 class GetProductRemoteDataSourceImplementation
     implements GetProductRemoteDataSourceAbstraction {
@@ -16,12 +16,12 @@ class GetProductRemoteDataSourceImplementation
   });
 
   @override
-  Future<ProductModel> getProduct({
+  Future<ProductWithRealValues> getProduct({
     required String? accessToken,
     required ProductAddressHeadersModel productAddressHeadersModel,
     required CancelToken cancelToken,
   }) async {
-    final Either<Failure, ProductModel> result = await getProductHelper.getProduct(
+    final Either<Failure, ProductWithRealValues> result = await getProductHelper.getProduct(
       accessToken: accessToken,
       productAddressHeadersModel: productAddressHeadersModel,
       cancelToken: cancelToken,
@@ -29,7 +29,7 @@ class GetProductRemoteDataSourceImplementation
 
     return result.fold(
       (Failure failure) => throw FailureMapper.toException(failure),
-      (ProductModel productModel) => productModel,
+      (ProductWithRealValues productWithRealValues) => productWithRealValues,
     );
   }
 }

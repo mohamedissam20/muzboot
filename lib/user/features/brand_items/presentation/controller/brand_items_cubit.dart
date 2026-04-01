@@ -15,10 +15,6 @@ import '../../../../../shared/app_constants.dart';
 import '../../../../../shared/failures/dio_failures.dart';
 import '../../../../../shared/failures/failure_abstract_class.dart';
 import '../../../../../shared/features/get_item/domain/use_cases/get_product_use_case.dart';
-import '../../../../../shared/shared_entities_and_models/item/offer/offer_entity.dart';
-import '../../../../../shared/shared_entities_and_models/item/offer/offer_model.dart';
-import '../../../../../shared/shared_entities_and_models/item/product/product_entity.dart';
-import '../../../../../shared/shared_entities_and_models/item/offer/offer_product_with_real_products_values.dart';
 import '../../../../../shared/shared_entities_and_models/item/real_values_abstract_class.dart';
 
 class BrandItemsCubit extends Cubit<BrandItemsStates>{
@@ -54,16 +50,6 @@ class BrandItemsCubit extends Cubit<BrandItemsStates>{
   CancelToken? getBrandOffersCancelToken;
   void cancelGetBrandOffersToken()=> getBrandOffersCancelToken?.cancel();
 
-  Map<String,List<CancelToken>> getBrandOfferProductsCancelToken = {};
-  void cancelGetBrandOfferProductsToken(){
-    for (final MapEntry<String, List<CancelToken>> entry in getBrandOfferProductsCancelToken.entries) {
-      for (final CancelToken cancelToken in entry.value) {
-        cancelToken.cancel();
-      }
-    }
-  }
-
-
   CancelToken? loadMoreBrandOffersCancelToken;
   CancelToken? loadMoreCategoryProductsCancelToken;
   CancelToken? getSearchedProductsAndOffersCancelToken;
@@ -87,7 +73,6 @@ class BrandItemsCubit extends Cubit<BrandItemsStates>{
     cancelGetCategoriesToken();
     cancelGetCategoriesProductsToken();
     cancelGetBrandOffersToken();
-    cancelGetBrandOfferProductsToken();
     loadMoreBrandOffersCancelToken?.cancel();
     getSearchedProductsAndOffersCancelToken?.cancel();
     loadMoreCategoryProductsCancelToken?.cancel();
@@ -142,10 +127,10 @@ class BrandItemsCubit extends Cubit<BrandItemsStates>{
       Failure? failure;
 
       final categoryButtons = <String, LoadMoreButtonStatus>{};
-      LoadMoreButtonStatus? offersLoadMoreButtonStatus;
+      LoadMoreButtonStatus? offersLoadMoreButton;
       await Future.wait([
         getCategoriesProducts(setFailure: (f) => failure ??=f,categoriesResult: categoriesResult, partitionId: partitionId, brandId: brandEntity.brandName,categoryButtons: categoryButtons),
-        getBrandOffers(setFailure: (f) => failure ??=f,partitionId: partitionId, brandId: brandEntity.brandName,offersLoadMoreButtonStatus: offersLoadMoreButtonStatus),
+        getBrandOffers(setFailure: (f) => failure ??=f,partitionId: partitionId, brandId: brandEntity.brandName).then((status) => offersLoadMoreButton = status),
       ]);
 
       if (failure != null) {
@@ -157,7 +142,7 @@ class BrandItemsCubit extends Cubit<BrandItemsStates>{
           loadingState: SuccessfulLoading(),
           selectedCategory: state.selectedCategory ?? (brandOffers.isEmpty ? categories.isNotEmpty ? categories.first : null : offersString),
           categoryLoadMoreButtonsStatus: categoryButtons,
-          offersLoadMoreButtonStatus: offersLoadMoreButtonStatus,
+          offersLoadMoreButtonStatus: offersLoadMoreButton,
         ),
       );
     }
@@ -194,7 +179,7 @@ class BrandItemsCubit extends Cubit<BrandItemsStates>{
         else
         {
           final data = res.getOrElse(() => throw Exception());
-          categoriesProducts[category] = data.products.map((product) => ProductWithRealValues(productEntity: product)).toList();
+          categoriesProducts[category] = data.products;
           categoryButtons[category] = data.loadMoreButtonStatus;
           return ;
         }
@@ -202,10 +187,8 @@ class BrandItemsCubit extends Cubit<BrandItemsStates>{
     );
   }
 
-  Future<void> getBrandOffers({required void Function(Failure) setFailure,required String partitionId,required String brandId,required LoadMoreButtonStatus? offersLoadMoreButtonStatus})
+  Future<LoadMoreButtonStatus?> getBrandOffers({required void Function(Failure) setFailure,required String partitionId,required String brandId})
   async {
-    bool isThereAnyError = false;
-
     brandOffers = [];
 
     getBrandOffersCancelToken?.cancel();
@@ -223,75 +206,12 @@ class BrandItemsCubit extends Cubit<BrandItemsStates>{
     if (res.isLeft()) {
       final failure = res.swap().getOrElse(() => throw Exception());
       setFailure(failure);
-      return ;
+      return null;
     }
 
     final data = res.getOrElse(() => throw Exception());
-    offersLoadMoreButtonStatus = data.loadMoreButtonStatus;
-    for(final OfferModel offer in data.offers){
-      List<CancelToken> temp = [];
-      final List<OfferProductWithRealProductsValues?> realProducts = await Future.wait(
-        offer.offerProducts.map((op) async {
-          final ct = CancelToken();
-          temp.add(ct);
-          getBrandOfferProductsCancelToken.addAll({offer.offerId! : temp});
-
-          if(isThereAnyError) return null;
-          final productRes = await getProductUseCase.call(
-            accessToken: AppConstants.accessToken,
-            productAddressHeadersEntity: op.productAddressHeadersEntity,
-            cancelToken: ct,
-          );
-
-          if (productRes.isLeft())
-          {
-
-            final failure = productRes.swap().getOrElse(() => throw Exception());
-            if (failure is DocumentNotFoundFailure)
-            {
-              return null;
-            }
-            else
-            {
-              isThereAnyError = true;
-              setFailure(failure);
-              return null;
-            }
-          }
-          else
-          {
-            final ProductEntity product = productRes.getOrElse(() => throw Exception());
-
-            ProductEntity updatedProduct = product.copyWith(
-              productSpecifies: op.productSpecifies,
-              productAdditions: op.productAdditions,
-            );
-
-            return OfferProductWithRealProductsValues(
-              offerProduct: updatedProduct,
-              offerProductOfferPieces: op.offerProductOfferPieces,
-            );
-          }
-        }),
-      );
-      cancelGetBrandOfferProductsToken();
-      final cleanedProducts = realProducts.whereType<OfferProductWithRealProductsValues>().toList();
-      final offerWithReal = OfferWithRealProductsValues(
-        offerId: offer.offerId!,
-        offerProducts: cleanedProducts,
-        offerName: offer.offerName,
-        offerDescription: offer.offerDescription,
-        offerNewPrice: offer.offerNewPrice,
-        offerExpirationDate: offer.offerExpirationDate,
-        offerMaxPieces: offer.offerMaxPieces,
-        offerPartition: offer.offerPartition,
-        offerBrand: offer.offerBrand,
-        offerFullStars: offer.offerFullStars,
-        offerHalfStars: offer.offerHalfStars,
-        offerEmptyStars: offer.offerEmptyStars,
-      );
-      brandOffers.add(offerWithReal);
-    }
+    brandOffers = data.offers;
+    return data.loadMoreButtonStatus;
   }
 
   Future<void> loadMoreCategoryProducts({
@@ -344,9 +264,7 @@ class BrandItemsCubit extends Cubit<BrandItemsStates>{
     else
     {
       final data = loadMoreCategoryProductsResult.getOrElse(() => throw Exception());
-      categoriesProducts[categoryId]!.addAll(
-        data.products.map((product) => ProductWithRealValues(productEntity: product)).toList(),
-      );
+      categoriesProducts[categoryId]!.addAll(data.products);
       emit(
         state.copyWith(
           categoryLoadMoreButtonsStatus: Map<String, LoadMoreButtonStatus>.of(
@@ -393,73 +311,11 @@ class BrandItemsCubit extends Cubit<BrandItemsStates>{
     }
 
     final offerListAndLoadMoreEntity = loadMoreBrandOffersResult.getOrElse(() => throw Exception());
-    Failure? anyFailure;
-    offerListAndLoadMoreEntity.offers.map((offer)async{
-      List<CancelToken> temp = [];
-      final List<OfferProductWithRealProductsValues?> realProducts = await Future.wait(
-        offer.offerProducts.map((op) async {
-          final ct = CancelToken();
-          temp.add(ct);
-          getBrandOfferProductsCancelToken.addAll({offer.offerId! : temp});
+    brandOffers.addAll(offerListAndLoadMoreEntity.offers);
 
-          if(anyFailure != null) return null;
-          final productRes = await getProductUseCase.call(
-            accessToken: AppConstants.accessToken,
-            productAddressHeadersEntity: op.productAddressHeadersEntity,
-            cancelToken: ct,
-          );
-
-          if (productRes.isLeft())
-          {
-
-            final failure = productRes.swap().getOrElse(() => throw Exception());
-            if (failure is DocumentNotFoundFailure)
-            {
-              return null;
-            }
-            else
-            {
-              anyFailure = failure;
-              return null;
-            }
-          }
-          else
-          {
-            final ProductEntity product = productRes.getOrElse(() => throw Exception());
-
-            ProductEntity updatedProduct = product.copyWith(
-              productSpecifies: op.productSpecifies,
-              productAdditions: op.productAdditions,
-            );
-
-            return OfferProductWithRealProductsValues(
-              offerProduct: updatedProduct,
-              offerProductOfferPieces: op.offerProductOfferPieces,
-            );
-          }
-        }),
-      );
-      cancelGetBrandOfferProductsToken();
-      final cleanedProducts = realProducts.whereType<OfferProductWithRealProductsValues>().toList();
-      final offerWithReal = OfferWithRealProductsValues(
-        offerId: offer.offerId!,
-        offerProducts: cleanedProducts,
-        offerName: offer.offerName,
-        offerDescription: offer.offerDescription,
-        offerNewPrice: offer.offerNewPrice,
-        offerExpirationDate: offer.offerExpirationDate,
-        offerMaxPieces: offer.offerMaxPieces,
-        offerPartition: offer.offerPartition,
-        offerBrand: offer.offerBrand,
-        offerFullStars: offer.offerFullStars,
-        offerHalfStars: offer.offerHalfStars,
-        offerEmptyStars: offer.offerEmptyStars,
-      );
-      brandOffers.add(offerWithReal);
-    });
     emit(
       state.copyWith(
-        offersLoadMoreButtonStatus: anyFailure != null ? ErrorButton(anyFailure!.message) : offerListAndLoadMoreEntity.loadMoreButtonStatus,
+        offersLoadMoreButtonStatus: offerListAndLoadMoreEntity.loadMoreButtonStatus,
       ),
     );
     return ;

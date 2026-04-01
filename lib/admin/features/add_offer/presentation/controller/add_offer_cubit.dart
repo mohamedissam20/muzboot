@@ -11,7 +11,6 @@ import 'package:go_router/go_router.dart';
 import 'package:shopping/admin/features/add_offer/presentation/controller/add_offer_states.dart';
 import 'package:shopping/shared/failures/dio_failures.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_product_with_real_products_values.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/product/product_entity.dart';
 import '../../../../../shared/app_constants.dart';
 import '../../../../../shared/failures/failure_abstract_class.dart';
 import '../../../../../shared/features/brand_items/domain/use_ceses/get_categories_use_case.dart';
@@ -177,7 +176,7 @@ class AddOfferCubit extends Cubit<AddOfferStates> {
         } else {
           final data = res.getOrElse(() => throw Exception());
           categoriesProducts[category] = data.products
-              .map((product) => ProductWithRealValues(productEntity: product))
+              .map((product) => product)
               .toList();
           categoryButtons[category] = data.loadMoreButtonStatus;
           return;
@@ -239,9 +238,7 @@ class AddOfferCubit extends Cubit<AddOfferStates> {
         () => throw Exception(),
       );
       categoriesProducts[categoryId]!.addAll(
-        data.products
-            .map((product) => ProductWithRealValues(productEntity: product))
-            .toList(),
+        data.products.map((product) => product).toList(),
       );
       emit(
         state.copyWith(
@@ -335,7 +332,9 @@ class AddOfferCubit extends Cubit<AddOfferStates> {
     }
 
     final productsAndOffers = result.getOrElse(() => throw Exception());
-    final List<ProductWithRealValues> searchedItems = productsAndOffers.whereType<ProductWithRealValues>().toList();
+    final List<ProductWithRealValues> searchedItems = productsAndOffers
+        .whereType<ProductWithRealValues>()
+        .toList();
     emit(
       state.copyWith(
         loadingSearchState: SuccessfulLoading(),

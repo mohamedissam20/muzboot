@@ -6,13 +6,13 @@ import '../../../../../shared/failures/failure_abstract_class.dart';
 import '../../../../../shared/failures/failure_mapper.dart';
 import '../../../../../shared/features/get_item/data/get_item_remote_data_source_abstraction.dart';
 import '../../../../../shared/network_services/delete_fake_like_helper.dart';
-import '../../../../../shared/network_services/get_offer_helper.dart';
-import '../../../../../shared/network_services/get_product_helper.dart';
+import 'package:shopping/shared/features/feature/get_offer/network/get_offer_helper.dart';
+import 'package:shopping/shared/features/feature/get_product/network/get_product_helper.dart';
 import '../../../../../shared/shared_entities_and_models/address_headers/address_headers_abstract_class.dart';
 import '../../../../../shared/shared_entities_and_models/address_headers/offer/offer_address_headers_model.dart';
 import '../../../../../shared/shared_entities_and_models/address_headers/product/product_address_headers_model.dart';
-import '../../../../../shared/shared_entities_and_models/item/offer/offer_model.dart';
-import '../../../../../shared/shared_entities_and_models/item/product/product_model.dart';
+import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_with_real_products_values.dart';
+import 'package:shopping/shared/shared_entities_and_models/item/product/product_with_real_values.dart';
 
 class FavoriteRemoteDataSourceImplementation implements FavoriteRemoteDataSourceAbstraction,GetItemRemoteDataSourceAbstraction{
 
@@ -37,22 +37,22 @@ class FavoriteRemoteDataSourceImplementation implements FavoriteRemoteDataSource
   }
 
   @override
-  Future<OfferModel> getOffer({required String? accessToken,required OfferAddressHeadersModel offerAddressHeadersModel,required CancelToken cancelToken}) async {
-    final Either<Failure,OfferModel> result = await getOfferHelper.getOffer(accessToken: accessToken,offerAddressHeadersModel : offerAddressHeadersModel,cancelToken: cancelToken);
+  Future<OfferWithRealProductsValues> getOffer({required String? accessToken,required OfferAddressHeadersModel offerAddressHeadersModel,required CancelToken cancelToken}) async {
+    final Either<Failure,OfferWithRealProductsValues> result = await getOfferHelper.getOffer(accessToken: accessToken,offerAddressHeadersModel : offerAddressHeadersModel,cancelToken: cancelToken);
 
     return result.fold(
           (Failure failure) => throw FailureMapper.toException(failure),
-          (OfferModel offerModel) => offerModel,
+          (OfferWithRealProductsValues offer) => offer,
     );
   }
 
   @override
-  Future<ProductModel> getProduct({required String? accessToken,required ProductAddressHeadersModel productAddressHeadersModel,required CancelToken cancelToken}) async {
-    final Either<Failure,ProductModel> result = await getProductHelper.getProduct(accessToken: accessToken,productAddressHeadersModel: productAddressHeadersModel,cancelToken: cancelToken);
+  Future<ProductWithRealValues> getProduct({required String? accessToken,required ProductAddressHeadersModel productAddressHeadersModel,required CancelToken cancelToken}) async {
+    final Either<Failure,ProductWithRealValues> result = await getProductHelper.getProduct(accessToken: accessToken,productAddressHeadersModel: productAddressHeadersModel,cancelToken: cancelToken);
 
     return result.fold(
           (Failure failure) => throw FailureMapper.toException(failure),
-          (ProductModel productModel) => productModel,
+          (ProductWithRealValues product) => product,
     );
   }
 }

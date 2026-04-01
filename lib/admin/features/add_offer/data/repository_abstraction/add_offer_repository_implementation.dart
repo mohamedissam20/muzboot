@@ -8,7 +8,7 @@ import '../../../../../shared/failures/failure_mapper.dart';
 import '../../../../../shared/features/brand_items/data/brand_items_remote_data_source_abstraction.dart';
 import '../../../../../shared/features/brand_items/domain/repository_abstraction/brand_items_repository_abstraction.dart';
 import '../../../../../shared/shared_entities_and_models/item/real_values_abstract_class.dart';
-import '../../../../../shared/shared_entities_and_models/item/product/product_entity.dart';
+import '../../../../../shared/shared_entities_and_models/item/product/product_with_real_values.dart';
 import '../../../../../shared/shared_entities_and_models/list_adn_load_more_result/product_list_and_load_more_entity.dart';
 
 class AddOfferRepositoryImplementation extends BrandItemsRepositoryAbstraction {
@@ -64,7 +64,7 @@ class AddOfferRepositoryImplementation extends BrandItemsRepositoryAbstraction {
   }
 
   @override
-  Future<Either<Failure, ProductEntity>> getProduct({required String? accessToken, required ProductAddressHeadersEntity productAddressHeadersEntity, required CancelToken cancelToken}) {
+  Future<Either<Failure, ProductWithRealValues>> getProduct({required String? accessToken, required ProductAddressHeadersEntity productAddressHeadersEntity, required CancelToken cancelToken}) {
     throw UnimplementedError();
   }
 
