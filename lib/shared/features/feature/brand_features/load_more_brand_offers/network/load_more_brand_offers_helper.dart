@@ -28,9 +28,7 @@ class LoadMoreBrandOffersHelper with FromFirestoreValueMixin {
       "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/$partition/$brand/${ServerEndPoints.productsCollection}/$category/${ServerEndPoints.productsCollection}/$productId",
       options: accessToken == null
           ? null
-          : Options(
-              headers: {"Authorization": 'Bearer $accessToken'},
-            ),
+          : Options(headers: {"Authorization": 'Bearer $accessToken'}),
       cancelToken: cancelToken,
     );
 
@@ -52,9 +50,7 @@ class LoadMoreBrandOffersHelper with FromFirestoreValueMixin {
         "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/$partitionId/${ServerEndPoints.brandsCollection}/$brandId/${ServerEndPoints.offersCollection}",
         options: accessToken == null
             ? null
-            : Options(
-                headers: {"Authorization": 'Bearer $accessToken'},
-              ),
+            : Options(headers: {"Authorization": 'Bearer $accessToken'}),
         cancelToken: cancelToken,
       );
 
@@ -78,85 +74,90 @@ class LoadMoreBrandOffersHelper with FromFirestoreValueMixin {
       final int startValueIndex = brandOffersListLength;
       final int endValueIndex = startValueIndex + fetchCount;
 
-      final List<OfferWithRealProductsValues?> hydratedOffers = await Future.wait(
-        documents.sublist(startValueIndex, endValueIndex).map((doc) async {
-          if (isThereAnyError) return null;
+      final List<OfferWithRealProductsValues?> hydratedOffers =
+          await Future.wait(
+            documents.sublist(startValueIndex, endValueIndex).map((doc) async {
+              if (isThereAnyError) return null;
 
-          try {
-            final Map<String, dynamic> docFields = doc['fields'];
-            final Map<String, dynamic> normalMapValues = docFields.map(
-              (String k, v) => MapEntry(k.toString(), fromFirestoreValue(v)),
-            );
-            final OfferModel offer = OfferModel.fromJson(normalMapValues);
+              try {
+                final Map<String, dynamic> docFields = doc['fields'];
+                final Map<String, dynamic> normalMapValues = docFields.map(
+                  (String k, v) =>
+                      MapEntry(k.toString(), fromFirestoreValue(v)),
+                );
+                final OfferModel offer = OfferModel.fromJson(normalMapValues);
 
-            final List<OfferProductWithRealProductsValues?> realProducts =
-                await Future.wait(
-              offer.offerProducts.map((op) async {
+                final List<OfferProductWithRealProductsValues?> realProducts =
+                    await Future.wait(
+                      offer.offerProducts.map((op) async {
+                        if (isThereAnyError) return null;
+
+                        try {
+                          final ProductModel product = await _fetchProduct(
+                            accessToken: accessToken,
+                            partition:
+                                op.productAddressHeadersEntity.productPartition,
+                            brand: op.productAddressHeadersEntity.productBrand,
+                            category:
+                                op.productAddressHeadersEntity.productCategory,
+                            productId: op.productAddressHeadersEntity.productId,
+                            cancelToken: cancelToken,
+                          );
+
+                          return OfferProductWithRealProductsValues(
+                            offerProduct: product.copyWith(
+                              productSpecifies: op.productSpecifies,
+                              productAdditions: op.productAdditions,
+                            ),
+                            offerProductOfferPieces: op.offerProductOfferPieces,
+                          );
+                        } on Exception catch (e) {
+                          final failure = FailureMapper.fromException(e);
+                          isThereAnyError = true;
+                          firstFailure ??= failure;
+                          return null;
+                        }
+                      }),
+                    );
+
                 if (isThereAnyError) return null;
 
-                try {
-                  final ProductModel product = await _fetchProduct(
-                    accessToken: accessToken,
-                    partition: op.productAddressHeadersEntity.productPartition,
-                    brand: op.productAddressHeadersEntity.productBrand,
-                    category: op.productAddressHeadersEntity.productCategory,
-                    productId: op.productAddressHeadersEntity.productId,
-                    cancelToken: cancelToken,
-                  );
+                final cleanedProducts = realProducts
+                    .whereType<OfferProductWithRealProductsValues>()
+                    .toList();
 
-                  return OfferProductWithRealProductsValues(
-                    offerProduct: product.copyWith(
-                      productSpecifies: op.productSpecifies,
-                      productAdditions: op.productAdditions,
-                    ),
-                    offerProductOfferPieces: op.offerProductOfferPieces,
-                  );
-                } on Exception catch (e) {
-                  final failure = FailureMapper.fromException(e);
-                  if (failure is DocumentNotFoundFailure) return null;
-                  isThereAnyError = true;
-                  firstFailure ??= failure;
-                  return null;
-                }
-              }),
-            );
-
-            if (isThereAnyError) return null;
-
-            final cleanedProducts = realProducts
-                .whereType<OfferProductWithRealProductsValues>()
-                .toList();
-
-            return OfferWithRealProductsValues(
-              offerId: offer.offerId!,
-              offerProducts: cleanedProducts,
-              offerName: offer.offerName,
-              offerDescription: offer.offerDescription,
-              offerNewPrice: offer.offerNewPrice,
-              offerExpirationDate: offer.offerExpirationDate,
-              offerMaxPieces: offer.offerMaxPieces,
-              offerPartition: offer.offerPartition,
-              offerBrand: offer.offerBrand,
-              offerFullStars: offer.offerFullStars,
-              offerHalfStars: offer.offerHalfStars,
-              offerEmptyStars: offer.offerEmptyStars,
-            );
-          } on Exception catch (e) {
-            isThereAnyError = true;
-            firstFailure ??= FailureMapper.fromException(e);
-            return null;
-          }
-        }),
-      );
+                return OfferWithRealProductsValues(
+                  offerId: offer.offerId!,
+                  offerProducts: cleanedProducts,
+                  offerName: offer.offerName,
+                  offerDescription: offer.offerDescription,
+                  offerNewPrice: offer.offerNewPrice,
+                  offerExpirationDate: offer.offerExpirationDate,
+                  offerMaxPieces: offer.offerMaxPieces,
+                  offerPartition: offer.offerPartition,
+                  offerBrand: offer.offerBrand,
+                  offerFullStars: offer.offerFullStars,
+                  offerHalfStars: offer.offerHalfStars,
+                  offerEmptyStars: offer.offerEmptyStars,
+                );
+              } on Exception catch (e) {
+                isThereAnyError = true;
+                firstFailure ??= FailureMapper.fromException(e);
+                return null;
+              }
+            }),
+          );
 
       if (isThereAnyError) return Left(firstFailure!);
 
-      final finalOffers = hydratedOffers.whereType<OfferWithRealProductsValues>().toList();
+      final finalOffers = hydratedOffers
+          .whereType<OfferWithRealProductsValues>()
+          .toList();
 
       final LoadMoreButtonStatus loadMoreButtonStatus =
           documents.length > (finalOffers.length + brandOffersListLength)
-              ? ShowButton()
-              : HideButton();
+          ? ShowButton()
+          : HideButton();
 
       return Right(
         OfferListAndLoadMoreEntity(
@@ -169,4 +170,3 @@ class LoadMoreBrandOffersHelper with FromFirestoreValueMixin {
     }
   }
 }
-
