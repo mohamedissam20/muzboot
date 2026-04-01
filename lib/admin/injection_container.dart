@@ -44,7 +44,7 @@ import 'package:shopping/shared/text_form_fields/phone/cubit/phone_form_field_cu
 import '../shared/features/feature/brand_features/get_categories/network/get_categories_helper.dart';
 import '../shared/features/feature/brand_features/get_category_products/network/get_category_products_helper.dart';
 import '../shared/features/feature/get_searched_products_and_offers/network/get_searched_products_and_offers_helper.dart';
-import '../shared/features/feature/load_more_category_products/network/load_more_category_products_helper.dart';
+import '../shared/features/feature/brand_features/load_more_category_products/network/load_more_category_products_helper.dart';
 import '../shared/features/feature/authentication_features/refresh_token/network/refresh_token_helper.dart';
 import '../shared/services/cache_helper.dart';
 import '../shared/features/brand_items/data/brand_items_remote_data_source_abstraction.dart';
