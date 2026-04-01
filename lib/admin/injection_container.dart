@@ -45,7 +45,7 @@ import '../shared/features/feature/get_categories/network/get_categories_helper.
 import '../shared/features/feature/get_category_products/network/get_category_products_helper.dart';
 import '../shared/features/feature/get_searched_products_and_offers/network/get_searched_products_and_offers_helper.dart';
 import '../shared/features/feature/load_more_category_products/network/load_more_category_products_helper.dart';
-import '../shared/features/feature/refresh_token/network/refresh_token_helper.dart';
+import '../shared/features/feature/authentication_features/refresh_token/network/refresh_token_helper.dart';
 import '../shared/services/cache_helper.dart';
 import '../shared/features/brand_items/data/brand_items_remote_data_source_abstraction.dart';
 import '../shared/features/brand_items/domain/repository_abstraction/brand_items_repository_abstraction.dart';
@@ -444,7 +444,5 @@ Future<void> init() async {
   sl.registerFactory<EmailFormFieldCubit>(() => EmailFormFieldCubit());
   sl.registerFactory<PhoneFormFieldCubit>(() => PhoneFormFieldCubit());
   sl.registerFactory<LocationFormFieldCubit>(() => LocationFormFieldCubit());
-  sl.registerFactory<PasswordFormFieldCubit>(
-    () => PasswordFormFieldCubit(),
-  );
+  sl.registerFactory<PasswordFormFieldCubit>(() => PasswordFormFieldCubit());
 }

@@ -1,14 +1,15 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:shopping/shared/features/feature/authentication_features/send_reset_password_email/network/send_reset_password_email_helper.dart';
 import 'package:shopping/shared/network_services/get_cart_items_helper.dart';
 import 'package:shopping/shared/network_services/increase_cart_product_quantity_helper.dart';
 import 'package:shopping/shared/network_services/remove_from_cart_helper.dart';
 import 'package:shopping/shared/text_form_fields/conditional_email/controller/conditional_email_form_field_cubit.dart';
 import 'package:shopping/user/core/app_cubit/presentation/controller/app_cubit.dart';
-import 'package:shopping/shared/features/feature/check_email_existence/network/check_email_existence_helper.dart';
-import 'package:shopping/shared/features/feature/create_account/network/create_account_helper.dart';
-import 'package:shopping/shared/features/feature/delete_fake_auth_account/network/delete_fake_auth_account_helper.dart';
+import 'package:shopping/shared/features/feature/authentication_features/check_email_existence/network/check_email_existence_helper.dart';
+import 'package:shopping/shared/features/feature/authentication_features/create_account/network/create_account_helper.dart';
+import 'package:shopping/shared/features/feature/authentication_features/delete_fake_auth_account/network/delete_fake_auth_account_helper.dart';
 import 'package:shopping/shared/network_services/delete_fake_like_helper.dart';
 import 'package:shopping/shared/services/location_services/location_helper.dart';
 import 'package:shopping/shared/network_services/get_brands_helper.dart';
@@ -17,7 +18,6 @@ import 'package:shopping/shared/network_services/submit_edit_helper.dart';
 import 'package:shopping/shared/network_services/get_partitions_helper.dart';
 import 'package:shopping/shared/network_services/get_searched_places_helper.dart';
 import 'package:shopping/shared/network_services/get_top_rated_helper.dart';
-import 'package:shopping/shared/network_services/send_reset_password_email.dart';
 import 'package:shopping/shared/services/permission_handler.dart';
 import 'package:shopping/shared/services/secure_storage_helper.dart';
 import 'package:shopping/shared/text_form_fields/email/cubit/email_form_field_cubit.dart';
@@ -89,21 +89,21 @@ import 'package:shopping/shared/features/authentication/domain/use_cases/get_lik
 import 'package:shopping/user/features/home_layout/data/data_source/home_layout_remote_data_source_implementation.dart';
 import 'package:shopping/user/core/app_cubit/domain/use_cases/like_use_case.dart';
 import 'package:shopping/user/core/app_cubit/domain/use_cases/unlike_use_case.dart';
-import '../shared/features/feature/delete_fake_image/network/delete_fake_image_helper.dart';
+import '../shared/features/feature/authentication_features/delete_fake_image/network/delete_fake_image_helper.dart';
 import '../shared/features/feature/get_brand_offers/network/get_brand_offers_helper.dart';
 import '../shared/features/feature/get_categories/network/get_categories_helper.dart';
 import '../shared/features/feature/get_category_products/network/get_category_products_helper.dart';
-import '../shared/features/feature/get_likes/network/get_likes_helper.dart';
+import '../shared/features/feature/authentication_features/get_likes/network/get_likes_helper.dart';
 import '../shared/features/feature/get_product/network/get_product_helper.dart';
 import '../shared/features/feature/get_searched_products_and_offers/network/get_searched_products_and_offers_helper.dart';
-import '../shared/features/feature/get_user/network/get_user_helper.dart';
+import '../shared/features/feature/authentication_features/get_user_data/network/get_user_data_helper.dart';
 import '../shared/features/feature/load_more_brand_offers/network/load_more_brand_offers_helper.dart';
 import '../shared/features/feature/load_more_category_products/network/load_more_category_products_helper.dart';
 import '../shared/features/feature/login_with_email_and_password/network/login_helper.dart';
-import '../shared/features/feature/refresh_token/network/refresh_token_helper.dart';
-import '../shared/features/feature/send_email_verification/network/send_email_verification_helper.dart';
-import '../shared/features/feature/send_phone_verification/network/send_phone_verification_helper.dart';
-import '../shared/features/feature/set_pin/network/set_pin_helper.dart';
+import '../shared/features/feature/authentication_features/refresh_token/network/refresh_token_helper.dart';
+import '../shared/features/feature/authentication_features/send_email_verification/network/send_email_verification_helper.dart';
+import '../shared/features/feature/authentication_features/send_phone_verification/network/send_phone_verification_helper.dart';
+import '../shared/features/feature/authentication_features/set_pin/network/set_pin_helper.dart';
 import '../shared/services/cache_helper.dart';
 import '../shared/features/authentication/domain/use_cases/check_phone_existing_use_case.dart';
 import '../shared/features/authentication/domain/use_cases/create_account_use_case.dart';
@@ -139,7 +139,7 @@ import 'features/cart/presentation/controller/cart_cubit.dart';
 import 'features/favorite/domain/use_cases/delete_fake_like_use_case.dart';
 import 'package:shopping/user/features/edit_profile/data/repository_implementation/edit_profile_repository_implementation.dart';
 import 'package:shopping/user/features/edit_profile/domain/use_case/submit_edit_use_case.dart';
-import '../shared/features/feature/check_phone_existence/network/check_phone_existence_helper.dart';
+import '../shared/features/feature/authentication_features/check_phone_existence/network/check_phone_existence_helper.dart';
 import '../shared/services/location_services/get_user_current_position_helper.dart';
 import '../shared/network_services/like_helper.dart';
 import '../shared/network_services/get_place_name_helper.dart';
@@ -571,7 +571,7 @@ Future<void> init() async {
       createAccountHelper: sl<CreateAccountHelper>(),
       sendResetPasswordEmailHelper: sl<SendResetPasswordEmailHelper>(),
       getLikesHelper: sl<GetLikesHelper>(),
-      getUserHelper: sl<GetUserHelper>(),
+      getUserDataHelper: sl<GetUserDataHelper>(),
       deleteFakeAuthAccountHelper: sl<DeleteFakeAuthAccountHelper>(),
       deleteFakeImageHelper: sl<DeleteFakeImageHelper>(),
       refreshTokenHelper: sl<RefreshTokenHelper>(),
@@ -646,7 +646,7 @@ Future<void> init() async {
   sl.registerLazySingleton<AuthenticationRemoteDataSourceAbstraction>(
     () => SplashRemoteDataSourceImplementation(
       refreshTokenHelper: sl<RefreshTokenHelper>(),
-      getUserHelper: sl<GetUserHelper>(),
+      getUserHelper: sl<GetUserDataHelper>(),
       getLikesHelper: sl<GetLikesHelper>(),
     ),
     instanceName: splashRemoteDataSourceAbstractionInstanceName,
@@ -775,7 +775,7 @@ Future<void> init() async {
   sl.registerLazySingleton<AuthenticationRemoteDataSourceAbstraction>(
     () => HomeLayoutRemoteDataSourceImplementation(
       refreshTokenHelper: sl<RefreshTokenHelper>(),
-      getUserHelper: sl<GetUserHelper>(),
+      getUserHelper: sl<GetUserDataHelper>(),
       getLikesHelper: sl<GetLikesHelper>(),
     ),
     instanceName: homeLayoutRemoteDataSourceAbstractionInstanceName,
@@ -1300,7 +1300,9 @@ Future<void> init() async {
   sl.registerLazySingleton<SendResetPasswordEmailHelper>(
     () => SendResetPasswordEmailHelper(dio: sl<Dio>()),
   );
-  sl.registerLazySingleton<GetUserHelper>(() => GetUserHelper(dio: sl<Dio>()));
+  sl.registerLazySingleton<GetUserDataHelper>(
+    () => GetUserDataHelper(dio: sl<Dio>()),
+  );
   sl.registerLazySingleton<GetPartitionsHelper>(
     () => GetPartitionsHelper(dio: sl<Dio>()),
   );
@@ -1412,7 +1414,9 @@ Future<void> init() async {
   // Form fields
   sl.registerFactory<EmailFormFieldCubit>(() => EmailFormFieldCubit());
   sl.registerFactory<PasswordFormFieldCubit>(() => PasswordFormFieldCubit());
-  sl.registerFactory<ConditionalEmailFormFieldCubit>(() => ConditionalEmailFormFieldCubit());
+  sl.registerFactory<ConditionalEmailFormFieldCubit>(
+    () => ConditionalEmailFormFieldCubit(),
+  );
   sl.registerFactory<ForgetPasswordEmailCubit>(
     () => ForgetPasswordEmailCubit(),
   );
