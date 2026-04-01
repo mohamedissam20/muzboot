@@ -13,7 +13,7 @@ import 'package:shopping/shared/features/feature/authentication_features/send_em
 import 'package:shopping/shared/features/feature/authentication_features/send_phone_verification/network/send_phone_verification_helper.dart';
 import 'package:shopping/shared/features/feature/authentication_features/send_reset_password_email/network/send_reset_password_email_helper.dart';
 import 'package:shopping/shared/features/feature/authentication_features/set_pin/network/set_pin_helper.dart';
-import 'package:shopping/shared/features/feature/login_with_email_and_password/network/login_helper.dart';
+import 'package:shopping/shared/features/feature/authentication_features/login_with_email_and_password/network/login_helper.dart';
 import 'package:shopping/user/core/shared_entities_and_models/user/user/user_model.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';

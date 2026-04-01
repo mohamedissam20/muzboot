@@ -99,7 +99,7 @@ import '../shared/features/feature/get_searched_products_and_offers/network/get_
 import '../shared/features/feature/authentication_features/get_user_data/network/get_user_data_helper.dart';
 import '../shared/features/feature/load_more_brand_offers/network/load_more_brand_offers_helper.dart';
 import '../shared/features/feature/load_more_category_products/network/load_more_category_products_helper.dart';
-import '../shared/features/feature/login_with_email_and_password/network/login_helper.dart';
+import '../shared/features/feature/authentication_features/login_with_email_and_password/network/login_helper.dart';
 import '../shared/features/feature/authentication_features/refresh_token/network/refresh_token_helper.dart';
 import '../shared/features/feature/authentication_features/send_email_verification/network/send_email_verification_helper.dart';
 import '../shared/features/feature/authentication_features/send_phone_verification/network/send_phone_verification_helper.dart';
