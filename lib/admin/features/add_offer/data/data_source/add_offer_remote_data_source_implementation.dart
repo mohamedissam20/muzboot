@@ -5,10 +5,10 @@ import 'package:shopping/shared/shared_entities_and_models/list_adn_load_more_re
 import '../../../../../shared/failures/failure_abstract_class.dart';
 import '../../../../../shared/failures/failure_mapper.dart';
 import '../../../../../shared/features/brand_items/data/brand_items_remote_data_source_abstraction.dart';
-import '../../../../../shared/features/feature/brand_features/get_categories/network/get_categories_helper.dart';
-import '../../../../../shared/features/feature/brand_features/get_category_products/network/get_category_products_helper.dart';
-import '../../../../../shared/features/feature/get_searched_products_and_offers/network/get_searched_products_and_offers_helper.dart';
-import '../../../../../shared/features/feature/brand_features/load_more_category_products/network/load_more_category_products_helper.dart';
+import '../../../../../shared/features/methods/brand_methods/get_categories/network/get_categories_helper.dart';
+import '../../../../../shared/features/methods/brand_methods/get_category_products/network/get_category_products_helper.dart';
+import '../../../../../shared/features/methods/get_searched_products_and_offers/network/get_searched_products_and_offers_helper.dart';
+import '../../../../../shared/features/methods/brand_methods/load_more_category_products/network/load_more_category_products_helper.dart';
 import '../../../../../shared/shared_entities_and_models/item/real_values_abstract_class.dart';
 import '../../../../../shared/shared_entities_and_models/list_adn_load_more_result/product_list_and_load_more_entity.dart';
 
