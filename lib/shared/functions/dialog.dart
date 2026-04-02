@@ -4,15 +4,15 @@ import 'package:shopping/shared/utils/color_manager.dart';
 import 'package:shopping/shared/utils/text_styles.dart';
 
 enum DialogType { info, warning, success, error }
+
 enum AppDialogAction { cancel, secondary, confirm }
 
-Future<void> showAppDialog({
+Future<bool?> showAppDialog({
   required BuildContext context,
   required String title,
   required String content,
   String cancelText = "Cancel",
   String confirmText = "Confirm",
-  VoidCallback? onConfirm,
   DialogType type = DialogType.warning,
 }) async {
   return showDialog(
@@ -79,7 +79,7 @@ Future<void> showAppDialog({
                 children: [
                   Expanded(
                     child: TextButton(
-                      onPressed: () => Navigator.pop(dialogContext),
+                      onPressed: () => Navigator.pop(dialogContext, false),
                       style: TextButton.styleFrom(
                         padding: EdgeInsets.symmetric(vertical: 12.h),
                         shape: RoundedRectangleBorder(
@@ -104,8 +104,7 @@ Future<void> showAppDialog({
                   Expanded(
                     child: ElevatedButton(
                       onPressed: () {
-                        Navigator.pop(dialogContext);
-                        if (onConfirm != null) onConfirm();
+                        Navigator.pop(dialogContext, true);
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: _getDialogColor(type, dialogContext),
@@ -202,10 +201,8 @@ Future<AppDialogAction?> showAppMultiActionDialog({
                 children: [
                   Expanded(
                     child: TextButton(
-                      onPressed: () => Navigator.pop(
-                        dialogContext,
-                        AppDialogAction.cancel,
-                      ),
+                      onPressed: () =>
+                          Navigator.pop(dialogContext, AppDialogAction.cancel),
                       style: TextButton.styleFrom(
                         padding: EdgeInsets.symmetric(vertical: 12.h),
                         shape: RoundedRectangleBorder(
@@ -259,10 +256,8 @@ Future<AppDialogAction?> showAppMultiActionDialog({
                   SizedBox(width: 12.w),
                   Expanded(
                     child: ElevatedButton(
-                      onPressed: () => Navigator.pop(
-                        dialogContext,
-                        AppDialogAction.confirm,
-                      ),
+                      onPressed: () =>
+                          Navigator.pop(dialogContext, AppDialogAction.confirm),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: _getDialogColor(type, dialogContext),
                         padding: EdgeInsets.symmetric(vertical: 12.h),
@@ -377,9 +372,10 @@ Future<String?> showAppInputDialog({
                   SizedBox(height: 12.h),
                   Text(
                     content,
-                    style: TextStyles.font14Regular(
-                      context: dialogContext,
-                    ).copyWith(color: ColorManager.grey(context: dialogContext)),
+                    style: TextStyles.font14Regular(context: dialogContext)
+                        .copyWith(
+                          color: ColorManager.grey(context: dialogContext),
+                        ),
                     textAlign: TextAlign.center,
                   ),
                   SizedBox(height: 16.h),
@@ -439,7 +435,10 @@ Future<String?> showAppInputDialog({
                                 }
                               : null,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: _getDialogColor(type, dialogContext),
+                            backgroundColor: _getDialogColor(
+                              type,
+                              dialogContext,
+                            ),
                             disabledBackgroundColor: _getDialogColor(
                               type,
                               dialogContext,
