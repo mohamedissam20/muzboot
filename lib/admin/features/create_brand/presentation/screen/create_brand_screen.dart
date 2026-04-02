@@ -80,7 +80,9 @@ class CreateBrandScreen extends StatelessWidget {
               icon: Icon(
                 Icons.arrow_back_ios,
                 size: 24.r,
-                color: startLoading ? ColorManager.grey(context: scaffoldContext) : ColorManager.themeReverseColor(context: scaffoldContext),
+                color: startLoading
+                    ? ColorManager.grey(context: scaffoldContext)
+                    : ColorManager.themeReverseColor(context: scaffoldContext),
               ),
             ),
             title: Text("create brand"),
@@ -103,7 +105,9 @@ class CreateBrandScreen extends StatelessWidget {
                   SingleChildScrollView(
                     physics: const BouncingScrollPhysics(),
                     child: Container(
-                      color: ColorManager.grey(context: scaffoldContext).withOpacity(0.06),
+                      color: ColorManager.grey(
+                        context: scaffoldContext,
+                      ).withOpacity(0.06),
                       child: Column(
                         children: [
                           // Top Image Picker Section (Cover & Logo)
@@ -113,7 +117,11 @@ class CreateBrandScreen extends StatelessWidget {
                               alignment: Alignment.center,
                               children: [
                                 // Cover Image Area
-                                BlocSelector<CreateBrandCubit, CreateBrandStates, File?>(
+                                BlocSelector<
+                                  CreateBrandCubit,
+                                  CreateBrandStates,
+                                  File?
+                                >(
                                   selector: (state) => state.coverImage,
                                   builder: (context, File? coverImage) {
                                     return Align(
@@ -125,49 +133,86 @@ class CreateBrandScreen extends StatelessWidget {
                                             showImagePickerOptions(
                                               context1: scaffoldContext,
                                               isCover: true,
-                                              showDeleteOption: coverImage != null,
-                                              onDelete: () => cubit.setCoverImage(file: null),
+                                              showDeleteOption:
+                                                  coverImage != null,
+                                              onDelete: () => cubit
+                                                  .setCoverImage(file: null),
                                               onGetImage: (file) {
                                                 cubit.setCoverImage(file: file);
                                               },
                                             );
                                           },
-                                          child: BlocSelector<CreateBrandCubit, CreateBrandStates, bool>(
-                                            selector: (CreateBrandStates state) => state.coverImageSuccessColor,
-                                            builder: (_, coverImageSuccessColor) => Container(
-                                              width: double.infinity,
-                                              height: 203.h,
-                                              decoration: BoxDecoration(
-                                                color: ColorManager.appMainColor(context: scaffoldContext).withOpacity(0.05),
-                                                border: Border.all(color: coverImageSuccessColor ? Colors.transparent : Colors.red, width: 2),
-                                              ),
-                                              child: Stack(
-                                                alignment: Alignment.center,
-                                                children: [
-                                                  if (coverImage != null) Positioned.fill(child: Image.file(coverImage, fit: BoxFit.cover)),
-                                                  if (coverImage == null)
-                                                    Icon(
-                                                      Icons.wallpaper_outlined,
-                                                      size: 50.r,
-                                                      color: ColorManager.appMainColor(context: scaffoldContext).withOpacity(0.2),
-                                                    ),
-                                                  Positioned(
-                                                    top: 10.h,
-                                                    right: 10.w,
-                                                    child: CircleAvatar(
-                                                      radius: 18.r,
-                                                      backgroundColor: Colors.white,
-                                                      child: Icon(
-                                                        coverImage != null ? Icons.edit : Icons.add,
-                                                        size: 18.r,
-                                                        color: ColorManager.appMainColor(context: scaffoldContext),
-                                                      ),
+                                          child:
+                                              BlocSelector<
+                                                CreateBrandCubit,
+                                                CreateBrandStates,
+                                                bool
+                                              >(
+                                                selector:
+                                                    (
+                                                      CreateBrandStates state,
+                                                    ) => state
+                                                        .coverImageSuccessColor,
+                                                builder: (_, coverImageSuccessColor) => Container(
+                                                  width: double.infinity,
+                                                  height: 203.h,
+                                                  decoration: BoxDecoration(
+                                                    color:
+                                                        ColorManager.appMainColor(
+                                                          context:
+                                                              scaffoldContext,
+                                                        ).withOpacity(0.05),
+                                                    border: Border.all(
+                                                      color:
+                                                          coverImageSuccessColor
+                                                          ? Colors.transparent
+                                                          : Colors.red,
+                                                      width: 2,
                                                     ),
                                                   ),
-                                                ],
+                                                  child: Stack(
+                                                    alignment: Alignment.center,
+                                                    children: [
+                                                      if (coverImage != null)
+                                                        Positioned.fill(
+                                                          child: Image.file(
+                                                            coverImage,
+                                                            fit: BoxFit.cover,
+                                                          ),
+                                                        ),
+                                                      if (coverImage == null)
+                                                        Icon(
+                                                          Icons
+                                                              .wallpaper_outlined,
+                                                          size: 50.r,
+                                                          color: ColorManager.appMainColor(
+                                                            context:
+                                                                scaffoldContext,
+                                                          ).withOpacity(0.2),
+                                                        ),
+                                                      Positioned(
+                                                        top: 10.h,
+                                                        right: 10.w,
+                                                        child: CircleAvatar(
+                                                          radius: 18.r,
+                                                          backgroundColor:
+                                                              Colors.white,
+                                                          child: Icon(
+                                                            coverImage != null
+                                                                ? Icons.edit
+                                                                : Icons.add,
+                                                            size: 18.r,
+                                                            color: ColorManager.appMainColor(
+                                                              context:
+                                                                  scaffoldContext,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
                                               ),
-                                            ),
-                                          ),
                                         ),
                                       ),
                                     );
@@ -177,59 +222,131 @@ class CreateBrandScreen extends StatelessWidget {
                                 Positioned(
                                   bottom: 10.h,
                                   child: BlocSelector<CreateBrandCubit, CreateBrandStates, File?>(
-                                    selector: (CreateBrandStates state) => state.mainImage,
-                                    builder: (BuildContext mainImageContext, File? mainImage) {
-                                      return ShakeWidget(
-                                        shake: cubit.mainImageShake,
-                                        child: GestureDetector(
-                                          onTap: () {
-                                            showImagePickerOptions(
-                                              context1: scaffoldContext,
-                                              showDeleteOption: mainImage != null,
-                                              onDelete: () => cubit.setMainImage(file: null),
-                                              onGetImage: (file) {
-                                                cubit.setMainImage(file: file);
+                                    selector: (CreateBrandStates state) =>
+                                        state.mainImage,
+                                    builder:
+                                        (
+                                          BuildContext mainImageContext,
+                                          File? mainImage,
+                                        ) {
+                                          return ShakeWidget(
+                                            shake: cubit.mainImageShake,
+                                            child: GestureDetector(
+                                              onTap: () {
+                                                showImagePickerOptions(
+                                                  context1: scaffoldContext,
+                                                  showDeleteOption:
+                                                      mainImage != null,
+                                                  onDelete: () => cubit
+                                                      .setMainImage(file: null),
+                                                  onGetImage: (file) {
+                                                    cubit.setMainImage(
+                                                      file: file,
+                                                    );
+                                                  },
+                                                );
                                               },
-                                            );
-                                          },
-                                          child: BlocSelector<CreateBrandCubit, CreateBrandStates, bool>(
-                                            selector: (CreateBrandStates state) => state.mainImageSuccessColor,
-                                            builder: (_, bool mainImageSuccessColor) {
-                                              return Container(
-                                                width: 100.r,
-                                                height: 100.r,
-                                                decoration: BoxDecoration(
-                                                  color: Colors.white,
-                                                  shape: BoxShape.circle,
-                                                  boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 10, offset: const Offset(0, 5))],
-                                                  border: Border.all(color: mainImageSuccessColor ? Colors.white : Colors.red, width: 3),
-                                                ),
-                                                child: ClipOval(
-                                                  child: mainImage != null
-                                                      ? Image.file(mainImage, fit: BoxFit.cover)
-                                                      : Icon(
-                                                          Icons.image_outlined,
-                                                          size: 40.r,
-                                                          color: ColorManager.appMainColor(context: scaffoldContext).withOpacity(0.4),
-                                                        ),
-                                                ),
-                                              );
-                                            },
-                                          ),
-                                        ),
-                                      );
-                                    },
+                                              child:
+                                                  BlocSelector<
+                                                    CreateBrandCubit,
+                                                    CreateBrandStates,
+                                                    bool
+                                                  >(
+                                                    selector:
+                                                        (
+                                                          CreateBrandStates
+                                                          state,
+                                                        ) => state
+                                                            .mainImageSuccessColor,
+                                                    builder:
+                                                        (
+                                                          _,
+                                                          bool
+                                                          mainImageSuccessColor,
+                                                        ) {
+                                                          return Container(
+                                                            width: 100.r,
+                                                            height: 100.r,
+                                                            decoration: BoxDecoration(
+                                                              color:
+                                                                  Colors.white,
+                                                              shape: BoxShape
+                                                                  .circle,
+                                                              boxShadow: [
+                                                                BoxShadow(
+                                                                  color: Colors
+                                                                      .black
+                                                                      .withOpacity(
+                                                                        0.1,
+                                                                      ),
+                                                                  blurRadius:
+                                                                      10,
+                                                                  offset:
+                                                                      const Offset(
+                                                                        0,
+                                                                        5,
+                                                                      ),
+                                                                ),
+                                                              ],
+                                                              border: Border.all(
+                                                                color:
+                                                                    mainImageSuccessColor
+                                                                    ? Colors
+                                                                          .white
+                                                                    : Colors
+                                                                          .red,
+                                                                width: 3,
+                                                              ),
+                                                            ),
+                                                            child: ClipOval(
+                                                              child:
+                                                                  mainImage !=
+                                                                      null
+                                                                  ? Image.file(
+                                                                      mainImage,
+                                                                      fit: BoxFit
+                                                                          .cover,
+                                                                    )
+                                                                  : Icon(
+                                                                      Icons
+                                                                          .image_outlined,
+                                                                      size:
+                                                                          40.r,
+                                                                      color: ColorManager.appMainColor(
+                                                                        context:
+                                                                            scaffoldContext,
+                                                                      ).withOpacity(0.4),
+                                                                    ),
+                                                            ),
+                                                          );
+                                                        },
+                                                  ),
+                                            ),
+                                          );
+                                        },
                                   ),
                                 ),
                               ],
                             ),
                           ),
                           SizedBox(height: 8.h),
-                          Text("Brand Identity", style: TextStyles.font18Bold(context: scaffoldContext)),
+                          Text(
+                            "Brand Identity",
+                            style: TextStyles.font18Bold(
+                              context: scaffoldContext,
+                            ),
+                          ),
                           SizedBox(height: 4.h),
                           Text(
                             "Upload your logo and cover to define your presence",
-                            style: TextStyles.font12Regular(context: scaffoldContext).copyWith(color: ColorManager.grey(context: scaffoldContext)),
+                            style:
+                                TextStyles.font12Regular(
+                                  context: scaffoldContext,
+                                ).copyWith(
+                                  color: ColorManager.grey(
+                                    context: scaffoldContext,
+                                  ),
+                                ),
                           ),
                           SizedBox(height: 24.h),
 
@@ -239,13 +356,26 @@ class CreateBrandScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 const CustomFieldLabel(label: "BRAND NAME"),
-                                ConditionalNameFormField(cubit: cubit.brandNameCubit, hintText: "e.g. Atelier Digital", isEnabled: !startLoading),
+                                ConditionalNameFormField(
+                                  cubit: cubit.brandNameCubit,
+                                  hintText: "e.g. Atelier Digital",
+                                  isEnabled: !startLoading,
+                                ),
                                 SizedBox(height: 16.h),
                                 const CustomFieldLabel(label: "BRAND EMAIL"),
-                                ConditionalEmailFormField(cubit: cubit.brandEmailCubit, hintText: "contact@brand.com", isEnabled: !startLoading),
+                                ConditionalEmailFormField(
+                                  cubit: cubit.brandEmailCubit,
+                                  hintText: "contact@brand.com",
+                                  isEnabled: !startLoading,
+                                ),
                                 SizedBox(height: 16.h),
                                 const CustomFieldLabel(label: "BRAND PHONE"),
-                                PhoneFormField(cubit: cubit.brandPhoneCubit, hintText: "000-000-0000", isEnabled: !startLoading, fullFormContextForFocusNodes: scaffoldContext),
+                                PhoneFormField(
+                                  cubit: cubit.brandPhoneCubit,
+                                  hintText: "000-000-0000",
+                                  isEnabled: !startLoading,
+                                  fullFormContextForFocusNodes: scaffoldContext,
+                                ),
                                 SizedBox(height: 16.h),
                                 const CustomFieldLabel(label: "PASSWORD"),
                                 PasswordFormField(
@@ -255,161 +385,313 @@ class CreateBrandScreen extends StatelessWidget {
                                   hasLabel: false,
                                 ),
                                 SizedBox(height: 16.h),
-                                const CustomFieldLabel(label: "CONFIRM PASSWORD"),
+                                const CustomFieldLabel(
+                                  label: "CONFIRM PASSWORD",
+                                ),
                                 PasswordFormField(
                                   cubit: cubit.confirmPasswordCubit,
                                   isEnabled: !startLoading,
                                   isConfirmPassword: true,
-                                  matchWithController: cubit.passwordCubit.controller,
+                                  matchWithController:
+                                      cubit.passwordCubit.controller,
                                   hasLabel: false,
                                 ),
                                 SizedBox(height: 16.h),
-                                const CustomFieldLabel(label: "BRAND DESCRIPTION"),
-                                NotesOrDescriptionTextField(controller: cubit.brandDescriptionController, enable: !startLoading, label: 'Describe the soul of your brand...'),
+                                const CustomFieldLabel(
+                                  label: "BRAND DESCRIPTION",
+                                ),
+                                NotesOrDescriptionTextField(
+                                  controller: cubit.brandDescriptionController,
+                                  enable: !startLoading,
+                                  label: 'Describe the soul of your brand...',
+                                ),
                               ],
                             ),
                           ),
                           SizedBox(height: 20.h),
 
                           // Physical Location Section Card
-                          BlocSelector<CreateBrandCubit, CreateBrandStates, bool>(
+                          BlocSelector<
+                            CreateBrandCubit,
+                            CreateBrandStates,
+                            bool
+                          >(
                             selector: (state) => state.locationSuccessColor,
                             builder: (context, locationSuccessColor) {
                               return ShakeWidget(
                                 shake: cubit.locationShake,
                                 child: SectionCard(
-                                  borderColor: locationSuccessColor ? Colors.transparent : Colors.red,
+                                  borderColor: locationSuccessColor
+                                      ? Colors.transparent
+                                      : Colors.red,
                                   borderWidth: locationSuccessColor ? 0 : 2,
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
                                         children: [
                                           Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
                                             children: [
-                                              Text("Physical Location", style: TextStyles.font15Bold(context: scaffoldContext)),
+                                              Text(
+                                                "Physical Location",
+                                                style: TextStyles.font15Bold(
+                                                  context: scaffoldContext,
+                                                ),
+                                              ),
                                               Text(
                                                 "Where your brand lives",
-                                                style: TextStyles.font12Regular(context: scaffoldContext).copyWith(color: ColorManager.grey(context: scaffoldContext)),
+                                                style:
+                                                    TextStyles.font12Regular(
+                                                      context: scaffoldContext,
+                                                    ).copyWith(
+                                                      color: ColorManager.grey(
+                                                        context:
+                                                            scaffoldContext,
+                                                      ),
+                                                    ),
                                               ),
                                             ],
                                           ),
                                           Icon(
                                             Icons.location_on,
-                                            color: ColorManager.appMainColor(context: scaffoldContext),
+                                            color: ColorManager.appMainColor(
+                                              context: scaffoldContext,
+                                            ),
                                             size: 24.r,
                                           ),
                                         ],
                                       ),
                                       SizedBox(height: 16.h),
                                       ClipRRect(
-                                        borderRadius: BorderRadius.circular(16.r),
-                                        child: BlocSelector<CreateBrandCubit, CreateBrandStates, String?>(
-                                          selector: (state) => state.userTextLocation,
-                                          builder: (context, userTextLocation) {
-                                            final bool hasLocation = cubit.brandLocation != null;
+                                        borderRadius: BorderRadius.circular(
+                                          16.r,
+                                        ),
+                                        child:
+                                            BlocSelector<
+                                              CreateBrandCubit,
+                                              CreateBrandStates,
+                                              String?
+                                            >(
+                                              selector: (state) =>
+                                                  state.userTextLocation,
+                                              builder: (context, userTextLocation) {
+                                                final bool hasLocation =
+                                                    cubit.brandLocation != null;
 
-                                            return Container(
-                                              width: double.infinity,
-                                              height: 120.h,
-                                              decoration: BoxDecoration(
-                                                gradient: LinearGradient(
-                                                  begin: Alignment.topLeft,
-                                                  end: Alignment.bottomRight,
-                                                  colors: [
-                                                    ColorManager.appMainColor(context: scaffoldContext).withOpacity(hasLocation ? 0.08 : 0.03),
-                                                    ColorManager.appMainColor(context: scaffoldContext).withOpacity(hasLocation ? 0.12 : 0.05),
-                                                  ],
-                                                ),
-                                              ),
-                                              child: Stack(
-                                                alignment: Alignment.center,
-                                                children: [
-                                                  // Stylized Location Icon in background
-                                                  Positioned(
-                                                    right: -10.w,
-                                                    bottom: -10.h,
-                                                    child: Icon(
-                                                      Icons.location_on_rounded,
-                                                      size: 100.r,
-                                                      color: ColorManager.appMainColor(context: scaffoldContext).withOpacity(0.09),
+                                                return Container(
+                                                  width: double.infinity,
+                                                  height: 120.h,
+                                                  decoration: BoxDecoration(
+                                                    gradient: LinearGradient(
+                                                      begin: Alignment.topLeft,
+                                                      end:
+                                                          Alignment.bottomRight,
+                                                      colors: [
+                                                        ColorManager.appMainColor(
+                                                          context:
+                                                              scaffoldContext,
+                                                        ).withOpacity(
+                                                          hasLocation
+                                                              ? 0.08
+                                                              : 0.03,
+                                                        ),
+                                                        ColorManager.appMainColor(
+                                                          context:
+                                                              scaffoldContext,
+                                                        ).withOpacity(
+                                                          hasLocation
+                                                              ? 0.12
+                                                              : 0.05,
+                                                        ),
+                                                      ],
                                                     ),
                                                   ),
-                                                  Column(
-                                                    mainAxisAlignment: MainAxisAlignment.center,
+                                                  child: Stack(
+                                                    alignment: Alignment.center,
                                                     children: [
-                                                      Padding(
-                                                        padding: EdgeInsets.symmetric(horizontal: 20.w),
-                                                        child: Row(
-                                                          children: [
-                                                            // Left Side: Icon & Info
-                                                            Container(
-                                                              padding: EdgeInsets.all(12.r),
-                                                              decoration: BoxDecoration(
-                                                                color: Colors.white,
-                                                                shape: BoxShape.circle,
-                                                                boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, 4))],
-                                                              ),
-                                                              child: Icon(
-                                                                hasLocation ? Icons.location_on_rounded : Icons.add_location_alt_rounded,
-                                                                color: ColorManager.appMainColor(context: scaffoldContext),
-                                                                size: 24.r,
-                                                              ),
-                                                            ),
-                                                            SizedBox(width: 16.w),
-                                                            Expanded(
-                                                              child: Column(
-                                                                mainAxisAlignment: MainAxisAlignment.center,
-                                                                crossAxisAlignment: CrossAxisAlignment.start,
-                                                                children: [
-                                                                  Text("Pick Location", style: TextStyles.font14Bold(context: scaffoldContext)),
-                                                                  SizedBox(height: 2.h),
-                                                                  Text(
-                                                                    hasLocation ? "success set" : "Tap to set the physical address",
-                                                                    maxLines: 2,
-                                                                    overflow: TextOverflow.ellipsis,
-                                                                    style: TextStyles.font12Regular(context: scaffoldContext).copyWith(color: ColorManager.grey(context: scaffoldContext)),
-                                                                  ),
-                                                                ],
-                                                              ),
-                                                            ),
-
-                                                            // Action Button
-                                                            SizedBox(
-                                                              width: hasLocation ? 100.w : 80.w,
-                                                              child: SharedButton(
-                                                                text: hasLocation ? "Change" : "Set",
-                                                                func: startLoading
-                                                                    ? null
-                                                                    : () async {
-                                                                        final resilt = await navigateContext.push(Routes.mapScreen, extra: GoogleMapScreenModel(initialLocation: null, isCreateAccount: true));
-                                                                        if (resilt != null && resilt is SetModel) {
-                                                                          final SetModel setModel = resilt;
-                                                                          cubit.brandLocation = setModel.userLocation;
-                                                                          cubit.selectLocation(selectedLocation: setModel.userLocation, selectedTextLocation: setModel.userTextLocation);
-                                                                        }
-                                                                      },
-                                                              ),
-                                                            ),
-                                                          ],
+                                                      // Stylized Location Icon in background
+                                                      Positioned(
+                                                        right: -10.w,
+                                                        bottom: -10.h,
+                                                        child: Icon(
+                                                          Icons
+                                                              .location_on_rounded,
+                                                          size: 100.r,
+                                                          color: ColorManager.appMainColor(
+                                                            context:
+                                                                scaffoldContext,
+                                                          ).withOpacity(0.09),
                                                         ),
                                                       ),
-                                                      SizedBox(height: 8.h),
-                                                      if (hasLocation)
-                                                        IfTextBigThenSlide(
-                                                          text: userTextLocation!,
-                                                          textStyle: TextStyles.font12Regular(context: scaffoldContext).copyWith(color: ColorManager.grey(context: scaffoldContext)),
-                                                          ifTextIsNotBig: TextPositionIfNotSliding.center,
-                                                        ),
+                                                      Column(
+                                                        mainAxisAlignment:
+                                                            MainAxisAlignment
+                                                                .center,
+                                                        children: [
+                                                          Padding(
+                                                            padding:
+                                                                EdgeInsets.symmetric(
+                                                                  horizontal:
+                                                                      20.w,
+                                                                ),
+                                                            child: Row(
+                                                              children: [
+                                                                // Left Side: Icon & Info
+                                                                Container(
+                                                                  padding:
+                                                                      EdgeInsets.all(
+                                                                        12.r,
+                                                                      ),
+                                                                  decoration: BoxDecoration(
+                                                                    color: Colors
+                                                                        .white,
+                                                                    shape: BoxShape
+                                                                        .circle,
+                                                                    boxShadow: [
+                                                                      BoxShadow(
+                                                                        color: Colors
+                                                                            .black
+                                                                            .withOpacity(
+                                                                              0.05,
+                                                                            ),
+                                                                        blurRadius:
+                                                                            10,
+                                                                        offset:
+                                                                            const Offset(
+                                                                              0,
+                                                                              4,
+                                                                            ),
+                                                                      ),
+                                                                    ],
+                                                                  ),
+                                                                  child: Icon(
+                                                                    hasLocation
+                                                                        ? Icons
+                                                                              .location_on_rounded
+                                                                        : Icons
+                                                                              .add_location_alt_rounded,
+                                                                    color: ColorManager.appMainColor(
+                                                                      context:
+                                                                          scaffoldContext,
+                                                                    ),
+                                                                    size: 24.r,
+                                                                  ),
+                                                                ),
+                                                                SizedBox(
+                                                                  width: 16.w,
+                                                                ),
+                                                                Expanded(
+                                                                  child: Column(
+                                                                    mainAxisAlignment:
+                                                                        MainAxisAlignment
+                                                                            .center,
+                                                                    crossAxisAlignment:
+                                                                        CrossAxisAlignment
+                                                                            .start,
+                                                                    children: [
+                                                                      Text(
+                                                                        "Pick Location",
+                                                                        style: TextStyles.font14Bold(
+                                                                          context:
+                                                                              scaffoldContext,
+                                                                        ),
+                                                                      ),
+                                                                      SizedBox(
+                                                                        height:
+                                                                            2.h,
+                                                                      ),
+                                                                      Text(
+                                                                        hasLocation
+                                                                            ? "success set"
+                                                                            : "Tap to set the physical address",
+                                                                        maxLines:
+                                                                            2,
+                                                                        overflow:
+                                                                            TextOverflow.ellipsis,
+                                                                        style:
+                                                                            TextStyles.font12Regular(
+                                                                              context: scaffoldContext,
+                                                                            ).copyWith(
+                                                                              color: ColorManager.grey(
+                                                                                context: scaffoldContext,
+                                                                              ),
+                                                                            ),
+                                                                      ),
+                                                                    ],
+                                                                  ),
+                                                                ),
+
+                                                                // Action Button
+                                                                SizedBox(
+                                                                  width:
+                                                                      hasLocation
+                                                                      ? 100.w
+                                                                      : 80.w,
+                                                                  child: SharedButton(
+                                                                    text:
+                                                                        hasLocation
+                                                                        ? "Change"
+                                                                        : "Set",
+                                                                    func:
+                                                                        startLoading
+                                                                        ? null
+                                                                        : () async {
+                                                                            final resilt = await navigateContext.push(
+                                                                              Routes.mapScreen,
+                                                                              extra: GoogleMapScreenModel(
+                                                                                initialLocation: null,
+                                                                                isCreateAccount: true,
+                                                                              ),
+                                                                            );
+                                                                            if (resilt !=
+                                                                                    null &&
+                                                                                resilt
+                                                                                    is ChosenLocationLatLngAndText) {
+                                                                              final ChosenLocationLatLngAndText
+                                                                              setModel = resilt;
+                                                                              cubit.brandLocation = setModel.latLngLocation;
+                                                                              cubit.selectLocation(
+                                                                                selectedLocation: setModel.latLngLocation,
+                                                                                selectedTextLocation: setModel.textLocation,
+                                                                              );
+                                                                            }
+                                                                          },
+                                                                  ),
+                                                                ),
+                                                              ],
+                                                            ),
+                                                          ),
+                                                          SizedBox(height: 8.h),
+                                                          if (hasLocation)
+                                                            IfTextBigThenSlide(
+                                                              text:
+                                                                  userTextLocation!,
+                                                              textStyle:
+                                                                  TextStyles.font12Regular(
+                                                                    context:
+                                                                        scaffoldContext,
+                                                                  ).copyWith(
+                                                                    color: ColorManager.grey(
+                                                                      context:
+                                                                          scaffoldContext,
+                                                                    ),
+                                                                  ),
+                                                              ifTextIsNotBig:
+                                                                  TextPositionIfNotSliding
+                                                                      .center,
+                                                            ),
+                                                        ],
+                                                      ),
                                                     ],
                                                   ),
-                                                ],
-                                              ),
-                                            );
-                                          },
-                                        ),
+                                                );
+                                              },
+                                            ),
                                       ),
                                     ],
                                   ),
@@ -428,97 +710,203 @@ class CreateBrandScreen extends StatelessWidget {
                                   children: [
                                     Icon(
                                       Icons.delivery_dining_outlined,
-                                      color: ColorManager.grey(context: scaffoldContext),
+                                      color: ColorManager.grey(
+                                        context: scaffoldContext,
+                                      ),
                                       size: 20.r,
                                     ),
                                     SizedBox(width: 8.w),
-                                    Text("Delivery Logistics", style: TextStyles.font15Bold(context: scaffoldContext)),
+                                    Text(
+                                      "Delivery Logistics",
+                                      style: TextStyles.font15Bold(
+                                        context: scaffoldContext,
+                                      ),
+                                    ),
                                   ],
                                 ),
                                 SizedBox(height: 20.h),
                                 Row(
                                   children: [
                                     Expanded(
-                                      child: BlocSelector<CreateBrandCubit, CreateBrandStates, ({int? from, bool ok})>(
-                                        selector: (state) => (from: state.deliveryTimeFrom, ok: state.deliveryTimeFromSuccessColor),
-                                        builder: (context, fromState) {
-                                          return Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              const CustomFieldLabel(label: "FROM"),
-                                              ShakeWidget(
-                                                shake: cubit.deliveryTimeFromShake,
-                                                child: Container(
-                                                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(12.r)),
-                                                  child: TextFormField(
-                                                    readOnly: true,
-                                                    onTap: () => _showMinutePicker(context: context, onSelected: (val) => cubit.setDeliveryTimeFrom(val), title: "Select START Duration"),
-                                                    decoration: SharedFieldComponents.decoration(
-                                                      context: scaffoldContext,
-                                                      isValidField: fromState.ok,
-                                                      isEnabled: !startLoading,
-                                                      hintText: fromState.from != null ? "${fromState.from} mins" : "--:--",
-                                                      suffixIcon: Icon(Icons.access_time, size: 18.r),
+                                      child:
+                                          BlocSelector<
+                                            CreateBrandCubit,
+                                            CreateBrandStates,
+                                            ({int? from, bool ok})
+                                          >(
+                                            selector: (state) => (
+                                              from: state.deliveryTimeFrom,
+                                              ok: state
+                                                  .deliveryTimeFromSuccessColor,
+                                            ),
+                                            builder: (context, fromState) {
+                                              return Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  const CustomFieldLabel(
+                                                    label: "FROM",
+                                                  ),
+                                                  ShakeWidget(
+                                                    shake: cubit
+                                                        .deliveryTimeFromShake,
+                                                    child: Container(
+                                                      decoration: BoxDecoration(
+                                                        borderRadius:
+                                                            BorderRadius.circular(
+                                                              12.r,
+                                                            ),
+                                                      ),
+                                                      child: TextFormField(
+                                                        readOnly: true,
+                                                        onTap: () => _showMinutePicker(
+                                                          context: context,
+                                                          onSelected: (val) => cubit
+                                                              .setDeliveryTimeFrom(
+                                                                val,
+                                                              ),
+                                                          title:
+                                                              "Select START Duration",
+                                                        ),
+                                                        decoration: SharedFieldComponents.decoration(
+                                                          context:
+                                                              scaffoldContext,
+                                                          isValidField:
+                                                              fromState.ok,
+                                                          isEnabled:
+                                                              !startLoading,
+                                                          hintText:
+                                                              fromState.from !=
+                                                                  null
+                                                              ? "${fromState.from} mins"
+                                                              : "--:--",
+                                                          suffixIcon: Icon(
+                                                            Icons.access_time,
+                                                            size: 18.r,
+                                                          ),
+                                                        ),
+                                                      ),
                                                     ),
                                                   ),
-                                                ),
-                                              ),
-                                            ],
-                                          );
-                                        },
-                                      ),
+                                                ],
+                                              );
+                                            },
+                                          ),
                                     ),
                                     SizedBox(width: 12.w),
                                     Expanded(
-                                      child: BlocSelector<CreateBrandCubit, CreateBrandStates, ({int? to, bool ok})>(
-                                        selector: (state) => (to: state.deliveryTimeTo, ok: state.deliveryTimeToSuccessColor),
-                                        builder: (context, toState) {
-                                          return Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              const CustomFieldLabel(label: "TO"),
-                                              ShakeWidget(
-                                                shake: cubit.deliveryTimeToShake,
-                                                child: Container(
-                                                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(12.r)),
-                                                  child: TextFormField(
-                                                    readOnly: true,
-                                                    onTap: () => _showMinutePicker(context: context, onSelected: (val) => cubit.setDeliveryTimeTo(val), title: "Select END Duration", minValue: cubit.state.deliveryTimeFrom),
-                                                    decoration: SharedFieldComponents.decoration(
-                                                      context: scaffoldContext,
-                                                      isValidField: toState.ok,
-                                                      isEnabled: !startLoading,
-                                                      hintText: toState.to != null ? "${toState.to} mins" : "--:--",
-                                                      suffixIcon: Icon(Icons.access_time, size: 18.r),
+                                      child:
+                                          BlocSelector<
+                                            CreateBrandCubit,
+                                            CreateBrandStates,
+                                            ({int? to, bool ok})
+                                          >(
+                                            selector: (state) => (
+                                              to: state.deliveryTimeTo,
+                                              ok: state
+                                                  .deliveryTimeToSuccessColor,
+                                            ),
+                                            builder: (context, toState) {
+                                              return Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  const CustomFieldLabel(
+                                                    label: "TO",
+                                                  ),
+                                                  ShakeWidget(
+                                                    shake: cubit
+                                                        .deliveryTimeToShake,
+                                                    child: Container(
+                                                      decoration: BoxDecoration(
+                                                        borderRadius:
+                                                            BorderRadius.circular(
+                                                              12.r,
+                                                            ),
+                                                      ),
+                                                      child: TextFormField(
+                                                        readOnly: true,
+                                                        onTap: () => _showMinutePicker(
+                                                          context: context,
+                                                          onSelected: (val) => cubit
+                                                              .setDeliveryTimeTo(
+                                                                val,
+                                                              ),
+                                                          title:
+                                                              "Select END Duration",
+                                                          minValue: cubit
+                                                              .state
+                                                              .deliveryTimeFrom,
+                                                        ),
+                                                        decoration:
+                                                            SharedFieldComponents.decoration(
+                                                              context:
+                                                                  scaffoldContext,
+                                                              isValidField:
+                                                                  toState.ok,
+                                                              isEnabled:
+                                                                  !startLoading,
+                                                              hintText:
+                                                                  toState.to !=
+                                                                      null
+                                                                  ? "${toState.to} mins"
+                                                                  : "--:--",
+                                                              suffixIcon: Icon(
+                                                                Icons
+                                                                    .access_time,
+                                                                size: 18.r,
+                                                              ),
+                                                            ),
+                                                      ),
                                                     ),
                                                   ),
-                                                ),
-                                              ),
-                                            ],
-                                          );
-                                        },
-                                      ),
+                                                ],
+                                              );
+                                            },
+                                          ),
                                     ),
                                   ],
                                 ),
                                 SizedBox(height: 16.h),
-                                const CustomFieldLabel(label: "STANDARD DELIVERY FEE"),
+                                const CustomFieldLabel(
+                                  label: "STANDARD DELIVERY FEE",
+                                ),
                                 Container(
-                                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(12.r)),
-                                  child: PriceFormField(cubit: cubit.brandDeliveryFeeCubit, isEnabled: !startLoading, hintText: "0.00"),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(12.r),
+                                  ),
+                                  child: PriceFormField(
+                                    cubit: cubit.brandDeliveryFeeCubit,
+                                    isEnabled: !startLoading,
+                                    hintText: "0.00",
+                                  ),
                                 ),
                                 SizedBox(height: 16.h),
-                                BlocSelector<CreateBrandCubit, CreateBrandStates, bool>(
-                                  selector: (state) => state.deliveryZonesSuccessColor,
+                                BlocSelector<
+                                  CreateBrandCubit,
+                                  CreateBrandStates,
+                                  bool
+                                >(
+                                  selector: (state) =>
+                                      state.deliveryZonesSuccessColor,
                                   builder: (context, zonesOk) {
                                     return ShakeWidget(
                                       shake: cubit.deliveryZonesShake,
                                       child: Container(
                                         padding: EdgeInsets.all(12.r),
                                         decoration: BoxDecoration(
-                                          color: ColorManager.appMainColor(context: scaffoldContext).withOpacity(0.04),
-                                          borderRadius: BorderRadius.circular(12.r),
-                                          border: Border.all(color: zonesOk ? Colors.transparent : Colors.red, width: 1.5),
+                                          color: ColorManager.appMainColor(
+                                            context: scaffoldContext,
+                                          ).withOpacity(0.04),
+                                          borderRadius: BorderRadius.circular(
+                                            12.r,
+                                          ),
+                                          border: Border.all(
+                                            color: zonesOk
+                                                ? Colors.transparent
+                                                : Colors.red,
+                                            width: 1.5,
+                                          ),
                                         ),
                                         child: Column(
                                           children: [
@@ -526,45 +914,137 @@ class CreateBrandScreen extends StatelessWidget {
                                               children: [
                                                 Icon(
                                                   Icons.map_outlined,
-                                                  color: cubit.state.userTextLocation == null ? ColorManager.grey(context: scaffoldContext) : ColorManager.appMainColor(context: scaffoldContext),
+                                                  color:
+                                                      cubit
+                                                              .state
+                                                              .userTextLocation ==
+                                                          null
+                                                      ? ColorManager.grey(
+                                                          context:
+                                                              scaffoldContext,
+                                                        )
+                                                      : ColorManager.appMainColor(
+                                                          context:
+                                                              scaffoldContext,
+                                                        ),
                                                   size: 18.r,
                                                 ),
                                                 SizedBox(width: 8.w),
                                                 Expanded(
                                                   child: Text(
                                                     "Delivery Zone",
-                                                    style: TextStyles.font14Regular(context: scaffoldContext).copyWith(
-                                                      color: cubit.state.userTextLocation == null ? ColorManager.grey(context: scaffoldContext) : ColorManager.appMainColor(context: scaffoldContext),
-                                                    ),
+                                                    style:
+                                                        TextStyles.font14Regular(
+                                                          context:
+                                                              scaffoldContext,
+                                                        ).copyWith(
+                                                          color:
+                                                              cubit
+                                                                      .state
+                                                                      .userTextLocation ==
+                                                                  null
+                                                              ? ColorManager.grey(
+                                                                  context:
+                                                                      scaffoldContext,
+                                                                )
+                                                              : ColorManager.appMainColor(
+                                                                  context:
+                                                                      scaffoldContext,
+                                                                ),
+                                                        ),
                                                   ),
                                                 ),
                                                 TextButton(
-                                                  onPressed: cubit.state.userTextLocation == null
+                                                  onPressed:
+                                                      cubit
+                                                              .state
+                                                              .userTextLocation ==
+                                                          null
                                                       ? null
                                                       : () async {
-                                                          final result = await navigateContext.push(Routes.setDeliveryZonesScreen, extra: {'initialLocation': cubit.brandLocation, 'deliveryZones': cubit.state.deliveryZones});
+                                                          final result = await navigateContext.push(
+                                                            Routes
+                                                                .setDeliveryZonesScreen,
+                                                            extra: {
+                                                              'initialLocation':
+                                                                  cubit
+                                                                      .brandLocation,
+                                                              'deliveryZones': cubit
+                                                                  .state
+                                                                  .deliveryZones,
+                                                            },
+                                                          );
 
-                                                          if (result != null && result is List<DeliveryZone>) {
-                                                            cubit.setDeliveryZones(zones: result);
+                                                          if (result != null &&
+                                                              result
+                                                                  is List<
+                                                                    DeliveryZone
+                                                                  >) {
+                                                            cubit
+                                                                .setDeliveryZones(
+                                                                  zones: result,
+                                                                );
                                                           }
                                                         },
-                                                  child: BlocSelector<CreateBrandCubit, CreateBrandStates, bool>(
-                                                    selector: (state) => state.deliveryZones.isNotEmpty,
-                                                    builder: (context, hasZones) {
-                                                      return Text(
-                                                        hasZones ? "Edit" : "Set Now",
-                                                        style: TextStyles.font14Bold(context: scaffoldContext).copyWith(
-                                                          color: cubit.state.userTextLocation == null ? ColorManager.grey(context: scaffoldContext) : ColorManager.appMainColor(context: scaffoldContext),
-                                                        ),
-                                                      );
-                                                    },
-                                                  ),
+                                                  child:
+                                                      BlocSelector<
+                                                        CreateBrandCubit,
+                                                        CreateBrandStates,
+                                                        bool
+                                                      >(
+                                                        selector: (state) =>
+                                                            state
+                                                                .deliveryZones
+                                                                .isNotEmpty,
+                                                        builder: (context, hasZones) {
+                                                          return Text(
+                                                            hasZones
+                                                                ? "Edit"
+                                                                : "Set Now",
+                                                            style:
+                                                                TextStyles.font14Bold(
+                                                                  context:
+                                                                      scaffoldContext,
+                                                                ).copyWith(
+                                                                  color:
+                                                                      cubit.state.userTextLocation ==
+                                                                          null
+                                                                      ? ColorManager.grey(
+                                                                          context:
+                                                                              scaffoldContext,
+                                                                        )
+                                                                      : ColorManager.appMainColor(
+                                                                          context:
+                                                                              scaffoldContext,
+                                                                        ),
+                                                                ),
+                                                          );
+                                                        },
+                                                      ),
                                                 ),
                                               ],
                                             ),
-                                            if (cubit.state.userTextLocation == null) Text(""" "select brand location first" """, style: TextStyles.font10Bold(context: scaffoldContext).copyWith(color: ColorManager.grey(context: scaffoldContext))),
-                                            BlocSelector<CreateBrandCubit, CreateBrandStates, List<DeliveryZone>>(
-                                              selector: (state) => state.deliveryZones,
+                                            if (cubit.state.userTextLocation ==
+                                                null)
+                                              Text(
+                                                """ "select brand location first" """,
+                                                style:
+                                                    TextStyles.font10Bold(
+                                                      context: scaffoldContext,
+                                                    ).copyWith(
+                                                      color: ColorManager.grey(
+                                                        context:
+                                                            scaffoldContext,
+                                                      ),
+                                                    ),
+                                              ),
+                                            BlocSelector<
+                                              CreateBrandCubit,
+                                              CreateBrandStates,
+                                              List<DeliveryZone>
+                                            >(
+                                              selector: (state) =>
+                                                  state.deliveryZones,
                                               builder: (context, deliveryZones) {
                                                 if (deliveryZones.isEmpty) {
                                                   return const SizedBox.shrink();
@@ -576,43 +1056,91 @@ class CreateBrandScreen extends StatelessWidget {
                                                     SizedBox(
                                                       height: 50.h,
                                                       child: ListView.separated(
-                                                        scrollDirection: Axis.horizontal,
-                                                        itemCount: deliveryZones.length,
-                                                        separatorBuilder: (_, __) => SizedBox(width: 8.w),
+                                                        scrollDirection:
+                                                            Axis.horizontal,
+                                                        itemCount: deliveryZones
+                                                            .length,
+                                                        separatorBuilder:
+                                                            (_, __) => SizedBox(
+                                                              width: 8.w,
+                                                            ),
                                                         itemBuilder: (_, index) {
-                                                          final zone = deliveryZones[index];
+                                                          final zone =
+                                                              deliveryZones[index];
                                                           return Container(
                                                             width: 90.w,
-                                                            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
+                                                            padding:
+                                                                EdgeInsets.symmetric(
+                                                                  horizontal:
+                                                                      10.w,
+                                                                  vertical: 8.h,
+                                                                ),
                                                             decoration: BoxDecoration(
-                                                              color: zone.color.withOpacity(0.08),
-                                                              borderRadius: BorderRadius.circular(10.r),
-                                                              border: Border.all(color: zone.color.withOpacity(0.35)),
+                                                              color: zone.color
+                                                                  .withOpacity(
+                                                                    0.08,
+                                                                  ),
+                                                              borderRadius:
+                                                                  BorderRadius.circular(
+                                                                    10.r,
+                                                                  ),
+                                                              border: Border.all(
+                                                                color: zone
+                                                                    .color
+                                                                    .withOpacity(
+                                                                      0.35,
+                                                                    ),
+                                                              ),
                                                             ),
                                                             child: Row(
                                                               children: [
                                                                 Container(
                                                                   width: 12.r,
                                                                   height: 12.r,
-                                                                  decoration: BoxDecoration(color: zone.color, shape: BoxShape.circle),
+                                                                  decoration: BoxDecoration(
+                                                                    color: zone
+                                                                        .color,
+                                                                    shape: BoxShape
+                                                                        .circle,
+                                                                  ),
                                                                 ),
-                                                                SizedBox(width: 8.w),
+                                                                SizedBox(
+                                                                  width: 8.w,
+                                                                ),
                                                                 Expanded(
                                                                   child: Column(
-                                                                    mainAxisAlignment: MainAxisAlignment.center,
-                                                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                                                    mainAxisAlignment:
+                                                                        MainAxisAlignment
+                                                                            .center,
+                                                                    crossAxisAlignment:
+                                                                        CrossAxisAlignment
+                                                                            .start,
                                                                     children: [
                                                                       Text(
                                                                         zone.name,
-                                                                        maxLines: 1,
-                                                                        overflow: TextOverflow.ellipsis,
-                                                                        style: TextStyles.font12Bold(context: scaffoldContext),
+                                                                        maxLines:
+                                                                            1,
+                                                                        overflow:
+                                                                            TextOverflow.ellipsis,
+                                                                        style: TextStyles.font12Bold(
+                                                                          context:
+                                                                              scaffoldContext,
+                                                                        ),
                                                                       ),
                                                                       Text(
                                                                         "${zone.points.length} nodes",
-                                                                        maxLines: 1,
-                                                                        overflow: TextOverflow.ellipsis,
-                                                                        style: TextStyles.font10Regular(context: scaffoldContext).copyWith(color: ColorManager.grey(context: scaffoldContext)),
+                                                                        maxLines:
+                                                                            1,
+                                                                        overflow:
+                                                                            TextOverflow.ellipsis,
+                                                                        style:
+                                                                            TextStyles.font10Regular(
+                                                                              context: scaffoldContext,
+                                                                            ).copyWith(
+                                                                              color: ColorManager.grey(
+                                                                                context: scaffoldContext,
+                                                                              ),
+                                                                            ),
                                                                       ),
                                                                     ],
                                                                   ),
@@ -647,14 +1175,20 @@ class CreateBrandScreen extends StatelessWidget {
                               decoration: BoxDecoration(
                                 gradient: LinearGradient(
                                   colors: [
-                                    ColorManager.appMainColor(context: scaffoldContext),
-                                    ColorManager.appMainColor(context: scaffoldContext).withOpacity(0.7),
+                                    ColorManager.appMainColor(
+                                      context: scaffoldContext,
+                                    ),
+                                    ColorManager.appMainColor(
+                                      context: scaffoldContext,
+                                    ).withOpacity(0.7),
                                   ],
                                 ),
                                 borderRadius: BorderRadius.circular(12.r),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: ColorManager.appMainColor(context: scaffoldContext).withOpacity(0.3),
+                                    color: ColorManager.appMainColor(
+                                      context: scaffoldContext,
+                                    ).withOpacity(0.3),
                                     blurRadius: 12,
                                     offset: const Offset(0, 4),
                                   ),
@@ -662,12 +1196,18 @@ class CreateBrandScreen extends StatelessWidget {
                               ),
                               child: MaterialButton(
                                 onPressed: () {
-                                  cubit.submitBrand(partitionEntity: partitionEntity);
+                                  cubit.submitBrand(
+                                    partitionEntity: partitionEntity,
+                                  );
                                 },
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12.r),
+                                ),
                                 child: Text(
                                   "Create Brand",
-                                  style: TextStyles.font16Bold(context: scaffoldContext).copyWith(color: Colors.white),
+                                  style: TextStyles.font16Bold(
+                                    context: scaffoldContext,
+                                  ).copyWith(color: Colors.white),
                                 ),
                               ),
                             ),
@@ -686,7 +1226,10 @@ class CreateBrandScreen extends StatelessWidget {
                         width: double.infinity,
                         height: double.infinity,
                         color: Colors.black45,
-                        child: const LoadingDialog(title: "Please wait...", message: "Submitting brand"),
+                        child: const LoadingDialog(
+                          title: "Please wait...",
+                          message: "Submitting brand",
+                        ),
                       );
                     },
                   ),
@@ -699,11 +1242,18 @@ class CreateBrandScreen extends StatelessWidget {
     );
   }
 
-  void _showMinutePicker({required BuildContext context, required void Function(int) onSelected, required String title, int? minValue}) {
+  void _showMinutePicker({
+    required BuildContext context,
+    required void Function(int) onSelected,
+    required String title,
+    int? minValue,
+  }) {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20.r))),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
+      ),
       builder: (context) {
         return Container(
           padding: EdgeInsets.symmetric(vertical: 20.h),
@@ -716,11 +1266,17 @@ class CreateBrandScreen extends StatelessWidget {
                 height: 250.h,
                 child: GridView.builder(
                   padding: EdgeInsets.symmetric(horizontal: 20.w),
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, childAspectRatio: 2.2, crossAxisSpacing: 10.w, mainAxisSpacing: 10.h),
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 3,
+                    childAspectRatio: 2.2,
+                    crossAxisSpacing: 10.w,
+                    mainAxisSpacing: 10.h,
+                  ),
                   itemCount: 24, // Up to 120 minutes (5 min increments)
                   itemBuilder: (context, index) {
                     final int minutes = (index + 1) * 5;
-                    final bool isEnabled = minValue == null || minutes > minValue;
+                    final bool isEnabled =
+                        minValue == null || minutes > minValue;
 
                     return InkWell(
                       onTap: isEnabled
@@ -732,13 +1288,30 @@ class CreateBrandScreen extends StatelessWidget {
                       child: Container(
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: isEnabled ? ColorManager.appMainColor(context: context).withOpacity(0.05) : Colors.grey.withOpacity(0.05),
+                          color: isEnabled
+                              ? ColorManager.appMainColor(
+                                  context: context,
+                                ).withOpacity(0.05)
+                              : Colors.grey.withOpacity(0.05),
                           borderRadius: BorderRadius.circular(8.r),
-                          border: Border.all(color: isEnabled ? ColorManager.appMainColor(context: context).withOpacity(0.1) : Colors.grey.withOpacity(0.1)),
+                          border: Border.all(
+                            color: isEnabled
+                                ? ColorManager.appMainColor(
+                                    context: context,
+                                  ).withOpacity(0.1)
+                                : Colors.grey.withOpacity(0.1),
+                          ),
                         ),
                         child: Text(
                           "$minutes m",
-                          style: TextStyles.font14Bold(context: context).copyWith(color: isEnabled ? ColorManager.appMainColor(context: context) : Colors.grey),
+                          style: TextStyles.font14Bold(context: context)
+                              .copyWith(
+                                color: isEnabled
+                                    ? ColorManager.appMainColor(
+                                        context: context,
+                                      )
+                                    : Colors.grey,
+                              ),
                         ),
                       ),
                     );
@@ -758,7 +1331,12 @@ class SectionCard extends StatelessWidget {
   final Color borderColor;
   final double borderWidth;
 
-  const SectionCard({super.key, required this.child, this.borderColor = Colors.transparent, this.borderWidth = 0});
+  const SectionCard({
+    super.key,
+    required this.child,
+    this.borderColor = Colors.transparent,
+    this.borderWidth = 0,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -770,7 +1348,13 @@ class SectionCard extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(16.r),
         border: Border.all(color: borderColor, width: borderWidth),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 15, offset: const Offset(0, 10))],
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 15,
+            offset: const Offset(0, 10),
+          ),
+        ],
       ),
       child: child,
     );
@@ -788,7 +1372,10 @@ class CustomFieldLabel extends StatelessWidget {
       padding: EdgeInsets.only(bottom: 8.h, left: 4.w),
       child: Text(
         label,
-        style: TextStyles.font11Bold(context: context).copyWith(color: ColorManager.appMainColor(context: context).withOpacity(0.7), letterSpacing: 1.2),
+        style: TextStyles.font11Bold(context: context).copyWith(
+          color: ColorManager.appMainColor(context: context).withOpacity(0.7),
+          letterSpacing: 1.2,
+        ),
       ),
     );
   }
@@ -798,7 +1385,10 @@ class LocationModel extends Equatable {
   final String? userTextLocation;
   final bool isVerifiedLocation;
 
-  const LocationModel({required this.userTextLocation, required this.isVerifiedLocation});
+  const LocationModel({
+    required this.userTextLocation,
+    required this.isVerifiedLocation,
+  });
 
   @override
   List<Object?> get props => [userTextLocation, isVerifiedLocation];

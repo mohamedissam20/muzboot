@@ -2,28 +2,27 @@ import 'package:equatable/equatable.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 class GoogleMapsStates extends Equatable {
-
   final bool canSetLocation;
   final String hintText;
   final MapType mapType;
   final bool loadingPlaceName;
-  final bool isSettingUserLocation;
+  final bool isSettingLocation;
 
   const GoogleMapsStates({
     required this.canSetLocation,
     required this.hintText,
     required this.mapType,
     required this.loadingPlaceName,
-    required this.isSettingUserLocation,
+    required this.isSettingLocation,
   });
 
   factory GoogleMapsStates.initial() {
     return GoogleMapsStates(
-      canSetLocation : false,
-      hintText : "Move to set your location",
-      mapType : MapType.normal,
-      loadingPlaceName : false,
-      isSettingUserLocation: false,
+      canSetLocation: false,
+      hintText: "Move to set your location",
+      mapType: MapType.normal,
+      loadingPlaceName: false,
+      isSettingLocation: false,
     );
   }
 
@@ -32,14 +31,14 @@ class GoogleMapsStates extends Equatable {
     String? hintText,
     MapType? mapType,
     bool? loadingPlaceName,
-    bool? isSettingUserLocation,
+    bool? isSettingLocation,
   }) {
     return GoogleMapsStates(
       canSetLocation: canSetLocation ?? this.canSetLocation,
       hintText: hintText ?? this.hintText,
       mapType: mapType ?? this.mapType,
       loadingPlaceName: loadingPlaceName ?? this.loadingPlaceName,
-      isSettingUserLocation: isSettingUserLocation ?? this.isSettingUserLocation,
+      isSettingLocation: isSettingLocation ?? this.isSettingLocation,
     );
   }
 
@@ -49,21 +48,20 @@ class GoogleMapsStates extends Equatable {
     hintText,
     mapType,
     loadingPlaceName,
-    isSettingUserLocation,
+    isSettingLocation,
   ];
 }
 
 class ShowPermissionDeniedDialog extends GoogleMapsStates {
   final DateTime timestamp = DateTime.now();
-  ShowPermissionDeniedDialog({
-    required GoogleMapsStates previousState,
-  }) : super(
-    canSetLocation : previousState.canSetLocation,
-    hintText : previousState.hintText,
-    mapType : previousState.mapType,
-    loadingPlaceName : false,
-    isSettingUserLocation: previousState.isSettingUserLocation,
-  );
+  ShowPermissionDeniedDialog({required GoogleMapsStates previousState})
+    : super(
+        canSetLocation: previousState.canSetLocation,
+        hintText: previousState.hintText,
+        mapType: previousState.mapType,
+        loadingPlaceName: false,
+        isSettingLocation: previousState.isSettingLocation,
+      );
 
   @override
   List<Object?> get props => super.props + [timestamp];
@@ -71,15 +69,14 @@ class ShowPermissionDeniedDialog extends GoogleMapsStates {
 
 class ShowEnableLocationDialog extends GoogleMapsStates {
   final DateTime timestamp = DateTime.now();
-  ShowEnableLocationDialog({
-    required GoogleMapsStates previousState,
-  }) : super(
-    canSetLocation : previousState.canSetLocation,
-    hintText : previousState.hintText,
-    mapType : previousState.mapType,
-    loadingPlaceName : false,
-    isSettingUserLocation: previousState.isSettingUserLocation,
-  );
+  ShowEnableLocationDialog({required GoogleMapsStates previousState})
+    : super(
+        canSetLocation: previousState.canSetLocation,
+        hintText: previousState.hintText,
+        mapType: previousState.mapType,
+        loadingPlaceName: false,
+        isSettingLocation: previousState.isSettingLocation,
+      );
 
   @override
   List<Object?> get props => super.props + [timestamp];
@@ -93,11 +90,10 @@ class SetUserLocation extends GoogleMapsStates {
     required this.userLocation,
     required this.userTextLocation,
   }) : super(
-    canSetLocation : previousState.canSetLocation,
-    hintText : previousState.hintText,
-    mapType : previousState.mapType,
-    loadingPlaceName : previousState.loadingPlaceName,
-    isSettingUserLocation: previousState.isSettingUserLocation,
-  );
+         canSetLocation: previousState.canSetLocation,
+         hintText: previousState.hintText,
+         mapType: previousState.mapType,
+         loadingPlaceName: previousState.loadingPlaceName,
+         isSettingLocation: previousState.isSettingLocation,
+       );
 }
-

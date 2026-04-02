@@ -32,7 +32,7 @@ class GoogleMapsCubit extends Cubit<GoogleMapsStates> {
     required this.setUserLocationUseCase,
   }) : super(GoogleMapsStates.initial());
 
-  CancelToken? setUserLocationCancelToken;
+  CancelToken? onSetLocationCancelToken;
 
   @override
   void emit(GoogleMapsStates state) {
@@ -43,7 +43,7 @@ class GoogleMapsCubit extends Cubit<GoogleMapsStates> {
   @override
   Future<void> close() {
     currentCancelMoveToken?.cancel();
-    setUserLocationCancelToken?.cancel();
+    onSetLocationCancelToken?.cancel();
     return super.close();
   }
 
@@ -314,9 +314,13 @@ class GoogleMapsCubit extends Cubit<GoogleMapsStates> {
   }
 
   Future<void> setUserLocation({
-    required bool isCreateAccount,
-    GoogleMapScreenModel? googleMapScreenModel,
+    required Future<Either<Failure, Unit>> Function(
+      ChosenLocationLatLngAndText,
+    )?
+    onSetLocationUseCase,
   }) async {
+    final bool isCreateAccount = onSetLocationUseCase == null;
+
     if (isCreateAccount) {
       emit(
         SetUserLocation(
@@ -326,55 +330,31 @@ class GoogleMapsCubit extends Cubit<GoogleMapsStates> {
         ),
       );
     } else {
-      if (googleMapScreenModel != null) {
-        emit(state.copyWith(isSettingUserLocation: true));
+      emit(state.copyWith(isSettingLocation: true));
 
-        setUserLocationCancelToken?.cancel();
-        setUserLocationCancelToken = CancelToken();
+      onSetLocationCancelToken?.cancel();
+      onSetLocationCancelToken = CancelToken();
 
-        final Either<Failure, Unit> settingUserLocationResult =
-            await setUserLocationUseCase.call(
-              accessToken: AppConstants.accessToken!,
-              locationEntity: LocationEntity(
-                lat: currentLocation!.latitude,
-                lon: currentLocation!.longitude,
-                displayName: state.hintText,
-              ),
-              userId: Constants.user!.id!,
-              cancelToken: setUserLocationCancelToken!,
-            );
+      final Either<Failure, Unit> settingUserLocationResult =
+          await googleMapScreenModel.onSetLocation!.call(
+            ChosenLocationLatLngAndText(currentLocation!, state.hintText),
+          );
 
-        settingUserLocationResult.fold(
-          (Failure failure) {
-            showToast(text: failure.message, state: ToastStates.error);
-            emit(state.copyWith(isSettingUserLocation: false));
-          },
-          (_) {
-            Constants.user = UserEntity(
-              firstname: Constants.user!.firstname,
-              lastname: Constants.user!.lastname,
-              phone: Constants.user!.phone,
-              email: Constants.user!.email,
-              lat: currentLocation!.latitude,
-              lng: currentLocation!.longitude,
-              id: Constants.user!.id,
-              writtenLocation: state.hintText,
-              image: Constants.user!.image,
-              pin: Constants.user!.pin,
-              countryKey: Constants.user!.countryKey,
-              countryCode: Constants.user!.countryCode,
-            );
-
-            emit(
-              SetUserLocation(
-                previousState: state,
-                userLocation: currentLocation!,
-                userTextLocation: state.hintText,
-              ),
-            );
-          },
-        );
-      }
+      settingUserLocationResult.fold(
+        (Failure failure) {
+          showToast(text: failure.message, state: ToastStates.error);
+          emit(state.copyWith(isSettingLocation: false));
+        },
+        (_) {
+          emit(
+            SetUserLocation(
+              previousState: state,
+              userLocation: currentLocation!,
+              userTextLocation: state.hintText,
+            ),
+          );
+        },
+      );
     }
   }
 }

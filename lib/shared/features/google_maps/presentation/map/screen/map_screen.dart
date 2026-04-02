@@ -1,11 +1,14 @@
 import 'package:conditional_builder_null_safety/conditional_builder_null_safety.dart';
-import 'package:equatable/equatable.dart';
+import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:permission_handler/permission_handler.dart' as app_settings;
 import 'package:shopping/shared/components/if_text_big_then_slide.dart';
+import 'package:shopping/shared/failures/failure_abstract_class.dart';
+import 'package:shopping/shared/functions/dialog.dart';
 import 'package:shopping/user/core/routes.dart';
 import 'package:shopping/shared/components/shared_button.dart';
 
@@ -15,87 +18,120 @@ import '../../../../../components/loading_dialog.dart';
 import '../controller/google_maps_cubit.dart';
 import '../controller/google_maps_states.dart';
 
-class MovingPaceNameModel extends Equatable {
-  final bool loadingPlaceName;
-  final String hintText;
+class ChosenLocationLatLngAndText {
+  final LatLng latLngLocation;
+  final String textLocation;
 
-  const MovingPaceNameModel({
-    required this.loadingPlaceName,
-    required this.hintText,
-  });
-
-  @override
-  List<Object?> get props => [loadingPlaceName, hintText];
-}
-
-class SetModel {
-  final LatLng userLocation;
-  final String userTextLocation;
-
-  SetModel(this.userLocation, this.userTextLocation);
-}
-
-class GoogleMapScreenModel extends Equatable {
-  final LatLng? initialLocation;
-  final bool isCreateAccount;
-
-  const GoogleMapScreenModel({
-    required this.initialLocation,
-    required this.isCreateAccount,
-  });
-
-  @override
-  List<Object?> get props => [initialLocation, isCreateAccount];
+  ChosenLocationLatLngAndText(this.latLngLocation, this.textLocation);
 }
 
 class MapScreen extends StatelessWidget {
-  final GoogleMapScreenModel googleMapScreenModel;
-  const MapScreen({super.key, required this.googleMapScreenModel});
+  final LatLng? initialLocation;
+  final Future<Either<Failure, Unit>> Function(ChosenLocationLatLngAndText)?
+  onSetLocation;
+  const MapScreen({
+    super.key,
+    required this.initialLocation,
+    required this.onSetLocation,
+  });
 
   @override
   Widget build(BuildContext navigationContext) {
     final GoogleMapsCubit cubit = navigationContext.read<GoogleMapsCubit>();
 
+    bool isLocationChanged() {
+      final initial = initialLocation;
+      final current = cubit.currentLocation;
+
+      if (initial == null || current == null) return false;
+
+      return initial.latitude != current.latitude ||
+          initial.longitude != current.longitude;
+    }
+
+    Future<bool?> enableLocationDialog(BuildContext context) async =>
+        await showAppDialog(
+          context: context,
+          title: 'Location Services Disabled',
+          content: 'Please enable location services in Settings.',
+          confirmText: 'Open Settings',
+          type: DialogType.warning,
+        );
+
+    Future<bool?> permissionDeniedDialog(
+      BuildContext context,
+    ) async => await showAppDialog(
+      context: context,
+      title: 'Permission Required',
+      content:
+          'Location permissions are permanently denied. Please enable them from the app settings.',
+      confirmText: 'Open Settings',
+      type: DialogType.warning,
+    );
+
+    Future<bool?> backDialog(BuildContext context) async => await showAppDialog(
+      context: context,
+      title: 'Back',
+      content: 'Are you sure you want to go back?',
+      confirmText: 'Yes',
+      cancelText: 'No',
+      type: DialogType.warning,
+    );
+
+    Future<void> handleBack() async {
+      if (!isLocationChanged()) {
+        navigationContext.pop();
+        return;
+      }
+
+      final shouldPop = await backDialog(navigationContext);
+
+      if (shouldPop == true && navigationContext.mounted) {
+        navigationContext.pop();
+      }
+    }
+
     return BlocListener<GoogleMapsCubit, GoogleMapsStates>(
-      listener: (BuildContext listenerContext, state) {
+      listener: (BuildContext listenerContext, state) async {
         if (state is ShowEnableLocationDialog) {
-          cubit.showLocationDialog(
-            context: listenerContext,
-            isPermissionDialog: false,
+          final bool? enableLocation = await enableLocationDialog(
+            listenerContext,
           );
-        }
-        if (state is ShowPermissionDeniedDialog) {
-          cubit.showLocationDialog(
-            context: listenerContext,
-            isPermissionDialog: true,
+          if (enableLocation == true) {
+            await app_settings.openAppSettings();
+          }
+        } else if (state is ShowPermissionDeniedDialog) {
+          final bool? permissionDenied = await permissionDeniedDialog(
+            listenerContext,
           );
-        }
-        if (state is SetUserLocation) {
+          if (permissionDenied == true) {
+            await app_settings.openAppSettings();
+          }
+        } else if (state is SetUserLocation) {
           listenerContext.pop(
-            SetModel(state.userLocation, state.userTextLocation),
+            ChosenLocationLatLngAndText(
+              state.userLocation,
+              state.userTextLocation,
+            ),
           );
         }
       },
       child: BlocSelector<GoogleMapsCubit, GoogleMapsStates, bool>(
-        selector: (GoogleMapsStates state) => state.isSettingUserLocation,
-        builder: (BuildContext selectorContext, bool startLoading) {
-          return WillPopScope(
-            onWillPop: startLoading
-                ? () async {
-                    return false;
-                  }
-                : () async {
-                    navigationContext.pop();
-                    return false;
-                  },
+        selector: (GoogleMapsStates state) => state.isSettingLocation,
+        builder: (BuildContext selectorContext, bool isSettingLocation) {
+          return PopScope(
+            canPop: false,
+            onPopInvokedWithResult: (didPop, result) async {
+              if (didPop) return;
+              if (isSettingLocation) return;
+              await handleBack();
+            },
             child: Stack(
               children: [
                 Scaffold(
                   appBar: AppBar(
                     leading: IconButton(
-                      onPressed: () {
-                        navigationContext.pop();
-                      },
+                      onPressed: handleBack,
                       padding: EdgeInsetsDirectional.zero,
                       icon: Icon(
                         Icons.arrow_back_ios,
@@ -267,19 +303,21 @@ class MapScreen extends StatelessWidget {
                                     BlocSelector<
                                       GoogleMapsCubit,
                                       GoogleMapsStates,
-                                      MovingPaceNameModel
+                                      ({bool loadingPlaceName, String hintText})
                                     >(
-                                      selector: (GoogleMapsStates state) =>
-                                          MovingPaceNameModel(
-                                            loadingPlaceName:
-                                                state.loadingPlaceName,
-                                            hintText: state.hintText,
-                                          ),
+                                      selector: (GoogleMapsStates state) => (
+                                        loadingPlaceName:
+                                            state.loadingPlaceName,
+                                        hintText: state.hintText,
+                                      ),
                                       builder:
                                           (
                                             BuildContext
                                             movingPlaceManeBuilderState,
-                                            MovingPaceNameModel
+                                            ({
+                                              bool loadingPlaceName,
+                                              String hintText,
+                                            })
                                             movingPaceNameModel,
                                           ) {
                                             return Column(
@@ -326,15 +364,9 @@ class MapScreen extends StatelessWidget {
                                         func: !canSetLocation
                                             ? null
                                             : () {
-                                                FocusScope.of(
-                                                  setLocationButtonBuilderContext,
-                                                ).unfocus();
-                                                cubit.setUserLocation(
-                                                  isCreateAccount:
-                                                      googleMapScreenModel
-                                                          .isCreateAccount,
-                                                  googleMapScreenModel:
-                                                      googleMapScreenModel,
+                                                cubit.setLocation(
+                                                  onSetLocationUseCase:
+                                                      onSetLocation,
                                                 );
                                               },
                                       );
@@ -348,7 +380,7 @@ class MapScreen extends StatelessWidget {
                   ),
                 ),
                 ConditionalBuilder(
-                  condition: startLoading,
+                  condition: isSettingLocation,
                   builder: (_) => Container(
                     width: double.infinity,
                     height: double.infinity,

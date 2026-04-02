@@ -334,7 +334,8 @@ class CreateAccountScreen extends StatelessWidget {
                                         cubit: cubit.confirmPasswordCubit,
                                         isEnabled: !startLoading,
                                         isConfirmPassword: true,
-                                        matchWithController: cubit.passwordCubit.controller,
+                                        matchWithController:
+                                            cubit.passwordCubit.controller,
                                         hasLabel: true,
                                       ),
                                     ],
@@ -580,14 +581,14 @@ class CreateAccountScreen extends StatelessWidget {
                                                                   if (result !=
                                                                           null &&
                                                                       result
-                                                                          is SetModel) {
+                                                                          is ChosenLocationLatLngAndText) {
                                                                     cubit.selectLocation(
                                                                       selectedLocation:
                                                                           result
-                                                                              .userLocation,
+                                                                              .latLngLocation,
                                                                       selectedTextLocation:
                                                                           result
-                                                                              .userTextLocation,
+                                                                              .textLocation,
                                                                     );
                                                                   }
                                                                 }
