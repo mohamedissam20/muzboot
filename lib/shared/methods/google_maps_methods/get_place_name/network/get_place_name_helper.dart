@@ -5,26 +5,26 @@ import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/failures/failure_mapper.dart';
 import 'package:shopping/shared/features/google_maps/entities/move_place_entity.dart';
 
-class GetPlaceNameFeatureHelper {
+class GetPlaceNameHelper {
   final Dio dio;
-  GetPlaceNameFeatureHelper({required this.dio});
+  GetPlaceNameHelper({required this.dio});
 
   Future<Either<Failure, String>> getPlaceName({
-    required LatLng latLng,
-    required CancelToken currentCancelMoveToken,
+    required LatLng currentLocation,
+    required CancelToken cancelToken,
   }) async {
     try {
       final Response result = await dio.get(
         "https://nominatim.openstreetmap.org/reverse",
         queryParameters: {
-          'lat': latLng.latitude.toString(),
-          'lon': latLng.longitude.toString(),
+          'lat': currentLocation.latitude.toString(),
+          'lon': currentLocation.longitude.toString(),
           'format': 'json',
         },
         options: Options(
           headers: {'User-Agent': "ShopApp/1.0 (contact: support@shopapp.com)"},
         ),
-        cancelToken: currentCancelMoveToken,
+        cancelToken: cancelToken,
       );
 
       PlacesAddresses address = PlacesAddresses.fromJson(

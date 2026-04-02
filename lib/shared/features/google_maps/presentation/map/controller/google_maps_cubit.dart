@@ -7,11 +7,11 @@ import 'package:geolocator/geolocator.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/components/toast.dart';
 import 'package:shopping/shared/features/google_maps/entities/chosen_location_latlng_adn_text_entity.dart';
-import 'package:shopping/shared/features/google_maps/domain/use_cases/get_user_current_position_use_case.dart';
+import 'package:shopping/shared/methods/google_maps_methods/get_place_name/domain/use_cases/get_place_name_use_case.dart';
+import 'package:shopping/shared/methods/google_maps_methods/get_user_current_position/domain/use_cases/get_user_current_position_use_case.dart';
 import 'dart:math' as math;
 import '../../../../../failures/dio_failures.dart';
 import '../../../../../failures/permission_failures.dart';
-import '../../../domain/use_cases/get_place_name_use_case.dart';
 import 'google_maps_states.dart';
 
 class GoogleMapsCubit extends Cubit<GoogleMapsStates> {

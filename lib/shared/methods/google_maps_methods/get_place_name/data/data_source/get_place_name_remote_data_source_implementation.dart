@@ -8,7 +8,7 @@ import 'package:shopping/shared/methods/google_maps_methods/get_place_name/netwo
 
 class GetPlaceNameRemoteDataSourceImplementation
     implements GetPlaceNameRemoteDataSourceAbstraction {
-  final GetPlaceNameFeatureHelper getPlaceNameHelper;
+  final GetPlaceNameHelper getPlaceNameHelper;
 
   GetPlaceNameRemoteDataSourceImplementation({
     required this.getPlaceNameHelper,
@@ -21,8 +21,8 @@ class GetPlaceNameRemoteDataSourceImplementation
   }) async {
     final Either<Failure, String> result = await getPlaceNameHelper
         .getPlaceName(
-          latLng: latLng,
-          currentCancelMoveToken: currentCancelMoveToken,
+          currentLocation: latLng,
+          cancelToken: currentCancelMoveToken,
         );
 
     return result.fold(

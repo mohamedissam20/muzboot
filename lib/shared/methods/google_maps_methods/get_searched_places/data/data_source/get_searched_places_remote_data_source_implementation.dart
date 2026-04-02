@@ -8,7 +8,7 @@ import 'package:shopping/shared/features/google_maps/entities/searched_location_
 
 class GetSearchedPlacesRemoteDataSourceImplementation
     implements GetSearchedPlacesRemoteDataSourceAbstraction {
-  final GetSearchedPlacesFeatureHelper getSearchedPlacesHelper;
+  final GetSearchedPlacesHelper getSearchedPlacesHelper;
 
   GetSearchedPlacesRemoteDataSourceImplementation({
     required this.getSearchedPlacesHelper,

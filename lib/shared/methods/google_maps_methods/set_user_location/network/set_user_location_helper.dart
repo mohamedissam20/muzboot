@@ -7,9 +7,9 @@ import 'package:shopping/shared/network_services/firebase_helpers.dart';
 import 'package:shopping/shared/network_services/server_end_points.dart';
 import 'package:shopping/user/core/shared_entities_and_models/user/user/user_model.dart';
 
-class SetUserLocationFeatureHelper with ToFirestoreValueMixin {
+class SetUserLocationHelper with ToFirestoreValueMixin {
   final Dio dio;
-  SetUserLocationFeatureHelper({required this.dio});
+  SetUserLocationHelper({required this.dio});
 
   Future<Either<Failure, Unit>> setUserLocation({
     required String accessToken,

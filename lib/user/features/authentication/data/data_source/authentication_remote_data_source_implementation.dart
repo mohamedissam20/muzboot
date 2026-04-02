@@ -6,8 +6,8 @@ import 'package:shopping/shared/methods/authentication_methods/delete_fake_auth_
 
 import 'package:shopping/shared/features/authentication/data/authentication_remote_data_source_abstraction.dart';
 import 'package:shopping/shared/methods/authentication_methods/delete_fake_image/network/delete_fake_image_helper.dart';
-import 'package:shopping/shared/methods/authentication_methods/get_likes/network/get_likes_helper.dart';
-import 'package:shopping/shared/methods/authentication_methods/get_user_data/network/get_user_data_helper.dart';
+import 'package:shopping/user/core/methods/get_likes/network/get_likes_helper.dart';
+import 'package:shopping/user/core/methods/get_user_data/network/get_user_data_helper.dart';
 import 'package:shopping/shared/methods/authentication_methods/refresh_token/network/refresh_token_helper.dart';
 import 'package:shopping/shared/methods/authentication_methods/send_email_verification/network/send_email_verification_helper.dart';
 import 'package:shopping/shared/methods/authentication_methods/send_phone_verification/network/send_phone_verification_helper.dart';

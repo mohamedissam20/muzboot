@@ -8,7 +8,7 @@ import 'package:shopping/shared/features/google_maps/models/searched_places_mode
 
 class SetUserLocationRemoteDataSourceImplementation
     implements SetUserLocationRemoteDataSourceAbstraction {
-  final SetUserLocationFeatureHelper setUserLocationHelper;
+  final SetUserLocationHelper setUserLocationHelper;
 
   SetUserLocationRemoteDataSourceImplementation({
     required this.setUserLocationHelper,

@@ -1,12 +1,13 @@
-import 'package:dartz/dartz.dart';
-import 'package:dio/dio.dart';
-import 'package:shopping/shared/failures/failure_abstract_class.dart';
-import 'package:shopping/shared/failures/failure_mapper.dart';
 import 'package:shopping/shared/features/google_maps/models/searched_places_model.dart';
 
-class GetSearchedPlacesFeatureHelper {
+import '../../../../failures/failure_mapper.dart';
+import 'package:dartz/dartz.dart';
+import 'package:dio/dio.dart';
+import '../../../../failures/failure_abstract_class.dart';
+
+class GetSearchedPlacesHelper {
   final Dio dio;
-  GetSearchedPlacesFeatureHelper({required this.dio});
+  GetSearchedPlacesHelper({required this.dio});
 
   Future<Either<Failure, List<LocationModel>>> getSearchedPlaces({
     required String searchText,

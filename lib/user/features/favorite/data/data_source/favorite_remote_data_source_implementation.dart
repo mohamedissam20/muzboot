@@ -4,10 +4,9 @@ import 'package:shopping/user/features/favorite/data/data_source/favorite_remote
 
 import '../../../../../shared/failures/failure_abstract_class.dart';
 import '../../../../../shared/failures/failure_mapper.dart';
-import '../../../../../shared/features/get_item/data/get_item_remote_data_source_abstraction.dart';
 import '../../../../../shared/network_services/delete_fake_like_helper.dart';
-import 'package:shopping/shared/methods/get_offer/network/get_offer_helper.dart';
-import 'package:shopping/shared/methods/get_product/network/get_product_helper.dart';
+import 'package:shopping/user/features/favorite/data/network/get_offer_helper.dart';
+import 'package:shopping/user/features/favorite/data/network/get_product_helper.dart';
 import '../../../../../shared/shared_entities_and_models/address_headers/address_headers_abstract_class.dart';
 import '../../../../../shared/shared_entities_and_models/address_headers/offer/offer_address_headers_model.dart';
 import '../../../../../shared/shared_entities_and_models/address_headers/product/product_address_headers_model.dart';
@@ -15,9 +14,7 @@ import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_with
 import 'package:shopping/shared/shared_entities_and_models/item/product/product_with_real_values.dart';
 
 class FavoriteRemoteDataSourceImplementation
-    implements
-        FavoriteRemoteDataSourceAbstraction,
-        GetItemRemoteDataSourceAbstraction {
+    implements FavoriteRemoteDataSourceAbstraction {
   final DeleteFakeLikeHelper deleteFakeLikeHelper;
   final GetProductHelper getProductHelper;
   final GetOfferHelper getOfferHelper;
@@ -64,7 +61,8 @@ class FavoriteRemoteDataSourceImplementation
 
     return result.fold(
       (Failure failure) => throw FailureMapper.toException(failure),
-      (OfferWithRealProductsValues offer) => offer,
+      (OfferWithRealProductsValues offerWithRealProductsValues) =>
+          offerWithRealProductsValues,
     );
   }
 
@@ -83,7 +81,7 @@ class FavoriteRemoteDataSourceImplementation
 
     return result.fold(
       (Failure failure) => throw FailureMapper.toException(failure),
-      (ProductWithRealValues product) => product,
+      (ProductWithRealValues productWithRealValues) => productWithRealValues,
     );
   }
 }
