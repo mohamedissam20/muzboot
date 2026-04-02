@@ -651,8 +651,8 @@ class CreateBrandScreen extends StatelessWidget {
                                                                             if (resilt !=
                                                                                     null &&
                                                                                 resilt
-                                                                                    is ChosenLocationLatLngAndText) {
-                                                                              final ChosenLocationLatLngAndText
+                                                                                    is ChosenLocationLatLngAndTextEntity) {
+                                                                              final ChosenLocationLatLngAndTextEntity
                                                                               setModel = resilt;
                                                                               cubit.brandLocation = setModel.latLngLocation;
                                                                               cubit.selectLocation(

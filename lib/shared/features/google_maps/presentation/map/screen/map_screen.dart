@@ -18,16 +18,18 @@ import '../../../../../components/loading_dialog.dart';
 import '../controller/google_maps_cubit.dart';
 import '../controller/google_maps_states.dart';
 
-class ChosenLocationLatLngAndText {
+class ChosenLocationLatLngAndTextEntity {
   final LatLng latLngLocation;
   final String textLocation;
 
-  ChosenLocationLatLngAndText(this.latLngLocation, this.textLocation);
+  ChosenLocationLatLngAndTextEntity(this.latLngLocation, this.textLocation);
 }
 
 class MapScreen extends StatelessWidget {
   final LatLng? initialLocation;
-  final Future<Either<Failure, Unit>> Function(ChosenLocationLatLngAndText)?
+  final Future<Either<Failure, Unit>> Function(
+    ChosenLocationLatLngAndTextEntity,
+  )?
   onSetLocation;
   const MapScreen({
     super.key,
@@ -109,7 +111,7 @@ class MapScreen extends StatelessWidget {
           }
         } else if (state is SetUserLocation) {
           listenerContext.pop(
-            ChosenLocationLatLngAndText(
+            ChosenLocationLatLngAndTextEntity(
               state.userLocation,
               state.userTextLocation,
             ),

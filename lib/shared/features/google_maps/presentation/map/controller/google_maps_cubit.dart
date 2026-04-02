@@ -1,20 +1,13 @@
 import 'dart:async';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:shopping/user/core/constants.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/components/toast.dart';
-import 'package:shopping/user/core/shared_entities_and_models/user/user/user_entity.dart';
-import 'package:shopping/shared/features/google_maps/domain/entities/searched_location_entity.dart';
 import 'package:shopping/shared/features/google_maps/domain/use_cases/get_user_current_position_use_case.dart';
 import 'dart:math' as math;
-import 'package:permission_handler/permission_handler.dart' as app_settings;
-import 'package:shopping/shared/features/google_maps/domain/use_cases/set_user_location_use_case.dart';
-import '../../../../../app_constants.dart';
 import '../../../../../failures/dio_failures.dart';
 import '../../../../../failures/permission_failures.dart';
 import '../../../domain/use_cases/get_place_name_use_case.dart';
@@ -24,12 +17,10 @@ import 'google_maps_states.dart';
 class GoogleMapsCubit extends Cubit<GoogleMapsStates> {
   final GetPlaceNameUseCase getPlaceNameUseCase;
   final GetUserCurrentPositionUseCase getUserCurrentPositionUseCase;
-  final SetUserLocationUseCase setUserLocationUseCase;
 
   GoogleMapsCubit({
     required this.getPlaceNameUseCase,
     required this.getUserCurrentPositionUseCase,
-    required this.setUserLocationUseCase,
   }) : super(GoogleMapsStates.initial());
 
   CancelToken? onSetLocationCancelToken;
@@ -225,97 +216,9 @@ class GoogleMapsCubit extends Cubit<GoogleMapsStates> {
   void handleBackFromSearch(selectedPlacePosition) => mapController!
       .animateCamera(CameraUpdate.newLatLngZoom(selectedPlacePosition, 18));
 
-  // Future<void> setUserLocation({
-  //   required String userLocationName,
-  //   required LatLng userLocation,
-  // })async {
-  //
-  //   emit(state.copyWith(loadingToSetLocation: true,),);
-  //
-  //   try{
-  //     if(user != null)
-  //     {
-  //       await setUserLocation(userLocationName: userLocationName, userLocation: userLocation);
-  //       user!.userLat = userLocation.latitude;
-  //       user!.userLng = userLocation.longitude;
-  //       user!.userWrittenLocation = userLocationName;
-  //       emit(SetUserLocation(previousState: state));
-  //     }
-  //     else
-  //     {
-  //       userLocation = LatLng(userLocation.latitude, userLocation.longitude);
-  //       userLocationName = userLocationName;
-  //       emit(SetUserLocation(previousState: state));
-  //     }
-  //   }
-  //   on TimeoutException
-  //   {
-  //     showToast(text: ToastTexts.weakInternetConnection, state: ToastStates.error);
-  //     emit(state.copyWith(loadingToSetLocation: false,),);
-  //   }
-  //   on FirebaseException catch (e)
-  //   {
-  //     if(e.code == "unavailable")
-  //     {
-  //       showToast(text: ToastTexts.noInternetConnection, state: ToastStates.error);
-  //     }
-  //     else
-  //     {
-  //       showToast(text: ToastTexts.serverError, state: ToastStates.error);
-  //     }
-  //
-  //     emit(state.copyWith(loadingToSetLocation: false,),);
-  //
-  //   }
-  //   catch (e)
-  //   {
-  //     if(e is !StateError)
-  //     {
-  //       showToast(text: ToastTexts.somethingWentError, state: ToastStates.error);
-  //       emit(state.copyWith(loadingToSetLocation: false,),);
-  //     }
-  //   }
-  // }
-
-  void showLocationDialog({
-    required BuildContext context,
-    required bool isPermissionDialog,
-  }) {
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: Text(
-          isPermissionDialog
-              ? "Permission Required"
-              : "Location Services Disabled",
-        ),
-        content: Text(
-          isPermissionDialog
-              ? "Location permissions are permanently denied. Please enable them from the app settings."
-              : "Please enable location services in Settings.",
-        ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-            },
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-              app_settings.openAppSettings();
-            },
-            child: const Text('Open Settings'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> setUserLocation({
+  Future<void> setLocation({
     required Future<Either<Failure, Unit>> Function(
-      ChosenLocationLatLngAndText,
+      ChosenLocationLatLngAndTextEntity,
     )?
     onSetLocationUseCase,
   }) async {
@@ -336,17 +239,17 @@ class GoogleMapsCubit extends Cubit<GoogleMapsStates> {
       onSetLocationCancelToken = CancelToken();
 
       final Either<Failure, Unit> settingUserLocationResult =
-          await googleMapScreenModel.onSetLocation!.call(
-            ChosenLocationLatLngAndText(currentLocation!, state.hintText),
+          await onSetLocationUseCase.call(
+            ChosenLocationLatLngAndTextEntity(currentLocation!, state.hintText),
           );
 
-      settingUserLocationResult.fold(
+      return settingUserLocationResult.fold(
         (Failure failure) {
           showToast(text: failure.message, state: ToastStates.error);
-          emit(state.copyWith(isSettingLocation: false));
+          return emit(state.copyWith(isSettingLocation: false));
         },
         (_) {
-          emit(
+          return emit(
             SetUserLocation(
               previousState: state,
               userLocation: currentLocation!,

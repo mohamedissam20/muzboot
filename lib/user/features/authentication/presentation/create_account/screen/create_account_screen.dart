@@ -581,7 +581,7 @@ class CreateAccountScreen extends StatelessWidget {
                                                                   if (result !=
                                                                           null &&
                                                                       result
-                                                                          is ChosenLocationLatLngAndText) {
+                                                                          is ChosenLocationLatLngAndTextEntity) {
                                                                     cubit.selectLocation(
                                                                       selectedLocation:
                                                                           result

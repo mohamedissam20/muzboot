@@ -370,7 +370,7 @@ class HomeLayout extends StatelessWidget {
 
                                               if (result != null &&
                                                   result
-                                                      is ChosenLocationLatLngAndText) {
+                                                      is ChosenLocationLatLngAndTextEntity) {
                                                 cubit.setUserLocation(
                                                   writtenLocation:
                                                       result.textLocation,
