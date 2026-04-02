@@ -12,8 +12,8 @@ import 'package:shopping/shared/shared_entities_and_models/item/product/product_
 import 'package:shopping/shared/shared_entities_and_models/item/real_values_abstract_class.dart';
 
 import '../../../../../shared/failures/failure_abstract_class.dart';
-import 'package:shopping/shared/features/methods/get_offer/network/get_offer_helper.dart';
-import 'package:shopping/shared/features/methods/get_product/network/get_product_helper.dart';
+import 'package:shopping/shared/components/methods/get_offer/network/get_offer_helper.dart';
+import 'package:shopping/shared/components/methods/get_product/network/get_product_helper.dart';
 import 'package:shopping/shared/shared_entities_and_models/address_headers/product/product_address_headers_model.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/product/product_with_real_values.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_with_real_products_values.dart';

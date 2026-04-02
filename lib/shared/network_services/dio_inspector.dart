@@ -8,7 +8,7 @@ import '../app_constants.dart';
 import '../failures/dio_failures.dart';
 import '../failures/failure_abstract_class.dart';
 import '../failures/failure_mapper.dart';
-import '../features/methods/authentication_methods/refresh_token/network/refresh_token_helper.dart';
+import '../components/methods/authentication_methods/refresh_token/network/refresh_token_helper.dart';
 import '../services/secure_storage_helper.dart';
 import '../components/toast.dart';
 
