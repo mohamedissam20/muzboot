@@ -1,5 +1,5 @@
 import 'package:dartz/dartz.dart';
-import '../features/google_maps/domain/entities/move_place_entity.dart';
+import '../features/google_maps/entities/move_place_entity.dart';
 import 'package:dio/dio.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';

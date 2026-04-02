@@ -9,7 +9,7 @@ import 'package:shopping/shared/shared_entities_and_models/item/product/product_
 
 import '../../../../../shared/failures/failure_abstract_class.dart';
 import '../../../../../shared/failures/failure_mapper.dart';
-import '../../../../../shared/components/methods/brand_methods/get_categories/network/get_categories_helper.dart';
+import '../../../../../shared/methods/brand_methods/get_categories/network/get_categories_helper.dart';
 
 class AddProductRemoteDataSourceImplementation
     implements AddProductRemoteDataSourceAbstraction {

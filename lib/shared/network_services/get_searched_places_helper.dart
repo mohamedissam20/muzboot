@@ -1,4 +1,4 @@
-import 'package:shopping/shared/features/google_maps/data/models/searched_places_model.dart';
+import 'package:shopping/shared/features/google_maps/models/searched_places_model.dart';
 
 import '../failures/failure_mapper.dart';
 import 'package:dartz/dartz.dart';

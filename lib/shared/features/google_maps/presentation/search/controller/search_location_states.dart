@@ -1,9 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import '../../../domain/entities/searched_location_entity.dart';
+import '../../../entities/searched_location_entity.dart';
 
 class SearchLocationStates extends Equatable {
-
   final List<LocationEntity> searchedPlaces;
   final bool loadingSearchList;
   final String resultText;
@@ -16,9 +15,9 @@ class SearchLocationStates extends Equatable {
 
   factory SearchLocationStates.initial() {
     return SearchLocationStates(
-      searchedPlaces : [],
-      loadingSearchList : false,
-      resultText: 'type to get places'
+      searchedPlaces: [],
+      loadingSearchList: false,
+      resultText: 'type to get places',
     );
   }
 
@@ -35,11 +34,7 @@ class SearchLocationStates extends Equatable {
   }
 
   @override
-  List<Object?> get props => [
-    searchedPlaces,
-    loadingSearchList,
-    resultText,
-  ];
+  List<Object?> get props => [searchedPlaces, loadingSearchList, resultText];
 }
 
 class GoToSearchedPlace extends SearchLocationStates {
@@ -48,9 +43,8 @@ class GoToSearchedPlace extends SearchLocationStates {
     required SearchLocationStates previousState,
     required this.searchedPlacePosition,
   }) : super(
-    searchedPlaces : previousState.searchedPlaces,
-    loadingSearchList : previousState.loadingSearchList,
-    resultText: previousState.resultText,
-  );
+         searchedPlaces: previousState.searchedPlaces,
+         loadingSearchList: previousState.loadingSearchList,
+         resultText: previousState.resultText,
+       );
 }
-

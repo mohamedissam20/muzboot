@@ -5,7 +5,7 @@ import 'package:shopping/shared/network_services/firebase_helpers.dart';
 import 'package:shopping/shared/network_services/server_end_points.dart';
 
 import '../../user/core/shared_entities_and_models/user/user/user_model.dart';
-import '../features/google_maps/data/models/searched_places_model.dart';
+import '../features/google_maps/models/searched_places_model.dart';
 import '../failures/failure_mapper.dart';
 
 class SetUserLocationHelper with ToFirestoreValueMixin {

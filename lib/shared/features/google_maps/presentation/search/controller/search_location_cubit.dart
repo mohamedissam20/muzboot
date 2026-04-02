@@ -7,7 +7,7 @@ import 'package:shopping/shared/failures/dio_failures.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/features/google_maps/domain/use_cases/get_searched_places_use_case.dart';
 import 'package:shopping/shared/features/google_maps/presentation/search/controller/search_location_states.dart';
-import '../../../domain/entities/searched_location_entity.dart';
+import '../../../entities/searched_location_entity.dart';
 
 class SearchLocationCubit extends Cubit<SearchLocationStates> {
   final GetSearchedPlacesUseCase getSearchedPlacesUseCase;
