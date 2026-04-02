@@ -1,7 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
-import 'package:shopping/shared/methods/authentication_methods/set_pin/domain/repository_abstraction/set_pin_repo_abstraction.dart';
+import 'package:shopping/user/core/methods/set_pin/domain/repository_abstraction/set_pin_repo_abstraction.dart';
 
 class SetPinUseCase {
   final SetPinRepoAbstraction repoAbstraction;

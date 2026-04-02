@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'package:shopping/shared/methods/authentication_methods/check_email_existence/network/check_email_existence_helper.dart';
 import 'package:shopping/shared/methods/authentication_methods/check_phone_existence/network/check_phone_existence_helper.dart';
-import 'package:shopping/shared/methods/authentication_methods/create_account/network/create_account_helper.dart';
+import 'package:shopping/user/core/methods/create_account/network/create_account_helper.dart';
 import 'package:shopping/shared/methods/authentication_methods/delete_fake_auth_account/network/delete_fake_auth_account_helper.dart';
 
 import 'package:shopping/shared/features/authentication/data/authentication_remote_data_source_abstraction.dart';
@@ -12,7 +12,7 @@ import 'package:shopping/shared/methods/authentication_methods/refresh_token/net
 import 'package:shopping/shared/methods/authentication_methods/send_email_verification/network/send_email_verification_helper.dart';
 import 'package:shopping/shared/methods/authentication_methods/send_phone_verification/network/send_phone_verification_helper.dart';
 import 'package:shopping/shared/methods/authentication_methods/send_reset_password_email/network/send_reset_password_email_helper.dart';
-import 'package:shopping/shared/methods/authentication_methods/set_pin/network/set_pin_helper.dart';
+import 'package:shopping/user/core/methods/set_pin/network/set_pin_helper.dart';
 import 'package:shopping/shared/methods/authentication_methods/login_with_email_and_password/network/login_helper.dart';
 import 'package:shopping/user/core/shared_entities_and_models/user/user/user_model.dart';
 import 'package:dartz/dartz.dart';

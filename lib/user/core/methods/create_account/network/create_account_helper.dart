@@ -4,8 +4,8 @@ import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/failures/failure_mapper.dart';
 import 'package:shopping/shared/network_services/firebase_helpers.dart';
 import 'package:shopping/shared/network_services/upload_image_mixin.dart';
-import '../../../../shared_entities_and_models/login_or_sign_up/login_or_sign_up_result_model.dart';
-import '../../../../../user/core/shared_entities_and_models/user/user/user_model.dart';
+import '../../../../../shared/shared_entities_and_models/login_or_sign_up/login_or_sign_up_result_model.dart';
+import '../../../shared_entities_and_models/user/user/user_model.dart';
 import 'package:shopping/shared/network_services/server_end_points.dart';
 import 'package:dartz/dartz.dart';
 

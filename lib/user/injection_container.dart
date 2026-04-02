@@ -8,7 +8,7 @@ import 'package:shopping/shared/network_services/remove_from_cart_helper.dart';
 import 'package:shopping/shared/text_form_fields/conditional_email/controller/conditional_email_form_field_cubit.dart';
 import 'package:shopping/user/core/app_cubit/presentation/controller/app_cubit.dart';
 import 'package:shopping/shared/methods/authentication_methods/check_email_existence/network/check_email_existence_helper.dart';
-import 'package:shopping/shared/methods/authentication_methods/create_account/network/create_account_helper.dart';
+import 'package:shopping/user/core/methods/create_account/network/create_account_helper.dart';
 import 'package:shopping/shared/methods/authentication_methods/delete_fake_auth_account/network/delete_fake_auth_account_helper.dart';
 import 'package:shopping/shared/network_services/delete_fake_like_helper.dart';
 import 'package:shopping/shared/services/location_services/location_helper.dart';
@@ -104,7 +104,7 @@ import '../shared/methods/authentication_methods/login_with_email_and_password/n
 import '../shared/methods/authentication_methods/refresh_token/network/refresh_token_helper.dart';
 import '../shared/methods/authentication_methods/send_email_verification/network/send_email_verification_helper.dart';
 import '../shared/methods/authentication_methods/send_phone_verification/network/send_phone_verification_helper.dart';
-import '../shared/methods/authentication_methods/set_pin/network/set_pin_helper.dart';
+import 'core/methods/set_pin/network/set_pin_helper.dart';
 import '../shared/services/cache_helper.dart';
 import '../shared/features/authentication/domain/use_cases/check_phone_existing_use_case.dart';
 import '../shared/features/authentication/domain/use_cases/create_account_use_case.dart';

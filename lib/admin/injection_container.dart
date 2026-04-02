@@ -25,6 +25,18 @@ import 'package:shopping/shared/methods/authentication_methods/check_phone_exist
 import 'package:shopping/shared/methods/authentication_methods/check_phone_existence/domain/repository_abstraction/check_phone_existence_repo_abstraction.dart';
 import 'package:shopping/shared/methods/authentication_methods/check_phone_existence/domain/use_cases/check_phone_existence_use_case.dart';
 import 'package:shopping/shared/methods/authentication_methods/check_phone_existence/network/check_phone_existence_helper.dart';
+import 'package:shopping/shared/methods/authentication_methods/delete_account/data/data_source/delete_account_remote_data_source_abstraction.dart';
+import 'package:shopping/shared/methods/authentication_methods/delete_account/data/data_source/delete_account_remote_data_source_implementation.dart';
+import 'package:shopping/shared/methods/authentication_methods/delete_account/data/repository_implementation/delete_account_repo_implementation.dart';
+import 'package:shopping/shared/methods/authentication_methods/delete_account/domain/repository_abstraction/delete_account_repository_abstraction.dart';
+import 'package:shopping/shared/methods/authentication_methods/delete_account/domain/use_cases/delete_account_use_case.dart';
+import 'package:shopping/shared/methods/authentication_methods/delete_account/network/delete_account_helper.dart';
+import 'package:shopping/shared/methods/authentication_methods/login_with_email_and_password/data/data_source/login_with_email_and_password_remote_data_source_abstraction.dart';
+import 'package:shopping/shared/methods/authentication_methods/login_with_email_and_password/data/data_source/login_with_email_and_password_remote_data_source_implementation.dart';
+import 'package:shopping/shared/methods/authentication_methods/login_with_email_and_password/data/repository_implementation/login_with_email_and_password_repo_implementation.dart';
+import 'package:shopping/shared/methods/authentication_methods/login_with_email_and_password/domain/repository_abstraction/login_with_email_and_password_repo_abstraction.dart';
+import 'package:shopping/shared/methods/authentication_methods/login_with_email_and_password/domain/use_cases/login_with_email_and_password_use_case.dart';
+import 'package:shopping/shared/methods/authentication_methods/login_with_email_and_password/network/login_helper.dart';
 import 'package:shopping/shared/methods/brand_methods/get_brand_offers/data/data_source/get_brand_offers_remote_data_source_abstraction.dart';
 import 'package:shopping/shared/methods/brand_methods/get_brand_offers/data/data_source/get_brand_offers_remote_data_source_implementation.dart';
 import 'package:shopping/shared/methods/brand_methods/get_brand_offers/data/repository_implementation/get_brand_offers_repo_implementation.dart';
@@ -102,7 +114,30 @@ import '../shared/methods/brand_methods/get_categories/network/get_categories_he
 import '../shared/methods/brand_methods/get_category_products/network/get_category_products_helper.dart';
 import '../shared/methods/get_searched_products_and_offers/network/get_searched_products_and_offers_helper.dart';
 import '../shared/methods/brand_methods/load_more_category_products/network/load_more_category_products_helper.dart';
-import '../shared/methods/authentication_methods/refresh_token/network/refresh_token_helper.dart';
+import 'package:shopping/shared/methods/authentication_methods/refresh_token/data/data_source/refresh_token_remote_data_source_abstraction.dart';
+import 'package:shopping/shared/methods/authentication_methods/refresh_token/data/data_source/refresh_token_remote_data_source_implementation.dart';
+import 'package:shopping/shared/methods/authentication_methods/refresh_token/data/repository_implementation/refresh_token_repo_implementation.dart';
+import 'package:shopping/shared/methods/authentication_methods/refresh_token/domain/repository_abstraction/refresh_token_repo_abstraction.dart';
+import 'package:shopping/shared/methods/authentication_methods/refresh_token/domain/use_cases/refresh_token_use_case.dart';
+import 'package:shopping/shared/methods/authentication_methods/refresh_token/network/refresh_token_helper.dart';
+import 'package:shopping/shared/methods/authentication_methods/send_email_verification/data/data_source/send_email_verification_remote_data_source_abstraction.dart';
+import 'package:shopping/shared/methods/authentication_methods/send_email_verification/data/data_source/send_email_verification_remote_data_source_implementation.dart';
+import 'package:shopping/shared/methods/authentication_methods/send_email_verification/data/repository_implementation/send_email_verification_repo_implementation.dart';
+import 'package:shopping/shared/methods/authentication_methods/send_email_verification/domain/repository_abstraction/send_email_verification_repo_abstraction.dart';
+import 'package:shopping/shared/methods/authentication_methods/send_email_verification/domain/use_cases/send_email_verification_use_case.dart';
+import 'package:shopping/shared/methods/authentication_methods/send_email_verification/network/send_email_verification_helper.dart';
+import 'package:shopping/shared/methods/authentication_methods/send_phone_verification/data/data_source/send_phone_verification_remote_data_source_abstraction.dart';
+import 'package:shopping/shared/methods/authentication_methods/send_phone_verification/data/data_source/send_phone_verification_remote_data_source_implementation.dart';
+import 'package:shopping/shared/methods/authentication_methods/send_phone_verification/data/repository_implementation/send_phone_verification_repo_implementation.dart';
+import 'package:shopping/shared/methods/authentication_methods/send_phone_verification/domain/repository_abstraction/send_phone_verification_repo_abstraction.dart';
+import 'package:shopping/shared/methods/authentication_methods/send_phone_verification/domain/use_cases/send_phone_verification_use_case.dart';
+import 'package:shopping/shared/methods/authentication_methods/send_phone_verification/network/send_phone_verification_helper.dart';
+import 'package:shopping/shared/methods/authentication_methods/send_reset_password_email/data/data_source/send_reset_password_email_remote_data_source_abstraction.dart';
+import 'package:shopping/shared/methods/authentication_methods/send_reset_password_email/data/data_source/send_reset_password_email_remote_data_source_implementation.dart';
+import 'package:shopping/shared/methods/authentication_methods/send_reset_password_email/data/repository_implementation/send_reset_password_email_repo_implementation.dart';
+import 'package:shopping/shared/methods/authentication_methods/send_reset_password_email/domain/repository_abstraction/send_reset_password_email_repo_abstraction.dart';
+import 'package:shopping/shared/methods/authentication_methods/send_reset_password_email/domain/use_cases/send_reset_password_email_use_case.dart';
+import 'package:shopping/shared/methods/authentication_methods/send_reset_password_email/network/send_reset_password_email_helper.dart';
 import '../shared/services/cache_helper.dart';
 import '../shared/services/get_images_helper.dart';
 import '../shared/components/loading_dialog.dart';
@@ -138,7 +173,7 @@ Future<void> init() async {
 
   /// AUTHENTICATION METHODS
 
-  /// 1- Check email existence
+  /// 1- Check Email Existence
 
   sl.registerLazySingleton<CheckEmailExistenceUseCase>(
     () => CheckEmailExistenceUseCase(
@@ -163,7 +198,7 @@ Future<void> init() async {
     () => CheckEmailExistenceHelper(dio: sl<Dio>()),
   );
 
-  /// check phone existence
+  /// check Phone Existence
 
   sl.registerLazySingleton<CheckPhoneExistenceUseCase>(
     () => CheckPhoneExistenceUseCase(
@@ -188,7 +223,150 @@ Future<void> init() async {
     () => CheckPhoneExistenceHelper(dio: sl<Dio>()),
   );
 
-  /// 3-
+  /// 3- Delete Account
+
+  sl.registerLazySingleton<DeleteAccountUseCase>(
+    () => DeleteAccountUseCase(repo: sl<DeleteAccountRepoAbstraction>()),
+  );
+
+  sl.registerLazySingleton<DeleteAccountRepoAbstraction>(
+    () => DeleteAccountRepoImplementation(
+      remoteDataSource: sl<DeleteAccountRemoteDataSourceAbstraction>(),
+    ),
+  );
+
+  sl.registerLazySingleton<DeleteAccountRemoteDataSourceAbstraction>(
+    () => DeleteAccountRemoteDataSourceImplementation(
+      helper: sl<DeleteAccountHelper>(),
+    ),
+  );
+
+  sl.registerLazySingleton<DeleteAccountHelper>(
+    () => DeleteAccountHelper(dio: sl<Dio>()),
+  );
+
+  /// Login With Email And Password
+
+  sl.registerLazySingleton<LoginWithEmailAndPasswordUseCase>(
+    () => LoginWithEmailAndPasswordUseCase(
+      repoAbstraction: sl<LoginWithEmailAndPasswordRepoAbstraction>(),
+    ),
+  );
+
+  sl.registerLazySingleton<LoginWithEmailAndPasswordRepoAbstraction>(
+    () => LoginWithEmailAndPasswordRepoImplementation(
+      remoteDataSourceAbstraction:
+          sl<LoginWithEmailAndPasswordRemoteDataSourceAbstraction>(),
+    ),
+  );
+
+  sl.registerLazySingleton<
+    LoginWithEmailAndPasswordRemoteDataSourceAbstraction
+  >(
+    () => LoginWithEmailAndPasswordRemoteDataSourceImplementation(
+      loginHelper: sl<LoginHelper>(),
+    ),
+  );
+
+  sl.registerLazySingleton<LoginHelper>(() => LoginHelper(dio: sl<Dio>()));
+
+  /// Refresh Token
+
+  sl.registerLazySingleton<RefreshTokenUseCase>(
+    () => RefreshTokenUseCase(repoAbstraction: sl<RefreshTokenRepoAbstraction>()),
+  );
+
+  sl.registerLazySingleton<RefreshTokenRepoAbstraction>(
+    () => RefreshTokenRepoImplementation(
+      remoteDataSourceAbstraction:
+          sl<RefreshTokenRemoteDataSourceAbstraction>(),
+    ),
+  );
+
+  sl.registerLazySingleton<RefreshTokenRemoteDataSourceAbstraction>(
+    () => RefreshTokenRemoteDataSourceImplementation(
+      refreshTokenHelper: sl<RefreshTokenHelper>(),
+    ),
+  );
+
+  sl.registerLazySingleton<RefreshTokenHelper>(
+    () => RefreshTokenHelper(dio: sl<Dio>()),
+  );
+
+  /// Send Email Verification
+
+  sl.registerLazySingleton<SendEmailVerificationUseCase>(
+    () => SendEmailVerificationUseCase(
+      repoAbstraction: sl<SendEmailVerificationRepoAbstraction>(),
+    ),
+  );
+
+  sl.registerLazySingleton<SendEmailVerificationRepoAbstraction>(
+    () => SendEmailVerificationRepoImplementation(
+      remoteDataSourceAbstraction:
+          sl<SendEmailVerificationRemoteDataSourceAbstraction>(),
+    ),
+  );
+
+  sl.registerLazySingleton<SendEmailVerificationRemoteDataSourceAbstraction>(
+    () => SendEmailVerificationRemoteDataSourceImplementation(
+      sendEmailVerificationHelper: sl<SendEmailVerificationHelper>(),
+    ),
+  );
+
+  sl.registerLazySingleton<SendEmailVerificationHelper>(
+    () => SendEmailVerificationHelper(dio: sl<Dio>()),
+  );
+
+  /// Send Phone Verification
+
+  sl.registerLazySingleton<SendPhoneVerificationUseCase>(
+    () => SendPhoneVerificationUseCase(
+      repoAbstraction: sl<SendPhoneVerificationRepoAbstraction>(),
+    ),
+  );
+
+  sl.registerLazySingleton<SendPhoneVerificationRepoAbstraction>(
+    () => SendPhoneVerificationRepoImplementation(
+      remoteDataSourceAbstraction:
+          sl<SendPhoneVerificationRemoteDataSourceAbstraction>(),
+    ),
+  );
+
+  sl.registerLazySingleton<SendPhoneVerificationRemoteDataSourceAbstraction>(
+    () => SendPhoneVerificationRemoteDataSourceImplementation(
+      sendPhoneVerificationHelper: sl<SendPhoneVerificationHelper>(),
+    ),
+  );
+
+  sl.registerLazySingleton<SendPhoneVerificationHelper>(
+    () => SendPhoneVerificationHelper(dio: sl<Dio>()),
+  );
+
+  /// Send Reset Password Email
+
+  sl.registerLazySingleton<SendResetPasswordEmailUseCase>(
+    () => SendResetPasswordEmailUseCase(
+      repoAbstraction: sl<SendResetPasswordEmailRepoAbstraction>(),
+    ),
+  );
+
+  sl.registerLazySingleton<SendResetPasswordEmailRepoAbstraction>(
+    () => SendResetPasswordEmailRepoImplementation(
+      remoteDataSourceAbstraction:
+          sl<SendResetPasswordEmailRemoteDataSourceAbstraction>(),
+    ),
+  );
+
+  sl.registerLazySingleton<SendResetPasswordEmailRemoteDataSourceAbstraction>(
+    () => SendResetPasswordEmailRemoteDataSourceImplementation(
+      sendResetPasswordEmailHelper: sl<SendResetPasswordEmailHelper>(),
+    ),
+  );
+
+  sl.registerLazySingleton<SendResetPasswordEmailHelper>(
+    () => SendResetPasswordEmailHelper(dio: sl<Dio>()),
+  );
 
   /// BRAND METHODS
 
