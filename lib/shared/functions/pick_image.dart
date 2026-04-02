@@ -130,11 +130,11 @@ Future<void> getImage({
 }
 
 /// Global permission dialog runner (usually called from BlocListener).
-void showPermissionDialog({
+Future<void> showPermissionDialog({
   required BuildContext context,
   required ImageSource imageSource,
-}) {
-  showAppDialog(
+}) async {
+  final bool? result = await showAppDialog(
     context: context,
     title: imageSource == ImageSource.camera
         ? "Camera Permission Required"
@@ -144,8 +144,11 @@ void showPermissionDialog({
         : "Please enable gallery access from settings to choose images.",
     type: DialogType.warning,
     confirmText: "Open Settings",
-    onConfirm: () => app_settings.openAppSettings(),
   );
+
+  if (result == true) {
+    await app_settings.openAppSettings();
+  }
 }
 
 /// Private helper widget for source options.
