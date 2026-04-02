@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:shopping/shared/shared_entities_and_models/address_headers/address_headers_abstract_class.dart';
 
 class UserEntity extends Equatable {
   static const _unset = Object();
@@ -44,7 +45,7 @@ class UserEntity extends Equatable {
     Object? pin = _unset,
     String? countryKey,
     String? countryCode,
-  }){
+  }) {
     return UserEntity(
       firstname: firstname ?? this.firstname,
       lastname: lastname ?? this.lastname,

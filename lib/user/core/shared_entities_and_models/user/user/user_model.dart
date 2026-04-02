@@ -1,7 +1,6 @@
 import 'package:shopping/user/core/shared_entities_and_models/user/user/user_entity.dart';
 
-class UserModel extends UserEntity
-{
+class UserModel extends UserEntity {
   static const String firstnameEndPoint = "user_firstname";
   static const String lastnameEndPoint = "user_lastname";
   static const String phoneEndPoint = "user_phone";
@@ -31,7 +30,6 @@ class UserModel extends UserEntity
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
-
     return UserModel(
       firstname: json[firstnameEndPoint],
       lastname: json[lastnameEndPoint],
@@ -64,5 +62,4 @@ class UserModel extends UserEntity
       countryCodeEndPoint: countryCode,
     };
   }
-
 }
