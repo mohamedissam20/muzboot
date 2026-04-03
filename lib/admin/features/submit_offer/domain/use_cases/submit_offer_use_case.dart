@@ -4,9 +4,17 @@ import 'package:shopping/admin/features/submit_offer/domain/repository_abstracti
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_entity.dart';
 
-class SubmitOfferUseCase{
+class SubmitOfferUseCase {
   final SubmitOfferRepositoryAbstraction repositoryAbstraction;
   const SubmitOfferUseCase({required this.repositoryAbstraction});
 
-  Future<Either<Failure,Unit>> call({required String? accessToken,required OfferEntity offerEntity,required CancelToken cancelToken,})=>repositoryAbstraction.submitOffer(accessToken: accessToken, offerEntity: offerEntity, cancelToken: cancelToken);
+  Future<Either<Failure, Unit>> call({
+    required String? accessToken,
+    required OfferEntity offerEntity,
+    required CancelToken cancelToken,
+  }) => repositoryAbstraction.submitOffer(
+    accessToken: accessToken,
+    offerEntity: offerEntity,
+    cancelToken: cancelToken,
+  );
 }

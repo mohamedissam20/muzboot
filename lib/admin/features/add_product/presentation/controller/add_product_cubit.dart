@@ -526,7 +526,7 @@ class AddProductCubit extends Cubit<AddProductStates> {
       }
     }
 
-    // TODO: check if product name repeated
+    // TODO: check if product name is repeated
     if (true) {
       isAllFieldsValid = false;
     }

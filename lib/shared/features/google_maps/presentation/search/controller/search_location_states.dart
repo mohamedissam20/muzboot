@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import '../../../entities/searched_location_entity.dart';
+import '../../../domain/entities/searched_location_entity.dart';
 
 class SearchLocationStates extends Equatable {
   final List<LocationEntity> searchedPlaces;

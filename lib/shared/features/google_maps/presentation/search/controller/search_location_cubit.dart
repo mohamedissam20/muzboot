@@ -5,9 +5,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/shared/failures/dio_failures.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
+import 'package:shopping/shared/features/google_maps/domain/use_cases/get_searched_places_use_case.dart';
 import 'package:shopping/shared/features/google_maps/presentation/search/controller/search_location_states.dart';
-import 'package:shopping/shared/methods/google_maps_methods/get_searched_places/domain/use_cases/get_searched_places_use_case.dart';
-import '../../../entities/searched_location_entity.dart';
+import '../../../domain/entities/searched_location_entity.dart';
 
 class SearchLocationCubit extends Cubit<SearchLocationStates> {
   final GetSearchedPlacesUseCase getSearchedPlacesUseCase;

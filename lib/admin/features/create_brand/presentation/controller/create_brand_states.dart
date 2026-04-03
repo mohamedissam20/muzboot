@@ -1,14 +1,12 @@
 import 'dart:io';
 
 import 'package:equatable/equatable.dart';
-import 'package:shopping/shared/app_constants.dart';
 
 import '../../../set_delivery_zones/controller/set_delivery_zones_states.dart';
 
 class CreateBrandStates extends Equatable {
   static const _unset = Object();
 
-  final LoadingState startLoading;
   final bool submitting;
   final File? mainImage;
   final File? coverImage;
@@ -24,7 +22,6 @@ class CreateBrandStates extends Equatable {
   final List<DeliveryZone> deliveryZones;
 
   const CreateBrandStates({
-    required this.startLoading,
     required this.submitting,
     required this.mainImage,
     required this.coverImage,
@@ -41,7 +38,6 @@ class CreateBrandStates extends Equatable {
   });
 
   factory CreateBrandStates.initial() => CreateBrandStates(
-    startLoading: Loading(),
     submitting: false,
     mainImage: null,
     coverImage: null,
@@ -58,7 +54,6 @@ class CreateBrandStates extends Equatable {
   );
 
   CreateBrandStates copyWith({
-    LoadingState? startLoading,
     bool? submitting,
     Object? mainImage = _unset,
     Object? coverImage = _unset,
@@ -74,7 +69,6 @@ class CreateBrandStates extends Equatable {
     List<DeliveryZone>? deliveryZones,
   }) {
     return CreateBrandStates(
-      startLoading: startLoading ?? this.startLoading,
       submitting: submitting ?? this.submitting,
       mainImage: mainImage == _unset ? this.mainImage : mainImage as File?,
       coverImage: coverImage == _unset ? this.coverImage : coverImage as File?,
@@ -104,7 +98,6 @@ class CreateBrandStates extends Equatable {
 
   @override
   List<Object?> get props => [
-    startLoading,
     submitting,
     mainImage,
     coverImage,
@@ -124,15 +117,13 @@ class CreateBrandStates extends Equatable {
 class SuccessCreation extends CreateBrandStates {
   SuccessCreation({required CreateBrandStates previousState})
     : super(
-        startLoading: previousState.startLoading,
         submitting: previousState.submitting,
         mainImage: previousState.mainImage,
         coverImage: previousState.coverImage,
         locationSuccessColor: previousState.locationSuccessColor,
         deliveryTimeFromSuccessColor:
             previousState.deliveryTimeFromSuccessColor,
-        deliveryTimeToSuccessColor:
-            previousState.deliveryTimeToSuccessColor,
+        deliveryTimeToSuccessColor: previousState.deliveryTimeToSuccessColor,
         deliveryZonesSuccessColor: previousState.deliveryZonesSuccessColor,
         userTextLocation: previousState.userTextLocation,
         mainImageSuccessColor: previousState.mainImageSuccessColor,

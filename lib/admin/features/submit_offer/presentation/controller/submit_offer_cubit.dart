@@ -14,17 +14,13 @@ import '../../../../../shared/text_form_fields/conditional_name/cubit/conditiona
 import '../../../../../shared/text_form_fields/price/cubit/price_form_field_cubit.dart';
 import '../../../../../shared/components/toast.dart';
 import '../../../../../user/injection_container.dart' as admin_di;
-import '../../domain/use_cases/get_brand_offers_names_use_case.dart';
 import '../../domain/use_cases/submit_offer_use_case.dart';
 
 class SubmitOfferCubit extends Cubit<SubmitOfferStates> {
-  final GetBrandOffersNamesUseCase getBrandOffersNamesUseCase;
   final SubmitOfferUseCase submitOfferUseCase;
 
-  SubmitOfferCubit({
-    required this.getBrandOffersNamesUseCase,
-    required this.submitOfferUseCase,
-  }) : super(SubmitOfferStates.initial());
+  SubmitOfferCubit({required this.submitOfferUseCase})
+    : super(SubmitOfferStates.initial());
 
   @override
   void emit(SubmitOfferStates state) {
@@ -32,17 +28,13 @@ class SubmitOfferCubit extends Cubit<SubmitOfferStates> {
     super.emit(state);
   }
 
-  CancelToken? getBrandOffersNamesCancelToken;
   CancelToken? submitOfferCancelToken;
 
   @override
   Future<void> close() {
-    getBrandOffersNamesCancelToken?.cancel();
     submitOfferCancelToken?.cancel();
     return super.close();
   }
-
-  List<String> brandOffersNames = [];
 
   ConditionalNameFormFieldCubit offerName = admin_di
       .sl<ConditionalNameFormFieldCubit>();
@@ -74,54 +66,9 @@ class SubmitOfferCubit extends Cubit<SubmitOfferStates> {
         .map((e) => ' ${e.offerProduct.productName} ')
         .toSet()
         .join(',');
-
-    final Either<Failure, List<String>> brandOffersNamesResult =
-        await getBrandOffersNames(
-          accessToken: null,
-          partitionId: partitionId,
-          brandId: brandId,
-        );
-
-    if (brandOffersNamesResult.isLeft()) {
-      final failure = brandOffersNamesResult.swap().getOrElse(
-        () => throw Exception(),
-      );
-      return emit(
-        state.copyWith(startLoading: FailureLoading(failure.message)),
-      );
-    } else {
-      final data = brandOffersNamesResult.getOrElse(() => throw Exception());
-      brandOffersNames = data;
-      return emit(
-        state.copyWith(startLoading: SuccessfulLoading(), offerProducts: temp),
-      );
-    }
-  }
-
-  Future<Either<Failure, List<String>>> getBrandOffersNames({
-    required String? accessToken,
-    required String partitionId,
-    required String brandId,
-  }) async {
-    getBrandOffersNamesCancelToken?.cancel();
-    getBrandOffersNamesCancelToken = CancelToken();
-    Either<Failure, List<String>> result = await getBrandOffersNamesUseCase
-        .call(
-          accessToken: accessToken,
-          partitionId: partitionId,
-          brandId: brandId,
-          cancelToken: getBrandOffersNamesCancelToken!,
-        );
-    getBrandOffersNamesCancelToken?.cancel();
-    if (result.isLeft()) {
-      final Failure failure = result.swap().getOrElse(() => throw Exception());
-      return Left(failure);
-    } else {
-      final List<String> brandOfferNamesList = result.getOrElse(
-        () => throw Exception(),
-      );
-      return Right(brandOfferNamesList);
-    }
+    emit(
+      state.copyWith(startLoading: SuccessfulLoading(), offerProducts: temp),
+    );
   }
 
   void changeLevel(double value) {
@@ -141,42 +88,6 @@ class SubmitOfferCubit extends Cubit<SubmitOfferStates> {
 
   void maxPiecesToggle() {
     emit(state.copyWith(enableMaxPieces: !state.enableMaxPieces));
-  }
-
-  bool checkIfConditionalNameFormFieldRepeated({
-    required ConditionalNameFormFieldCubit conditionalNameFormFieldCubit,
-    required bool repeatCondition,
-  }) {
-    if (conditionalNameFormFieldCubit.formKey.currentState != null) {
-      if (conditionalNameFormFieldCubit.formKey.currentState!.validate()) {
-        if (repeatCondition) {
-          conditionalNameFormFieldCubit.isExistsName = true;
-          if (!conditionalNameFormFieldCubit.formKey.currentState!.validate()) {
-            conditionalNameFormFieldCubit.onSubmitInvalidForm();
-          }
-          return true;
-        } else {
-          return false;
-        }
-      } else {
-        conditionalNameFormFieldCubit.onSubmitInvalidForm();
-        return true;
-      }
-    } else {
-      showToast(text: "something went error", state: ToastStates.error);
-      return true;
-    }
-  }
-
-  bool checkIfOfferNameRepeated() {
-    return checkIfConditionalNameFormFieldRepeated(
-      conditionalNameFormFieldCubit: offerName,
-      repeatCondition: brandOffersNames.any(
-        (brandProductName) =>
-            brandProductName.trim().toLowerCase() ==
-            offerName.controller.text.trim().toLowerCase(),
-      ),
-    );
   }
 
   Future<void> submitNoOfferExpirationDate() async {
@@ -306,7 +217,8 @@ class SubmitOfferCubit extends Cubit<SubmitOfferStates> {
   }) async {
     bool isAllFieldsValid = true;
 
-    if (checkIfOfferNameRepeated()) {
+    // TODO: check if offer name is repeated
+    if (true) {
       isAllFieldsValid = false;
     }
 

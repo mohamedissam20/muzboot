@@ -11,7 +11,7 @@ import 'package:shopping/shared/methods/authentication_methods/check_email_exist
 import 'package:shopping/user/core/methods/create_account/network/create_account_helper.dart';
 import 'package:shopping/shared/methods/authentication_methods/delete_fake_auth_account/network/delete_fake_auth_account_helper.dart';
 import 'package:shopping/shared/network_services/delete_fake_like_helper.dart';
-import 'package:shopping/shared/services/location_services/location_helper.dart';
+import 'package:shopping/shared/features/google_maps/location_services/location_helper.dart';
 import 'package:shopping/shared/network_services/get_brands_helper.dart';
 import 'package:shopping/shared/network_services/set_user_location_helper.dart';
 import 'package:shopping/shared/network_services/submit_edit_helper.dart';
@@ -141,7 +141,7 @@ import 'features/favorite/domain/use_cases/delete_fake_like_use_case.dart';
 import 'package:shopping/user/features/edit_profile/data/repository_implementation/edit_profile_repository_implementation.dart';
 import 'package:shopping/user/features/edit_profile/domain/use_case/submit_edit_use_case.dart';
 import '../shared/methods/authentication_methods/check_phone_existence/network/check_phone_existence_helper.dart';
-import '../shared/services/location_services/get_user_current_position_helper.dart';
+import '../shared/features/google_maps/location_services/get_user_current_position_helper.dart';
 import '../shared/network_services/like_helper.dart';
 import '../shared/network_services/get_place_name_helper.dart';
 import '../shared/network_services/unlike_helper.dart';

@@ -6,9 +6,10 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/components/toast.dart';
-import 'package:shopping/shared/features/google_maps/entities/chosen_location_latlng_adn_text_entity.dart';
-import 'package:shopping/shared/methods/google_maps_methods/get_place_name/domain/use_cases/get_place_name_use_case.dart';
-import 'package:shopping/shared/methods/google_maps_methods/get_user_current_position/domain/use_cases/get_user_current_position_use_case.dart';
+import 'package:shopping/shared/features/google_maps/domain/entities/chosen_location_latlng_adn_text_entity.dart';
+import 'package:shopping/shared/features/google_maps/domain/use_cases/get_place_name_use_case.dart';
+import 'package:shopping/shared/features/google_maps/domain/use_cases/get_user_current_position_use_case.dart';
+import 'package:shopping/shared/features/google_maps/domain/use_cases/set_user_location_use_case.dart';
 import 'dart:math' as math;
 import '../../../../../failures/dio_failures.dart';
 import '../../../../../failures/permission_failures.dart';
@@ -17,13 +18,15 @@ import 'google_maps_states.dart';
 class GoogleMapsCubit extends Cubit<GoogleMapsStates> {
   final GetPlaceNameUseCase getPlaceNameUseCase;
   final GetUserCurrentPositionUseCase getUserCurrentPositionUseCase;
+  final SetUserLocationUseCase setUserLocationUseCase;
 
   GoogleMapsCubit({
     required this.getPlaceNameUseCase,
     required this.getUserCurrentPositionUseCase,
+    required this.setUserLocationUseCase,
   }) : super(GoogleMapsStates.initial());
 
-  CancelToken? onSetLocationCancelToken;
+  CancelToken? onUpdateLocationCancelToken;
 
   @override
   void emit(GoogleMapsStates state) {
@@ -34,7 +37,7 @@ class GoogleMapsCubit extends Cubit<GoogleMapsStates> {
   @override
   Future<void> close() {
     currentCancelMoveToken?.cancel();
-    onSetLocationCancelToken?.cancel();
+    onUpdateLocationCancelToken?.cancel();
     return super.close();
   }
 
@@ -220,9 +223,9 @@ class GoogleMapsCubit extends Cubit<GoogleMapsStates> {
     required Future<Either<Failure, Unit>> Function(
       ChosenLocationLatLngAndTextEntity,
     )?
-    onSetLocationUseCase,
+    onUpdateLocationUseCase,
   }) async {
-    final bool isCreateAccount = onSetLocationUseCase == null;
+    final bool isCreateAccount = onUpdateLocationUseCase == null;
 
     if (isCreateAccount) {
       emit(
@@ -235,11 +238,11 @@ class GoogleMapsCubit extends Cubit<GoogleMapsStates> {
     } else {
       emit(state.copyWith(isSettingLocation: true));
 
-      onSetLocationCancelToken?.cancel();
-      onSetLocationCancelToken = CancelToken();
+      onUpdateLocationCancelToken?.cancel();
+      onUpdateLocationCancelToken = CancelToken();
 
       final Either<Failure, Unit> settingUserLocationResult =
-          await onSetLocationUseCase.call(
+          await onUpdateLocationUseCase.call(
             ChosenLocationLatLngAndTextEntity(currentLocation!, state.hintText),
           );
 

@@ -13,7 +13,7 @@ import '../../../../../utils/color_manager.dart';
 import '../../../../../utils/text_styles.dart';
 import '../../../../../app_constants.dart';
 import '../../../../../text_form_fields/shared_field_components.dart';
-import '../../../entities/searched_location_entity.dart';
+import '../../../domain/entities/searched_location_entity.dart';
 
 class SearchedPlacesModel extends Equatable {
   final bool loadingSearchList;

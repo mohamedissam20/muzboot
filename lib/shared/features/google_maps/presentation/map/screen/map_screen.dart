@@ -8,7 +8,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:permission_handler/permission_handler.dart' as app_settings;
 import 'package:shopping/shared/components/if_text_big_then_slide.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
-import 'package:shopping/shared/features/google_maps/entities/chosen_location_latlng_adn_text_entity.dart';
+import 'package:shopping/shared/features/google_maps/domain/entities/chosen_location_latlng_adn_text_entity.dart';
 import 'package:shopping/shared/functions/dialog.dart';
 import 'package:shopping/user/core/routes.dart';
 import 'package:shopping/shared/components/shared_button.dart';
@@ -24,11 +24,11 @@ class MapScreen extends StatelessWidget {
   final Future<Either<Failure, Unit>> Function(
     ChosenLocationLatLngAndTextEntity,
   )?
-  onSetLocation;
+  onUpdateLocation;
   const MapScreen({
     super.key,
     required this.initialLocation,
-    required this.onSetLocation,
+    required this.onUpdateLocation,
   });
 
   @override
@@ -361,8 +361,8 @@ class MapScreen extends StatelessWidget {
                                             ? null
                                             : () {
                                                 cubit.setLocation(
-                                                  onSetLocationUseCase:
-                                                      onSetLocation,
+                                                  onUpdateLocationUseCase:
+                                                      onUpdateLocation,
                                                 );
                                               },
                                       );

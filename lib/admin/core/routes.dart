@@ -214,9 +214,7 @@ class Routes {
             transitionDuration: const Duration(milliseconds: 1900),
             key: state.pageKey,
             child: BlocProvider(
-              create: (_) =>
-                  admin_di.sl<CreateBrandCubit>()
-                    ..start(partitionEntity: partitionEntity),
+              create: (_) => admin_di.sl<CreateBrandCubit>(),
               child: CreateBrandScreen(partitionEntity: partitionEntity),
             ),
             transitionsBuilder:

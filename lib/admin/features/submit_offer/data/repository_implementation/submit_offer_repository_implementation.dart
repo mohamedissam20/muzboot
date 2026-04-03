@@ -8,22 +8,19 @@ import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_mode
 
 import '../../../../../shared/failures/failure_mapper.dart';
 
-class SubmitOfferRepositoryImplementation implements SubmitOfferRepositoryAbstraction{
+class SubmitOfferRepositoryImplementation
+    implements SubmitOfferRepositoryAbstraction {
   final SubmitOfferRemoteDataSourceAbstraction remoteDataSourceAbstraction;
-  const SubmitOfferRepositoryImplementation({required this.remoteDataSourceAbstraction});
+  const SubmitOfferRepositoryImplementation({
+    required this.remoteDataSourceAbstraction,
+  });
 
   @override
-  Future<Either<Failure, List<String>>> getBrandOffersNames({required String? accessToken, required String partitionId, required String brandId, required CancelToken cancelToken})async {
-    try{
-      final List<String> result = await remoteDataSourceAbstraction.getBrandOffersNames(accessToken: accessToken, partitionId: partitionId, brandId: brandId, cancelToken: cancelToken);
-      return Right(result);
-    } on Exception catch (e) {
-      return Left(FailureMapper.fromException(e));
-    }
-  }
-
-  @override
-  Future<Either<Failure, Unit>> submitOffer({required String? accessToken, required OfferEntity offerEntity, required CancelToken cancelToken})async {
+  Future<Either<Failure, Unit>> submitOffer({
+    required String? accessToken,
+    required OfferEntity offerEntity,
+    required CancelToken cancelToken,
+  }) async {
     final OfferModel offerModel = OfferModel(
       offerId: offerEntity.offerId,
       offerProducts: offerEntity.offerProducts,
@@ -38,8 +35,12 @@ class SubmitOfferRepositoryImplementation implements SubmitOfferRepositoryAbstra
       offerHalfStars: offerEntity.offerHalfStars,
       offerEmptyStars: offerEntity.offerEmptyStars,
     );
-    try{
-      final Unit result = await remoteDataSourceAbstraction.submitOffer(accessToken: accessToken, offerModel: offerModel, cancelToken: cancelToken);
+    try {
+      final Unit result = await remoteDataSourceAbstraction.submitOffer(
+        accessToken: accessToken,
+        offerModel: offerModel,
+        cancelToken: cancelToken,
+      );
       return Right(result);
     } on Exception catch (e) {
       return Left(FailureMapper.fromException(e));
