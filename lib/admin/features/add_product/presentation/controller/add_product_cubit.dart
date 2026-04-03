@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart' as app_settings;
 import 'package:shopping/shared/app_constants.dart';
+import 'package:shopping/shared/methods/brand_methods/get_categories/domain/use_cases/get_categories_use_case.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/product/product_entity.dart';
 import 'package:shopping/shared/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';
 import '../../../../../shared/failures/failure_abstract_class.dart';
@@ -20,20 +21,16 @@ import '../../../../../shared/text_form_fields/price/cubit/price_form_field_cubi
 import '../../../../../shared/components/toast.dart';
 import '../../../../../shared/utils/color_manager.dart';
 import '../../../../../shared/utils/text_styles.dart';
-import '../../domain/use_cases/add_product_get_categories_use_case.dart';
-import '../../domain/use_cases/get_brand_products_names_use_case.dart';
 import '../../domain/use_cases/submit_product_use_case.dart';
 import 'add_product_states.dart';
 import 'package:shopping/admin/injection_container.dart' as admin_di;
 
 class AddProductCubit extends Cubit<AddProductStates> {
-  final AddProductGetCategoriesUseCase addProductGetCategoriesUseCase;
-  final GetBrandProductsNamesUseCase getBrandProductsNamesUseCase;
+  final GetCategoriesUseCase getCategoriesUseCase;
   final SubmitProductUseCase submitProductUseCase;
 
   AddProductCubit({
-    required this.addProductGetCategoriesUseCase,
-    required this.getBrandProductsNamesUseCase,
+    required this.getCategoriesUseCase,
     required this.submitProductUseCase,
   }) : super(AddProductStates.initial());
 
@@ -59,16 +56,13 @@ class AddProductCubit extends Cubit<AddProductStates> {
   int maxPieces = 1;
 
   List<String>? categories;
-  List<String>? brandProductsNames;
 
   CancelToken? getCategoriesCancelToken;
-  CancelToken? getBrandProductsNamesCancelToken;
   CancelToken? submitProductCancelToken;
 
   @override
   Future<void> close() {
     getCategoriesCancelToken?.cancel();
-    getBrandProductsNamesCancelToken?.cancel();
     submitProductCancelToken?.cancel();
     return super.close();
   }
@@ -88,7 +82,8 @@ class AddProductCubit extends Cubit<AddProductStates> {
     getCategoriesCancelToken = CancelToken();
 
     final Either<Failure, List<String>> getCategoriesResult =
-        await addProductGetCategoriesUseCase.call(
+        await getCategoriesUseCase.call(
+          accessToken: AppConstants.accessToken,
           partitionId: itemsScreenParametersEntity.partitionId,
           brandId: itemsScreenParametersEntity.brandEntity.brandName,
           cancelToken: getCategoriesCancelToken!,
@@ -104,29 +99,6 @@ class AddProductCubit extends Cubit<AddProductStates> {
     }
 
     categories = getCategoriesResult.getOrElse(() => throw Exception());
-
-    getBrandProductsNamesCancelToken?.cancel();
-    getBrandProductsNamesCancelToken = CancelToken();
-
-    final Either<Failure, List<String>> getBrandProductsResult =
-        await getBrandProductsNamesUseCase.call(
-          partitionId: itemsScreenParametersEntity.partitionId,
-          brandId: itemsScreenParametersEntity.brandEntity.brandName,
-          cancelToken: getBrandProductsNamesCancelToken!,
-        );
-
-    if (getBrandProductsResult.isLeft()) {
-      final failure = getBrandProductsResult.swap().getOrElse(
-        () => throw Exception(),
-      );
-      return emit(
-        state.copyWith(startLoadingState: FailureLoading(failure.message)),
-      );
-    }
-
-    brandProductsNames = getBrandProductsResult.getOrElse(
-      () => throw Exception(),
-    );
 
     if (categories!.isNotEmpty) {
       emit(
@@ -494,17 +466,6 @@ class AddProductCubit extends Cubit<AddProductStates> {
     );
   }
 
-  bool checkIfProductNameRepeated() {
-    return checkIfConditionalNameFormFieldRepeated(
-      conditionalNameFormFieldCubit: productName,
-      repeatCondition: brandProductsNames!.any(
-        (brandProductName) =>
-            brandProductName.trim().toLowerCase() ==
-            productName.controller.text.trim().toLowerCase(),
-      ),
-    );
-  }
-
   bool checkIfSpecifyRepeated({
     required ConditionalNameFormFieldCubit conditionalNameFormFieldCubit,
   }) {
@@ -565,7 +526,8 @@ class AddProductCubit extends Cubit<AddProductStates> {
       }
     }
 
-    if (checkIfProductNameRepeated()) {
+    // TODO: check if product name repeated
+    if (true) {
       isAllFieldsValid = false;
     }
 

@@ -10,35 +10,22 @@ import 'package:shopping/shared/shared_entities_and_models/item/product/product_
 
 import '../../../../../shared/failures/failure_mapper.dart';
 
-class AddProductRepositoryImplementation implements AddProductRepositoryAbstraction{
+class AddProductRepositoryImplementation
+    implements SubmitProductRepositoryAbstraction {
+  final SubmitProductRemoteDataSourceAbstraction
+  submitProductRemoteDataSourceAbstraction;
 
-  final AddProductRemoteDataSourceAbstraction addProductRemoteDataSourceAbstraction;
-
-  const AddProductRepositoryImplementation({required this.addProductRemoteDataSourceAbstraction});
-
-  @override
-  Future<Either<Failure, List<String>>> getBrandProductsNames({required String partitionId, required String brandId, required CancelToken cancelToken}) async {
-    try{
-      final List<String> result = await addProductRemoteDataSourceAbstraction.getBrandProductsNames(partitionId: partitionId, brandId: brandId, cancelToken: cancelToken);
-      return Right(result);
-    } on Exception catch (e) {
-      return Left(FailureMapper.fromException(e));
-    }
-  }
+  const AddProductRepositoryImplementation({
+    required this.submitProductRemoteDataSourceAbstraction,
+  });
 
   @override
-  Future<Either<Failure, List<String>>> getCategories({required String partitionId, required String brandId, required CancelToken cancelToken}) async {
-    try{
-      final List<String> result = await addProductRemoteDataSourceAbstraction.getCategories(partitionId: partitionId, brandId: brandId, cancelToken: cancelToken);
-      return Right(result);
-    } on Exception catch (e) {
-      return Left(FailureMapper.fromException(e));
-    }
-  }
-
-  @override
-  Future<Either<Failure, Unit>> submitProduct({required ProductEntity productEntity, required List<File> images, required CancelToken cancelToken}) async {
-    try{
+  Future<Either<Failure, Unit>> submitProduct({
+    required ProductEntity productEntity,
+    required List<File> images,
+    required CancelToken cancelToken,
+  }) async {
+    try {
       final ProductModel productModel = ProductModel(
         productId: productEntity.productId,
         productFullStars: productEntity.productFullStars,
@@ -56,7 +43,12 @@ class AddProductRepositoryImplementation implements AddProductRepositoryAbstract
         productMaxPieces: productEntity.productMaxPieces,
       );
 
-      final Unit result = await addProductRemoteDataSourceAbstraction.submitProduct(productModel: productModel, images: images, cancelToken: cancelToken);
+      final Unit result = await submitProductRemoteDataSourceAbstraction
+          .submitProduct(
+            productModel: productModel,
+            images: images,
+            cancelToken: cancelToken,
+          );
       return Right(result);
     } on Exception catch (e) {
       return Left(FailureMapper.fromException(e));

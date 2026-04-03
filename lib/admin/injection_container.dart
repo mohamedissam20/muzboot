@@ -98,7 +98,6 @@ import 'package:shopping/shared/features/google_maps/presentation/search/control
 import 'package:shopping/shared/services/location_services/get_user_current_position_helper.dart';
 import 'package:shopping/shared/services/location_services/location_helper.dart';
 import 'package:shopping/shared/methods/google_maps_methods/get_searched_places/network/get_searched_places_helper.dart';
-import 'package:shopping/shared/network_services/set_user_location_helper.dart';
 import 'package:shopping/shared/network_services/submit_offer_helper.dart';
 import 'package:shopping/shared/network_services/submit_product_helper.dart';
 import 'package:shopping/shared/text_form_fields/conditional_email/controller/conditional_email_form_field_cubit.dart';
@@ -149,7 +148,7 @@ import '../shared/services/secure_storage_helper.dart';
 import '../shared/text_form_fields/price/cubit/price_form_field_cubit.dart';
 import 'features/add_offer/data/data_source/add_offer_remote_data_source_implementation.dart';
 import 'features/add_offer/data/repository_abstraction/add_offer_repository_implementation.dart';
-import 'features/add_offer/presentation/controller/add_offer_cubit.dart';
+import 'features/add_offer/controller/add_offer_cubit.dart';
 import 'features/add_product/data/data_source/add_product_remote_data_source_abstraction.dart';
 import 'features/create_brand/data/data_source/create_brand_remote_data_source_abstraction.dart';
 import 'features/create_brand/data/data_source/create_brand_remote_data_source_implementation.dart';
@@ -273,7 +272,8 @@ Future<void> init() async {
   /// Refresh Token
 
   sl.registerLazySingleton<RefreshTokenUseCase>(
-    () => RefreshTokenUseCase(repoAbstraction: sl<RefreshTokenRepoAbstraction>()),
+    () =>
+        RefreshTokenUseCase(repoAbstraction: sl<RefreshTokenRepoAbstraction>()),
   );
 
   sl.registerLazySingleton<RefreshTokenRepoAbstraction>(
@@ -335,12 +335,12 @@ Future<void> init() async {
 
   sl.registerLazySingleton<SendPhoneVerificationRemoteDataSourceAbstraction>(
     () => SendPhoneVerificationRemoteDataSourceImplementation(
-      sendPhoneVerificationHelper: sl<SendPhoneVerificationHelper>(),
+      sendWhatsappVerificationHelper: sl<SendWhatsappVerificationHelper>(),
     ),
   );
 
-  sl.registerLazySingleton<SendPhoneVerificationHelper>(
-    () => SendPhoneVerificationHelper(dio: sl<Dio>()),
+  sl.registerLazySingleton<SendWhatsappVerificationHelper>(
+    () => SendWhatsappVerificationHelper(dio: sl<Dio>()),
   );
 
   /// Send Reset Password Email
@@ -632,42 +632,26 @@ Future<void> init() async {
   // Bloc
   sl.registerFactory<AddProductCubit>(
     () => AddProductCubit(
-      addProductGetCategoriesUseCase: sl<AddProductGetCategoriesUseCase>(),
-      getBrandProductsNamesUseCase: sl<GetBrandProductsNamesUseCase>(),
+      getCategoriesUseCase: sl<GetCategoriesUseCase>(),
       submitProductUseCase: sl<SubmitProductUseCase>(),
     ),
   );
 
   // UseCases
-  sl.registerLazySingleton<AddProductGetCategoriesUseCase>(
-    () => AddProductGetCategoriesUseCase(
-      repositoryAbstraction: sl<AddProductRepositoryAbstraction>(),
-    ),
-  );
-  sl.registerLazySingleton<GetBrandProductsNamesUseCase>(
-    () => GetBrandProductsNamesUseCase(
-      repositoryAbstraction: sl<AddProductRepositoryAbstraction>(),
-    ),
-  );
-  sl.registerLazySingleton<SubmitProductUseCase>(
-    () => SubmitProductUseCase(
-      repositoryAbstraction: sl<AddProductRepositoryAbstraction>(),
-    ),
-  );
+
+  // GetCategoriesUseCase (shared)
 
   // Repository
-  sl.registerLazySingleton<AddProductRepositoryAbstraction>(
+  sl.registerLazySingleton<SubmitProductRepositoryAbstraction>(
     () => AddProductRepositoryImplementation(
-      addProductRemoteDataSourceAbstraction:
-          sl<AddProductRemoteDataSourceAbstraction>(),
+      submitProductRemoteDataSourceAbstraction:
+          sl<SubmitProductRemoteDataSourceAbstraction>(),
     ),
   );
 
   // DataSources
-  sl.registerLazySingleton<AddProductRemoteDataSourceAbstraction>(
+  sl.registerLazySingleton<SubmitProductRemoteDataSourceAbstraction>(
     () => AddProductRemoteDataSourceImplementation(
-      getCategoriesHelper: sl<GetCategoriesHelper>(),
-      getBrandProductsNamesHelper: sl<GetBrandProductsNamesHelper>(),
       submitProductHelper: sl<SubmitProductHelper>(),
     ),
   );
@@ -686,59 +670,44 @@ Future<void> init() async {
   );
 
   // UseCases
-  sl.registerLazySingleton<GetCategoriesUseCase>(
-    () => GetCategoriesUseCase(
-      repositoryAbstraction: sl<GetCategoriesRepoAbstraction>(),
-    ),
-  );
 
-  sl.registerLazySingleton<GetCategoriesRepoAbstraction>(
-    () => GetCategoriesRepoImplementation(
-      remoteDataSourceAbstraction:
-          sl<GetCategoriesRemoteDataSourceAbstraction>(),
-    ),
-  );
+  // GetCategoriesUseCase (shared)
 
-  sl.registerLazySingleton<GetCategoriesRemoteDataSourceAbstraction>(
-    () => GetCategoriesRemoteDataSourceImplementation(
-      getCategoriesHelper: sl<GetCategoriesHelper>(),
-    ),
-  );
+  // GetCategoryProductsUseCase (shared)
 
-  sl.registerLazySingleton<GetCategoryProductsUseCase>(
-    () => GetCategoryProductsUseCase(
-      repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>(),
-    ),
-  );
-  sl.registerLazySingleton<LoadMoreCategoryProductsUseCase>(
-    () => LoadMoreCategoryProductsUseCase(
-      repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>(),
-    ),
-  );
-  sl.registerLazySingleton<GetSearchedProductsAndOffersUseCase>(
-    () => GetSearchedProductsAndOffersUseCase(
-      repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>(),
-    ),
-  );
+  // LoadMoreCategoryProductsUseCase (shared)
+
+  // GetSearchedProductsAndOffersUseCase (shared)
+
+  // GetCategoriesRepoAbstraction (shared)
 
   // Repository
-  sl.registerLazySingleton<BrandItemsRepositoryAbstraction>(
-    () => AddOfferRepositoryImplementation(
-      brandItemsRemoteDataSourceAbstraction:
-          sl<BrandItemsRemoteDataSourceAbstraction>(),
-    ),
-  );
 
-  // DataSources
-  sl.registerLazySingleton<BrandItemsRemoteDataSourceAbstraction>(
-    () => AddOfferRemoteDataSourceImplementation(
-      getCategoriesHelper: sl<GetCategoriesHelper>(),
-      getCategoryProductsHelper: sl<GetCategoryProductsHelper>(),
-      loadMoreCategoryProductsHelper: sl<LoadMoreCategoryProductsHelper>(),
-      getSearchedProductsAndOffersHelper:
-          sl<GetSearchedProductsAndOffersHelper>(),
-    ),
-  );
+  // GetCategoryProductsRepoAbstraction (shared)
+
+  // LoadMoreCategoryProductsRepoAbstraction (shared)
+
+  // GetSearchedProductsAndOffersRepoAbstraction (shared)
+
+  // GetCategoriesRemoteDataSourceAbstraction (shared)
+
+  // Remote Data Source
+
+  // GetCategoryProductsRemoteDataSourceAbstraction (shared)
+
+  // LoadMoreCategoryProductsRemoteDataSourceAbstraction (shared)
+
+  // GetSearchedProductsAndOffersRemoteDataSourceAbstraction (shared)
+
+  // Helpers
+
+  // GetCategoriesHelper (shared)
+
+  // GetCategoryProductsHelper (shared)
+
+  // LoadMoreCategoryProductsHelper (shared)
+
+  // GetSearchedProductsAndOffersHelper (shared)
 
   /// 2- Submit Offer
 
