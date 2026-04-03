@@ -5,9 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shopping/shared/components/back_screen.dart';
 import 'package:shopping/shared/components/drop_down_menu.dart';
 import 'package:shopping/shared/components/if_text_big_then_slide.dart';
-import 'package:shopping/shared/functions/dialog.dart';
+import 'package:shopping/shared/features/google_maps/domain/entities/chosen_location_latlng_adn_text_entity.dart';
+import 'package:shopping/shared/functions/handle_back.dart';
 import 'package:shopping/user/core/constants.dart';
 import 'package:shopping/user/core/routes.dart';
 import 'package:shopping/shared/components/shared_button.dart';
@@ -19,7 +21,6 @@ import 'package:shopping/shared/text_form_fields/shake.dart';
 import 'package:shopping/user/features/authentication/presentation/create_account/controller/create_account_cubit.dart';
 import 'package:shopping/user/features/authentication/presentation/create_account/controller/create_account_states.dart';
 import 'package:shopping/user/features/authentication/presentation/widgets.dart';
-import 'package:shopping/shared/features/google_maps/presentation/map/screen/map_screen.dart';
 import '../../../../../../shared/utils/color_manager.dart';
 import '../../../../../../shared/utils/text_styles.dart';
 import '../../../../../../shared/app_constants.dart';
@@ -58,39 +59,18 @@ class CreateAccountScreen extends StatelessWidget {
       child: BlocSelector<CreateAccountCubit, CreateAccountStates, bool>(
         selector: (CreateAccountStates state) => state.startLoading,
         builder: (BuildContext blocSelectorContext, bool startLoading) {
-          return WillPopScope(
-            onWillPop: startLoading
-                ? () async {
-                    return false;
-                  }
-                : () async {
-                    await showAppDialog(
-                      context: blocSelectorContext,
-                      title: "Exit",
-                      content: "Are you sure you want to exit?",
-                      cancelText: "Cancel",
-                      confirmText: "Yes",
-                      onConfirm: () {
-                        Navigator.pop(navigationContext);
-                      },
-                    );
-                    return false;
-                  },
+          return BackScreen(
+            showBackDialog: true,
+            blockBackWhileLoading: startLoading,
             child: Scaffold(
               appBar: AppBar(
                 leading: IconButton(
                   onPressed: startLoading
                       ? null
                       : () async {
-                          await showAppDialog(
-                            context: blocSelectorContext,
-                            title: "Exit",
-                            content: "Are you sure you want to exit?",
-                            cancelText: "Cancel",
-                            confirmText: "Yes",
-                            onConfirm: () {
-                              Navigator.pop(navigationContext);
-                            },
+                          await handleBack(
+                            navigationContext: navigationContext,
+                            showBackDialog: true,
                           );
                         },
                   padding: EdgeInsetsDirectional.zero,
@@ -570,12 +550,12 @@ class CreateAccountScreen extends StatelessWidget {
                                                                   final result = await navigationContext.push(
                                                                     Routes
                                                                         .mapScreen,
-                                                                    extra: GoogleMapScreenModel(
-                                                                      initialLocation:
+                                                                    extra: {
+                                                                      "initialLocation":
                                                                           null,
-                                                                      isCreateAccount:
-                                                                          true,
-                                                                    ),
+                                                                      "onUpdateLocation":
+                                                                          null,
+                                                                    },
                                                                   );
 
                                                                   if (result !=

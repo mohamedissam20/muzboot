@@ -600,20 +600,20 @@ class CreateBrandScreen extends StatelessWidget {
                                                                       submitting
                                                                       ? null
                                                                       : () async {
-                                                                          final resilt = await navigateContext.push(
+                                                                          final result = await navigateContext.push(
                                                                             Routes.mapScreen,
                                                                             extra: {
                                                                               "initialLocation": null,
                                                                               "onUpdateLocation": null,
                                                                             },
                                                                           );
-                                                                          if (resilt !=
+                                                                          if (result !=
                                                                                   null &&
-                                                                              resilt
+                                                                              result
                                                                                   is ChosenLocationLatLngAndTextEntity) {
                                                                             final ChosenLocationLatLngAndTextEntity
                                                                             setModel =
-                                                                                resilt;
+                                                                                result;
                                                                             cubit.brandLocation =
                                                                                 setModel.latLngLocation;
                                                                             cubit.selectLocation(

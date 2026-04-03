@@ -1,3 +1,7 @@
+import 'package:dartz/dartz.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:shopping/shared/failures/failure_abstract_class.dart';
+import 'package:shopping/shared/features/google_maps/domain/entities/chosen_location_latlng_adn_text_entity.dart';
 import 'package:shopping/user/features/authentication/presentation/check_email/controller/check_email_cubit.dart';
 import 'package:shopping/user/features/authentication/presentation/check_email/screen/check_mail_screen.dart';
 import 'package:shopping/user/features/authentication/presentation/create_account/controller/create_account_cubit.dart';
@@ -387,19 +391,30 @@ class Routes {
           parentNavigatorKey: rootNavigatorKey,
           path: mapScreen,
           pageBuilder: (BuildContext context, GoRouterState state) {
-            final GoogleMapScreenModel googleMapScreenModel =
-                state.extra as GoogleMapScreenModel;
+            final Map<String, dynamic> map =
+                state.extra as Map<String, dynamic>;
+            final LatLng? initialLocation = map['initialLocation'] as LatLng?;
+            final Future<Either<Failure, Unit>> Function(
+              ChosenLocationLatLngAndTextEntity,
+            )?
+            onUpdateLocation =
+                map['onUpdateLocation']
+                    as Future<Either<Failure, Unit>> Function(
+                      ChosenLocationLatLngAndTextEntity,
+                    )?;
             return CustomTransitionPage(
               name: state.matchedLocation,
               fullscreenDialog: false,
               transitionDuration: const Duration(milliseconds: 300),
               key: state.pageKey,
               child: BlocProvider(
-                create: (_) => user_di.sl<GoogleMapsCubit>()
-                  ..onCameraIdle(
-                    initialLocation: googleMapScreenModel.initialLocation,
-                  ),
-                child: MapScreen(googleMapScreenModel: googleMapScreenModel),
+                create: (_) =>
+                    user_di.sl<GoogleMapsCubit>()
+                      ..onCameraIdle(initialLocation: initialLocation),
+                child: MapScreen(
+                  onUpdateLocation: onUpdateLocation,
+                  initialLocation: initialLocation,
+                ),
               ),
               transitionsBuilder:
                   (context, animation, secondaryAnimation, child) {

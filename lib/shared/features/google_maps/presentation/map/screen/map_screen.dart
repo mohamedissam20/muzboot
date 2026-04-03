@@ -6,10 +6,12 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:permission_handler/permission_handler.dart' as app_settings;
+import 'package:shopping/shared/components/back_screen.dart';
 import 'package:shopping/shared/components/if_text_big_then_slide.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/features/google_maps/domain/entities/chosen_location_latlng_adn_text_entity.dart';
 import 'package:shopping/shared/functions/dialog.dart';
+import 'package:shopping/shared/functions/handle_back.dart';
 import 'package:shopping/user/core/routes.dart';
 import 'package:shopping/shared/components/shared_button.dart';
 
@@ -65,28 +67,6 @@ class MapScreen extends StatelessWidget {
       type: DialogType.warning,
     );
 
-    Future<bool?> backDialog(BuildContext context) async => await showAppDialog(
-      context: context,
-      title: 'Back',
-      content: 'Are you sure you want to go back?',
-      confirmText: 'Yes',
-      cancelText: 'No',
-      type: DialogType.warning,
-    );
-
-    Future<void> handleBack() async {
-      if (!isLocationChanged()) {
-        navigationContext.pop();
-        return;
-      }
-
-      final shouldPop = await backDialog(navigationContext);
-
-      if (shouldPop == true && navigationContext.mounted) {
-        navigationContext.pop();
-      }
-    }
-
     return BlocListener<GoogleMapsCubit, GoogleMapsStates>(
       listener: (BuildContext listenerContext, state) async {
         if (state is ShowEnableLocationDialog) {
@@ -115,19 +95,18 @@ class MapScreen extends StatelessWidget {
       child: BlocSelector<GoogleMapsCubit, GoogleMapsStates, bool>(
         selector: (GoogleMapsStates state) => state.isSettingLocation,
         builder: (BuildContext selectorContext, bool isSettingLocation) {
-          return PopScope(
-            canPop: false,
-            onPopInvokedWithResult: (didPop, result) async {
-              if (didPop) return;
-              if (isSettingLocation) return;
-              await handleBack();
-            },
+          return BackScreen(
+            showBackDialog: isLocationChanged(),
+            blockBackWhileLoading: isSettingLocation,
             child: Stack(
               children: [
                 Scaffold(
                   appBar: AppBar(
                     leading: IconButton(
-                      onPressed: handleBack,
+                      onPressed: () async => handleBack(
+                        navigationContext: navigationContext,
+                        showBackDialog: isLocationChanged(),
+                      ),
                       padding: EdgeInsetsDirectional.zero,
                       icon: Icon(
                         Icons.arrow_back_ios,
