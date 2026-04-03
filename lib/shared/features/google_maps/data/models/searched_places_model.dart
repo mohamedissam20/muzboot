@@ -1,5 +1,3 @@
-import 'package:shopping/user/core/shared_entities_and_models/user/user/user_model.dart';
-
 import '../../domain/entities/searched_location_entity.dart';
 
 class LocationModel extends LocationEntity {
@@ -15,13 +13,5 @@ class LocationModel extends LocationEntity {
       lon: double.tryParse(json['lon'])!,
       displayName: json['display_name'],
     );
-  }
-
-  Map<String, dynamic> toMap() {
-    return {
-      UserModel.latEndPoint: lat,
-      UserModel.lngEndPoint: lon,
-      UserModel.writtenLocationEndPoint: displayName,
-    };
   }
 }
