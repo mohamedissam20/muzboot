@@ -1,3 +1,4 @@
+import 'package:dartz/dartz.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -13,6 +14,8 @@ import 'package:shopping/admin/features/set_delivery_zones/screen/set_delivery_z
 import 'package:shopping/admin/features/submit_offer/presentation/controller/submit_offer_cubit.dart';
 import 'package:shopping/admin/features/submit_offer/presentation/screen/submit_offer_screen.dart';
 import 'package:shopping/admin/injection_container.dart' as admin_di;
+import 'package:shopping/shared/failures/failure_abstract_class.dart';
+import 'package:shopping/shared/features/google_maps/domain/entities/chosen_location_latlng_adn_text_entity.dart';
 import 'package:shopping/shared/features/google_maps/presentation/map/controller/google_maps_cubit.dart';
 import 'package:shopping/shared/features/google_maps/presentation/map/screen/map_screen.dart';
 import 'package:shopping/shared/features/google_maps/presentation/search/controller/search_location_cubit.dart';
@@ -243,19 +246,29 @@ class Routes {
       GoRoute(
         path: mapScreen,
         pageBuilder: (BuildContext context, GoRouterState state) {
-          final GoogleMapScreenModel googleMapScreenModel =
-              state.extra as GoogleMapScreenModel;
+          final Map<String, dynamic> map = state.extra as Map<String, dynamic>;
+          final LatLng? initialLocation = map['initialLocation'] as LatLng?;
+          final Future<Either<Failure, Unit>> Function(
+            ChosenLocationLatLngAndTextEntity,
+          )?
+          onUpdateLocation =
+              map['onUpdateLocation']
+                  as Future<Either<Failure, Unit>> Function(
+                    ChosenLocationLatLngAndTextEntity,
+                  )?;
           return CustomTransitionPage(
             name: state.matchedLocation,
             fullscreenDialog: false,
             transitionDuration: const Duration(milliseconds: 300),
             key: state.pageKey,
             child: BlocProvider(
-              create: (_) => admin_di.sl<GoogleMapsCubit>()
-                ..onCameraIdle(
-                  initialLocation: googleMapScreenModel.initialLocation,
-                ),
-              child: MapScreen(googleMapScreenModel: googleMapScreenModel),
+              create: (_) =>
+                  admin_di.sl<GoogleMapsCubit>()
+                    ..onCameraIdle(initialLocation: initialLocation),
+              child: MapScreen(
+                onUpdateLocation: onUpdateLocation,
+                initialLocation: initialLocation,
+              ),
             ),
             transitionsBuilder:
                 (context, animation, secondaryAnimation, child) {

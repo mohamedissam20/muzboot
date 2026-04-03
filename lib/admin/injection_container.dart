@@ -6,8 +6,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shopping/admin/features/add_product/data/data_source/add_product_remote_data_source_implementation.dart';
 import 'package:shopping/admin/features/add_product/data/repository_implementation/add_product_repository_implementation.dart';
 import 'package:shopping/admin/features/add_product/domain/repository_abstraction/add_product_repository_abstraction.dart';
-import 'package:shopping/admin/features/add_product/domain/use_cases/add_product_get_categories_use_case.dart';
-import 'package:shopping/admin/features/add_product/domain/use_cases/get_brand_products_names_use_case.dart';
 import 'package:shopping/admin/features/add_product/domain/use_cases/submit_product_use_case.dart';
 import 'package:shopping/admin/features/add_product/presentation/controller/add_product_cubit.dart';
 import 'package:shopping/admin/features/create_brand/domain/use_cases/create_brand_use_case.dart';
@@ -76,11 +74,7 @@ import 'package:shopping/shared/features/google_maps/domain/use_cases/get_search
 import 'package:shopping/shared/features/google_maps/domain/use_cases/get_user_current_position_use_case.dart';
 import 'package:shopping/shared/features/google_maps/domain/use_cases/set_user_location_use_case.dart';
 import 'package:shopping/shared/features/google_maps/network/google_maps_helper.dart';
-import 'package:shopping/user/features/brand_items/data/data_source/brand_items_remote_data_source_abstraction.dart';
 import 'package:shopping/shared/network_services/create_brand_helper.dart';
-import 'package:shopping/shared/network_services/get_brand_offers_names_helper.dart';
-import 'package:shopping/shared/network_services/get_brand_products_names_helper.dart';
-import 'package:shopping/shared/network_services/get_partition_brands_names_helper.dart';
 import 'package:shopping/shared/features/google_maps/presentation/map/controller/google_maps_cubit.dart';
 import 'package:shopping/shared/features/google_maps/presentation/search/controller/search_location_cubit.dart';
 import 'package:shopping/shared/features/google_maps/location_services/get_user_current_position_helper.dart';
@@ -128,26 +122,18 @@ import '../shared/services/cache_helper.dart';
 import '../shared/services/get_images_helper.dart';
 import '../shared/components/loading_dialog.dart';
 import '../shared/network_services/dio_inspector.dart';
-import '../shared/network_services/get_partition_brands_emails_helper.dart';
-import '../shared/network_services/get_partition_brands_phones_helper.dart';
 import '../shared/services/permission_handler.dart';
 import '../shared/services/secure_storage_helper.dart';
 import '../shared/text_form_fields/price/cubit/price_form_field_cubit.dart';
-import 'features/add_offer/data/data_source/add_offer_remote_data_source_implementation.dart';
-import 'features/add_offer/data/repository_abstraction/add_offer_repository_implementation.dart';
 import 'features/add_offer/controller/add_offer_cubit.dart';
 import 'features/add_product/data/data_source/add_product_remote_data_source_abstraction.dart';
 import 'features/create_brand/data/data_source/create_brand_remote_data_source_abstraction.dart';
 import 'features/create_brand/data/data_source/create_brand_remote_data_source_implementation.dart';
 import 'features/create_brand/data/repository_implementation/create_brand_repository_implementation.dart';
 import 'features/create_brand/domain/repository_abstraction/create_brand_repository_abstraction.dart';
-import 'features/create_brand/domain/use_cases/get_partition_brands_emails_use_case.dart';
-import 'features/create_brand/domain/use_cases/get_partition_brands_names_use_case.dart';
-import 'features/create_brand/domain/use_cases/get_partition_brands_phones_use_case.dart';
 import 'features/submit_offer/data/data_source/submit_offer_remote_data_source_abstraction.dart';
 import 'features/submit_offer/data/repository_implementation/submit_offer_repository_implementation.dart';
 import 'features/submit_offer/domain/repository_abstraction/submit_offer_repository_abstraction.dart';
-import 'features/submit_offer/domain/use_cases/get_brand_offers_names_use_case.dart';
 import 'features/submit_offer/domain/use_cases/submit_offer_use_case.dart';
 import 'features/submit_offer/presentation/controller/submit_offer_cubit.dart';
 import 'features/set_delivery_zones/controller/set_delivery_zones_cubit.dart';
@@ -510,106 +496,63 @@ Future<void> init() async {
 
   /// GOOGLE MAPS METHODS
 
-  /// 1- Get Place Name
+  // Blocs
+  sl.registerFactory<GoogleMapsCubit>(
+    () => GoogleMapsCubit(
+      getPlaceNameUseCase: sl<GetPlaceNameUseCase>(),
+      getUserCurrentPositionUseCase: sl<GetUserCurrentPositionUseCase>(),
+      setUserLocationUseCase: sl<SetUserLocationUseCase>(),
+    ),
+  );
+  sl.registerFactory<SearchLocationCubit>(
+    () => SearchLocationCubit(
+      getSearchedPlacesUseCase: sl<GetSearchedPlacesUseCase>(),
+    ),
+  );
 
+  // UseCases
   sl.registerLazySingleton<GetPlaceNameUseCase>(
-    () =>
-        GetPlaceNameUseCase(repoAbstraction: sl<GetPlaceNameRepoAbstraction>()),
+    () => GetPlaceNameUseCase(repoAbstraction: sl<GoogleMapsRepoAbstraction>()),
   );
-
-  sl.registerLazySingleton<GetPlaceNameRepoAbstraction>(
-    () => GetPlaceNameRepoImplementation(
-      remoteDataSourceAbstraction:
-          sl<GetPlaceNameRemoteDataSourceAbstraction>(),
-    ),
-  );
-
-  sl.registerLazySingleton<GetPlaceNameRemoteDataSourceAbstraction>(
-    () => GetPlaceNameRemoteDataSourceImplementation(
-      getPlaceNameHelper: sl<GetPlaceNameHelper>(),
-    ),
-  );
-
-  sl.registerLazySingleton<GetPlaceNameHelper>(
-    () => GetPlaceNameHelper(dio: sl<Dio>()),
-  );
-
-  /// 2- Get Searched Places
-
   sl.registerLazySingleton<GetSearchedPlacesUseCase>(
     () => GetSearchedPlacesUseCase(
-      repoAbstraction: sl<GetSearchedPlacesRepoAbstraction>(),
+      repoAbstraction: sl<GoogleMapsRepoAbstraction>(),
     ),
   );
-
-  sl.registerLazySingleton<GetSearchedPlacesRepoAbstraction>(
-    () => GetSearchedPlacesRepoImplementation(
-      remoteDataSourceAbstraction:
-          sl<GetSearchedPlacesRemoteDataSourceAbstraction>(),
-    ),
-  );
-
-  sl.registerLazySingleton<GetSearchedPlacesRemoteDataSourceAbstraction>(
-    () => GetSearchedPlacesRemoteDataSourceImplementation(
-      getSearchedPlacesHelper: sl<GetSearchedPlacesHelper>(),
-    ),
-  );
-
-  sl.registerLazySingleton<GetSearchedPlacesHelper>(
-    () => GetSearchedPlacesHelper(dio: sl<Dio>()),
-  );
-
-  /// 3- Get User Current Position
-
   sl.registerLazySingleton<GetUserCurrentPositionUseCase>(
     () => GetUserCurrentPositionUseCase(
-      repoAbstraction: sl<GetUserCurrentPositionRepoAbstraction>(),
+      repoAbstraction: sl<GoogleMapsRepoAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<SetUserLocationUseCase>(
+    () => SetUserLocationUseCase(
+      repoAbstraction: sl<GoogleMapsRepoAbstraction>(),
     ),
   );
 
-  sl.registerLazySingleton<GetUserCurrentPositionRepoAbstraction>(
-    () => GetUserCurrentPositionRepoImplementation(
-      remoteDataSourceAbstraction:
-          sl<GetUserCurrentPositionRemoteDataSourceAbstraction>(),
+  // Repository
+  sl.registerLazySingleton<GoogleMapsRepoAbstraction>(
+    () => GoogleMapsRepoImplementation(
+      remoteDataSourceAbstraction: sl<GoogleMapsRemoteDataSourceAbstraction>(),
     ),
   );
 
-  sl.registerLazySingleton<GetUserCurrentPositionRemoteDataSourceAbstraction>(
-    () => GetUserCurrentPositionRemoteDataSourceImplementation(
+  // DataSources
+  sl.registerLazySingleton<GoogleMapsRemoteDataSourceAbstraction>(
+    () => GoogleMapsRemoteDataSourceImplementation(
+      googleMapsHelper: sl<GoogleMapsHelper>(),
       getUserCurrentPositionHelper: sl<GetUserCurrentPositionHelper>(),
     ),
   );
 
-  sl.registerLazySingleton<GetUserCurrentPositionHelper>(() {
-    return GetUserCurrentPositionHelper(
-      permissionHandler: sl<PermissionHandlerService>(),
-      locationHelper: sl<LocationHelper>(),
-    );
-  });
-
-  /// 4- Set User Location
-
-  sl.registerLazySingleton<SetUserLocationUseCase>(
-    () => SetUserLocationUseCase(
-      repoAbstraction: sl<SetUserLocationRepoAbstraction>(),
-    ),
+  sl.registerLazySingleton<GoogleMapsHelper>(
+    () => GoogleMapsHelper(dio: sl<Dio>()),
   );
-
-  sl.registerLazySingleton<SetUserLocationRepoAbstraction>(
-    () => SetUserLocationRepoImplementation(
-      remoteDataSourceAbstraction:
-          sl<SetUserLocationRemoteDataSourceAbstraction>(),
+  sl.registerLazySingleton<LocationHelper>(
+    () => LocationHelper(
+      getCurrentPosition: () =>
+          Geolocator.getCurrentPosition().timeout(const Duration(seconds: 25)),
     ),
-  );
-
-  sl.registerLazySingleton<SetUserLocationRemoteDataSourceAbstraction>(
-    () => SetUserLocationRemoteDataSourceImplementation(
-      setUserLocationHelper: sl<SetUserLocationHelper>(),
-    ),
-  );
-
-  sl.registerLazySingleton<SetUserLocationHelper>(
-    () => SetUserLocationHelper(dio: sl<Dio>()),
   );
 
   /// Features
@@ -641,6 +584,12 @@ Future<void> init() async {
     () => AddProductRemoteDataSourceImplementation(
       submitProductHelper: sl<SubmitProductHelper>(),
     ),
+  );
+
+  // Helpers
+
+  sl.registerLazySingleton<SubmitProductHelper>(
+    () => SubmitProductHelper(dio: sl<Dio>()),
   );
 
   /// 1- Add Offer
@@ -768,61 +717,6 @@ Future<void> init() async {
   // Bloc
   sl.registerFactory<SetDeliveryZonesCubit>(() => SetDeliveryZonesCubit());
 
-  /// 4-Google Maps FEATURE
-
-  // Blocs
-  sl.registerFactory<GoogleMapsCubit>(
-    () => GoogleMapsCubit(
-      getPlaceNameUseCase: sl<GetPlaceNameUseCase>(),
-      getUserCurrentPositionUseCase: sl<GetUserCurrentPositionUseCase>(),
-      setUserLocationUseCase: sl<SetUserLocationUseCase>(),
-    ),
-  );
-  sl.registerFactory<SearchLocationCubit>(
-    () => SearchLocationCubit(
-      getSearchedPlacesUseCase: sl<GetSearchedPlacesUseCase>(),
-    ),
-  );
-
-  // UseCases
-  sl.registerLazySingleton<GetPlaceNameUseCase>(
-    () => GetPlaceNameUseCase(repoAbstraction: sl<GoogleMapsRepoAbstraction>()),
-  );
-  sl.registerLazySingleton<GetSearchedPlacesUseCase>(
-    () => GetSearchedPlacesUseCase(
-      repoAbstraction: sl<GoogleMapsRepoAbstraction>(),
-    ),
-  );
-  sl.registerLazySingleton<GetUserCurrentPositionUseCase>(
-    () => GetUserCurrentPositionUseCase(
-      repoAbstraction: sl<GoogleMapsRepoAbstraction>(),
-    ),
-  );
-  sl.registerLazySingleton<SetUserLocationUseCase>(
-    () => SetUserLocationUseCase(
-      repoAbstraction: sl<GoogleMapsRepoAbstraction>(),
-    ),
-  );
-
-  // Repository
-  sl.registerLazySingleton<GoogleMapsRepoAbstraction>(
-    () => GoogleMapsRepoImplementation(
-      remoteDataSourceAbstraction: sl<GoogleMapsRemoteDataSourceAbstraction>(),
-    ),
-  );
-
-  // DataSources
-  sl.registerLazySingleton<GoogleMapsRemoteDataSourceAbstraction>(
-    () => GoogleMapsRemoteDataSourceImplementation(
-      googleMapsHelper: sl<GoogleMapsHelper>(),
-      getUserCurrentPositionHelper: sl<GetUserCurrentPositionHelper>(),
-    ),
-  );
-
-  sl.registerLazySingleton<GoogleMapsHelper>(
-    () => GoogleMapsHelper(dio: sl<Dio>()),
-  );
-
   /// Core
 
   // Local Data helpers
@@ -854,31 +748,7 @@ Future<void> init() async {
     return dio;
   });
 
-  sl.registerLazySingleton<RefreshTokenHelper>(
-    () => RefreshTokenHelper(dio: sl<Dio>()),
-  );
-
-  sl.registerLazySingleton<GetBrandProductsNamesHelper>(
-    () => GetBrandProductsNamesHelper(dio: sl<Dio>()),
-  );
-  sl.registerLazySingleton<SubmitProductHelper>(
-    () => SubmitProductHelper(dio: sl<Dio>()),
-  );
-  sl.registerLazySingleton<GetBrandOffersNamesHelper>(
-    () => GetBrandOffersNamesHelper(dio: sl<Dio>()),
-  );
-
-  sl.registerLazySingleton<GetPartitionBrandsNamesHelper>(
-    () => GetPartitionBrandsNamesHelper(dio: sl<Dio>()),
-  );
-  sl.registerLazySingleton<GetPartitionBrandsEmailsHelper>(
-    () => GetPartitionBrandsEmailsHelper(dio: sl<Dio>()),
-  );
-  sl.registerLazySingleton<GetPartitionBrandsPhonesHelper>(
-    () => GetPartitionBrandsPhonesHelper(dio: sl<Dio>()),
-  );
-
-  // Helpers
+  // Local Helpers
   sl.registerLazySingleton<PermissionHandlerService>(
     () => PermissionHandlerService(),
   );
@@ -887,12 +757,6 @@ Future<void> init() async {
   );
 
   sl.registerLazySingleton<LoadingDialog>(() => LoadingDialog());
-  sl.registerLazySingleton<LocationHelper>(
-    () => LocationHelper(
-      getCurrentPosition: () =>
-          Geolocator.getCurrentPosition().timeout(const Duration(seconds: 25)),
-    ),
-  );
 
   // Form fields
   sl.registerFactory<PriceFormFieldCubit>(() => PriceFormFieldCubit());
