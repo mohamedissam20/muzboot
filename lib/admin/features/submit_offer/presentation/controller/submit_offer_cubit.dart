@@ -13,7 +13,7 @@ import '../../../../../shared/failures/failure_abstract_class.dart';
 import '../../../../../shared/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';
 import '../../../../../shared/text_form_fields/price/cubit/price_form_field_cubit.dart';
 import '../../../../../shared/components/toast.dart';
-import '../../../../../user/injection_container.dart' as admin_di;
+import '../../../../../admin/injection_container.dart' as admin_di;
 import '../../domain/use_cases/submit_offer_use_case.dart';
 
 class SubmitOfferCubit extends Cubit<SubmitOfferStates> {
