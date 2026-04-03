@@ -39,6 +39,7 @@ import 'package:shopping/shared/methods/brand_methods/get_brand_offers/data/data
 import 'package:shopping/shared/methods/brand_methods/get_brand_offers/data/data_source/get_brand_offers_remote_data_source_implementation.dart';
 import 'package:shopping/shared/methods/brand_methods/get_brand_offers/data/repository_implementation/get_brand_offers_repo_implementation.dart';
 import 'package:shopping/shared/methods/brand_methods/get_brand_offers/domain/repository_abstraction/get_brand_offers_repo_abstraction.dart';
+import 'package:shopping/shared/methods/brand_methods/get_brand_offers/domain/use_cases/get_brand_offers_use_case.dart';
 import 'package:shopping/shared/methods/brand_methods/get_brand_offers/network/get_brand_offers_helper.dart';
 import 'package:shopping/shared/methods/brand_methods/get_categories/data/data_source/get_categories_remote_data_source_abstraction.dart';
 import 'package:shopping/shared/methods/brand_methods/get_categories/data/data_source/get_categories_remote_data_source_implementation.dart';
@@ -54,6 +55,7 @@ import 'package:shopping/shared/methods/brand_methods/load_more_brand_offers/dat
 import 'package:shopping/shared/methods/brand_methods/load_more_brand_offers/data/data_source/load_more_brand_offers_remote_data_source_implementation.dart';
 import 'package:shopping/shared/methods/brand_methods/load_more_brand_offers/data/repository_implementation/load_more_brand_offers_repo_implementation.dart';
 import 'package:shopping/shared/methods/brand_methods/load_more_brand_offers/domain/repository_abstraction/load_more_brand_offers_repo_abstraction.dart';
+import 'package:shopping/shared/methods/brand_methods/load_more_brand_offers/domain/use_cases/load_more_brand_offers_use_case.dart';
 import 'package:shopping/shared/methods/brand_methods/load_more_brand_offers/network/load_more_brand_offers_helper.dart';
 import 'package:shopping/shared/methods/brand_methods/load_more_category_products/data/data_source/load_more_category_products_remote_data_source_abstraction.dart';
 import 'package:shopping/shared/methods/brand_methods/load_more_category_products/data/data_source/load_more_category_products_remote_data_source_implementation.dart';
@@ -87,8 +89,6 @@ import 'package:shopping/shared/text_form_fields/email/cubit/email_form_field_cu
 import 'package:shopping/shared/text_form_fields/location_form_field/cubit/location_form_field_cubit.dart';
 import 'package:shopping/shared/text_form_fields/password/cubit/password_form_field_cubit.dart';
 import 'package:shopping/shared/text_form_fields/phone/cubit/phone_form_field_cubit.dart';
-import 'package:shopping/user/features/brand_items/use_cases/get_brand_offers_use_case.dart';
-import 'package:shopping/user/features/brand_items/use_cases/load_more_brand_offers_use_case.dart';
 
 import '../shared/methods/brand_methods/get_categories/network/get_categories_helper.dart';
 import '../shared/methods/brand_methods/get_category_products/network/get_category_products_helper.dart';
