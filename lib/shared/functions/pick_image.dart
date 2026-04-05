@@ -15,13 +15,7 @@ import 'package:shopping/shared/utils/text_styles.dart';
 import 'package:shopping/shared/services/get_images_helper.dart';
 
 /// Shows a stylized bottom sheet to choose between Camera and Gallery.
-Future<void> showImagePickerOptions({
-  required BuildContext context1,
-  required Function(File) onGetImage,
-  bool isCover = false,
-  bool showDeleteOption = false,
-  VoidCallback? onDelete,
-}) {
+Future<void> showImagePickerOptions({required BuildContext context1, required Function(File) onGetImage, bool isCover = false, bool showDeleteOption = false, VoidCallback? onDelete}) {
   return showModalBottomSheet(
     context: context1,
     backgroundColor: Colors.transparent,
@@ -39,15 +33,12 @@ Future<void> showImagePickerOptions({
             width: 40.w,
             height: 4.h,
             decoration: BoxDecoration(
-              color: ColorManager.grey(context: context).withOpacity(0.3),
+              color: ColorManager.grey(context: context).withValues(alpha: 0.3),
               borderRadius: BorderRadius.circular(2.r),
             ),
           ),
           SizedBox(height: 24.h),
-          Text(
-            "Select Image Source",
-            style: TextStyles.font18Bold(context: context),
-          ),
+          Text("Select Image Source", style: TextStyles.font18Bold(context: context)),
           SizedBox(height: 32.h),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -58,12 +49,7 @@ Future<void> showImagePickerOptions({
                 color: Colors.blue,
                 onTap: () {
                   Navigator.pop(context);
-                  getImage(
-                    pageContextNotSelectImageSourceDialog: context1,
-                    imageSource: ImageSource.camera,
-                    onGetImage: onGetImage,
-                    isCover: isCover,
-                  );
+                  getImage(pageContextNotSelectImageSourceDialog: context1, imageSource: ImageSource.camera, onGetImage: onGetImage, isCover: isCover);
                 },
               ),
               _PickerOption(
@@ -72,12 +58,7 @@ Future<void> showImagePickerOptions({
                 color: Colors.purple,
                 onTap: () {
                   Navigator.pop(context);
-                  getImage(
-                    pageContextNotSelectImageSourceDialog: context1,
-                    imageSource: ImageSource.gallery,
-                    onGetImage: onGetImage,
-                    isCover: isCover,
-                  );
+                  getImage(pageContextNotSelectImageSourceDialog: context1, imageSource: ImageSource.gallery, onGetImage: onGetImage, isCover: isCover);
                 },
               ),
               if (showDeleteOption)
@@ -100,29 +81,15 @@ Future<void> showImagePickerOptions({
 }
 
 /// Pick image from a specific source.
-Future<void> getImage({
-  required BuildContext pageContextNotSelectImageSourceDialog,
-  required ImageSource imageSource,
-  required Function(File) onGetImage,
-  bool isCover = false,
-}) async {
-  final GetImagesHelper getImagesHelper = GetImagesHelper(
-    permissionHandler: PermissionHandlerService(),
-  );
-  final Either<Failure, File> result = await getImagesHelper.getImage(
-    imageSource: imageSource,
-    isCover: isCover,
-  );
+Future<void> getImage({required BuildContext pageContextNotSelectImageSourceDialog, required ImageSource imageSource, required Function(File) onGetImage, bool isCover = false}) async {
+  final GetImagesHelper getImagesHelper = GetImagesHelper(permissionHandler: PermissionHandlerService());
+  final Either<Failure, File> result = await getImagesHelper.getImage(imageSource: imageSource, isCover: isCover);
 
   return result.fold((Failure failure) {
     if (failure is CancelImageFailure) return;
 
-    if (failure is CameraPermissionFailure ||
-        failure is GalleryPermissionFailure) {
-      showPermissionDialog(
-        context: pageContextNotSelectImageSourceDialog,
-        imageSource: imageSource,
-      );
+    if (failure is CameraPermissionFailure || failure is GalleryPermissionFailure) {
+      showPermissionDialog(context: pageContextNotSelectImageSourceDialog, imageSource: imageSource);
     } else {
       showToast(text: failure.message, state: ToastStates.error);
     }
@@ -130,21 +97,8 @@ Future<void> getImage({
 }
 
 /// Global permission dialog runner (usually called from BlocListener).
-Future<void> showPermissionDialog({
-  required BuildContext context,
-  required ImageSource imageSource,
-}) async {
-  final bool? result = await showAppDialog(
-    context: context,
-    title: imageSource == ImageSource.camera
-        ? "Camera Permission Required"
-        : "Gallery Permission Required",
-    content: imageSource == ImageSource.camera
-        ? "Please enable camera access from settings to take photos."
-        : "Please enable gallery access from settings to choose images.",
-    type: DialogType.warning,
-    confirmText: "Open Settings",
-  );
+Future<void> showPermissionDialog({required BuildContext context, required ImageSource imageSource}) async {
+  final bool? result = await showAppDialog(context: context, title: imageSource == ImageSource.camera ? "Camera Permission Required" : "Gallery Permission Required", content: imageSource == ImageSource.camera ? "Please enable camera access from settings to take photos." : "Please enable gallery access from settings to choose images.", type: DialogType.warning, confirmText: "Open Settings");
 
   if (result == true) {
     await app_settings.openAppSettings();
@@ -158,12 +112,7 @@ class _PickerOption extends StatelessWidget {
   final Color color;
   final VoidCallback onTap;
 
-  const _PickerOption({
-    required this.icon,
-    required this.label,
-    required this.color,
-    required this.onTap,
-  });
+  const _PickerOption({required this.icon, required this.label, required this.color, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -173,10 +122,7 @@ class _PickerOption extends StatelessWidget {
         children: [
           Container(
             padding: EdgeInsets.all(16.r),
-            decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(16.r),
-            ),
+            decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(16.r)),
             child: Icon(icon, color: color, size: 32.r),
           ),
           SizedBox(height: 8.h),

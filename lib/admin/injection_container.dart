@@ -17,12 +17,10 @@ import 'package:shopping/shared/methods/authentication_methods/check_email_exist
 import 'package:shopping/shared/methods/authentication_methods/check_email_existence/domain/repository_abstraction/check_email_existence_repo_abstraction.dart';
 import 'package:shopping/shared/methods/authentication_methods/check_email_existence/domain/use_cases/check_email_existence_use_case.dart';
 import 'package:shopping/shared/methods/authentication_methods/check_email_existence/network/check_email_existence_helper.dart';
-import 'package:shopping/shared/methods/authentication_methods/check_phone_existence/data/data_source/check_phone_existence_remote_data_source_abstraction.dart';
-import 'package:shopping/shared/methods/authentication_methods/check_phone_existence/data/data_source/check_phone_existence_remote_data_source_implementation.dart';
-import 'package:shopping/shared/methods/authentication_methods/check_phone_existence/data/repository_implementation/check_phone_existence_repo_implementation.dart';
-import 'package:shopping/shared/methods/authentication_methods/check_phone_existence/domain/repository_abstraction/check_phone_existence_repo_abstraction.dart';
-import 'package:shopping/shared/methods/authentication_methods/check_phone_existence/domain/use_cases/check_phone_existence_use_case.dart';
-import 'package:shopping/shared/methods/authentication_methods/check_phone_existence/network/check_phone_existence_helper.dart';
+import 'package:shopping/shared/methods/authentication_methods/phone_check_and_send_verification/data/data_source/phone_check_and_send_verification_remote_data_source_abstraction.dart';
+import 'package:shopping/shared/methods/authentication_methods/phone_check_and_send_verification/data/data_source/phone_check_and_send_verification_remote_data_source_implementation.dart';
+import 'package:shopping/shared/methods/authentication_methods/phone_check_and_send_verification/data/repository_implementation/phone_check_and_send_verification_repository_implementation.dart';
+import 'package:shopping/shared/methods/authentication_methods/phone_check_and_send_verification/domain/use_cases/check_phone_existence_use_case.dart';
 import 'package:shopping/shared/methods/authentication_methods/delete_account/data/data_source/delete_account_remote_data_source_abstraction.dart';
 import 'package:shopping/shared/methods/authentication_methods/delete_account/data/data_source/delete_account_remote_data_source_implementation.dart';
 import 'package:shopping/shared/methods/authentication_methods/delete_account/data/repository_implementation/delete_account_repo_implementation.dart';
@@ -88,8 +86,10 @@ import 'package:shopping/shared/text_form_fields/conditional_name/cubit/conditio
 import 'package:shopping/shared/text_form_fields/email/cubit/email_form_field_cubit.dart';
 import 'package:shopping/shared/text_form_fields/location_form_field/cubit/location_form_field_cubit.dart';
 import 'package:shopping/shared/text_form_fields/password/cubit/password_form_field_cubit.dart';
-import 'package:shopping/shared/text_form_fields/phone/cubit/phone_form_field_cubit.dart';
 
+import '../shared/methods/authentication_methods/phone_check_and_send_verification/domain/repository_abstraction/phone_check_and_send_verification_repository_abstraction.dart';
+import '../shared/methods/authentication_methods/phone_check_and_send_verification/network/phone_check_and_send_verification_helper.dart';
+import '../shared/methods/authentication_methods/phone_check_and_send_verification/presentation/phone/cubit/phone_form_field_cubit.dart';
 import '../shared/methods/brand_methods/get_categories/network/get_categories_helper.dart';
 import '../shared/methods/brand_methods/get_category_products/network/get_category_products_helper.dart';
 import '../shared/methods/get_searched_products_and_offers/network/get_searched_products_and_offers_helper.dart';
@@ -106,12 +106,7 @@ import 'package:shopping/shared/methods/authentication_methods/send_email_verifi
 import 'package:shopping/shared/methods/authentication_methods/send_email_verification/domain/repository_abstraction/send_email_verification_repo_abstraction.dart';
 import 'package:shopping/shared/methods/authentication_methods/send_email_verification/domain/use_cases/send_email_verification_use_case.dart';
 import 'package:shopping/shared/methods/authentication_methods/send_email_verification/network/send_email_verification_helper.dart';
-import 'package:shopping/shared/methods/authentication_methods/send_phone_verification/data/data_source/send_phone_verification_remote_data_source_abstraction.dart';
-import 'package:shopping/shared/methods/authentication_methods/send_phone_verification/data/data_source/send_phone_verification_remote_data_source_implementation.dart';
-import 'package:shopping/shared/methods/authentication_methods/send_phone_verification/data/repository_implementation/send_phone_verification_repo_implementation.dart';
-import 'package:shopping/shared/methods/authentication_methods/send_phone_verification/domain/repository_abstraction/send_phone_verification_repo_abstraction.dart';
-import 'package:shopping/shared/methods/authentication_methods/send_phone_verification/domain/use_cases/send_phone_verification_use_case.dart';
-import 'package:shopping/shared/methods/authentication_methods/send_phone_verification/network/send_phone_verification_helper.dart';
+import 'package:shopping/shared/methods/authentication_methods/phone_check_and_send_verification/domain/use_cases/send_phone_verification_use_case.dart';
 import 'package:shopping/shared/methods/authentication_methods/send_reset_password_email/data/data_source/send_reset_password_email_remote_data_source_abstraction.dart';
 import 'package:shopping/shared/methods/authentication_methods/send_reset_password_email/data/data_source/send_reset_password_email_remote_data_source_implementation.dart';
 import 'package:shopping/shared/methods/authentication_methods/send_reset_password_email/data/repository_implementation/send_reset_password_email_repo_implementation.dart';
@@ -170,32 +165,7 @@ Future<void> init() async {
     () => CheckEmailExistenceHelper(dio: sl<Dio>()),
   );
 
-  /// check Phone Existence
-
-  sl.registerLazySingleton<CheckPhoneExistenceUseCase>(
-    () => CheckPhoneExistenceUseCase(
-      repoAbstraction: sl<CheckPhoneExistenceRepoAbstraction>(),
-    ),
-  );
-
-  sl.registerLazySingleton<CheckPhoneExistenceRepoAbstraction>(
-    () => CheckPhoneExistenceRepoImplementation(
-      remoteDataSourceAbstraction:
-          sl<CheckPhoneExistenceRemoteDataSourceAbstraction>(),
-    ),
-  );
-
-  sl.registerLazySingleton<CheckPhoneExistenceRemoteDataSourceAbstraction>(
-    () => CheckPhoneExistenceRemoteDataSourceImplementation(
-      checkPhoneExistenceHelper: sl<CheckPhoneExistenceHelper>(),
-    ),
-  );
-
-  sl.registerLazySingleton<CheckPhoneExistenceHelper>(
-    () => CheckPhoneExistenceHelper(dio: sl<Dio>()),
-  );
-
-  /// 3- Delete Account
+  /// 2- Delete Account
 
   sl.registerLazySingleton<DeleteAccountUseCase>(
     () => DeleteAccountUseCase(repo: sl<DeleteAccountRepoAbstraction>()),
@@ -217,7 +187,7 @@ Future<void> init() async {
     () => DeleteAccountHelper(dio: sl<Dio>()),
   );
 
-  /// Login With Email And Password
+  /// 3-Login With Email And Password
 
   sl.registerLazySingleton<LoginWithEmailAndPasswordUseCase>(
     () => LoginWithEmailAndPasswordUseCase(
@@ -242,7 +212,7 @@ Future<void> init() async {
 
   sl.registerLazySingleton<LoginHelper>(() => LoginHelper(dio: sl<Dio>()));
 
-  /// Refresh Token
+  /// 4-Refresh Token
 
   sl.registerLazySingleton<RefreshTokenUseCase>(
     () =>
@@ -266,7 +236,7 @@ Future<void> init() async {
     () => RefreshTokenHelper(dio: sl<Dio>()),
   );
 
-  /// Send Email Verification
+  /// 5-Send Email Verification
 
   sl.registerLazySingleton<SendEmailVerificationUseCase>(
     () => SendEmailVerificationUseCase(
@@ -291,29 +261,35 @@ Future<void> init() async {
     () => SendEmailVerificationHelper(dio: sl<Dio>()),
   );
 
-  /// Send Phone Verification
+  /// 6-Phone Check And Send Verification
 
   sl.registerLazySingleton<SendPhoneVerificationUseCase>(
     () => SendPhoneVerificationUseCase(
-      repoAbstraction: sl<SendPhoneVerificationRepoAbstraction>(),
+      repoAbstraction: sl<PhoneCheckAndSendVerificationRepositoryAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<CheckPhoneExistenceUseCase>(
+        () => CheckPhoneExistenceUseCase(
+      repoAbstraction: sl<PhoneCheckAndSendVerificationRepositoryAbstraction>(),
     ),
   );
 
-  sl.registerLazySingleton<SendPhoneVerificationRepoAbstraction>(
-    () => SendPhoneVerificationRepoImplementation(
+  sl.registerLazySingleton<PhoneCheckAndSendVerificationRepositoryAbstraction>(
+    () => PhoneCheckAndSendVerificationRepositoryImplementation(
       remoteDataSourceAbstraction:
-          sl<SendPhoneVerificationRemoteDataSourceAbstraction>(),
+          sl<PhoneCheckAndSendVerificationRemoteDataSourceAbstraction>(),
     ),
   );
 
-  sl.registerLazySingleton<SendPhoneVerificationRemoteDataSourceAbstraction>(
-    () => SendPhoneVerificationRemoteDataSourceImplementation(
-      sendWhatsappVerificationHelper: sl<SendWhatsappVerificationHelper>(),
+  sl.registerLazySingleton<PhoneCheckAndSendVerificationRemoteDataSourceAbstraction>(
+    () => PhoneCheckAndSendVerificationRemoteDataSourceImplementation(
+      phoneCheckAndSendVerificationHelper: sl<PhoneCheckAndSendVerificationHelper>(),
     ),
   );
 
-  sl.registerLazySingleton<SendWhatsappVerificationHelper>(
-    () => SendWhatsappVerificationHelper(dio: sl<Dio>()),
+
+  sl.registerLazySingleton<PhoneCheckAndSendVerificationHelper>(
+    () => PhoneCheckAndSendVerificationHelper(dio: sl<Dio>()),
   );
 
   /// Send Reset Password Email
@@ -767,7 +743,7 @@ Future<void> init() async {
     () => ConditionalEmailFormFieldCubit(),
   );
   sl.registerFactory<EmailFormFieldCubit>(() => EmailFormFieldCubit());
-  sl.registerFactory<PhoneFormFieldCubit>(() => PhoneFormFieldCubit());
+  sl.registerFactory<PhoneFormFieldCubit>(() => PhoneFormFieldCubit(checkPhoneExistenceUseCase: sl<CheckPhoneExistenceUseCase>()));
   sl.registerFactory<LocationFormFieldCubit>(() => LocationFormFieldCubit());
   sl.registerFactory<PasswordFormFieldCubit>(() => PasswordFormFieldCubit());
 }
