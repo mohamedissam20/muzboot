@@ -8,6 +8,7 @@ import 'package:shopping/admin/features/create_brand/domain/use_cases/create_bra
 import 'package:shopping/admin/features/create_brand/presentation/controller/create_brand_states.dart';
 import 'package:shopping/admin/features/set_delivery_zones/controller/set_delivery_zones_states.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
+import 'package:shopping/shared/methods/authentication_methods/phone_check_and_send_verification/presentation/phone/cubit/phone_form_field_states.dart';
 import 'package:shopping/shared/shared_entities_and_models/brand/brand_entity.dart';
 import 'package:shopping/shared/shared_entities_and_models/login_or_sign_up/login_or_sign_up_result_entity.dart';
 import 'package:shopping/shared/text_form_fields/conditional_email/controller/conditional_email_form_field_cubit.dart';
@@ -16,14 +17,18 @@ import '../../../../../shared/components/toast.dart';
 import 'package:shopping/shared/shared_entities_and_models/partition/partition_entity.dart';
 import 'package:shopping/shared/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';
 import 'package:shopping/admin/injection_container.dart' as admin_di;
-import 'package:shopping/shared/text_form_fields/phone/cubit/phone_form_field_cubit.dart';
 import 'package:shopping/shared/text_form_fields/password/cubit/password_form_field_cubit.dart';
+
+import '../../../../../shared/methods/authentication_methods/phone_check_and_send_verification/presentation/phone/cubit/phone_form_field_cubit.dart';
 
 class CreateBrandCubit extends Cubit<CreateBrandStates> {
   final CreateBrandUseCase createBrandUseCase;
 
-  CreateBrandCubit({required this.createBrandUseCase})
-    : super(CreateBrandStates.initial());
+  CreateBrandCubit({required this.createBrandUseCase}) : super(CreateBrandStates.initial()) {
+    brandPhoneCubit.stream.listen(phoneStateListener);
+    brandPhoneCubit.controller.addListener(phoneControllerListener);
+    brandEmailCubit.controller.addListener(emailControllerListener);
+  }
 
   CancelToken? createBrandCancelToken;
 
@@ -41,43 +46,31 @@ class CreateBrandCubit extends Cubit<CreateBrandStates> {
     super.emit(state);
   }
 
-  final ConditionalNameFormFieldCubit brandNameCubit = admin_di
-      .sl<ConditionalNameFormFieldCubit>();
-  final ConditionalEmailFormFieldCubit brandEmailCubit = admin_di
-      .sl<ConditionalEmailFormFieldCubit>();
+  final ConditionalNameFormFieldCubit brandNameCubit = admin_di.sl<ConditionalNameFormFieldCubit>();
+  final ConditionalEmailFormFieldCubit brandEmailCubit = admin_di.sl<ConditionalEmailFormFieldCubit>();
+  List<String> verifiedEmails = [];
+  final PhoneFormFieldCubit brandPhoneCubit = admin_di.sl<PhoneFormFieldCubit>();
+  List<String> verifiedPhones = [];
+  final PasswordFormFieldCubit passwordCubit = admin_di.sl<PasswordFormFieldCubit>();
+  final PasswordFormFieldCubit confirmPasswordCubit = admin_di.sl<PasswordFormFieldCubit>();
+  final PriceFormFieldCubit brandDeliveryFeeCubit = admin_di.sl<PriceFormFieldCubit>();
 
-  final PhoneFormFieldCubit brandPhoneCubit = admin_di
-      .sl<PhoneFormFieldCubit>();
-  final PasswordFormFieldCubit passwordCubit = admin_di
-      .sl<PasswordFormFieldCubit>();
-  final PasswordFormFieldCubit confirmPasswordCubit = admin_di
-      .sl<PasswordFormFieldCubit>();
-  final PriceFormFieldCubit brandDeliveryFeeCubit = admin_di
-      .sl<PriceFormFieldCubit>();
-
-  final TextEditingController brandDescriptionController =
-      TextEditingController();
+  final TextEditingController brandDescriptionController = TextEditingController();
 
   bool deliveryTimeFromShake = false;
   bool deliveryTimeToShake = false;
   bool deliveryZonesShake = false;
   bool locationShake = false;
+  bool verifyPhoneButtonShake = false;
+  bool verifyEmailButtonShake = false;
   bool mainImageShake = false;
   bool coverImageShake = false;
 
   LatLng? brandLocation;
 
-  void selectLocation({
-    required LatLng selectedLocation,
-    required String selectedTextLocation,
-  }) {
+  void selectLocation({required LatLng selectedLocation, required String selectedTextLocation}) {
     brandLocation = selectedLocation;
-    emit(
-      state.copyWith(
-        locationSuccessColor: true,
-        userTextLocation: selectedTextLocation,
-      ),
-    );
+    emit(state.copyWith(locationSuccessColor: true, userTextLocation: selectedTextLocation));
   }
 
   void submitWithUnselectedLocation() {
@@ -89,21 +82,11 @@ class CreateBrandCubit extends Cubit<CreateBrandStates> {
   }
 
   void setMainImage({File? file}) {
-    emit(
-      state.copyWith(
-        mainImage: file,
-        mainImageSuccessColor: file != null ? true : false,
-      ),
-    );
+    emit(state.copyWith(mainImage: file, mainImageSuccessColor: file != null ? true : false));
   }
 
   void setCoverImage({File? file}) {
-    emit(
-      state.copyWith(
-        coverImage: file,
-        coverImageSuccessColor: file != null ? true : false,
-      ),
-    );
+    emit(state.copyWith(coverImage: file, coverImageSuccessColor: file != null ? true : false));
   }
 
   Future<void> onSubmitWithoutMainPhoto() async {
@@ -124,37 +107,18 @@ class CreateBrandCubit extends Cubit<CreateBrandStates> {
 
   void setDeliveryTimeFrom(int value) {
     if (state.deliveryTimeTo != null && value > state.deliveryTimeTo!) {
-      emit(
-        state.copyWith(
-          deliveryTimeFrom: value,
-          deliveryTimeTo: value + 5,
-          deliveryTimeFromSuccessColor: true,
-          deliveryTimeToSuccessColor: true,
-        ),
-      );
+      emit(state.copyWith(deliveryTimeFrom: value, deliveryTimeTo: value + 5, deliveryTimeFromSuccessColor: true, deliveryTimeToSuccessColor: true));
     } else {
-      emit(
-        state.copyWith(
-          deliveryTimeFrom: value,
-          deliveryTimeFromSuccessColor: true,
-        ),
-      );
+      emit(state.copyWith(deliveryTimeFrom: value, deliveryTimeFromSuccessColor: true));
     }
   }
 
   void setDeliveryTimeTo(int value) {
-    emit(
-      state.copyWith(deliveryTimeTo: value, deliveryTimeToSuccessColor: true),
-    );
+    emit(state.copyWith(deliveryTimeTo: value, deliveryTimeToSuccessColor: true));
   }
 
   void setDeliveryZones({required List<DeliveryZone> zones}) {
-    emit(
-      state.copyWith(
-        deliveryZones: zones,
-        deliveryZonesSuccessColor: zones.isNotEmpty,
-      ),
-    );
+    emit(state.copyWith(deliveryZones: zones, deliveryZonesSuccessColor: zones.isNotEmpty));
   }
 
   void submitWithUnselectedDeliveryTimeFrom() {
@@ -181,6 +145,70 @@ class CreateBrandCubit extends Cubit<CreateBrandStates> {
     });
   }
 
+  void phoneStateListener(PhoneFormFieldStates phoneState) {
+    setPhoneButtonIfAnyPhoneChangeHappened();
+  }
+
+  void phoneControllerListener() {
+    setPhoneButtonIfAnyPhoneChangeHappened();
+  }
+
+  void setPhoneButtonIfAnyPhoneChangeHappened() {
+    if (!verifiedPhones.contains(brandPhoneCubit.theCompletePhoneNumber)) {
+      emit(state.copyWith(verifyingPhoneState: VerifyingStates.notVerified));
+    } else {
+      emit(state.copyWith(verifyingPhoneState: VerifyingStates.verified));
+    }
+  }
+
+  Future<void> verifyPhone() async {
+    if (!await brandPhoneCubit.isPhoneExisted(startLoading: () => emit(state.copyWith(verifyingPhoneState: VerifyingStates.verifying)))) {
+      emit(state.copyWith(verifyingPhoneState: VerifyingStates.verifying));
+    } else {
+      emit(VerifyPhoneState(previousState: state));
+    }
+  }
+
+  void submitWithUnverifiedPhone() {
+    verifyPhoneButtonShake = true;
+    emit(state.copyWith(verifyPhoneButtonSuccessColor: false));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      verifyPhoneButtonShake = false;
+    });
+  }
+
+  void emailControllerListener() {
+    setEmailButtonIfAnyPhoneChangeHappened();
+  }
+
+  void setEmailButtonIfAnyPhoneChangeHappened() {
+    if (!verifiedEmails.contains(brandEmailCubit.controller.text.trim())) {
+      emit(state.copyWith(verifyingEmailState: VerifyingStates.notVerified));
+    } else {
+      emit(state.copyWith(verifyingEmailState: VerifyingStates.verified));
+    }
+  }
+
+  Future<void> verifyEmail() async {
+    if (!await brandEmailCubit.isEmailExisted(startLoading: () => emit(state.copyWith(verifyingEmailState: VerifyingStates.verifying)))) {
+      emit(state.copyWith(verifyingEmailState: VerifyingStates.verifying));
+    } else {
+      emit(VerifyEmailState(previousState: state));
+    }
+  }
+
+  void submitWithUnverifiedEmail() {
+    verifyEmailButtonShake = true;
+    emit(state.copyWith(verifyEmailButtonSuccessColor: false));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      verifyEmailButtonShake = false;
+    });
+  }
+
+  void backFromVerifyingPhonePageWithoutVerifying({required VerifyingStates verifyingStates}) => emit(state.copyWith(verifyingPhoneState: verifyingStates));
+
+  void backFromVerifyingEmailPageWithoutVerifying({required VerifyingStates verifyingStates}) => emit(state.copyWith(verifyingEmailState: verifyingStates));
+
   Future<void> submitBrand({required PartitionEntity partitionEntity}) async {
     if (state.submitting) return;
 
@@ -201,13 +229,13 @@ class CreateBrandCubit extends Cubit<CreateBrandStates> {
       isAllFieldsValid = false;
     }
 
-    // TODO: check if brand email repeated
-    if (true) {
+    if (state.verifyingEmailState == VerifyingStates.notVerified) {
+      submitWithUnverifiedEmail();
       isAllFieldsValid = false;
     }
 
-    // TODO: check if brand phone repeated
-    if (true) {
+    if (state.verifyingPhoneState == VerifyingStates.notVerified) {
+      submitWithUnverifiedPhone();
       isAllFieldsValid = false;
     }
 
@@ -267,12 +295,7 @@ class CreateBrandCubit extends Cubit<CreateBrandStates> {
       brandEmail: brandEmailCubit.controller.text.trim(),
       brandLatLng: brandLocation!,
       brandWrittenLocation: state.userTextLocation!,
-      brandDelivery: BrandDeliveryEntity(
-        deliveryFee: double.parse(brandDeliveryFeeCubit.controller.text.trim()),
-        deliveryTimeFrom: state.deliveryTimeFrom!,
-        deliveryTimeTo: state.deliveryTimeTo!,
-        deliveryZones: state.deliveryZones,
-      ),
+      brandDelivery: BrandDeliveryEntity(deliveryFee: double.parse(brandDeliveryFeeCubit.controller.text.trim()), deliveryTimeFrom: state.deliveryTimeFrom!, deliveryTimeTo: state.deliveryTimeTo!, deliveryZones: state.deliveryZones),
       isBrandVerified: false,
       brandOrdersRate: 0.0,
       brandRank: 0.0,
@@ -280,21 +303,12 @@ class CreateBrandCubit extends Cubit<CreateBrandStates> {
       brandPartition: partitionEntity,
     );
 
-    final Either<Failure, LoginOrSignUpResultEntity> submitBrandDataResult =
-        await createBrandUseCase.call(
-          brandEntity: brandEntity,
-          password: passwordCubit.controller.text,
-          mainImage: state.mainImage!,
-          coverImage: state.coverImage!,
-          cancelToken: createBrandCancelToken!,
-        );
+    final Either<Failure, LoginOrSignUpResultEntity> submitBrandDataResult = await createBrandUseCase.call(brandEntity: brandEntity, password: passwordCubit.controller.text, mainImage: state.mainImage!, coverImage: state.coverImage!, cancelToken: createBrandCancelToken!);
 
     createBrandCancelToken?.cancel();
 
     if (submitBrandDataResult.isLeft()) {
-      final Failure failure = submitBrandDataResult.swap().getOrElse(
-        () => throw Exception(),
-      );
+      final Failure failure = submitBrandDataResult.swap().getOrElse(() => throw Exception());
       showToast(text: failure.message, state: ToastStates.error);
       emit(state.copyWith(submitting: false));
       return;
