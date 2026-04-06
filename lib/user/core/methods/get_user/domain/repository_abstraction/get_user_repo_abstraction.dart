@@ -3,8 +3,8 @@ import 'package:dio/dio.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/user/core/shared_entities_and_models/user/user/user_entity.dart';
 
-abstract class GetUserDataRepoAbstraction {
-  Future<Either<Failure, UserEntity>> getUserData({
+abstract class GetUserRepoAbstraction {
+  Future<Either<Failure, UserEntity>> getUser({
     required String userId,
     required String accessToken,
     required CancelToken cancelToken,

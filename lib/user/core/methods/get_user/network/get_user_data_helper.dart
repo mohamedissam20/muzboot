@@ -7,12 +7,12 @@ import 'package:shopping/user/core/shared_entities_and_models/user/user/user_mod
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/failures/failure_mapper.dart';
 
-class GetUserDataHelper with FromFirestoreValueMixin {
+class GetUserHelper with FromFirestoreValueMixin {
   final Dio dio;
 
-  GetUserDataHelper({required this.dio});
+  GetUserHelper({required this.dio});
 
-  Future<Either<Failure, UserModel>> getUserData({
+  Future<Either<Failure, UserModel>> getUser({
     required String userId,
     required String accessToken,
     required CancelToken cancelToken,

@@ -7,7 +7,6 @@ import 'package:shopping/shared/components/toast.dart';
 import 'package:shopping/shared/shared_entities_and_models/login_or_sign_up/login_or_sign_up_result_entity.dart';
 import 'package:shopping/user/features/authentication/register/controller/register_states.dart';
 import '../../../../../shared/app_constants.dart';
-import '../../../../../shared/methods/authentication_methods/delete_account/domain/use_cases/delete_account_use_case.dart';
 import '../../../../../shared/methods/authentication_methods/email_check_and_send_verification/presentation/conditional_email_form_field/controller/conditional_email_form_field_cubit.dart';
 import '../../../../../shared/methods/authentication_methods/login_with_email_and_password/domain/use_cases/login_with_email_and_password_use_case.dart';
 import '../../../../core/constants.dart';
@@ -22,7 +21,8 @@ import 'package:shopping/shared/failures/failure_abstract_class.dart';
 
 class RegisterCubit extends Cubit<RegisterStates> {
   final LoginWithEmailAndPasswordUseCase loginWithEmailAndPasswordUseCase;
-  final GetUserDataUseCase getUserUseCase;
+  final GetUserUseCase getUserUseCase;
+  final GetLikesUseCase getLikesUseCase;
   final DeleteAccountUseCase deleteFakeAuthAccountUseCase;
 
   RegisterCubit({

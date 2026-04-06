@@ -18,12 +18,6 @@ import 'package:shopping/shared/methods/authentication_methods/phone_check_and_s
 import 'package:shopping/shared/methods/authentication_methods/phone_check_and_send_verification/data/data_source/phone_check_and_send_verification_remote_data_source_implementation.dart';
 import 'package:shopping/shared/methods/authentication_methods/phone_check_and_send_verification/data/repository_implementation/phone_check_and_send_verification_repository_implementation.dart';
 import 'package:shopping/shared/methods/authentication_methods/phone_check_and_send_verification/domain/use_cases/check_phone_existence_use_case.dart';
-import 'package:shopping/shared/methods/authentication_methods/delete_account/data/data_source/delete_account_remote_data_source_abstraction.dart';
-import 'package:shopping/shared/methods/authentication_methods/delete_account/data/data_source/delete_account_remote_data_source_implementation.dart';
-import 'package:shopping/shared/methods/authentication_methods/delete_account/data/repository_implementation/delete_account_repo_implementation.dart';
-import 'package:shopping/shared/methods/authentication_methods/delete_account/domain/repository_abstraction/delete_account_repository_abstraction.dart';
-import 'package:shopping/shared/methods/authentication_methods/delete_account/domain/use_cases/delete_account_use_case.dart';
-import 'package:shopping/shared/methods/authentication_methods/delete_account/network/delete_account_helper.dart';
 import 'package:shopping/shared/methods/authentication_methods/login_with_email_and_password/data/data_source/login_with_email_and_password_remote_data_source_abstraction.dart';
 import 'package:shopping/shared/methods/authentication_methods/login_with_email_and_password/data/data_source/login_with_email_and_password_remote_data_source_implementation.dart';
 import 'package:shopping/shared/methods/authentication_methods/login_with_email_and_password/data/repository_implementation/login_with_email_and_password_repo_implementation.dart';
@@ -144,17 +138,7 @@ Future<void> init() async {
 
   sl.registerLazySingleton<EmailCheckAndSendVerificationHelper>(() => EmailCheckAndSendVerificationHelper(dio: sl<Dio>()));
 
-  /// 2- Delete Account
-
-  sl.registerLazySingleton<DeleteAccountUseCase>(() => DeleteAccountUseCase(repo: sl<DeleteAccountRepoAbstraction>()));
-
-  sl.registerLazySingleton<DeleteAccountRepoAbstraction>(() => DeleteAccountRepoImplementation(remoteDataSource: sl<DeleteAccountRemoteDataSourceAbstraction>()));
-
-  sl.registerLazySingleton<DeleteAccountRemoteDataSourceAbstraction>(() => DeleteAccountRemoteDataSourceImplementation(helper: sl<DeleteAccountHelper>()));
-
-  sl.registerLazySingleton<DeleteAccountHelper>(() => DeleteAccountHelper(dio: sl<Dio>()));
-
-  /// 3-Login With Email And Password
+  /// 2-Login With Email And Password
 
   sl.registerLazySingleton<LoginWithEmailAndPasswordUseCase>(() => LoginWithEmailAndPasswordUseCase(repoAbstraction: sl<LoginWithEmailAndPasswordRepoAbstraction>()));
 
@@ -164,7 +148,7 @@ Future<void> init() async {
 
   sl.registerLazySingleton<LoginHelper>(() => LoginHelper(dio: sl<Dio>()));
 
-  /// 4-Refresh Token
+  /// 3-Refresh Token
 
   sl.registerLazySingleton<RefreshTokenUseCase>(() => RefreshTokenUseCase(repoAbstraction: sl<RefreshTokenRepoAbstraction>()));
 
@@ -174,7 +158,7 @@ Future<void> init() async {
 
   sl.registerLazySingleton<RefreshTokenHelper>(() => RefreshTokenHelper(dio: sl<Dio>()));
 
-  /// 5-Phone Check And Send Verification
+  /// 4-Phone Check And Send Verification
 
   sl.registerLazySingleton<SendPhoneVerificationUseCase>(() => SendPhoneVerificationUseCase(repoAbstraction: sl<PhoneCheckAndSendVerificationRepositoryAbstraction>()));
   sl.registerLazySingleton<CheckPhoneExistenceUseCase>(() => CheckPhoneExistenceUseCase(repoAbstraction: sl<PhoneCheckAndSendVerificationRepositoryAbstraction>()));
