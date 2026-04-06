@@ -4,13 +4,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/shared/app_constants.dart';
 import 'package:shopping/shared/failures/dio_failures.dart';
 import 'package:shopping/shared/components/toast.dart';
-import 'package:shopping/shared/features/authentication/domain/use_cases/refresh_token_use_case.dart';
 import 'package:shopping/user/features/authentication/remind_me/controller/remind_me_states.dart';
 
 import '../../../../../shared/failures/failure_abstract_class.dart';
+import '../../../../../shared/methods/authentication_methods/refresh_token/domain/use_cases/refresh_token_use_case.dart';
 import '../../../../core/constants.dart';
-import '../../../../../shared/features/authentication/domain/use_cases/get_likes_use_case.dart';
-import '../../../../../shared/features/authentication/domain/use_cases/get_user_use_case.dart';
+import '../../../../core/methods/get_likes/domain/use_cases/get_likes_use_case.dart';
+import '../../../../core/methods/get_user/domain/use_cases/get_user_data_use_case.dart';
 
 class RemindMeCubit extends Cubit<RemindMeStates> {
   final RefreshTokenUseCase refreshTokenUseCase;

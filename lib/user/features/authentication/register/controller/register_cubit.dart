@@ -7,7 +7,7 @@ import 'package:shopping/shared/components/toast.dart';
 import 'package:shopping/shared/shared_entities_and_models/login_or_sign_up/login_or_sign_up_result_entity.dart';
 import 'package:shopping/user/features/authentication/register/controller/register_states.dart';
 import '../../../../../shared/app_constants.dart';
-import '../../../../../shared/methods/authentication_methods/delete_fake_auth_account/domain/use_cases/delete_fake_auth_account_use_case.dart';
+import '../../../../../shared/methods/authentication_methods/delete_fake_auth_account/domain/use_cases/delete_auth_account_use_case.dart';
 import '../../../../../shared/methods/authentication_methods/delete_fake_image/domain/use_cases/delete_fake_image_use_case.dart';
 import '../../../../../shared/methods/authentication_methods/email_check_and_send_verification/presentation/conditional_email_form_field/controller/conditional_email_form_field_cubit.dart';
 import '../../../../../shared/methods/authentication_methods/login_with_email_and_password/domain/use_cases/login_with_email_and_password_use_case.dart';

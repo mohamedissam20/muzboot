@@ -36,7 +36,7 @@ import 'package:shopping/user/core/features/add_to_cart/domain/use_cases/add_pro
 import 'package:shopping/user/features/authentication/data/data_source/authentication_remote_data_source_implementation.dart';
 import 'package:shopping/user/features/authentication/data/repository_implementation/authentication_repo_impl.dart';
 import 'package:shopping/shared/features/authentication/domain/repository_abstraction/authentication_repo_abstraction.dart';
-import 'package:shopping/shared/features/authentication/domain/use_cases/delete_fake_auth_account_use_case.dart';
+import 'package:shopping/shared/features/authentication/domain/use_cases/delete_auth_account_use_case.dart';
 import 'package:shopping/shared/features/authentication/domain/use_cases/delete_fake_image_use_case.dart';
 import 'package:shopping/shared/features/authentication/domain/use_cases/login_with_email_and_password_use_case.dart';
 import 'package:shopping/shared/features/authentication/domain/use_cases/send_email_verification_use_case.dart';

@@ -5,11 +5,11 @@ import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import '../../../../failures/failure_mapper.dart';
 import '../../../../secure/secure_api_keys.dart';
 
-class DeleteFakeAuthAccountHelper {
+class DeleteAuthAccountHelper {
   final Dio dio;
-  DeleteFakeAuthAccountHelper({required this.dio});
+  DeleteAuthAccountHelper({required this.dio});
 
-  Future<Either<Failure, Unit>> deleteFakeAuthAccount({
+  Future<Either<Failure, Unit>> deleteAuthAccount({
     required String accessToken,
     required CancelToken cancelToken,
   }) async {

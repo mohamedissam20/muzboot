@@ -10,11 +10,11 @@ import 'package:shopping/shared/text_form_fields/password/cubit/password_form_fi
 import 'package:shopping/shared/components/toast.dart';
 import 'package:shopping/user/core/shared_entities_and_models/user/user/user_entity.dart';
 import 'package:shopping/user/injection_container.dart' as user_di;
-import '../../../../../shared/app_constants.dart';
-import '../../../../../shared/methods/authentication_methods/phone_check_and_send_verification/presentation/phone_form_field/cubit/phone_form_field_cubit.dart';
-import '../../../../core/constants.dart';
-import '../../../../../shared/shared_entities_and_models/login_or_sign_up/login_or_sign_up_result_entity.dart';
-import '../../../../core/methods/create_account/domain/use_cases/create_account_use_case.dart';
+import '../../../../../../shared/app_constants.dart';
+import '../../../../../../shared/methods/authentication_methods/phone_check_and_send_verification/presentation/phone_form_field/cubit/phone_form_field_cubit.dart';
+import '../../../../../../shared/shared_entities_and_models/login_or_sign_up/login_or_sign_up_result_entity.dart';
+import '../../../../../core/constants.dart';
+import '../../../../../core/methods/create_account/domain/use_cases/create_account_use_case.dart';
 import 'create_account_states.dart';
 import 'package:flutter/material.dart';
 

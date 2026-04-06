@@ -17,15 +17,15 @@ import 'package:shopping/shared/text_form_fields/location_form_field/location_fo
 import 'package:shopping/shared/text_form_fields/name/name_form_field.dart';
 import 'package:shopping/shared/text_form_fields/password/password_form_field.dart';
 import 'package:shopping/shared/text_form_fields/shake.dart';
-import 'package:shopping/user/features/authentication/create_account/controller/create_account_cubit.dart';
-import 'package:shopping/user/features/authentication/create_account/controller/create_account_states.dart';
 import 'package:shopping/user/features/authentication/widgets.dart';
-import '../../../../../shared/methods/authentication_methods/phone_check_and_send_verification/presentation/phone_form_field/phone_form_field.dart';
-import '../../../../../shared/utils/color_manager.dart';
-import '../../../../../shared/utils/text_styles.dart';
-import '../../../../../shared/app_constants.dart';
-import '../../../../../shared/components/custom_slide_fade_in_animation.dart';
-import '../../../../../shared/functions/pick_image.dart';
+import '../../../../../../shared/app_constants.dart';
+import '../../../../../../shared/components/custom_slide_fade_in_animation.dart';
+import '../../../../../../shared/functions/pick_image.dart';
+import '../../../../../../shared/methods/authentication_methods/phone_check_and_send_verification/presentation/phone_form_field/phone_form_field.dart';
+import '../../../../../../shared/utils/color_manager.dart';
+import '../../../../../../shared/utils/text_styles.dart';
+import '../controller/create_account_cubit.dart';
+import '../controller/create_account_states.dart';
 
 class CreateAccountScreen extends StatelessWidget {
   final String email;
