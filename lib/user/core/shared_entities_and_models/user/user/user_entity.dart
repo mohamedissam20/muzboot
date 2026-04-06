@@ -1,5 +1,4 @@
 import 'package:equatable/equatable.dart';
-import 'package:shopping/shared/shared_entities_and_models/address_headers/address_headers_abstract_class.dart';
 
 class UserEntity extends Equatable {
   static const _unset = Object();

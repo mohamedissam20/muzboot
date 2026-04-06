@@ -5,18 +5,15 @@ import 'package:shopping/shared/failures/dio_failures.dart';
 import 'package:shopping/shared/failures/unknown_failure.dart';
 import 'package:shopping/shared/components/toast.dart';
 import 'package:shopping/shared/shared_entities_and_models/login_or_sign_up/login_or_sign_up_result_entity.dart';
-import 'package:shopping/shared/features/authentication/domain/use_cases/check_email_existing_use_case.dart';
-import 'package:shopping/shared/features/authentication/domain/use_cases/delete_fake_auth_account_use_case.dart';
-import 'package:shopping/shared/features/authentication/domain/use_cases/delete_fake_image_use_case.dart';
-import 'package:shopping/shared/features/authentication/domain/use_cases/get_likes_use_case.dart';
-import 'package:shopping/shared/features/authentication/domain/use_cases/get_user_use_case.dart';
-import 'package:shopping/shared/features/authentication/domain/use_cases/login_with_email_and_password_use_case.dart';
-import 'package:shopping/shared/text_form_fields/conditional_email/controller/conditional_email_form_field_cubit.dart';
 import 'package:shopping/user/features/authentication/register/controller/register_states.dart';
 import '../../../../../shared/app_constants.dart';
+import '../../../../../shared/methods/authentication_methods/delete_account/domain/use_cases/delete_account_use_case.dart';
+import '../../../../../shared/methods/authentication_methods/email_check_and_send_verification/presentation/conditional_email_form_field/controller/conditional_email_form_field_cubit.dart';
+import '../../../../../shared/methods/authentication_methods/login_with_email_and_password/domain/use_cases/login_with_email_and_password_use_case.dart';
 import '../../../../core/constants.dart';
 import '../../../../../shared/network_services/server_end_points.dart';
 import '../../../../../shared/shared_entities_and_models/address_headers/address_headers_abstract_class.dart';
+import '../../../../core/methods/get_user_data/domain/use_cases/get_user_data_use_case.dart';
 import '../../../../core/shared_entities_and_models/user/user/user_entity.dart';
 import '../../../../../shared/text_form_fields/email/cubit/email_form_field_cubit.dart';
 import '../../../../../shared/text_form_fields/password/cubit/password_form_field_cubit.dart';
@@ -25,19 +22,13 @@ import 'package:shopping/shared/failures/failure_abstract_class.dart';
 
 class RegisterCubit extends Cubit<RegisterStates> {
   final LoginWithEmailAndPasswordUseCase loginWithEmailAndPasswordUseCase;
-  final CheckEmailExistingUseCase checkEmailExistingUseCase;
-  final GetUserUseCase getUserUseCase;
-  final GetLikesUseCase getLikesUseCase;
-  final DeleteFakeAuthAccountUseCase deleteFakeAuthAccountUseCase;
-  final DeleteFakeImageUseCase deleteFakeImageUseCase;
+  final GetUserDataUseCase getUserUseCase;
+  final DeleteAccountUseCase deleteFakeAuthAccountUseCase;
 
   RegisterCubit({
     required this.loginWithEmailAndPasswordUseCase,
-    required this.checkEmailExistingUseCase,
     required this.getUserUseCase,
-    required this.getLikesUseCase,
     required this.deleteFakeAuthAccountUseCase,
-    required this.deleteFakeImageUseCase,
   }) : super(RegisterStates.initial());
 
   final EmailFormFieldCubit emailFormFieldCubit = user_di
@@ -48,11 +39,9 @@ class RegisterCubit extends Cubit<RegisterStates> {
       .sl<ConditionalEmailFormFieldCubit>();
 
   CancelToken? cancelLoginToken;
-  CancelToken? cancelCheckEmailExistenceToken;
-  CancelToken? getUserCancelToken;
-  CancelToken? getLikesCancelToken;
-  CancelToken? deleteFakeAuthAccountCancelToken;
-  CancelToken? deleteFakeImageCancelToken;
+  CancelToken? getUserDataCancelToken;
+  CancelToken? deleteAccountCancelToken;
+
   bool performTheAnimation = true;
 
   @override
@@ -67,11 +56,8 @@ class RegisterCubit extends Cubit<RegisterStates> {
     emailFormFieldCubit.close();
     passwordFormFieldCubit.close();
     createAccountEmailCubit.close();
-    cancelCheckEmailExistenceToken?.cancel();
-    getUserCancelToken?.cancel();
-    getLikesCancelToken?.cancel();
-    deleteFakeAuthAccountCancelToken?.cancel();
-    deleteFakeImageCancelToken?.cancel();
+    getUserDataCancelToken?.cancel();
+    deleteAccountCancelToken?.cancel();
     return super.close();
   }
 
@@ -155,13 +141,13 @@ class RegisterCubit extends Cubit<RegisterStates> {
   Future<Either<Failure, UserEntity>> getUserAfterSuccessLogin({
     required LoginOrSignUpResultEntity loginOrSignUpResultEntity,
   }) async {
-    getUserCancelToken?.cancel();
-    getUserCancelToken = CancelToken();
+    getUserDataCancelToken?.cancel();
+    getUserDataCancelToken = CancelToken();
 
-    final Either<Failure, UserEntity> getUserResult = await getUserUseCase.call(
+    final Either<Failure, UserEntity> getUserResult = await getUserDatatUseCase.call(
       userId: loginOrSignUpResultEntity.createdId,
       accessToken: loginOrSignUpResultEntity.accessToken,
-      cancelToken: getUserCancelToken!,
+      cancelToken: getUserDataCancelToken!,
     );
 
     return await getUserResult.fold(
@@ -312,47 +298,9 @@ class RegisterCubit extends Cubit<RegisterStates> {
     );
   }
 
-  Future<bool> checkEmail() async {
-    if (createAccountEmailCubit.formKey.currentState != null) {
-      if (createAccountEmailCubit.formKey.currentState!.validate()) {
-        emit(state.copyWith(startLoading: true));
-        cancelCheckEmailExistenceToken = CancelToken();
-
-        final Either<Failure, bool> checkResult =
-            await checkEmailExistingUseCase.call(
-              email: createAccountEmailCubit.controller.text.trim(),
-              cancelToken: cancelCheckEmailExistenceToken!,
-            );
-
-        return checkResult.fold(
-          (Failure failure) {
-            showToast(text: failure.message, state: ToastStates.error);
-            return false;
-          },
-          (bool isExisted) {
-            if (isExisted) {
-              createAccountEmailCubit.isExistsEmail = true;
-              if (!createAccountEmailCubit.formKey.currentState!.validate()) {
-                createAccountEmailCubit.onSubmitInvalidForm();
-              }
-              return false;
-            } else {
-              return true;
-            }
-          },
-        );
-      } else {
-        createAccountEmailCubit.onSubmitInvalidForm();
-        return false;
-      }
-    } else {
-      showToast(text: 'something went error', state: ToastStates.error);
-      return false;
-    }
-  }
 
   void signUp() async {
-    if (!await checkEmail()) return emit(state.copyWith(startLoading: false));
+    if (!await emailFormFieldCubit()) return emit(state.copyWith(startLoading: false));
 
     emit(
       NavigateToSendEmailScreen(

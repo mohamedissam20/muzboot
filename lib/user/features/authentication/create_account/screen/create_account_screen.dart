@@ -20,7 +20,7 @@ import 'package:shopping/shared/text_form_fields/shake.dart';
 import 'package:shopping/user/features/authentication/create_account/controller/create_account_cubit.dart';
 import 'package:shopping/user/features/authentication/create_account/controller/create_account_states.dart';
 import 'package:shopping/user/features/authentication/widgets.dart';
-import '../../../../../shared/methods/authentication_methods/phone_check_and_send_verification/presentation/phone/phone_form_field.dart';
+import '../../../../../shared/methods/authentication_methods/phone_check_and_send_verification/presentation/phone_form_field/phone_form_field.dart';
 import '../../../../../shared/utils/color_manager.dart';
 import '../../../../../shared/utils/text_styles.dart';
 import '../../../../../shared/app_constants.dart';

@@ -10,8 +10,8 @@ import 'package:shopping/shared/text_form_fields/password/cubit/password_form_fi
 import 'package:shopping/shared/components/toast.dart';
 import 'package:shopping/user/core/shared_entities_and_models/user/user/user_entity.dart';
 import 'package:shopping/user/injection_container.dart' as user_di;
-import '../../../../../shared/methods/authentication_methods/phone_check_and_send_verification/presentation/phone/cubit/phone_form_field_cubit.dart';
 import '../../../../../shared/app_constants.dart';
+import '../../../../../shared/methods/authentication_methods/phone_check_and_send_verification/presentation/phone_form_field/cubit/phone_form_field_cubit.dart';
 import '../../../../core/constants.dart';
 import '../../../../../shared/shared_entities_and_models/login_or_sign_up/login_or_sign_up_result_entity.dart';
 import '../../../../core/methods/create_account/domain/use_cases/create_account_use_case.dart';
@@ -128,7 +128,7 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
   }
 
   Future<void> verifyPhone() async {
-    if (!await phoneCubit.isPhoneExisted(startLoading: () => emit(state.copyWith(startLoading: true)))) {
+    if (!await phoneCubit.isPhoneExists(startLoading: () => emit(state.copyWith(startLoading: true)))) {
       emit(state.copyWith(startLoading: false));
     } else {
       emit(VerifyPhoneState(previousState: state));

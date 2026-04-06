@@ -1,16 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/admin/core/routes.dart';
-import 'package:shopping/admin/injection_container.dart' as admin_di;
-import 'package:shopping/shared/components/custom_country_picker/cubit/countries.dart';
-import 'package:shopping/shared/components/custom_country_picker/presentation/widgets/custom_country_picker_button.dart';
-import 'package:shopping/shared/shared_entities_and_models/brand/brand_entity.dart';
-import 'package:shopping/shared/shared_entities_and_models/items_screen_parameters/items_screen_parameters_entity.dart';
 import 'package:shopping/shared/shared_entities_and_models/partition/partition_entity.dart';
-import 'package:shopping/shared/text_form_fields/phone/cubit/phone_form_field_cubit.dart';
-import 'package:shopping/shared/text_form_fields/phone/phone_form_field.dart';
 import '../../shared/utils/color_manager.dart';
 import '../../shared/utils/contains_arabic.dart';
 import '../../shared/utils/text_styles.dart';

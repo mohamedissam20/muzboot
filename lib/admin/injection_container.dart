@@ -78,7 +78,6 @@ import 'package:shopping/shared/features/google_maps/location_services/get_user_
 import 'package:shopping/shared/features/google_maps/location_services/location_helper.dart';
 import 'package:shopping/shared/network_services/submit_offer_helper.dart';
 import 'package:shopping/shared/network_services/submit_product_helper.dart';
-import 'package:shopping/shared/text_form_fields/conditional_email/controller/conditional_email_form_field_cubit.dart';
 import 'package:shopping/shared/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';
 import 'package:shopping/shared/text_form_fields/email/cubit/email_form_field_cubit.dart';
 import 'package:shopping/shared/text_form_fields/location_form_field/cubit/location_form_field_cubit.dart';
@@ -87,9 +86,10 @@ import 'package:shopping/shared/text_form_fields/password/cubit/password_form_fi
 import '../shared/methods/authentication_methods/email_check_and_send_verification/data/data_source/email_check_and_send_verification_remote_data_source_abstraction.dart';
 import '../shared/methods/authentication_methods/email_check_and_send_verification/domain/repository_abstraction/email_check_and_send_verification_repository_abstraction.dart';
 import '../shared/methods/authentication_methods/email_check_and_send_verification/network/email_check_and_send_verification_helper.dart';
+import '../shared/methods/authentication_methods/email_check_and_send_verification/presentation/conditional_email_form_field/controller/conditional_email_form_field_cubit.dart';
 import '../shared/methods/authentication_methods/phone_check_and_send_verification/domain/repository_abstraction/phone_check_and_send_verification_repository_abstraction.dart';
 import '../shared/methods/authentication_methods/phone_check_and_send_verification/network/phone_check_and_send_verification_helper.dart';
-import '../shared/methods/authentication_methods/phone_check_and_send_verification/presentation/phone/cubit/phone_form_field_cubit.dart';
+import '../shared/methods/authentication_methods/phone_check_and_send_verification/presentation/phone_form_field/cubit/phone_form_field_cubit.dart';
 import '../shared/methods/brand_methods/get_categories/network/get_categories_helper.dart';
 import '../shared/methods/brand_methods/get_category_products/network/get_category_products_helper.dart';
 import '../shared/methods/get_searched_products_and_offers/network/get_searched_products_and_offers_helper.dart';
@@ -400,7 +400,7 @@ Future<void> init() async {
   // Form fields
   sl.registerFactory<PriceFormFieldCubit>(() => PriceFormFieldCubit());
   sl.registerFactory<ConditionalNameFormFieldCubit>(() => ConditionalNameFormFieldCubit());
-  sl.registerFactory<ConditionalEmailFormFieldCubit>(() => ConditionalEmailFormFieldCubit());
+  sl.registerFactory<ConditionalEmailFormFieldCubit>(() => ConditionalEmailFormFieldCubit(checkEmailExistenceUseCase: sl<CheckEmailExistenceUseCase>()));
   sl.registerFactory<EmailFormFieldCubit>(() => EmailFormFieldCubit());
   sl.registerFactory<PhoneFormFieldCubit>(() => PhoneFormFieldCubit(checkPhoneExistenceUseCase: sl<CheckPhoneExistenceUseCase>()));
   sl.registerFactory<LocationFormFieldCubit>(() => LocationFormFieldCubit());

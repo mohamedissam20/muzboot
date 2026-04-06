@@ -8,10 +8,8 @@ import 'package:shopping/admin/features/create_brand/domain/use_cases/create_bra
 import 'package:shopping/admin/features/create_brand/presentation/controller/create_brand_states.dart';
 import 'package:shopping/admin/features/set_delivery_zones/controller/set_delivery_zones_states.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
-import 'package:shopping/shared/methods/authentication_methods/phone_check_and_send_verification/presentation/phone/cubit/phone_form_field_states.dart';
 import 'package:shopping/shared/shared_entities_and_models/brand/brand_entity.dart';
 import 'package:shopping/shared/shared_entities_and_models/login_or_sign_up/login_or_sign_up_result_entity.dart';
-import 'package:shopping/shared/text_form_fields/conditional_email/controller/conditional_email_form_field_cubit.dart';
 import 'package:shopping/shared/text_form_fields/price/cubit/price_form_field_cubit.dart';
 import '../../../../../shared/components/toast.dart';
 import 'package:shopping/shared/shared_entities_and_models/partition/partition_entity.dart';
@@ -19,7 +17,9 @@ import 'package:shopping/shared/text_form_fields/conditional_name/cubit/conditio
 import 'package:shopping/admin/injection_container.dart' as admin_di;
 import 'package:shopping/shared/text_form_fields/password/cubit/password_form_field_cubit.dart';
 
-import '../../../../../shared/methods/authentication_methods/phone_check_and_send_verification/presentation/phone/cubit/phone_form_field_cubit.dart';
+import '../../../../../shared/methods/authentication_methods/email_check_and_send_verification/presentation/conditional_email_form_field/controller/conditional_email_form_field_cubit.dart';
+import '../../../../../shared/methods/authentication_methods/phone_check_and_send_verification/presentation/phone_form_field/cubit/phone_form_field_cubit.dart';
+import '../../../../../shared/methods/authentication_methods/phone_check_and_send_verification/presentation/phone_form_field/cubit/phone_form_field_states.dart';
 
 class CreateBrandCubit extends Cubit<CreateBrandStates> {
   final CreateBrandUseCase createBrandUseCase;
@@ -162,8 +162,8 @@ class CreateBrandCubit extends Cubit<CreateBrandStates> {
   }
 
   Future<void> verifyPhone() async {
-    if (!await brandPhoneCubit.isPhoneExisted(startLoading: () => emit(state.copyWith(verifyingPhoneState: VerifyingStates.verifying)))) {
-      emit(state.copyWith(verifyingPhoneState: VerifyingStates.verifying));
+    if (!await brandPhoneCubit.isPhoneExists(startLoading: () => emit(state.copyWith(verifyingPhoneState: VerifyingStates.verifying)))) {
+      emit(state.copyWith(verifyingPhoneState: VerifyingStates.notVerified));
     } else {
       emit(VerifyPhoneState(previousState: state));
     }
@@ -190,8 +190,8 @@ class CreateBrandCubit extends Cubit<CreateBrandStates> {
   }
 
   Future<void> verifyEmail() async {
-    if (!await brandEmailCubit.isEmailExisted(startLoading: () => emit(state.copyWith(verifyingEmailState: VerifyingStates.verifying)))) {
-      emit(state.copyWith(verifyingEmailState: VerifyingStates.verifying));
+    if (await brandEmailCubit.isEmailExists(startVerifying: () => emit(state.copyWith(verifyingEmailState: VerifyingStates.verifying)),isEmailShouldBeExists: false)) {
+      emit(state.copyWith(verifyingEmailState: VerifyingStates.notVerified,));
     } else {
       emit(VerifyEmailState(previousState: state));
     }

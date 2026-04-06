@@ -326,7 +326,7 @@ class PhoneFormFieldCubit extends Cubit<PhoneFormFieldStates> {
     });
   }
 
-  Future<bool> isPhoneExisted({required VoidCallback startLoading}) async {
+  Future<bool> isPhoneExists({required VoidCallback startLoading}) async {
     if (formKey.currentState != null) {
       if (formKey.currentState!.validate()) {
         startLoading();
