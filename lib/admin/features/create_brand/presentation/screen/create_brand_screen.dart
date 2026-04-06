@@ -334,7 +334,7 @@ class CreateBrandScreen extends StatelessWidget {
                                 cubit: cubit.brandEmailCubit,
                                 hintText: "contact@brand.com",
                                 isEnabled: !submitting,
-                                isEmailShouldBeExists: false,
+                                isEmailMustBeExists: false,
                               ),
                               SizedBox(height: 16.h),
                               const CustomFieldLabel(label: "BRAND PHONE"),

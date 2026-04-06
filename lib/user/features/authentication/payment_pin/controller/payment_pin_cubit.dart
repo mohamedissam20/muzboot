@@ -4,10 +4,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/core/constants.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/components/toast.dart';
-import 'package:shopping/shared/features/authentication/domain/use_cases/set_pin_use_case.dart';
 import 'package:shopping/user/features/authentication/payment_pin/controller/payment_pin_states.dart';
 
 import '../../../../../shared/app_constants.dart';
+import '../../../../core/methods/set_pin/domain/use_cases/set_pin_use_case.dart';
 
 class PaymentPinCubit extends Cubit<PaymentPinStates> {
   final SetPinUseCase setPinUseCase;

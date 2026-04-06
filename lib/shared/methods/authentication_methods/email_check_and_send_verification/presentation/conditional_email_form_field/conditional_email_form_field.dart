@@ -16,7 +16,7 @@ class ConditionalEmailFormField extends StatelessWidget {
 
   // false => reject already-existing email (sign up flow)
   // true  => require existing email (forget password flow)
-  final bool isEmailShouldBeExists;
+  final bool isEmailMustBeExists;
 
   const ConditionalEmailFormField({
     super.key,
@@ -24,7 +24,7 @@ class ConditionalEmailFormField extends StatelessWidget {
     required this.isEnabled,
     this.hintText,
     this.labelText,
-    required this.isEmailShouldBeExists,
+    required this.isEmailMustBeExists,
   });
 
   @override
@@ -63,7 +63,7 @@ class ConditionalEmailFormField extends StatelessWidget {
                     return "Wrong email format";
                   }
 
-                  if (isEmailShouldBeExists) {
+                  if (isEmailMustBeExists) {
                     if (cubit.isExistsEmail == false) {
                       return "This email is not exists";
                     }
@@ -76,7 +76,7 @@ class ConditionalEmailFormField extends StatelessWidget {
                   return null;
                 },
                 onChanged: (String _) {
-                  cubit.isExistsEmail = isEmailShouldBeExists;
+                  cubit.isExistsEmail = isEmailMustBeExists;
                   cubit.onFieldChange();
                 },
                 enabled: isEnabled,
