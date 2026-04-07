@@ -15,7 +15,7 @@ abstract class DeletesRemoteDataSourceAbstraction {
 
   Future<Unit> deleteDocument({
     required String accessToken,
-    required String documentPath,
+    required String userId,
     required CancelToken cancelToken,
   });
 }

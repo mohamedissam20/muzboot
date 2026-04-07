@@ -16,7 +16,7 @@ abstract class DeletesRepoAbstraction {
 
   Future<Either<Failure, Unit>> deleteDocument({
     required String accessToken,
-    required String documentPath,
+    required String userId,
     required CancelToken cancelToken,
   });
 }

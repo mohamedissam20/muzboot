@@ -47,13 +47,13 @@ class DeletesRepoImplementation implements DeletesRepoAbstraction {
   @override
   Future<Either<Failure, Unit>> deleteDocument({
     required String accessToken,
-    required String documentPath,
+    required String userId,
     required CancelToken cancelToken,
   }) async {
     try {
       final Unit result = await remoteDataSourceAbstraction.deleteDocument(
         accessToken: accessToken,
-        documentPath: documentPath,
+        userId: userId,
         cancelToken: cancelToken,
       );
       return Right(result);

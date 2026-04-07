@@ -10,12 +10,12 @@ class DeleteDocumentUseCase {
 
   Future<Either<Failure, Unit>> call({
     required String accessToken,
-    required String documentPath,
+    required String userId,
     required CancelToken cancelToken,
   }) {
     return repoAbstraction.deleteDocument(
       accessToken: accessToken,
-      documentPath: documentPath,
+      userId: userId,
       cancelToken: cancelToken,
     );
   }
