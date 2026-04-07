@@ -376,10 +376,10 @@ Future<void> init() async {
       getLikesUseCase: sl<GetLikesUseCase>(
         instanceName: authenticationGetLikesUseCaseInstanceName,
       ),
-      deleteFakeAuthAccountUseCase: sl<DeleteFakeAuthAccountUseCase>(
+      deleteAuthAccountUseCase: sl<DeleteFakeAuthAccountUseCase>(
         instanceName: authenticationDeleteFakeAuthAccountUseCaseInstanceName,
       ),
-      deleteFakeImageUseCase: sl<DeleteFakeImageUseCase>(
+      deleteImageUseCase: sl<DeleteFakeImageUseCase>(
         instanceName: authenticationDeleteFakeImageUseCaseInstanceName,
       ),
     ),

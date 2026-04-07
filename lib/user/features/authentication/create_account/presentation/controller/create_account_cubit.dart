@@ -9,19 +9,20 @@ import 'package:shopping/shared/text_form_fields/name/cubit/name_form_field_cubi
 import 'package:shopping/shared/text_form_fields/password/cubit/password_form_field_cubit.dart';
 import 'package:shopping/shared/components/toast.dart';
 import 'package:shopping/user/core/shared_entities_and_models/user/user/user_entity.dart';
+import 'package:shopping/user/features/authentication/create_account/domain/use_cases/create_account_use_case.dart';
 import 'package:shopping/user/injection_container.dart' as user_di;
 import '../../../../../../shared/app_constants.dart';
 import '../../../../../../shared/methods/authentication_methods/phone_check_and_send_verification/presentation/phone_form_field/cubit/phone_form_field_cubit.dart';
 import '../../../../../../shared/shared_entities_and_models/login_or_sign_up/login_or_sign_up_result_entity.dart';
 import '../../../../../core/constants.dart';
-import '../../../../../core/methods/create_account/domain/use_cases/create_account_use_case.dart';
 import 'create_account_states.dart';
 import 'package:flutter/material.dart';
 
 class CreateAccountCubit extends Cubit<CreateAccountStates> {
   final CreateAccountUseCase createAccountUseCase;
 
-  CreateAccountCubit({required this.createAccountUseCase}) : super(CreateAccountStates.initial());
+  CreateAccountCubit({required this.createAccountUseCase})
+    : super(CreateAccountStates.initial());
 
   bool performAnimation = true;
 
@@ -31,7 +32,8 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
   NameFormFieldCubit firstNameCubit = user_di.sl<NameFormFieldCubit>();
   NameFormFieldCubit lastNameCubit = user_di.sl<NameFormFieldCubit>();
   PasswordFormFieldCubit passwordCubit = user_di.sl<PasswordFormFieldCubit>();
-  PasswordFormFieldCubit confirmPasswordCubit = user_di.sl<PasswordFormFieldCubit>();
+  PasswordFormFieldCubit confirmPasswordCubit = user_di
+      .sl<PasswordFormFieldCubit>();
   PhoneFormFieldCubit phoneCubit = user_di.sl<PhoneFormFieldCubit>();
   LocationFormFieldCubit locationCubit = user_di.sl<LocationFormFieldCubit>();
 
@@ -111,9 +113,17 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
     }
   }
 
-  void selectLocation({required LatLng selectedLocation, required String selectedTextLocation}) {
+  void selectLocation({
+    required LatLng selectedLocation,
+    required String selectedTextLocation,
+  }) {
     userLocation = selectedLocation;
-    emit(state.copyWith(isVerifiedLocation: true, userTextLocation: selectedTextLocation));
+    emit(
+      state.copyWith(
+        isVerifiedLocation: true,
+        userTextLocation: selectedTextLocation,
+      ),
+    );
   }
 
   void cancelSelectedLocation() {
@@ -123,19 +133,28 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
 
   void togglePreferToRight() {
     if (userLocation != null) userLocation = null;
-    emit(state.copyWith(isPreferToWriteState: !state.isPreferToWriteState, userTextLocation: null, isVerifiedLocation: true));
+    emit(
+      state.copyWith(
+        isPreferToWriteState: !state.isPreferToWriteState,
+        userTextLocation: null,
+        isVerifiedLocation: true,
+      ),
+    );
     locationCubit.correctFormFieldColor();
   }
 
   Future<void> verifyPhone() async {
-    if (!await phoneCubit.isPhoneExists(startLoading: () => emit(state.copyWith(startLoading: true)))) {
+    if (!await phoneCubit.isPhoneExists(
+      startLoading: () => emit(state.copyWith(startLoading: true)),
+    )) {
       emit(state.copyWith(startLoading: false));
     } else {
       emit(VerifyPhoneState(previousState: state));
     }
   }
 
-  void backFromVerifyingPageWithoutVerifying() => emit(state.copyWith(startLoading: false));
+  void backFromVerifyingPageWithoutVerifying() =>
+      emit(state.copyWith(startLoading: false));
 
   void successVerifyPhone() {
     emit(state.copyWith(startLoading: false, isPhoneVerified: true));
@@ -176,7 +195,9 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
       submitWithUnselectedCity();
       isAllFieldsValid = false;
     }
-    if (userLocation == null && (locationCubit.controller.text.isEmpty || locationCubit.controller.text.trim().isEmpty)) {
+    if (userLocation == null &&
+        (locationCubit.controller.text.isEmpty ||
+            locationCubit.controller.text.trim().isEmpty)) {
       submitWithUnselectedLocation();
       isAllFieldsValid = false;
     }
@@ -194,14 +215,22 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
         lat: userLocation?.latitude,
         lng: userLocation?.longitude,
         id: null,
-        writtenLocation: userLocation == null ? locationCubit.controller.text.trim() : state.userTextLocation!,
+        writtenLocation: userLocation == null
+            ? locationCubit.controller.text.trim()
+            : state.userTextLocation!,
         image: null,
         pin: null,
         countryKey: phoneCubit.state.countryKey,
         countryCode: phoneCubit.state.countryCode,
       );
 
-      final Either<Failure, LoginOrSignUpResultEntity> result = await createAccountUseCase.call(user: Constants.user!, password: passwordCubit.controller.text, image: state.croppedImage, cancelToken: cancelCreationToken!);
+      final Either<Failure, LoginOrSignUpResultEntity> result =
+          await createAccountUseCase.call(
+            user: Constants.user!,
+            password: passwordCubit.controller.text,
+            image: state.croppedImage,
+            cancelToken: cancelCreationToken!,
+          );
 
       await result.fold(
         (Failure failure) {
@@ -209,13 +238,24 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
           showToast(text: failure.message, state: ToastStates.error);
         },
         (LoginOrSignUpResultEntity loginOrSignUpResultEntity) async {
-          await Constants.secureStorageHelper.saveData(key: Constants.secureStorageHelper.refreshTokenEndPoint, value: loginOrSignUpResultEntity.refreshToken);
-          await Constants.cacheHelper.saveData(key: Constants.cacheHelper.remindMe, value: true);
-          await Constants.cacheHelper.saveData(key: Constants.cacheHelper.isLoggedIn, value: true);
+          await Constants.secureStorageHelper.saveData(
+            key: Constants.secureStorageHelper.refreshTokenEndPoint,
+            value: loginOrSignUpResultEntity.refreshToken,
+          );
+          await Constants.cacheHelper.saveData(
+            key: Constants.cacheHelper.remindMe,
+            value: true,
+          );
+          await Constants.cacheHelper.saveData(
+            key: Constants.cacheHelper.isLoggedIn,
+            value: true,
+          );
 
           AppConstants.accessToken = loginOrSignUpResultEntity.accessToken;
           AppConstants.refreshToken = loginOrSignUpResultEntity.refreshToken;
-          Constants.user = Constants.user!.copyWith(id: loginOrSignUpResultEntity.createdId);
+          Constants.user = Constants.user!.copyWith(
+            id: loginOrSignUpResultEntity.createdId,
+          );
 
           emit(SuccessCreation(previousState: state));
         },

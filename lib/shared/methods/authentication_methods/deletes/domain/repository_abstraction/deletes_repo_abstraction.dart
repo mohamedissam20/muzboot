@@ -8,7 +8,7 @@ abstract class DeletesRepoAbstraction {
     required CancelToken cancelToken,
   });
 
-  Future<Either<Failure, Unit>> deleteFakeImage({
+  Future<Either<Failure, Unit>> deleteImage({
     required String accessToken,
     required String fullPath,
     required CancelToken cancelToken,

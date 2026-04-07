@@ -28,7 +28,7 @@ class DeletesRemoteDataSourceImplementation
   }
 
   @override
-  Future<Unit> deleteFakeImage({
+  Future<Unit> deleteImage({
     required String accessToken,
     required String fullPath,
     required CancelToken cancelToken,

@@ -27,13 +27,13 @@ class DeletesRepoImplementation implements DeletesRepoAbstraction {
   }
 
   @override
-  Future<Either<Failure, Unit>> deleteFakeImage({
+  Future<Either<Failure, Unit>> deleteImage({
     required String accessToken,
     required String fullPath,
     required CancelToken cancelToken,
   }) async {
     try {
-      final Unit result = await remoteDataSourceAbstraction.deleteFakeImage(
+      final Unit result = await remoteDataSourceAbstraction.deleteImage(
         accessToken: accessToken,
         fullPath: fullPath,
         cancelToken: cancelToken,
