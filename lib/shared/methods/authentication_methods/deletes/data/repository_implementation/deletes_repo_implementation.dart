@@ -2,13 +2,13 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/failures/failure_mapper.dart';
-import 'package:shopping/shared/methods/authentication_methods/delets/data/data_source/delets_remote_data_source_abstraction.dart';
-import 'package:shopping/shared/methods/authentication_methods/delets/domain/repository_abstraction/delets_repo_abstraction.dart';
+import 'package:shopping/shared/methods/authentication_methods/deletes/data/data_source/deletes_remote_data_source_abstraction.dart';
+import 'package:shopping/shared/methods/authentication_methods/deletes/domain/repository_abstraction/deletes_repo_abstraction.dart';
 
-class DeletsRepoImplementation implements DeletsRepoAbstraction {
-  final DeletsRemoteDataSourceAbstraction remoteDataSourceAbstraction;
+class DeletesRepoImplementation implements DeletesRepoAbstraction {
+  final DeletesRemoteDataSourceAbstraction remoteDataSourceAbstraction;
 
-  DeletsRepoImplementation({required this.remoteDataSourceAbstraction});
+  DeletesRepoImplementation({required this.remoteDataSourceAbstraction});
 
   @override
   Future<Either<Failure, Unit>> deleteAuthAccount({
@@ -62,4 +62,3 @@ class DeletsRepoImplementation implements DeletsRepoAbstraction {
     }
   }
 }
-

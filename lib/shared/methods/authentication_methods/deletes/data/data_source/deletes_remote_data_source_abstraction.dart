@@ -1,7 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 
-abstract class DeletsRemoteDataSourceAbstraction {
+abstract class DeletesRemoteDataSourceAbstraction {
   Future<Unit> deleteAuthAccount({
     required String accessToken,
     required CancelToken cancelToken,
@@ -19,4 +19,3 @@ abstract class DeletsRemoteDataSourceAbstraction {
     required CancelToken cancelToken,
   });
 }
-
