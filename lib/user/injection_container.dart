@@ -53,7 +53,7 @@ import 'package:shopping/shared/features/brand_items/domain/use_ceses/get_catego
 import 'package:shopping/shared/features/brand_items/domain/use_ceses/get_searched_products_and_offers_use_case.dart';
 import 'package:shopping/user/features/brand_items/use_cases/load_more_brand_offers_use_case.dart';
 import 'package:shopping/shared/features/brand_items/domain/use_ceses/load_more_category_products_use_case.dart';
-import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_cubit.dart';
+import 'package:shopping/user/features/brand_items/controller/brand_items_cubit.dart';
 import 'package:shopping/user/features/cart/domain/repository_abstraction/cart_repository_abstraction.dart';
 import 'package:shopping/user/features/cart/domain/use_cases/get_cart_items_use_case.dart';
 import 'package:shopping/user/features/cart/domain/use_cases/remove_item_from_cart_use_case.dart';
@@ -1149,23 +1149,9 @@ Future<void> init() async {
 
   /// 10-Cart
 
-  final cartGetProductUseCaseInstanceName = "cartGetProductUseCase";
-  final cartGetOfferUseCaseInstanceName = "cartGetOfferUseCase";
-
-  final cartRepositoryAbstractionInstanceName = "cartRepositoryAbstraction";
-
-  final cartRemoteDataSourceAbstractionInstanceName =
-      "cartRemoteDataSourceAbstraction";
-
   // Blocs
   sl.registerFactory<CartCubit>(
     () => CartCubit(
-      getProductUseCase: sl<GetProductUseCase>(
-        instanceName: cartGetProductUseCaseInstanceName,
-      ),
-      getOfferUseCase: sl<GetOfferUseCase>(
-        instanceName: cartGetOfferUseCaseInstanceName,
-      ),
       getCartItemsUseCase: sl<GetCartItemsUseCase>(),
       removeItemFromCartUseCase: sl<RemoveItemFromCartUseCase>(),
     ),
@@ -1182,30 +1168,11 @@ Future<void> init() async {
       repositoryAbstraction: sl<CartRepositoryAbstraction>(),
     ),
   );
-  sl.registerLazySingleton<GetProductUseCase>(
-    () => GetProductUseCase(
-      repositoryAbstraction: sl<GetItemRepositoryAbstraction>(
-        instanceName: cartRepositoryAbstractionInstanceName,
-      ),
-    ),
-    instanceName: cartGetProductUseCaseInstanceName,
-  );
-  sl.registerLazySingleton<GetOfferUseCase>(
-    () => GetOfferUseCase(
-      repositoryAbstraction: sl<GetItemRepositoryAbstraction>(
-        instanceName: cartRepositoryAbstractionInstanceName,
-      ),
-    ),
-    instanceName: cartGetOfferUseCaseInstanceName,
-  );
+
   // Repository
   sl.registerLazySingleton<CartRepositoryImplementation>(
     () => CartRepositoryImplementation(
       remoteDataSourceAbstraction: sl<CartRemoteDataSourceAbstraction>(),
-      getItemsRemoteDataSourceAbstraction:
-          sl<GetItemRemoteDataSourceAbstraction>(
-            instanceName: cartRemoteDataSourceAbstractionInstanceName,
-          ),
     ),
   );
 
@@ -1213,28 +1180,16 @@ Future<void> init() async {
     () => sl<CartRepositoryImplementation>(),
   );
 
-  sl.registerLazySingleton<GetItemRepositoryAbstraction>(
-    () => sl<CartRepositoryImplementation>(),
-    instanceName: cartRepositoryAbstractionInstanceName,
-  );
-
   // DataSources
   sl.registerLazySingleton<CartRemoteDataSourceImplementation>(
     () => CartRemoteDataSourceImplementation(
       getCartItemsHelper: sl<GetCartItemsHelper>(),
-      getProductHelper: sl<GetProductHelper>(),
-      getOfferHelper: sl<GetOfferHelper>(),
       removeItemFromCartHelper: sl<RemoveItemFromCartHelper>(),
     ),
   );
 
   sl.registerLazySingleton<CartRemoteDataSourceAbstraction>(
     () => sl<CartRemoteDataSourceImplementation>(),
-  );
-
-  sl.registerLazySingleton<GetItemRemoteDataSourceAbstraction>(
-    () => sl<CartRemoteDataSourceImplementation>(),
-    instanceName: cartRemoteDataSourceAbstractionInstanceName,
   );
 
   /// Core

@@ -1,12 +1,12 @@
 import 'package:equatable/equatable.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/real_values_abstract_class.dart';
 
-import '../../../../../shared/app_constants.dart';
+import '../../../../shared/app_constants.dart';
 
-class BrandItemsStates extends Equatable{
+class BrandItemsStates extends Equatable {
   static const _unset = Object();
 
-  final Map<String,LoadMoreButtonStatus> categoryLoadMoreButtonsStatus;
+  final Map<String, LoadMoreButtonStatus> categoryLoadMoreButtonsStatus;
   final bool isSearchState;
   final LoadingState loadingState;
   final LoadingState loadingSearchState;
@@ -28,19 +28,19 @@ class BrandItemsStates extends Equatable{
 
   factory BrandItemsStates.initial() {
     return BrandItemsStates(
-      categoryLoadMoreButtonsStatus : {},
-      isSearchState : false,
-      loadingState : Loading(),
+      categoryLoadMoreButtonsStatus: {},
+      isSearchState: false,
+      loadingState: Loading(),
       loadingSearchState: SuccessfulLoading(),
-      selectedCategory : null,
-      offersLoadMoreButtonStatus : HideButton(),
+      selectedCategory: null,
+      offersLoadMoreButtonStatus: HideButton(),
       searchedItems: null,
       searchWord: null,
     );
   }
 
   BrandItemsStates copyWith({
-    Map<String,LoadMoreButtonStatus>? categoryLoadMoreButtonsStatus,
+    Map<String, LoadMoreButtonStatus>? categoryLoadMoreButtonsStatus,
     bool? isSearchState,
     LoadingState? loadingState,
     LoadingState? loadingSearchState,
@@ -50,14 +50,22 @@ class BrandItemsStates extends Equatable{
     Object? searchWord = _unset,
   }) {
     return BrandItemsStates(
-      categoryLoadMoreButtonsStatus : categoryLoadMoreButtonsStatus ?? this.categoryLoadMoreButtonsStatus ,
-      isSearchState : isSearchState ?? this.isSearchState ,
-      loadingState : loadingState ?? this.loadingState,
-      loadingSearchState : loadingSearchState ?? this.loadingSearchState,
-      selectedCategory : selectedCategory == _unset ? this.selectedCategory : selectedCategory as String?,
-      offersLoadMoreButtonStatus : offersLoadMoreButtonStatus ?? this.offersLoadMoreButtonStatus,
-      searchedItems: searchedItems == _unset ? this.searchedItems : searchedItems as List<RealValuesAbstractClass>?,
-      searchWord: searchWord == _unset ? this.searchWord : searchWord as String?
+      categoryLoadMoreButtonsStatus:
+          categoryLoadMoreButtonsStatus ?? this.categoryLoadMoreButtonsStatus,
+      isSearchState: isSearchState ?? this.isSearchState,
+      loadingState: loadingState ?? this.loadingState,
+      loadingSearchState: loadingSearchState ?? this.loadingSearchState,
+      selectedCategory: selectedCategory == _unset
+          ? this.selectedCategory
+          : selectedCategory as String?,
+      offersLoadMoreButtonStatus:
+          offersLoadMoreButtonStatus ?? this.offersLoadMoreButtonStatus,
+      searchedItems: searchedItems == _unset
+          ? this.searchedItems
+          : searchedItems as List<RealValuesAbstractClass>?,
+      searchWord: searchWord == _unset
+          ? this.searchWord
+          : searchWord as String?,
     );
   }
 

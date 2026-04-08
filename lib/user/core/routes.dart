@@ -17,8 +17,8 @@ import 'package:shopping/user/features/authentication/remind_me/controller/remin
 import 'package:shopping/user/features/authentication/remind_me/screen/remind_me_screen.dart';
 import 'package:shopping/user/features/authentication/reset_password/controller/reset_password_cubit.dart';
 import 'package:shopping/user/features/authentication/reset_password/screen/reset_password_screen.dart';
-import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_cubit.dart';
-import 'package:shopping/user/features/brand_items/presentation/screen/brand_items_screen.dart';
+import 'package:shopping/user/features/brand_items/controller/brand_items_cubit.dart';
+import 'package:shopping/user/features/brand_items/screen/brand_items_screen.dart';
 import 'package:shopping/user/features/brands/presentation/controller/brands_cubit.dart';
 import 'package:shopping/user/features/brands/presentation/screen/user_brands_screen.dart';
 import 'package:shopping/user/features/cart/presentation/controller/cart_cubit.dart';

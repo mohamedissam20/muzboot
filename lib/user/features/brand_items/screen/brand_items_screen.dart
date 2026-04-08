@@ -15,15 +15,15 @@ import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_with
 import 'package:shopping/shared/shared_entities_and_models/item/product/product_with_real_values.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/real_values_abstract_class.dart';
 import 'package:shopping/shared/shared_entities_and_models/items_screen_parameters/items_screen_parameters_entity.dart';
-import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_cubit.dart';
-import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_states.dart';
+import 'package:shopping/user/features/brand_items/controller/brand_items_cubit.dart';
+import 'package:shopping/user/features/brand_items/controller/brand_items_states.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 
-import '../../../../../shared/app_constants.dart';
-import '../../../../../shared/text_form_fields/shared_field_components.dart';
-import '../../../../../shared/utils/color_manager.dart';
-import '../../../../../shared/components/offer_builder.dart';
-import '../../../../../shared/components/product_builder.dart';
+import '../../../../shared/app_constants.dart';
+import '../../../../shared/text_form_fields/shared_field_components.dart';
+import '../../../../shared/utils/color_manager.dart';
+import '../../../../shared/components/offer_builder.dart';
+import '../../../../shared/components/product_builder.dart';
 
 class SearchModel extends Equatable {
   final String? searchWord;
