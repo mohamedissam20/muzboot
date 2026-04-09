@@ -112,19 +112,21 @@ class HomeCubit extends Cubit<HomeStates> {
   Future<void> getHomeScreenData() async {
     emit(state.copyWith(loadingState: Loading()));
 
-    Failure? anyFailure;
+    // Failure? anyFailure;
 
-    await Future.wait([
-      _loadBanners((f) => anyFailure ??= f),
-      _loadPartitions((f) => anyFailure ??= f),
-      _loadTopRated((f) => anyFailure ??= f),
-    ]);
+    // await Future.wait([
+    //   _loadBanners((f) => anyFailure ??= f),
+    //   _loadPartitions((f) => anyFailure ??= f),
+    //   _loadTopRated((f) => anyFailure ??= f),
+    // ]);
 
-    if (anyFailure != null) {
-      return emit(
-        state.copyWith(loadingState: FailureLoading(anyFailure!.message)),
-      );
-    }
+    // if (anyFailure != null) {
+    //   return emit(
+    //     state.copyWith(loadingState: FailureLoading(anyFailure!.message)),
+    //   );
+    // }
+
+    await Future.delayed(const Duration(seconds: 2));
 
     emit(state.copyWith(loadingState: SuccessfulLoading()));
   }
