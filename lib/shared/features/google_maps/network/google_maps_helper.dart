@@ -7,7 +7,7 @@ import 'package:shopping/shared/features/google_maps/domain/entities/move_place_
 import 'package:shopping/shared/features/google_maps/data/models/searched_places_model.dart';
 import 'package:shopping/shared/network_services/firebase_helpers.dart';
 import 'package:shopping/shared/network_services/server_end_points.dart';
-import 'package:shopping/user/core/shared_entities_and_models/user/user/user_model.dart';
+import 'package:shopping/user/core/shared_entities_and_models/user/user_model.dart';
 
 class GoogleMapsHelper with ToFirestoreValueMixin {
   final Dio dio;

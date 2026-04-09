@@ -5,17 +5,14 @@ import 'package:shopping/user/features/edit_profile/data/data_source/edit_profil
 
 import '../../../../../shared/failures/failure_abstract_class.dart';
 import '../../../../../shared/failures/failure_mapper.dart';
-import '../../../../../shared/methods/authentication_methods/check_phone_existence/network/check_phone_existence_helper.dart';
 import '../model/edit_profile_model.dart';
 
 class EditProfileRemoteDataSourceImplementation
     implements EditProfileRemoteDataSourceAbstraction {
   final SubmitEditHelper submitEditHelper;
-  final CheckPhoneExistenceHelper checkPhoneExistenceHelper;
 
   const EditProfileRemoteDataSourceImplementation({
     required this.submitEditHelper,
-    required this.checkPhoneExistenceHelper,
   });
 
   @override
@@ -35,23 +32,6 @@ class EditProfileRemoteDataSourceImplementation
     return result.fold(
       (Failure failure) => throw FailureMapper.toException(failure),
       (String? imageUrl) => imageUrl,
-    );
-  }
-
-  @override
-  Future<bool> checkPhoneExistence({
-    required String fullPhoneNumberWithPlusAndCountryKey,
-    required CancelToken cancelToken,
-  }) async {
-    final Either<Failure, bool> result = await checkPhoneExistenceHelper
-        .checkPhoneExistence(
-          phone: fullPhoneNumberWithPlusAndCountryKey,
-          cancelToken: cancelToken,
-        );
-
-    return result.fold(
-      (Failure failure) => throw FailureMapper.toException(failure),
-      (bool isExistedPhone) => isExistedPhone,
     );
   }
 }

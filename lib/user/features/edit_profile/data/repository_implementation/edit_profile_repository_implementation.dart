@@ -9,26 +9,38 @@ import '../../../../../shared/failures/failure_mapper.dart';
 import '../../../../../shared/network_services/submit_edit_helper.dart';
 import '../data_source/edit_profile_remote_data_source_abstraction.dart';
 
-class EditProfileRepositoryImplementation implements EditProfileRepositoryAbstraction{
+class EditProfileRepositoryImplementation
+    implements EditProfileRepositoryAbstraction {
+  final EditProfileRemoteDataSourceAbstraction
+  editProfileRemoteDataSourceAbstraction;
 
-  final EditProfileRemoteDataSourceAbstraction editProfileRemoteDataSourceAbstraction;
-
-  const EditProfileRepositoryImplementation({required this.editProfileRemoteDataSourceAbstraction});
-
-  @override
-  Future<Either<Failure, String?>> submitEdit({required String accessToken, required EditProfileEntity editProfileEntity,required EditImageStatus image, required CancelToken cancelToken}) async {
-    try{
-      final String? result = await editProfileRemoteDataSourceAbstraction.submitEdit(accessToken: accessToken, editProfileModel: EditProfileModel(firstname: editProfileEntity.firstname, lastname: editProfileEntity.lastname, countryCode: editProfileEntity.countryCode, countryKey: editProfileEntity.countryKey, phone: editProfileEntity.phone, pin: editProfileEntity.pin, id: editProfileEntity.id,),image: image, cancelToken: cancelToken);
-      return Right(result);
-    } on Exception catch (e) {
-      return Left(FailureMapper.fromException(e));
-    }
-  }
+  const EditProfileRepositoryImplementation({
+    required this.editProfileRemoteDataSourceAbstraction,
+  });
 
   @override
-  Future<Either<Failure, bool>> checkPhoneExistence({required String fullPhoneNumberWithPlusAndCountryKey, required CancelToken cancelToken,}) async {
-    try{
-      final bool result = await editProfileRemoteDataSourceAbstraction.checkPhoneExistence(fullPhoneNumberWithPlusAndCountryKey: fullPhoneNumberWithPlusAndCountryKey,cancelToken:cancelToken);
+  Future<Either<Failure, String?>> submitEdit({
+    required String accessToken,
+    required EditProfileEntity editProfileEntity,
+    required EditImageStatus image,
+    required CancelToken cancelToken,
+  }) async {
+    try {
+      final String? result = await editProfileRemoteDataSourceAbstraction
+          .submitEdit(
+            accessToken: accessToken,
+            editProfileModel: EditProfileModel(
+              firstname: editProfileEntity.firstname,
+              lastname: editProfileEntity.lastname,
+              countryCode: editProfileEntity.countryCode,
+              countryKey: editProfileEntity.countryKey,
+              phone: editProfileEntity.phone,
+              pin: editProfileEntity.pin,
+              id: editProfileEntity.id,
+            ),
+            image: image,
+            cancelToken: cancelToken,
+          );
       return Right(result);
     } on Exception catch (e) {
       return Left(FailureMapper.fromException(e));

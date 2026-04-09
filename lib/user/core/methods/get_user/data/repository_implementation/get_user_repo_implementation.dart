@@ -4,8 +4,8 @@ import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/failures/failure_mapper.dart';
 import 'package:shopping/user/core/methods/get_user/data/data_source/get_user_remote_data_source_abstraction.dart';
 import 'package:shopping/user/core/methods/get_user/domain/repository_abstraction/get_user_repo_abstraction.dart';
-import 'package:shopping/user/core/shared_entities_and_models/user/user/user_entity.dart';
-import 'package:shopping/user/core/shared_entities_and_models/user/user/user_model.dart';
+import 'package:shopping/user/core/shared_entities_and_models/user/user_entity.dart';
+import 'package:shopping/user/core/shared_entities_and_models/user/user_model.dart';
 
 class GetUserRepoImplementation implements GetUserRepoAbstraction {
   final GetUserRemoteDataSourceAbstraction remoteDataSourceAbstraction;

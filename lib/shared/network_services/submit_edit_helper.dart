@@ -8,7 +8,7 @@ import '../../user/features/edit_profile/data/model/edit_profile_model.dart';
 import '../failures/failure_mapper.dart';
 import 'package:dartz/dartz.dart';
 import 'package:shopping/shared/network_services/server_end_points.dart';
-import '../../user/core/shared_entities_and_models/user/user/user_model.dart';
+import '../../user/core/shared_entities_and_models/user/user_model.dart';
 import '../failures/failure_abstract_class.dart';
 import 'package:dio/dio.dart';
 

@@ -1,6 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
-import '../../../../user/features/edit_profile/presentation/controller/edit_profile_cubit.dart';
 import 'name_form_field_states.dart';
 
 class NameFormFieldCubit extends Cubit<NameFormFieldStates> {
@@ -26,59 +25,23 @@ class NameFormFieldCubit extends Cubit<NameFormFieldStates> {
     return super.close();
   }
 
-  void start({String? initialValue}){
-    if(initialValue != null){
-      controller.text = initialValue;
-    }
-  }
-
-  void onFieldChange({EditProfileCubit? editProfileCubit,String? userActualValue}){
-
-    handleSaveIfEditProfileScreen(editProfileCubit: editProfileCubit,userActualValue: userActualValue,);
-
-    if(!isFirstTime)
-    {
-      if(formKey.currentState != null)
-      {
-        if(formKey.currentState!.validate())
-        {
-          emit(
-            state.copyWith(
-              isValidField: true,
-            ),
-          );
+  void onFieldChange() {
+    if (!isFirstTime) {
+      if (formKey.currentState != null) {
+        if (formKey.currentState!.validate()) {
+          emit(state.copyWith(isValidField: true));
+        } else {
+          emit(state.copyWith(isValidField: false));
         }
-        else{
-          emit(
-            state.copyWith(
-              isValidField: false,
-            ),
-          );
-        }
-      }
-    }
-  }
-
-  void handleSaveIfEditProfileScreen({EditProfileCubit? editProfileCubit,String? userActualValue}){
-    if(userActualValue != null && editProfileCubit != null) {
-      if(controller.text.trim() == userActualValue){
-        editProfileCubit.setCanSaveValue(value: !editProfileCubit.canNotSaveCheck());
-      }
-      else{
-        editProfileCubit.setCanSaveValue(value: true);
       }
     }
   }
 
   void onSubmitInvalidForm() {
-    if(isFirstTime) isFirstTime = false;
+    if (isFirstTime) isFirstTime = false;
 
     shake = true;
-    emit(
-      state.copyWith(
-        isValidField: false,
-      ),
-    );
+    emit(state.copyWith(isValidField: false));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       shake = false;
     });

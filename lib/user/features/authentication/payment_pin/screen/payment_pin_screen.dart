@@ -4,16 +4,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_otp_text_field/flutter_otp_text_field.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:shopping/user/core/constants.dart';
 import 'package:shopping/user/core/routes.dart';
 import 'package:shopping/shared/components/shared_button.dart';
 
 import '../../../../../shared/utils/text_styles.dart';
-import '../../../home_layout/presentation/controller/home_layout_cubit.dart';
 import '../../widgets.dart';
 import '../controller/payment_pin_cubit.dart';
 import '../controller/payment_pin_states.dart';
-import 'package:shopping/user/injection_container.dart' as user_di;
 
 class PaymentPinScreen extends StatelessWidget {
   const PaymentPinScreen({super.key});

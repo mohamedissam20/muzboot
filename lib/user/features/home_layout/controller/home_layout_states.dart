@@ -1,10 +1,9 @@
 import 'package:equatable/equatable.dart';
 import 'package:shopping/user/core/constants.dart';
 
-import '../../../../../shared/app_constants.dart';
+import '../../../../shared/app_constants.dart';
 
-class HomeLayoutStates extends Equatable{
-
+class HomeLayoutStates extends Equatable {
   static const _unset = Object();
 
   final LoadingState loadingState;
@@ -23,7 +22,7 @@ class HomeLayoutStates extends Equatable{
     required this.logOuting,
   });
 
-  factory HomeLayoutStates.initial(){
+  factory HomeLayoutStates.initial() {
     return HomeLayoutStates(
       loadingState: SuccessfulLoading(),
       image: Constants.user?.image,

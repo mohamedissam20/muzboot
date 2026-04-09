@@ -1,5 +1,4 @@
 import 'package:conditional_builder_null_safety/conditional_builder_null_safety.dart';
-import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -8,7 +7,6 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:permission_handler/permission_handler.dart' as app_settings;
 import 'package:shopping/shared/components/back_screen.dart';
 import 'package:shopping/shared/components/if_text_big_then_slide.dart';
-import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/features/google_maps/domain/entities/chosen_location_latlng_adn_text_entity.dart';
 import 'package:shopping/shared/functions/dialog.dart';
 import 'package:shopping/shared/functions/handle_back.dart';
@@ -23,15 +21,7 @@ import '../controller/google_maps_states.dart';
 
 class MapScreen extends StatelessWidget {
   final LatLng? initialLocation;
-  final Future<Either<Failure, Unit>> Function(
-    ChosenLocationLatLngAndTextEntity,
-  )?
-  onUpdateLocation;
-  const MapScreen({
-    super.key,
-    required this.initialLocation,
-    required this.onUpdateLocation,
-  });
+  const MapScreen({super.key, required this.initialLocation});
 
   @override
   Widget build(BuildContext navigationContext) {
@@ -339,9 +329,11 @@ class MapScreen extends StatelessWidget {
                                         func: !canSetLocation
                                             ? null
                                             : () {
-                                                cubit.setLocation(
-                                                  onUpdateLocationUseCase:
-                                                      onUpdateLocation,
+                                                navigationContext.pop(
+                                                  ChosenLocationLatLngAndTextEntity(
+                                                    cubit.currentLocation!,
+                                                    cubit.state.hintText,
+                                                  ),
                                                 );
                                               },
                                       );

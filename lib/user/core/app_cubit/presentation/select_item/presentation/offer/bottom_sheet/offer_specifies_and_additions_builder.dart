@@ -27,8 +27,8 @@ class OfferProductDetails extends StatelessWidget {
     final OfferProductWithRealProductsValues selectedProduct =
         offer.offerProducts[openedIndex];
 
-    final specifics = selectedProduct.offerProduct.productSpecifies ?? {};
-    final additions = selectedProduct.offerProduct.productAdditions ?? {};
+    final specifics = selectedProduct.offerProduct.productSpecifies;
+    final additions = selectedProduct.offerProduct.productAdditions;
     final offerProductPieces = selectedProduct.offerProductOfferPieces;
 
     return Column(

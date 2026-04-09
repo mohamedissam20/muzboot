@@ -1,13 +1,13 @@
 import 'package:equatable/equatable.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_with_real_products_values.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/product/product_with_real_values.dart';
-import 'package:shopping/user/core/shared_entities_and_models/user/cart/product/cart_product_entity.dart';
+import 'package:shopping/user/core/shared_entities_and_models/cart/product/cart_product_entity.dart';
 
-import '../../../../core/shared_entities_and_models/user/cart/offer/cart_offer_entity.dart';
+import '../../../../core/shared_entities_and_models/cart/offer/cart_offer_entity.dart';
 
-abstract class CartItemWithRealValuesAbstractClass extends Equatable{}
+abstract class CartItemWithRealValuesAbstractClass extends Equatable {}
 
-class CartProductWithRealValues extends CartItemWithRealValuesAbstractClass{
+class CartProductWithRealValues extends CartItemWithRealValuesAbstractClass {
   final CartProductEntity cartProductEntity;
   final ProductWithRealValues productWithRealValues;
 
@@ -17,14 +17,11 @@ class CartProductWithRealValues extends CartItemWithRealValuesAbstractClass{
   });
 
   @override
-  List<Object?> get props => [
-    cartProductEntity,
-    productWithRealValues,
-  ];
-
+  List<Object?> get props => [cartProductEntity, productWithRealValues];
 }
 
-class CartOfferWithRealProductValues extends CartItemWithRealValuesAbstractClass{
+class CartOfferWithRealProductValues
+    extends CartItemWithRealValuesAbstractClass {
   final CartOfferEntity cartOfferEntity;
   final OfferWithRealProductsValues offerWithRealProductsValues;
 
@@ -34,9 +31,5 @@ class CartOfferWithRealProductValues extends CartItemWithRealValuesAbstractClass
   });
 
   @override
-  List<Object?> get props => [
-    cartOfferEntity,
-    offerWithRealProductsValues,
-  ];
-
+  List<Object?> get props => [cartOfferEntity, offerWithRealProductsValues];
 }

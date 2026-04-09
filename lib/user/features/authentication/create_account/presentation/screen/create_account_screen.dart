@@ -195,7 +195,10 @@ class CreateAccountScreen extends StatelessWidget {
                                                       showImagePickerOptions(
                                                         context1: imageContext,
                                                         showDeleteOption: true,
-                                                        onDelete: ()=>cubit.setImage(file: null),
+                                                        onDelete: () =>
+                                                            cubit.setImage(
+                                                              file: null,
+                                                            ),
                                                         onGetImage: (file) {
                                                           cubit.setImage(
                                                             file: file,
@@ -351,8 +354,6 @@ class CreateAccountScreen extends StatelessWidget {
                                                   : isPhoneVerified
                                                   ? false
                                                   : true,
-                                              fullFormContextForFocusNodes:
-                                                  verifyPhoneButtonContext,
                                             ),
                                             SizedBox(height: 5.h),
                                             SharedButton(
@@ -551,8 +552,6 @@ class CreateAccountScreen extends StatelessWidget {
                                                                         .mapScreen,
                                                                     extra: {
                                                                       "initialLocation":
-                                                                          null,
-                                                                      "onUpdateLocation":
                                                                           null,
                                                                     },
                                                                   );

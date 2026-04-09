@@ -1,7 +1,6 @@
 import 'package:shopping/shared/text_form_fields/shake.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../user/features/edit_profile/presentation/controller/edit_profile_cubit.dart';
 import '../../utils/color_manager.dart';
 import '../../utils/restricted_names.dart';
 import '../shared_field_components.dart';
@@ -12,16 +11,12 @@ class NameFormField extends StatelessWidget {
   final NameFormFieldCubit cubit;
   final bool isEnabled;
   final String fieldLabel;
-  final EditProfileCubit? editProfileCubit;
-  final String? userActualValue;
 
   const NameFormField({
     super.key,
     required this.cubit,
     required this.isEnabled,
     required this.fieldLabel,
-    this.editProfileCubit,
-    this.userActualValue,
   });
 
   @override
@@ -56,10 +51,7 @@ class NameFormField extends StatelessWidget {
                   return null;
                 },
                 onChanged: (String value) {
-                  cubit.onFieldChange(
-                    editProfileCubit: editProfileCubit,
-                    userActualValue: userActualValue,
-                  );
+                  cubit.onFieldChange();
                 },
                 enabled: isEnabled,
                 inputFormatters: [RestrictedNames()],

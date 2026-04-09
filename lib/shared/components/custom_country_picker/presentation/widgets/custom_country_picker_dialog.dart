@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/shared/components/custom_country_picker/cubit/countries.dart';
 import 'package:shopping/shared/components/custom_country_picker/cubit/custom_country_picker_cubit.dart';
 import 'package:shopping/shared/components/custom_country_picker/cubit/custom_country_picker_states.dart';
 

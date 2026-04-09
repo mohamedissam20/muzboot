@@ -1,7 +1,4 @@
-import 'package:dartz/dartz.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:shopping/shared/failures/failure_abstract_class.dart';
-import 'package:shopping/shared/features/google_maps/domain/entities/chosen_location_latlng_adn_text_entity.dart';
 import 'package:shopping/user/features/authentication/create_account/presentation/controller/create_account_cubit.dart';
 import 'package:shopping/user/features/authentication/create_account/presentation/screen/create_account_screen.dart';
 import 'package:shopping/user/features/authentication/forget_password/controller/forget_password_cubit.dart';
@@ -30,6 +27,8 @@ import 'package:shopping/user/features/edit_profile/presentation/screen/edit_pro
 import 'package:shopping/user/features/favorite/presentation/screen/favorites_screen.dart';
 import 'package:shopping/shared/shared_entities_and_models/partition/partition_entity.dart';
 import 'package:shopping/user/features/home/presentation/screen/home_screen.dart';
+import 'package:shopping/user/features/splash/controller/splash_cubit.dart';
+import 'package:shopping/user/features/splash/screen/splash_screen.dart';
 import '../../shared/methods/authentication_methods/email_check_and_send_verification/presentation/check_email/controller/check_email_cubit.dart';
 import '../../shared/methods/authentication_methods/email_check_and_send_verification/presentation/check_email/screen/check_mail_screen.dart';
 import '../../shared/methods/authentication_methods/phone_check_and_send_verification/presentation/check_phone/controller/check_phone_cubit.dart';
@@ -37,15 +36,13 @@ import '../../shared/methods/authentication_methods/phone_check_and_send_verific
 import '../../shared/shared_entities_and_models/items_screen_parameters/items_screen_parameters_entity.dart';
 import '../features/favorite/presentation/controller/favorite_cubit.dart';
 import '../features/home/presentation/controller/home_cubit.dart';
-import '../features/splash/presentation/screen/splash_screen.dart';
 import '../../shared/features/google_maps/presentation/map/controller/google_maps_cubit.dart';
 import '../../shared/features/google_maps/presentation/search/screen/search_location_screen.dart';
 import '../features/on_boarding/on_boarding_screen.dart';
-import '../features/splash/presentation/controller/splash_cubit.dart';
 import 'package:shopping/user/injection_container.dart' as user_di;
 
-import '../features/home_layout/presentation/controller/home_layout_cubit.dart';
-import '../features/home_layout/presentation/screen/home_layout.dart';
+import '../features/home_layout/controller/home_layout_cubit.dart';
+import '../features/home_layout/screen/home_layout.dart';
 import 'constants.dart';
 
 GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -394,14 +391,6 @@ class Routes {
             final Map<String, dynamic> map =
                 state.extra as Map<String, dynamic>;
             final LatLng? initialLocation = map['initialLocation'] as LatLng?;
-            final Future<Either<Failure, Unit>> Function(
-              ChosenLocationLatLngAndTextEntity,
-            )?
-            onUpdateLocation =
-                map['onUpdateLocation']
-                    as Future<Either<Failure, Unit>> Function(
-                      ChosenLocationLatLngAndTextEntity,
-                    )?;
             return CustomTransitionPage(
               name: state.matchedLocation,
               fullscreenDialog: false,
@@ -411,10 +400,7 @@ class Routes {
                 create: (_) =>
                     user_di.sl<GoogleMapsCubit>()
                       ..onCameraIdle(initialLocation: initialLocation),
-                child: MapScreen(
-                  onUpdateLocation: onUpdateLocation,
-                  initialLocation: initialLocation,
-                ),
+                child: MapScreen(initialLocation: initialLocation),
               ),
               transitionsBuilder:
                   (context, animation, secondaryAnimation, child) {

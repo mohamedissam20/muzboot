@@ -1,8 +1,8 @@
 import 'package:shopping/shared/shared_entities_and_models/address_headers/offer/offer_address_headers_entity.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_product_entity.dart';
-import 'package:shopping/user/core/shared_entities_and_models/user/cart/cart_item.dart';
+import 'package:shopping/user/core/shared_entities_and_models/cart/cart_item.dart';
 
-class CartOfferEntity extends CartItem{
+class CartOfferEntity extends CartItem {
   final OfferAddressHeadersEntity offerAddressHeaders;
   final List<OfferProductEntity> offerProducts;
 
@@ -12,13 +12,8 @@ class CartOfferEntity extends CartItem{
     required super.itemQuantity,
     required super.itemNotes,
     required super.cartItemId,
-  }) : super(
-    itemAddressHeaders: offerAddressHeaders,
-  );
+  }) : super(itemAddressHeaders: offerAddressHeaders);
 
   @override
-  List<Object?> get props => [
-    offerAddressHeaders,
-    offerProducts,
-  ];
+  List<Object?> get props => [offerAddressHeaders, offerProducts];
 }

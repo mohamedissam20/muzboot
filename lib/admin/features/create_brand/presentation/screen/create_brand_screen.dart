@@ -181,7 +181,9 @@ class CreateBrandScreen extends StatelessWidget {
                                                             ColorManager.appMainColor(
                                                               context:
                                                                   scaffoldContext,
-                                                            ).withValues(alpha: 0.2),
+                                                            ).withValues(
+                                                              alpha: 0.2,
+                                                            ),
                                                       ),
                                                     Positioned(
                                                       top: 10.h,
@@ -253,7 +255,9 @@ class CreateBrandScreen extends StatelessWidget {
                                                     boxShadow: [
                                                       BoxShadow(
                                                         color: Colors.black
-                                                            .withValues(alpha: 0.1),
+                                                            .withValues(
+                                                              alpha: 0.1,
+                                                            ),
                                                         blurRadius: 10,
                                                         offset: const Offset(
                                                           0,
@@ -279,10 +283,13 @@ class CreateBrandScreen extends StatelessWidget {
                                                             Icons
                                                                 .image_outlined,
                                                             size: 40.r,
-                                                            color: ColorManager.appMainColor(
-                                                              context:
-                                                                  scaffoldContext,
-                                                            ).withValues(alpha: 0.4),
+                                                            color:
+                                                                ColorManager.appMainColor(
+                                                                  context:
+                                                                      scaffoldContext,
+                                                                ).withValues(
+                                                                  alpha: 0.4,
+                                                                ),
                                                           ),
                                                   ),
                                                 );
@@ -342,7 +349,6 @@ class CreateBrandScreen extends StatelessWidget {
                                 cubit: cubit.brandPhoneCubit,
                                 hintText: "000-000-0000",
                                 isEnabled: !submitting,
-                                fullFormContextForFocusNodes: scaffoldContext,
                               ),
                               SizedBox(height: 16.h),
                               const CustomFieldLabel(label: "PASSWORD"),
@@ -452,16 +458,16 @@ class CreateBrandScreen extends StatelessWidget {
                                                       ColorManager.appMainColor(
                                                         context:
                                                             scaffoldContext,
-                                                      ).withValues(alpha:
-                                                        hasLocation
+                                                      ).withValues(
+                                                        alpha: hasLocation
                                                             ? 0.08
                                                             : 0.03,
                                                       ),
                                                       ColorManager.appMainColor(
                                                         context:
                                                             scaffoldContext,
-                                                      ).withValues(alpha:
-                                                        hasLocation
+                                                      ).withValues(
+                                                        alpha: hasLocation
                                                             ? 0.12
                                                             : 0.05,
                                                       ),
@@ -483,7 +489,9 @@ class CreateBrandScreen extends StatelessWidget {
                                                             ColorManager.appMainColor(
                                                               context:
                                                                   scaffoldContext,
-                                                            ).withValues(alpha: 0.09),
+                                                            ).withValues(
+                                                              alpha: 0.09,
+                                                            ),
                                                       ),
                                                     ),
                                                     Column(
@@ -514,8 +522,9 @@ class CreateBrandScreen extends StatelessWidget {
                                                                     BoxShadow(
                                                                       color: Colors
                                                                           .black
-                                                                          .withValues(alpha:
-                                                                            0.05,
+                                                                          .withValues(
+                                                                            alpha:
+                                                                                0.05,
                                                                           ),
                                                                       blurRadius:
                                                                           10,
@@ -605,7 +614,6 @@ class CreateBrandScreen extends StatelessWidget {
                                                                             Routes.mapScreen,
                                                                             extra: {
                                                                               "initialLocation": null,
-                                                                              "onUpdateLocation": null,
                                                                             },
                                                                           );
                                                                           if (result !=
@@ -1040,8 +1048,8 @@ class CreateBrandScreen extends StatelessWidget {
                                                               ),
                                                           decoration: BoxDecoration(
                                                             color: zone.color
-                                                                .withValues(alpha:
-                                                                  0.08,
+                                                                .withValues(
+                                                                  alpha: 0.08,
                                                                 ),
                                                             borderRadius:
                                                                 BorderRadius.circular(
@@ -1049,8 +1057,8 @@ class CreateBrandScreen extends StatelessWidget {
                                                                 ),
                                                             border: Border.all(
                                                               color: zone.color
-                                                                  .withValues(alpha:
-                                                                    0.35,
+                                                                  .withValues(
+                                                                    alpha: 0.35,
                                                                   ),
                                                             ),
                                                           ),
@@ -1337,7 +1345,9 @@ class CustomFieldLabel extends StatelessWidget {
       child: Text(
         label,
         style: TextStyles.font11Bold(context: context).copyWith(
-          color: ColorManager.appMainColor(context: context).withValues(alpha: 0.7),
+          color: ColorManager.appMainColor(
+            context: context,
+          ).withValues(alpha: 0.7),
           letterSpacing: 1.2,
         ),
       ),

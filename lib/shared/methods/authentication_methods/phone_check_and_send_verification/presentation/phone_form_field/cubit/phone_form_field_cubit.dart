@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:shopping/shared/components/custom_country_picker/cubit/countries.dart';
 import 'package:shopping/shared/methods/authentication_methods/phone_check_and_send_verification/domain/use_cases/check_phone_existence_use_case.dart';
-import 'package:shopping/user/features/edit_profile/presentation/controller/edit_profile_cubit.dart';
 import '../../../../../../components/toast.dart';
 import '../../../../../../failures/failure_abstract_class.dart';
 import '../../../../../../utils/is_valid_phone.dart';
@@ -12,7 +11,8 @@ import 'phone_form_field_states.dart';
 
 class PhoneFormFieldCubit extends Cubit<PhoneFormFieldStates> {
   final CheckPhoneExistenceUseCase checkPhoneExistenceUseCase;
-  PhoneFormFieldCubit({required this.checkPhoneExistenceUseCase}) : super(PhoneFormFieldStates.initial());
+  PhoneFormFieldCubit({required this.checkPhoneExistenceUseCase})
+    : super(PhoneFormFieldStates.initial());
 
   CancelToken? cancelCheckingToken;
 
@@ -31,28 +31,6 @@ class PhoneFormFieldCubit extends Cubit<PhoneFormFieldStates> {
   void emit(PhoneFormFieldStates state) {
     if (isClosed) return;
     super.emit(state);
-  }
-
-  void start({String? initialValue, String? countryCode, String? countryKey}) {
-    if (initialValue != null && countryCode != null && countryKey != null) {
-      controller.text = countryCode == 'EG'
-          ? initialValue.replaceAll('+2', '')
-          : initialValue.replaceAll(countryKey, '');
-      theCompletePhoneNumber = countryCode == 'EG'
-          ? "$countryKey${controller.text}".replaceFirst("0", "")
-          : "$countryKey${controller.text}";
-
-      emit(
-        state.copyWith(
-          countryCode: countryCode,
-          writtenPhoneLength: '${controller.text.length}',
-          finalNumberLength: countriesAndLengths[countryCode]!.length != 1
-              ? "${countriesAndLengths[countryCode]![0]} - ${countriesAndLengths[countryCode]![1]}"
-              : "${countriesAndLengths[countryCode]![0]}",
-          countryKey: countryKey,
-        ),
-      );
-    }
   }
 
   bool isValidPhoneNumber({required String countryCode}) {
@@ -96,11 +74,7 @@ class PhoneFormFieldCubit extends Cubit<PhoneFormFieldStates> {
     return super.close();
   }
 
-  void changePhoneCountry({
-    required Country country,
-    EditProfileCubit? editProfileCubit,
-    List<String>? verifiedPhones,
-  }) {
+  void changePhoneCountry({required Country country}) {
     isExistsPhone = false;
 
     if (countriesAndLengths.containsKey(country.code)) {
@@ -148,12 +122,6 @@ class PhoneFormFieldCubit extends Cubit<PhoneFormFieldStates> {
     theCompletePhoneNumber = country.code == 'EG'
         ? "+${country.dialCode}${controller.text}".replaceFirst("0", "")
         : "+${country.dialCode}${controller.text}";
-
-    handleSaveAndVerifyIfEditProfileScreen(
-      countryKey: country.code,
-      editProfileCubit: editProfileCubit,
-      verifiedPhones: verifiedPhones,
-    );
 
     if (!isFirstTime) {
       if (formKey.currentState != null) {
@@ -234,10 +202,7 @@ class PhoneFormFieldCubit extends Cubit<PhoneFormFieldStates> {
     }
   }
 
-  void onChangePhone({
-    EditProfileCubit? editProfileCubit,
-    List<String>? verifiedPhones,
-  }) {
+  void onChangePhone() {
     isExistsPhone = false;
     isValidPhoneLength = isValidPhone(
       value: controller.text.trim(),
@@ -264,12 +229,6 @@ class PhoneFormFieldCubit extends Cubit<PhoneFormFieldStates> {
         ? "${state.countryKey}${controller.text}".replaceFirst("0", "")
         : "${state.countryKey}${controller.text}";
 
-    handleSaveAndVerifyIfEditProfileScreen(
-      countryKey: state.countryKey,
-      editProfileCubit: editProfileCubit,
-      verifiedPhones: verifiedPhones,
-    );
-
     if (!isFirstTime) {
       if (formKey.currentState != null) {
         if (formKey.currentState!.validate()) {
@@ -293,29 +252,6 @@ class PhoneFormFieldCubit extends Cubit<PhoneFormFieldStates> {
     }
   }
 
-  void handleSaveAndVerifyIfEditProfileScreen({
-    required String countryKey,
-    EditProfileCubit? editProfileCubit,
-    List<String>? verifiedPhones,
-  }) {
-    if (verifiedPhones != null && editProfileCubit != null) {
-      if (verifiedPhones.contains(theCompletePhoneNumber)) {
-        editProfileCubit.setPhoneVerifyingButtonValue(value: true);
-        editProfileCubit.setCanSaveValue(
-          value: !editProfileCubit.canNotSaveCheck(),
-        );
-      } else {
-        editProfileCubit.setPhoneVerifyingButtonValue(
-          value:
-              isValidPhoneLength && isValidPhoneNumber(countryCode: countryKey)
-              ? false
-              : true,
-        );
-        editProfileCubit.setCanSaveValue(value: false);
-      }
-    }
-  }
-
   void onSubmitInvalidForm() {
     if (isFirstTime) isFirstTime = false;
 
@@ -333,18 +269,17 @@ class PhoneFormFieldCubit extends Cubit<PhoneFormFieldStates> {
         cancelCheckingToken = CancelToken();
 
         final Either<Failure, bool> checkResult =
-        await checkPhoneExistenceUseCase.call(
-          fullPhoneNumberWithPlusAndCountryKey:
-          theCompletePhoneNumber,
-          cancelToken: cancelCheckingToken!,
-        );
+            await checkPhoneExistenceUseCase.call(
+              fullPhoneNumberWithPlusAndCountryKey: theCompletePhoneNumber,
+              cancelToken: cancelCheckingToken!,
+            );
 
         return checkResult.fold(
-              (Failure failure) {
+          (Failure failure) {
             showToast(text: failure.message, state: ToastStates.error);
             return false;
           },
-              (bool isExisted) {
+          (bool isExisted) {
             if (isExisted) {
               isExistsPhone = true;
               if (!formKey.currentState!.validate()) {

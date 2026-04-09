@@ -8,11 +8,11 @@ import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_with
 import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_model.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/product/product_model.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/product/product_with_real_values.dart';
-import 'package:shopping/user/core/shared_entities_and_models/user/cart/cart_item.dart';
-import 'package:shopping/user/core/shared_entities_and_models/user/cart/offer/cart_offer_entity.dart';
-import 'package:shopping/user/core/shared_entities_and_models/user/cart/offer/cart_offer_model.dart';
-import 'package:shopping/user/core/shared_entities_and_models/user/cart/product/cart_product_entity.dart';
-import 'package:shopping/user/core/shared_entities_and_models/user/cart/product/cart_product_model.dart';
+import 'package:shopping/user/core/shared_entities_and_models/cart/cart_item.dart';
+import 'package:shopping/user/core/shared_entities_and_models/cart/offer/cart_offer_entity.dart';
+import 'package:shopping/user/core/shared_entities_and_models/cart/offer/cart_offer_model.dart';
+import 'package:shopping/user/core/shared_entities_and_models/cart/product/cart_product_entity.dart';
+import 'package:shopping/user/core/shared_entities_and_models/cart/product/cart_product_model.dart';
 import 'package:shopping/user/features/cart/domain/entities/cart_item_with_real_values.dart';
 
 import '../app_constants.dart';
@@ -24,7 +24,7 @@ class GetCartItemsHelper with FromFirestoreValueMixin {
   const GetCartItemsHelper({required this.dio});
 
   Future<Either<Failure, List<CartItemWithRealValuesAbstractClass>>>
-      getCartItems({
+  getCartItems({
     required String accessToken,
     required String userId,
     required CancelToken cancelToken,
@@ -47,8 +47,8 @@ class GetCartItemsHelper with FromFirestoreValueMixin {
         final Map<String, dynamic> normalMapValues = docFields.map(
           (String k, v) => MapEntry(k.toString(), fromFirestoreValue(v)),
         );
-        if (normalMapValues[
-                AppConstants.isOfferCheckToHelpLikesAndCartAndSearchAndTopRated] ==
+        if (normalMapValues[AppConstants
+                .isOfferCheckToHelpLikesAndCartAndSearchAndTopRated] ==
             true) {
           return CartOfferModel.fromJson(normalMapValues);
         } else {
@@ -57,8 +57,8 @@ class GetCartItemsHelper with FromFirestoreValueMixin {
       }).toList();
 
       // --- Step 2: Hydrate each cart item with real values ---
-      final List<CartItemWithRealValuesAbstractClass?> hydratedItems =
-          await Future.wait(
+      final List<CartItemWithRealValuesAbstractClass?>
+      hydratedItems = await Future.wait(
         rawCartItems.map((cartItem) async {
           if (cartItem is CartProductModel) {
             if (isThereAnyError) return null;
@@ -66,19 +66,16 @@ class GetCartItemsHelper with FromFirestoreValueMixin {
             try {
               final ProductModel product = await _fetchProduct(
                 accessToken: accessToken,
-                partition:
-                    cartItem.productAddressHeaders.productPartition,
+                partition: cartItem.productAddressHeaders.productPartition,
                 brand: cartItem.productAddressHeaders.productBrand,
-                category:
-                    cartItem.productAddressHeaders.productCategory,
+                category: cartItem.productAddressHeaders.productCategory,
                 productId: cartItem.productAddressHeaders.productId,
                 cancelToken: cancelToken,
               );
 
               return CartProductWithRealValues(
                 cartProductEntity: CartProductEntity(
-                  productAddressHeaders:
-                      cartItem.productAddressHeaders,
+                  productAddressHeaders: cartItem.productAddressHeaders,
                   productSpecifies: cartItem.productSpecifies,
                   productAdditions: cartItem.productAdditions,
                   itemQuantity: cartItem.itemQuantity,
@@ -120,42 +117,39 @@ class GetCartItemsHelper with FromFirestoreValueMixin {
               );
 
               // Fetch each product inside the offer
-              final List<OfferProductWithRealProductsValues?>
-                  realProducts = await Future.wait(
-                offer.offerProducts.map((op) async {
-                  if (isThereAnyError) return null;
+              final List<OfferProductWithRealProductsValues?> realProducts =
+                  await Future.wait(
+                    offer.offerProducts.map((op) async {
+                      if (isThereAnyError) return null;
 
-                  try {
-                    final ProductModel product = await _fetchProduct(
-                      accessToken: accessToken,
-                      partition: op
-                          .productAddressHeadersEntity.productPartition,
-                      brand:
-                          op.productAddressHeadersEntity.productBrand,
-                      category: op
-                          .productAddressHeadersEntity.productCategory,
-                      productId:
-                          op.productAddressHeadersEntity.productId,
-                      cancelToken: cancelToken,
-                    );
+                      try {
+                        final ProductModel product = await _fetchProduct(
+                          accessToken: accessToken,
+                          partition:
+                              op.productAddressHeadersEntity.productPartition,
+                          brand: op.productAddressHeadersEntity.productBrand,
+                          category:
+                              op.productAddressHeadersEntity.productCategory,
+                          productId: op.productAddressHeadersEntity.productId,
+                          cancelToken: cancelToken,
+                        );
 
-                    return OfferProductWithRealProductsValues(
-                      offerProduct: product.copyWith(
-                        productSpecifies: op.productSpecifies,
-                        productAdditions: op.productAdditions,
-                      ),
-                      offerProductOfferPieces:
-                          op.offerProductOfferPieces,
-                    );
-                  } on Exception catch (e) {
-                    final failure = FailureMapper.fromException(e);
-                    if (failure is DocumentNotFoundFailure) return null;
-                    isThereAnyError = true;
-                    firstFailure ??= failure;
-                    return null;
-                  }
-                }),
-              );
+                        return OfferProductWithRealProductsValues(
+                          offerProduct: product.copyWith(
+                            productSpecifies: op.productSpecifies,
+                            productAdditions: op.productAdditions,
+                          ),
+                          offerProductOfferPieces: op.offerProductOfferPieces,
+                        );
+                      } on Exception catch (e) {
+                        final failure = FailureMapper.fromException(e);
+                        if (failure is DocumentNotFoundFailure) return null;
+                        isThereAnyError = true;
+                        firstFailure ??= failure;
+                        return null;
+                      }
+                    }),
+                  );
 
               if (isThereAnyError) return null;
 
@@ -165,15 +159,13 @@ class GetCartItemsHelper with FromFirestoreValueMixin {
 
               return CartOfferWithRealProductValues(
                 cartOfferEntity: CartOfferEntity(
-                  offerAddressHeaders:
-                      cartOffer.offerAddressHeaders,
+                  offerAddressHeaders: cartOffer.offerAddressHeaders,
                   offerProducts: cartOffer.offerProducts,
                   itemQuantity: cartOffer.itemQuantity,
                   itemNotes: cartOffer.itemNotes,
                   cartItemId: cartOffer.cartItemId,
                 ),
-                offerWithRealProductsValues:
-                    OfferWithRealProductsValues(
+                offerWithRealProductsValues: OfferWithRealProductsValues(
                   offerId: offer.offerId!,
                   offerProducts: cleanedProducts,
                   offerName: offer.offerName,
@@ -221,9 +213,7 @@ class GetCartItemsHelper with FromFirestoreValueMixin {
   }) async {
     final Response result = await dio.get(
       "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/$partition/${ServerEndPoints.brandsCollection}/$brand/${ServerEndPoints.categoriesCollection}/$category/${ServerEndPoints.productsCollection}/$productId",
-      options: Options(
-        headers: {"Authorization": 'Bearer $accessToken'},
-      ),
+      options: Options(headers: {"Authorization": 'Bearer $accessToken'}),
       cancelToken: cancelToken,
     );
 

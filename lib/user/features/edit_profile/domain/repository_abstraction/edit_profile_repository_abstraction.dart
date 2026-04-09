@@ -5,7 +5,11 @@ import 'package:shopping/user/features/edit_profile/domain/entity/edit_profile_e
 
 import '../../../../../shared/network_services/submit_edit_helper.dart';
 
-abstract class EditProfileRepositoryAbstraction{
-  Future<Either<Failure,String?>> submitEdit({required String accessToken,required EditProfileEntity editProfileEntity,required EditImageStatus image,required CancelToken cancelToken,});
-  Future<Either<Failure,bool>> checkPhoneExistence({required String fullPhoneNumberWithPlusAndCountryKey, required CancelToken cancelToken,});
+abstract class EditProfileRepositoryAbstraction {
+  Future<Either<Failure, String?>> submitEdit({
+    required String accessToken,
+    required EditProfileEntity editProfileEntity,
+    required EditImageStatus image,
+    required CancelToken cancelToken,
+  });
 }

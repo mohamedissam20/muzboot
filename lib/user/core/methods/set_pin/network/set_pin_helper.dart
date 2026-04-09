@@ -4,7 +4,7 @@ import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/failures/failure_mapper.dart';
 import 'package:shopping/shared/network_services/firebase_helpers.dart';
 import 'package:shopping/shared/network_services/server_end_points.dart';
-import 'package:shopping/user/core/shared_entities_and_models/user/user/user_model.dart';
+import 'package:shopping/user/core/shared_entities_and_models/user/user_model.dart';
 
 class SetPinHelper with ToFirestoreValueMixin {
   final Dio dio;
@@ -17,9 +17,7 @@ class SetPinHelper with ToFirestoreValueMixin {
     required CancelToken cancelToken,
   }) async {
     final Map<String, dynamic> data = {
-      "fields": {
-        UserModel.pinEndPoint: firestoreValue(pin)
-      }
+      "fields": {UserModel.pinEndPoint: firestoreValue(pin)},
     };
 
     try {
@@ -32,9 +30,7 @@ class SetPinHelper with ToFirestoreValueMixin {
             "Authorization": 'Bearer $accessToken',
           },
         ),
-        queryParameters: {
-          "updateMask.fieldPaths": UserModel.pinEndPoint
-        },
+        queryParameters: {"updateMask.fieldPaths": UserModel.pinEndPoint},
         cancelToken: cancelToken,
       );
 

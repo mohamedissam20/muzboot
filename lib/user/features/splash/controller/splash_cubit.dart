@@ -1,13 +1,13 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/user/features/splash/presentation/controller/splash_states.dart';
-import '../../../../../shared/app_constants.dart';
-import '../../../../../shared/features/authentication/domain/use_cases/get_likes_use_case.dart';
-import '../../../../../shared/features/authentication/domain/use_cases/get_user_use_case.dart';
-import '../../../../../shared/features/authentication/domain/use_cases/refresh_token_use_case.dart';
-import '../../../../core/constants.dart';
-import '../../../../../shared/failures/dio_failures.dart';
-import '../../../../core/routes.dart';
+import 'package:shopping/shared/failures/dio_failures.dart';
+import 'package:shopping/user/core/routes.dart';
+import 'package:shopping/shared/app_constants.dart';
+import 'package:shopping/shared/methods/authentication_methods/refresh_token/domain/use_cases/refresh_token_use_case.dart';
+import 'package:shopping/user/core/constants.dart';
+import 'package:shopping/user/core/methods/get_likes/domain/use_cases/get_likes_use_case.dart';
+import 'package:shopping/user/core/methods/get_user/domain/use_cases/get_user_data_use_case.dart';
+import 'package:shopping/user/features/splash/controller/splash_states.dart';
 
 class SplashCubit extends Cubit<SplashStates> {
   final RefreshTokenUseCase refreshTokenUseCase;
@@ -48,38 +48,29 @@ class SplashCubit extends Cubit<SplashStates> {
 
     if (onBoardingResult.isLeft()) {
       print("fail to get onBoardingSkipKey");
-      emit(
-        NavigateTo(
-          previousState: state,
-          route: Routes.onBoardingScreen,
-        ),
-      );
+      emit(NavigateTo(previousState: state, route: Routes.onBoardingScreen));
       return;
     }
 
     /// 2️⃣ Get cached refresh token
-    final refreshTokenResult = await Constants.secureStorageHelper.getData(key: Constants.secureStorageHelper.refreshTokenEndPoint,);
+    final refreshTokenResult = await Constants.secureStorageHelper.getData(
+      key: Constants.secureStorageHelper.refreshTokenEndPoint,
+    );
 
     if (refreshTokenResult.isLeft()) {
       print("fail to get refresh token");
-      emit(
-        NavigateTo(
-          previousState: state,
-          route: Routes.registerScreen,
-        ),
-      );
+      emit(NavigateTo(previousState: state, route: Routes.registerScreen));
       return;
     }
 
     final refreshToken = refreshTokenResult.getOrElse(() => '');
     AppConstants.refreshToken = refreshToken;
 
-    final isLoggedInResult = Constants.cacheHelper.getData(key: Constants.cacheHelper.isLoggedIn);
-
-    final bool isLoggedIn = isLoggedInResult.fold(
-      (_)=> false,
-      (_)=> true,
+    final isLoggedInResult = Constants.cacheHelper.getData(
+      key: Constants.cacheHelper.isLoggedIn,
     );
+
+    final bool isLoggedIn = isLoggedInResult.fold((_) => false, (_) => true);
 
     /// 3️⃣ Refresh token API
     refreshTokenCancelToken?.cancel();
@@ -98,31 +89,14 @@ class SplashCubit extends Cubit<SplashStates> {
 
       if (failure is UnauthorizedFailure) {
         print("Unauthorized refresh token");
-        emit(
-          NavigateTo(
-            previousState: state,
-            route: Routes.registerScreen,
-          ),
-        );
+        emit(NavigateTo(previousState: state, route: Routes.registerScreen));
       } else {
         print("fail to refresh token");
-        if(isLoggedIn){
-          emit(
-            NavigateTo(
-              previousState: state,
-              route: Routes.homeScreen,
-            ),
-          );
+        if (isLoggedIn) {
+          emit(NavigateTo(previousState: state, route: Routes.homeScreen));
+        } else {
+          emit(NavigateTo(previousState: state, route: Routes.remindMeScreen));
         }
-        else{
-          emit(
-            NavigateTo(
-              previousState: state,
-              route: Routes.remindMeScreen,
-            ),
-          );
-        }
-
       }
       return;
     }
@@ -147,21 +121,10 @@ class SplashCubit extends Cubit<SplashStates> {
     if (getUserResult.isLeft()) {
       final failure = getUserResult.swap().getOrElse(() => throw Exception());
       print("failed to get user ${failure.message}");
-      if(isLoggedIn){
-        emit(
-          NavigateTo(
-            previousState: state,
-            route: Routes.homeScreen,
-          ),
-        );
-      }
-      else{
-        emit(
-          NavigateTo(
-            previousState: state,
-            route: Routes.remindMeScreen,
-          ),
-        );
+      if (isLoggedIn) {
+        emit(NavigateTo(previousState: state, route: Routes.homeScreen));
+      } else {
+        emit(NavigateTo(previousState: state, route: Routes.remindMeScreen));
       }
       return;
     }
@@ -184,49 +147,23 @@ class SplashCubit extends Cubit<SplashStates> {
     if (getLikesResult.isLeft()) {
       final failure = getLikesResult.swap().getOrElse(() => throw Exception());
       print("failed to get likes ${failure.message}");
-      if(isLoggedIn){
-        emit(
-          NavigateTo(
-            previousState: state,
-            route: Routes.homeScreen,
-          ),
-        );
-      }
-      else{
-        emit(
-          NavigateTo(
-            previousState: state,
-            route: Routes.remindMeScreen,
-          ),
-        );
+      if (isLoggedIn) {
+        emit(NavigateTo(previousState: state, route: Routes.homeScreen));
+      } else {
+        emit(NavigateTo(previousState: state, route: Routes.remindMeScreen));
       }
       return;
     }
 
     final likes = getLikesResult.getOrElse(() => []);
-    Constants.appCubit.emit(
-      Constants.appCubit.state.copyWith(likes: likes),
-    );
+    Constants.appCubit.emit(Constants.appCubit.state.copyWith(likes: likes));
 
     /// 8️⃣ Navigate Home
 
-    if (isLoggedIn)
-    {
-      emit(
-        NavigateTo(
-          previousState: state,
-          route: Routes.homeScreen,
-        ),
-      );
-    }
-    else
-    {
-      emit(
-        NavigateTo(
-          previousState: state,
-          route: Routes.remindMeScreen,
-        ),
-      );
+    if (isLoggedIn) {
+      emit(NavigateTo(previousState: state, route: Routes.homeScreen));
+    } else {
+      emit(NavigateTo(previousState: state, route: Routes.remindMeScreen));
     }
   }
 }

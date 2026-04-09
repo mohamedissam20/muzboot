@@ -16,7 +16,7 @@ import '../../../../../../features/add_to_cart/domain/use_cases/add_product_to_c
 import '../../../../../../features/add_to_cart/domain/use_cases/check_cart_product_existence_use_case.dart';
 import '../../../../../../features/add_to_cart/domain/use_cases/check_product_existence_use_case.dart';
 import '../../../../../../features/add_to_cart/domain/use_cases/increase_cart_product_quantity_use_case.dart';
-import '../../../../../../shared_entities_and_models/user/cart/product/cart_product_entity.dart';
+import '../../../../../../shared_entities_and_models/cart/product/cart_product_entity.dart';
 import '../../../entities/reviews_entity.dart';
 
 class SelectProductCubit extends Cubit<SelectProductStates> {

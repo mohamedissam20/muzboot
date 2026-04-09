@@ -4,14 +4,14 @@ import 'package:shopping/shared/network_services/firebase_helpers.dart';
 import 'package:shopping/shared/network_services/server_end_points.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_model.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/product/product_model.dart';
-import 'package:shopping/user/core/shared_entities_and_models/user/cart/cart_item.dart';
-import 'package:shopping/user/core/shared_entities_and_models/user/cart/offer/cart_offer_model.dart';
-import 'package:shopping/user/core/shared_entities_and_models/user/cart/product/cart_product_model.dart';
+import 'package:shopping/user/core/shared_entities_and_models/cart/cart_item.dart';
+import 'package:shopping/user/core/shared_entities_and_models/cart/offer/cart_offer_model.dart';
+import 'package:shopping/user/core/shared_entities_and_models/cart/product/cart_product_model.dart';
 
 import '../failures/failure_abstract_class.dart';
 import '../failures/failure_mapper.dart';
 
-class CheckCartItemExistenceHelper with FromFirestoreValueMixin{
+class CheckCartItemExistenceHelper with FromFirestoreValueMixin {
   final Dio dio;
   const CheckCartItemExistenceHelper({required this.dio});
 
@@ -20,37 +20,31 @@ class CheckCartItemExistenceHelper with FromFirestoreValueMixin{
     required String userId,
     required String itemId,
     required CancelToken cancelToken,
-  })
-  async {
+  }) async {
     final Response result = await dio.post(
       "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents:runQuery",
-      options: Options(
-        headers: {
-          "Authorization" : 'Bearer $accessToken'
-        },
-      ),
+      options: Options(headers: {"Authorization": 'Bearer $accessToken'}),
       cancelToken: cancelToken,
       data: {
         "structuredQuery": {
           "from": [
             {
               "collectionId": ServerEndPoints.cartCollection,
-              "allDescendants": true
-            }
+              "allDescendants": true,
+            },
           ],
           "where": {
             "fieldFilter": {
               "field": {
-                "fieldPath": "${CartProductModel.productAddressHeadersEndPoint}.${ProductModel.productIdEndPoint}"
+                "fieldPath":
+                    "${CartProductModel.productAddressHeadersEndPoint}.${ProductModel.productIdEndPoint}",
               },
               "op": "EQUAL",
-              "value": {
-                "stringValue": itemId,
-              }
-            }
+              "value": {"stringValue": itemId},
+            },
           },
-          "limit": 1
-        }
+          "limit": 1,
+        },
       },
     );
 
@@ -63,7 +57,9 @@ class CheckCartItemExistenceHelper with FromFirestoreValueMixin{
 
     final Map<String, dynamic> fields = doc['fields'];
 
-    final normalMapValues = fields.map((k, v) => MapEntry(k, fromFirestoreValue(v)));
+    final normalMapValues = fields.map(
+      (k, v) => MapEntry(k, fromFirestoreValue(v)),
+    );
 
     return CartProductModel.fromJson(normalMapValues);
   }
@@ -75,37 +71,31 @@ class CheckCartItemExistenceHelper with FromFirestoreValueMixin{
     required String userId,
     required String itemId,
     required CancelToken cancelToken,
-  })
-  async {
+  }) async {
     final Response result = await dio.post(
       "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents:runQuery",
-      options: Options(
-        headers: {
-          "Authorization" : 'Bearer $accessToken'
-        },
-      ),
+      options: Options(headers: {"Authorization": 'Bearer $accessToken'}),
       cancelToken: cancelToken,
       data: {
         "structuredQuery": {
           "from": [
             {
               "collectionId": ServerEndPoints.cartCollection,
-              "allDescendants": true
-            }
+              "allDescendants": true,
+            },
           ],
           "where": {
             "fieldFilter": {
               "field": {
-                "fieldPath": "${CartOfferModel.offerAddressHeadersEndPoint}.${OfferModel.offerIdEndPoint}"
+                "fieldPath":
+                    "${CartOfferModel.offerAddressHeadersEndPoint}.${OfferModel.offerIdEndPoint}",
               },
               "op": "EQUAL",
-              "value": {
-                "stringValue": itemId,
-              }
-            }
+              "value": {"stringValue": itemId},
+            },
           },
-          "limit": 1
-        }
+          "limit": 1,
+        },
       },
     );
 
@@ -118,7 +108,9 @@ class CheckCartItemExistenceHelper with FromFirestoreValueMixin{
 
     final Map<String, dynamic> fields = doc['fields'];
 
-    final normalMapValues = fields.map((k, v) => MapEntry(k, fromFirestoreValue(v)));
+    final normalMapValues = fields.map(
+      (k, v) => MapEntry(k, fromFirestoreValue(v)),
+    );
 
     return CartOfferModel.fromJson(normalMapValues);
   }
@@ -130,8 +122,7 @@ class CheckCartItemExistenceHelper with FromFirestoreValueMixin{
     required String userId,
     required String itemId,
     required CancelToken cancelToken,
-  })
-  async {
+  }) async {
     try {
       final results = await Future.wait<CartItem?>([
         searchCartProducts(
@@ -168,7 +159,6 @@ class CheckCartItemExistenceHelper with FromFirestoreValueMixin{
       return Left(FailureMapper.fromException(e));
     }
   }
-
 
   // Future<Either<Failure,CartItem?>> checkCartItemExistence({
   //   required String accessToken,

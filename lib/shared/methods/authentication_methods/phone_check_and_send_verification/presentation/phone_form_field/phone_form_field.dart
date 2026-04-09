@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/shared/app_constants.dart';
 import 'package:shopping/shared/components/custom_country_picker/cubit/countries.dart';
 import 'package:shopping/shared/components/custom_country_picker/presentation/widgets/custom_country_picker_button.dart';
-import 'package:shopping/user/features/edit_profile/presentation/controller/edit_profile_cubit.dart';
 import 'package:equatable/equatable.dart';
 import '../../../../../text_form_fields/shake.dart';
 import '../../../../../text_form_fields/shared_field_components.dart';
@@ -15,22 +13,14 @@ import 'cubit/phone_form_field_states.dart';
 class PhoneFormField extends StatelessWidget {
   final PhoneFormFieldCubit cubit;
   final bool isEnabled;
-  final EditProfileCubit? editProfileCubit;
-  final List<String>? verifiedPhones;
   final String? labelText;
-  final BuildContext fullFormContextForFocusNodes;
-  final FocusNode? nextFocus;
   final String? hintText;
 
   const PhoneFormField({
     super.key,
     required this.cubit,
     required this.isEnabled,
-    this.editProfileCubit,
-    this.verifiedPhones,
     this.labelText,
-    required this.fullFormContextForFocusNodes,
-    this.nextFocus,
     this.hintText,
   });
 
@@ -94,10 +84,7 @@ class PhoneFormField extends StatelessWidget {
                           return null;
                         },
                         onChanged: (String value) {
-                          cubit.onChangePhone(
-                            editProfileCubit: editProfileCubit,
-                            verifiedPhones: verifiedPhones,
-                          );
+                          cubit.onChangePhone();
                         },
                         enabled: isEnabled,
                         inputFormatters: [
@@ -131,11 +118,7 @@ class PhoneFormField extends StatelessWidget {
                             initialCountryCode:
                                 phoneBlocSelectorModel.countryCode,
                             onCountryChanged: (Country country) {
-                              cubit.changePhoneCountry(
-                                country: country,
-                                editProfileCubit: editProfileCubit,
-                                verifiedPhones: verifiedPhones,
-                              );
+                              cubit.changePhoneCountry(country: country);
                             },
                           ),
                           counter: Text(

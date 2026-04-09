@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 
-import '../../../../../user/core/shared_entities_and_models/user/user/user_model.dart';
+import '../../../../../user/core/shared_entities_and_models/user/user_model.dart';
 import '../../../../failures/failure_abstract_class.dart';
 import '../../../../failures/failure_mapper.dart';
 import '../../../../network_services/server_end_points.dart';
@@ -14,7 +14,10 @@ class EmailCheckAndSendVerificationHelper {
 
   EmailCheckAndSendVerificationHelper({required this.dio});
 
-  Future<Either<Failure, bool>> checkEmailExistence({required String email, required CancelToken cancelToken}) async {
+  Future<Either<Failure, bool>> checkEmailExistence({
+    required String email,
+    required CancelToken cancelToken,
+  }) async {
     final Map<String, dynamic> data = {
       "structuredQuery": {
         "from": [
@@ -31,7 +34,11 @@ class EmailCheckAndSendVerificationHelper {
     };
 
     try {
-      final Response result = await dio.post("https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents:runQuery", data: data, cancelToken: cancelToken);
+      final Response result = await dio.post(
+        "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents:runQuery",
+        data: data,
+        cancelToken: cancelToken,
+      );
 
       final dataList = result.data as List<dynamic>? ?? [];
 
@@ -45,7 +52,10 @@ class EmailCheckAndSendVerificationHelper {
     }
   }
 
-  Future<Either<Failure, String>> postDataToSendEmailVerification({required String email, required CancelToken cancelToken}) async {
+  Future<Either<Failure, String>> postDataToSendEmailVerification({
+    required String email,
+    required CancelToken cancelToken,
+  }) async {
     final String subject = 'verify your account';
     final String name = "trz";
     final String serviceId = 'service_sdhe0vx';
@@ -57,7 +67,12 @@ class EmailCheckAndSendVerificationHelper {
       "service_id": serviceId,
       "template_id": templateId,
       "user_id": publicKey,
-      "template_params": {'my_name': name, "to_email": email, "message": smsCode, "subject": subject},
+      "template_params": {
+        'my_name': name,
+        "to_email": email,
+        "message": smsCode,
+        "subject": subject,
+      },
     };
 
     try {
@@ -74,11 +89,22 @@ class EmailCheckAndSendVerificationHelper {
     }
   }
 
-  Future<Either<Failure, Unit>> sendResetPasswordEmail({required String email, required CancelToken cancelToken}) async {
-    final Map<String, dynamic> data = {"requestType": "PASSWORD_RESET", "email": email};
+  Future<Either<Failure, Unit>> sendResetPasswordEmail({
+    required String email,
+    required CancelToken cancelToken,
+  }) async {
+    final Map<String, dynamic> data = {
+      "requestType": "PASSWORD_RESET",
+      "email": email,
+    };
 
     try {
-      await dio.post("https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode", data: data, queryParameters: {"key": SecureApiKeys.wepApiKey}, cancelToken: cancelToken);
+      await dio.post(
+        "https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode",
+        data: data,
+        queryParameters: {"key": SecureApiKeys.wepApiKey},
+        cancelToken: cancelToken,
+      );
 
       return Right(unit);
     } on Exception catch (e) {

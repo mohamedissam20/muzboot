@@ -8,19 +8,19 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:shopping/shared/features/google_maps/domain/entities/chosen_location_latlng_adn_text_entity.dart';
 import 'package:shopping/shared/utils/color_manager.dart';
 import 'package:shopping/user/core/app_cubit/presentation/controller/app_cubit.dart';
 import 'package:shopping/user/core/app_cubit/presentation/controller/app_states.dart';
 import 'package:shopping/user/core/routes.dart';
 import 'package:shopping/shared/components/shared_button.dart';
 import 'package:shopping/user/features/edit_profile/presentation/screen/edit_profile_screen.dart';
-import 'package:shopping/shared/features/google_maps/presentation/map/screen/map_screen.dart';
 
-import '../../../../../shared/utils/text_styles.dart';
-import '../../../../../shared/app_constants.dart';
-import '../../../../../shared/components/loading_dialog.dart';
-import '../../../../core/constants.dart';
-import '../../../../../shared/components/if_text_big_then_slide.dart';
+import '../../../../shared/utils/text_styles.dart';
+import '../../../../shared/app_constants.dart';
+import '../../../../shared/components/loading_dialog.dart';
+import '../../../core/constants.dart';
+import '../../../../shared/components/if_text_big_then_slide.dart';
 import '../controller/home_layout_cubit.dart';
 import '../controller/home_layout_states.dart';
 
@@ -345,8 +345,8 @@ class HomeLayout extends StatelessWidget {
                                               final result =
                                                   await navigationContext.push(
                                                     Routes.mapScreen,
-                                                    extra: GoogleMapScreenModel(
-                                                      initialLocation:
+                                                    extra: {
+                                                      "initialLocation":
                                                           Constants.user!.lat ==
                                                                   null &&
                                                               Constants
@@ -364,14 +364,14 @@ class HomeLayout extends StatelessWidget {
                                                                   .lng!
                                                                   .toDouble(),
                                                             ),
-                                                      isCreateAccount: false,
-                                                    ),
+                                                    },
                                                   );
 
                                               if (result != null &&
                                                   result
                                                       is ChosenLocationLatLngAndTextEntity) {
                                                 cubit.setUserLocation(
+                                                  latLng: result.latLngLocation,
                                                   writtenLocation:
                                                       result.textLocation,
                                                 );

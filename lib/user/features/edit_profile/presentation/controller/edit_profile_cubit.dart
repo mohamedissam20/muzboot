@@ -2,54 +2,36 @@ import 'dart:io';
 
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
+import 'package:shopping/shared/methods/authentication_methods/phone_check_and_send_verification/presentation/phone_form_field/cubit/phone_form_field_cubit.dart';
+import 'package:shopping/shared/methods/authentication_methods/phone_check_and_send_verification/presentation/phone_form_field/cubit/phone_form_field_states.dart';
 import 'package:shopping/user/core/constants.dart';
 import 'package:shopping/shared/network_services/submit_edit_helper.dart';
 import 'package:shopping/shared/text_form_fields/name/cubit/name_form_field_cubit.dart';
-import 'package:shopping/shared/text_form_fields/phone/cubit/phone_form_field_cubit.dart';
 import 'package:shopping/user/features/edit_profile/domain/entity/edit_profile_entity.dart';
 import 'package:shopping/user/features/edit_profile/domain/use_case/submit_edit_use_case.dart';
 import 'package:shopping/user/features/edit_profile/presentation/controller/edit_profile_states.dart';
 import 'package:shopping/user/features/edit_profile/presentation/screen/edit_profile_screen.dart';
 import 'package:shopping/user/injection_container.dart' as user_di;
-import 'package:permission_handler/permission_handler.dart' as app_settings;
-
-import '../../../../../shared/utils/color_manager.dart';
-import '../../../../../shared/utils/text_styles.dart';
 import '../../../../../shared/app_constants.dart';
 import '../../../../../shared/failures/failure_abstract_class.dart';
-import '../../../../../shared/failures/image_failure.dart';
-import '../../../../../shared/failures/permission_failures.dart';
-import '../../../../../shared/services/get_images_helper.dart';
 import '../../../../../shared/components/toast.dart';
-import '../../domain/use_case/check_phone_existing_use_case.dart';
 
 class EditProfileCubit extends Cubit<EditProfileStates> {
   final SubmitEditUseCase submitEditUseCase;
-  final EditProfileCheckPhoneExistingUseCase
-  editProfileCheckPhoneExistingUseCase;
-  EditProfileCubit({
-    required this.submitEditUseCase,
-    required this.editProfileCheckPhoneExistingUseCase,
-  }) : super(EditProfileStates.initial());
+  EditProfileCubit({required this.submitEditUseCase})
+    : super(EditProfileStates.initial()) {
+    firstnameFormFieldCubit.controller.addListener(nameListener);
+    lastnameFormFieldCubit.controller.addListener(nameListener);
+    phoneFormFieldCubit.stream.listen(phoneStateListener);
+    phoneFormFieldCubit.controller.addListener(phoneControllerListener);
+  }
 
-  NameFormFieldCubit firstnameFormFieldCubit = user_di.sl<NameFormFieldCubit>()
-    ..start(initialValue: Constants.user!.firstname);
-  NameFormFieldCubit lastnameFormFieldCubit = user_di.sl<NameFormFieldCubit>()
-    ..start(initialValue: Constants.user!.lastname);
-  PhoneFormFieldCubit phoneFormFieldCubit = user_di.sl<PhoneFormFieldCubit>()
-    ..start(
-      initialValue: Constants.user!.phone,
-      countryCode: Constants.user!.countryCode,
-      countryKey: Constants.user!.countryKey,
-    );
+  NameFormFieldCubit firstnameFormFieldCubit = user_di.sl<NameFormFieldCubit>();
+  NameFormFieldCubit lastnameFormFieldCubit = user_di.sl<NameFormFieldCubit>();
+  PhoneFormFieldCubit phoneFormFieldCubit = user_di.sl<PhoneFormFieldCubit>();
 
   CancelToken? submitEditCancelToken;
-  CancelToken? checkPhoneExistingUseCaseCancelToken;
 
   @override
   void emit(EditProfileStates state) {
@@ -74,6 +56,34 @@ class EditProfileCubit extends Cubit<EditProfileStates> {
   bool clearTextForNewPin = true;
   String? newPin;
 
+  void start() {
+    firstnameFormFieldCubit.controller.text = Constants.user!.firstname;
+    lastnameFormFieldCubit.controller.text = Constants.user!.lastname;
+    phoneFormFieldCubit.controller.text = Constants.user!.countryCode == 'EG'
+        ? Constants.user!.phone.replaceAll('+2', '')
+        : Constants.user!.phone.replaceAll(Constants.user!.countryKey, '');
+    phoneFormFieldCubit.theCompletePhoneNumber =
+        Constants.user!.countryCode == 'EG'
+        ? "${Constants.user!.countryKey}${phoneFormFieldCubit.controller.text}"
+              .replaceFirst("0", "")
+        : "${Constants.user!.countryKey}${phoneFormFieldCubit.controller.text}";
+
+    phoneFormFieldCubit.emit(
+      phoneFormFieldCubit.state.copyWith(
+        countryCode: Constants.user!.countryCode,
+        writtenPhoneLength: '${phoneFormFieldCubit.controller.text.length}',
+        finalNumberLength:
+            phoneFormFieldCubit
+                    .countriesAndLengths[Constants.user!.countryCode]!
+                    .length !=
+                1
+            ? "${phoneFormFieldCubit.countriesAndLengths[Constants.user!.countryCode]![0]} - ${phoneFormFieldCubit.countriesAndLengths[Constants.user!.countryCode]![1]}"
+            : "${phoneFormFieldCubit.countriesAndLengths[Constants.user!.countryCode]![0]}",
+        countryKey: Constants.user!.countryKey,
+      ),
+    );
+  }
+
   bool canNotSaveCheck() {
     return firstnameFormFieldCubit.controller.text.trim() ==
             Constants.user!.firstname &&
@@ -86,181 +96,39 @@ class EditProfileCubit extends Cubit<EditProfileStates> {
         image == Constants.user!.image;
   }
 
-  Future<void> backDialog({
-    required BuildContext context,
-    required BuildContext navigationContext,
-  }) async {
-    return showDialog(
-      barrierDismissible: false,
-      context: context,
-      builder: (BuildContext dialogBuilderContext) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20.r),
-        ),
-        backgroundColor: ColorManager.themeSameColor(
-          context: dialogBuilderContext,
-        ),
-        title: Text(
-          'WARNING',
-          style: TextStyles.font24Bold(context: dialogBuilderContext),
-        ),
-        content: Text(
-          "Are you sure that you want to cancel this form ?",
-          maxLines: 3,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyles.font20Regular(context: dialogBuilderContext),
-        ),
-        actions: [
-          GestureDetector(
-            onTap: () {
-              Navigator.pop(dialogBuilderContext); // Close the dialog
-            },
-            child: Text(
-              'cancel',
-              style: TextStyles.font20Bold(
-                context: dialogBuilderContext,
-              ).copyWith(color: Colors.green),
-            ),
-          ),
-          SizedBox(width: 5),
-          GestureDetector(
-            onTap: () {
-              Navigator.pop(dialogBuilderContext);
-              navigationContext.pop();
-            },
-            child: Text(
-              'yes',
-              style: TextStyles.font20Bold(
-                context: dialogBuilderContext,
-              ).copyWith(color: Colors.green),
-            ),
-          ),
-        ],
-      ),
-    );
+  void setPhoto(File? file) {
+    emit(state.copyWith(croppedImage: file));
   }
 
-  Future<void> getImage({required ImageSource imageSource}) async {
-    final GetImagesHelper getImagesHelper = user_di.sl<GetImagesHelper>();
-    final Either<Failure, File> result = await getImagesHelper.getImage(
-      imageSource: imageSource,
-    );
-
-    return result.fold((Failure failure) {
-      if (failure is CancelImageFailure) {
-        return;
-      } else if (failure is CameraPermissionFailure) {
-        emit(
-          AccessDeniedState(
-            previousState: state,
-            imageSource: ImageSource.camera,
-          ),
-        );
-      } else if (failure is GalleryPermissionFailure) {
-        emit(
-          AccessDeniedState(
-            previousState: state,
-            imageSource: ImageSource.gallery,
-          ),
-        );
-      } else {
-        return showToast(text: failure.message, state: ToastStates.error);
-      }
-    }, (File file) => emit(state.copyWith(croppedImage: file, canSave: true)));
+  void phoneStateListener(PhoneFormFieldStates phoneState) {
+    phoneListener();
   }
 
-  void showPermissionDialog({
-    required BuildContext context,
-    required ImageSource imageSource,
-  }) {
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: Text(
-          imageSource == ImageSource.camera
-              ? "Camera Permission Required"
-              : "Gallery Permission Required",
-        ),
-        content: Text(
-          imageSource == ImageSource.camera
-              ? "Please enable camera access from settings."
-              : "Please enable gallery access from settings.",
-        ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-            },
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.of(context).pop();
-              app_settings.openAppSettings();
-            },
-            child: const Text('Open Settings'),
-          ),
-        ],
-      ),
-    );
+  void phoneControllerListener() {
+    phoneListener();
   }
 
-  Future deletePhoto() async {
-    image = null;
-    if (image != Constants.user!.image) {
-      emit(state.copyWith(croppedImage: null, canSave: true));
+  void phoneListener() {
+    if (!verifiedPhones.contains(phoneFormFieldCubit.theCompletePhoneNumber)) {
+      emit(state.copyWith(isPhoneVerifyingDisabled: false, canSave: false));
     } else {
-      emit(state.copyWith(croppedImage: null));
-
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        emit(state.copyWith(canSave: !canNotSaveCheck()));
-      });
+      emit(
+        state.copyWith(
+          isPhoneVerifyingDisabled: true,
+          canSave: canNotSaveCheck(),
+        ),
+      );
     }
   }
 
-  Future<bool> checkPhone() async {
-    if (phoneFormFieldCubit.formKey.currentState != null) {
-      if (phoneFormFieldCubit.formKey.currentState!.validate()) {
-        emit(state.copyWith(startLoading: true));
-        checkPhoneExistingUseCaseCancelToken?.cancel();
-        checkPhoneExistingUseCaseCancelToken = CancelToken();
-
-        final Either<Failure, bool> checkResult =
-            await editProfileCheckPhoneExistingUseCase.call(
-              fullPhoneNumberWithPlusAndCountryKey:
-                  phoneFormFieldCubit.theCompletePhoneNumber,
-              cancelToken: checkPhoneExistingUseCaseCancelToken!,
-            );
-
-        return checkResult.fold(
-          (Failure failure) {
-            showToast(text: failure.message, state: ToastStates.error);
-            return false;
-          },
-          (bool isExisted) {
-            if (isExisted) {
-              phoneFormFieldCubit.isExistsPhone = true;
-              if (!phoneFormFieldCubit.formKey.currentState!.validate()) {
-                phoneFormFieldCubit.onSubmitInvalidForm();
-              }
-              return false;
-            } else {
-              return true;
-            }
-          },
-        );
-      } else {
-        phoneFormFieldCubit.onSubmitInvalidForm();
-        return false;
-      }
-    } else {
-      showToast(text: 'something went error', state: ToastStates.error);
-      return false;
-    }
+  void nameListener() {
+    emit(state.copyWith(canSave: canNotSaveCheck()));
   }
 
   Future<void> verifyPhone() async {
-    if (!await checkPhone()) {
+    if (!await phoneFormFieldCubit.isPhoneExists(
+      startLoading: () => emit(state.copyWith(startLoading: true)),
+    )) {
       emit(state.copyWith(startLoading: false));
     } else {
       emit(VerifyPhoneState(previousState: state));

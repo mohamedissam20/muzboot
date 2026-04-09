@@ -22,7 +22,7 @@ import '../../../../../../../../shared/failures/dio_failures.dart';
 import '../../../../../../../../shared/shared_entities_and_models/item/offer/offer_product_with_real_products_values.dart';
 import '../../../../../../features/add_to_cart/domain/use_cases/check_cart_offer_existence_use_case.dart';
 import '../../../../../../features/add_to_cart/domain/use_cases/increase_cart_offer_quantity_use_case.dart';
-import '../../../../../../shared_entities_and_models/user/cart/offer/cart_offer_entity.dart';
+import '../../../../../../shared_entities_and_models/cart/offer/cart_offer_entity.dart';
 import '../../../entities/reviews_entity.dart';
 import 'package:collection/collection.dart';
 
