@@ -124,7 +124,7 @@ class EditProfileCubit extends Cubit<EditProfileStates> {
   }
 
   void setPhoto(File? file) {
-    emit(state.copyWith(croppedImage: file));
+    emit(state.copyWith(croppedImage: file, canSave: true));
   }
 
   void phoneStateListener(PhoneFormFieldStates phoneState) {

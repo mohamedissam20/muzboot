@@ -7,7 +7,6 @@ Future<void> handleBack({
   required bool showBackDialog,
 }) async {
   if (!showBackDialog && navigationContext.mounted) {
-    print("handleBack: pop");
     navigationContext.pop();
     return;
   }

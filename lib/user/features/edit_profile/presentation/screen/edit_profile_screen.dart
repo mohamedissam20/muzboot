@@ -118,7 +118,9 @@ class EditProfileScreen extends StatelessWidget {
                       : () async {
                           await handleBack(
                             navigationContext: navigationContext,
-                            showBackDialog: isVerifyingPhoneAndStartLoading,
+                            showBackDialog:
+                                backModel.canSave ||
+                                !backModel.disablePhoneVerificationButton,
                           );
                         },
                   padding: EdgeInsetsDirectional.zero,
@@ -183,6 +185,7 @@ class EditProfileScreen extends StatelessWidget {
                                                   showDeleteOption:
                                                       cubit.image != null,
                                                   onDelete: () {
+                                                    cubit.image = null;
                                                     cubit.setPhoto(null);
                                                   },
                                                 );
