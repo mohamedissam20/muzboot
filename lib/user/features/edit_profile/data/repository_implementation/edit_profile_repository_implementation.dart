@@ -6,7 +6,7 @@ import 'package:shopping/user/features/edit_profile/domain/entity/edit_profile_e
 import 'package:shopping/user/features/edit_profile/domain/repository_abstraction/edit_profile_repository_abstraction.dart';
 
 import '../../../../../shared/failures/failure_mapper.dart';
-import '../../../../../shared/network_services/submit_edit_helper.dart';
+import '../../network/submit_edit_helper.dart';
 import '../data_source/edit_profile_remote_data_source_abstraction.dart';
 
 class EditProfileRepositoryImplementation

@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/shared/network_services/submit_edit_helper.dart';
+import 'package:shopping/user/features/edit_profile/network/submit_edit_helper.dart';
 import 'package:shopping/user/features/edit_profile/data/data_source/edit_profile_remote_data_source_abstraction.dart';
 
 import '../../../../../shared/failures/failure_abstract_class.dart';

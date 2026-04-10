@@ -4,12 +4,12 @@ import 'package:shopping/shared/failures/unknown_failure.dart';
 import 'package:shopping/shared/network_services/firebase_helpers.dart';
 import 'package:shopping/shared/network_services/upload_image_mixin.dart';
 
-import '../../user/features/edit_profile/data/model/edit_profile_model.dart';
-import '../failures/failure_mapper.dart';
+import '../data/model/edit_profile_model.dart';
+import '../../../../shared/failures/failure_mapper.dart';
 import 'package:dartz/dartz.dart';
 import 'package:shopping/shared/network_services/server_end_points.dart';
-import '../../user/core/shared_entities_and_models/user/user_model.dart';
-import '../failures/failure_abstract_class.dart';
+import '../../../core/shared_entities_and_models/user/user_model.dart';
+import '../../../../shared/failures/failure_abstract_class.dart';
 import 'package:dio/dio.dart';
 
 abstract class EditImageStatus {

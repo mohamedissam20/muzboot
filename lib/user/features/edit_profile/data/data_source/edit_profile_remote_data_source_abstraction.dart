@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import '../../../../../shared/network_services/submit_edit_helper.dart';
+import '../../network/submit_edit_helper.dart';
 import '../model/edit_profile_model.dart';
 
 abstract class EditProfileRemoteDataSourceAbstraction {

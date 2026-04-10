@@ -96,7 +96,7 @@ import 'package:shopping/shared/methods/get_searched_products_and_offers/domain/
 import 'package:shopping/shared/methods/get_searched_products_and_offers/network/get_searched_products_and_offers_helper.dart';
 import 'package:shopping/shared/network_services/dio_inspector.dart';
 import 'package:shopping/shared/network_services/get_brands_helper.dart';
-import 'package:shopping/shared/network_services/submit_edit_helper.dart';
+import 'package:shopping/user/features/edit_profile/network/submit_edit_helper.dart';
 import 'package:shopping/user/core/features/add_to_cart/domain/reposetory_abstraction/add_to_cart_repository_abstraction.dart';
 import 'package:shopping/user/core/features/add_to_cart/domain/use_cases/add_offer_to_cart_use_case.dart';
 import 'package:shopping/user/core/features/add_to_cart/domain/use_cases/add_product_to_cart_use_case.dart';
