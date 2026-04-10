@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:shopping/shared/app_constants.dart';
 import 'package:shopping/shared/failures/dio_failures.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/failures/failure_mapper.dart';
@@ -222,7 +223,8 @@ class HomeHelper with FromFirestoreValueMixin {
         final Map<String, dynamic> normalMapValues = docFields.map(
           (String k, v) => MapEntry(k.toString(), fromFirestoreValue(v)),
         );
-        if (normalMapValues["offer_check_to_help_likes_and_cart_and_search_and_top_rated"] ==
+        if (normalMapValues[AppConstants
+                .isOfferCheckToHelpLikesAndCartAndSearchAndTopRated] ==
             true) {
           return OfferAddressHeadersModel.fromJson(normalMapValues);
         } else {
