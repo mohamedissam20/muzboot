@@ -21,7 +21,7 @@ import 'package:shopping/user/features/authentication/widgets.dart';
 import '../../../../../../shared/app_constants.dart';
 import '../../../../../../shared/components/custom_slide_fade_in_animation.dart';
 import '../../../../../../shared/functions/pick_image.dart';
-import '../../../../../../shared/methods/authentication_methods/phone_check_and_send_verification/presentation/phone_form_field/phone_form_field.dart';
+import '../../../../../../shared/features/phone_check_and_send_verification/presentation/phone_form_field/phone_form_field.dart';
 import '../../../../../../shared/utils/color_manager.dart';
 import '../../../../../../shared/utils/text_styles.dart';
 import '../controller/create_account_cubit.dart';

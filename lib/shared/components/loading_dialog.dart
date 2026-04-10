@@ -1,46 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:shopping/shared/utils/color_manager.dart';
-import 'package:shopping/shared/utils/text_styles.dart';
+import 'package:lottie/lottie.dart';
 
 class LoadingDialog extends StatelessWidget {
-  final String title;
-  final String message;
-
-  const LoadingDialog({
-    super.key,
-    this.title = "Please Wait..",
-    this.message = "few seconds left",
-  });
+  const LoadingDialog({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
-        padding:  EdgeInsets.all(16.r),
-        child: Row(
-          children: [
-            CircularProgressIndicator(color: ColorManager.appMainColor(context: context),),
-            SizedBox(width: 16.w),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyles.font16Bold(context: context),
-                  ),
-                  SizedBox(height: 8.h),
-                  Text(
-                    message,
-                    style: TextStyles.font14Regular(context: context),
-                  ),
-                ],
-              ),
-            ),
-          ],
+        padding: EdgeInsets.all(16.r),
+        child: Lottie.asset(
+          'assets/lotties/loading.json',
+          fit: BoxFit.cover,
+          alignment: Alignment.bottomCenter,
+          width: 280.r,
+          height: 280.r,
         ),
       ),
     );

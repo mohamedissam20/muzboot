@@ -43,15 +43,16 @@ import 'package:shopping/shared/methods/authentication_methods/login_with_email_
 import 'package:shopping/shared/methods/authentication_methods/login_with_email_and_password/domain/repository_abstraction/login_with_email_and_password_repo_abstraction.dart';
 import 'package:shopping/shared/methods/authentication_methods/login_with_email_and_password/domain/use_cases/login_with_email_and_password_use_case.dart';
 import 'package:shopping/shared/methods/authentication_methods/login_with_email_and_password/network/login_helper.dart';
-import 'package:shopping/shared/methods/authentication_methods/phone_check_and_send_verification/data/data_source/phone_check_and_send_verification_remote_data_source_abstraction.dart';
-import 'package:shopping/shared/methods/authentication_methods/phone_check_and_send_verification/data/data_source/phone_check_and_send_verification_remote_data_source_implementation.dart';
-import 'package:shopping/shared/methods/authentication_methods/phone_check_and_send_verification/data/repository_implementation/phone_check_and_send_verification_repository_implementation.dart';
-import 'package:shopping/shared/methods/authentication_methods/phone_check_and_send_verification/domain/repository_abstraction/phone_check_and_send_verification_repository_abstraction.dart';
-import 'package:shopping/shared/methods/authentication_methods/phone_check_and_send_verification/domain/use_cases/check_phone_existence_use_case.dart';
-import 'package:shopping/shared/methods/authentication_methods/phone_check_and_send_verification/domain/use_cases/send_phone_verification_use_case.dart';
-import 'package:shopping/shared/methods/authentication_methods/phone_check_and_send_verification/network/phone_check_and_send_verification_helper.dart';
-import 'package:shopping/shared/methods/authentication_methods/phone_check_and_send_verification/presentation/check_phone/controller/check_phone_cubit.dart';
-import 'package:shopping/shared/methods/authentication_methods/phone_check_and_send_verification/presentation/phone_form_field/cubit/phone_form_field_cubit.dart';
+import 'package:shopping/shared/features/phone_check_and_send_verification/data/data_source/phone_check_and_send_verification_remote_data_source_abstraction.dart';
+import 'package:shopping/shared/features/phone_check_and_send_verification/data/data_source/phone_check_and_send_verification_remote_data_source_implementation.dart';
+import 'package:shopping/shared/features/phone_check_and_send_verification/data/repository_implementation/phone_check_and_send_verification_repository_implementation.dart';
+import 'package:shopping/shared/features/phone_check_and_send_verification/domain/repository_abstraction/phone_check_and_send_verification_repository_abstraction.dart';
+import 'package:shopping/shared/features/phone_check_and_send_verification/domain/use_cases/check_phone_existence_use_case.dart';
+import 'package:shopping/shared/features/phone_check_and_send_verification/domain/use_cases/send_phone_verification_use_case.dart';
+import 'package:shopping/shared/features/phone_check_and_send_verification/network/phone_check_and_send_verification_helper.dart';
+import 'package:shopping/shared/features/phone_check_and_send_verification/presentation/check_phone/controller/check_phone_cubit.dart';
+import 'package:shopping/shared/features/phone_check_and_send_verification/presentation/phone_form_field/cubit/phone_form_field_cubit.dart';
+import 'package:shopping/shared/features/phone_check_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_cubit.dart';
 import 'package:shopping/shared/methods/authentication_methods/refresh_token/data/data_source/refresh_token_remote_data_source_abstraction.dart';
 import 'package:shopping/shared/methods/authentication_methods/refresh_token/data/data_source/refresh_token_remote_data_source_implementation.dart';
 import 'package:shopping/shared/methods/authentication_methods/refresh_token/data/repository_implementation/refresh_token_repo_implementation.dart';
@@ -1084,6 +1085,11 @@ Future<void> init() async {
   sl.registerFactory<PhoneFormFieldCubit>(
     () => PhoneFormFieldCubit(
       checkPhoneExistenceUseCase: sl<CheckPhoneExistenceUseCase>(),
+    ),
+  );
+  sl.registerFactory<PhoneFormFieldWithVerificationButtonCubit>(
+    () => PhoneFormFieldWithVerificationButtonCubit(
+      phoneFormFieldCubit: sl<PhoneFormFieldCubit>(),
     ),
   );
   sl.registerFactory<NameFormFieldCubit>(() => NameFormFieldCubit());

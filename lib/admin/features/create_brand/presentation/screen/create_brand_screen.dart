@@ -21,7 +21,7 @@ import 'package:shopping/shared/utils/text_styles.dart';
 import '../../../../../shared/components/if_text_big_then_slide.dart';
 import '../../../../../shared/components/loading_dialog.dart';
 import '../../../../../shared/methods/authentication_methods/email_check_and_send_verification/presentation/conditional_email_form_field/conditional_email_form_field.dart';
-import '../../../../../shared/methods/authentication_methods/phone_check_and_send_verification/presentation/phone_form_field/phone_form_field.dart';
+import '../../../../../shared/features/phone_check_and_send_verification/presentation/phone_form_field/phone_form_field.dart';
 import '../../../../../shared/utils/color_manager.dart';
 import '../../../../../shared/text_form_fields/shared_field_components.dart';
 import '../../../../../shared/functions/pick_image.dart';
@@ -1199,10 +1199,7 @@ class CreateBrandScreen extends StatelessWidget {
                       width: double.infinity,
                       height: double.infinity,
                       color: Colors.black45,
-                      child: const LoadingDialog(
-                        title: "Please wait...",
-                        message: "Submitting brand",
-                      ),
+                      child: LoadingDialog(),
                     );
                   },
                 ),

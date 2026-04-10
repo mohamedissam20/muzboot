@@ -3,10 +3,10 @@ import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:shopping/shared/components/custom_country_picker/cubit/countries.dart';
-import 'package:shopping/shared/methods/authentication_methods/phone_check_and_send_verification/domain/use_cases/check_phone_existence_use_case.dart';
-import '../../../../../../components/toast.dart';
-import '../../../../../../failures/failure_abstract_class.dart';
-import '../../../../../../utils/is_valid_phone.dart';
+import 'package:shopping/shared/features/phone_check_and_send_verification/domain/use_cases/check_phone_existence_use_case.dart';
+import '../../../../../components/toast.dart';
+import '../../../../../failures/failure_abstract_class.dart';
+import '../../../../../utils/is_valid_phone.dart';
 import 'phone_form_field_states.dart';
 
 class PhoneFormFieldCubit extends Cubit<PhoneFormFieldStates> {

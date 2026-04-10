@@ -3,14 +3,15 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
-import '../../../../../../components/toast.dart';
+import '../../../../../components/toast.dart';
 import '../../../domain/use_cases/send_phone_verification_use_case.dart';
 import 'check_phone_states.dart';
 
 class CheckPhoneCubit extends Cubit<CheckPhoneStates> {
   final SendPhoneVerificationUseCase sendWhatsappVerificationUseCase;
 
-  CheckPhoneCubit({required this.sendWhatsappVerificationUseCase}) : super(CheckPhoneStates.initial());
+  CheckPhoneCubit({required this.sendWhatsappVerificationUseCase})
+    : super(CheckPhoneStates.initial());
 
   String? myCode;
   bool clearText = false;
@@ -44,7 +45,11 @@ class CheckPhoneCubit extends Cubit<CheckPhoneStates> {
   Future<void> sendMessage({required String phone}) async {
     cancelToken = CancelToken();
 
-    final Either<Failure, String> result = await sendWhatsappVerificationUseCase.call(fullPhoneNumberWithPlusAndCountryKey: phone, cancelToken: cancelToken!);
+    final Either<Failure, String> result = await sendWhatsappVerificationUseCase
+        .call(
+          fullPhoneNumberWithPlusAndCountryKey: phone,
+          cancelToken: cancelToken!,
+        );
 
     result.fold(
       (Failure failure) {

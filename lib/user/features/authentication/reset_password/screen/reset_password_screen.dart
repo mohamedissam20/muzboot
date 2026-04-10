@@ -67,10 +67,7 @@ class ResetPasswordScreen extends StatelessWidget {
                 width: double.infinity,
                 height: double.infinity,
                 color: Colors.black45,
-                child: LoadingDialog(
-                  title: "Please wait...",
-                  message: "Sending reset password email",
-                ),
+                child: LoadingDialog(),
               ),
               fallback: (_) => SizedBox.shrink(),
             );

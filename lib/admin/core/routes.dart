@@ -17,6 +17,8 @@ import 'package:shopping/shared/features/google_maps/presentation/map/controller
 import 'package:shopping/shared/features/google_maps/presentation/map/screen/map_screen.dart';
 import 'package:shopping/shared/features/google_maps/presentation/search/controller/search_location_cubit.dart';
 import 'package:shopping/shared/features/google_maps/presentation/search/screen/search_location_screen.dart';
+import 'package:shopping/shared/features/phone_check_and_send_verification/presentation/check_phone/controller/check_phone_cubit.dart';
+import 'package:shopping/shared/features/phone_check_and_send_verification/presentation/check_phone/screen/check_phone_screen.dart';
 import 'package:shopping/shared/shared_entities_and_models/partition/partition_entity.dart';
 import '../../shared/shared_entities_and_models/items_screen_parameters/items_screen_parameters_entity.dart';
 import '../features/add_offer/controller/add_offer_cubit.dart';
@@ -32,6 +34,7 @@ class Routes {
   static const String mapScreen = "/mapScreen";
   static const String searchPlacesScreen = "/searchPlacesScreen";
   static const String setDeliveryZonesScreen = "/setDeliveryZonesScreen";
+  static const String checkPhoneScreen = "/checkPhoneScreen";
 
   static GoRouter router = GoRouter(
     initialLocation: homeScreen,
@@ -347,6 +350,43 @@ class Routes {
                 return cubit;
               },
               child: SetDeliveryZonesScreen(),
+            ),
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
+                  final slideIn =
+                      Tween<Offset>(begin: const Offset(1, 0), end: Offset.zero)
+                          .chain(CurveTween(curve: Curves.easeInOut))
+                          .animate(animation);
+
+                  final slideOut =
+                      Tween<Offset>(
+                            begin: Offset.zero,
+                            end: const Offset(-1, 0),
+                          )
+                          .chain(CurveTween(curve: Curves.easeInOut))
+                          .animate(secondaryAnimation);
+
+                  return SlideTransition(
+                    position: slideIn,
+                    child: SlideTransition(position: slideOut, child: child),
+                  );
+                },
+          );
+        },
+      ),
+      GoRoute(
+        path: checkPhoneScreen,
+        pageBuilder: (BuildContext context, GoRouterState state) {
+          final phone = state.extra as String;
+          return CustomTransitionPage(
+            name: state.matchedLocation,
+            fullscreenDialog: false,
+            transitionDuration: const Duration(milliseconds: 300),
+            key: state.pageKey,
+            child: BlocProvider(
+              create: (_) =>
+                  admin_di.sl<CheckPhoneCubit>()..sendMessage(phone: phone),
+              child: CheckPhoneScreen(phone: phone),
             ),
             transitionsBuilder:
                 (context, animation, secondaryAnimation, child) {

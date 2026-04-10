@@ -352,10 +352,7 @@ class MapScreen extends StatelessWidget {
                     width: double.infinity,
                     height: double.infinity,
                     color: Colors.black45,
-                    child: LoadingDialog(
-                      title: "Please wait...",
-                      message: "Setting your location",
-                    ),
+                    child: LoadingDialog(),
                   ),
                   fallback: (_) => SizedBox.shrink(),
                 ),

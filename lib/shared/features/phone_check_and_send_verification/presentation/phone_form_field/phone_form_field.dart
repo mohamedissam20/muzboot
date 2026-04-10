@@ -4,9 +4,9 @@ import 'package:shopping/shared/app_constants.dart';
 import 'package:shopping/shared/components/custom_country_picker/cubit/countries.dart';
 import 'package:shopping/shared/components/custom_country_picker/presentation/widgets/custom_country_picker_button.dart';
 import 'package:equatable/equatable.dart';
-import '../../../../../text_form_fields/shake.dart';
-import '../../../../../text_form_fields/shared_field_components.dart';
-import '../../../../../utils/only_english_digits_for_phone.dart';
+import '../../../../text_form_fields/shake.dart';
+import '../../../../text_form_fields/shared_field_components.dart';
+import '../../../../utils/only_english_digits_for_phone.dart';
 import 'cubit/phone_form_field_cubit.dart';
 import 'cubit/phone_form_field_states.dart';
 

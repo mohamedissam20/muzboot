@@ -4,8 +4,6 @@ import 'package:equatable/equatable.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shopping/user/features/edit_profile/presentation/screen/edit_profile_screen.dart';
 
-enum PhoneVerificationStatus { verified, notVerified, verifying }
-
 class EditProfileStates extends Equatable {
   static const _unset = Object();
 
@@ -14,8 +12,6 @@ class EditProfileStates extends Equatable {
   final bool? wrongPin;
   final bool? wrongNewPin;
   final bool canSave;
-  final PhoneVerificationStatus phoneVerificationStatus;
-  final bool disablePhoneVerificationButton;
 
   const EditProfileStates({
     required this.startLoading,
@@ -23,8 +19,6 @@ class EditProfileStates extends Equatable {
     required this.wrongPin,
     required this.wrongNewPin,
     required this.canSave,
-    required this.phoneVerificationStatus,
-    required this.disablePhoneVerificationButton,
   });
 
   factory EditProfileStates.initial() {
@@ -34,8 +28,6 @@ class EditProfileStates extends Equatable {
       wrongPin: null,
       wrongNewPin: null,
       canSave: false,
-      phoneVerificationStatus: PhoneVerificationStatus.verified,
-      disablePhoneVerificationButton: true,
     );
   }
 
@@ -45,8 +37,6 @@ class EditProfileStates extends Equatable {
     Object? wrongPin = _unset,
     Object? wrongNewPin = _unset,
     bool? canSave,
-    PhoneVerificationStatus? phoneVerificationStatus,
-    bool? disablePhoneVerificationButton,
   }) {
     return EditProfileStates(
       startLoading: startLoading ?? this.startLoading,
@@ -58,10 +48,6 @@ class EditProfileStates extends Equatable {
           ? this.wrongNewPin
           : wrongNewPin as bool?,
       canSave: canSave ?? this.canSave,
-      phoneVerificationStatus:
-          phoneVerificationStatus ?? this.phoneVerificationStatus,
-      disablePhoneVerificationButton:
-          disablePhoneVerificationButton ?? this.disablePhoneVerificationButton,
     );
   }
 
@@ -72,23 +58,7 @@ class EditProfileStates extends Equatable {
     wrongPin,
     wrongNewPin,
     canSave,
-    phoneVerificationStatus,
-    disablePhoneVerificationButton,
   ];
-}
-
-class VerifyPhoneState extends EditProfileStates {
-  VerifyPhoneState({required EditProfileStates previousState})
-    : super(
-        startLoading: previousState.startLoading,
-        croppedImage: previousState.croppedImage,
-        wrongPin: previousState.wrongPin,
-        wrongNewPin: previousState.wrongNewPin,
-        canSave: previousState.canSave,
-        phoneVerificationStatus: previousState.phoneVerificationStatus,
-        disablePhoneVerificationButton:
-            previousState.disablePhoneVerificationButton,
-      );
 }
 
 class SuccessEdit extends EditProfileStates {
@@ -102,9 +72,6 @@ class SuccessEdit extends EditProfileStates {
          wrongPin: previousState.wrongPin,
          wrongNewPin: previousState.wrongNewPin,
          canSave: previousState.canSave,
-         phoneVerificationStatus: previousState.phoneVerificationStatus,
-         disablePhoneVerificationButton:
-             previousState.disablePhoneVerificationButton,
        );
 }
 
@@ -120,9 +87,6 @@ class AccessDeniedState extends EditProfileStates {
          wrongPin: previousState.wrongPin,
          wrongNewPin: previousState.wrongNewPin,
          canSave: previousState.canSave,
-         phoneVerificationStatus: previousState.phoneVerificationStatus,
-         disablePhoneVerificationButton:
-             previousState.disablePhoneVerificationButton,
        );
 
   @override

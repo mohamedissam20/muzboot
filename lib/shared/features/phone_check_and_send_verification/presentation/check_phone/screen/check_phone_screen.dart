@@ -10,7 +10,7 @@ import 'package:shopping/shared/utils/color_manager.dart';
 import 'package:shopping/shared/utils/text_styles.dart';
 import 'package:shopping/shared/components/shared_button.dart';
 import 'package:shopping/user/features/authentication/widgets.dart';
-import '../../check_phone/controller/check_phone_cubit.dart';
+import '../controller/check_phone_cubit.dart';
 import '../controller/check_phone_states.dart';
 
 class CheckPhoneScreen extends StatelessWidget {
@@ -42,13 +42,20 @@ class CheckPhoneScreen extends StatelessWidget {
                   onPressed: startLoading
                       ? null
                       : () async {
-                          await handleBack(showBackDialog: true, navigationContext: navigationContext);
+                          await handleBack(
+                            showBackDialog: true,
+                            navigationContext: navigationContext,
+                          );
                         },
                   padding: EdgeInsetsDirectional.zero,
                   icon: Icon(
                     Icons.arrow_back_ios,
                     size: 24.r,
-                    color: startLoading ? ColorManager.grey(context: selectorContext) : ColorManager.themeReverseColor(context: selectorContext),
+                    color: startLoading
+                        ? ColorManager.grey(context: selectorContext)
+                        : ColorManager.themeReverseColor(
+                            context: selectorContext,
+                          ),
                   ),
                 ),
                 title: Text("Check Phone"),
@@ -59,24 +66,41 @@ class CheckPhoneScreen extends StatelessWidget {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
-                      ConditionalBuilder(condition: startLoading, builder: (_) => const LinearProgressIndicator(), fallback: (_) => const SizedBox.shrink()),
+                      ConditionalBuilder(
+                        condition: startLoading,
+                        builder: (_) => const LinearProgressIndicator(),
+                        fallback: (_) => const SizedBox.shrink(),
+                      ),
                       Column(
                         children: [
-                          AuthenticationWidgets.logo(lottieName: 'phoneVerificationLottie'),
-                          AuthenticationWidgets.title(context: selectorContext, text: "Verify Phone"),
-                          AuthenticationWidgets.body(context: selectorContext, text: "We have sent code verification to $phone"),
+                          AuthenticationWidgets.logo(
+                            lottieName: 'phoneVerificationLottie',
+                          ),
+                          AuthenticationWidgets.title(
+                            context: selectorContext,
+                            text: "Verify Phone",
+                          ),
+                          AuthenticationWidgets.body(
+                            context: selectorContext,
+                            text: "We have sent code verification to $phone",
+                          ),
                           Row(
                             children: [
                               GestureDetector(
                                 onTap: startLoading
                                     ? null
                                     : () async {
-                                        await handleBack(showBackDialog: true, navigationContext: navigationContext);
+                                        await handleBack(
+                                          showBackDialog: true,
+                                          navigationContext: navigationContext,
+                                        );
                                       },
                                 child: Text(
                                   textAlign: TextAlign.start,
                                   "Change Phone ?",
-                                  style: TextStyles.font17Regular(context: selectorContext).copyWith(color: Colors.green),
+                                  style: TextStyles.font17Regular(
+                                    context: selectorContext,
+                                  ).copyWith(color: Colors.green),
                                 ),
                               ),
                             ],
@@ -94,7 +118,9 @@ class CheckPhoneScreen extends StatelessWidget {
                             fieldWidth: 46.r,
                             fieldHeight: 50.r,
                             borderRadius: BorderRadius.circular(10.r),
-                            textStyle: TextStyles.font14Regular(context: selectorContext),
+                            textStyle: TextStyles.font14Regular(
+                              context: selectorContext,
+                            ),
                             showFieldAsBox: true,
                             inputFormatters: [
                               // FilteringTextInputFormatter.digitsOnly,
@@ -117,28 +143,58 @@ class CheckPhoneScreen extends StatelessWidget {
                           Row(
                             children: [
                               Expanded(
-                                child: BlocSelector<CheckPhoneCubit, CheckPhoneStates, bool>(
-                                  selector: (state) => state.activeContinueButton,
-                                  builder: (BuildContext continueButtonContext, bool activeContinueButton) {
-                                    return SharedButton(
-                                      text: "Continue",
-                                      func: startLoading || !activeContinueButton
-                                          ? null
-                                          : () {
-                                              cubit.submitCode(cubit.myCode!);
-                                            },
-                                    );
-                                  },
-                                ),
+                                child:
+                                    BlocSelector<
+                                      CheckPhoneCubit,
+                                      CheckPhoneStates,
+                                      bool
+                                    >(
+                                      selector: (state) =>
+                                          state.activeContinueButton,
+                                      builder:
+                                          (
+                                            BuildContext continueButtonContext,
+                                            bool activeContinueButton,
+                                          ) {
+                                            return SharedButton(
+                                              text: "Continue",
+                                              func:
+                                                  startLoading ||
+                                                      !activeContinueButton
+                                                  ? null
+                                                  : () {
+                                                      cubit.submitCode(
+                                                        cubit.myCode!,
+                                                      );
+                                                    },
+                                            );
+                                          },
+                                    ),
                               ),
                               SizedBox(width: 8.w),
                               Expanded(
-                                child: BlocSelector<CheckPhoneCubit, CheckPhoneStates, int>(
-                                  selector: (state) => state.seconds,
-                                  builder: (BuildContext resendCodeSelectorContext, seconds) {
-                                    return SharedButton(text: "Resend code ${seconds != 0 ? "00:${seconds.toString().padLeft(2, '0')}" : ""}", func: seconds != 0 || startLoading ? null : () {});
-                                  },
-                                ),
+                                child:
+                                    BlocSelector<
+                                      CheckPhoneCubit,
+                                      CheckPhoneStates,
+                                      int
+                                    >(
+                                      selector: (state) => state.seconds,
+                                      builder:
+                                          (
+                                            BuildContext
+                                            resendCodeSelectorContext,
+                                            seconds,
+                                          ) {
+                                            return SharedButton(
+                                              text:
+                                                  "Resend code ${seconds != 0 ? "00:${seconds.toString().padLeft(2, '0')}" : ""}",
+                                              func: seconds != 0 || startLoading
+                                                  ? null
+                                                  : () {},
+                                            );
+                                          },
+                                    ),
                               ),
                             ],
                           ),
