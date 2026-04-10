@@ -19,10 +19,10 @@ import 'package:shopping/shared/methods/authentication_methods/deletes/domain/us
 import 'package:shopping/shared/methods/authentication_methods/deletes/domain/use_cases/delete_document_use_case.dart';
 import 'package:shopping/shared/methods/authentication_methods/deletes/domain/use_cases/delete_image_use_case.dart';
 import 'package:shopping/shared/methods/authentication_methods/deletes/network/deletes_helper.dart';
-import 'package:shopping/shared/methods/authentication_methods/email_check_and_send_verification/data/data_source/email_check_and_send_verification_remote_data_source_implementation.dart';
-import 'package:shopping/shared/methods/authentication_methods/email_check_and_send_verification/data/repository_implementation/email_check_and_send_verification_repository_implementation.dart';
-import 'package:shopping/shared/methods/authentication_methods/email_check_and_send_verification/domain/use_cases/check_email_existence_use_case.dart';
-import 'package:shopping/shared/methods/authentication_methods/email_check_and_send_verification/presentation/check_email/controller/check_email_cubit.dart';
+import 'package:shopping/shared/features/email_check_and_send_verification/data/data_source/email_check_and_send_verification_remote_data_source_implementation.dart';
+import 'package:shopping/shared/features/email_check_and_send_verification/data/repository_implementation/email_check_and_send_verification_repository_implementation.dart';
+import 'package:shopping/shared/features/email_check_and_send_verification/domain/use_cases/check_email_existence_use_case.dart';
+import 'package:shopping/shared/features/email_check_and_send_verification/presentation/check_email/controller/check_email_cubit.dart';
 import 'package:shopping/shared/features/phone_check_and_send_verification/data/data_source/phone_check_and_send_verification_remote_data_source_abstraction.dart';
 import 'package:shopping/shared/features/phone_check_and_send_verification/data/data_source/phone_check_and_send_verification_remote_data_source_implementation.dart';
 import 'package:shopping/shared/features/phone_check_and_send_verification/data/repository_implementation/phone_check_and_send_verification_repository_implementation.dart';
@@ -87,10 +87,10 @@ import 'package:shopping/shared/text_form_fields/email/cubit/email_form_field_cu
 import 'package:shopping/shared/text_form_fields/location_form_field/cubit/location_form_field_cubit.dart';
 import 'package:shopping/shared/text_form_fields/password/cubit/password_form_field_cubit.dart';
 
-import '../shared/methods/authentication_methods/email_check_and_send_verification/data/data_source/email_check_and_send_verification_remote_data_source_abstraction.dart';
-import '../shared/methods/authentication_methods/email_check_and_send_verification/domain/repository_abstraction/email_check_and_send_verification_repository_abstraction.dart';
-import '../shared/methods/authentication_methods/email_check_and_send_verification/network/email_check_and_send_verification_helper.dart';
-import '../shared/methods/authentication_methods/email_check_and_send_verification/presentation/conditional_email_form_field/controller/conditional_email_form_field_cubit.dart';
+import '../shared/features/email_check_and_send_verification/data/data_source/email_check_and_send_verification_remote_data_source_abstraction.dart';
+import '../shared/features/email_check_and_send_verification/domain/repository_abstraction/email_check_and_send_verification_repository_abstraction.dart';
+import '../shared/features/email_check_and_send_verification/network/email_check_and_send_verification_helper.dart';
+import '../shared/features/email_check_and_send_verification/presentation/conditional_email_form_field/controller/conditional_email_form_field_cubit.dart';
 import '../shared/features/phone_check_and_send_verification/domain/repository_abstraction/phone_check_and_send_verification_repository_abstraction.dart';
 import '../shared/features/phone_check_and_send_verification/network/phone_check_and_send_verification_helper.dart';
 import '../shared/features/phone_check_and_send_verification/presentation/phone_form_field/cubit/phone_form_field_cubit.dart';
@@ -104,9 +104,9 @@ import 'package:shopping/shared/methods/authentication_methods/refresh_token/dat
 import 'package:shopping/shared/methods/authentication_methods/refresh_token/domain/repository_abstraction/refresh_token_repo_abstraction.dart';
 import 'package:shopping/shared/methods/authentication_methods/refresh_token/domain/use_cases/refresh_token_use_case.dart';
 import 'package:shopping/shared/methods/authentication_methods/refresh_token/network/refresh_token_helper.dart';
-import 'package:shopping/shared/methods/authentication_methods/email_check_and_send_verification/domain/use_cases/send_email_verification_use_case.dart';
+import 'package:shopping/shared/features/email_check_and_send_verification/domain/use_cases/send_email_verification_use_case.dart';
 import 'package:shopping/shared/features/phone_check_and_send_verification/domain/use_cases/send_phone_verification_use_case.dart';
-import 'package:shopping/shared/methods/authentication_methods/email_check_and_send_verification/domain/use_cases/send_reset_password_email_use_case.dart';
+import 'package:shopping/shared/features/email_check_and_send_verification/domain/use_cases/send_reset_password_email_use_case.dart';
 import '../shared/services/cache_helper.dart';
 import '../shared/services/get_images_helper.dart';
 import '../shared/components/loading_dialog.dart';

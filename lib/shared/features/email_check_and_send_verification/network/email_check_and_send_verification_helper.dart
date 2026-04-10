@@ -3,11 +3,11 @@ import 'dart:math';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 
-import '../../../../../user/core/shared_entities_and_models/user/user_model.dart';
-import '../../../../failures/failure_abstract_class.dart';
-import '../../../../failures/failure_mapper.dart';
-import '../../../../network_services/server_end_points.dart';
-import '../../../../secure/secure_api_keys.dart';
+import '../../../../user/core/shared_entities_and_models/user/user_model.dart';
+import '../../../failures/failure_abstract_class.dart';
+import '../../../failures/failure_mapper.dart';
+import '../../../network_services/server_end_points.dart';
+import '../../../secure/secure_api_keys.dart';
 
 class EmailCheckAndSendVerificationHelper {
   final Dio dio;

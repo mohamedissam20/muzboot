@@ -11,8 +11,8 @@ import 'package:shopping/shared/utils/text_styles.dart';
 import 'package:shopping/shared/components/shared_button.dart';
 import 'package:shopping/user/features/authentication/widgets.dart';
 
-import '../../../../../../../user/core/routes.dart';
-import '../../../../../../functions/handle_back.dart';
+import '../../../../../../user/core/routes.dart';
+import '../../../../../functions/handle_back.dart';
 import '../controller/check_email_cubit.dart';
 import '../controller/check_email_states.dart';
 
@@ -20,7 +20,10 @@ class EmailParametersModel extends Equatable {
   final String email;
   final bool isComingFromForgetPasswordScreen;
 
-  const EmailParametersModel({required this.email, required this.isComingFromForgetPasswordScreen});
+  const EmailParametersModel({
+    required this.email,
+    required this.isComingFromForgetPasswordScreen,
+  });
 
   @override
   List<Object?> get props => [email, isComingFromForgetPasswordScreen];
@@ -39,9 +42,15 @@ class CheckMailScreen extends StatelessWidget {
       listener: (BuildContext listenerContext, CheckMailStates state) {
         if (state is SuccessfulState) {
           if (emailParametersModel.isComingFromForgetPasswordScreen) {
-            navigationContext.go(Routes.resetPasswordScreen, extra: emailParametersModel.email);
+            navigationContext.go(
+              Routes.resetPasswordScreen,
+              extra: emailParametersModel.email,
+            );
           } else {
-            navigationContext.replace(Routes.createAccountScreen, extra: emailParametersModel.email);
+            navigationContext.replace(
+              Routes.createAccountScreen,
+              extra: emailParametersModel.email,
+            );
           }
         } else if (state is FailToSendEmail) {
           navigationContext.pop();
@@ -59,13 +68,20 @@ class CheckMailScreen extends StatelessWidget {
                   onPressed: startLoading
                       ? null
                       : () async {
-                          await handleBack(showBackDialog: true, navigationContext: navigationContext);
+                          await handleBack(
+                            showBackDialog: true,
+                            navigationContext: navigationContext,
+                          );
                         },
                   padding: EdgeInsetsDirectional.zero,
                   icon: Icon(
                     Icons.arrow_back_ios,
                     size: 24.r,
-                    color: startLoading ? ColorManager.grey(context: selectorContext) : ColorManager.themeReverseColor(context: selectorContext),
+                    color: startLoading
+                        ? ColorManager.grey(context: selectorContext)
+                        : ColorManager.themeReverseColor(
+                            context: selectorContext,
+                          ),
                   ),
                 ),
                 title: Text("Check Mail"),
@@ -76,24 +92,42 @@ class CheckMailScreen extends StatelessWidget {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
-                      ConditionalBuilder(condition: startLoading, builder: (_) => const LinearProgressIndicator(), fallback: (_) => const SizedBox.shrink()),
+                      ConditionalBuilder(
+                        condition: startLoading,
+                        builder: (_) => const LinearProgressIndicator(),
+                        fallback: (_) => const SizedBox.shrink(),
+                      ),
                       Column(
                         children: [
-                          AuthenticationWidgets.logo(lottieName: 'emailVerificationLottie'),
-                          AuthenticationWidgets.title(context: selectorContext, text: "Verify Email"),
-                          AuthenticationWidgets.body(context: selectorContext, text: "We have sent code verification to ${emailParametersModel.email}"),
+                          AuthenticationWidgets.logo(
+                            lottieName: 'emailVerificationLottie',
+                          ),
+                          AuthenticationWidgets.title(
+                            context: selectorContext,
+                            text: "Verify Email",
+                          ),
+                          AuthenticationWidgets.body(
+                            context: selectorContext,
+                            text:
+                                "We have sent code verification to ${emailParametersModel.email}",
+                          ),
                           Row(
                             children: [
                               GestureDetector(
                                 onTap: startLoading
                                     ? null
                                     : () async {
-                                        await handleBack(showBackDialog: true, navigationContext: navigationContext);
+                                        await handleBack(
+                                          showBackDialog: true,
+                                          navigationContext: navigationContext,
+                                        );
                                       },
                                 child: Text(
                                   textAlign: TextAlign.start,
                                   "Change Email ?",
-                                  style: TextStyles.font17Regular(context: selectorContext).copyWith(color: Colors.green),
+                                  style: TextStyles.font17Regular(
+                                    context: selectorContext,
+                                  ).copyWith(color: Colors.green),
                                 ),
                               ),
                             ],
@@ -111,7 +145,9 @@ class CheckMailScreen extends StatelessWidget {
                             fieldWidth: 46.r,
                             fieldHeight: 50.r,
                             borderRadius: BorderRadius.circular(10.r),
-                            textStyle: TextStyles.font14Regular(context: selectorContext),
+                            textStyle: TextStyles.font14Regular(
+                              context: selectorContext,
+                            ),
                             showFieldAsBox: true,
                             inputFormatters: [
                               // FilteringTextInputFormatter.digitsOnly,
@@ -134,28 +170,58 @@ class CheckMailScreen extends StatelessWidget {
                           Row(
                             children: [
                               Expanded(
-                                child: BlocSelector<CheckMailCubit, CheckMailStates, bool>(
-                                  selector: (state) => state.activeContinueButton,
-                                  builder: (BuildContext continueButtonContext, bool activeContinueButton) {
-                                    return SharedButton(
-                                      text: "Continue",
-                                      func: startLoading || !activeContinueButton
-                                          ? null
-                                          : () {
-                                              cubit.submitCode(cubit.myCode!);
-                                            },
-                                    );
-                                  },
-                                ),
+                                child:
+                                    BlocSelector<
+                                      CheckMailCubit,
+                                      CheckMailStates,
+                                      bool
+                                    >(
+                                      selector: (state) =>
+                                          state.activeContinueButton,
+                                      builder:
+                                          (
+                                            BuildContext continueButtonContext,
+                                            bool activeContinueButton,
+                                          ) {
+                                            return SharedButton(
+                                              text: "Continue",
+                                              func:
+                                                  startLoading ||
+                                                      !activeContinueButton
+                                                  ? null
+                                                  : () {
+                                                      cubit.submitCode(
+                                                        cubit.myCode!,
+                                                      );
+                                                    },
+                                            );
+                                          },
+                                    ),
                               ),
                               SizedBox(width: 8.w),
                               Expanded(
-                                child: BlocSelector<CheckMailCubit, CheckMailStates, int>(
-                                  selector: (state) => state.seconds,
-                                  builder: (BuildContext resendCodeSelectorContext, seconds) {
-                                    return SharedButton(text: "Resend code ${seconds != 0 ? "00:${seconds.toString().padLeft(2, '0')}" : ""}", func: seconds != 0 || startLoading ? null : () {});
-                                  },
-                                ),
+                                child:
+                                    BlocSelector<
+                                      CheckMailCubit,
+                                      CheckMailStates,
+                                      int
+                                    >(
+                                      selector: (state) => state.seconds,
+                                      builder:
+                                          (
+                                            BuildContext
+                                            resendCodeSelectorContext,
+                                            seconds,
+                                          ) {
+                                            return SharedButton(
+                                              text:
+                                                  "Resend code ${seconds != 0 ? "00:${seconds.toString().padLeft(2, '0')}" : ""}",
+                                              func: seconds != 0 || startLoading
+                                                  ? null
+                                                  : () {},
+                                            );
+                                          },
+                                    ),
                               ),
                             ],
                           ),

@@ -13,6 +13,8 @@ import 'package:shopping/admin/features/set_delivery_zones/screen/set_delivery_z
 import 'package:shopping/admin/features/submit_offer/presentation/controller/submit_offer_cubit.dart';
 import 'package:shopping/admin/features/submit_offer/presentation/screen/submit_offer_screen.dart';
 import 'package:shopping/admin/injection_container.dart' as admin_di;
+import 'package:shopping/shared/features/email_check_and_send_verification/presentation/check_email/controller/check_email_cubit.dart';
+import 'package:shopping/shared/features/email_check_and_send_verification/presentation/check_email/screen/check_mail_screen.dart';
 import 'package:shopping/shared/features/google_maps/presentation/map/controller/google_maps_cubit.dart';
 import 'package:shopping/shared/features/google_maps/presentation/map/screen/map_screen.dart';
 import 'package:shopping/shared/features/google_maps/presentation/search/controller/search_location_cubit.dart';
@@ -35,6 +37,7 @@ class Routes {
   static const String searchPlacesScreen = "/searchPlacesScreen";
   static const String setDeliveryZonesScreen = "/setDeliveryZonesScreen";
   static const String checkPhoneScreen = "/checkPhoneScreen";
+  static const String checkEmailScreen = "/checkEmailScreen";
 
   static GoRouter router = GoRouter(
     initialLocation: homeScreen,
@@ -387,6 +390,44 @@ class Routes {
               create: (_) =>
                   admin_di.sl<CheckPhoneCubit>()..sendMessage(phone: phone),
               child: CheckPhoneScreen(phone: phone),
+            ),
+            transitionsBuilder:
+                (context, animation, secondaryAnimation, child) {
+                  final slideIn =
+                      Tween<Offset>(begin: const Offset(1, 0), end: Offset.zero)
+                          .chain(CurveTween(curve: Curves.easeInOut))
+                          .animate(animation);
+
+                  final slideOut =
+                      Tween<Offset>(
+                            begin: Offset.zero,
+                            end: const Offset(-1, 0),
+                          )
+                          .chain(CurveTween(curve: Curves.easeInOut))
+                          .animate(secondaryAnimation);
+
+                  return SlideTransition(
+                    position: slideIn,
+                    child: SlideTransition(position: slideOut, child: child),
+                  );
+                },
+          );
+        },
+      ),
+      GoRoute(
+        path: checkEmailScreen,
+        pageBuilder: (BuildContext context, GoRouterState state) {
+          final model = state.extra as EmailParametersModel;
+          return CustomTransitionPage(
+            name: state.matchedLocation,
+            fullscreenDialog: false,
+            transitionDuration: const Duration(milliseconds: 300),
+            key: state.pageKey,
+            child: BlocProvider(
+              create: (_) =>
+                  admin_di.sl<CheckMailCubit>()
+                    ..sendMessage(email: model.email),
+              child: CheckMailScreen(emailParametersModel: model),
             ),
             transitionsBuilder:
                 (context, animation, secondaryAnimation, child) {

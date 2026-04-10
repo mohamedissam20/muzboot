@@ -25,40 +25,23 @@ class EmailFormFieldCubit extends Cubit<EmailFormFieldStates> {
     return super.close();
   }
 
-  void onFieldChange(){
-
-    if(!isFirstTime)
-    {
-      if(formKey.currentState != null)
-      {
-        if(formKey.currentState!.validate())
-        {
-          emit(
-            state.copyWith(
-              isValidField: true,
-            ),
-          );
-        }
-        else{
-          emit(
-            state.copyWith(
-              isValidField: false,
-            ),
-          );
+  void onFieldChange() {
+    if (!isFirstTime) {
+      if (formKey.currentState != null) {
+        if (formKey.currentState!.validate()) {
+          emit(state.copyWith(isValidField: true));
+        } else {
+          emit(state.copyWith(isValidField: false));
         }
       }
     }
   }
 
   void onSubmitInvalidForm() {
-    if(isFirstTime) isFirstTime = false;
+    if (isFirstTime) isFirstTime = false;
 
     shake = true;
-    emit(
-      state.copyWith(
-        isValidField: false,
-      ),
-    );
+    emit(state.copyWith(isValidField: false));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       shake = false;
     });

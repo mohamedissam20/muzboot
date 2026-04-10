@@ -2,10 +2,11 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
-import '../../../../../../components/toast.dart';
-import '../../../../../../failures/failure_abstract_class.dart';
+import '../../../../../components/toast.dart';
+import '../../../../../failures/failure_abstract_class.dart';
 import '../../../domain/use_cases/check_email_existence_use_case.dart';
 import 'conditional_email_form_field_states.dart';
+import 'package:shopping/shared/utils/is_valid_email.dart';
 
 class ConditionalEmailFormFieldCubit
     extends Cubit<ConditionalEmailFormFieldStates> {
@@ -23,6 +24,8 @@ class ConditionalEmailFormFieldCubit
 
   bool? isExistsEmail;
 
+  bool isValidEmailFormat = false;
+
   CancelToken? checkEmailExistenceCancelToken;
 
   @override
@@ -39,6 +42,7 @@ class ConditionalEmailFormFieldCubit
   }
 
   void onFieldChange() {
+    isValidEmailFormat = isValidEmail(email: controller.text.trim());
     if (!isFirstTime) {
       if (formKey.currentState != null) {
         if (formKey.currentState!.validate()) {

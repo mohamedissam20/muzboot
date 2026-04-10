@@ -29,8 +29,8 @@ import 'package:shopping/shared/shared_entities_and_models/partition/partition_e
 import 'package:shopping/user/features/home/presentation/screen/home_screen.dart';
 import 'package:shopping/user/features/splash/controller/splash_cubit.dart';
 import 'package:shopping/user/features/splash/screen/splash_screen.dart';
-import '../../shared/methods/authentication_methods/email_check_and_send_verification/presentation/check_email/controller/check_email_cubit.dart';
-import '../../shared/methods/authentication_methods/email_check_and_send_verification/presentation/check_email/screen/check_mail_screen.dart';
+import '../../shared/features/email_check_and_send_verification/presentation/check_email/controller/check_email_cubit.dart';
+import '../../shared/features/email_check_and_send_verification/presentation/check_email/screen/check_mail_screen.dart';
 import '../../shared/features/phone_check_and_send_verification/presentation/check_phone/controller/check_phone_cubit.dart';
 import '../../shared/features/phone_check_and_send_verification/presentation/check_phone/screen/check_phone_screen.dart';
 import '../../shared/shared_entities_and_models/items_screen_parameters/items_screen_parameters_entity.dart';
