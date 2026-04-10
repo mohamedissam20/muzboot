@@ -107,6 +107,11 @@ import 'package:shopping/user/core/features/add_to_cart/domain/use_cases/check_p
 import 'package:shopping/user/core/features/add_to_cart/domain/use_cases/increase_cart_offer_quantity_use_case.dart';
 import 'package:shopping/user/core/features/add_to_cart/domain/use_cases/increase_cart_product_quantity_use_case.dart';
 import 'package:shopping/user/core/features/add_to_cart/network/add_to_cart_helper.dart';
+import 'package:shopping/user/core/methods/get_user_data/data/data_source/get_user_data_remote_data_source_abstraction.dart';
+import 'package:shopping/user/core/methods/get_user_data/data/data_source/get_user_data_remote_data_source_implementation.dart';
+import 'package:shopping/user/core/methods/get_user_data/data/repository_implementation/get_user_data_repository_implementation.dart';
+import 'package:shopping/user/core/methods/get_user_data/domain/repository_abstraction/get_user_data_repository_abstraction.dart';
+import 'package:shopping/user/core/methods/get_user_data/network/get_user_data_helper.dart';
 import 'package:shopping/user/features/cart/network/cart_helper.dart';
 import 'package:shopping/user/core/app_cubit/network/like_helper.dart';
 import 'package:shopping/shared/services/cache_helper.dart';
@@ -127,18 +132,8 @@ import 'package:shopping/user/core/app_cubit/domain/use_cases/unlike_use_case.da
 import 'package:shopping/user/core/app_cubit/network/unlike_helper.dart';
 import 'package:shopping/user/core/app_cubit/app_cubit.dart';
 import 'package:shopping/user/core/app_cubit/app_states.dart';
-import 'package:shopping/user/core/methods/get_likes/data/data_source/get_likes_remote_data_source_abstraction.dart';
-import 'package:shopping/user/core/methods/get_likes/data/data_source/get_likes_remote_data_source_implementation.dart';
-import 'package:shopping/user/core/methods/get_likes/data/repository_implementation/get_likes_repo_implementation.dart';
-import 'package:shopping/user/core/methods/get_likes/domain/repository_abstraction/get_likes_repo_abstraction.dart';
-import 'package:shopping/user/core/methods/get_likes/domain/use_cases/get_likes_use_case.dart';
-import 'package:shopping/user/core/methods/get_likes/network/get_likes_helper.dart';
-import 'package:shopping/user/core/methods/get_user/data/data_source/get_user_remote_data_source_abstraction.dart';
-import 'package:shopping/user/core/methods/get_user/data/data_source/get_user_remote_data_source_implementation.dart';
-import 'package:shopping/user/core/methods/get_user/data/repository_implementation/get_user_repo_implementation.dart';
-import 'package:shopping/user/core/methods/get_user/domain/repository_abstraction/get_user_repo_abstraction.dart';
-import 'package:shopping/user/core/methods/get_user/domain/use_cases/get_user_data_use_case.dart';
-import 'package:shopping/user/core/methods/get_user/network/get_user_data_helper.dart';
+import 'package:shopping/user/core/methods/get_user_data/domain/use_cases/get_likes_use_case.dart';
+import 'package:shopping/user/core/methods/get_user_data/domain/use_cases/get_user_data_use_case.dart';
 import 'package:shopping/user/features/authentication/create_account/data/data_source/create_account_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/authentication/create_account/data/data_source/create_account_remote_data_source_implementation.dart';
 import 'package:shopping/user/features/authentication/create_account/data/repository_implementation/create_account_repo_implementation.dart';
@@ -684,39 +679,31 @@ Future<void> init() async {
 
   // UseCases
   sl.registerLazySingleton<GetUserUseCase>(
-    () => GetUserUseCase(repoAbstraction: sl<GetUserRepoAbstraction>()),
+    () =>
+        GetUserUseCase(repoAbstraction: sl<GetUserDataRepositoryAbstraction>()),
   );
   sl.registerLazySingleton<GetLikesUseCase>(
-    () => GetLikesUseCase(repoAbstraction: sl<GetLikesRepoAbstraction>()),
+    () => GetLikesUseCase(
+      repoAbstraction: sl<GetUserDataRepositoryAbstraction>(),
+    ),
   );
 
   // Repository
-  sl.registerLazySingleton<GetUserRepoAbstraction>(
-    () => GetUserRepoImplementation(
-      remoteDataSourceAbstraction: sl<GetUserRemoteDataSourceAbstraction>(),
-    ),
-  );
-  sl.registerLazySingleton<GetLikesRepoAbstraction>(
-    () => GetLikesRepoImplementation(
-      remoteDataSourceAbstraction: sl<GetLikesRemoteDataSourceAbstraction>(),
+  sl.registerLazySingleton<GetUserDataRepositoryAbstraction>(
+    () => GetUserDataRepositoryImplementation(
+      remoteDataSourceAbstraction: sl<GetUserDataRemoteDataSourceAbstraction>(),
     ),
   );
 
   // DataSources
-  sl.registerLazySingleton<GetUserRemoteDataSourceAbstraction>(
-    () => GetUserRemoteDataSourceImplementation(
-      getUserHelper: sl<GetUserHelper>(),
-    ),
-  );
-  sl.registerLazySingleton<GetLikesRemoteDataSourceAbstraction>(
-    () => GetLikesRemoteDataSourceImplementation(
-      getLikesHelper: sl<GetLikesHelper>(),
+  sl.registerLazySingleton<GetUserDataRemoteDataSourceAbstraction>(
+    () => GetUserDataRemoteDataSourceImplementation(
+      getUserDataHelper: sl<GetUserDataHelper>(),
     ),
   );
 
-  sl.registerLazySingleton<GetUserHelper>(() => GetUserHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<GetLikesHelper>(
-    () => GetLikesHelper(dio: sl<Dio>()),
+  sl.registerLazySingleton<GetUserDataHelper>(
+    () => GetUserDataHelper(dio: sl<Dio>()),
   );
 
   // 2- register cubit

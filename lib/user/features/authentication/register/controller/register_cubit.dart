@@ -14,8 +14,8 @@ import '../../../../../shared/methods/authentication_methods/login_with_email_an
 import '../../../../core/constants.dart';
 import '../../../../../shared/network_services/server_end_points.dart';
 import '../../../../../shared/shared_entities_and_models/address_headers/address_headers_abstract_class.dart';
-import '../../../../core/methods/get_likes/domain/use_cases/get_likes_use_case.dart';
-import '../../../../core/methods/get_user/domain/use_cases/get_user_data_use_case.dart';
+import '../../../../core/methods/get_user_data/domain/use_cases/get_likes_use_case.dart';
+import '../../../../core/methods/get_user_data/domain/use_cases/get_user_data_use_case.dart';
 import '../../../../core/shared_entities_and_models/user/user_entity.dart';
 import '../../../../../shared/text_form_fields/email/cubit/email_form_field_cubit.dart';
 import '../../../../../shared/text_form_fields/password/cubit/password_form_field_cubit.dart';

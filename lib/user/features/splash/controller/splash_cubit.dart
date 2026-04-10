@@ -5,8 +5,8 @@ import 'package:shopping/user/core/routes.dart';
 import 'package:shopping/shared/app_constants.dart';
 import 'package:shopping/shared/methods/authentication_methods/refresh_token/domain/use_cases/refresh_token_use_case.dart';
 import 'package:shopping/user/core/constants.dart';
-import 'package:shopping/user/core/methods/get_likes/domain/use_cases/get_likes_use_case.dart';
-import 'package:shopping/user/core/methods/get_user/domain/use_cases/get_user_data_use_case.dart';
+import 'package:shopping/user/core/methods/get_user_data/domain/use_cases/get_likes_use_case.dart';
+import 'package:shopping/user/core/methods/get_user_data/domain/use_cases/get_user_data_use_case.dart';
 import 'package:shopping/user/features/splash/controller/splash_states.dart';
 
 class SplashCubit extends Cubit<SplashStates> {

@@ -5,8 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/shared/features/google_maps/domain/use_cases/set_user_location_use_case.dart';
 import 'package:shopping/shared/methods/authentication_methods/refresh_token/domain/use_cases/refresh_token_use_case.dart';
-import 'package:shopping/user/core/methods/get_likes/domain/use_cases/get_likes_use_case.dart';
-import 'package:shopping/user/core/methods/get_user/domain/use_cases/get_user_data_use_case.dart';
+import 'package:shopping/user/core/methods/get_user_data/domain/use_cases/get_likes_use_case.dart';
+import 'package:shopping/user/core/methods/get_user_data/domain/use_cases/get_user_data_use_case.dart';
 import 'package:shopping/user/features/home_layout/controller/home_layout_states.dart';
 
 import '../../../../shared/app_constants.dart';
