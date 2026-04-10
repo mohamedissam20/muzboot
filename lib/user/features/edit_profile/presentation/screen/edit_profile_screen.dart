@@ -91,12 +91,11 @@ class EditProfileScreen extends StatelessWidget {
         builder: (BuildContext blocSelectorContext, BackModel backModel) {
           return BackScreen(
             showBackDialog: backModel.canSave,
-            blockBackWhileLoading:
-                backModel.startLoading || backModel.isVerifingPhone,
+            blockBackWhileLoading: backModel.startLoading,
             child: Scaffold(
               appBar: AppBar(
                 leading: IconButton(
-                  onPressed: backModel.startLoading || backModel.isVerifingPhone
+                  onPressed: backModel.startLoading
                       ? null
                       : () async {
                           await handleBack(

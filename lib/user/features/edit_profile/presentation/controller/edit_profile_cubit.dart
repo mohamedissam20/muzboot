@@ -85,26 +85,40 @@ class EditProfileCubit extends Cubit<EditProfileStates> {
   }
 
   bool canNotSaveCheck() {
-    final bool c1 = firstnameFormFieldCubit.controller.text.trim() == Constants.user!.firstname;
-    final bool c2 = lastnameFormFieldCubit.controller.text.trim() == Constants.user!.lastname;
-    final bool c3 = state.isPhoneVerifyingDisabled;
-    final bool c4 = phoneFormFieldCubit.theCompletePhoneNumber == Constants.user!.phone;
-    final bool c5 = newPin == null;
-    final bool c6 = state.croppedImage == null;
-    final bool c7 = image == Constants.user!.image;
-
-    print('--- canNotSaveCheck ---');
-    print('1. firstname unchanged: $c1 (current: "${firstnameFormFieldCubit.controller.text.trim()}", saved: "${Constants.user!.firstname}")');
-    print('2. lastname unchanged: $c2 (current: "${lastnameFormFieldCubit.controller.text.trim()}", saved: "${Constants.user!.lastname}")');
-    print('3. isPhoneVerifyingDisabled: $c3 (current: ${state.isPhoneVerifyingDisabled})');
-    print('4. phone unchanged: $c4 (current: "${phoneFormFieldCubit.theCompletePhoneNumber}", saved: "${Constants.user!.phone}")');
-    print('5. newPin == null: $c5 (current newPin: $newPin)');
-    print('6. croppedImage == null: $c6');
-    print('7. image unchanged: $c7 (current image: $image, saved: ${Constants.user!.image})');
-    print('Overall result (all true? -> Cannot Save): ${c1 && c2 && c3 && c4 && c5 && c6 && c7}');
-    print('-----------------------');
-
-    return c1 && c2 && c3 && c4 && c5 && c6 && c7;
+    bool x = true;
+    if (firstnameFormFieldCubit.controller.text.trim() !=
+        Constants.user!.firstname) {
+      print(
+        "firstnameFormFieldCubit.controller.text.trim() != Constants.user!.firstname",
+      );
+      x = false;
+    }
+    if (lastnameFormFieldCubit.controller.text.trim() !=
+        Constants.user!.lastname) {
+      print(
+        "lastnameFormFieldCubit.controller.text.trim() != Constants.user!.lastname",
+      );
+      x = false;
+    }
+    if (phoneFormFieldCubit.theCompletePhoneNumber != Constants.user!.phone) {
+      print(
+        "phoneFormFieldCubit.theCompletePhoneNumber != Constants.user!.phone",
+      );
+      x = false;
+    }
+    if (newPin != null) {
+      print("newPin != null");
+      x = false;
+    }
+    if (state.croppedImage != null) {
+      print("state.croppedImage != null");
+      x = false;
+    }
+    if (image != Constants.user!.image) {
+      print("image != Constants.user!.image");
+      x = false;
+    }
+    return x;
   }
 
   void setPhoto(File? file) {
@@ -126,14 +140,14 @@ class EditProfileCubit extends Cubit<EditProfileStates> {
       emit(
         state.copyWith(
           isPhoneVerifyingDisabled: true,
-          canSave: canNotSaveCheck(),
+          canSave: !canNotSaveCheck(),
         ),
       );
     }
   }
 
   void nameListener() {
-    emit(state.copyWith(canSave: canNotSaveCheck()));
+    emit(state.copyWith(canSave: !canNotSaveCheck()));
   }
 
   Future<void> verifyPhone() async {

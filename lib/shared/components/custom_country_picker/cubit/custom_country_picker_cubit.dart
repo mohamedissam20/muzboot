@@ -13,25 +13,22 @@ class CustomCountryPickerCubit extends Cubit<CustomCountryPickerStates> {
   void searchCountry(String query, {String languageCode = 'en'}) {
     List<Country> filtered;
     if (query.isEmpty) {
-      filtered = countries;
+      filtered = countries.toList();
     } else {
-      filtered = countries.stringSearch(query);
+      filtered = countries.stringSearch(query).toList();
     }
 
     // Sort the filtered list by localized name
-    filtered.sort((a, b) =>
-        a.localizedName(languageCode).compareTo(b.localizedName(languageCode)));
+    filtered.sort(
+      (a, b) => a
+          .localizedName(languageCode)
+          .compareTo(b.localizedName(languageCode)),
+    );
 
-    emit(state.copyWith(
-      searchQuery: query,
-      filteredCountries: filtered,
-    ));
+    emit(state.copyWith(searchQuery: query, filteredCountries: filtered));
   }
 
   void resetSearch() {
-    emit(state.copyWith(
-      searchQuery: "",
-      filteredCountries: countries,
-    ));
+    emit(state.copyWith(searchQuery: "", filteredCountries: countries));
   }
 }
