@@ -81,30 +81,57 @@ class Routes {
   static int? _cachedSessionId;
   static GoRouter? _cachedRouter;
 
+  static CustomTransitionPage _page({
+    required GoRouterState state,
+    required Widget child,
+    Offset? slideInBeginOffset,
+    Offset? slideOutEndOffset,
+    bool hasSlideIn = true,
+  }) {
+    return CustomTransitionPage(
+      name: state.matchedLocation,
+      key: state.pageKey,
+      fullscreenDialog: false,
+      transitionDuration: const Duration(milliseconds: 300),
+      child: child,
+      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        final slideOut = Tween<Offset>(
+          begin: Offset.zero,
+          end: slideOutEndOffset ?? const Offset(-1, 0),
+        ).chain(CurveTween(curve: Curves.easeInOut)).animate(secondaryAnimation);
+
+        Widget animatedChild = SlideTransition(position: slideOut, child: child);
+
+        if (hasSlideIn) {
+          final slideIn = Tween<Offset>(
+            begin: slideInBeginOffset ?? const Offset(1, 0),
+            end: Offset.zero,
+          ).chain(CurveTween(curve: Curves.easeInOut)).animate(animation);
+
+          animatedChild = SlideTransition(position: slideIn, child: animatedChild);
+        }
+
+        return animatedChild;
+      },
+    );
+  }
+
   static GoRouter createRouter(int sessionId) {
-    // ✅ مهم جدًا: ما تعيدش إنشاء الراوتر طول ما sessionId ثابت
     if (_cachedRouter != null && _cachedSessionId == sessionId) {
       return _cachedRouter!;
     }
 
     _cachedRouter?.dispose();
     _cachedRouter = null;
-
     _cachedSessionId = sessionId;
 
     final initialLoc = nextInitialLocation;
     final initialEx = nextInitialExtra;
-
-    // ✅ يتستخدم مرة واحدة فقط
     nextInitialExtra = null;
 
     rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root_$sessionId');
-    final homeBranchKey = GlobalKey<NavigatorState>(
-      debugLabel: 'home_$sessionId',
-    );
-    final favBranchKey = GlobalKey<NavigatorState>(
-      debugLabel: 'fav_$sessionId',
-    );
+    final homeBranchKey = GlobalKey<NavigatorState>(debugLabel: 'home_$sessionId');
+    final favBranchKey = GlobalKey<NavigatorState>(debugLabel: 'fav_$sessionId');
 
     _cachedRouter = GoRouter(
       observers: [navTracker],
@@ -115,484 +142,165 @@ class Routes {
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
           path: splashScreen,
-          pageBuilder: (BuildContext context, GoRouterState state) {
-            return CustomTransitionPage(
-              name: state.matchedLocation,
-              fullscreenDialog: false,
-              transitionDuration: const Duration(milliseconds: 300),
-              key: state.pageKey,
-              child: BlocProvider(
-                create: (_) => user_di.sl<SplashCubit>()..gettingData(),
-                child: SplashScreen(),
-              ),
-              transitionsBuilder:
-                  (context, animation, secondaryAnimation, child) {
-                    final slideOut =
-                        Tween<Offset>(
-                              begin: Offset.zero,
-                              end: const Offset(-1, 0),
-                            )
-                            .chain(CurveTween(curve: Curves.easeInOut))
-                            .animate(secondaryAnimation);
-
-                    return SlideTransition(position: slideOut, child: child);
-                  },
-            );
-          },
+          pageBuilder: (context, state) => _page(
+            state: state,
+            hasSlideIn: false,
+            child: BlocProvider(
+              create: (_) => user_di.sl<SplashCubit>()..gettingData(),
+              child: SplashScreen(),
+            ),
+          ),
         ),
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
           path: onBoardingScreen,
-          pageBuilder: (BuildContext context, GoRouterState state) {
-            return CustomTransitionPage(
-              name: state.matchedLocation,
-              fullscreenDialog: false,
-              transitionDuration: const Duration(milliseconds: 300),
-              key: state.pageKey,
-              child: OnBoardingScreen(),
-              transitionsBuilder:
-                  (context, animation, secondaryAnimation, child) {
-                    final slideIn =
-                        Tween<Offset>(
-                              begin: const Offset(1, 0),
-                              end: Offset.zero,
-                            )
-                            .chain(CurveTween(curve: Curves.easeInOut))
-                            .animate(animation);
-
-                    final slideOut =
-                        Tween<Offset>(
-                              begin: Offset.zero,
-                              end: const Offset(-1, 0),
-                            )
-                            .chain(CurveTween(curve: Curves.easeInOut))
-                            .animate(secondaryAnimation);
-
-                    return SlideTransition(
-                      position: slideIn,
-                      child: SlideTransition(position: slideOut, child: child),
-                    );
-                  },
-            );
-          },
+          pageBuilder: (context, state) => _page(
+            state: state,
+            child: OnBoardingScreen(),
+          ),
         ),
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
           path: remindMeScreen,
-          pageBuilder: (BuildContext context, GoRouterState state) {
-            return CustomTransitionPage(
-              name: state.matchedLocation,
-              fullscreenDialog: false,
-              transitionDuration: const Duration(milliseconds: 300),
-              key: state.pageKey,
-              child: BlocProvider(
-                create: (_) => user_di.sl<RemindMeCubit>()..getUserData(),
-                child: RemindMeScreen(),
-              ),
-              transitionsBuilder:
-                  (context, animation, secondaryAnimation, child) {
-                    final slideOut =
-                        Tween<Offset>(
-                              begin: Offset.zero,
-                              end: const Offset(-1, 0),
-                            )
-                            .chain(CurveTween(curve: Curves.easeInOut))
-                            .animate(secondaryAnimation);
-
-                    return SlideTransition(position: slideOut, child: child);
-                  },
-            );
-          },
+          pageBuilder: (context, state) => _page(
+            state: state,
+            hasSlideIn: false,
+            child: BlocProvider(
+              create: (_) => user_di.sl<RemindMeCubit>()..getUserData(),
+              child: RemindMeScreen(),
+            ),
+          ),
         ),
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
           path: registerScreen,
-          pageBuilder: (BuildContext context, GoRouterState state) {
+          pageBuilder: (context, state) {
             final bool? guestMode = state.extra as bool?;
-            return CustomTransitionPage(
-              name: state.matchedLocation,
-              fullscreenDialog: false,
-              transitionDuration: const Duration(milliseconds: 300),
-              key: state.pageKey,
+            final String? goingFrom = navTracker.fromPath;
+            Offset slideInOffset = const Offset(1, 0);
+
+            if (guestMode == true) {
+              slideInOffset = const Offset(0, 1);
+            } else if (goingFrom == homeScreen || goingFrom == favouriteScreen) {
+              slideInOffset = const Offset(-1, 0);
+            }
+
+            return _page(
+              state: state,
+              slideInBeginOffset: slideInOffset,
               child: BlocProvider(
                 create: (_) => user_di.sl<RegisterCubit>(),
                 child: RegisterScreen(guestMode: guestMode),
               ),
-              transitionsBuilder:
-                  (context, animation, secondaryAnimation, child) {
-                    final bool? guestMode = state.extra as bool?;
-                    Offset? slideInBeginOffset;
-
-                    final String? goingFrom = navTracker.fromPath;
-
-                    if (guestMode == true) {
-                      slideInBeginOffset = const Offset(0, 1);
-                    } else if (goingFrom == homeScreen ||
-                        goingFrom == favouriteScreen) {
-                      slideInBeginOffset = const Offset(-1, 0);
-                    } else {
-                      slideInBeginOffset = const Offset(1, 0);
-                    }
-
-                    final slideIn =
-                        Tween<Offset>(
-                              begin: slideInBeginOffset,
-                              end: Offset.zero,
-                            )
-                            .chain(CurveTween(curve: Curves.easeInOut))
-                            .animate(animation);
-
-                    final slideOut =
-                        Tween<Offset>(
-                              begin: Offset.zero,
-                              end: const Offset(-1, 0),
-                            )
-                            .chain(CurveTween(curve: Curves.easeInOut))
-                            .animate(secondaryAnimation);
-
-                    return SlideTransition(
-                      position: slideIn,
-                      child: SlideTransition(position: slideOut, child: child),
-                    );
-                  },
             );
           },
         ),
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
           path: checkMailScreen,
-          pageBuilder: (BuildContext context, GoRouterState state) {
-            final EmailParametersModel emailParametersModel =
-                state.extra as EmailParametersModel;
-            return CustomTransitionPage(
-              name: state.matchedLocation,
-              fullscreenDialog: false,
-              transitionDuration: const Duration(milliseconds: 300),
-              key: state.pageKey,
+          pageBuilder: (context, state) {
+            final model = state.extra as EmailParametersModel;
+            return _page(
+              state: state,
               child: BlocProvider(
-                create: (_) =>
-                    user_di.sl<CheckMailCubit>()
-                      ..sendMessage(email: emailParametersModel.email),
-                child: CheckMailScreen(
-                  emailParametersModel: emailParametersModel,
-                ),
+                create: (_) => user_di.sl<CheckMailCubit>()..sendMessage(email: model.email),
+                child: CheckMailScreen(emailParametersModel: model),
               ),
-              transitionsBuilder:
-                  (context, animation, secondaryAnimation, child) {
-                    final slideIn =
-                        Tween<Offset>(
-                              begin: const Offset(1, 0),
-                              end: Offset.zero,
-                            )
-                            .chain(CurveTween(curve: Curves.easeInOut))
-                            .animate(animation);
-
-                    final slideOut =
-                        Tween<Offset>(
-                              begin: Offset.zero,
-                              end: const Offset(-1, 0),
-                            )
-                            .chain(CurveTween(curve: Curves.easeInOut))
-                            .animate(secondaryAnimation);
-
-                    return SlideTransition(
-                      position: slideIn,
-                      child: SlideTransition(position: slideOut, child: child),
-                    );
-                  },
             );
           },
         ),
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
           path: checkPhoneScreen,
-          pageBuilder: (BuildContext context, GoRouterState state) {
-            final String phone = state.extra as String;
-            return CustomTransitionPage(
-              name: state.matchedLocation,
-              fullscreenDialog: false,
-              transitionDuration: const Duration(milliseconds: 300),
-              key: state.pageKey,
+          pageBuilder: (context, state) {
+            final phone = state.extra as String;
+            return _page(
+              state: state,
               child: BlocProvider(
-                create: (_) =>
-                    user_di.sl<CheckPhoneCubit>()..sendMessage(phone: phone),
+                create: (_) => user_di.sl<CheckPhoneCubit>()..sendMessage(phone: phone),
                 child: CheckPhoneScreen(phone: phone),
               ),
-              transitionsBuilder:
-                  (context, animation, secondaryAnimation, child) {
-                    final slideIn =
-                        Tween<Offset>(
-                              begin: const Offset(1, 0),
-                              end: Offset.zero,
-                            )
-                            .chain(CurveTween(curve: Curves.easeInOut))
-                            .animate(animation);
-
-                    final slideOut =
-                        Tween<Offset>(
-                              begin: Offset.zero,
-                              end: const Offset(-1, 0),
-                            )
-                            .chain(CurveTween(curve: Curves.easeInOut))
-                            .animate(secondaryAnimation);
-
-                    return SlideTransition(
-                      position: slideIn,
-                      child: SlideTransition(position: slideOut, child: child),
-                    );
-                  },
             );
           },
         ),
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
           path: createAccountScreen,
-          pageBuilder: (BuildContext context, GoRouterState state) {
-            final String email = state.extra as String;
-            return CustomTransitionPage(
-              name: state.matchedLocation,
-              fullscreenDialog: false,
-              transitionDuration: const Duration(milliseconds: 300),
-              key: state.pageKey,
+          pageBuilder: (context, state) {
+            final email = state.extra as String;
+            return _page(
+              state: state,
               child: BlocProvider(
                 create: (_) => user_di.sl<CreateAccountCubit>(),
                 child: CreateAccountScreen(email: email),
               ),
-              transitionsBuilder:
-                  (context, animation, secondaryAnimation, child) {
-                    final slideIn =
-                        Tween<Offset>(
-                              begin: const Offset(1, 0),
-                              end: Offset.zero,
-                            )
-                            .chain(CurveTween(curve: Curves.easeInOut))
-                            .animate(animation);
-
-                    final slideOut =
-                        Tween<Offset>(
-                              begin: Offset.zero,
-                              end: const Offset(-1, 0),
-                            )
-                            .chain(CurveTween(curve: Curves.easeInOut))
-                            .animate(secondaryAnimation);
-
-                    return SlideTransition(
-                      position: slideIn,
-                      child: SlideTransition(position: slideOut, child: child),
-                    );
-                  },
             );
           },
         ),
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
           path: mapScreen,
-          pageBuilder: (BuildContext context, GoRouterState state) {
-            final Map<String, dynamic> map =
-                state.extra as Map<String, dynamic>;
+          pageBuilder: (context, state) {
+            final map = state.extra as Map<String, dynamic>;
             final LatLng? initialLocation = map['initialLocation'] as LatLng?;
-            return CustomTransitionPage(
-              name: state.matchedLocation,
-              fullscreenDialog: false,
-              transitionDuration: const Duration(milliseconds: 300),
-              key: state.pageKey,
+            return _page(
+              state: state,
               child: BlocProvider(
-                create: (_) =>
-                    user_di.sl<GoogleMapsCubit>()
-                      ..onCameraIdle(initialLocation: initialLocation),
+                create: (_) => user_di.sl<GoogleMapsCubit>()..onCameraIdle(initialLocation: initialLocation),
                 child: MapScreen(initialLocation: initialLocation),
               ),
-              transitionsBuilder:
-                  (context, animation, secondaryAnimation, child) {
-                    final slideIn =
-                        Tween<Offset>(
-                              begin: const Offset(1, 0),
-                              end: Offset.zero,
-                            )
-                            .chain(CurveTween(curve: Curves.easeInOut))
-                            .animate(animation);
-
-                    final slideOut =
-                        Tween<Offset>(
-                              begin: Offset.zero,
-                              end: const Offset(-1, 0),
-                            )
-                            .chain(CurveTween(curve: Curves.easeInOut))
-                            .animate(secondaryAnimation);
-
-                    return SlideTransition(
-                      position: slideIn,
-                      child: SlideTransition(position: slideOut, child: child),
-                    );
-                  },
             );
           },
         ),
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
           path: searchPlacesScreen,
-          pageBuilder: (BuildContext context, GoRouterState state) {
-            return CustomTransitionPage(
-              name: state.matchedLocation,
-              fullscreenDialog: false,
-              transitionDuration: const Duration(milliseconds: 300),
-              key: state.pageKey,
-              child: BlocProvider(
-                create: (_) => user_di.sl<SearchLocationCubit>(),
-                child: SearchLocationScreen(),
-              ),
-              transitionsBuilder:
-                  (context, animation, secondaryAnimation, child) {
-                    final slideIn =
-                        Tween<Offset>(
-                              begin: const Offset(1, 0),
-                              end: Offset.zero,
-                            )
-                            .chain(CurveTween(curve: Curves.easeInOut))
-                            .animate(animation);
-
-                    final slideOut =
-                        Tween<Offset>(
-                              begin: Offset.zero,
-                              end: const Offset(-1, 0),
-                            )
-                            .chain(CurveTween(curve: Curves.easeInOut))
-                            .animate(secondaryAnimation);
-
-                    return SlideTransition(
-                      position: slideIn,
-                      child: SlideTransition(position: slideOut, child: child),
-                    );
-                  },
-            );
-          },
+          pageBuilder: (context, state) => _page(
+            state: state,
+            child: BlocProvider(
+              create: (_) => user_di.sl<SearchLocationCubit>(),
+              child: SearchLocationScreen(),
+            ),
+          ),
         ),
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
           path: paymentPinScreen,
-          pageBuilder: (BuildContext context, GoRouterState state) {
-            return CustomTransitionPage(
-              name: state.matchedLocation,
-              fullscreenDialog: false,
-              transitionDuration: const Duration(milliseconds: 300),
-              key: state.pageKey,
-              child: BlocProvider(
-                create: (_) => user_di.sl<PaymentPinCubit>(),
-                child: PaymentPinScreen(),
-              ),
-              transitionsBuilder:
-                  (context, animation, secondaryAnimation, child) {
-                    final slideIn =
-                        Tween<Offset>(
-                              begin: const Offset(1, 0),
-                              end: Offset.zero,
-                            )
-                            .chain(CurveTween(curve: Curves.easeInOut))
-                            .animate(animation);
-
-                    final slideOut =
-                        Tween<Offset>(
-                              begin: Offset.zero,
-                              end: const Offset(-1, 0),
-                            )
-                            .chain(CurveTween(curve: Curves.easeInOut))
-                            .animate(secondaryAnimation);
-
-                    return SlideTransition(
-                      position: slideIn,
-                      child: SlideTransition(position: slideOut, child: child),
-                    );
-                  },
-            );
-          },
+          pageBuilder: (context, state) => _page(
+            state: state,
+            child: BlocProvider(
+              create: (_) => user_di.sl<PaymentPinCubit>(),
+              child: PaymentPinScreen(),
+            ),
+          ),
         ),
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
           path: forgetPasswordScreen,
-          pageBuilder: (BuildContext context, GoRouterState state) {
-            return CustomTransitionPage(
-              name: state.matchedLocation,
-              fullscreenDialog: false,
-              transitionDuration: const Duration(milliseconds: 300),
-              key: state.pageKey,
-              child: BlocProvider(
-                create: (_) => user_di.sl<ForgetPasswordCubit>(),
-                child: ForgetPasswordScreen(),
-              ),
-              transitionsBuilder:
-                  (context, animation, secondaryAnimation, child) {
-                    final slideIn =
-                        Tween<Offset>(
-                              begin: const Offset(1, 0),
-                              end: Offset.zero,
-                            )
-                            .chain(CurveTween(curve: Curves.easeInOut))
-                            .animate(animation);
-
-                    final slideOut =
-                        Tween<Offset>(
-                              begin: Offset.zero,
-                              end: const Offset(-1, 0),
-                            )
-                            .chain(CurveTween(curve: Curves.easeInOut))
-                            .animate(secondaryAnimation);
-
-                    return SlideTransition(
-                      position: slideIn,
-                      child: SlideTransition(position: slideOut, child: child),
-                    );
-                  },
-            );
-          },
+          pageBuilder: (context, state) => _page(
+            state: state,
+            child: BlocProvider(
+              create: (_) => user_di.sl<ForgetPasswordCubit>(),
+              child: ForgetPasswordScreen(),
+            ),
+          ),
         ),
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
           path: resetPasswordScreen,
-          pageBuilder: (BuildContext context, GoRouterState state) {
-            final String email = state.extra as String;
-            return CustomTransitionPage(
-              name: state.matchedLocation,
-              fullscreenDialog: false,
-              transitionDuration: const Duration(milliseconds: 300),
-              key: state.pageKey,
+          pageBuilder: (context, state) {
+            final email = state.extra as String;
+            final slideOutEndOffset = navTracker.toPath == registerScreen 
+                ? const Offset(0, -1) 
+                : const Offset(1, 0);
+
+            return _page(
+              state: state,
+              slideOutEndOffset: slideOutEndOffset,
               child: BlocProvider(
-                create: (_) =>
-                    user_di.sl<ResetPasswordCubit>()
-                      ..sendResetPasswordMessage(email: email),
+                create: (_) => user_di.sl<ResetPasswordCubit>()..sendResetPasswordMessage(email: email),
                 child: ResetPasswordScreen(email: email),
               ),
-              transitionsBuilder:
-                  (context, animation, secondaryAnimation, child) {
-                    final String? goingTo = navTracker.toPath;
-                    Offset? slideOutEndOffset;
-
-                    if (goingTo == registerScreen) {
-                      slideOutEndOffset = const Offset(0, -1);
-                    } else {
-                      slideOutEndOffset = const Offset(1, 0);
-                    }
-
-                    final slideIn =
-                        Tween<Offset>(
-                              begin: const Offset(1, 0),
-                              end: Offset.zero,
-                            )
-                            .chain(CurveTween(curve: Curves.easeInOut))
-                            .animate(animation);
-
-                    final slideOut =
-                        Tween<Offset>(
-                              begin: Offset.zero,
-                              end: slideOutEndOffset,
-                            )
-                            .chain(CurveTween(curve: Curves.easeInOut))
-                            .animate(secondaryAnimation);
-
-                    return SlideTransition(
-                      position: slideIn,
-                      child: SlideTransition(position: slideOut, child: child),
-                    );
-                  },
             );
           },
         ),
@@ -600,58 +308,25 @@ class Routes {
           parentNavigatorKey: rootNavigatorKey,
           pageBuilder: (context, state, navigationShell) {
             final bool? isGuestMode = state.extra as bool?;
-            return CustomTransitionPage(
-              name: state.matchedLocation,
-              fullscreenDialog: false,
-              transitionDuration: const Duration(milliseconds: 300),
-              key: state.pageKey,
+            final String? goingTo = navTracker.toPath;
+            final String? goingFrom = navTracker.fromPath;
+
+            Offset slideInBeginOffset = const Offset(1, 0);
+            Offset slideOutEndOffset = const Offset(-1, 0);
+
+            if (isGuestMode == true && (goingTo == registerScreen || goingFrom == registerScreen)) {
+              slideInBeginOffset = Offset.zero;
+              slideOutEndOffset = Offset.zero;
+            }
+
+            return _page(
+              state: state,
+              slideInBeginOffset: slideInBeginOffset,
+              slideOutEndOffset: slideOutEndOffset,
               child: BlocProvider(
-                create: (_) =>
-                    user_di.sl<HomeLayoutCubit>()
-                      ..retry(isGuestMode: isGuestMode ?? false),
+                create: (_) => user_di.sl<HomeLayoutCubit>()..retry(isGuestMode: isGuestMode ?? false),
                 child: HomeLayout(navigationShell: navigationShell),
               ),
-              transitionsBuilder:
-                  (context, animation, secondaryAnimation, child) {
-                    final bool? isGuestMode = state.extra as bool?;
-                    final String? goingTo = navTracker.toPath;
-                    final String? goingFrom = navTracker.fromPath;
-                    Offset? slideInBeginOffset;
-                    Offset? slideOutEndOffset;
-
-                    if (isGuestMode == true && goingTo == registerScreen) {
-                      slideInBeginOffset = Offset.zero;
-                      slideOutEndOffset = Offset.zero;
-                    } else if (isGuestMode == true &&
-                        goingFrom == registerScreen) {
-                      slideInBeginOffset = Offset.zero;
-                      slideOutEndOffset = Offset.zero;
-                    } else {
-                      slideInBeginOffset = const Offset(1, 0);
-                      slideOutEndOffset = const Offset(-1, 0);
-                    }
-
-                    final slideIn =
-                        Tween<Offset>(
-                              begin: slideInBeginOffset,
-                              end: Offset.zero,
-                            )
-                            .chain(CurveTween(curve: Curves.easeInOut))
-                            .animate(animation);
-
-                    final slideOut =
-                        Tween<Offset>(
-                              begin: Offset.zero,
-                              end: slideOutEndOffset,
-                            )
-                            .chain(CurveTween(curve: Curves.easeInOut))
-                            .animate(secondaryAnimation);
-
-                    return SlideTransition(
-                      position: slideIn,
-                      child: SlideTransition(position: slideOut, child: child),
-                    );
-                  },
             );
           },
           branches: [
@@ -660,44 +335,13 @@ class Routes {
               routes: [
                 GoRoute(
                   path: homeScreen,
-                  pageBuilder: (context, state) {
-                    return CustomTransitionPage(
-                      name: state.matchedLocation,
-                      key: state.pageKey,
-                      transitionDuration: const Duration(milliseconds: 300),
-                      child: BlocProvider(
-                        create: (_) =>
-                            user_di.sl<HomeCubit>()..getHomeScreenData(),
-                        child: HomeScreen(),
-                      ),
-                      transitionsBuilder:
-                          (context, animation, secondary, child) {
-                            final slideIn =
-                                Tween(
-                                      begin: const Offset(1, 0),
-                                      end: Offset.zero,
-                                    )
-                                    .chain(CurveTween(curve: Curves.easeInOut))
-                                    .animate(animation);
-
-                            final slideOut =
-                                Tween(
-                                      begin: Offset.zero,
-                                      end: const Offset(-1, 0),
-                                    )
-                                    .chain(CurveTween(curve: Curves.easeInOut))
-                                    .animate(secondary);
-
-                            return SlideTransition(
-                              position: slideIn,
-                              child: SlideTransition(
-                                position: slideOut,
-                                child: child,
-                              ),
-                            );
-                          },
-                    );
-                  },
+                  pageBuilder: (context, state) => _page(
+                    state: state,
+                    child: BlocProvider(
+                      create: (_) => user_di.sl<HomeCubit>()..getHomeScreenData(),
+                      child: HomeScreen(),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -706,44 +350,13 @@ class Routes {
               routes: [
                 GoRoute(
                   path: favouriteScreen,
-                  pageBuilder: (context, state) {
-                    return CustomTransitionPage(
-                      name: state.matchedLocation,
-                      key: state.pageKey,
-                      transitionDuration: const Duration(milliseconds: 300),
-                      child: BlocProvider(
-                        create: (_) =>
-                            user_di.sl<FavoriteCubit>()..getLikedItems(),
-                        child: FavoritesScreen(),
-                      ),
-                      transitionsBuilder:
-                          (context, animation, secondary, child) {
-                            final slideIn =
-                                Tween(
-                                      begin: const Offset(1, 0),
-                                      end: Offset.zero,
-                                    )
-                                    .chain(CurveTween(curve: Curves.easeInOut))
-                                    .animate(animation);
-
-                            final slideOut =
-                                Tween(
-                                      begin: Offset.zero,
-                                      end: const Offset(-1, 0),
-                                    )
-                                    .chain(CurveTween(curve: Curves.easeInOut))
-                                    .animate(secondary);
-
-                            return SlideTransition(
-                              position: slideIn,
-                              child: SlideTransition(
-                                position: slideOut,
-                                child: child,
-                              ),
-                            );
-                          },
-                    );
-                  },
+                  pageBuilder: (context, state) => _page(
+                    state: state,
+                    child: BlocProvider(
+                      create: (_) => user_di.sl<FavoriteCubit>()..getLikedItems(),
+                      child: FavoritesScreen(),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -752,188 +365,69 @@ class Routes {
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
           path: editProfileScreen,
-          pageBuilder: (BuildContext context, GoRouterState state) {
-            return CustomTransitionPage(
-              name: state.matchedLocation,
-              fullscreenDialog: false,
-              transitionDuration: const Duration(milliseconds: 300),
-              key: state.pageKey,
-              child: BlocProvider(
-                create: (_) => user_di.sl<EditProfileCubit>()..start(),
-                child: EditProfileScreen(),
-              ),
-              transitionsBuilder:
-                  (context, animation, secondaryAnimation, child) {
-                    final slideIn =
-                        Tween<Offset>(
-                              begin: const Offset(1, 0),
-                              end: Offset.zero,
-                            )
-                            .chain(CurveTween(curve: Curves.easeInOut))
-                            .animate(animation);
-
-                    final slideOut =
-                        Tween<Offset>(
-                              begin: Offset.zero,
-                              end: const Offset(-1, 0),
-                            )
-                            .chain(CurveTween(curve: Curves.easeInOut))
-                            .animate(secondaryAnimation);
-
-                    return SlideTransition(
-                      position: slideIn,
-                      child: SlideTransition(position: slideOut, child: child),
-                    );
-                  },
-            );
-          },
+          pageBuilder: (context, state) => _page(
+            state: state,
+            child: BlocProvider(
+              create: (_) => user_di.sl<EditProfileCubit>()..start(),
+              child: EditProfileScreen(),
+            ),
+          ),
         ),
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
           path: brandsScreen,
-          pageBuilder: (BuildContext context, GoRouterState state) {
-            final PartitionEntity partitionEntity =
-                state.extra as PartitionEntity;
-            return CustomTransitionPage(
-              name: state.matchedLocation,
-              fullscreenDialog: false,
-              transitionDuration: const Duration(milliseconds: 300),
-              key: state.pageKey,
+          pageBuilder: (context, state) {
+            final partitionEntity = state.extra as PartitionEntity;
+            return _page(
+              state: state,
               child: BlocProvider(
-                create: (_) =>
-                    user_di.sl<BrandsCubit>()
-                      ..getBrands(partitionEntity: partitionEntity),
+                create: (_) => user_di.sl<BrandsCubit>()..getBrands(partitionEntity: partitionEntity),
                 child: UserBrandsScreen(partitionEntity: partitionEntity),
               ),
-              transitionsBuilder:
-                  (context, animation, secondaryAnimation, child) {
-                    final slideIn =
-                        Tween<Offset>(
-                              begin: const Offset(1, 0),
-                              end: Offset.zero,
-                            )
-                            .chain(CurveTween(curve: Curves.easeInOut))
-                            .animate(animation);
-
-                    final slideOut =
-                        Tween<Offset>(
-                              begin: Offset.zero,
-                              end: const Offset(-1, 0),
-                            )
-                            .chain(CurveTween(curve: Curves.easeInOut))
-                            .animate(secondaryAnimation);
-
-                    return SlideTransition(
-                      position: slideIn,
-                      child: SlideTransition(position: slideOut, child: child),
-                    );
-                  },
             );
           },
         ),
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
           path: brandItemsScreen,
-          pageBuilder: (BuildContext context, GoRouterState state) {
-            final ItemsScreenParametersEntity itemsScreenParametersEntity =
-                state.extra as ItemsScreenParametersEntity;
-            return CustomTransitionPage(
-              name: state.matchedLocation,
-              fullscreenDialog: false,
-              transitionDuration: const Duration(milliseconds: 300),
-              key: state.pageKey,
+          pageBuilder: (context, state) {
+            final entity = state.extra as ItemsScreenParametersEntity;
+            final bool isGuestMode = Constants.user == null;
+            final String? goingTo = navTracker.toPath;
+            final String? goingFrom = navTracker.fromPath;
+
+            Offset slideInBeginOffset = const Offset(1, 0);
+            Offset slideOutEndOffset = const Offset(-1, 0);
+
+            if (isGuestMode && (goingTo == registerScreen || goingFrom == registerScreen)) {
+              slideInBeginOffset = Offset.zero;
+              slideOutEndOffset = Offset.zero;
+            }
+
+            return _page(
+              state: state,
+              slideInBeginOffset: slideInBeginOffset,
+              slideOutEndOffset: slideOutEndOffset,
               child: BlocProvider(
-                create: (_) => user_di.sl<BrandItemsCubit>()
-                  ..getCategories(
-                    partitionId: itemsScreenParametersEntity.partitionId,
-                    brandEntity: itemsScreenParametersEntity.brandEntity,
-                  ),
-                child: BrandItemsScreen(
-                  itemsScreenParametersEntity: itemsScreenParametersEntity,
+                create: (_) => user_di.sl<BrandItemsCubit>()..getCategories(
+                  partitionId: entity.partitionId,
+                  brandEntity: entity.brandEntity,
                 ),
+                child: BrandItemsScreen(itemsScreenParametersEntity: entity),
               ),
-              transitionsBuilder:
-                  (context, animation, secondaryAnimation, child) {
-                    final bool isGuestMode = Constants.user == null;
-                    final String? goingTo = navTracker.toPath;
-                    final String? goingFrom = navTracker.fromPath;
-                    Offset? slideInBeginOffset;
-                    Offset? slideOutEndOffset;
-
-                    if (isGuestMode == true && goingTo == registerScreen) {
-                      slideInBeginOffset = Offset.zero;
-                      slideOutEndOffset = Offset.zero;
-                    } else if (isGuestMode == true &&
-                        goingFrom == registerScreen) {
-                      slideInBeginOffset = Offset.zero;
-                      slideOutEndOffset = Offset.zero;
-                    } else {
-                      slideInBeginOffset = const Offset(1, 0);
-                      slideOutEndOffset = const Offset(-1, 0);
-                    }
-
-                    final slideIn =
-                        Tween<Offset>(
-                              begin: slideInBeginOffset,
-                              end: Offset.zero,
-                            )
-                            .chain(CurveTween(curve: Curves.easeInOut))
-                            .animate(animation);
-
-                    final slideOut =
-                        Tween<Offset>(
-                              begin: Offset.zero,
-                              end: slideOutEndOffset,
-                            )
-                            .chain(CurveTween(curve: Curves.easeInOut))
-                            .animate(secondaryAnimation);
-
-                    return SlideTransition(
-                      position: slideIn,
-                      child: SlideTransition(position: slideOut, child: child),
-                    );
-                  },
             );
           },
         ),
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
           path: cartScreen,
-          pageBuilder: (BuildContext context, GoRouterState state) {
-            return CustomTransitionPage(
-              name: state.matchedLocation,
-              fullscreenDialog: false,
-              transitionDuration: const Duration(milliseconds: 300),
-              key: state.pageKey,
-              child: BlocProvider(
-                create: (_) => user_di.sl<CartCubit>()..start(),
-                child: CartScreen(),
-              ),
-              transitionsBuilder:
-                  (context, animation, secondaryAnimation, child) {
-                    final slideIn =
-                        Tween<Offset>(
-                              begin: const Offset(1, 0),
-                              end: Offset.zero,
-                            )
-                            .chain(CurveTween(curve: Curves.easeInOut))
-                            .animate(animation);
-
-                    final slideOut =
-                        Tween<Offset>(
-                              begin: Offset.zero,
-                              end: const Offset(-1, 0),
-                            )
-                            .chain(CurveTween(curve: Curves.easeInOut))
-                            .animate(secondaryAnimation);
-
-                    return SlideTransition(
-                      position: slideIn,
-                      child: SlideTransition(position: slideOut, child: child),
-                    );
-                  },
-            );
-          },
+          pageBuilder: (context, state) => _page(
+            state: state,
+            child: BlocProvider(
+              create: (_) => user_di.sl<CartCubit>()..start(),
+              child: CartScreen(),
+            ),
+          ),
         ),
       ],
     );
