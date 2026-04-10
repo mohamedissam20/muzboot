@@ -3,8 +3,7 @@ import 'package:shopping/shared/shared_entities_and_models/brand/brand_entity.da
 
 import '../partition/partition_model.dart';
 
-class BrandModel extends BrandEntity{
-
+class BrandModel extends BrandEntity {
   static const String brandIdEndPoint = 'brand_id';
   static const String brandNameEndPoint = 'brand_name';
   static const String brandImageEndPoint = 'brand_image';
@@ -43,23 +42,25 @@ class BrandModel extends BrandEntity{
     required super.isBrandOpen,
   });
 
-  factory BrandModel.fromJson(Map<String,dynamic> json){
+  factory BrandModel.fromJson(Map<String, dynamic> json) {
     return BrandModel(
-      brandId : json[brandIdEndPoint],
-      brandName : json[brandNameEndPoint],
-      brandImage : json[brandImageEndPoint],
-      brandCoverImage : json[brandCoverImageEndPoint],
-      brandDescription : json[brandDescriptionEndPoint],
-      brandPhone : json[brandPhoneEndPoint],
-      brandCountryKey : json[brandCountryKeyEndPoint],
-      brandCountryCode : json[brandCountryCodeEndPoint],
-      brandEmail : json[brandEmailEndPoint],
-      brandLatLng : LatLng.fromJson(json[brandLatLngEndPoint])!,
-      brandWrittenLocation : json[brandWrittenLocationEndPoint],
-      brandDelivery : BrandDeliveryModel.fromJson(json[brandDeliveryEndPoint]),
-      isBrandVerified : json[isBrandVerifiedEndPoint],
-      brandOrdersRate : json[brandOrdersRateEndPoint],
-      brandRank : json[brandRankEndPoint],
+      brandId: json[brandIdEndPoint],
+      brandName: json[brandNameEndPoint],
+      brandImage: json[brandImageEndPoint],
+      brandCoverImage: json[brandCoverImageEndPoint],
+      brandDescription: json[brandDescriptionEndPoint],
+      brandPhone: json[brandPhoneEndPoint],
+      brandCountryKey: json[brandCountryKeyEndPoint],
+      brandCountryCode: json[brandCountryCodeEndPoint],
+      brandEmail: json[brandEmailEndPoint],
+      brandLatLng: json[brandLatLngEndPoint] is LatLng
+          ? json[brandLatLngEndPoint]
+          : LatLng.fromJson(json[brandLatLngEndPoint])!,
+      brandWrittenLocation: json[brandWrittenLocationEndPoint],
+      brandDelivery: BrandDeliveryModel.fromJson(json[brandDeliveryEndPoint]),
+      isBrandVerified: json[isBrandVerifiedEndPoint],
+      brandOrdersRate: json[brandOrdersRateEndPoint],
+      brandRank: json[brandRankEndPoint],
       isBrandOpen: json[isBrandOpenEndPoint],
       brandPartition: PartitionModel.fromJson(json[brandPartitionEndPoint]),
     );
@@ -83,7 +84,7 @@ class BrandModel extends BrandEntity{
     double? brandRank,
     bool? isBrandOpen,
     PartitionModel? brandPartition,
-  }){
+  }) {
     return BrandModel(
       brandId: brandId ?? this.brandId,
       brandName: brandName ?? this.brandName,
@@ -101,33 +102,37 @@ class BrandModel extends BrandEntity{
       brandOrdersRate: brandOrdersRate ?? this.brandOrdersRate,
       brandRank: brandRank ?? this.brandRank,
       isBrandOpen: isBrandOpen ?? this.isBrandOpen,
-      brandPartition:brandPartition??this.brandPartition
+      brandPartition: brandPartition ?? this.brandPartition,
     );
   }
 
-  Map<String,dynamic> toMap(){
+  Map<String, dynamic> toMap() {
     return {
-      brandIdEndPoint : brandId,
-      brandNameEndPoint : brandName,
-      brandImageEndPoint : brandImage,
-      brandDescriptionEndPoint : brandDescription,
-      brandPhoneEndPoint : brandPhone,
-      brandCountryKeyEndPoint : brandCountryKey,
-      brandCountryCodeEndPoint : brandCountryCode,
-      brandEmailEndPoint : brandEmail,
-      brandLatLngEndPoint : brandLatLng.toJson(),
-      brandWrittenLocationEndPoint : brandWrittenLocation,
-      brandDeliveryEndPoint : BrandDeliveryModel(
+      brandIdEndPoint: brandId,
+      brandNameEndPoint: brandName,
+      brandImageEndPoint: brandImage,
+      brandDescriptionEndPoint: brandDescription,
+      brandPhoneEndPoint: brandPhone,
+      brandCountryKeyEndPoint: brandCountryKey,
+      brandCountryCodeEndPoint: brandCountryCode,
+      brandEmailEndPoint: brandEmail,
+      brandLatLngEndPoint: brandLatLng.toJson(),
+      brandWrittenLocationEndPoint: brandWrittenLocation,
+      brandDeliveryEndPoint: BrandDeliveryModel(
         deliveryTimeFrom: brandDelivery.deliveryTimeFrom,
         deliveryTimeTo: brandDelivery.deliveryTimeTo,
         deliveryFee: brandDelivery.deliveryFee,
         deliveryZones: brandDelivery.deliveryZones,
       ).toMap(),
-      isBrandVerifiedEndPoint : isBrandVerified,
-      brandOrdersRateEndPoint : brandOrdersRate,
-      brandRankEndPoint : brandRank,
-      isBrandOpenEndPoint : isBrandOpen,
-      brandPartitionEndPoint : PartitionModel(partitionId: brandPartition.partitionId, partitionName: brandPartition.partitionName, partitionImage: brandPartition.partitionImage).toMap(),
+      isBrandVerifiedEndPoint: isBrandVerified,
+      brandOrdersRateEndPoint: brandOrdersRate,
+      brandRankEndPoint: brandRank,
+      isBrandOpenEndPoint: isBrandOpen,
+      brandPartitionEndPoint: PartitionModel(
+        partitionId: brandPartition.partitionId,
+        partitionName: brandPartition.partitionName,
+        partitionImage: brandPartition.partitionImage,
+      ).toMap(),
     };
   }
 }

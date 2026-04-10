@@ -13,7 +13,11 @@ import '../shared_entities_and_models/brand/brand_model.dart';
 import '../shared_entities_and_models/login_or_sign_up/login_or_sign_up_result_model.dart';
 import 'firebase_helpers.dart';
 
-class CreateBrandHelper with ToFirestoreValueMixin, UploadImageMixin, SignUpWithEmailAndPasswordMixin {
+class CreateBrandHelper
+    with
+        ToFirestoreValueMixin,
+        UploadImageMixin,
+        SignUpWithEmailAndPasswordMixin {
   final Dio dio;
 
   CreateBrandHelper({required this.dio});
@@ -22,22 +26,31 @@ class CreateBrandHelper with ToFirestoreValueMixin, UploadImageMixin, SignUpWith
     required String accessToken,
     required BrandModel brandModel,
     required CancelToken cancelToken,
-  })
-  async {
+  }) async {
     final Map<String, dynamic> data = {
       "fields": {
-        BrandModel.brandIdEndPoint : firestoreValue(brandModel.brandId),
-        BrandModel.brandNameEndPoint : firestoreValue(brandModel.brandName),
-        BrandModel.brandImageEndPoint : firestoreValue(brandModel.brandImage),
-        BrandModel.brandCoverImageEndPoint : firestoreValue(brandModel.brandCoverImage),
-        BrandModel.brandDescriptionEndPoint : firestoreValue(brandModel.brandDescription),
-        BrandModel.brandPhoneEndPoint : firestoreValue(brandModel.brandPhone),
-        BrandModel.brandCountryKeyEndPoint : firestoreValue(brandModel.brandCountryKey),
-        BrandModel.brandCountryCodeEndPoint : firestoreValue(brandModel.brandCountryCode),
-        BrandModel.brandEmailEndPoint : firestoreValue(brandModel.brandEmail),
-        BrandModel.brandLatLngEndPoint : firestoreValue(brandModel.brandLatLng),
-        BrandModel.brandWrittenLocationEndPoint : firestoreValue(brandModel.brandWrittenLocation),
-        BrandModel.brandDeliveryEndPoint : firestoreValue(
+        BrandModel.brandIdEndPoint: firestoreValue(brandModel.brandId),
+        BrandModel.brandNameEndPoint: firestoreValue(brandModel.brandName),
+        BrandModel.brandImageEndPoint: firestoreValue(brandModel.brandImage),
+        BrandModel.brandCoverImageEndPoint: firestoreValue(
+          brandModel.brandCoverImage,
+        ),
+        BrandModel.brandDescriptionEndPoint: firestoreValue(
+          brandModel.brandDescription,
+        ),
+        BrandModel.brandPhoneEndPoint: firestoreValue(brandModel.brandPhone),
+        BrandModel.brandCountryKeyEndPoint: firestoreValue(
+          brandModel.brandCountryKey,
+        ),
+        BrandModel.brandCountryCodeEndPoint: firestoreValue(
+          brandModel.brandCountryCode,
+        ),
+        BrandModel.brandEmailEndPoint: firestoreValue(brandModel.brandEmail),
+        BrandModel.brandLatLngEndPoint: firestoreValue(brandModel.brandLatLng),
+        BrandModel.brandWrittenLocationEndPoint: firestoreValue(
+          brandModel.brandWrittenLocation,
+        ),
+        BrandModel.brandDeliveryEndPoint: firestoreValue(
           BrandDeliveryModel(
             deliveryTimeFrom: brandModel.brandDelivery.deliveryTimeFrom,
             deliveryTimeTo: brandModel.brandDelivery.deliveryTimeTo,
@@ -45,11 +58,15 @@ class CreateBrandHelper with ToFirestoreValueMixin, UploadImageMixin, SignUpWith
             deliveryZones: brandModel.brandDelivery.deliveryZones,
           ).toMap(),
         ),
-        BrandModel.isBrandVerifiedEndPoint : firestoreValue(brandModel.isBrandVerified),
-        BrandModel.brandOrdersRateEndPoint : firestoreValue(brandModel.brandOrdersRate),
-        BrandModel.brandRankEndPoint : firestoreValue(brandModel.brandRank),
-        BrandModel.isBrandOpenEndPoint : firestoreValue(brandModel.isBrandOpen),
-        BrandModel.brandPartitionEndPoint : firestoreValue(
+        BrandModel.isBrandVerifiedEndPoint: firestoreValue(
+          brandModel.isBrandVerified,
+        ),
+        BrandModel.brandOrdersRateEndPoint: firestoreValue(
+          brandModel.brandOrdersRate,
+        ),
+        BrandModel.brandRankEndPoint: firestoreValue(brandModel.brandRank),
+        BrandModel.isBrandOpenEndPoint: firestoreValue(brandModel.isBrandOpen),
+        BrandModel.brandPartitionEndPoint: firestoreValue(
           PartitionModel(
             partitionId: brandModel.brandPartition.partitionId,
             partitionName: brandModel.brandPartition.partitionName,
@@ -61,11 +78,14 @@ class CreateBrandHelper with ToFirestoreValueMixin, UploadImageMixin, SignUpWith
 
     try {
       await dio.post(
-        "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId
-        }/databases/(default)/documents/${ServerEndPoints.partitionsCollection
-        }/${brandModel.brandPartition.partitionId}/${ServerEndPoints.brandsCollection}",
+        "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/${brandModel.brandPartition.partitionId}/${ServerEndPoints.brandsCollection}",
         data: data,
-        options: Options(headers: {"Content-Type": "application/json", "Authorization": 'Bearer $accessToken'}),
+        options: Options(
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": 'Bearer $accessToken',
+          },
+        ),
         queryParameters: {"documentId": brandModel.brandId},
         cancelToken: cancelToken,
       );
@@ -80,37 +100,37 @@ class CreateBrandHelper with ToFirestoreValueMixin, UploadImageMixin, SignUpWith
     }
   }
 
-  Future<Either<Failure, LoginOrSignUpResultModel>> createBrand({required BrandModel brandModel, required String password, required File image, required File coverImage, required CancelToken cancelToken})
-  async {
-
-    final Either<Failure, LoginOrSignUpResultModel> creationResult = await signUpWithEmailAndPassword(
-      dio: dio,
-      email: brandModel.brandEmail,
-      password: password,
-      cancelToken: cancelToken,
-      isBrand: false,
-    );
+  Future<Either<Failure, LoginOrSignUpResultModel>> createBrand({
+    required BrandModel brandModel,
+    required String password,
+    required File image,
+    required File coverImage,
+    required CancelToken cancelToken,
+  }) async {
+    final Either<Failure, LoginOrSignUpResultModel> creationResult =
+        await signUpWithEmailAndPassword(
+          dio: dio,
+          email: brandModel.brandEmail,
+          password: password,
+          cancelToken: cancelToken,
+          isBrand: false,
+        );
 
     final LoginOrSignUpResultModel loginModel;
 
-    if (creationResult.isLeft())
-    {
-      final Failure failure = creationResult.swap().getOrElse(() => throw Exception());
+    if (creationResult.isLeft()) {
+      final Failure failure = creationResult.swap().getOrElse(
+        () => throw Exception(),
+      );
       return Left(failure);
-    }
-    else
-    {
+    } else {
       loginModel = creationResult.getOrElse(() => throw Exception());
-      brandModel = brandModel.copyWith(brandId: loginModel.createdId,);
+      brandModel = brandModel.copyWith(brandId: loginModel.createdId);
     }
 
     final Either<Failure, String> uploadBrandMainImage = await uploadImage(
-      fullPath: "${ServerEndPoints.partitionsImagesFolder
-      }/${brandModel.brandPartition.partitionId
-      }/${ServerEndPoints.brandsImagesFolder
-      }/${brandModel.brandId
-      }/${ServerEndPoints.brandMainImageFolder
-      }",
+      fullPath:
+          "${ServerEndPoints.partitionsImagesFolder}/${brandModel.brandPartition.partitionId}/${ServerEndPoints.brandsImagesFolder}/${brandModel.brandId}/${ServerEndPoints.brandMainImageFolder}",
       image: image,
       cancelToken: cancelToken,
       accessToken: loginModel.accessToken,
@@ -119,23 +139,20 @@ class CreateBrandHelper with ToFirestoreValueMixin, UploadImageMixin, SignUpWith
 
     final String brandMainImageUrl;
 
-    if (uploadBrandMainImage.isLeft())
-    {
-      final Failure failure = uploadBrandMainImage.swap().getOrElse(() => throw Exception());
+    if (uploadBrandMainImage.isLeft()) {
+      final Failure failure = uploadBrandMainImage.swap().getOrElse(
+        () => throw Exception(),
+      );
       return Left(failure);
-    }
-    else
-    {
-      brandMainImageUrl = uploadBrandMainImage.getOrElse(() => throw Exception());
+    } else {
+      brandMainImageUrl = uploadBrandMainImage.getOrElse(
+        () => throw Exception(),
+      );
     }
 
     final Either<Failure, String> uploadBrandCoverImage = await uploadImage(
-      fullPath: "${ServerEndPoints.partitionsImagesFolder
-      }/${brandModel.brandPartition.partitionId
-      }/${ServerEndPoints.brandsImagesFolder
-      }/${brandModel.brandId
-      }/${ServerEndPoints.brandCoverImageFolder
-      }",
+      fullPath:
+          "${ServerEndPoints.partitionsImagesFolder}/${brandModel.brandPartition.partitionId}/${ServerEndPoints.brandsImagesFolder}/${brandModel.brandId}/${ServerEndPoints.brandCoverImageFolder}",
       image: coverImage,
       cancelToken: cancelToken,
       accessToken: loginModel.accessToken,
@@ -144,18 +161,21 @@ class CreateBrandHelper with ToFirestoreValueMixin, UploadImageMixin, SignUpWith
 
     final String brandCoverImageUrl;
 
-    if (uploadBrandCoverImage.isLeft())
-    {
-      final Failure failure = uploadBrandCoverImage.swap().getOrElse(() => throw Exception());
+    if (uploadBrandCoverImage.isLeft()) {
+      final Failure failure = uploadBrandCoverImage.swap().getOrElse(
+        () => throw Exception(),
+      );
       return Left(failure);
-    }
-    else
-    {
-      brandCoverImageUrl = uploadBrandCoverImage.getOrElse(() => throw Exception());
+    } else {
+      brandCoverImageUrl = uploadBrandCoverImage.getOrElse(
+        () => throw Exception(),
+      );
     }
 
-
-    brandModel = brandModel.copyWith(brandImage: brandMainImageUrl, brandCoverImage: brandCoverImageUrl,);
+    brandModel = brandModel.copyWith(
+      brandImage: brandMainImageUrl,
+      brandCoverImage: brandCoverImageUrl,
+    );
 
     final Either<Failure, Unit> createDocBrand = await _createBrandDocument(
       accessToken: loginModel.accessToken,
@@ -163,7 +183,9 @@ class CreateBrandHelper with ToFirestoreValueMixin, UploadImageMixin, SignUpWith
       cancelToken: cancelToken,
     );
 
-    return createDocBrand.fold((Failure failure) => Left(failure), (_) => Right(loginModel));
-
+    return createDocBrand.fold(
+      (Failure failure) => Left(failure),
+      (_) => Right(loginModel),
+    );
   }
 }

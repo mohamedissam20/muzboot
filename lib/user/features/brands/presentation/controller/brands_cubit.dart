@@ -38,7 +38,7 @@ class BrandsCubit extends Cubit<BrandsStates> {
     final Either<Failure, List<BrandEntity>> getBrandsResult =
         await getBrandsUseCase.call(
           accessToken: AppConstants.accessToken,
-          partitionId: partitionEntity.partitionName,
+          partitionId: partitionEntity.partitionId,
           cancelToken: getBrandsCancelToken!,
         );
 

@@ -11,7 +11,7 @@ import '../failures/failure_mapper.dart';
 import '../secure/secure_api_keys.dart';
 import '../shared_entities_and_models/login_or_sign_up/login_or_sign_up_result_model.dart';
 
-mixin ToFirestoreValueMixin{
+mixin ToFirestoreValueMixin {
   Map<String, dynamic> firestoreValue(dynamic value) {
     if (value == null) return {"nullValue": null};
 
@@ -25,7 +25,8 @@ mixin ToFirestoreValueMixin{
 
     if (value is bool) return {"booleanValue": value};
 
-    if (value is DateTime) return {"timestampValue": value.toUtc().toIso8601String()};
+    if (value is DateTime)
+      return {"timestampValue": value.toUtc().toIso8601String()};
 
     if (value is Uint8List) return {"bytesValue": base64Encode(value)};
 
@@ -34,23 +35,19 @@ mixin ToFirestoreValueMixin{
         "geoPointValue": {
           "latitude": value.latitude,
           "longitude": value.longitude,
-        }
+        },
       };
     }
 
     if (value is Map<String, dynamic>) {
       return {
-        "mapValue": {
-          "fields": _toFirestoreFields(value),
-        }
+        "mapValue": {"fields": _toFirestoreFields(value)},
       };
     }
 
     if (value is List) {
       return {
-        "arrayValue": {
-          "values": value.map((e) => firestoreValue(e)).toList(),
-        }
+        "arrayValue": {"values": value.map((e) => firestoreValue(e)).toList()},
       };
     }
 
@@ -67,7 +64,7 @@ mixin ToFirestoreValueMixin{
   }
 }
 
-mixin FromFirestoreValueMixin{
+mixin FromFirestoreValueMixin {
   dynamic fromFirestoreValue(Map<String, dynamic> map) {
     // Null
     if (map.containsKey("nullValue")) return null;
@@ -158,29 +155,48 @@ mixin FromFirestoreValueMixin{
   }
 }
 
-mixin FirestoreAutoIdMixin{
-  static const _firestoreAlphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+mixin FirestoreAutoIdMixin {
+  static const _firestoreAlphabet =
+      'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 
   String firestoreAutoId([int length = 20]) {
     final rand = Random.secure(); // أقوى من Random العادي
-    return List.generate(length, (_) => _firestoreAlphabet[rand.nextInt(_firestoreAlphabet.length)],).join();
+    return List.generate(
+      length,
+      (_) => _firestoreAlphabet[rand.nextInt(_firestoreAlphabet.length)],
+    ).join();
   }
 }
 
-mixin SignUpWithEmailAndPasswordMixin{
-  Future<Either<Failure, LoginOrSignUpResultModel>> signUpWithEmailAndPassword({required Dio dio,required String email, required String password, required CancelToken cancelToken, required bool isBrand}) async {
-    final Map<String, dynamic> data = {"email": email, "password": password, "returnSecureToken": true};
+mixin SignUpWithEmailAndPasswordMixin {
+  Future<Either<Failure, LoginOrSignUpResultModel>> signUpWithEmailAndPassword({
+    required Dio dio,
+    required String email,
+    required String password,
+    required CancelToken cancelToken,
+    required bool isBrand,
+  }) async {
+    final Map<String, dynamic> data = {
+      "email": email,
+      "password": password,
+      "returnSecureToken": true,
+    };
 
     try {
       final Response result = await dio.post(
         "https://identitytoolkit.googleapis.com/v1/accounts:signUp",
         data: data,
         options: Options(headers: {"Content-Type": "application/json"}),
-        queryParameters: {"key": isBrand ? SecureApiKeys.brandsWepApiKey : SecureApiKeys.wepApiKey},
+        queryParameters: {
+          "key": isBrand
+              ? SecureApiKeys.brandsWepApiKey
+              : SecureApiKeys.wepApiKey,
+        },
         cancelToken: cancelToken,
       );
 
-      final LoginOrSignUpResultModel loginModel = LoginOrSignUpResultModel.fromJson(result.data);
+      final LoginOrSignUpResultModel loginModel =
+          LoginOrSignUpResultModel.fromJson(result.data);
 
       return Right(loginModel);
     } on Exception catch (e) {
@@ -188,6 +204,3 @@ mixin SignUpWithEmailAndPasswordMixin{
     }
   }
 }
-
-
-
