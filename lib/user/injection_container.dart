@@ -1,8 +1,11 @@
+import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/features/google_maps/data/data_source/google_maps_remote_data_source_abstraction.dart';
 import 'package:shopping/shared/features/google_maps/data/data_source/google_maps_remote_data_source_implementation.dart';
 import 'package:shopping/shared/features/google_maps/data/repository_implementation/google_maps_repo_implementation.dart';
@@ -16,6 +19,14 @@ import 'package:shopping/shared/features/google_maps/location_services/location_
 import 'package:shopping/shared/features/google_maps/network/google_maps_helper.dart';
 import 'package:shopping/shared/features/google_maps/presentation/map/controller/google_maps_cubit.dart';
 import 'package:shopping/shared/features/google_maps/presentation/search/controller/search_location_cubit.dart';
+import 'package:shopping/shared/methods/authentication_methods/deletes/data/data_source/deletes_remote_data_source_abstraction.dart';
+import 'package:shopping/shared/methods/authentication_methods/deletes/data/data_source/deletes_remote_data_source_implementation.dart';
+import 'package:shopping/shared/methods/authentication_methods/deletes/data/repository_implementation/deletes_repo_implementation.dart';
+import 'package:shopping/shared/methods/authentication_methods/deletes/domain/repository_abstraction/deletes_repo_abstraction.dart';
+import 'package:shopping/shared/methods/authentication_methods/deletes/domain/use_cases/delete_auth_account_use_case.dart';
+import 'package:shopping/shared/methods/authentication_methods/deletes/domain/use_cases/delete_document_use_case.dart';
+import 'package:shopping/shared/methods/authentication_methods/deletes/domain/use_cases/delete_image_use_case.dart';
+import 'package:shopping/shared/methods/authentication_methods/deletes/network/deletes_helper.dart';
 import 'package:shopping/shared/methods/authentication_methods/email_check_and_send_verification/data/data_source/email_check_and_send_verification_remote_data_source_abstraction.dart';
 import 'package:shopping/shared/methods/authentication_methods/email_check_and_send_verification/data/data_source/email_check_and_send_verification_remote_data_source_implementation.dart';
 import 'package:shopping/shared/methods/authentication_methods/email_check_and_send_verification/data/repository_implementation/email_check_and_send_verification_repository_implementation.dart';
@@ -24,6 +35,7 @@ import 'package:shopping/shared/methods/authentication_methods/email_check_and_s
 import 'package:shopping/shared/methods/authentication_methods/email_check_and_send_verification/domain/use_cases/send_email_verification_use_case.dart';
 import 'package:shopping/shared/methods/authentication_methods/email_check_and_send_verification/domain/use_cases/send_reset_password_email_use_case.dart';
 import 'package:shopping/shared/methods/authentication_methods/email_check_and_send_verification/network/email_check_and_send_verification_helper.dart';
+import 'package:shopping/shared/methods/authentication_methods/email_check_and_send_verification/presentation/check_email/controller/check_email_cubit.dart';
 import 'package:shopping/shared/methods/authentication_methods/email_check_and_send_verification/presentation/conditional_email_form_field/controller/conditional_email_form_field_cubit.dart';
 import 'package:shopping/shared/methods/authentication_methods/login_with_email_and_password/data/data_source/login_with_email_and_password_remote_data_source_abstraction.dart';
 import 'package:shopping/shared/methods/authentication_methods/login_with_email_and_password/data/data_source/login_with_email_and_password_remote_data_source_implementation.dart';
@@ -38,6 +50,7 @@ import 'package:shopping/shared/methods/authentication_methods/phone_check_and_s
 import 'package:shopping/shared/methods/authentication_methods/phone_check_and_send_verification/domain/use_cases/check_phone_existence_use_case.dart';
 import 'package:shopping/shared/methods/authentication_methods/phone_check_and_send_verification/domain/use_cases/send_phone_verification_use_case.dart';
 import 'package:shopping/shared/methods/authentication_methods/phone_check_and_send_verification/network/phone_check_and_send_verification_helper.dart';
+import 'package:shopping/shared/methods/authentication_methods/phone_check_and_send_verification/presentation/check_phone/controller/check_phone_cubit.dart';
 import 'package:shopping/shared/methods/authentication_methods/phone_check_and_send_verification/presentation/phone_form_field/cubit/phone_form_field_cubit.dart';
 import 'package:shopping/shared/methods/authentication_methods/refresh_token/data/data_source/refresh_token_remote_data_source_abstraction.dart';
 import 'package:shopping/shared/methods/authentication_methods/refresh_token/data/data_source/refresh_token_remote_data_source_implementation.dart';
@@ -82,6 +95,20 @@ import 'package:shopping/shared/methods/get_searched_products_and_offers/domain/
 import 'package:shopping/shared/methods/get_searched_products_and_offers/domain/use_cases/get_searched_products_and_offers_use_case.dart';
 import 'package:shopping/shared/methods/get_searched_products_and_offers/network/get_searched_products_and_offers_helper.dart';
 import 'package:shopping/shared/network_services/dio_inspector.dart';
+import 'package:shopping/shared/network_services/get_brands_helper.dart';
+import 'package:shopping/shared/network_services/submit_edit_helper.dart';
+import 'package:shopping/user/core/features/add_to_cart/domain/reposetory_abstraction/add_to_cart_repository_abstraction.dart';
+import 'package:shopping/user/core/features/add_to_cart/domain/use_cases/add_offer_to_cart_use_case.dart';
+import 'package:shopping/user/core/features/add_to_cart/domain/use_cases/add_product_to_cart_use_case.dart';
+import 'package:shopping/user/core/features/add_to_cart/domain/use_cases/check_cart_offer_existence_use_case.dart';
+import 'package:shopping/user/core/features/add_to_cart/domain/use_cases/check_cart_product_existence_use_case.dart';
+import 'package:shopping/user/core/features/add_to_cart/domain/use_cases/check_offer_existence_use_case.dart';
+import 'package:shopping/user/core/features/add_to_cart/domain/use_cases/check_product_existence_use_case.dart';
+import 'package:shopping/user/core/features/add_to_cart/domain/use_cases/increase_cart_offer_quantity_use_case.dart';
+import 'package:shopping/user/core/features/add_to_cart/domain/use_cases/increase_cart_product_quantity_use_case.dart';
+import 'package:shopping/user/core/features/add_to_cart/network/add_to_cart_helper.dart';
+import 'package:shopping/user/features/cart/network/cart_helper.dart';
+import 'package:shopping/user/core/app_cubit/network/like_helper.dart';
 import 'package:shopping/shared/services/cache_helper.dart';
 import 'package:shopping/shared/services/get_images_helper.dart';
 import 'package:shopping/shared/services/permission_handler.dart';
@@ -91,8 +118,75 @@ import 'package:shopping/shared/text_form_fields/email/cubit/email_form_field_cu
 import 'package:shopping/shared/text_form_fields/location_form_field/cubit/location_form_field_cubit.dart';
 import 'package:shopping/shared/text_form_fields/name/cubit/name_form_field_cubit.dart';
 import 'package:shopping/shared/text_form_fields/password/cubit/password_form_field_cubit.dart';
-import 'package:shopping/user/core/app_cubit/presentation/controller/app_cubit.dart';
-import 'package:shopping/user/core/app_cubit/presentation/controller/app_states.dart';
+import 'package:shopping/user/core/app_cubit/data/data_source/like_and_dislike_remote_data_source_abstraction.dart';
+import 'package:shopping/user/core/app_cubit/data/data_source/like_and_dislike_remote_data_source_implementation.dart';
+import 'package:shopping/user/core/app_cubit/data/repository_implementation/like_and_dislike_repository_implementation.dart';
+import 'package:shopping/user/core/app_cubit/domain/repository_abstraction/like_and_dislike_repository_abstraction.dart';
+import 'package:shopping/user/core/app_cubit/domain/use_cases/like_use_case.dart';
+import 'package:shopping/user/core/app_cubit/domain/use_cases/unlike_use_case.dart';
+import 'package:shopping/user/core/app_cubit/network/unlike_helper.dart';
+import 'package:shopping/user/core/app_cubit/app_cubit.dart';
+import 'package:shopping/user/core/app_cubit/app_states.dart';
+import 'package:shopping/user/core/methods/get_likes/data/data_source/get_likes_remote_data_source_abstraction.dart';
+import 'package:shopping/user/core/methods/get_likes/data/data_source/get_likes_remote_data_source_implementation.dart';
+import 'package:shopping/user/core/methods/get_likes/data/repository_implementation/get_likes_repo_implementation.dart';
+import 'package:shopping/user/core/methods/get_likes/domain/repository_abstraction/get_likes_repo_abstraction.dart';
+import 'package:shopping/user/core/methods/get_likes/domain/use_cases/get_likes_use_case.dart';
+import 'package:shopping/user/core/methods/get_likes/network/get_likes_helper.dart';
+import 'package:shopping/user/core/methods/get_user/data/data_source/get_user_remote_data_source_abstraction.dart';
+import 'package:shopping/user/core/methods/get_user/data/data_source/get_user_remote_data_source_implementation.dart';
+import 'package:shopping/user/core/methods/get_user/data/repository_implementation/get_user_repo_implementation.dart';
+import 'package:shopping/user/core/methods/get_user/domain/repository_abstraction/get_user_repo_abstraction.dart';
+import 'package:shopping/user/core/methods/get_user/domain/use_cases/get_user_data_use_case.dart';
+import 'package:shopping/user/core/methods/get_user/network/get_user_data_helper.dart';
+import 'package:shopping/user/features/authentication/create_account/data/data_source/create_account_remote_data_source_abstraction.dart';
+import 'package:shopping/user/features/authentication/create_account/data/data_source/create_account_remote_data_source_implementation.dart';
+import 'package:shopping/user/features/authentication/create_account/data/repository_implementation/create_account_repo_implementation.dart';
+import 'package:shopping/user/features/authentication/create_account/domain/repository_abstraction/create_account_repo_abstraction.dart';
+import 'package:shopping/user/features/authentication/create_account/domain/use_cases/create_account_use_case.dart';
+import 'package:shopping/user/features/authentication/create_account/network/create_account_helper.dart';
+import 'package:shopping/user/features/authentication/create_account/presentation/controller/create_account_cubit.dart';
+import 'package:shopping/user/features/authentication/forget_password/controller/forget_password_cubit.dart';
+import 'package:shopping/user/features/authentication/payment_pin/data/data_source/set_pin_remote_data_source_abstraction.dart';
+import 'package:shopping/user/features/authentication/payment_pin/data/data_source/set_pin_remote_data_source_implementation.dart';
+import 'package:shopping/user/features/authentication/payment_pin/data/repository_implementation/set_pin_repo_implementation.dart';
+import 'package:shopping/user/features/authentication/payment_pin/domain/repository_abstraction/set_pin_repo_abstraction.dart';
+import 'package:shopping/user/features/authentication/payment_pin/domain/use_cases/set_pin_use_case.dart';
+import 'package:shopping/user/features/authentication/payment_pin/network/set_pin_helper.dart';
+import 'package:shopping/user/features/authentication/payment_pin/presentation/controller/payment_pin_cubit.dart';
+import 'package:shopping/user/features/authentication/register/controller/register_cubit.dart';
+import 'package:shopping/user/features/authentication/remind_me/controller/remind_me_cubit.dart';
+import 'package:shopping/user/features/authentication/reset_password/controller/reset_password_cubit.dart';
+import 'package:shopping/user/features/brand_items/controller/brand_items_cubit.dart';
+import 'package:shopping/user/features/brands/data/data_source/brands_remote_data_source_abstraction.dart';
+import 'package:shopping/user/features/brands/data/data_source/brands_remote_data_source_implementation.dart';
+import 'package:shopping/user/features/brands/data/repository_implementation/brands_repository_implementation.dart';
+import 'package:shopping/user/features/brands/domain/repository_abstraction/brands_repository_abstraction.dart';
+import 'package:shopping/user/features/brands/domain/use_cases/get_brands_use_case.dart';
+import 'package:shopping/user/features/brands/presentation/controller/brands_cubit.dart';
+import 'package:shopping/user/features/cart/data/data_source/cart_remote_data_source_abstraction.dart';
+import 'package:shopping/user/features/cart/data/data_source/cart_remote_data_source_implementation.dart';
+import 'package:shopping/user/features/cart/data/repository_implementation/cart_repository_implementation.dart';
+import 'package:shopping/user/features/cart/domain/repository_abstraction/cart_repository_abstraction.dart';
+import 'package:shopping/user/features/cart/domain/use_cases/get_cart_items_use_case.dart';
+import 'package:shopping/user/features/cart/domain/use_cases/remove_item_from_cart_use_case.dart';
+import 'package:shopping/user/features/cart/presentation/controller/cart_cubit.dart';
+import 'package:shopping/user/features/edit_profile/data/data_source/edit_profile_remote_data_source_abstraction.dart';
+import 'package:shopping/user/features/edit_profile/data/data_source/edit_profile_remote_data_source_implementation.dart';
+import 'package:shopping/user/features/edit_profile/data/repository_implementation/edit_profile_repository_implementation.dart';
+import 'package:shopping/user/features/edit_profile/domain/repository_abstraction/edit_profile_repository_abstraction.dart';
+import 'package:shopping/user/features/edit_profile/domain/use_case/submit_edit_use_case.dart';
+import 'package:shopping/user/features/edit_profile/presentation/controller/edit_profile_cubit.dart';
+import 'package:shopping/user/features/favorite/data/data_source/favorite_remote_data_source_abstraction.dart';
+import 'package:shopping/user/features/favorite/data/data_source/favorite_remote_data_source_implementation.dart';
+import 'package:shopping/user/features/favorite/data/repository_implementation/favorite_repository_implementation.dart';
+import 'package:shopping/user/features/favorite/domain/repository_abstraction/favorite_repository_abstraction.dart';
+import 'package:shopping/user/features/favorite/domain/use_cases/delete_fake_like_use_case.dart';
+import 'package:shopping/user/features/favorite/domain/use_cases/get_offer_use_case.dart';
+import 'package:shopping/user/features/favorite/domain/use_cases/get_product_use_case.dart';
+import 'package:shopping/user/features/favorite/network/favourite_helper.dart';
+import 'package:shopping/user/features/favorite/presentation/controller/favorite_cubit.dart';
+import 'package:shopping/user/features/splash/controller/splash_cubit.dart';
 
 final GetIt sl = GetIt.instance;
 
@@ -102,6 +196,12 @@ Future<void> init() async {
   /// AUTHENTICATION METHODS
 
   /// 1- Email Check And Send Verification
+
+  sl.registerFactory<CheckMailCubit>(
+    () => CheckMailCubit(
+      sendEmailVerificationUseCase: sl<SendEmailVerificationUseCase>(),
+    ),
+  );
 
   sl.registerLazySingleton<CheckEmailExistenceUseCase>(
     () => CheckEmailExistenceUseCase(
@@ -191,6 +291,12 @@ Future<void> init() async {
 
   /// 4-Phone Check And Send Verification
 
+  sl.registerFactory<CheckPhoneCubit>(
+    () => CheckPhoneCubit(
+      sendWhatsappVerificationUseCase: sl<SendPhoneVerificationUseCase>(),
+    ),
+  );
+
   sl.registerLazySingleton<SendPhoneVerificationUseCase>(
     () => SendPhoneVerificationUseCase(
       repoAbstraction: sl<PhoneCheckAndSendVerificationRepositoryAbstraction>(),
@@ -221,6 +327,35 @@ Future<void> init() async {
   sl.registerLazySingleton<PhoneCheckAndSendVerificationHelper>(
     () => PhoneCheckAndSendVerificationHelper(dio: sl<Dio>()),
   );
+
+  /// 5- Deletes
+
+  sl.registerLazySingleton<DeleteAuthAccountUseCase>(
+    () =>
+        DeleteAuthAccountUseCase(repoAbstraction: sl<DeletesRepoAbstraction>()),
+  );
+
+  sl.registerLazySingleton<DeleteImageUseCase>(
+    () => DeleteImageUseCase(repoAbstraction: sl<DeletesRepoAbstraction>()),
+  );
+
+  sl.registerLazySingleton<DeleteDocumentUseCase>(
+    () => DeleteDocumentUseCase(repoAbstraction: sl<DeletesRepoAbstraction>()),
+  );
+
+  sl.registerLazySingleton<DeletesRepoAbstraction>(
+    () => DeletesRepoImplementation(
+      remoteDataSourceAbstraction: sl<DeletesRemoteDataSourceAbstraction>(),
+    ),
+  );
+
+  sl.registerLazySingleton<DeletesRemoteDataSourceAbstraction>(
+    () => DeletesRemoteDataSourceImplementation(
+      deletesHelper: sl<DeletesHelper>(),
+    ),
+  );
+
+  sl.registerLazySingleton<DeletesHelper>(() => DeletesHelper(dio: sl<Dio>()));
 
   /// BRAND METHODS
 
@@ -435,15 +570,396 @@ Future<void> init() async {
     ),
   );
 
+  /// 0- App cubit
+
+  // Bloc
+  sl.registerLazySingleton<AppCubit>(() {
+    bool? initialIsDarkTheme;
+    final Either<Failure, dynamic> result = sl<CacheHelper>().getData(
+      key: sl<CacheHelper>().isDarkKey,
+    );
+
+    result.fold(
+      (_) {
+        initialIsDarkTheme = false;
+      },
+      (isDarkBoolValue) {
+        initialIsDarkTheme = isDarkBoolValue;
+      },
+    );
+
+    final bool initialIsPhoneWidth = 1.sw < 528;
+    return AppCubit(
+      likeUseCase: sl<LikeUseCase>(),
+      unlikeUseCase: sl<UnlikeUseCase>(),
+      initialIsDarkTheme: initialIsDarkTheme!,
+      initialIsPhoneWidth: initialIsPhoneWidth,
+    );
+  });
+
+  // UseCases
+  sl.registerLazySingleton<LikeUseCase>(
+    () => LikeUseCase(
+      repositoryAbstraction: sl<LikeAndDislikeRepositoryAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<UnlikeUseCase>(
+    () => UnlikeUseCase(
+      repositoryAbstraction: sl<LikeAndDislikeRepositoryAbstraction>(),
+    ),
+  );
+
+  // Repository
+  sl.registerLazySingleton<LikeAndDislikeRepositoryAbstraction>(
+    () => LikeAndDislikeRepositoryImplementation(
+      likeAndDislikeRemoteDataSourceAbstraction:
+          sl<LikeAndDislikeRemoteDataSourceAbstraction>(),
+    ),
+  );
+
+  // DataSources
+  sl.registerLazySingleton<LikeAndDislikeRemoteDataSourceAbstraction>(
+    () => LikeAndDislikeRemoteDataSourceImplementation(
+      likeHelper: sl<LikeHelper>(),
+      unlikeHelper: sl<UnlikeHelper>(),
+    ),
+  );
+
+  sl.registerLazySingleton<LikeHelper>(() => LikeHelper(dio: sl<Dio>()));
+  sl.registerLazySingleton<UnlikeHelper>(() => UnlikeHelper(dio: sl<Dio>()));
+
+  sl.registerLazySingleton<AddOfferToCartUseCase>(
+    () => AddOfferToCartUseCase(
+      repositoryAbstraction: sl<AddToCartRepositoryAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<AddProductToCartUseCase>(
+    () => AddProductToCartUseCase(
+      repositoryAbstraction: sl<AddToCartRepositoryAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<CheckCartOfferExistenceUseCase>(
+    () => CheckCartOfferExistenceUseCase(
+      repositoryAbstraction: sl<AddToCartRepositoryAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<CheckCartProductExistenceUseCase>(
+    () => CheckCartProductExistenceUseCase(
+      repositoryAbstraction: sl<AddToCartRepositoryAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<CheckOfferExistenceUseCase>(
+    () => CheckOfferExistenceUseCase(
+      repositoryAbstraction: sl<AddToCartRepositoryAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<CheckProductExistenceUseCase>(
+    () => CheckProductExistenceUseCase(
+      repositoryAbstraction: sl<AddToCartRepositoryAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<IncreaseCartOfferQuantityUseCase>(
+    () => IncreaseCartOfferQuantityUseCase(
+      repositoryAbstraction: sl<AddToCartRepositoryAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<IncreaseCartProductQuantityUseCase>(
+    () => IncreaseCartProductQuantityUseCase(
+      repositoryAbstraction: sl<AddToCartRepositoryAbstraction>(),
+    ),
+  );
+
+  sl.registerLazySingleton<AddToCartHelper>(
+    () => AddToCartHelper(dio: sl<Dio>()),
+  );
+
+  // 1- Splash
+  sl.registerFactory<SplashCubit>(
+    () => SplashCubit(
+      refreshTokenUseCase: sl<RefreshTokenUseCase>(),
+      getUserUseCase: sl<GetUserUseCase>(),
+      getLikesUseCase: sl<GetLikesUseCase>(),
+    ),
+  );
+
+  // UseCases
+  sl.registerLazySingleton<GetUserUseCase>(
+    () => GetUserUseCase(repoAbstraction: sl<GetUserRepoAbstraction>()),
+  );
+  sl.registerLazySingleton<GetLikesUseCase>(
+    () => GetLikesUseCase(repoAbstraction: sl<GetLikesRepoAbstraction>()),
+  );
+
+  // Repository
+  sl.registerLazySingleton<GetUserRepoAbstraction>(
+    () => GetUserRepoImplementation(
+      remoteDataSourceAbstraction: sl<GetUserRemoteDataSourceAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<GetLikesRepoAbstraction>(
+    () => GetLikesRepoImplementation(
+      remoteDataSourceAbstraction: sl<GetLikesRemoteDataSourceAbstraction>(),
+    ),
+  );
+
+  // DataSources
+  sl.registerLazySingleton<GetUserRemoteDataSourceAbstraction>(
+    () => GetUserRemoteDataSourceImplementation(
+      getUserHelper: sl<GetUserHelper>(),
+    ),
+  );
+  sl.registerLazySingleton<GetLikesRemoteDataSourceAbstraction>(
+    () => GetLikesRemoteDataSourceImplementation(
+      getLikesHelper: sl<GetLikesHelper>(),
+    ),
+  );
+
+  sl.registerLazySingleton<GetUserHelper>(() => GetUserHelper(dio: sl<Dio>()));
+  sl.registerLazySingleton<GetLikesHelper>(
+    () => GetLikesHelper(dio: sl<Dio>()),
+  );
+
+  // 2- register cubit
+
+  sl.registerFactory<RegisterCubit>(
+    () => RegisterCubit(
+      deleteAuthAccountUseCase: sl<DeleteAuthAccountUseCase>(),
+      deleteImageUseCase: sl<DeleteImageUseCase>(),
+      loginWithEmailAndPasswordUseCase: sl<LoginWithEmailAndPasswordUseCase>(),
+      getUserUseCase: sl<GetUserUseCase>(),
+      getLikesUseCase: sl<GetLikesUseCase>(),
+    ),
+  );
+
+  sl.registerFactory<CreateAccountCubit>(
+    () => CreateAccountCubit(createAccountUseCase: sl<CreateAccountUseCase>()),
+  );
+
+  // UseCases
+  sl.registerLazySingleton<CreateAccountUseCase>(
+    () => CreateAccountUseCase(
+      repoAbstraction: sl<CreateAccountRepoAbstraction>(),
+    ),
+  );
+
+  // Repository
+  sl.registerLazySingleton<CreateAccountRepoAbstraction>(
+    () => CreateAccountRepoImplementation(
+      remoteDataSourceAbstraction:
+          sl<CreateAccountRemoteDataSourceAbstraction>(),
+    ),
+  );
+
+  // DataSources
+  sl.registerLazySingleton<CreateAccountRemoteDataSourceAbstraction>(
+    () => CreateAccountRemoteDataSourceImplementation(
+      createAccountHelper: sl<CreateAccountHelper>(),
+    ),
+  );
+
+  sl.registerLazySingleton<CreateAccountHelper>(
+    () => CreateAccountHelper(dio: sl<Dio>()),
+  );
+
+  // 3- Forget password
+
+  sl.registerFactory<ForgetPasswordCubit>(() => ForgetPasswordCubit());
+
+  // 4- Payment pin
+
+  sl.registerFactory<PaymentPinCubit>(
+    () => PaymentPinCubit(setPinUseCase: sl<SetPinUseCase>()),
+  );
+
+  // UseCases
+  sl.registerLazySingleton<SetPinUseCase>(
+    () => SetPinUseCase(repoAbstraction: sl<SetPinRepoAbstraction>()),
+  );
+
+  // Repository
+  sl.registerLazySingleton<SetPinRepoAbstraction>(
+    () => SetPinRepoImplementation(
+      remoteDataSourceAbstraction: sl<SetPinRemoteDataSourceAbstraction>(),
+    ),
+  );
+
+  // DataSources
+  sl.registerLazySingleton<SetPinRemoteDataSourceAbstraction>(
+    () =>
+        SetPinRemoteDataSourceImplementation(setPinHelper: sl<SetPinHelper>()),
+  );
+
+  sl.registerLazySingleton<SetPinHelper>(() => SetPinHelper(dio: sl<Dio>()));
+
+  // 5- remind me
+
+  sl.registerFactory<RemindMeCubit>(
+    () => RemindMeCubit(
+      refreshTokenUseCase: sl<RefreshTokenUseCase>(),
+      getUserUseCase: sl<GetUserUseCase>(),
+      getLikesUseCase: sl<GetLikesUseCase>(),
+    ),
+  );
+
+  // 6- reset password
+
+  sl.registerFactory<ResetPasswordCubit>(
+    () => ResetPasswordCubit(
+      sendResetPasswordEmailUseCase: sl<SendResetPasswordEmailUseCase>(),
+    ),
+  );
+
+  sl.registerFactory<BrandItemsCubit>(
+    () => BrandItemsCubit(
+      getCategoriesUseCase: sl<GetCategoriesUseCase>(),
+      getCategoryProductsUseCase: sl<GetCategoryProductsUseCase>(),
+      loadMoreCategoryProductsUseCase: sl<LoadMoreCategoryProductsUseCase>(),
+      getBrandOffersUseCase: sl<GetBrandOffersUseCase>(),
+      loadMoreBrandOffersUseCase: sl<LoadMoreBrandOffersUseCase>(),
+      getSearchedProductsAndOffersUseCase:
+          sl<GetSearchedProductsAndOffersUseCase>(),
+    ),
+  );
+
+  sl.registerFactory<BrandsCubit>(
+    () => BrandsCubit(getBrandsUseCase: sl<GetBrandsUseCase>()),
+  );
+
+  // UseCases
+  sl.registerLazySingleton<GetBrandsUseCase>(
+    () => GetBrandsUseCase(
+      repositoryAbstraction: sl<BrandsRepositoryAbstraction>(),
+    ),
+  );
+
+  // Repository
+  sl.registerLazySingleton<BrandsRepositoryAbstraction>(
+    () => BrandsRepositoryImplementation(
+      brandsRemoteDataSourceAbstraction:
+          sl<BrandsRemoteDataSourceAbstraction>(),
+    ),
+  );
+
+  // DataSources
+  sl.registerLazySingleton<BrandsRemoteDataSourceAbstraction>(
+    () => BrandsRemoteDataSourceImplementation(
+      getBrandsHelper: sl<GetBrandsHelper>(),
+    ),
+  );
+
+  sl.registerLazySingleton<GetBrandsHelper>(
+    () => GetBrandsHelper(dio: sl<Dio>()),
+  );
+
+  sl.registerFactory<CartCubit>(
+    () => CartCubit(
+      getCartItemsUseCase: sl<GetCartItemsUseCase>(),
+      removeItemFromCartUseCase: sl<RemoveItemFromCartUseCase>(),
+    ),
+  );
+
+  // UseCases
+  sl.registerLazySingleton<GetCartItemsUseCase>(
+    () => GetCartItemsUseCase(
+      repositoryAbstraction: sl<CartRepositoryAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<RemoveItemFromCartUseCase>(
+    () => RemoveItemFromCartUseCase(
+      repositoryAbstraction: sl<CartRepositoryAbstraction>(),
+    ),
+  );
+
+  // Repository
+  sl.registerLazySingleton<CartRepositoryAbstraction>(
+    () => CartRepositoryImplementation(
+      remoteDataSourceAbstraction: sl<CartRemoteDataSourceAbstraction>(),
+    ),
+  );
+
+  // DataSources
+  sl.registerLazySingleton<CartRemoteDataSourceAbstraction>(
+    () => CartRemoteDataSourceImplementation(cartHelper: sl<CartHelper>()),
+  );
+
+  sl.registerLazySingleton<CartHelper>(() => CartHelper(dio: sl<Dio>()));
+
+  sl.registerFactory<EditProfileCubit>(
+    () => EditProfileCubit(submitEditUseCase: sl<SubmitEditUseCase>()),
+  );
+
+  // UseCases
+  sl.registerLazySingleton<SubmitEditUseCase>(
+    () => SubmitEditUseCase(
+      repositoryAbstraction: sl<EditProfileRepositoryAbstraction>(),
+    ),
+  );
+
+  // Repository
+  sl.registerLazySingleton<EditProfileRepositoryAbstraction>(
+    () => EditProfileRepositoryImplementation(
+      editProfileRemoteDataSourceAbstraction:
+          sl<EditProfileRemoteDataSourceAbstraction>(),
+    ),
+  );
+
+  // DataSources
+  sl.registerLazySingleton<EditProfileRemoteDataSourceAbstraction>(
+    () => EditProfileRemoteDataSourceImplementation(
+      submitEditHelper: sl<SubmitEditHelper>(),
+    ),
+  );
+
+  sl.registerLazySingleton<SubmitEditHelper>(
+    () => SubmitEditHelper(dio: sl<Dio>()),
+  );
+
+  sl.registerFactory<FavoriteCubit>(
+    () => FavoriteCubit(
+      getProductUseCase: sl<GetProductUseCase>(),
+      getOfferUseCase: sl<GetOfferUseCase>(),
+      deleteFakeLikeUseCase: sl<DeleteFakeLikeUseCase>(),
+    ),
+  );
+
+  // UseCases
+  sl.registerLazySingleton<GetProductUseCase>(
+    () => GetProductUseCase(
+      repositoryAbstraction: sl<FavoriteRepositoryAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<GetOfferUseCase>(
+    () => GetOfferUseCase(
+      repositoryAbstraction: sl<FavoriteRepositoryAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<DeleteFakeLikeUseCase>(
+    () => DeleteFakeLikeUseCase(
+      repositoryAbstraction: sl<FavoriteRepositoryAbstraction>(),
+    ),
+  );
+
+  // Repository
+  sl.registerLazySingleton<FavoriteRepositoryAbstraction>(
+    () => FavoriteRepositoryImplementation(
+      remoteDataSourceAbstraction: sl<FavoriteRemoteDataSourceAbstraction>(),
+    ),
+  );
+
+  // DataSources
+  sl.registerLazySingleton<FavoriteRemoteDataSourceAbstraction>(
+    () => FavoriteRemoteDataSourceImplementation(
+      favouriteHelper: sl<FavouriteHelper>(),
+    ),
+  );
+
+  sl.registerLazySingleton<FavouriteHelper>(
+    () => FavouriteHelper(dio: sl<Dio>()),
+  );
+
   // Helpers
   sl.registerLazySingleton<PermissionHandlerService>(
     () => PermissionHandlerService(),
-  );
-  sl.registerLazySingleton<LocationHelper>(
-    () => LocationHelper(
-      getCurrentPosition: () =>
-          Geolocator.getCurrentPosition().timeout(const Duration(seconds: 25)),
-    ),
   );
   sl.registerLazySingleton<GetUserCurrentPositionHelper>(() {
     return GetUserCurrentPositionHelper(

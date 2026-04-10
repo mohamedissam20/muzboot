@@ -7,10 +7,10 @@ import '../../../../../shared/app_constants.dart';
 import '../../../../../shared/failures/failure_abstract_class.dart';
 import '../../../../../shared/shared_entities_and_models/partition/partition_entity.dart';
 import '../../../../../shared/shared_entities_and_models/brand/brand_entity.dart';
-import '../../domain/use_cases/get_user_brands_use_case.dart';
+import '../../domain/use_cases/get_brands_use_case.dart';
 
-class BrandsCubit extends Cubit<BrandsStates>{
-  final GetUserBrandsUseCase getBrandsUseCase;
+class BrandsCubit extends Cubit<BrandsStates> {
+  final GetBrandsUseCase getBrandsUseCase;
   BrandsCubit({required this.getBrandsUseCase}) : super(BrandsStates.initial());
 
   CancelToken? getBrandsCancelToken;
@@ -29,22 +29,29 @@ class BrandsCubit extends Cubit<BrandsStates>{
 
   List<BrandEntity> brands = [];
 
-  Future<void> getBrands({required PartitionEntity partitionEntity})async{
+  Future<void> getBrands({required PartitionEntity partitionEntity}) async {
     emit(state.copyWith(loadingState: Loading()));
 
     getBrandsCancelToken?.cancel();
     getBrandsCancelToken = CancelToken();
 
-    final Either<Failure,List<BrandEntity>> getBrandsResult = await getBrandsUseCase.call(accessToken: AppConstants.accessToken,partitionId: partitionEntity.partitionName,cancelToken: getBrandsCancelToken!);
+    final Either<Failure, List<BrandEntity>> getBrandsResult =
+        await getBrandsUseCase.call(
+          accessToken: AppConstants.accessToken,
+          partitionId: partitionEntity.partitionName,
+          cancelToken: getBrandsCancelToken!,
+        );
 
     return await getBrandsResult.fold(
-            (Failure failure){
-          return emit(state.copyWith(loadingState: FailureLoading(failure.message)));
-        },
-            (List<BrandEntity> brandsResult)async{
-          brands = brandsResult;
-          return emit(state.copyWith(loadingState: SuccessfulLoading()));
-        }
+      (Failure failure) {
+        return emit(
+          state.copyWith(loadingState: FailureLoading(failure.message)),
+        );
+      },
+      (List<BrandEntity> brandsResult) async {
+        brands = brandsResult;
+        return emit(state.copyWith(loadingState: SuccessfulLoading()));
+      },
     );
   }
 }

@@ -3,8 +3,8 @@ import 'package:shopping/user/features/authentication/create_account/presentatio
 import 'package:shopping/user/features/authentication/create_account/presentation/screen/create_account_screen.dart';
 import 'package:shopping/user/features/authentication/forget_password/controller/forget_password_cubit.dart';
 import 'package:shopping/user/features/authentication/forget_password/screen/forget_password_screen.dart';
-import 'package:shopping/user/features/authentication/payment_pin/controller/payment_pin_cubit.dart';
-import 'package:shopping/user/features/authentication/payment_pin/screen/payment_pin_screen.dart';
+import 'package:shopping/user/features/authentication/payment_pin/presentation/controller/payment_pin_cubit.dart';
+import 'package:shopping/user/features/authentication/payment_pin/presentation/screen/payment_pin_screen.dart';
 import 'package:shopping/user/features/authentication/register/controller/register_cubit.dart';
 import 'package:shopping/user/features/authentication/register/screen/register_screen.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

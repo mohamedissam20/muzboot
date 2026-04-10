@@ -1,4 +1,4 @@
-import 'package:shopping/user/core/app_cubit/presentation/controller/app_cubit.dart';
+import 'package:shopping/user/core/app_cubit/app_cubit.dart';
 import 'package:shopping/shared/services/secure_storage_helper.dart';
 import 'package:shopping/user/core/shared_entities_and_models/user/user_entity.dart';
 import 'package:shopping/user/injection_container.dart' as user_di;

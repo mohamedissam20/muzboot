@@ -1,4 +1,4 @@
-abstract class ServerEndPoints{
+abstract class ServerEndPoints {
   static const String usersCollection = 'USERS';
   static const String bannersCollection = 'banners';
   static const String partitionsCollection = 'partitions';
@@ -13,7 +13,7 @@ abstract class ServerEndPoints{
   static const String supabaseUrl = "https://lqvuynmnfdlmgieuzrls.supabase.co";
   static const String supabaseBucketName = "furniture-1a005.appspot.com";
   static const String productImageEndPoint = "product_image_end_point";
-  static const String userImageEndPoint = "user_image_end_point";
+  static const String userImageEndPoint = "users_images";
   static const String userImageFolder = "profile_picture";
   static const String partitionsImagesFolder = "partitions_images";
   static const String brandsImagesFolder = "brands_images";

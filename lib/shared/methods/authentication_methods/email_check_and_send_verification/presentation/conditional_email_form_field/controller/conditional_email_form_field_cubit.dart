@@ -7,10 +7,12 @@ import '../../../../../../failures/failure_abstract_class.dart';
 import '../../../domain/use_cases/check_email_existence_use_case.dart';
 import 'conditional_email_form_field_states.dart';
 
-class ConditionalEmailFormFieldCubit extends Cubit<ConditionalEmailFormFieldStates> {
+class ConditionalEmailFormFieldCubit
+    extends Cubit<ConditionalEmailFormFieldStates> {
   final CheckEmailExistenceUseCase checkEmailExistenceUseCase;
 
-  ConditionalEmailFormFieldCubit({required this.checkEmailExistenceUseCase}) : super(ConditionalEmailFormFieldStates.initial());
+  ConditionalEmailFormFieldCubit({required this.checkEmailExistenceUseCase})
+    : super(ConditionalEmailFormFieldStates.initial());
 
   GlobalKey<FormState> formKey = GlobalKey<FormState>();
   TextEditingController controller = TextEditingController();
@@ -58,13 +60,20 @@ class ConditionalEmailFormFieldCubit extends Cubit<ConditionalEmailFormFieldStat
     });
   }
 
-  Future<bool> isEmailExists({required VoidCallback startVerifying,required bool isEmailShouldBeExists}) async {
+  Future<bool> isEmailExists({
+    required VoidCallback startVerifying,
+    required bool isEmailShouldBeExists,
+  }) async {
     if (formKey.currentState != null) {
       if (formKey.currentState!.validate()) {
         startVerifying();
         checkEmailExistenceCancelToken = CancelToken();
 
-        final Either<Failure, bool> checkResult = await checkEmailExistenceUseCase.call(email: controller.text.trim(), cancelToken: checkEmailExistenceCancelToken!);
+        final Either<Failure, bool> checkResult =
+            await checkEmailExistenceUseCase.call(
+              email: controller.text.trim(),
+              cancelToken: checkEmailExistenceCancelToken!,
+            );
 
         return checkResult.fold(
           (Failure failure) {
@@ -73,7 +82,7 @@ class ConditionalEmailFormFieldCubit extends Cubit<ConditionalEmailFormFieldStat
           },
           (bool isExisted) {
             if (isExisted) {
-              if(isEmailShouldBeExists){
+              if (!isEmailShouldBeExists) {
                 isExistsEmail = true;
                 if (!formKey.currentState!.validate()) {
                   onSubmitInvalidForm();
@@ -81,7 +90,7 @@ class ConditionalEmailFormFieldCubit extends Cubit<ConditionalEmailFormFieldStat
               }
               return true;
             } else {
-              if(!isEmailShouldBeExists){
+              if (isEmailShouldBeExists) {
                 isExistsEmail = false;
                 if (!formKey.currentState!.validate()) {
                   onSubmitInvalidForm();

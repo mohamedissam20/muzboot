@@ -5,9 +5,19 @@ import 'package:shopping/shared/failures/failure_abstract_class.dart';
 
 import '../../../../../shared/shared_entities_and_models/item/offer_or_product_abstract_class.dart';
 
-class LikeUseCase{
+class LikeUseCase {
   final LikeAndDislikeRepositoryAbstraction repositoryAbstraction;
   const LikeUseCase({required this.repositoryAbstraction});
 
-  Future<Either<Failure,Unit>> call({required String accessToken,required String userId,required OfferOrProductAbstractClass item,required CancelToken cancelToken})=> repositoryAbstraction.like(accessToken: accessToken,userId: userId,item: item, cancelToken: cancelToken);
+  Future<Either<Failure, Unit>> call({
+    required String accessToken,
+    required String userId,
+    required OfferOrProductAbstractClass item,
+    required CancelToken cancelToken,
+  }) => repositoryAbstraction.like(
+    accessToken: accessToken,
+    userId: userId,
+    item: item,
+    cancelToken: cancelToken,
+  );
 }

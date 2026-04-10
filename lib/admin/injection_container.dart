@@ -11,9 +11,18 @@ import 'package:shopping/admin/features/add_product/presentation/controller/add_
 import 'package:shopping/admin/features/create_brand/domain/use_cases/create_brand_use_case.dart';
 import 'package:shopping/admin/features/create_brand/presentation/controller/create_brand_cubit.dart';
 import 'package:shopping/admin/features/submit_offer/data/data_source/submit_offer_remote_data_source_implementation.dart';
+import 'package:shopping/shared/methods/authentication_methods/deletes/data/data_source/deletes_remote_data_source_abstraction.dart';
+import 'package:shopping/shared/methods/authentication_methods/deletes/data/data_source/deletes_remote_data_source_implementation.dart';
+import 'package:shopping/shared/methods/authentication_methods/deletes/data/repository_implementation/deletes_repo_implementation.dart';
+import 'package:shopping/shared/methods/authentication_methods/deletes/domain/repository_abstraction/deletes_repo_abstraction.dart';
+import 'package:shopping/shared/methods/authentication_methods/deletes/domain/use_cases/delete_auth_account_use_case.dart';
+import 'package:shopping/shared/methods/authentication_methods/deletes/domain/use_cases/delete_document_use_case.dart';
+import 'package:shopping/shared/methods/authentication_methods/deletes/domain/use_cases/delete_image_use_case.dart';
+import 'package:shopping/shared/methods/authentication_methods/deletes/network/deletes_helper.dart';
 import 'package:shopping/shared/methods/authentication_methods/email_check_and_send_verification/data/data_source/email_check_and_send_verification_remote_data_source_implementation.dart';
 import 'package:shopping/shared/methods/authentication_methods/email_check_and_send_verification/data/repository_implementation/email_check_and_send_verification_repository_implementation.dart';
 import 'package:shopping/shared/methods/authentication_methods/email_check_and_send_verification/domain/use_cases/check_email_existence_use_case.dart';
+import 'package:shopping/shared/methods/authentication_methods/email_check_and_send_verification/presentation/check_email/controller/check_email_cubit.dart';
 import 'package:shopping/shared/methods/authentication_methods/phone_check_and_send_verification/data/data_source/phone_check_and_send_verification_remote_data_source_abstraction.dart';
 import 'package:shopping/shared/methods/authentication_methods/phone_check_and_send_verification/data/data_source/phone_check_and_send_verification_remote_data_source_implementation.dart';
 import 'package:shopping/shared/methods/authentication_methods/phone_check_and_send_verification/data/repository_implementation/phone_check_and_send_verification_repository_implementation.dart';
@@ -24,6 +33,7 @@ import 'package:shopping/shared/methods/authentication_methods/login_with_email_
 import 'package:shopping/shared/methods/authentication_methods/login_with_email_and_password/domain/repository_abstraction/login_with_email_and_password_repo_abstraction.dart';
 import 'package:shopping/shared/methods/authentication_methods/login_with_email_and_password/domain/use_cases/login_with_email_and_password_use_case.dart';
 import 'package:shopping/shared/methods/authentication_methods/login_with_email_and_password/network/login_helper.dart';
+import 'package:shopping/shared/methods/authentication_methods/phone_check_and_send_verification/presentation/check_phone/controller/check_phone_cubit.dart';
 import 'package:shopping/shared/methods/brand_methods/get_brand_offers/data/data_source/get_brand_offers_remote_data_source_abstraction.dart';
 import 'package:shopping/shared/methods/brand_methods/get_brand_offers/data/data_source/get_brand_offers_remote_data_source_implementation.dart';
 import 'package:shopping/shared/methods/brand_methods/get_brand_offers/data/repository_implementation/get_brand_offers_repo_implementation.dart';
@@ -126,6 +136,12 @@ Future<void> init() async {
 
   /// 1- Email Check And Send Verification
 
+  sl.registerFactory<CheckMailCubit>(
+    () => CheckMailCubit(
+      sendEmailVerificationUseCase: sl<SendEmailVerificationUseCase>(),
+    ),
+  );
+
   sl.registerLazySingleton<CheckEmailExistenceUseCase>(
     () => CheckEmailExistenceUseCase(
       repoAbstraction: sl<EmailCheckAndSendVerificationRepositoryAbstraction>(),
@@ -214,6 +230,12 @@ Future<void> init() async {
 
   /// 4-Phone Check And Send Verification
 
+  sl.registerFactory<CheckPhoneCubit>(
+    () => CheckPhoneCubit(
+      sendWhatsappVerificationUseCase: sl<SendPhoneVerificationUseCase>(),
+    ),
+  );
+
   sl.registerLazySingleton<SendPhoneVerificationUseCase>(
     () => SendPhoneVerificationUseCase(
       repoAbstraction: sl<PhoneCheckAndSendVerificationRepositoryAbstraction>(),
@@ -244,6 +266,35 @@ Future<void> init() async {
   sl.registerLazySingleton<PhoneCheckAndSendVerificationHelper>(
     () => PhoneCheckAndSendVerificationHelper(dio: sl<Dio>()),
   );
+
+  /// 5- Deletes
+
+  sl.registerLazySingleton<DeleteAuthAccountUseCase>(
+    () =>
+        DeleteAuthAccountUseCase(repoAbstraction: sl<DeletesRepoAbstraction>()),
+  );
+
+  sl.registerLazySingleton<DeleteImageUseCase>(
+    () => DeleteImageUseCase(repoAbstraction: sl<DeletesRepoAbstraction>()),
+  );
+
+  sl.registerLazySingleton<DeleteDocumentUseCase>(
+    () => DeleteDocumentUseCase(repoAbstraction: sl<DeletesRepoAbstraction>()),
+  );
+
+  sl.registerLazySingleton<DeletesRepoAbstraction>(
+    () => DeletesRepoImplementation(
+      remoteDataSourceAbstraction: sl<DeletesRemoteDataSourceAbstraction>(),
+    ),
+  );
+
+  sl.registerLazySingleton<DeletesRemoteDataSourceAbstraction>(
+    () => DeletesRemoteDataSourceImplementation(
+      deletesHelper: sl<DeletesHelper>(),
+    ),
+  );
+
+  sl.registerLazySingleton<DeletesHelper>(() => DeletesHelper(dio: sl<Dio>()));
 
   /// BRAND METHODS
 
