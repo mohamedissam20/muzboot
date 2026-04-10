@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:shopping/admin/core/routes.dart';
+import 'package:shopping/admin/core/routes.dart' as admin_routes;
+import 'package:shopping/user/core/routes.dart' as user_routes;
 import 'package:shopping/shared/components/shared_button.dart';
 import 'package:shopping/shared/features/phone_check_and_send_verification/presentation/phone_form_field/phone_form_field.dart';
 import 'package:shopping/shared/features/phone_check_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_cubit.dart';
@@ -10,7 +11,12 @@ import 'package:shopping/shared/features/phone_check_and_send_verification/prese
 
 class PhoneFormFieldWithVerificationButton extends StatelessWidget {
   final PhoneFormFieldWithVerificationButtonCubit cubit;
-  const PhoneFormFieldWithVerificationButton({super.key, required this.cubit});
+  final bool isUserApp;
+  const PhoneFormFieldWithVerificationButton({
+    super.key,
+    required this.cubit,
+    required this.isUserApp,
+  });
 
   @override
   Widget build(BuildContext navigatorContext) {
@@ -28,7 +34,9 @@ class PhoneFormFieldWithVerificationButton extends StatelessWidget {
                 ) async {
                   if (state is VerifyPhoneState) {
                     final result = await navigatorContext.push(
-                      Routes.checkPhoneScreen,
+                      isUserApp
+                          ? user_routes.Routes.checkPhoneScreen
+                          : admin_routes.Routes.checkPhoneScreen,
                       extra: cubit.phoneFormFieldCubit.theCompletePhoneNumber,
                     );
 
