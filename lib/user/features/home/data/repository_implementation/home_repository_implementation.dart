@@ -1,17 +1,13 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
-import 'package:shopping/shared/shared_entities_and_models/address_headers/address_headers_abstract_class.dart';
+import 'package:shopping/shared/shared_entities_and_models/item/real_values_abstract_class.dart';
 
 import '../../../../../shared/failures/failure_mapper.dart';
-import '../../../../../shared/shared_entities_and_models/address_headers/offer/offer_address_headers_model.dart';
-import '../../../../../shared/shared_entities_and_models/address_headers/product/product_address_headers_model.dart';
-import '../../../../../shared/shared_entities_and_models/address_headers/offer/offer_address_headers_entity.dart';
-import '../../../../../shared/shared_entities_and_models/address_headers/product/product_address_headers_entity.dart';
-import '../../../../../shared/shared_entities_and_models/banner/banner_entity.dart';
+import '../../../../../shared/shared_entities_and_models/banner/banners_with_real_offer_values.dart';
 import '../../../../../shared/shared_entities_and_models/partition/partition_entity.dart';
 import '../../domain/repository_abstraction/home_repository_abstraction.dart';
-import '../data_source/remote_data_source_abstraction.dart';
+import '../data_source/home_remote_data_source_abstraction.dart';
 
 class HomeRepositoryImplementation implements HomeRepositoryAbstraction {
   final HomeRemoteDataSourceAbstraction homeRemoteDataSourceAbstraction;
@@ -21,23 +17,17 @@ class HomeRepositoryImplementation implements HomeRepositoryAbstraction {
   });
 
   @override
-  Future<Either<Failure, List<BannerEntity>>> getBanners({
+  Future<Either<Failure, List<BannersWithRealOfferValues>>> getBanners({
     required String? accessToken,
     required CancelToken cancelToken,
   }) async {
     try {
-      final List<BannerEntity> result = await homeRemoteDataSourceAbstraction
-          .getBanners(accessToken: accessToken, cancelToken: cancelToken);
-      return Right(
-        result
-            .map(
-              (banner) => BannerEntity(
-                bannerImage: banner.bannerImage,
-                bannerOffer: banner.bannerOffer,
-              ),
-            )
-            .toList(),
-      );
+      final List<BannersWithRealOfferValues> result =
+          await homeRemoteDataSourceAbstraction.getBanners(
+            accessToken: accessToken,
+            cancelToken: cancelToken,
+          );
+      return Right(result);
     } on Exception catch (e) {
       return Left(FailureMapper.fromException(e));
     }
@@ -68,36 +58,17 @@ class HomeRepositoryImplementation implements HomeRepositoryAbstraction {
   }
 
   @override
-  Future<Either<Failure, List<AddressHeadersAbstractClass>>> getTopRated({
+  Future<Either<Failure, List<RealValuesAbstractClass>>> getTopRated({
     required String? accessToken,
     required CancelToken cancelToken,
   }) async {
     try {
-      final List<AddressHeadersAbstractClass> result =
+      final List<RealValuesAbstractClass> result =
           await homeRemoteDataSourceAbstraction.getTopRated(
             accessToken: accessToken,
             cancelToken: cancelToken,
           );
-      return Right(
-        result.map((item) {
-          if (item is OfferAddressHeadersModel) {
-            return OfferAddressHeadersEntity(
-              offerPartition: item.offerPartition,
-              offerBrand: item.offerBrand,
-              offerId: item.offerId,
-            );
-          } else if (item is ProductAddressHeadersModel) {
-            return ProductAddressHeadersEntity(
-              productPartition: item.productPartition,
-              productBrand: item.productBrand,
-              productId: item.productId,
-              productCategory: item.productCategory,
-            );
-          } else {
-            throw ArgumentError("Unknown element type: ${item.runtimeType}");
-          }
-        }).toList(),
-      );
+      return Right(result);
     } on Exception catch (e) {
       return Left(FailureMapper.fromException(e));
     }

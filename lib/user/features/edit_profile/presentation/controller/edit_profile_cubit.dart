@@ -85,15 +85,26 @@ class EditProfileCubit extends Cubit<EditProfileStates> {
   }
 
   bool canNotSaveCheck() {
-    return firstnameFormFieldCubit.controller.text.trim() ==
-            Constants.user!.firstname &&
-        lastnameFormFieldCubit.controller.text.trim() ==
-            Constants.user!.lastname &&
-        state.isPhoneVerifyingDisabled &&
-        phoneFormFieldCubit.theCompletePhoneNumber == Constants.user!.phone &&
-        newPin == null &&
-        state.croppedImage == null &&
-        image == Constants.user!.image;
+    final bool c1 = firstnameFormFieldCubit.controller.text.trim() == Constants.user!.firstname;
+    final bool c2 = lastnameFormFieldCubit.controller.text.trim() == Constants.user!.lastname;
+    final bool c3 = state.isPhoneVerifyingDisabled;
+    final bool c4 = phoneFormFieldCubit.theCompletePhoneNumber == Constants.user!.phone;
+    final bool c5 = newPin == null;
+    final bool c6 = state.croppedImage == null;
+    final bool c7 = image == Constants.user!.image;
+
+    print('--- canNotSaveCheck ---');
+    print('1. firstname unchanged: $c1 (current: "${firstnameFormFieldCubit.controller.text.trim()}", saved: "${Constants.user!.firstname}")');
+    print('2. lastname unchanged: $c2 (current: "${lastnameFormFieldCubit.controller.text.trim()}", saved: "${Constants.user!.lastname}")');
+    print('3. isPhoneVerifyingDisabled: $c3 (current: ${state.isPhoneVerifyingDisabled})');
+    print('4. phone unchanged: $c4 (current: "${phoneFormFieldCubit.theCompletePhoneNumber}", saved: "${Constants.user!.phone}")');
+    print('5. newPin == null: $c5 (current newPin: $newPin)');
+    print('6. croppedImage == null: $c6');
+    print('7. image unchanged: $c7 (current image: $image, saved: ${Constants.user!.image})');
+    print('Overall result (all true? -> Cannot Save): ${c1 && c2 && c3 && c4 && c5 && c6 && c7}');
+    print('-----------------------');
+
+    return c1 && c2 && c3 && c4 && c5 && c6 && c7;
   }
 
   void setPhoto(File? file) {
@@ -146,27 +157,6 @@ class EditProfileCubit extends Cubit<EditProfileStates> {
         startLoading: false,
         isPhoneVerifyingDisabled: true,
         canSave: true,
-      ),
-    );
-  }
-
-  void setCanSaveValue({required bool value}) {
-    emit(state.copyWith(canSave: value));
-  }
-
-  void setPhoneVerifyingButtonValue({required bool value}) {
-    emit(
-      state.copyWith(
-        isPhoneVerifyingDisabled: value,
-        isPhoneVerifiedIndexForUi: value == false
-            ? false
-            : (phoneFormFieldCubit.theCompletePhoneNumber ==
-                      Constants.user!.phone ||
-                  verifiedPhones.contains(
-                    phoneFormFieldCubit.theCompletePhoneNumber,
-                  ))
-            ? true
-            : false,
       ),
     );
   }

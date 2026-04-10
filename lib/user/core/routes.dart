@@ -759,7 +759,7 @@ class Routes {
               transitionDuration: const Duration(milliseconds: 300),
               key: state.pageKey,
               child: BlocProvider(
-                create: (_) => user_di.sl<EditProfileCubit>(),
+                create: (_) => user_di.sl<EditProfileCubit>()..start(),
                 child: EditProfileScreen(),
               ),
               transitionsBuilder:

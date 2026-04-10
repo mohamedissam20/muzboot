@@ -131,6 +131,7 @@ class SplashCubit extends Cubit<SplashStates> {
 
     final userEntity = getUserResult.getOrElse(() => throw Exception());
     Constants.user = userEntity;
+    print("userEntity: $userEntity");
 
     /// =========================================================
     /// 7️⃣ Get Likes

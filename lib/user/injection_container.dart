@@ -107,6 +107,8 @@ import 'package:shopping/user/core/features/add_to_cart/domain/use_cases/check_p
 import 'package:shopping/user/core/features/add_to_cart/domain/use_cases/increase_cart_offer_quantity_use_case.dart';
 import 'package:shopping/user/core/features/add_to_cart/domain/use_cases/increase_cart_product_quantity_use_case.dart';
 import 'package:shopping/user/core/features/add_to_cart/network/add_to_cart_helper.dart';
+import 'package:shopping/user/core/features/add_to_cart/presentation/select_item/offer/controller/select_offer_cubit.dart';
+import 'package:shopping/user/core/features/add_to_cart/presentation/select_item/product/controller/select_product_cubit.dart';
 import 'package:shopping/user/core/methods/get_user_data/data/data_source/get_user_data_remote_data_source_abstraction.dart';
 import 'package:shopping/user/core/methods/get_user_data/data/data_source/get_user_data_remote_data_source_implementation.dart';
 import 'package:shopping/user/core/methods/get_user_data/data/repository_implementation/get_user_data_repository_implementation.dart';
@@ -181,6 +183,16 @@ import 'package:shopping/user/features/favorite/domain/use_cases/get_offer_use_c
 import 'package:shopping/user/features/favorite/domain/use_cases/get_product_use_case.dart';
 import 'package:shopping/user/features/favorite/network/favourite_helper.dart';
 import 'package:shopping/user/features/favorite/presentation/controller/favorite_cubit.dart';
+import 'package:shopping/user/features/home/data/data_source/home_remote_data_source_abstraction.dart';
+import 'package:shopping/user/features/home/data/data_source/home_remote_data_source_implementation.dart';
+import 'package:shopping/user/features/home/data/repository_implementation/home_repository_implementation.dart';
+import 'package:shopping/user/features/home/domain/repository_abstraction/home_repository_abstraction.dart';
+import 'package:shopping/user/features/home/domain/use_cases/get_banners_use_case.dart';
+import 'package:shopping/user/features/home/domain/use_cases/get_partitions_use_case.dart';
+import 'package:shopping/user/features/home/domain/use_cases/get_top_rated_use_case.dart';
+import 'package:shopping/user/features/home/network/home_helper.dart';
+import 'package:shopping/user/features/home/presentation/controller/home_cubit.dart';
+import 'package:shopping/user/features/home_layout/controller/home_layout_cubit.dart';
 import 'package:shopping/user/features/splash/controller/splash_cubit.dart';
 
 final GetIt sl = GetIt.instance;
@@ -623,6 +635,26 @@ Future<void> init() async {
   sl.registerLazySingleton<LikeHelper>(() => LikeHelper(dio: sl<Dio>()));
   sl.registerLazySingleton<UnlikeHelper>(() => UnlikeHelper(dio: sl<Dio>()));
 
+  sl.registerFactory<SelectProductCubit>(
+    () => SelectProductCubit(
+      addProductToCartUseCase: sl<AddProductToCartUseCase>(),
+      checkCartProductExistenceUseCase: sl<CheckCartProductExistenceUseCase>(),
+      checkProductExistenceUseCase: sl<CheckProductExistenceUseCase>(),
+      increaseCartProductQuantityUseCase:
+          sl<IncreaseCartProductQuantityUseCase>(),
+    ),
+  );
+
+  sl.registerFactory<SelectOfferCubit>(
+    () => SelectOfferCubit(
+      addOfferToCartUseCase: sl<AddOfferToCartUseCase>(),
+      checkCartOfferExistenceUseCase: sl<CheckCartOfferExistenceUseCase>(),
+      checkOfferExistenceUseCase: sl<CheckOfferExistenceUseCase>(),
+      increaseCartOfferQuantityUseCase: sl<IncreaseCartOfferQuantityUseCase>(),
+      checkProductExistenceUseCase: sl<CheckProductExistenceUseCase>(),
+    ),
+  );
+
   sl.registerLazySingleton<AddOfferToCartUseCase>(
     () => AddOfferToCartUseCase(
       repositoryAbstraction: sl<AddToCartRepositoryAbstraction>(),
@@ -956,6 +988,54 @@ Future<void> init() async {
   });
   sl.registerLazySingleton<GetImagesHelper>(
     () => GetImagesHelper(permissionHandler: sl<PermissionHandlerService>()),
+  );
+
+  sl.registerFactory<HomeCubit>(
+    () => HomeCubit(
+      getBannersUseCase: sl<GetBannersUseCase>(),
+      getPartitionsUseCase: sl<GetPartitionsUseCase>(),
+      getTopRatedUseCase: sl<GetTopRatedUseCase>(),
+    ),
+  );
+
+  // UseCases
+  sl.registerLazySingleton<GetBannersUseCase>(
+    () => GetBannersUseCase(
+      repositoryAbstraction: sl<HomeRepositoryAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<GetPartitionsUseCase>(
+    () => GetPartitionsUseCase(
+      repositoryAbstraction: sl<HomeRepositoryAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<GetTopRatedUseCase>(
+    () => GetTopRatedUseCase(
+      repositoryAbstraction: sl<HomeRepositoryAbstraction>(),
+    ),
+  );
+
+  // Repository
+  sl.registerLazySingleton<HomeRepositoryAbstraction>(
+    () => HomeRepositoryImplementation(
+      homeRemoteDataSourceAbstraction: sl<HomeRemoteDataSourceAbstraction>(),
+    ),
+  );
+
+  // DataSources
+  sl.registerLazySingleton<HomeRemoteDataSourceAbstraction>(
+    () => HomeRemoteDataSourceImplementation(homeHelper: sl<HomeHelper>()),
+  );
+
+  sl.registerLazySingleton<HomeHelper>(() => HomeHelper(dio: sl<Dio>()));
+
+  sl.registerFactory<HomeLayoutCubit>(
+    () => HomeLayoutCubit(
+      refreshTokenUseCase: sl<RefreshTokenUseCase>(),
+      getUserUseCase: sl<GetUserUseCase>(),
+      getLikesUseCase: sl<GetLikesUseCase>(),
+      setUserLocationUseCase: sl<SetUserLocationUseCase>(),
+    ),
   );
 
   /// Core
