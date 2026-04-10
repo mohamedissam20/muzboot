@@ -26,16 +26,23 @@ import '../controller/edit_profile_states.dart';
 class BackModel extends Equatable {
   final bool startLoading;
   final bool canSave;
-  final bool isVerifingPhone;
+  final PhoneVerificationStatus phoneVerificationStatus;
+  final bool disablePhoneVerificationButton;
 
   const BackModel({
     required this.startLoading,
     required this.canSave,
-    required this.isVerifingPhone,
+    required this.phoneVerificationStatus,
+    required this.disablePhoneVerificationButton,
   });
 
   @override
-  List<Object?> get props => [startLoading, canSave, isVerifingPhone];
+  List<Object?> get props => [
+    startLoading,
+    canSave,
+    phoneVerificationStatus,
+    disablePhoneVerificationButton,
+  ];
 }
 
 class HomeLayoutValuesModel extends Equatable {
@@ -86,28 +93,39 @@ class EditProfileScreen extends StatelessWidget {
         selector: (EditProfileStates state) => BackModel(
           startLoading: state.startLoading,
           canSave: state.canSave,
-          isVerifingPhone: state.isPhoneVerifyingDisabled,
+          phoneVerificationStatus: state.phoneVerificationStatus,
+          disablePhoneVerificationButton: state.disablePhoneVerificationButton,
         ),
         builder: (BuildContext blocSelectorContext, BackModel backModel) {
+          final bool isVerifyingPhoneAndStartLoading =
+              backModel.startLoading ||
+              backModel.phoneVerificationStatus ==
+                  PhoneVerificationStatus.verifying;
+          final bool notLoadingAndNotVerifying =
+              !isVerifyingPhoneAndStartLoading;
           return BackScreen(
-            showBackDialog: backModel.canSave,
-            blockBackWhileLoading: backModel.startLoading,
+            showBackDialog:
+                backModel.canSave || !backModel.disablePhoneVerificationButton,
+            blockBackWhileLoading:
+                backModel.startLoading ||
+                backModel.phoneVerificationStatus ==
+                    PhoneVerificationStatus.verifying,
             child: Scaffold(
               appBar: AppBar(
                 leading: IconButton(
-                  onPressed: backModel.startLoading
+                  onPressed: isVerifyingPhoneAndStartLoading
                       ? null
                       : () async {
                           await handleBack(
                             navigationContext: navigationContext,
-                            showBackDialog: true,
+                            showBackDialog: isVerifyingPhoneAndStartLoading,
                           );
                         },
                   padding: EdgeInsetsDirectional.zero,
                   icon: Icon(
                     Icons.arrow_back_ios,
                     size: 24.r,
-                    color: backModel.startLoading
+                    color: isVerifyingPhoneAndStartLoading
                         ? ColorManager.grey(context: blocSelectorContext)
                         : ColorManager.themeReverseColor(
                             context: blocSelectorContext,
@@ -119,7 +137,7 @@ class EditProfileScreen extends StatelessWidget {
               body: Stack(
                 children: [
                   ConditionalBuilder(
-                    condition: backModel.startLoading,
+                    condition: isVerifyingPhoneAndStartLoading,
                     builder: (_) => const LinearProgressIndicator(),
                     fallback: (_) => const SizedBox.shrink(),
                   ),
@@ -152,7 +170,7 @@ class EditProfileScreen extends StatelessWidget {
                                       File? croppedImage,
                                     ) {
                                       return GestureDetector(
-                                        onTap: backModel.startLoading
+                                        onTap: isVerifyingPhoneAndStartLoading
                                             ? null
                                             : () {
                                                 showImagePickerOptions(
@@ -183,7 +201,7 @@ class EditProfileScreen extends StatelessWidget {
                                                         imageButtonBuilderContext,
                                                   ).copyWith(
                                                     color:
-                                                        backModel.startLoading
+                                                        isVerifyingPhoneAndStartLoading
                                                         ? ColorManager.grey(
                                                             context:
                                                                 imageButtonBuilderContext,
@@ -204,7 +222,7 @@ class EditProfileScreen extends StatelessWidget {
                                                         imageButtonBuilderContext,
                                                   ).copyWith(
                                                     color:
-                                                        backModel.startLoading
+                                                        isVerifyingPhoneAndStartLoading
                                                         ? ColorManager.grey(
                                                             context:
                                                                 imageButtonBuilderContext,
@@ -225,7 +243,8 @@ class EditProfileScreen extends StatelessWidget {
                                                   context:
                                                       imageButtonBuilderContext,
                                                 ).copyWith(
-                                                  color: backModel.startLoading
+                                                  color:
+                                                      isVerifyingPhoneAndStartLoading
                                                       ? ColorManager.grey(
                                                           context:
                                                               imageButtonBuilderContext,
@@ -315,7 +334,7 @@ class EditProfileScreen extends StatelessWidget {
                                     SizedBox(height: 8.h),
                                     NameFormField(
                                       cubit: cubit.firstnameFormFieldCubit,
-                                      isEnabled: !backModel.startLoading,
+                                      isEnabled: notLoadingAndNotVerifying,
                                       fieldLabel: "firstname",
                                     ),
                                     SizedBox(height: 8.h),
@@ -329,7 +348,7 @@ class EditProfileScreen extends StatelessWidget {
                                     SizedBox(height: 8.h),
                                     NameFormField(
                                       cubit: cubit.lastnameFormFieldCubit,
-                                      isEnabled: !backModel.startLoading,
+                                      isEnabled: notLoadingAndNotVerifying,
                                       fieldLabel: "lastname",
                                     ),
                                     SizedBox(height: 8.h),
@@ -352,7 +371,7 @@ class EditProfileScreen extends StatelessWidget {
                                   children: [
                                     PhoneFormField(
                                       cubit: cubit.phoneFormFieldCubit,
-                                      isEnabled: !backModel.startLoading,
+                                      isEnabled: notLoadingAndNotVerifying,
                                     ),
                                   ],
                                 ),
@@ -360,44 +379,31 @@ class EditProfileScreen extends StatelessWidget {
                             ],
                           ),
                           SizedBox(height: 5.h),
-                          BlocSelector<
-                            EditProfileCubit,
-                            EditProfileStates,
-                            bool
-                          >(
-                            selector: (EditProfileStates state) =>
-                                state.isPhoneVerifiedIndexForUi,
-                            builder:
-                                (
-                                  BuildContext _,
-                                  bool isPhoneVerifiedIndexForUi,
-                                ) {
-                                  return ConditionalBuilder(
-                                    condition:
-                                        backModel.startLoading &&
-                                        !backModel.isVerifingPhone,
-                                    builder: (_) => Platform.isIOS
-                                        ? CupertinoActivityIndicator()
-                                        : CircularProgressIndicator(),
-                                    fallback: (_) => SharedButton(
-                                      text: backModel.isVerifingPhone
-                                          ? isPhoneVerifiedIndexForUi
-                                                ? "Verified"
-                                                : "Verify"
-                                          : "Verify",
-                                      func:
-                                          backModel.startLoading ||
-                                              backModel.isVerifingPhone
-                                          ? null
-                                          : () async {
-                                              FocusScope.of(
-                                                blocSelectorContext,
-                                              ).unfocus();
-                                              await cubit.verifyPhone();
-                                            },
-                                    ),
-                                  );
-                                },
+                          ConditionalBuilder(
+                            condition:
+                                backModel.phoneVerificationStatus ==
+                                PhoneVerificationStatus.verifying,
+                            builder: (_) => Platform.isIOS
+                                ? CupertinoActivityIndicator()
+                                : CircularProgressIndicator(),
+                            fallback: (_) => SharedButton(
+                              text: switch (backModel.phoneVerificationStatus) {
+                                PhoneVerificationStatus.verified => "Verified",
+                                PhoneVerificationStatus.notVerified => "Verify",
+                                PhoneVerificationStatus.verifying =>
+                                  "Verifying...",
+                              },
+                              func:
+                                  isVerifyingPhoneAndStartLoading ||
+                                      backModel.disablePhoneVerificationButton
+                                  ? null
+                                  : () async {
+                                      FocusScope.of(
+                                        blocSelectorContext,
+                                      ).unfocus();
+                                      await cubit.verifyPhone();
+                                    },
+                            ),
                           ),
                           SizedBox(height: 12.h),
                           Container(
@@ -438,7 +444,7 @@ class EditProfileScreen extends StatelessWidget {
                                     ),
                                     OtpTextField(
                                       clearText: cubit.clearTextForNewPin,
-                                      enabled: !backModel.startLoading,
+                                      enabled: notLoadingAndNotVerifying,
                                       numberOfFields: 6,
                                       borderColor: ColorManager.grey(
                                         context: blocSelectorContext,
@@ -566,7 +572,7 @@ class EditProfileScreen extends StatelessWidget {
                                     OtpTextField(
                                       clearText: cubit.clearTextForCurrentPin,
                                       enabled: cubit.enableEditCurrentPin
-                                          ? !backModel.startLoading
+                                          ? notLoadingAndNotVerifying
                                           : false,
                                       numberOfFields: 6,
                                       borderColor: ColorManager.grey(
@@ -658,8 +664,8 @@ class EditProfileScreen extends StatelessWidget {
                                                     OtpTextField(
                                                       clearText: cubit
                                                           .clearTextForNewPin,
-                                                      enabled: !backModel
-                                                          .startLoading,
+                                                      enabled:
+                                                          notLoadingAndNotVerifying,
                                                       numberOfFields: 6,
                                                       borderColor:
                                                           ColorManager.grey(
@@ -823,9 +829,7 @@ class EditProfileScreen extends StatelessWidget {
                           ConditionalBuilder(
                             condition: backModel.canSave,
                             builder: (_) => ConditionalBuilder(
-                              condition:
-                                  backModel.startLoading &&
-                                  backModel.isVerifingPhone,
+                              condition: backModel.startLoading,
                               builder: (_) => Platform.isIOS
                                   ? CupertinoActivityIndicator()
                                   : CircularProgressIndicator(),

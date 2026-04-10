@@ -68,6 +68,8 @@ class EditProfileCubit extends Cubit<EditProfileStates> {
               .replaceFirst("0", "")
         : "${Constants.user!.countryKey}${phoneFormFieldCubit.controller.text}";
 
+    phoneFormFieldCubit.isValidPhoneLength = true;
+
     phoneFormFieldCubit.emit(
       phoneFormFieldCubit.state.copyWith(
         countryCode: Constants.user!.countryCode,
@@ -135,11 +137,19 @@ class EditProfileCubit extends Cubit<EditProfileStates> {
 
   void phoneListener() {
     if (!verifiedPhones.contains(phoneFormFieldCubit.theCompletePhoneNumber)) {
-      emit(state.copyWith(isPhoneVerifyingDisabled: false, canSave: false));
+      emit(
+        state.copyWith(
+          phoneVerificationStatus: PhoneVerificationStatus.notVerified,
+          disablePhoneVerificationButton:
+              !phoneFormFieldCubit.isValidPhoneLength,
+          canSave: false,
+        ),
+      );
     } else {
       emit(
         state.copyWith(
-          isPhoneVerifyingDisabled: true,
+          disablePhoneVerificationButton: true,
+          phoneVerificationStatus: PhoneVerificationStatus.verified,
           canSave: !canNotSaveCheck(),
         ),
       );
@@ -152,24 +162,34 @@ class EditProfileCubit extends Cubit<EditProfileStates> {
 
   Future<void> verifyPhone() async {
     if (!await phoneFormFieldCubit.isPhoneExists(
-      startLoading: () => emit(state.copyWith(startLoading: true)),
+      startLoading: () => emit(
+        state.copyWith(
+          phoneVerificationStatus: PhoneVerificationStatus.verifying,
+        ),
+      ),
     )) {
-      emit(state.copyWith(startLoading: false));
+      emit(
+        state.copyWith(
+          phoneVerificationStatus: PhoneVerificationStatus.notVerified,
+        ),
+      );
     } else {
       emit(VerifyPhoneState(previousState: state));
     }
   }
 
-  void backFromVerifyingPageWithoutVerifying() =>
-      emit(state.copyWith(startLoading: false));
+  void backFromVerifyingPageWithoutVerifying() => emit(
+    state.copyWith(
+      phoneVerificationStatus: PhoneVerificationStatus.notVerified,
+    ),
+  );
 
   void successVerifyPhone() {
     verifiedPhones.add(phoneFormFieldCubit.theCompletePhoneNumber);
     emit(
       state.copyWith(
-        isPhoneVerifiedIndexForUi: true,
-        startLoading: false,
-        isPhoneVerifyingDisabled: true,
+        disablePhoneVerificationButton: true,
+        phoneVerificationStatus: PhoneVerificationStatus.verified,
         canSave: true,
       ),
     );
@@ -215,7 +235,7 @@ class EditProfileCubit extends Cubit<EditProfileStates> {
       isAllFieldsValid = false;
     }
 
-    if (state.isPhoneVerifyingDisabled == false) {
+    if (state.disablePhoneVerificationButton == false) {
       showToast(text: "Please, verify whatsapp", state: ToastStates.error);
       isAllFieldsValid = false;
     }

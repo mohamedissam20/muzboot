@@ -4,56 +4,64 @@ import 'package:equatable/equatable.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shopping/user/features/edit_profile/presentation/screen/edit_profile_screen.dart';
 
-class EditProfileStates extends Equatable{
+enum PhoneVerificationStatus { verified, notVerified, verifying }
+
+class EditProfileStates extends Equatable {
   static const _unset = Object();
 
   final bool startLoading;
   final File? croppedImage;
-  final bool isPhoneVerifyingDisabled;
   final bool? wrongPin;
   final bool? wrongNewPin;
   final bool canSave;
-  final bool isPhoneVerifiedIndexForUi;
+  final PhoneVerificationStatus phoneVerificationStatus;
+  final bool disablePhoneVerificationButton;
 
   const EditProfileStates({
     required this.startLoading,
     required this.croppedImage,
-    required this.isPhoneVerifyingDisabled,
     required this.wrongPin,
     required this.wrongNewPin,
     required this.canSave,
-    required this.isPhoneVerifiedIndexForUi,
+    required this.phoneVerificationStatus,
+    required this.disablePhoneVerificationButton,
   });
 
-  factory EditProfileStates.initial(){
+  factory EditProfileStates.initial() {
     return EditProfileStates(
       startLoading: false,
       croppedImage: null,
-      isPhoneVerifyingDisabled: true,
       wrongPin: null,
       wrongNewPin: null,
       canSave: false,
-      isPhoneVerifiedIndexForUi: true,
+      phoneVerificationStatus: PhoneVerificationStatus.verified,
+      disablePhoneVerificationButton: true,
     );
   }
 
   EditProfileStates copyWith({
     bool? startLoading,
     Object? croppedImage = _unset,
-    bool? isPhoneVerifyingDisabled,
     Object? wrongPin = _unset,
     Object? wrongNewPin = _unset,
     bool? canSave,
-    bool? isPhoneVerifiedIndexForUi,
-  }){
+    PhoneVerificationStatus? phoneVerificationStatus,
+    bool? disablePhoneVerificationButton,
+  }) {
     return EditProfileStates(
       startLoading: startLoading ?? this.startLoading,
-      croppedImage: croppedImage == _unset ? this.croppedImage : croppedImage as File?,
-      isPhoneVerifyingDisabled: isPhoneVerifyingDisabled ?? this.isPhoneVerifyingDisabled,
+      croppedImage: croppedImage == _unset
+          ? this.croppedImage
+          : croppedImage as File?,
       wrongPin: wrongPin == _unset ? this.wrongPin : wrongPin as bool?,
-      wrongNewPin: wrongNewPin == _unset ? this.wrongNewPin : wrongNewPin as bool?,
+      wrongNewPin: wrongNewPin == _unset
+          ? this.wrongNewPin
+          : wrongNewPin as bool?,
       canSave: canSave ?? this.canSave,
-      isPhoneVerifiedIndexForUi: isPhoneVerifiedIndexForUi ?? this.isPhoneVerifiedIndexForUi,
+      phoneVerificationStatus:
+          phoneVerificationStatus ?? this.phoneVerificationStatus,
+      disablePhoneVerificationButton:
+          disablePhoneVerificationButton ?? this.disablePhoneVerificationButton,
     );
   }
 
@@ -61,26 +69,26 @@ class EditProfileStates extends Equatable{
   List<Object?> get props => [
     startLoading,
     croppedImage,
-    isPhoneVerifyingDisabled,
     wrongPin,
     wrongNewPin,
     canSave,
-    isPhoneVerifiedIndexForUi,
+    phoneVerificationStatus,
+    disablePhoneVerificationButton,
   ];
 }
 
 class VerifyPhoneState extends EditProfileStates {
-  VerifyPhoneState({
-    required EditProfileStates previousState,
-  }) : super(
-    startLoading: previousState.startLoading,
-    croppedImage : previousState.croppedImage,
-    isPhoneVerifyingDisabled: previousState.isPhoneVerifyingDisabled,
-    wrongPin: previousState.wrongPin,
-    wrongNewPin: previousState.wrongNewPin,
-    canSave: previousState.canSave,
-    isPhoneVerifiedIndexForUi: previousState.isPhoneVerifiedIndexForUi,
-  );
+  VerifyPhoneState({required EditProfileStates previousState})
+    : super(
+        startLoading: previousState.startLoading,
+        croppedImage: previousState.croppedImage,
+        wrongPin: previousState.wrongPin,
+        wrongNewPin: previousState.wrongNewPin,
+        canSave: previousState.canSave,
+        phoneVerificationStatus: previousState.phoneVerificationStatus,
+        disablePhoneVerificationButton:
+            previousState.disablePhoneVerificationButton,
+      );
 }
 
 class SuccessEdit extends EditProfileStates {
@@ -89,14 +97,15 @@ class SuccessEdit extends EditProfileStates {
     required this.homeLayoutValuesModel,
     required EditProfileStates previousState,
   }) : super(
-    startLoading: previousState.startLoading,
-    croppedImage : previousState.croppedImage,
-    isPhoneVerifyingDisabled: previousState.isPhoneVerifyingDisabled,
-    wrongPin: previousState.wrongPin,
-    wrongNewPin: previousState.wrongNewPin,
-    canSave: previousState.canSave,
-    isPhoneVerifiedIndexForUi: previousState.isPhoneVerifiedIndexForUi,
-  );
+         startLoading: previousState.startLoading,
+         croppedImage: previousState.croppedImage,
+         wrongPin: previousState.wrongPin,
+         wrongNewPin: previousState.wrongNewPin,
+         canSave: previousState.canSave,
+         phoneVerificationStatus: previousState.phoneVerificationStatus,
+         disablePhoneVerificationButton:
+             previousState.disablePhoneVerificationButton,
+       );
 }
 
 class AccessDeniedState extends EditProfileStates {
@@ -106,14 +115,15 @@ class AccessDeniedState extends EditProfileStates {
     required this.imageSource,
     required EditProfileStates previousState,
   }) : super(
-    startLoading: previousState.startLoading,
-    croppedImage : previousState.croppedImage,
-    isPhoneVerifyingDisabled: previousState.isPhoneVerifyingDisabled,
-    wrongPin: previousState.wrongPin,
-    wrongNewPin: previousState.wrongNewPin,
-    canSave: previousState.canSave,
-    isPhoneVerifiedIndexForUi: previousState.isPhoneVerifiedIndexForUi,
-  );
+         startLoading: previousState.startLoading,
+         croppedImage: previousState.croppedImage,
+         wrongPin: previousState.wrongPin,
+         wrongNewPin: previousState.wrongNewPin,
+         canSave: previousState.canSave,
+         phoneVerificationStatus: previousState.phoneVerificationStatus,
+         disablePhoneVerificationButton:
+             previousState.disablePhoneVerificationButton,
+       );
 
   @override
   List<Object?> get props => super.props + [timestamp];
