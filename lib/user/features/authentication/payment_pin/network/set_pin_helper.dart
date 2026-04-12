@@ -4,7 +4,7 @@ import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/failures/failure_mapper.dart';
 import 'package:shopping/shared/network_services/firebase_helpers.dart';
 import 'package:shopping/shared/network_services/server_end_points.dart';
-import 'package:shopping/user/core/shared_entities_and_models/user/user_model.dart';
+import 'package:shopping/user/core/features/get_user_data/data/models/user_model.dart';
 
 class SetPinHelper with ToFirestoreValueMixin {
   final Dio dio;

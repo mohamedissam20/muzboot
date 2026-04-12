@@ -1,13 +1,14 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/shared/failures/dio_failures.dart';
-import 'package:shopping/user/core/routes.dart';
+import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/shared/app_constants.dart';
 import 'package:shopping/shared/methods/authentication_methods/refresh_token/domain/use_cases/refresh_token_use_case.dart';
-import 'package:shopping/user/core/constants.dart';
-import 'package:shopping/user/core/methods/get_user_data/domain/use_cases/get_likes_use_case.dart';
-import 'package:shopping/user/core/methods/get_user_data/domain/use_cases/get_user_data_use_case.dart';
+import 'package:shopping/user/core/utils/constants.dart';
 import 'package:shopping/user/features/splash/controller/splash_states.dart';
+
+import '../../../core/features/get_user_data/domain/use_cases/get_likes_use_case.dart';
+import '../../../core/features/get_user_data/domain/use_cases/get_user_data_use_case.dart';
 
 class SplashCubit extends Cubit<SplashStates> {
   final RefreshTokenUseCase refreshTokenUseCase;

@@ -17,9 +17,10 @@ import 'package:shopping/shared/text_form_fields/conditional_name/cubit/conditio
 import 'package:shopping/admin/injection_container.dart' as admin_di;
 import 'package:shopping/shared/text_form_fields/password/cubit/password_form_field_cubit.dart';
 
-import '../../../../../shared/features/email_check_and_send_verification/presentation/conditional_email_form_field/controller/conditional_email_form_field_cubit.dart';
-import '../../../../../shared/features/phone_check_and_send_verification/presentation/phone_form_field/cubit/phone_form_field_cubit.dart';
-import '../../../../../shared/features/phone_check_and_send_verification/presentation/phone_form_field/cubit/phone_form_field_states.dart';
+import '../../../../../user/core/features/email_check_and_send_verification/presentation/conditional_email_form_field/controller/conditional_email_form_field_cubit.dart';
+import '../../../../../user/core/features/phone_check_and_send_verification/presentation/phone_form_field/cubit/phone_form_field_cubit.dart';
+import '../../../../../user/core/features/phone_check_and_send_verification/presentation/phone_form_field/cubit/phone_form_field_states.dart';
+
 
 class CreateBrandCubit extends Cubit<CreateBrandStates> {
   final CreateBrandUseCase createBrandUseCase;

@@ -2,11 +2,11 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/shared/network_services/firebase_helpers.dart';
 import 'package:shopping/shared/network_services/server_end_points.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_model.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/product/product_model.dart';
-import 'package:shopping/user/core/shared_entities_and_models/cart/cart_item.dart';
-import 'package:shopping/user/core/shared_entities_and_models/cart/offer/cart_offer_model.dart';
-import 'package:shopping/user/core/shared_entities_and_models/cart/product/cart_product_model.dart';
+import 'package:shopping/user/core/features/item/data/models/offers_models/offer_model.dart';
+import 'package:shopping/user/core/features/item/data/models/product_models/product_model.dart';
+import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/cart_item.dart';
+import 'package:shopping/user/core/features/item/data/models/offers_models/cart_offer_model.dart';
+import 'package:shopping/user/core/features/item/data/models/product_models/cart_product_model.dart';
 
 import '../failures/failure_abstract_class.dart';
 import '../failures/failure_mapper.dart';

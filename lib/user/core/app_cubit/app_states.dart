@@ -1,8 +1,8 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../shared/app_constants.dart';
-import '../../../shared/shared_entities_and_models/address_headers/address_headers_abstract_class.dart';
-import '../../../shared/shared_entities_and_models/item/real_values_abstract_class.dart';
+import '../features/item/domain/entities/abstract_classes/address_headers_abstract_class.dart';
+import '../features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
 
 class AppStates extends Equatable {
   final bool isDarkTheme;

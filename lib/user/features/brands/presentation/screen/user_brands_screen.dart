@@ -8,7 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shopping/shared/components/if_text_big_then_slide.dart';
-import 'package:shopping/user/core/routes.dart';
+import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/features/brands/presentation/controller/brands_cubit.dart';
 import 'package:shopping/user/features/brands/presentation/controller/brands_states.dart';
 

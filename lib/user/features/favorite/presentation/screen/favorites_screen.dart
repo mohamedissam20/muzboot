@@ -9,19 +9,19 @@ import 'package:go_router/go_router.dart';
 import 'package:shopping/user/core/app_cubit/app_cubit.dart';
 import 'package:shopping/user/core/app_cubit/app_states.dart';
 import 'package:shopping/shared/components/shared_button.dart';
-import 'package:shopping/user/core/constants.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_with_real_products_values.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/product/product_with_real_values.dart';
+import 'package:shopping/user/core/utils/constants.dart';
+import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_with_real_products_values.dart';
+import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
 import 'package:shopping/user/features/favorite/presentation/controller/favorite_states.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
-import 'package:shopping/shared/components/offer_builder.dart';
+import 'package:shopping/user/core/features/item/presentation/offer/offer_builder/offer_builder.dart';
 
 import '../../../../../shared/utils/color_manager.dart';
 import '../../../../../shared/utils/text_styles.dart';
 import '../../../../../shared/app_constants.dart';
-import '../../../../../shared/components/product_builder.dart';
-import '../../../../core/routes.dart';
-import '../../../../../shared/shared_entities_and_models/item/real_values_abstract_class.dart';
+import '../../../../core/features/item/presentation/product/product_builder/product_builder.dart';
+import '../../../../core/router/routes.dart';
+import '../../../../core/features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
 import '../controller/favorite_cubit.dart';
 
 class FavoritesScreen extends StatelessWidget {

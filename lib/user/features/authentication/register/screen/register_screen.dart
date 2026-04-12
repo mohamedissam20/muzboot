@@ -5,11 +5,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:scrollable_tab_view/scrollable_tab_view.dart';
-import 'package:shopping/shared/features/email_check_and_send_verification/presentation/email_form_field_with_verification_button/views/email_form_field_with_verification_button.dart';
 import 'package:shopping/shared/utils/color_manager.dart';
 import 'package:shopping/shared/utils/text_styles.dart';
-import 'package:shopping/user/core/constants.dart';
-import 'package:shopping/user/core/routes.dart';
+import 'package:shopping/user/core/utils/constants.dart';
+import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/shared/components/shared_button.dart';
 import 'package:shopping/user/features/authentication/register/controller/register_cubit.dart';
 import 'package:shopping/user/features/authentication/register/controller/register_states.dart';
@@ -17,6 +16,7 @@ import '../../../../../shared/app_constants.dart';
 import '../../../../../shared/components/custom_slide_fade_in_animation.dart';
 import '../../../../../shared/text_form_fields/email/email_form_field.dart';
 import '../../../../../shared/text_form_fields/password/password_form_field.dart';
+import '../../../../core/features/email_check_and_send_verification/presentation/email_form_field_with_verification_button/views/email_form_field_with_verification_button.dart';
 import '../../widgets.dart';
 
 class RegisterScreen extends StatelessWidget {

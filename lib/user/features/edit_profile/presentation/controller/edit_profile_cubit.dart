@@ -3,9 +3,7 @@ import 'dart:io';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/shared/features/phone_check_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_cubit.dart';
-import 'package:shopping/shared/features/phone_check_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_states.dart';
-import 'package:shopping/user/core/constants.dart';
+import 'package:shopping/user/core/utils/constants.dart';
 import 'package:shopping/user/features/edit_profile/network/submit_edit_helper.dart';
 import 'package:shopping/shared/text_form_fields/name/cubit/name_form_field_cubit.dart';
 import 'package:shopping/user/features/edit_profile/domain/entity/edit_profile_entity.dart';
@@ -16,6 +14,8 @@ import 'package:shopping/user/injection_container.dart' as user_di;
 import '../../../../../shared/app_constants.dart';
 import '../../../../../shared/failures/failure_abstract_class.dart';
 import '../../../../../shared/components/toast.dart';
+import '../../../../core/features/phone_check_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_cubit.dart';
+import '../../../../core/features/phone_check_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_states.dart';
 
 class EditProfileCubit extends Cubit<EditProfileStates> {
   final SubmitEditUseCase submitEditUseCase;

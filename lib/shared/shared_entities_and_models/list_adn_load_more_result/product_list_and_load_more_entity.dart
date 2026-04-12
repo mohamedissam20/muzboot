@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../app_constants.dart';
-import '../item/product/product_with_real_values.dart';
+import '../../../user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
 
 class ProductListAndLoadMoreEntity extends Equatable{
 

@@ -14,12 +14,12 @@ import 'package:shopping/shared/methods/brand_methods/get_categories/domain/use_
 import 'package:shopping/shared/methods/brand_methods/get_category_products/domain/use_cases/get_category_products_use_case.dart';
 import 'package:shopping/shared/methods/brand_methods/load_more_category_products/domain/use_cases/load_more_category_products_use_case.dart';
 import 'package:shopping/shared/methods/get_searched_products_and_offers/domain/use_cases/get_searched_products_and_offers_use_case.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_product_with_real_products_values.dart';
+import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_product_with_real_products_values.dart';
 import '../../../../shared/app_constants.dart';
 import '../../../../shared/failures/failure_abstract_class.dart';
 import '../../../../shared/components/if_text_big_then_slide.dart';
 import '../../../../shared/components/shared_button.dart';
-import '../../../../shared/shared_entities_and_models/item/product/product_with_real_values.dart';
+import '../../../../user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
 import '../../../../shared/shared_entities_and_models/brand/brand_entity.dart';
 import '../../../../shared/utils/color_manager.dart';
 import '../../../../shared/utils/contains_arabic.dart';

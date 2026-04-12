@@ -3,7 +3,7 @@ import 'package:conditional_builder_null_safety/conditional_builder_null_safety.
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/shared/utils/text_styles.dart';
-import 'package:shopping/shared/components/product_builder.dart';
+import 'package:shopping/user/core/features/item/presentation/product/product_builder/product_builder.dart';
 import 'package:expandable/expandable.dart';
 import '../../../../../../../shared/utils/color_manager.dart';
 import '../../../../../../../shared/components/if_text_big_then_slide.dart';

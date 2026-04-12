@@ -2,12 +2,12 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/shared/network_services/firebase_helpers.dart';
 import 'package:shopping/shared/network_services/server_end_points.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_entity.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/product/product_entity.dart';
+import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
+import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_with_real_products_values.dart';
+import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
 import '../../../../shared/app_constants.dart';
-import '../../../../shared/shared_entities_and_models/item/offer/offer_model.dart';
-import '../../../../shared/shared_entities_and_models/item/product/product_model.dart';
-import '../../../../shared/shared_entities_and_models/item/offer_or_product_abstract_class.dart';
+import '../../features/item/data/models/offers_models/offer_model.dart';
+import '../../features/item/data/models/product_models/product_model.dart';
 import '../../../../shared/failures/failure_abstract_class.dart';
 import '../../../../shared/failures/failure_mapper.dart';
 
@@ -18,30 +18,30 @@ class LikeHelper with ToFirestoreValueMixin {
   Future<Either<Failure, Unit>> like({
     required String accessToken,
     required String userId,
-    required OfferOrProductAbstractClass item,
+    required RealValuesAbstractClass item,
     required CancelToken cancelToken,
   }) async {
     Map<String, dynamic> data = {};
     String itemId = '';
 
-    if (item is ProductEntity) {
-      itemId = item.productId!;
+    if (item is ProductWithRealValues) {
+      itemId = item.productEntity.productId!;
       data = {
         "fields": {
           ProductModel.productPartitionEndPoint: firestoreValue(
-            item.productPartition,
+            item.productEntity.productPartition,
           ),
-          ProductModel.productBrandEndPoint: firestoreValue(item.productBrand),
-          ProductModel.productIdEndPoint: firestoreValue(item.productId),
+          ProductModel.productBrandEndPoint: firestoreValue(item.productEntity.productBrand),
+          ProductModel.productIdEndPoint: firestoreValue(item.productEntity.productId),
           ProductModel.productCategoryEndPoint: firestoreValue(
-            item.productCategory,
+            item.productEntity.productCategory,
           ),
           AppConstants.isOfferCheckToHelpLikesAndCartAndSearchAndTopRated:
               firestoreValue(false),
         },
       };
-    } else if (item is OfferEntity) {
-      itemId = item.offerId!;
+    } else if (item is OfferWithRealProductsValues) {
+      itemId = item.offerId;
       data = {
         "fields": {
           OfferModel.offerPartitionEndPoint: firestoreValue(
@@ -71,7 +71,6 @@ class LikeHelper with ToFirestoreValueMixin {
 
       return Right(unit);
     } on Exception catch (e) {
-      print(e);
       return Left(FailureMapper.fromException(e));
     }
   }

@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/shared/app_constants.dart';
-import 'package:shopping/user/core/constants.dart';
+import 'package:shopping/user/core/utils/constants.dart';
 import 'package:shopping/user/features/cart/domain/use_cases/get_cart_items_use_case.dart';
 import 'package:shopping/user/features/cart/domain/use_cases/remove_item_from_cart_use_case.dart';
 import 'package:shopping/user/features/cart/presentation/controller/cart_states.dart';

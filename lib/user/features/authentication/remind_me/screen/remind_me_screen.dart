@@ -11,8 +11,8 @@ import 'package:go_router/go_router.dart';
 import 'package:shopping/shared/utils/color_manager.dart';
 import 'package:shopping/shared/utils/text_styles.dart';
 import 'package:shopping/shared/components/shared_button.dart';
-import 'package:shopping/user/core/constants.dart';
-import 'package:shopping/user/core/routes.dart';
+import 'package:shopping/user/core/utils/constants.dart';
+import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/features/authentication/widgets.dart';
 
 import '../../../../../shared/app_constants.dart';

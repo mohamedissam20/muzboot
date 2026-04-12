@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:shopping/user/core/constants.dart';
+import 'package:shopping/user/core/utils/constants.dart';
 
 import '../../../../shared/app_constants.dart';
 

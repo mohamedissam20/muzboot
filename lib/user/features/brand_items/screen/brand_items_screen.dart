@@ -11,9 +11,9 @@ import 'package:shopping/shared/utils/text_styles.dart';
 import 'package:shopping/shared/components/after_loading_custom_widget.dart';
 import 'package:shopping/shared/components/if_text_big_then_slide.dart';
 import 'package:shopping/shared/components/shared_button.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_with_real_products_values.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/product/product_with_real_values.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/real_values_abstract_class.dart';
+import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_with_real_products_values.dart';
+import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
+import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
 import 'package:shopping/shared/shared_entities_and_models/items_screen_parameters/items_screen_parameters_entity.dart';
 import 'package:shopping/user/features/brand_items/controller/brand_items_cubit.dart';
 import 'package:shopping/user/features/brand_items/controller/brand_items_states.dart';
@@ -22,8 +22,8 @@ import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import '../../../../shared/app_constants.dart';
 import '../../../../shared/text_form_fields/shared_field_components.dart';
 import '../../../../shared/utils/color_manager.dart';
-import '../../../../shared/components/offer_builder.dart';
-import '../../../../shared/components/product_builder.dart';
+import '../../../core/features/item/presentation/offer/offer_builder/offer_builder.dart';
+import '../../../core/features/item/presentation/product/product_builder/product_builder.dart';
 
 class SearchModel extends Equatable {
   final String? searchWord;

@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/real_values_abstract_class.dart';
+import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
 
 import '../../../../../shared/shared_entities_and_models/banner/banners_with_real_offer_values.dart';
 import '../../../../../shared/shared_entities_and_models/partition/partition_model.dart';

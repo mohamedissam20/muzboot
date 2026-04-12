@@ -4,7 +4,7 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 
 import '../../../../../shared/failures/failure_abstract_class.dart';
-import '../../../../../shared/shared_entities_and_models/item/product/product_entity.dart';
+import '../../../../../user/core/features/item/domain/entities/product_entities/product_entity.dart';
 import '../repository_abstraction/add_product_repository_abstraction.dart';
 
 class SubmitProductUseCase {

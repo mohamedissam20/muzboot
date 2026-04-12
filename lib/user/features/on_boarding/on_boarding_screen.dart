@@ -1,7 +1,7 @@
 import 'package:go_router/go_router.dart';
-import 'package:shopping/user/core/constants.dart';
+import 'package:shopping/user/core/utils/constants.dart';
 import 'package:flutter/material.dart';
-import 'package:shopping/user/core/routes.dart';
+import 'package:shopping/user/core/router/routes.dart';
 
 class OnBoardingScreen extends StatelessWidget {
   const OnBoardingScreen({super.key});

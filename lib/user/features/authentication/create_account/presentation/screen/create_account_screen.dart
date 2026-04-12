@@ -8,11 +8,9 @@ import 'package:go_router/go_router.dart';
 import 'package:shopping/shared/components/back_screen.dart';
 import 'package:shopping/shared/components/drop_down_menu.dart';
 import 'package:shopping/shared/components/if_text_big_then_slide.dart';
-import 'package:shopping/shared/features/google_maps/domain/entities/chosen_location_latlng_adn_text_entity.dart';
-import 'package:shopping/shared/features/phone_check_and_send_verification/presentation/phone_form_field_with_verification_button/views/phone_form_field_with_verification_button.dart';
 import 'package:shopping/shared/functions/handle_back.dart';
-import 'package:shopping/user/core/constants.dart';
-import 'package:shopping/user/core/routes.dart';
+import 'package:shopping/user/core/utils/constants.dart';
+import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/shared/components/shared_button.dart';
 import 'package:shopping/shared/text_form_fields/location_form_field/location_form_field.dart';
 import 'package:shopping/shared/text_form_fields/name/name_form_field.dart';
@@ -24,6 +22,8 @@ import '../../../../../../shared/components/custom_slide_fade_in_animation.dart'
 import '../../../../../../shared/functions/pick_image.dart';
 import '../../../../../../shared/utils/color_manager.dart';
 import '../../../../../../shared/utils/text_styles.dart';
+import '../../../../../core/features/google_maps/domain/entities/chosen_location_latlng_adn_text_entity.dart';
+import '../../../../../core/features/phone_check_and_send_verification/presentation/phone_form_field_with_verification_button/views/phone_form_field_with_verification_button.dart';
 import '../controller/create_account_cubit.dart';
 import '../controller/create_account_states.dart';
 

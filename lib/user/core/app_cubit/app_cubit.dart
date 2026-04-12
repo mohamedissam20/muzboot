@@ -1,25 +1,22 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_entity.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_product_entity.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/product/product_entity.dart';
 import 'package:shopping/user/core/app_cubit/domain/use_cases/like_use_case.dart';
 import 'package:shopping/user/core/app_cubit/domain/use_cases/unlike_use_case.dart';
-import 'package:shopping/user/core/features/add_to_cart/select_item/offer/bottom_sheet/offer_bottom_sheet.dart';
+import 'package:shopping/user/core/features/item/presentation/offer/select_offer_builder/view/offer_bottom_sheet.dart';
 import 'package:shopping/shared/failures/document_already_exists_failure.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/components/toast.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_with_real_products_values.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/product/product_with_real_values.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/real_values_abstract_class.dart';
-import 'package:shopping/user/core/features/add_to_cart/select_item/product/bottom_sheet/product_bottom_sheet.dart';
+import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_with_real_products_values.dart';
+import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
+import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
+import 'package:shopping/user/core/features/item/presentation/product/select_product_builder/view/product_bottom_sheet.dart';
 import '../../../shared/app_constants.dart';
-import '../constants.dart';
-import '../../../shared/shared_entities_and_models/address_headers/address_headers_abstract_class.dart';
-import '../../../shared/shared_entities_and_models/address_headers/offer/offer_address_headers_entity.dart';
-import '../../../shared/shared_entities_and_models/address_headers/product/product_address_headers_entity.dart';
-import '../routes.dart';
+import '../utils/constants.dart';
+import '../features/item/domain/entities/abstract_classes/address_headers_abstract_class.dart';
+import '../features/item/domain/entities/offer_entities/offer_address_headers_entity.dart';
+import '../features/item/domain/entities/offer_entities/product_address_headers_entity.dart';
+import '../router/routes.dart';
 import 'app_states.dart';
 
 class AppCubit extends Cubit<AppStates>
@@ -120,58 +117,7 @@ class AppCubit extends Cubit<AppStates>
     final Either<Failure, Unit> likeResult = await likeUseCase.call(
       accessToken: AppConstants.accessToken!,
       userId: Constants.user!.id!,
-      item: item is OfferWithRealProductsValues
-          ? OfferEntity(
-              offerId: item.offerId,
-              offerProducts: item.offerProducts
-                  .map(
-                    (offerProduct) => OfferProductEntity(
-                      productAddressHeadersEntity: ProductAddressHeadersEntity(
-                        productPartition:
-                            offerProduct.offerProduct.productPartition,
-                        productBrand: offerProduct.offerProduct.productBrand,
-                        productCategory:
-                            offerProduct.offerProduct.productCategory,
-                        productId: offerProduct.offerProduct.productId!,
-                      ),
-                      offerProductOfferPieces:
-                          offerProduct.offerProductOfferPieces,
-                      productSpecifies:
-                          offerProduct.offerProduct.productSpecifies,
-                      productAdditions:
-                          offerProduct.offerProduct.productAdditions,
-                    ),
-                  )
-                  .toList(),
-              offerName: item.offerName,
-              offerDescription: item.offerDescription,
-              offerNewPrice: item.offerNewPrice,
-              offerExpirationDate: item.offerExpirationDate,
-              offerMaxPieces: item.offerMaxPieces,
-              offerPartition: item.offerPartition,
-              offerBrand: item.offerBrand,
-              offerFullStars: item.offerFullStars,
-              offerHalfStars: item.offerHalfStars,
-              offerEmptyStars: item.offerEmptyStars,
-            )
-          : item is ProductWithRealValues
-          ? ProductEntity(
-              productId: item.productEntity.productId,
-              productFullStars: item.productEntity.productFullStars,
-              productHalfStars: item.productEntity.productHalfStars,
-              productEmptyStars: item.productEntity.productEmptyStars,
-              productDescription: item.productEntity.productDescription,
-              productImages: item.productEntity.productImages,
-              productName: item.productEntity.productName,
-              productPrice: item.productEntity.productPrice,
-              productPartition: item.productEntity.productPartition,
-              productBrand: item.productEntity.productBrand,
-              productCategory: item.productEntity.productCategory,
-              productSpecifies: item.productEntity.productSpecifies,
-              productAdditions: item.productEntity.productAdditions,
-              productMaxPieces: item.productEntity.productMaxPieces,
-            )
-          : throw Exception(),
+      item: item,
       cancelToken: likeCancelToken!,
     );
 
@@ -277,58 +223,7 @@ class AppCubit extends Cubit<AppStates>
     final Either<Failure, Unit> unlikeResult = await unlikeUseCase.call(
       accessToken: AppConstants.accessToken!,
       userId: Constants.user!.id!,
-      item: item is OfferWithRealProductsValues
-          ? OfferEntity(
-              offerId: item.offerId,
-              offerProducts: item.offerProducts
-                  .map(
-                    (offerProduct) => OfferProductEntity(
-                      productAddressHeadersEntity: ProductAddressHeadersEntity(
-                        productPartition:
-                            offerProduct.offerProduct.productPartition,
-                        productBrand: offerProduct.offerProduct.productBrand,
-                        productCategory:
-                            offerProduct.offerProduct.productCategory,
-                        productId: offerProduct.offerProduct.productId!,
-                      ),
-                      offerProductOfferPieces:
-                          offerProduct.offerProductOfferPieces,
-                      productSpecifies:
-                          offerProduct.offerProduct.productSpecifies,
-                      productAdditions:
-                          offerProduct.offerProduct.productAdditions,
-                    ),
-                  )
-                  .toList(),
-              offerName: item.offerName,
-              offerDescription: item.offerDescription,
-              offerNewPrice: item.offerNewPrice,
-              offerExpirationDate: item.offerExpirationDate,
-              offerMaxPieces: item.offerMaxPieces,
-              offerPartition: item.offerPartition,
-              offerBrand: item.offerBrand,
-              offerFullStars: item.offerFullStars,
-              offerHalfStars: item.offerHalfStars,
-              offerEmptyStars: item.offerEmptyStars,
-            )
-          : item is ProductWithRealValues
-          ? ProductEntity(
-              productId: item.productEntity.productId,
-              productFullStars: item.productEntity.productFullStars,
-              productHalfStars: item.productEntity.productHalfStars,
-              productEmptyStars: item.productEntity.productEmptyStars,
-              productDescription: item.productEntity.productDescription,
-              productImages: item.productEntity.productImages,
-              productName: item.productEntity.productName,
-              productPrice: item.productEntity.productPrice,
-              productPartition: item.productEntity.productPartition,
-              productBrand: item.productEntity.productBrand,
-              productCategory: item.productEntity.productCategory,
-              productSpecifies: item.productEntity.productSpecifies,
-              productAdditions: item.productEntity.productAdditions,
-              productMaxPieces: item.productEntity.productMaxPieces,
-            )
-          : throw Exception(),
+      item: item,
       cancelToken: unlikeCancelToken!,
     );
 

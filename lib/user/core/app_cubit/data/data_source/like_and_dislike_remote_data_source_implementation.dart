@@ -3,10 +3,10 @@ import 'package:dio/dio.dart';
 import 'package:shopping/user/core/app_cubit/data/data_source/like_and_dislike_remote_data_source_abstraction.dart';
 import 'package:shopping/user/core/app_cubit/network/like_helper.dart';
 import 'package:shopping/user/core/app_cubit/network/unlike_helper.dart';
+import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
 
 import '../../../../../shared/failures/failure_abstract_class.dart';
 import '../../../../../shared/failures/failure_mapper.dart';
-import '../../../../../shared/shared_entities_and_models/item/offer_or_product_abstract_class.dart';
 
 class LikeAndDislikeRemoteDataSourceImplementation
     implements LikeAndDislikeRemoteDataSourceAbstraction {
@@ -22,7 +22,7 @@ class LikeAndDislikeRemoteDataSourceImplementation
   Future<Unit> like({
     required String accessToken,
     required String userId,
-    required OfferOrProductAbstractClass item,
+    required RealValuesAbstractClass item,
     required CancelToken cancelToken,
   }) async {
     final Either<Failure, Unit> result = await likeHelper.like(
@@ -42,7 +42,7 @@ class LikeAndDislikeRemoteDataSourceImplementation
   Future<Unit> unlike({
     required String accessToken,
     required String userId,
-    required OfferOrProductAbstractClass item,
+    required RealValuesAbstractClass item,
     required CancelToken cancelToken,
   }) async {
     final Either<Failure, Unit> result = await unlikeHelper.unlike(

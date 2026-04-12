@@ -8,8 +8,8 @@ import '../shared/utils/app_theme.dart';
 import 'core/app_cubit/app_cubit.dart';
 import 'core/app_cubit/app_states.dart';
 import '../shared/bloc_observer.dart';
-import 'core/constants.dart';
-import 'core/routes.dart';
+import 'core/utils/constants.dart';
+import 'core/router/routes.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();

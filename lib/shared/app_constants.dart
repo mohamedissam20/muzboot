@@ -2,7 +2,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:equatable/equatable.dart';
 
 import '../user/features/cart/domain/entities/cart_item_with_real_values.dart';
-import 'shared_entities_and_models/item/offer/offer_with_real_products_values.dart';
+import '../user/core/features/item/domain/entities/offer_entities/offer_with_real_products_values.dart';
 
 class AppConstants {
   static double formFieldsAndButtonsHeight = 40.r;

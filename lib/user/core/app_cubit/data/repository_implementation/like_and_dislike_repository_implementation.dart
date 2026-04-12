@@ -5,7 +5,7 @@ import 'package:shopping/user/core/app_cubit/domain/repository_abstraction/like_
 
 import '../../../../../shared/failures/failure_abstract_class.dart';
 import '../../../../../shared/failures/failure_mapper.dart';
-import '../../../../../shared/shared_entities_and_models/item/offer_or_product_abstract_class.dart';
+import '../../../features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
 
 class LikeAndDislikeRepositoryImplementation
     implements LikeAndDislikeRepositoryAbstraction {
@@ -20,7 +20,7 @@ class LikeAndDislikeRepositoryImplementation
   Future<Either<Failure, Unit>> like({
     required String accessToken,
     required String userId,
-    required OfferOrProductAbstractClass item,
+    required RealValuesAbstractClass item,
     required CancelToken cancelToken,
   }) async {
     try {
@@ -40,7 +40,7 @@ class LikeAndDislikeRepositoryImplementation
   Future<Either<Failure, Unit>> unlike({
     required String accessToken,
     required String userId,
-    required OfferOrProductAbstractClass item,
+    required RealValuesAbstractClass item,
     required CancelToken cancelToken,
   }) async {
     try {

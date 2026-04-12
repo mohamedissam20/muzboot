@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:shopping/shared/app_constants.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_product_with_real_products_values.dart';
+import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_product_with_real_products_values.dart';
 
 class SubmitOfferStates extends Equatable {
   static const _unset = Object();

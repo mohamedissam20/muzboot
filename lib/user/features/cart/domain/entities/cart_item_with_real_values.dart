@@ -1,9 +1,9 @@
 import 'package:equatable/equatable.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_with_real_products_values.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/product/product_with_real_values.dart';
-import 'package:shopping/user/core/shared_entities_and_models/cart/product/cart_product_entity.dart';
+import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_with_real_products_values.dart';
+import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
+import 'package:shopping/user/core/features/item/domain/entities/product_entities/cart_product_entity.dart';
 
-import '../../../../core/shared_entities_and_models/cart/offer/cart_offer_entity.dart';
+import '../../../../core/features/item/domain/entities/offer_entities/cart_offer_entity.dart';
 
 abstract class CartItemWithRealValuesAbstractClass extends Equatable {}
 

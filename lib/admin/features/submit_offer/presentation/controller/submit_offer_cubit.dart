@@ -4,10 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/admin/features/submit_offer/presentation/controller/submit_offer_states.dart';
 import 'package:shopping/shared/app_constants.dart';
-import 'package:shopping/shared/shared_entities_and_models/address_headers/product/product_address_headers_entity.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_entity.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_product_entity.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_product_with_real_products_values.dart';
+import 'package:shopping/user/core/features/item/domain/entities/offer_entities/product_address_headers_entity.dart';
+import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_entity.dart';
+import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_product_entity.dart';
+import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_product_with_real_products_values.dart';
 
 import '../../../../../shared/failures/failure_abstract_class.dart';
 import '../../../../../shared/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';

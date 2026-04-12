@@ -5,10 +5,10 @@ import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/failures/failure_mapper.dart';
 import 'package:shopping/shared/network_services/firebase_helpers.dart';
 import 'package:shopping/shared/network_services/server_end_points.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_model.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_product_with_real_products_values.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_with_real_products_values.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/product/product_model.dart';
+import 'package:shopping/user/core/features/item/data/models/offers_models/offer_model.dart';
+import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_product_with_real_products_values.dart';
+import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_with_real_products_values.dart';
+import 'package:shopping/user/core/features/item/data/models/product_models/product_model.dart';
 import 'package:shopping/shared/shared_entities_and_models/list_adn_load_more_result/offer_list_and_load_more_entity.dart';
 
 class LoadMoreBrandOffersHelper with FromFirestoreValueMixin {

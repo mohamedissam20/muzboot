@@ -12,7 +12,7 @@ import 'package:shopping/admin/features/submit_offer/presentation/controller/sub
 import 'package:shopping/shared/components/after_loading_custom_widget.dart';
 import 'package:shopping/shared/app_constants.dart';
 import 'package:shopping/shared/components/shared_button.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_product_with_real_products_values.dart';
+import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_product_with_real_products_values.dart';
 import 'package:shopping/shared/text_form_fields/notes_or_description_text_field.dart';
 import '../../../../../shared/components/if_text_big_then_slide.dart';
 import '../../../../../shared/text_form_fields/conditional_name/conditional_name_form_field.dart';

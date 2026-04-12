@@ -10,7 +10,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart' as app_settings;
 import 'package:shopping/shared/app_constants.dart';
 import 'package:shopping/shared/methods/brand_methods/get_categories/domain/use_cases/get_categories_use_case.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/product/product_entity.dart';
+import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_entity.dart';
 import 'package:shopping/shared/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';
 import '../../../../../shared/failures/failure_abstract_class.dart';
 import '../../../../../shared/failures/image_failure.dart';

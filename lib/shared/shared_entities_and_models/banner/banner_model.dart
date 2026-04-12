@@ -1,4 +1,4 @@
-import '../address_headers/offer/offer_address_headers_model.dart';
+import '../../../user/core/features/item/data/models/offers_models/offer_address_headers_model.dart';
 import 'banner_entity.dart';
 
 class BannerModel extends BannerEntity{

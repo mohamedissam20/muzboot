@@ -5,8 +5,8 @@ import 'package:dio/dio.dart';
 import 'package:shopping/admin/features/add_product/data/data_source/add_product_remote_data_source_abstraction.dart';
 import 'package:shopping/admin/features/add_product/domain/repository_abstraction/add_product_repository_abstraction.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/product/product_entity.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/product/product_model.dart';
+import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_entity.dart';
+import 'package:shopping/user/core/features/item/data/models/product_models/product_model.dart';
 
 import '../../../../../shared/failures/failure_mapper.dart';
 

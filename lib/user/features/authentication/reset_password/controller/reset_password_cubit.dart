@@ -1,12 +1,12 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/user/core/constants.dart';
+import 'package:shopping/user/core/utils/constants.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/components/toast.dart';
 import 'package:shopping/user/features/authentication/reset_password/controller/reset_password_states.dart';
 
-import '../../../../../shared/features/email_check_and_send_verification/domain/use_cases/send_reset_password_email_use_case.dart';
+import '../../../../core/features/email_check_and_send_verification/domain/use_cases/send_reset_password_email_use_case.dart';
 
 class ResetPasswordCubit extends Cubit<ResetPasswordStates> {
   final SendResetPasswordEmailUseCase sendResetPasswordEmailUseCase;

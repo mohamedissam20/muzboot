@@ -1,7 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/real_values_abstract_class.dart';
+import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
 import 'package:shopping/user/features/home/data/data_source/home_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/home/network/home_helper.dart';
 

@@ -1,8 +1,8 @@
 import 'package:equatable/equatable.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/product/product_with_real_values.dart';
+import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
 
 import '../../../../shared/app_constants.dart';
-import '../../../../shared/shared_entities_and_models/item/offer/offer_product_with_real_products_values.dart';
+import '../../../../user/core/features/item/domain/entities/offer_entities/offer_product_with_real_products_values.dart';
 
 class AddOfferStates extends Equatable {
   static const _unset = Object();

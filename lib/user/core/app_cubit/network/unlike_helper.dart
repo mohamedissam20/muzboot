@@ -1,10 +1,10 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/shared/network_services/server_end_points.dart';
+import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_with_real_products_values.dart';
+import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
 
-import '../../../../shared/shared_entities_and_models/item/offer/offer_entity.dart';
-import '../../../../shared/shared_entities_and_models/item/offer_or_product_abstract_class.dart';
-import '../../../../shared/shared_entities_and_models/item/product/product_entity.dart';
+import '../../features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
 import '../../../../shared/failures/failure_abstract_class.dart';
 import '../../../../shared/failures/failure_mapper.dart';
 
@@ -15,15 +15,15 @@ class UnlikeHelper {
   Future<Either<Failure, Unit>> unlike({
     required String accessToken,
     required String userId,
-    required OfferOrProductAbstractClass item,
+    required RealValuesAbstractClass item,
     required CancelToken cancelToken,
   }) async {
     String itemId = '';
 
-    if (item is ProductEntity) {
-      itemId = item.productId!;
-    } else if (item is OfferEntity) {
-      itemId = item.offerId!;
+    if (item is ProductWithRealValues) {
+      itemId = item.productEntity.productId!;
+    } else if (item is OfferWithRealProductsValues) {
+      itemId = item.offerId;
     }
 
     try {

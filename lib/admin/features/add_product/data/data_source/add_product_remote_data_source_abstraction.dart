@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 
-import '../../../../../shared/shared_entities_and_models/item/product/product_model.dart';
+import '../../../../../user/core/features/item/data/models/product_models/product_model.dart';
 
 abstract class SubmitProductRemoteDataSourceAbstraction {
   Future<Unit> submitProduct({

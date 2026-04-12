@@ -4,24 +4,25 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/shared/failures/dio_failures.dart';
 import 'package:shopping/shared/failures/unknown_failure.dart';
 import 'package:shopping/shared/components/toast.dart';
-import 'package:shopping/shared/features/email_check_and_send_verification/presentation/email_form_field_with_verification_button/controller/email_form_field_with_verification_button_cubit.dart';
 import 'package:shopping/shared/methods/authentication_methods/deletes/domain/use_cases/delete_auth_account_use_case.dart';
 import 'package:shopping/shared/methods/authentication_methods/deletes/domain/use_cases/delete_image_use_case.dart';
 import 'package:shopping/shared/shared_entities_and_models/login_or_sign_up/login_or_sign_up_result_entity.dart';
 import 'package:shopping/user/features/authentication/register/controller/register_states.dart';
 import '../../../../../shared/app_constants.dart';
-import '../../../../../shared/features/email_check_and_send_verification/presentation/email_form_field_with_verification_button/controller/email_form_field_with_verification_button_states.dart';
 import '../../../../../shared/methods/authentication_methods/login_with_email_and_password/domain/use_cases/login_with_email_and_password_use_case.dart';
-import '../../../../core/constants.dart';
+import '../../../../core/features/email_check_and_send_verification/presentation/email_form_field_with_verification_button/controller/email_form_field_with_verification_button_cubit.dart';
+import '../../../../core/features/email_check_and_send_verification/presentation/email_form_field_with_verification_button/controller/email_form_field_with_verification_button_states.dart';
+import '../../../../core/utils/constants.dart';
 import '../../../../../shared/network_services/server_end_points.dart';
-import '../../../../../shared/shared_entities_and_models/address_headers/address_headers_abstract_class.dart';
-import '../../../../core/methods/get_user_data/domain/use_cases/get_likes_use_case.dart';
-import '../../../../core/methods/get_user_data/domain/use_cases/get_user_data_use_case.dart';
-import '../../../../core/shared_entities_and_models/user/user_entity.dart';
+import '../../../../core/features/item/domain/entities/abstract_classes/address_headers_abstract_class.dart';
+import '../../../../core/features/get_user_data/domain/emtities/user_entity.dart';
 import '../../../../../shared/text_form_fields/email/cubit/email_form_field_cubit.dart';
 import '../../../../../shared/text_form_fields/password/cubit/password_form_field_cubit.dart';
 import 'package:shopping/user/injection_container.dart' as user_di;
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
+
+import '../../../../core/features/get_user_data/domain/use_cases/get_likes_use_case.dart';
+import '../../../../core/features/get_user_data/domain/use_cases/get_user_data_use_case.dart';
 
 class RegisterCubit extends Cubit<RegisterStates> {
   final LoginWithEmailAndPasswordUseCase loginWithEmailAndPasswordUseCase;

@@ -9,7 +9,7 @@ import 'package:shopping/shared/network_services/upload_image_mixin.dart';
 
 import '../failures/failure_abstract_class.dart';
 import '../failures/failure_mapper.dart';
-import '../shared_entities_and_models/item/product/product_model.dart';
+import '../../user/core/features/item/data/models/product_models/product_model.dart';
 
 class SubmitProductHelper
     with ToFirestoreValueMixin, UploadImageMixin, FirestoreAutoIdMixin {

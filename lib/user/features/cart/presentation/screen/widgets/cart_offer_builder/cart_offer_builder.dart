@@ -8,7 +8,7 @@ import 'package:shopping/shared/app_constants.dart';
 import 'package:shopping/user/features/cart/domain/entities/cart_item_with_real_values.dart';
 
 import '../../../../../../../shared/components/if_text_big_then_slide.dart';
-import '../../../../../../../shared/shared_entities_and_models/item/offer/offer_product_with_real_products_values.dart';
+import '../../../../../../core/features/item/domain/entities/offer_entities/offer_product_with_real_products_values.dart';
 import '../../../controller/cart_cubit.dart';
 import '../../../controller/cart_states.dart';
 import 'cart_offer_products_builder.dart';

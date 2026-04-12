@@ -1,7 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/shared/network_services/server_end_points.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_model.dart';
+import 'package:shopping/user/core/features/item/data/models/offers_models/offer_model.dart';
 
 import '../failures/failure_abstract_class.dart';
 import '../failures/failure_mapper.dart';

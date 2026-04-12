@@ -8,7 +8,6 @@ import 'package:shopping/admin/core/routes.dart';
 import 'package:shopping/admin/features/create_brand/presentation/controller/create_brand_cubit.dart';
 import 'package:shopping/admin/features/create_brand/presentation/controller/create_brand_states.dart';
 import 'package:shopping/shared/components/shared_button.dart';
-import 'package:shopping/shared/features/google_maps/domain/entities/chosen_location_latlng_adn_text_entity.dart';
 import 'package:shopping/shared/functions/dialog.dart';
 import 'package:shopping/shared/shared_entities_and_models/partition/partition_entity.dart';
 import 'package:shopping/shared/text_form_fields/conditional_name/conditional_name_form_field.dart';
@@ -20,11 +19,12 @@ import 'package:shopping/shared/utils/text_styles.dart';
 
 import '../../../../../shared/components/if_text_big_then_slide.dart';
 import '../../../../../shared/components/loading_dialog.dart';
-import '../../../../../shared/features/email_check_and_send_verification/presentation/conditional_email_form_field/conditional_email_form_field.dart';
-import '../../../../../shared/features/phone_check_and_send_verification/presentation/phone_form_field/phone_form_field.dart';
 import '../../../../../shared/utils/color_manager.dart';
 import '../../../../../shared/text_form_fields/shared_field_components.dart';
 import '../../../../../shared/functions/pick_image.dart';
+import '../../../../../user/core/features/email_check_and_send_verification/presentation/conditional_email_form_field/conditional_email_form_field.dart';
+import '../../../../../user/core/features/google_maps/domain/entities/chosen_location_latlng_adn_text_entity.dart';
+import '../../../../../user/core/features/phone_check_and_send_verification/presentation/phone_form_field/phone_form_field.dart';
 import '../../../set_delivery_zones/controller/set_delivery_zones_states.dart';
 
 class CreateBrandScreen extends StatelessWidget {

@@ -1,11 +1,11 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/shared/shared_entities_and_models/address_headers/offer/offer_address_headers_model.dart';
-import 'package:shopping/shared/shared_entities_and_models/address_headers/product/product_address_headers_model.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_with_real_products_values.dart';
-import 'package:shopping/shared/shared_entities_and_models/item/product/product_with_real_values.dart';
+import 'package:shopping/user/core/features/item/data/models/offers_models/offer_address_headers_model.dart';
+import 'package:shopping/user/core/features/item/data/models/product_models/product_address_headers_model.dart';
+import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_with_real_products_values.dart';
+import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
 
-import '../../../../../shared/shared_entities_and_models/address_headers/address_headers_abstract_class.dart';
+import '../../../../core/features/item/domain/entities/abstract_classes/address_headers_abstract_class.dart';
 
 abstract class FavoriteRemoteDataSourceAbstraction {
   Future<Unit> deleteFakeLike({

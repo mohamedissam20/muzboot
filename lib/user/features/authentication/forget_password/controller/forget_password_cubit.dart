@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/shared/features/email_check_and_send_verification/presentation/conditional_email_form_field/controller/conditional_email_form_field_cubit.dart';
 import 'package:shopping/user/injection_container.dart' as user_di;
+import '../../../../core/features/email_check_and_send_verification/presentation/conditional_email_form_field/controller/conditional_email_form_field_cubit.dart';
 import 'forget_password_states.dart';
 
 class ForgetPasswordCubit extends Cubit<ForgetPasswordStates> {

@@ -2,7 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
 
-import '../../../../../shared/shared_entities_and_models/item/offer/offer_entity.dart';
+import '../../../../../user/core/features/item/domain/entities/offer_entities/offer_entity.dart';
 
 abstract class SubmitOfferRepositoryAbstraction {
   Future<Either<Failure, Unit>> submitOffer({
