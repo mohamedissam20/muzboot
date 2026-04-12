@@ -1,4 +1,4 @@
-import 'package:shopping/shared/components/custom_country_picker/cubit/countries.dart';
+import 'countries.dart';
 
 bool isNumeric(String s) => s.isNotEmpty && int.tryParse(s.replaceAll("+", "")) != null;
 

@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/shared/failures/dio_failures.dart';
 import 'package:shopping/shared/failures/unknown_failure.dart';
 import 'package:shopping/shared/components/toast.dart';
+import 'package:shopping/shared/features/email_check_and_send_verification/presentation/email_form_field_with_verification_button/controller/email_form_field_with_verification_button_cubit.dart';
 import 'package:shopping/shared/methods/authentication_methods/deletes/domain/use_cases/delete_auth_account_use_case.dart';
 import 'package:shopping/shared/methods/authentication_methods/deletes/domain/use_cases/delete_image_use_case.dart';
 import 'package:shopping/shared/shared_entities_and_models/login_or_sign_up/login_or_sign_up_result_entity.dart';
@@ -41,8 +42,8 @@ class RegisterCubit extends Cubit<RegisterStates> {
       .sl<EmailFormFieldCubit>();
   final PasswordFormFieldCubit passwordFormFieldCubit = user_di
       .sl<PasswordFormFieldCubit>();
-  final ConditionalEmailFormFieldCubit createAccountEmailCubit = user_di
-      .sl<ConditionalEmailFormFieldCubit>();
+  final EmailFormFieldWithVerificationButtonCubit emailFormFieldWithVerificationButtonCubit = user_di
+      .sl<EmailFormFieldWithVerificationButtonCubit>();
 
   CancelToken? cancelLoginToken;
   CancelToken? getUserCancelToken;
@@ -62,7 +63,7 @@ class RegisterCubit extends Cubit<RegisterStates> {
     cancelLoginToken?.cancel();
     emailFormFieldCubit.close();
     passwordFormFieldCubit.close();
-    createAccountEmailCubit.close();
+    emailFormFieldWithVerificationButtonCubit.close();
     getUserCancelToken?.cancel();
     getLikesCancelToken?.cancel();
     deleteFakeAuthAccountCancelToken?.cancel();
@@ -304,21 +305,6 @@ class RegisterCubit extends Cubit<RegisterStates> {
         );
         return Right(likes);
       },
-    );
-  }
-
-  Future<void> signUp() async {
-    if (await createAccountEmailCubit.isEmailExists(
-      startVerifying: () => emit(state.copyWith(startLoading: true)),
-      isEmailShouldBeExists: false,
-    )) {
-      return emit(state.copyWith(startLoading: false));
-    }
-    emit(
-      NavigateToSendEmailScreen(
-        previousState: state,
-        email: createAccountEmailCubit.controller.text.trim(),
-      ),
     );
   }
 

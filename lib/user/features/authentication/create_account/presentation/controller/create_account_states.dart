@@ -1,13 +1,11 @@
 import 'dart:io';
 import 'package:equatable/equatable.dart';
-import 'package:image_picker/image_picker.dart';
 
 class CreateAccountStates extends Equatable{
 
   static const _unset = Object();
 
   final bool startLoading;
-  final bool isPhoneVerified;
   final bool isLocationSet;
   final File? croppedImage;
   final bool isValidCountry;
@@ -18,7 +16,6 @@ class CreateAccountStates extends Equatable{
 
   const CreateAccountStates({
     required this.startLoading,
-    required this.isPhoneVerified,
     required this.isLocationSet,
     required this.croppedImage,
     required this.isValidCountry,
@@ -31,7 +28,6 @@ class CreateAccountStates extends Equatable{
   factory CreateAccountStates.initial(){
     return CreateAccountStates(
       startLoading: false,
-      isPhoneVerified: false,
       isLocationSet: false,
       croppedImage: null,
       isValidCountry: true,
@@ -44,7 +40,6 @@ class CreateAccountStates extends Equatable{
 
   CreateAccountStates copyWith({
     bool? startLoading,
-    bool? isPhoneVerified,
     bool? isPhoneSet,
     bool? isLocationSet,
     Object? croppedImage = _unset,
@@ -56,7 +51,6 @@ class CreateAccountStates extends Equatable{
   }){
     return CreateAccountStates(
       startLoading: startLoading ?? this.startLoading,
-      isPhoneVerified: isPhoneVerified ?? this.isPhoneVerified,
       isLocationSet: isLocationSet ?? this.isLocationSet,
       croppedImage: croppedImage == _unset ? this.croppedImage : croppedImage as File?,
       isValidCountry: isValidCountry ?? this.isValidCountry,
@@ -70,7 +64,6 @@ class CreateAccountStates extends Equatable{
   @override
   List<Object?> get props => [
     startLoading,
-    isPhoneVerified,
     isLocationSet,
     croppedImage,
     isValidCountry,
@@ -81,43 +74,9 @@ class CreateAccountStates extends Equatable{
   ];
 }
 
-class AccessDeniedState extends CreateAccountStates{
-  final ImageSource imageSource;
-  final DateTime timestamp = DateTime.now();
-  AccessDeniedState({required CreateAccountStates previousState,required this.imageSource}) : super(
-    startLoading: previousState.startLoading,
-    isPhoneVerified: previousState.isPhoneVerified,
-    isLocationSet: previousState.isLocationSet,
-    croppedImage: previousState.croppedImage,
-    isValidCountry: previousState.isValidCountry,
-    isValidCity: previousState.isValidCity,
-    isPreferToWriteState: previousState.isPreferToWriteState,
-    userTextLocation: previousState.userTextLocation,
-    isVerifiedLocation: previousState.isVerifiedLocation,
-  );
-
-  @override
-  List<Object?> get props => super.props + [timestamp];
-}
-
-class VerifyPhoneState extends CreateAccountStates{
-  VerifyPhoneState({required CreateAccountStates previousState}) : super(
-    startLoading: previousState.startLoading,
-    isPhoneVerified: previousState.isPhoneVerified,
-    isLocationSet: previousState.isLocationSet,
-    croppedImage: previousState.croppedImage,
-    isValidCountry: previousState.isValidCountry,
-    isValidCity: previousState.isValidCity,
-    isPreferToWriteState: previousState.isPreferToWriteState,
-    userTextLocation: previousState.userTextLocation,
-    isVerifiedLocation: previousState.isVerifiedLocation,
-  );
-}
-
 class SuccessCreation extends CreateAccountStates{
   SuccessCreation({required CreateAccountStates previousState}) : super(
     startLoading: previousState.startLoading,
-    isPhoneVerified: previousState.isPhoneVerified,
     isLocationSet: previousState.isLocationSet,
     croppedImage: previousState.croppedImage,
     isValidCountry: previousState.isValidCountry,

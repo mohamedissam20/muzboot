@@ -48,6 +48,7 @@ import 'constants.dart';
 GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 
 class Routes {
+  static const Duration transitionDuration = Duration(milliseconds: 300);
   static const String splashScreen = "/splashScreen";
   static const String onBoardingScreen = "/onBoardingScreen";
   static const String registerScreen = "/registerScreen";

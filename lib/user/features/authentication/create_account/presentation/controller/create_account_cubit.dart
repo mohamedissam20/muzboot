@@ -4,6 +4,8 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:shopping/shared/features/phone_check_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_cubit.dart';
+import 'package:shopping/shared/features/phone_check_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_states.dart';
 import 'package:shopping/shared/text_form_fields/location_form_field/cubit/location_form_field_cubit.dart';
 import 'package:shopping/shared/text_form_fields/name/cubit/name_form_field_cubit.dart';
 import 'package:shopping/shared/text_form_fields/password/cubit/password_form_field_cubit.dart';
@@ -12,7 +14,6 @@ import 'package:shopping/user/core/shared_entities_and_models/user/user_entity.d
 import 'package:shopping/user/features/authentication/create_account/domain/use_cases/create_account_use_case.dart';
 import 'package:shopping/user/injection_container.dart' as user_di;
 import '../../../../../../shared/app_constants.dart';
-import '../../../../../../shared/features/phone_check_and_send_verification/presentation/phone_form_field/cubit/phone_form_field_cubit.dart';
 import '../../../../../../shared/shared_entities_and_models/login_or_sign_up/login_or_sign_up_result_entity.dart';
 import '../../../../../core/constants.dart';
 import 'create_account_states.dart';
@@ -22,7 +23,9 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
   final CreateAccountUseCase createAccountUseCase;
 
   CreateAccountCubit({required this.createAccountUseCase})
-    : super(CreateAccountStates.initial());
+    : super(CreateAccountStates.initial()){
+    phoneFormFieldWithVerificationButtonCubit.stream.listen(phoneStateListener);
+  }
 
   bool performAnimation = true;
 
@@ -34,7 +37,7 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
   PasswordFormFieldCubit passwordCubit = user_di.sl<PasswordFormFieldCubit>();
   PasswordFormFieldCubit confirmPasswordCubit = user_di
       .sl<PasswordFormFieldCubit>();
-  PhoneFormFieldCubit phoneCubit = user_di.sl<PhoneFormFieldCubit>();
+  PhoneFormFieldWithVerificationButtonCubit phoneFormFieldWithVerificationButtonCubit = user_di.sl<PhoneFormFieldWithVerificationButtonCubit>();
   LocationFormFieldCubit locationCubit = user_di.sl<LocationFormFieldCubit>();
 
   @override
@@ -51,7 +54,7 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
     lastNameCubit.close();
     passwordCubit.close();
     confirmPasswordCubit.close();
-    phoneCubit.close();
+    phoneFormFieldWithVerificationButtonCubit.close();
     locationCubit.close();
     return super.close();
   }
@@ -69,6 +72,21 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
 
   void setImage({File? file}) {
     emit(state.copyWith(croppedImage: file));
+  }
+
+  void phoneStateListener(
+      PhoneFormFieldWithVerificationButtonStates phoneState,
+      ) {
+    if (phoneState.phoneVerificationStatus ==
+        PhoneVerificationStatus.verifying) {
+      emit(state.copyWith(startLoading: true));
+    } else if (phoneState.phoneVerificationStatus ==
+        PhoneVerificationStatus.notVerified) {
+      emit(state.copyWith(startLoading: false));
+    } else if (phoneState.phoneVerificationStatus ==
+        PhoneVerificationStatus.verified) {
+      emit(state.copyWith(startLoading: false));
+    }
   }
 
   void submitWithUnselectedCountry() {
@@ -143,23 +161,6 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
     locationCubit.correctFormFieldColor();
   }
 
-  Future<void> verifyPhone() async {
-    if (!await phoneCubit.isPhoneExists(
-      startLoading: () => emit(state.copyWith(startLoading: true)),
-    )) {
-      emit(state.copyWith(startLoading: false));
-    } else {
-      emit(VerifyPhoneState(previousState: state));
-    }
-  }
-
-  void backFromVerifyingPageWithoutVerifying() =>
-      emit(state.copyWith(startLoading: false));
-
-  void successVerifyPhone() {
-    emit(state.copyWith(startLoading: false, isPhoneVerified: true));
-  }
-
   Future<void> nextButton({required String email}) async {
     bool isAllFieldsValid = true;
     if (!firstNameCubit.formKey.currentState!.validate()) {
@@ -178,14 +179,9 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
       confirmPasswordCubit.onSubmitInvalidForm();
       isAllFieldsValid = false;
     }
-    if (!phoneCubit.formKey.currentState!.validate()) {
-      phoneCubit.onSubmitInvalidForm();
+    if (phoneFormFieldWithVerificationButtonCubit.state.phoneVerificationStatus != PhoneVerificationStatus.verified) {
+      showToast(text: "you must verify phone", state: ToastStates.error);
       isAllFieldsValid = false;
-    } else {
-      if (state.isPhoneVerified == false) {
-        showToast(text: "you must verify phone", state: ToastStates.error);
-        isAllFieldsValid = false;
-      }
     }
     if (selectedCountry == null) {
       submitWithUnselectedCountry();
@@ -210,7 +206,7 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
       Constants.user = UserEntity(
         firstname: firstNameCubit.controller.text.trim(),
         lastname: lastNameCubit.controller.text.trim(),
-        phone: phoneCubit.theCompletePhoneNumber,
+        phone: phoneFormFieldWithVerificationButtonCubit.phoneFormFieldCubit.theCompletePhoneNumber,
         email: email,
         lat: userLocation?.latitude,
         lng: userLocation?.longitude,
@@ -220,8 +216,8 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
             : state.userTextLocation!,
         image: null,
         pin: null,
-        countryKey: phoneCubit.state.countryKey,
-        countryCode: phoneCubit.state.countryCode,
+        countryKey: phoneFormFieldWithVerificationButtonCubit.phoneFormFieldCubit.state.countryKey,
+        countryCode: phoneFormFieldWithVerificationButtonCubit.phoneFormFieldCubit.state.countryCode,
       );
 
       final Either<Failure, LoginOrSignUpResultEntity> result =

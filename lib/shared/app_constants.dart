@@ -14,6 +14,9 @@ class AppConstants {
   static String? accessToken;
   static String? refreshToken;
 
+  static List<String> verifiedPhones = [];
+  static List<String> verifiedEmails = [];
+
   static const String isOfferCheckToHelpLikesAndCartAndSearchAndTopRated =
       "is_offer";
 

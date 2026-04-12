@@ -14,7 +14,7 @@ class PhoneFormFieldWithVerificationButtonStates extends Equatable {
   factory PhoneFormFieldWithVerificationButtonStates.initial() {
     return PhoneFormFieldWithVerificationButtonStates(
       phoneVerificationStatus: PhoneVerificationStatus.notVerified,
-      disablePhoneVerificationButton: false,
+      disablePhoneVerificationButton: true,
     );
   }
 

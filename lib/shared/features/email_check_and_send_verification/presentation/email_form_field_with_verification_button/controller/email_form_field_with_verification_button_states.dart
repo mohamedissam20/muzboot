@@ -14,7 +14,7 @@ class EmailFormFieldWithVerificationButtonStates extends Equatable {
   factory EmailFormFieldWithVerificationButtonStates.initial() {
     return EmailFormFieldWithVerificationButtonStates(
       emailVerificationStatus: EmailVerificationStatus.notVerified,
-      disableEmailVerificationButton: false,
+      disableEmailVerificationButton: true,
     );
   }
 

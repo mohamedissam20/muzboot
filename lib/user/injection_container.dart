@@ -196,6 +196,8 @@ import 'package:shopping/user/features/home/presentation/controller/home_cubit.d
 import 'package:shopping/user/features/home_layout/controller/home_layout_cubit.dart';
 import 'package:shopping/user/features/splash/controller/splash_cubit.dart';
 
+import '../shared/features/email_check_and_send_verification/presentation/email_form_field_with_verification_button/controller/email_form_field_with_verification_button_cubit.dart';
+
 final GetIt sl = GetIt.instance;
 
 Future<void> init() async {
@@ -1092,6 +1094,13 @@ Future<void> init() async {
       phoneFormFieldCubit: sl<PhoneFormFieldCubit>(),
     ),
   );
+
+  sl.registerFactory<EmailFormFieldWithVerificationButtonCubit>(
+        () => EmailFormFieldWithVerificationButtonCubit(
+      emailFormFieldCubit: sl<ConditionalEmailFormFieldCubit>(),
+    ),
+  );
+
   sl.registerFactory<NameFormFieldCubit>(() => NameFormFieldCubit());
   sl.registerFactory<ConditionalNameFormFieldCubit>(
     () => ConditionalNameFormFieldCubit(),

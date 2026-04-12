@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shopping/shared/app_constants.dart';
 import 'package:shopping/shared/features/phone_check_and_send_verification/presentation/phone_form_field/cubit/phone_form_field_cubit.dart';
 import 'package:shopping/shared/features/phone_check_and_send_verification/presentation/phone_form_field/cubit/phone_form_field_states.dart';
 import 'package:shopping/shared/features/phone_check_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_states.dart';
@@ -18,8 +19,6 @@ class PhoneFormFieldWithVerificationButtonCubit
     return super.close();
   }
 
-  List<String> verifiedPhones = [];
-
   void phoneStateListener(PhoneFormFieldStates phoneState) {
     phoneListener();
   }
@@ -29,7 +28,7 @@ class PhoneFormFieldWithVerificationButtonCubit
   }
 
   void phoneListener() {
-    if (!verifiedPhones.contains(phoneFormFieldCubit.theCompletePhoneNumber)) {
+    if (!AppConstants.verifiedPhones.contains(phoneFormFieldCubit.theCompletePhoneNumber)) {
       emit(
         state.copyWith(
           phoneVerificationStatus: PhoneVerificationStatus.notVerified,
@@ -72,7 +71,7 @@ class PhoneFormFieldWithVerificationButtonCubit
   );
 
   void successVerifyPhone() {
-    verifiedPhones.add(phoneFormFieldCubit.theCompletePhoneNumber);
+    AppConstants.verifiedPhones.add(phoneFormFieldCubit.theCompletePhoneNumber);
     emit(
       state.copyWith(
         disablePhoneVerificationButton: true,

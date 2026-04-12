@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/shared/utils/color_manager.dart';
-import 'package:shopping/shared/components/custom_country_picker/cubit/countries.dart';
-import 'package:shopping/shared/components/custom_country_picker/cubit/custom_country_picker_cubit.dart';
-import 'package:shopping/shared/components/custom_country_picker/cubit/custom_country_picker_states.dart';
+import '../../cubit/countries.dart';
+import '../../cubit/custom_country_picker_cubit.dart';
+import '../../cubit/custom_country_picker_states.dart';
 import 'custom_country_picker_dialog.dart';
 
 class CustomCountryPickerButton extends StatelessWidget {
@@ -58,12 +58,12 @@ class CustomCountryPickerButton extends StatelessWidget {
               decoration: BoxDecoration(
                 color: ColorManager.appMainColor(
                   context: context,
-                ).withOpacity(0.06),
+                ).withValues(alpha: 0.06),
                 borderRadius: BorderRadius.circular(12.r),
                 border: Border.all(
                   color: ColorManager.appMainColor(
                     context: context,
-                  ).withOpacity(0.12),
+                  ).withValues(alpha: 0.12),
                   width: 1.2,
                 ),
               ),
@@ -79,7 +79,7 @@ class CustomCountryPickerButton extends StatelessWidget {
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.1),
+                          color: Colors.black.withValues(alpha: 0.1),
                           blurRadius: 6,
                           offset: const Offset(0, 2),
                         ),

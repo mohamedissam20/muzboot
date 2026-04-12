@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:shopping/shared/components/custom_country_picker/cubit/countries.dart';
+import 'countries.dart';
 
 class CustomCountryPickerStates extends Equatable {
   final Country selectedCountry;

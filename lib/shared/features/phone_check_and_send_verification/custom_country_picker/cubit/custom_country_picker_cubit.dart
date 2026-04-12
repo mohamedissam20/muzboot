@@ -1,8 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/shared/components/custom_country_picker/cubit/countries.dart';
-import 'package:shopping/shared/components/custom_country_picker/cubit/helpers.dart';
-import 'package:shopping/shared/components/custom_country_picker/cubit/custom_country_picker_states.dart';
 
+import 'countries.dart';
+import 'custom_country_picker_states.dart';
+import 'helpers.dart';
 class CustomCountryPickerCubit extends Cubit<CustomCountryPickerStates> {
   CustomCountryPickerCubit() : super(CustomCountryPickerStates.initial());
 

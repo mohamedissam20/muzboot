@@ -9,6 +9,7 @@ import 'package:shopping/shared/components/back_screen.dart';
 import 'package:shopping/shared/components/drop_down_menu.dart';
 import 'package:shopping/shared/components/if_text_big_then_slide.dart';
 import 'package:shopping/shared/features/google_maps/domain/entities/chosen_location_latlng_adn_text_entity.dart';
+import 'package:shopping/shared/features/phone_check_and_send_verification/presentation/phone_form_field_with_verification_button/views/phone_form_field_with_verification_button.dart';
 import 'package:shopping/shared/functions/handle_back.dart';
 import 'package:shopping/user/core/constants.dart';
 import 'package:shopping/user/core/routes.dart';
@@ -21,7 +22,6 @@ import 'package:shopping/user/features/authentication/widgets.dart';
 import '../../../../../../shared/app_constants.dart';
 import '../../../../../../shared/components/custom_slide_fade_in_animation.dart';
 import '../../../../../../shared/functions/pick_image.dart';
-import '../../../../../../shared/features/phone_check_and_send_verification/presentation/phone_form_field/phone_form_field.dart';
 import '../../../../../../shared/utils/color_manager.dart';
 import '../../../../../../shared/utils/text_styles.dart';
 import '../controller/create_account_cubit.dart';
@@ -29,33 +29,21 @@ import '../controller/create_account_states.dart';
 
 class CreateAccountScreen extends StatelessWidget {
   final String email;
+
   const CreateAccountScreen({super.key, required this.email});
 
   @override
   Widget build(BuildContext navigationContext) {
-    final CreateAccountCubit cubit = navigationContext
-        .read<CreateAccountCubit>();
+    final CreateAccountCubit cubit = navigationContext.read<CreateAccountCubit>();
 
     return BlocListener<CreateAccountCubit, CreateAccountStates>(
-      listener:
-          (BuildContext listenerContext, CreateAccountStates state) async {
-            if (state is VerifyPhoneState) {
-              final result = await listenerContext.push(
-                Routes.checkPhoneScreen,
-                extra: cubit.phoneCubit.theCompletePhoneNumber,
-              );
-
-              if (result != null) {
-                cubit.successVerifyPhone();
-              } else {
-                cubit.backFromVerifyingPageWithoutVerifying();
-              }
-            } else if (state is SuccessCreation) {
-              if (Constants.user != null) {
-                Routes.resetTo(Routes.paymentPinScreen);
-              }
-            }
-          },
+      listener: (BuildContext listenerContext, CreateAccountStates state) async {
+        if (state is SuccessCreation) {
+          if (Constants.user != null) {
+            Routes.resetTo(Routes.paymentPinScreen);
+          }
+        }
+      },
       child: BlocSelector<CreateAccountCubit, CreateAccountStates, bool>(
         selector: (CreateAccountStates state) => state.startLoading,
         builder: (BuildContext blocSelectorContext, bool startLoading) {
@@ -68,20 +56,13 @@ class CreateAccountScreen extends StatelessWidget {
                   onPressed: startLoading
                       ? null
                       : () async {
-                          await handleBack(
-                            navigationContext: navigationContext,
-                            showBackDialog: true,
-                          );
+                          await handleBack(navigationContext: navigationContext, showBackDialog: true);
                         },
                   padding: EdgeInsetsDirectional.zero,
                   icon: Icon(
                     Icons.arrow_back_ios,
                     size: 24.r,
-                    color: startLoading
-                        ? ColorManager.grey(context: blocSelectorContext)
-                        : ColorManager.themeReverseColor(
-                            context: blocSelectorContext,
-                          ),
+                    color: startLoading ? ColorManager.grey(context: blocSelectorContext) : ColorManager.themeReverseColor(context: blocSelectorContext),
                   ),
                 ),
                 title: Text("Create account"),
@@ -90,11 +71,7 @@ class CreateAccountScreen extends StatelessWidget {
                 physics: const BouncingScrollPhysics(),
                 child: Column(
                   children: [
-                    ConditionalBuilder(
-                      condition: startLoading,
-                      builder: (_) => const LinearProgressIndicator(),
-                      fallback: (_) => const SizedBox.shrink(),
-                    ),
+                    ConditionalBuilder(condition: startLoading, builder: (_) => const LinearProgressIndicator(), fallback: (_) => const SizedBox.shrink()),
                     Padding(
                       padding: EdgeInsetsDirectional.all(8.r),
                       child: Column(
@@ -103,26 +80,18 @@ class CreateAccountScreen extends StatelessWidget {
                             children: [
                               Expanded(
                                 child: CustomSlideFadeInAnimation(
-                                  animationDelay: Duration(
-                                    milliseconds: 0 * 100,
-                                  ),
+                                  animationDelay: Duration(milliseconds: 0 * 100),
                                   slideAxis: SlideAxis.x,
                                   slideFromOffset: -0.1,
                                   animate: cubit.performAnimation,
                                   child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                                    crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      AuthenticationWidgets.title(
-                                        context: blocSelectorContext,
-                                        text: "Register Form",
-                                      ),
+                                      AuthenticationWidgets.title(context: blocSelectorContext, text: "Register Form"),
                                       Text(
                                         textAlign: TextAlign.start,
                                         "Please fill in this form",
-                                        style: TextStyles.font15Regular(
-                                          context: blocSelectorContext,
-                                        ),
+                                        style: TextStyles.font15Regular(context: blocSelectorContext),
                                       ),
                                     ],
                                   ),
@@ -134,8 +103,7 @@ class CreateAccountScreen extends StatelessWidget {
                                 slideFromOffset: 0.1,
                                 animate: cubit.performAnimation,
                                 child: BlocSelector<CreateAccountCubit, CreateAccountStates, File?>(
-                                  selector: (CreateAccountStates state) =>
-                                      state.croppedImage,
+                                  selector: (CreateAccountStates state) => state.croppedImage,
                                   builder: (BuildContext imageContext, File? croppedImage) {
                                     return Column(
                                       children: [
@@ -147,9 +115,7 @@ class CreateAccountScreen extends StatelessWidget {
                                                     showImagePickerOptions(
                                                       context1: imageContext,
                                                       onGetImage: (file) {
-                                                        cubit.setImage(
-                                                          file: file,
-                                                        );
+                                                        cubit.setImage(file: file);
                                                       },
                                                     );
                                                   }
@@ -159,35 +125,15 @@ class CreateAccountScreen extends StatelessWidget {
                                             height: 70.r,
                                             decoration: BoxDecoration(
                                               shape: BoxShape.circle,
-                                              color: startLoading
-                                                  ? ColorManager.grey(
-                                                      context: imageContext,
-                                                    )
-                                                  : ColorManager.appMainColor(
-                                                      context: imageContext,
-                                                    ),
+                                              color: startLoading ? ColorManager.grey(context: imageContext) : ColorManager.appMainColor(context: imageContext),
                                             ),
-                                            clipBehavior:
-                                                Clip.antiAliasWithSaveLayer,
-                                            child: croppedImage == null
-                                                ? Icon(
-                                                    Icons.add_a_photo,
-                                                    color: Colors.white,
-                                                    size: 26.r,
-                                                  )
-                                                : Image(
-                                                    image: FileImage(
-                                                      croppedImage,
-                                                    ),
-                                                  ),
+                                            clipBehavior: Clip.antiAliasWithSaveLayer,
+                                            child: croppedImage == null ? Icon(Icons.add_a_photo, color: Colors.white, size: 26.r) : Image(image: FileImage(croppedImage)),
                                           ),
                                         ),
                                         if (croppedImage != null)
                                           Padding(
-                                            padding:
-                                                const EdgeInsetsDirectional.only(
-                                                  top: 8,
-                                                ),
+                                            padding: const EdgeInsetsDirectional.only(top: 8),
                                             child: GestureDetector(
                                               onTap: startLoading
                                                   ? null
@@ -195,14 +141,9 @@ class CreateAccountScreen extends StatelessWidget {
                                                       showImagePickerOptions(
                                                         context1: imageContext,
                                                         showDeleteOption: true,
-                                                        onDelete: () =>
-                                                            cubit.setImage(
-                                                              file: null,
-                                                            ),
+                                                        onDelete: () => cubit.setImage(file: null),
                                                         onGetImage: (file) {
-                                                          cubit.setImage(
-                                                            file: file,
-                                                          );
+                                                          cubit.setImage(file: file);
                                                         },
                                                       );
                                                     },
@@ -210,20 +151,9 @@ class CreateAccountScreen extends StatelessWidget {
                                                 'Edit',
                                                 maxLines: 1,
                                                 overflow: TextOverflow.ellipsis,
-                                                style:
-                                                    TextStyles.font17Regular(
-                                                      context: imageContext,
-                                                    ).copyWith(
-                                                      color: startLoading
-                                                          ? ColorManager.grey(
-                                                              context:
-                                                                  imageContext,
-                                                            )
-                                                          : ColorManager.appMainColor(
-                                                              context:
-                                                                  imageContext,
-                                                            ),
-                                                    ),
+                                                style: TextStyles.font17Regular(context: imageContext).copyWith(
+                                                  color: startLoading ? ColorManager.grey(context: imageContext) : ColorManager.appMainColor(context: imageContext),
+                                                ),
                                               ),
                                             ),
                                           ),
@@ -239,40 +169,24 @@ class CreateAccountScreen extends StatelessWidget {
                             children: [
                               Expanded(
                                 child: CustomSlideFadeInAnimation(
-                                  animationDelay: Duration(
-                                    milliseconds: 1 * 100,
-                                  ),
+                                  animationDelay: Duration(milliseconds: 1 * 100),
                                   slideAxis: SlideAxis.x,
                                   slideFromOffset: -0.1,
                                   animate: cubit.performAnimation,
                                   child: Column(
-                                    children: [
-                                      NameFormField(
-                                        cubit: cubit.firstNameCubit,
-                                        isEnabled: !startLoading,
-                                        fieldLabel: 'firstname',
-                                      ),
-                                    ],
+                                    children: [NameFormField(cubit: cubit.firstNameCubit, isEnabled: !startLoading, fieldLabel: 'firstname')],
                                   ),
                                 ),
                               ),
                               SizedBox(width: 8.w),
                               Expanded(
                                 child: CustomSlideFadeInAnimation(
-                                  animationDelay: Duration(
-                                    milliseconds: 1 * 100,
-                                  ),
+                                  animationDelay: Duration(milliseconds: 1 * 100),
                                   slideAxis: SlideAxis.x,
                                   slideFromOffset: 0.1,
                                   animate: cubit.performAnimation,
                                   child: Column(
-                                    children: [
-                                      NameFormField(
-                                        cubit: cubit.lastNameCubit,
-                                        isEnabled: !startLoading,
-                                        fieldLabel: "lastname",
-                                      ),
-                                    ],
+                                    children: [NameFormField(cubit: cubit.lastNameCubit, isEnabled: !startLoading, fieldLabel: "lastname")],
                                   ),
                                 ),
                               ),
@@ -283,44 +197,24 @@ class CreateAccountScreen extends StatelessWidget {
                             children: [
                               Expanded(
                                 child: CustomSlideFadeInAnimation(
-                                  animationDelay: Duration(
-                                    milliseconds: 2 * 100,
-                                  ),
+                                  animationDelay: Duration(milliseconds: 2 * 100),
                                   slideAxis: SlideAxis.x,
                                   slideFromOffset: -0.1,
                                   animate: cubit.performAnimation,
                                   child: Column(
-                                    children: [
-                                      PasswordFormField(
-                                        cubit: cubit.passwordCubit,
-                                        isEnabled: !startLoading,
-                                        isConfirmPassword: false,
-                                        hasLabel: true,
-                                      ),
-                                    ],
+                                    children: [PasswordFormField(cubit: cubit.passwordCubit, isEnabled: !startLoading, isConfirmPassword: false, hasLabel: true)],
                                   ),
                                 ),
                               ),
                               SizedBox(width: 8.w),
                               Expanded(
                                 child: CustomSlideFadeInAnimation(
-                                  animationDelay: Duration(
-                                    milliseconds: 2 * 100,
-                                  ),
+                                  animationDelay: Duration(milliseconds: 2 * 100),
                                   slideAxis: SlideAxis.x,
                                   slideFromOffset: 0.1,
                                   animate: cubit.performAnimation,
                                   child: Column(
-                                    children: [
-                                      PasswordFormField(
-                                        cubit: cubit.confirmPasswordCubit,
-                                        isEnabled: !startLoading,
-                                        isConfirmPassword: true,
-                                        matchWithController:
-                                            cubit.passwordCubit.controller,
-                                        hasLabel: true,
-                                      ),
-                                    ],
+                                    children: [PasswordFormField(cubit: cubit.confirmPasswordCubit, isEnabled: !startLoading, isConfirmPassword: true, matchWithController: cubit.passwordCubit.controller, hasLabel: true)],
                                   ),
                                 ),
                               ),
@@ -332,46 +226,7 @@ class CreateAccountScreen extends StatelessWidget {
                             slideAxis: SlideAxis.x,
                             slideFromOffset: -0.1,
                             animate: cubit.performAnimation,
-                            child:
-                                BlocSelector<
-                                  CreateAccountCubit,
-                                  CreateAccountStates,
-                                  bool
-                                >(
-                                  selector: (CreateAccountStates state) =>
-                                      state.isPhoneVerified,
-                                  builder:
-                                      (
-                                        BuildContext verifyPhoneButtonContext,
-                                        bool isPhoneVerified,
-                                      ) {
-                                        return Column(
-                                          children: [
-                                            PhoneFormField(
-                                              cubit: cubit.phoneCubit,
-                                              isEnabled: startLoading
-                                                  ? false
-                                                  : isPhoneVerified
-                                                  ? false
-                                                  : true,
-                                            ),
-                                            SizedBox(height: 5.h),
-                                            SharedButton(
-                                              text: isPhoneVerified
-                                                  ? "Verified"
-                                                  : "Verify",
-                                              func: startLoading
-                                                  ? null
-                                                  : isPhoneVerified
-                                                  ? null
-                                                  : () async {
-                                                      await cubit.verifyPhone();
-                                                    },
-                                            ),
-                                          ],
-                                        );
-                                      },
-                                ),
+                            child: PhoneFormFieldWithVerificationButton(cubit: cubit.phoneFormFieldWithVerificationButtonCubit),
                           ),
                           SizedBox(height: 8.h),
                           CustomSlideFadeInAnimation(
@@ -382,84 +237,52 @@ class CreateAccountScreen extends StatelessWidget {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                BlocSelector<
-                                  CreateAccountCubit,
-                                  CreateAccountStates,
-                                  bool
-                                >(
-                                  selector: (CreateAccountStates state) =>
-                                      state.isValidCountry,
-                                  builder:
-                                      (
-                                        BuildContext countryBuilderContext,
-                                        bool isValidCountry,
-                                      ) {
-                                        return Expanded(
-                                          child: ShakeWidget(
-                                            shake: cubit.countryShake,
-                                            child: DropDownMenuHelper(
-                                              enable: !startLoading,
-                                              context: countryBuilderContext,
-                                              dropdownList: cubit.countries,
-                                              onSelectedFunction:
-                                                  (String selectedOption) {
-                                                    cubit.selectCountry(
-                                                      country: selectedOption,
-                                                    );
-                                                  },
-                                              initialSelection: null,
-                                              label: "Countries",
-                                              isFullWidth:
-                                                  AppConstants.isPhoneWidth ==
-                                                      true
-                                                  ? true
-                                                  : false,
-                                              hasOtherString: false,
-                                              successColor: isValidCountry,
-                                            ),
-                                          ),
-                                        );
-                                      },
+                                BlocSelector<CreateAccountCubit, CreateAccountStates, bool>(
+                                  selector: (CreateAccountStates state) => state.isValidCountry,
+                                  builder: (BuildContext countryBuilderContext, bool isValidCountry) {
+                                    return Expanded(
+                                      child: ShakeWidget(
+                                        shake: cubit.countryShake,
+                                        child: DropDownMenuHelper(
+                                          enable: !startLoading,
+                                          context: countryBuilderContext,
+                                          dropdownList: cubit.countries,
+                                          onSelectedFunction: (String selectedOption) {
+                                            cubit.selectCountry(country: selectedOption);
+                                          },
+                                          initialSelection: null,
+                                          label: "Countries",
+                                          isFullWidth: AppConstants.isPhoneWidth == true ? true : false,
+                                          hasOtherString: false,
+                                          successColor: isValidCountry,
+                                        ),
+                                      ),
+                                    );
+                                  },
                                 ),
                                 SizedBox(width: 10.h),
-                                BlocSelector<
-                                  CreateAccountCubit,
-                                  CreateAccountStates,
-                                  bool
-                                >(
-                                  selector: (CreateAccountStates state) =>
-                                      state.isValidCity,
-                                  builder:
-                                      (
-                                        BuildContext cityBuilderContext,
-                                        bool isValidCity,
-                                      ) {
-                                        return Expanded(
-                                          child: ShakeWidget(
-                                            shake: cubit.cityShake,
-                                            child: DropDownMenuHelper(
-                                              enable: !startLoading,
-                                              context: cityBuilderContext,
-                                              dropdownList: cubit.cities,
-                                              onSelectedFunction:
-                                                  (String selectedOption) {
-                                                    cubit.selectCity(
-                                                      city: selectedOption,
-                                                    );
-                                                  },
-                                              initialSelection: null,
-                                              label: "Cities",
-                                              isFullWidth:
-                                                  AppConstants.isPhoneWidth ==
-                                                      true
-                                                  ? true
-                                                  : false,
-                                              hasOtherString: false,
-                                              successColor: isValidCity,
-                                            ),
-                                          ),
-                                        );
-                                      },
+                                BlocSelector<CreateAccountCubit, CreateAccountStates, bool>(
+                                  selector: (CreateAccountStates state) => state.isValidCity,
+                                  builder: (BuildContext cityBuilderContext, bool isValidCity) {
+                                    return Expanded(
+                                      child: ShakeWidget(
+                                        shake: cubit.cityShake,
+                                        child: DropDownMenuHelper(
+                                          enable: !startLoading,
+                                          context: cityBuilderContext,
+                                          dropdownList: cubit.cities,
+                                          onSelectedFunction: (String selectedOption) {
+                                            cubit.selectCity(city: selectedOption);
+                                          },
+                                          initialSelection: null,
+                                          label: "Cities",
+                                          isFullWidth: AppConstants.isPhoneWidth == true ? true : false,
+                                          hasOtherString: false,
+                                          successColor: isValidCity,
+                                        ),
+                                      ),
+                                    );
+                                  },
                                 ),
                               ],
                             ),
@@ -470,226 +293,133 @@ class CreateAccountScreen extends StatelessWidget {
                             slideAxis: SlideAxis.y,
                             slideFromOffset: 0.1,
                             animate: cubit.performAnimation,
-                            child:
-                                BlocSelector<
-                                  CreateAccountCubit,
-                                  CreateAccountStates,
-                                  LocationModel
-                                >(
-                                  selector: (CreateAccountStates state) =>
-                                      LocationModel(
-                                        isPreferToWriteState:
-                                            state.isPreferToWriteState,
-                                        userTextLocation:
-                                            state.userTextLocation,
-                                        isVerifiedLocation:
-                                            state.isVerifiedLocation,
-                                      ),
-                                  builder:
-                                      (
-                                        BuildContext locationBuilderContext,
-                                        LocationModel userLocationModel,
-                                      ) {
-                                        return Column(
-                                          children: [
-                                            ShakeWidget(
-                                              shake: cubit.locationShake,
-                                              child: Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment.start,
-                                                children: [
-                                                  Text(
-                                                    'Location',
-                                                    style:
-                                                        TextStyles.font17Regular(
-                                                          context:
-                                                              locationBuilderContext,
-                                                        ).copyWith(
-                                                          color:
-                                                              userLocationModel
-                                                                  .isVerifiedLocation
-                                                              ? ColorManager.themeReverseColor(
-                                                                  context:
-                                                                      locationBuilderContext,
-                                                                )
-                                                              : startLoading
-                                                              ? ColorManager.themeReverseColor(
-                                                                  context:
-                                                                      locationBuilderContext,
-                                                                )
-                                                              : ColorManager.error(
-                                                                  context:
-                                                                      locationBuilderContext,
-                                                                ),
-                                                        ),
-                                                  ),
-                                                ],
-                                              ),
+                            child: BlocSelector<CreateAccountCubit, CreateAccountStates, LocationModel>(
+                              selector: (CreateAccountStates state) => LocationModel(isPreferToWriteState: state.isPreferToWriteState, userTextLocation: state.userTextLocation, isVerifiedLocation: state.isVerifiedLocation),
+                              builder: (BuildContext locationBuilderContext, LocationModel userLocationModel) {
+                                return Column(
+                                  children: [
+                                    ShakeWidget(
+                                      shake: cubit.locationShake,
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            'Location',
+                                            style: TextStyles.font17Regular(context: locationBuilderContext).copyWith(
+                                              color: userLocationModel.isVerifiedLocation
+                                                  ? ColorManager.themeReverseColor(context: locationBuilderContext)
+                                                  : startLoading
+                                                  ? ColorManager.themeReverseColor(context: locationBuilderContext)
+                                                  : ColorManager.error(context: locationBuilderContext),
                                             ),
-                                            SizedBox(height: 3.h),
-                                            Row(
-                                              children: [
-                                                Expanded(
-                                                  child: SharedButton(
-                                                    text:
-                                                        cubit.userLocation ==
-                                                            null
-                                                        ? userLocationModel
-                                                                  .isPreferToWriteState
-                                                              ? 'Set Now'
-                                                              : 'Set Now'
-                                                        : "Successfully selected",
-                                                    func: startLoading
-                                                        ? null
-                                                        : cubit.userLocation ==
-                                                              null
-                                                        ? userLocationModel
-                                                                  .isPreferToWriteState
-                                                              ? null
-                                                              : () async {
-                                                                  final result = await navigationContext.push(
-                                                                    Routes
-                                                                        .mapScreen,
-                                                                    extra: {
-                                                                      "initialLocation":
-                                                                          null,
-                                                                    },
-                                                                  );
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    SizedBox(height: 3.h),
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: SharedButton(
+                                            text: cubit.userLocation == null
+                                                ? userLocationModel.isPreferToWriteState
+                                                      ? 'Set Now'
+                                                      : 'Set Now'
+                                                : "Successfully selected",
+                                            func: startLoading
+                                                ? null
+                                                : cubit.userLocation == null
+                                                ? userLocationModel.isPreferToWriteState
+                                                      ? null
+                                                      : () async {
+                                                          final result = await navigationContext.push(Routes.mapScreen, extra: {"initialLocation": null});
 
-                                                                  if (result !=
-                                                                          null &&
-                                                                      result
-                                                                          is ChosenLocationLatLngAndTextEntity) {
-                                                                    cubit.selectLocation(
-                                                                      selectedLocation:
-                                                                          result
-                                                                              .latLngLocation,
-                                                                      selectedTextLocation:
-                                                                          result
-                                                                              .textLocation,
-                                                                    );
-                                                                  }
-                                                                }
-                                                        : null,
+                                                          if (result != null && result is ChosenLocationLatLngAndTextEntity) {
+                                                            cubit.selectLocation(selectedLocation: result.latLngLocation, selectedTextLocation: result.textLocation);
+                                                          }
+                                                        }
+                                                : null,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    cubit.userLocation == null
+                                        ? Row(
+                                            mainAxisAlignment: MainAxisAlignment.start,
+                                            children: [
+                                              SizedBox(
+                                                height: 30.r,
+                                                width: 30.r,
+                                                child: Checkbox(
+                                                  value: userLocationModel.isPreferToWriteState,
+                                                  activeColor: ColorManager.appMainColor(context: locationBuilderContext),
+                                                  onChanged: startLoading
+                                                      ? null
+                                                      : (value) {
+                                                          cubit.togglePreferToRight();
+                                                        },
+                                                ),
+                                              ),
+                                              SizedBox(width: 2),
+                                              Text("Prefer to write", style: TextStyles.font18Regular(context: locationBuilderContext)),
+                                            ],
+                                          )
+                                        : Row(
+                                            mainAxisAlignment: MainAxisAlignment.start,
+                                            children: [
+                                              Container(
+                                                height: 27.r,
+                                                width: 27.r,
+                                                decoration: const BoxDecoration(shape: BoxShape.circle),
+                                                clipBehavior: Clip.antiAliasWithSaveLayer,
+                                                child: MaterialButton(
+                                                  minWidth: 0,
+                                                  padding: EdgeInsets.zero,
+                                                  onPressed: startLoading
+                                                      ? null
+                                                      : () {
+                                                          cubit.cancelSelectedLocation();
+                                                        },
+                                                  child: Icon(
+                                                    Icons.close,
+                                                    color: ColorManager.grey(context: locationBuilderContext),
+                                                    size: 24.r,
                                                   ),
                                                 ),
-                                              ],
-                                            ),
-                                            cubit.userLocation == null
-                                                ? Row(
-                                                    mainAxisAlignment:
-                                                        MainAxisAlignment.start,
-                                                    children: [
-                                                      SizedBox(
-                                                        height: 30.r,
-                                                        width: 30.r,
-                                                        child: Checkbox(
-                                                          value: userLocationModel
-                                                              .isPreferToWriteState,
-                                                          activeColor:
-                                                              ColorManager.appMainColor(
-                                                                context:
-                                                                    locationBuilderContext,
-                                                              ),
-                                                          onChanged:
-                                                              startLoading
-                                                              ? null
-                                                              : (value) {
-                                                                  cubit
-                                                                      .togglePreferToRight();
-                                                                },
-                                                        ),
-                                                      ),
-                                                      SizedBox(width: 2),
-                                                      Text(
-                                                        "Prefer to write",
-                                                        style: TextStyles.font18Regular(
-                                                          context:
-                                                              locationBuilderContext,
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  )
-                                                : Row(
-                                                    mainAxisAlignment:
-                                                        MainAxisAlignment.start,
-                                                    children: [
-                                                      Container(
-                                                        height: 27.r,
-                                                        width: 27.r,
-                                                        decoration:
-                                                            const BoxDecoration(
-                                                              shape: BoxShape
-                                                                  .circle,
-                                                            ),
-                                                        clipBehavior: Clip
-                                                            .antiAliasWithSaveLayer,
-                                                        child: MaterialButton(
-                                                          minWidth: 0,
-                                                          padding:
-                                                              EdgeInsets.zero,
-                                                          onPressed:
-                                                              startLoading
-                                                              ? null
-                                                              : () {
-                                                                  cubit
-                                                                      .cancelSelectedLocation();
-                                                                },
-                                                          child: Icon(
-                                                            Icons.close,
-                                                            color: ColorManager.grey(
-                                                              context:
-                                                                  locationBuilderContext,
-                                                            ),
-                                                            size: 24.r,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                      SizedBox(width: 2),
-                                                      Expanded(
-                                                        child: SizedBox(
-                                                          height: 40.h,
-                                                          width:
-                                                              double.infinity,
-                                                          child: IfTextBigThenSlide(
-                                                            text: userLocationModel
-                                                                .userTextLocation!,
-                                                            textStyle:
-                                                                TextStyles.font18Regular(
-                                                                  context:
-                                                                      locationBuilderContext,
-                                                                ),
-                                                            ifTextIsNotBig:
-                                                                TextPositionIfNotSliding
-                                                                    .center,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ],
+                                              ),
+                                              SizedBox(width: 2),
+                                              Expanded(
+                                                child: SizedBox(
+                                                  height: 40.h,
+                                                  width: double.infinity,
+                                                  child: IfTextBigThenSlide(
+                                                    text: userLocationModel.userTextLocation!,
+                                                    textStyle: TextStyles.font18Regular(context: locationBuilderContext),
+                                                    ifTextIsNotBig: TextPositionIfNotSliding.center,
                                                   ),
-                                            SizedBox(height: 8.h),
-                                            CustomSlideFadeInAnimation(
-                                              animationDelay: Duration(
-                                                milliseconds: 4 * 90,
+                                                ),
                                               ),
-                                              slideAxis: SlideAxis.y,
-                                              slideFromOffset: 0.1,
-                                              animate: cubit.performAnimation,
-                                              child: LocationFormField(
-                                                cubit: cubit.locationCubit,
-                                                isEnabled: startLoading
-                                                    ? false
-                                                    : userLocationModel
-                                                              .isPreferToWriteState ==
-                                                          false
-                                                    ? false
-                                                    : true,
-                                              ),
-                                            ),
-                                          ],
-                                        );
-                                      },
-                                ),
+                                            ],
+                                          ),
+                                    SizedBox(height: 8.h),
+                                    CustomSlideFadeInAnimation(
+                                      animationDelay: Duration(milliseconds: 4 * 90),
+                                      slideAxis: SlideAxis.y,
+                                      slideFromOffset: 0.1,
+                                      animate: cubit.performAnimation,
+                                      child: LocationFormField(
+                                        cubit: cubit.locationCubit,
+                                        isEnabled: startLoading
+                                            ? false
+                                            : userLocationModel.isPreferToWriteState == false
+                                            ? false
+                                            : true,
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              },
+                            ),
                           ),
                           SizedBox(height: 8.h),
                           CustomSlideFadeInAnimation(
@@ -728,16 +458,8 @@ class LocationModel extends Equatable {
   final String? userTextLocation;
   final bool isVerifiedLocation;
 
-  const LocationModel({
-    required this.isPreferToWriteState,
-    required this.userTextLocation,
-    required this.isVerifiedLocation,
-  });
+  const LocationModel({required this.isPreferToWriteState, required this.userTextLocation, required this.isVerifiedLocation});
 
   @override
-  List<Object?> get props => [
-    isPreferToWriteState,
-    userTextLocation,
-    isVerifiedLocation,
-  ];
+  List<Object?> get props => [isPreferToWriteState, userTextLocation, isVerifiedLocation];
 }

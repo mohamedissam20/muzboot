@@ -285,7 +285,6 @@ class EditProfileScreen extends StatelessWidget {
                             PhoneFormFieldWithVerificationButton(
                               cubit: cubit
                                   .phoneFormFieldWithVerificationButtonCubit,
-                              isUserApp: true,
                             ),
                             SizedBox(height: 12.h),
                             Container(

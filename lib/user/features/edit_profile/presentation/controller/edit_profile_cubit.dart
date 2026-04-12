@@ -77,9 +77,7 @@ class EditProfileCubit extends Cubit<EditProfileStates> {
             .isValidPhoneLength =
         true;
 
-    phoneFormFieldWithVerificationButtonCubit.verifiedPhones = [
-      Constants.user!.phone,
-    ];
+    AppConstants.verifiedPhones.add(Constants.user!.phone);
 
     phoneFormFieldWithVerificationButtonCubit.phoneFormFieldCubit.emit(
       phoneFormFieldWithVerificationButtonCubit.phoneFormFieldCubit.state.copyWith(

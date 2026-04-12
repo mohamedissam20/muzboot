@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:scrollable_tab_view/scrollable_tab_view.dart';
+import 'package:shopping/shared/features/email_check_and_send_verification/presentation/email_form_field_with_verification_button/views/email_form_field_with_verification_button.dart';
 import 'package:shopping/shared/utils/color_manager.dart';
 import 'package:shopping/shared/utils/text_styles.dart';
 import 'package:shopping/user/core/constants.dart';
@@ -430,34 +431,12 @@ class RegisterScreen extends StatelessWidget {
                                       slideAxis: SlideAxis.x,
                                       slideFromOffset: 0.1,
                                       animate: cubit.performTheAnimation,
-                                      child: ConditionalEmailFormField(
-                                        cubit: cubit.createAccountEmailCubit,
-                                        isEnabled:
-                                            !formBlocSelectorModel.startLoading,
-                                        labelText: "Email",
+                                      child: EmailFormFieldWithVerificationButton(
+                                        cubit: cubit.emailFormFieldWithVerificationButtonCubit,
                                         isEmailMustBeExists: false,
                                       ),
                                     ),
                                     SizedBox(height: 8.h),
-                                    CustomSlideFadeInAnimation(
-                                      animationDelay: Duration(
-                                        milliseconds: 5 * 100,
-                                      ),
-                                      slideAxis: SlideAxis.y,
-                                      slideFromOffset: 0.1,
-                                      animate: cubit.performTheAnimation,
-                                      onComplete: (_) {
-                                        cubit.performTheAnimation = false;
-                                      },
-                                      child: SharedButton(
-                                        text: "Next",
-                                        func: formBlocSelectorModel.startLoading
-                                            ? null
-                                            : () {
-                                                cubit.signUp();
-                                              },
-                                      ),
-                                    ),
                                     SizedBox(height: 3.h),
                                     if (guestMode != true)
                                       CustomSlideFadeInAnimation(
