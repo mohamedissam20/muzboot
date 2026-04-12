@@ -108,8 +108,8 @@ import 'package:shopping/user/core/features/add_to_cart/domain/use_cases/check_p
 import 'package:shopping/user/core/features/add_to_cart/domain/use_cases/increase_cart_offer_quantity_use_case.dart';
 import 'package:shopping/user/core/features/add_to_cart/domain/use_cases/increase_cart_product_quantity_use_case.dart';
 import 'package:shopping/user/core/features/add_to_cart/network/add_to_cart_helper.dart';
-import 'package:shopping/user/core/features/add_to_cart/presentation/select_item/offer/controller/select_offer_cubit.dart';
-import 'package:shopping/user/core/features/add_to_cart/presentation/select_item/product/controller/select_product_cubit.dart';
+import 'package:shopping/user/core/features/add_to_cart/select_item/offer/controller/select_offer_cubit.dart';
+import 'package:shopping/user/core/features/add_to_cart/select_item/product/controller/select_product_cubit.dart';
 import 'package:shopping/user/core/methods/get_user_data/data/data_source/get_user_data_remote_data_source_abstraction.dart';
 import 'package:shopping/user/core/methods/get_user_data/data/data_source/get_user_data_remote_data_source_implementation.dart';
 import 'package:shopping/user/core/methods/get_user_data/data/repository_implementation/get_user_data_repository_implementation.dart';

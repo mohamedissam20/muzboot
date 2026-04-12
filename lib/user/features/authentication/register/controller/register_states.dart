@@ -47,12 +47,3 @@ class NavigateToHomeScreen extends RegisterStates {
     remindMe: previousState.remindMe,
   );
 }
-
-class NavigateToSendEmailScreen extends RegisterStates {
-  final String email;
-  NavigateToSendEmailScreen({required RegisterStates previousState,required this.email}) : super(
-    startLoading: previousState.startLoading,
-    selectedIndex: previousState.selectedIndex,
-    remindMe: previousState.remindMe,
-  );
-}

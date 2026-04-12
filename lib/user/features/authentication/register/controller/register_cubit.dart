@@ -10,7 +10,7 @@ import 'package:shopping/shared/methods/authentication_methods/deletes/domain/us
 import 'package:shopping/shared/shared_entities_and_models/login_or_sign_up/login_or_sign_up_result_entity.dart';
 import 'package:shopping/user/features/authentication/register/controller/register_states.dart';
 import '../../../../../shared/app_constants.dart';
-import '../../../../../shared/features/email_check_and_send_verification/presentation/conditional_email_form_field/controller/conditional_email_form_field_cubit.dart';
+import '../../../../../shared/features/email_check_and_send_verification/presentation/email_form_field_with_verification_button/controller/email_form_field_with_verification_button_states.dart';
 import '../../../../../shared/methods/authentication_methods/login_with_email_and_password/domain/use_cases/login_with_email_and_password_use_case.dart';
 import '../../../../core/constants.dart';
 import '../../../../../shared/network_services/server_end_points.dart';
@@ -36,7 +36,9 @@ class RegisterCubit extends Cubit<RegisterStates> {
     required this.getLikesUseCase,
     required this.deleteAuthAccountUseCase,
     required this.deleteImageUseCase,
-  }) : super(RegisterStates.initial());
+  }) : super(RegisterStates.initial()){
+    emailFormFieldWithVerificationButtonCubit.stream.listen(emailStateListener);
+  }
 
   final EmailFormFieldCubit emailFormFieldCubit = user_di
       .sl<EmailFormFieldCubit>();
@@ -308,6 +310,18 @@ class RegisterCubit extends Cubit<RegisterStates> {
     );
   }
 
-  void handleReturnToRegisterPage() =>
+  void emailStateListener(
+      EmailFormFieldWithVerificationButtonStates emailState,
+      ) {
+    if (emailState.emailVerificationStatus ==
+        EmailVerificationStatus.verifying) {
+      emit(state.copyWith(startLoading: true));
+    } else if (emailState.emailVerificationStatus ==
+        EmailVerificationStatus.notVerified) {
       emit(state.copyWith(startLoading: false));
+    } else if (emailState.emailVerificationStatus ==
+        EmailVerificationStatus.verified) {
+      emit(state.copyWith( startLoading: false));
+    }
+  }
 }

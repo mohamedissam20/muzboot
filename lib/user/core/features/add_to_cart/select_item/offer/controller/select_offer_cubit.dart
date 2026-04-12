@@ -10,20 +10,20 @@ import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/shared_entities_and_models/address_headers/offer/offer_address_headers_entity.dart';
 import 'package:shopping/shared/shared_entities_and_models/address_headers/product/product_address_headers_entity.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_product_entity.dart';
-import 'package:shopping/user/core/features/add_to_cart/presentation/select_item/offer/controller/select_offer_states.dart';
 import 'package:shopping/shared/components/toast.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_with_real_products_values.dart';
 import 'package:shopping/user/core/constants.dart';
 import 'package:shopping/user/core/features/add_to_cart/domain/use_cases/add_offer_to_cart_use_case.dart';
 import 'package:shopping/user/core/features/add_to_cart/domain/use_cases/check_offer_existence_use_case.dart';
 import 'package:shopping/user/core/features/add_to_cart/domain/use_cases/check_product_existence_use_case.dart';
+import 'package:shopping/user/core/features/add_to_cart/select_item/offer/controller/select_offer_states.dart';
 
-import '../../../../../../../../shared/failures/dio_failures.dart';
-import '../../../../../../../../shared/shared_entities_and_models/item/offer/offer_product_with_real_products_values.dart';
-import '../../../../domain/use_cases/check_cart_offer_existence_use_case.dart';
-import '../../../../domain/use_cases/increase_cart_offer_quantity_use_case.dart';
-import '../../../../../../shared_entities_and_models/cart/offer/cart_offer_entity.dart';
-import '../../../../domain/entities/reviews_entity.dart';
+import '../../../../../../../shared/failures/dio_failures.dart';
+import '../../../../../../../shared/shared_entities_and_models/item/offer/offer_product_with_real_products_values.dart';
+import '../../../domain/use_cases/check_cart_offer_existence_use_case.dart';
+import '../../../domain/use_cases/increase_cart_offer_quantity_use_case.dart';
+import '../../../../../shared_entities_and_models/cart/offer/cart_offer_entity.dart';
+import '../../../domain/entities/reviews_entity.dart';
 import 'package:collection/collection.dart';
 
 class SelectOfferCubit extends Cubit<SelectOfferStates> {

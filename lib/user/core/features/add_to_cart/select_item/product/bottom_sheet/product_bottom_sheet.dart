@@ -7,26 +7,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:shopping/user/core/features/add_to_cart/presentation/select_item/widgets/image_arrows.dart';
 
-import '../../../../../../../../shared/shared_entities_and_models/address_headers/offer/offer_address_headers_entity.dart';
-import '../../../../../../../../shared/shared_entities_and_models/address_headers/product/product_address_headers_entity.dart';
-import '../../../../../../routes.dart';
-import '../../../../../../../../shared/utils/color_manager.dart';
-import '../../../../../../../../shared/utils/text_styles.dart';
-import '../../../../../../../../shared/components/if_text_big_then_slide.dart';
-import '../../../../../../../../shared/components/shared_button.dart';
-import '../../../../../../../../shared/shared_entities_and_models/item/product/product_with_real_values.dart';
-import '../../../../../../../../shared/text_form_fields/notes_or_description_text_field.dart';
-import '../../../../../../../../shared/utils/contains_arabic.dart';
-import '../../../../../../constants.dart';
-import '../../../../../../app_cubit/app_cubit.dart';
-import '../../../../../../app_cubit/app_states.dart';
+import '../../../../../../../shared/shared_entities_and_models/address_headers/offer/offer_address_headers_entity.dart';
+import '../../../../../../../shared/shared_entities_and_models/address_headers/product/product_address_headers_entity.dart';
+import '../../../../../routes.dart';
+import '../../../../../../../shared/utils/color_manager.dart';
+import '../../../../../../../shared/utils/text_styles.dart';
+import '../../../../../../../shared/components/if_text_big_then_slide.dart';
+import '../../../../../../../shared/components/shared_button.dart';
+import '../../../../../../../shared/shared_entities_and_models/item/product/product_with_real_values.dart';
+import '../../../../../../../shared/text_form_fields/notes_or_description_text_field.dart';
+import '../../../../../../../shared/utils/contains_arabic.dart';
+import '../../../../../constants.dart';
+import '../../../../../app_cubit/app_cubit.dart';
+import '../../../../../app_cubit/app_states.dart';
 import '../../ui_bloc_selector_models/add_product_button_selector_model.dart';
 import '../../ui_bloc_selector_models/additions_selector_model.dart';
 import '../../ui_bloc_selector_models/counter_selector_model.dart';
 import '../../ui_bloc_selector_models/reviews_selector_model.dart';
 import '../../ui_bloc_selector_models/specifies_selector_model.dart';
+import '../../widgets/image_arrows.dart';
 import '../controller/select_product_cubit.dart';
 import '../controller/select_product_states.dart';
 import 'package:shopping/user/injection_container.dart' as di;
@@ -376,7 +376,7 @@ mixin ProductBottomSheetMixin {
                                                                 BoxShadow(
                                                                   color: Colors
                                                                       .black
-                                                                      .withOpacity(
+                                                                      .withValues(alpha:
                                                                         0.05,
                                                                       ),
                                                                   blurRadius:
@@ -521,7 +521,7 @@ mixin ProductBottomSheetMixin {
                                                         boxShadow: [
                                                           BoxShadow(
                                                             color: Colors.black
-                                                                .withOpacity(
+                                                                .withValues(alpha:
                                                                   0.05,
                                                                 ),
                                                             blurRadius: 6.r,
@@ -642,7 +642,7 @@ mixin ProductBottomSheetMixin {
                                           ),
                                           boxShadow: [
                                             BoxShadow(
-                                              color: Colors.black.withOpacity(
+                                              color: Colors.black.withValues(alpha:
                                                 0.05,
                                               ),
                                               blurRadius: 6.r,

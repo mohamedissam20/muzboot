@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-import '../../../../domain/entities/reviews_entity.dart';
+import '../../../domain/entities/reviews_entity.dart';
 
 class SelectProductStates extends Equatable {
   final bool startLoading;

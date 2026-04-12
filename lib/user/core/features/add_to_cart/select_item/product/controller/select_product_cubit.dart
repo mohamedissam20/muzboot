@@ -5,19 +5,19 @@ import 'package:dio/dio.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/shared/shared_entities_and_models/address_headers/product/product_address_headers_entity.dart';
-import 'package:shopping/user/core/features/add_to_cart/presentation/select_item/product/controller/select_product_states.dart';
+import 'package:shopping/user/core/features/add_to_cart/select_item/product/controller/select_product_states.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/product/product_with_real_values.dart';
 
-import '../../../../../../../../shared/app_constants.dart';
-import '../../../../../../../../shared/failures/failure_abstract_class.dart';
-import '../../../../../../../../shared/components/toast.dart';
-import '../../../../../../constants.dart';
-import '../../../../domain/use_cases/add_product_to_cart_use_case.dart';
-import '../../../../domain/use_cases/check_cart_product_existence_use_case.dart';
-import '../../../../domain/use_cases/check_product_existence_use_case.dart';
-import '../../../../domain/use_cases/increase_cart_product_quantity_use_case.dart';
-import '../../../../../../shared_entities_and_models/cart/product/cart_product_entity.dart';
-import '../../../../domain/entities/reviews_entity.dart';
+import '../../../../../../../shared/app_constants.dart';
+import '../../../../../../../shared/failures/failure_abstract_class.dart';
+import '../../../../../../../shared/components/toast.dart';
+import '../../../../../constants.dart';
+import '../../../domain/use_cases/add_product_to_cart_use_case.dart';
+import '../../../domain/use_cases/check_cart_product_existence_use_case.dart';
+import '../../../domain/use_cases/check_product_existence_use_case.dart';
+import '../../../domain/use_cases/increase_cart_product_quantity_use_case.dart';
+import '../../../../../shared_entities_and_models/cart/product/cart_product_entity.dart';
+import '../../../domain/entities/reviews_entity.dart';
 
 class SelectProductCubit extends Cubit<SelectProductStates> {
   final AddProductToCartUseCase addProductToCartUseCase;

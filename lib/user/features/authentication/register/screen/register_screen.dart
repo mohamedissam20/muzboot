@@ -15,8 +15,6 @@ import 'package:shopping/user/features/authentication/register/controller/regist
 import 'package:shopping/user/features/authentication/register/controller/register_states.dart';
 import '../../../../../shared/app_constants.dart';
 import '../../../../../shared/components/custom_slide_fade_in_animation.dart';
-import '../../../../../shared/features/email_check_and_send_verification/presentation/check_email/screen/check_mail_screen.dart';
-import '../../../../../shared/features/email_check_and_send_verification/presentation/conditional_email_form_field/conditional_email_form_field.dart';
 import '../../../../../shared/text_form_fields/email/email_form_field.dart';
 import '../../../../../shared/text_form_fields/password/password_form_field.dart';
 import '../../widgets.dart';
@@ -35,18 +33,6 @@ class RegisterScreen extends StatelessWidget {
           if (Constants.user != null) {
             Routes.resetTo(Routes.homeScreen);
           }
-        } else if (state is NavigateToSendEmailScreen) {
-          navigationContext
-              .push(
-                Routes.checkMailScreen,
-                extra: EmailParametersModel(
-                  email: state.email,
-                  isComingFromForgetPasswordScreen: false,
-                ),
-              )
-              .then((_) {
-                cubit.handleReturnToRegisterPage();
-              });
         }
       },
       child: Scaffold(

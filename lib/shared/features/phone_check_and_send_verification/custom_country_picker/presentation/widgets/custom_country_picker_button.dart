@@ -42,6 +42,9 @@ class CustomCountryPickerButton extends StatelessWidget {
         builder: (context, state) {
           return InkWell(
             onTap: () async {
+              // Always start the picker from the default unfiltered state.
+              context.read<CustomCountryPickerCubit>().resetSearch();
+
               final selected = await showDialog<Country>(
                 context: context,
                 builder: (dialogContext) => BlocProvider.value(

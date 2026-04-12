@@ -9,21 +9,21 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shopping/user/injection_container.dart' as di;
 
-import '../../../../../../../../shared/shared_entities_and_models/address_headers/offer/offer_address_headers_entity.dart';
-import '../../../../../../../../shared/shared_entities_and_models/address_headers/product/product_address_headers_entity.dart';
-import '../../../../../../../../shared/shared_entities_and_models/item/offer/offer_product_with_real_products_values.dart';
-import '../../../../../../routes.dart';
-import '../../../../../../../../shared/utils/color_manager.dart';
-import '../../../../../../../../shared/utils/text_styles.dart';
-import '../../../../../../../../shared/app_constants.dart';
-import '../../../../../../../../shared/components/if_text_big_then_slide.dart';
-import '../../../../../../../../shared/components/shared_button.dart';
-import '../../../../../../../../shared/shared_entities_and_models/item/offer/offer_with_real_products_values.dart';
-import '../../../../../../../../shared/text_form_fields/notes_or_description_text_field.dart';
-import '../../../../../../../../shared/utils/contains_arabic.dart';
-import '../../../../../../constants.dart';
-import '../../../../../../app_cubit/app_cubit.dart';
-import '../../../../../../app_cubit/app_states.dart';
+import '../../../../../../../shared/shared_entities_and_models/address_headers/offer/offer_address_headers_entity.dart';
+import '../../../../../../../shared/shared_entities_and_models/address_headers/product/product_address_headers_entity.dart';
+import '../../../../../../../shared/shared_entities_and_models/item/offer/offer_product_with_real_products_values.dart';
+import '../../../../../routes.dart';
+import '../../../../../../../shared/utils/color_manager.dart';
+import '../../../../../../../shared/utils/text_styles.dart';
+import '../../../../../../../shared/app_constants.dart';
+import '../../../../../../../shared/components/if_text_big_then_slide.dart';
+import '../../../../../../../shared/components/shared_button.dart';
+import '../../../../../../../shared/shared_entities_and_models/item/offer/offer_with_real_products_values.dart';
+import '../../../../../../../shared/text_form_fields/notes_or_description_text_field.dart';
+import '../../../../../../../shared/utils/contains_arabic.dart';
+import '../../../../../constants.dart';
+import '../../../../../app_cubit/app_cubit.dart';
+import '../../../../../app_cubit/app_states.dart';
 import '../../ui_bloc_selector_models/add_offer_button_selector_model.dart';
 import '../../ui_bloc_selector_models/counter_selector_model.dart';
 import '../../ui_bloc_selector_models/offer_products_selector_model.dart';
@@ -39,8 +39,9 @@ mixin OfferBottomSheetMixin {
     required OfferWithRealProductsValues offer,
   }) {
     if (AppConstants.offerDateInlineCondition(theOffer: offer) ==
-        AppConstants.expiredText)
+        AppConstants.expiredText) {
       return;
+    }
     showModalBottomSheet(
       enableDrag: false,
       useRootNavigator: true,
@@ -390,7 +391,7 @@ mixin OfferBottomSheetMixin {
                                                               BoxShadow(
                                                                 color: Colors
                                                                     .black
-                                                                    .withOpacity(
+                                                                    .withValues(alpha:
                                                                       0.15,
                                                                     ),
                                                                 blurRadius: 6,
@@ -468,8 +469,9 @@ mixin OfferBottomSheetMixin {
                                           selector: (SelectOfferStates state) =>
                                               state.openedSpecificsAndAdditions,
                                           builder: (context, openedIndex) {
-                                            if (openedIndex == null)
+                                            if (openedIndex == null) {
                                               return SizedBox.shrink();
+                                            }
                                             return OfferProductDetails(
                                               offer: offer,
                                               openedIndex: openedIndex,
@@ -846,7 +848,7 @@ mixin OfferBottomSheetMixin {
                                           ),
                                           boxShadow: [
                                             BoxShadow(
-                                              color: Colors.black.withOpacity(
+                                              color: Colors.black.withValues(alpha:
                                                 0.05,
                                               ),
                                               blurRadius: 6.r,
@@ -1137,12 +1139,14 @@ mixin OfferBottomSheetMixin {
                                               final seconds = parts[2];
 
                                               List<String> humanReadable = [];
-                                              if (hours > 0)
+                                              if (hours > 0) {
                                                 humanReadable.add("${hours}h");
-                                              if (minutes > 0)
+                                              }
+                                              if (minutes > 0) {
                                                 humanReadable.add(
                                                   "${minutes}m",
                                                 );
+                                              }
                                               humanReadable.add("${seconds}s");
 
                                               formattedTime = humanReadable

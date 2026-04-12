@@ -6,14 +6,14 @@ import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_prod
 import 'package:shopping/shared/shared_entities_and_models/item/product/product_entity.dart';
 import 'package:shopping/user/core/app_cubit/domain/use_cases/like_use_case.dart';
 import 'package:shopping/user/core/app_cubit/domain/use_cases/unlike_use_case.dart';
-import 'package:shopping/user/core/features/add_to_cart/presentation/select_item/offer/bottom_sheet/offer_bottom_sheet.dart';
+import 'package:shopping/user/core/features/add_to_cart/select_item/offer/bottom_sheet/offer_bottom_sheet.dart';
 import 'package:shopping/shared/failures/document_already_exists_failure.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/components/toast.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/offer/offer_with_real_products_values.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/product/product_with_real_values.dart';
 import 'package:shopping/shared/shared_entities_and_models/item/real_values_abstract_class.dart';
-import 'package:shopping/user/core/features/add_to_cart/presentation/select_item/product/bottom_sheet/product_bottom_sheet.dart';
+import 'package:shopping/user/core/features/add_to_cart/select_item/product/bottom_sheet/product_bottom_sheet.dart';
 import '../../../shared/app_constants.dart';
 import '../constants.dart';
 import '../../../shared/shared_entities_and_models/address_headers/address_headers_abstract_class.dart';
