@@ -31,8 +31,6 @@ class GetBrandsHelper with FromFirestoreValueMixin {
 
       List brands = result.data["documents"] ?? [];
 
-      print(brands);
-
       List<BrandModel> finalBrands = brands.map((banner) {
         final Map<String, dynamic> docFields = banner['fields'];
         final Map<String, dynamic> normalMapValues = docFields.map(

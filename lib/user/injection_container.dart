@@ -26,6 +26,7 @@ import 'package:shopping/shared/methods/authentication_methods/refresh_token/dat
 import 'package:shopping/shared/methods/authentication_methods/refresh_token/domain/repository_abstraction/refresh_token_repo_abstraction.dart';
 import 'package:shopping/shared/methods/authentication_methods/refresh_token/domain/use_cases/refresh_token_use_case.dart';
 import 'package:shopping/shared/methods/authentication_methods/refresh_token/network/refresh_token_helper.dart';
+import 'package:shopping/shared/network_services/auth_interceptor.dart';
 import 'package:shopping/user/features/brand_items/domain/repository_abstraction/brand_items_repository_abstraction.dart';
 import 'package:shopping/user/features/brand_items/domain/use_cases/get_brand_offers_use_case.dart';
 import 'package:shopping/user/features/brand_items/domain/use_cases/get_categories_use_case.dart';
@@ -38,7 +39,7 @@ import 'package:shopping/shared/methods/get_searched_products_and_offers/data/re
 import 'package:shopping/shared/methods/get_searched_products_and_offers/domain/repository_abstraction/get_searched_products_and_offers_repo_abstraction.dart';
 import 'package:shopping/shared/methods/get_searched_products_and_offers/domain/use_cases/get_searched_products_and_offers_use_case.dart';
 import 'package:shopping/shared/methods/get_searched_products_and_offers/network/get_searched_products_and_offers_helper.dart';
-import 'package:shopping/shared/network_services/dio_inspector.dart';
+import 'package:shopping/shared/network_services/expired_token_interceptor.dart';
 import 'package:shopping/user/features/brands/network/get_brands_helper.dart';
 import 'package:shopping/user/features/edit_profile/network/submit_edit_helper.dart';
 import 'package:shopping/user/core/features/item/domain/repository_abstraction/add_to_cart_repository_abstraction.dart';
@@ -966,15 +967,16 @@ Future<void> init() async {
         receiveTimeout: const Duration(seconds: 20),
       ),
     );
-    dio.interceptors.add(
-      ExpiredTokenInspector(dio, () {
+    dio.interceptors.addAll([
+      AuthInterceptor(),
+      ExpiredTokenInterceptor(dio, () {
         sl<AppCubit>().emit(
           TokenFailedState(previousState: sl<AppCubit>().state),
         );
         sl<CacheHelper>().removeData(key: sl<CacheHelper>().remindMe);
         sl<AppCubit>().logout();
       }),
-    );
+    ]);
     return dio;
   });
 

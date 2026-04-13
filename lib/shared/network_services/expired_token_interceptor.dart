@@ -12,10 +12,10 @@ import '../methods/authentication_methods/refresh_token/network/refresh_token_he
 import '../../user/core/services/local/secure_storage_helper.dart';
 import '../components/toast.dart';
 
-class ExpiredTokenInspector extends Interceptor {
+class ExpiredTokenInterceptor extends Interceptor {
   final Dio dio;
   final Function() logoutFunction;
-  ExpiredTokenInspector(this.dio, this.logoutFunction);
+  ExpiredTokenInterceptor(this.dio, this.logoutFunction);
 
   Future<void>? _refreshTask;
   final Queue<_PendingRequest> _pending = Queue<_PendingRequest>();
@@ -204,8 +204,7 @@ class ExpiredTokenInspector extends Interceptor {
   }
 
   dynamic _cloneRequestData(dynamic data) {
-    if (data is FormData) return data.clone();
-    return data;
+    if (data is Map) return Map<String, dynamic>.from(data);
   }
 }
 

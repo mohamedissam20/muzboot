@@ -1,8 +1,9 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/failures/failure_mapper.dart';
-import 'package:shopping/shared/network_services/dio_inspector.dart';
+import 'package:shopping/shared/network_services/expired_token_interceptor.dart';
 import 'package:shopping/shared/secure/secure_api_keys.dart';
 
 class DioHelper {
@@ -30,7 +31,7 @@ class DioHelper {
     );
 
     dio.interceptors.add(
-      ExpiredTokenInspector(dio, onUnauthorizedLogout),
+      ExpiredTokenInterceptor(dio, onUnauthorizedLogout),
     );
 
     return DioHelper._(dio);
@@ -83,132 +84,125 @@ class DioHelper {
     );
   }
 
-  Future<Response<T>> get<T>({
-    required String url,
-    String? accessToken,
+  Future<Response<T>> get<T>(
+    String path, {
     Map<String, dynamic>? queryParameters,
-    Map<String, dynamic>? headers,
-    CancelToken? cancelToken,
+    Object? data,
     Options? options,
+    CancelToken? cancelToken,
+    ProgressCallback? onReceiveProgress,
   }) {
     return dio.get<T>(
-      url,
+      path,
       queryParameters: queryParameters,
-      options: options ?? buildOptions(accessToken: accessToken, headers: headers),
+      data: data,
+      options: options,
       cancelToken: cancelToken,
+      onReceiveProgress: onReceiveProgress ?? (received, total) {
+        if (kDebugMode) {
+          print("Downloading: ${(received / total * 100).toStringAsFixed(0)}%");
+        }
+      },
     );
   }
 
-  Future<Response<T>> post<T>({
-    required String url,
+  Future<Response<T>> post<T>(
+    String path, {
     dynamic data,
-    String? accessToken,
     Map<String, dynamic>? queryParameters,
-    Map<String, dynamic>? headers,
-    String? contentType,
+    Options? options,
     CancelToken? cancelToken,
     ProgressCallback? onSendProgress,
     ProgressCallback? onReceiveProgress,
-    Options? options,
-    bool markAsRefreshCall = false,
   }) {
     return dio.post<T>(
-      url,
+      path,
       data: data,
       queryParameters: queryParameters,
-      options:
-          options ??
-          buildOptions(
-            accessToken: accessToken,
-            headers: headers,
-            contentType: contentType,
-            markAsRefreshCall: markAsRefreshCall,
-          ),
+      options: options,
       cancelToken: cancelToken,
-      onSendProgress: onSendProgress,
-      onReceiveProgress: onReceiveProgress,
+      onSendProgress: onSendProgress ?? (sent, total) {
+        if (kDebugMode) {
+          print("Uploading: ${(sent / total * 100).toStringAsFixed(0)}%");
+        }
+      },
+      onReceiveProgress: onReceiveProgress ?? (received, total) {
+        if (kDebugMode) {
+          print("Downloading: ${(received / total * 100).toStringAsFixed(0)}%");
+        }
+      },
     );
   }
 
-  Future<Response<T>> patch<T>({
-    required String url,
+  Future<Response<T>> patch<T>(
+    String path, {
     dynamic data,
-    String? accessToken,
     Map<String, dynamic>? queryParameters,
-    Map<String, dynamic>? headers,
-    String? contentType,
-    CancelToken? cancelToken,
     Options? options,
-  }) {
-    return dio.patch<T>(
-      url,
-      data: data,
-      queryParameters: queryParameters,
-      options:
-          options ??
-          buildOptions(
-            accessToken: accessToken,
-            headers: headers,
-            contentType: contentType,
-          ),
-      cancelToken: cancelToken,
-    );
-  }
-
-  Future<Response<T>> delete<T>({
-    required String url,
-    dynamic data,
-    String? accessToken,
-    Map<String, dynamic>? queryParameters,
-    Map<String, dynamic>? headers,
-    String? contentType,
-    CancelToken? cancelToken,
-    Options? options,
-  }) {
-    return dio.delete<T>(
-      url,
-      data: data,
-      queryParameters: queryParameters,
-      options:
-          options ??
-          buildOptions(
-            accessToken: accessToken,
-            headers: headers,
-            contentType: contentType,
-          ),
-      cancelToken: cancelToken,
-    );
-  }
-
-  Future<Response<T>> request<T>({
-    required String url,
-    required String method,
-    dynamic data,
-    String? accessToken,
-    Map<String, dynamic>? queryParameters,
-    Map<String, dynamic>? headers,
-    String? contentType,
     CancelToken? cancelToken,
     ProgressCallback? onSendProgress,
     ProgressCallback? onReceiveProgress,
-    Options? options,
   }) {
-    final Options requestOptions =
-        options ??
-        buildOptions(
-          accessToken: accessToken,
-          headers: headers,
-          contentType: contentType,
-        ).copyWith(method: method);
-
-    return dio.request<T>(
-      url,
+    return dio.patch<T>(
+      path,
       data: data,
       queryParameters: queryParameters,
-      options: requestOptions,
+      options: options,
       cancelToken: cancelToken,
-      onSendProgress: onSendProgress,
-      onReceiveProgress: onReceiveProgress,
+      onSendProgress: onSendProgress ?? (sent, total) {
+        if (kDebugMode) {
+          print("Uploading: ${(sent / total * 100).toStringAsFixed(0)}%");
+        }
+      },
+      onReceiveProgress: onReceiveProgress ?? (received, total) {
+        if (kDebugMode) {
+          print("Downloading: ${(received / total * 100).toStringAsFixed(0)}%");
+        }
+      },
+    );
+  }
+
+  Future<Response<T>> delete<T>(
+    String path, {
+    dynamic data,
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+    CancelToken? cancelToken,
+  }) {
+    return dio.delete<T>(
+      path,
+      data: data,
+      queryParameters: queryParameters,
+      options: options,
+      cancelToken: cancelToken,
+    );
+  }
+
+  Future<Response<T>> request<T>(
+    String path, {
+    dynamic data,
+    Map<String, dynamic>? queryParameters,
+    CancelToken? cancelToken,
+    Options? options,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) {
+    return dio.request<T>(
+      path,
+      data: data,
+      queryParameters: queryParameters,
+      cancelToken: cancelToken,
+      options: options,
+      onSendProgress: onSendProgress ?? (sent, total) {
+        if (kDebugMode) {
+          print("Uploading: ${(sent / total * 100).toStringAsFixed(0)}%");
+        }
+      },
+      onReceiveProgress: onReceiveProgress ?? (received, total) {
+        if (kDebugMode) {
+          print("Downloading: ${(received / total * 100).toStringAsFixed(0)}%");
+        }
+      },
     );
   }
 

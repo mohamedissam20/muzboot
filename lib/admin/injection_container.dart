@@ -52,7 +52,7 @@ import 'package:shopping/shared/methods/authentication_methods/refresh_token/net
 import '../user/core/services/local/cache_helper.dart';
 import '../user/core/services/local/get_images_helper.dart';
 import '../shared/components/loading_dialog.dart';
-import '../shared/network_services/dio_inspector.dart';
+import '../shared/network_services/expired_token_interceptor.dart';
 import '../user/core/services/local/permission_handler.dart';
 import '../user/core/services/local/secure_storage_helper.dart';
 import '../shared/text_form_fields/price/cubit/price_form_field_cubit.dart';
@@ -597,7 +597,7 @@ Future<void> init() async {
       ),
     );
     dio.interceptors.add(
-      ExpiredTokenInspector(dio, () {
+      ExpiredTokenInterceptor(dio, () {
         /*logout*/
       }),
     );
