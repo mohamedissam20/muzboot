@@ -14,7 +14,7 @@ import 'package:shopping/admin/features/submit_offer/presentation/controller/sub
 import 'package:shopping/admin/features/submit_offer/presentation/screen/submit_offer_screen.dart';
 import 'package:shopping/admin/injection_container.dart' as admin_di;
 import 'package:shopping/shared/shared_entities_and_models/partition/partition_entity.dart';
-import '../../shared/shared_entities_and_models/items_screen_parameters/items_screen_parameters_entity.dart';
+import '../../user/features/brand_items/domain/entities/items_screen_parameters_entity.dart';
 import '../../user/core/features/email_check_and_send_verification/presentation/check_email/controller/check_email_cubit.dart';
 import '../../user/core/features/email_check_and_send_verification/presentation/check_email/screen/check_mail_screen.dart';
 import '../../user/core/features/google_maps/presentation/map/controller/google_maps_cubit.dart';

@@ -25,33 +25,11 @@ import 'package:shopping/shared/methods/authentication_methods/login_with_email_
 import 'package:shopping/shared/methods/authentication_methods/login_with_email_and_password/domain/repository_abstraction/login_with_email_and_password_repo_abstraction.dart';
 import 'package:shopping/shared/methods/authentication_methods/login_with_email_and_password/domain/use_cases/login_with_email_and_password_use_case.dart';
 import 'package:shopping/shared/methods/authentication_methods/login_with_email_and_password/network/login_helper.dart';
-import 'package:shopping/shared/methods/brand_methods/get_brand_offers/data/data_source/get_brand_offers_remote_data_source_abstraction.dart';
-import 'package:shopping/shared/methods/brand_methods/get_brand_offers/data/data_source/get_brand_offers_remote_data_source_implementation.dart';
-import 'package:shopping/shared/methods/brand_methods/get_brand_offers/data/repository_implementation/get_brand_offers_repo_implementation.dart';
-import 'package:shopping/shared/methods/brand_methods/get_brand_offers/domain/repository_abstraction/get_brand_offers_repo_abstraction.dart';
-import 'package:shopping/shared/methods/brand_methods/get_brand_offers/domain/use_cases/get_brand_offers_use_case.dart';
-import 'package:shopping/shared/methods/brand_methods/get_brand_offers/network/get_brand_offers_helper.dart';
-import 'package:shopping/shared/methods/brand_methods/get_categories/data/data_source/get_categories_remote_data_source_abstraction.dart';
-import 'package:shopping/shared/methods/brand_methods/get_categories/data/data_source/get_categories_remote_data_source_implementation.dart';
-import 'package:shopping/shared/methods/brand_methods/get_categories/data/repository_implementation/get_categories_repo_implementation.dart';
-import 'package:shopping/shared/methods/brand_methods/get_categories/domain/repository_abstraction/get_categories_repo_abstraction.dart';
-import 'package:shopping/shared/methods/brand_methods/get_categories/domain/use_cases/get_categories_use_case.dart';
-import 'package:shopping/shared/methods/brand_methods/get_category_products/data/data_source/get_category_products_remote_data_source_abstraction.dart';
-import 'package:shopping/shared/methods/brand_methods/get_category_products/data/data_source/get_category_products_remote_data_source_implementation.dart';
-import 'package:shopping/shared/methods/brand_methods/get_category_products/data/repository_implementation/get_category_products_repo_implementation.dart';
-import 'package:shopping/shared/methods/brand_methods/get_category_products/domain/repository_abstraction/get_category_products_repo_abstraction.dart';
-import 'package:shopping/shared/methods/brand_methods/get_category_products/domain/use_cases/get_category_products_use_case.dart';
-import 'package:shopping/shared/methods/brand_methods/load_more_brand_offers/data/data_source/load_more_brand_offers_remote_data_source_abstraction.dart';
-import 'package:shopping/shared/methods/brand_methods/load_more_brand_offers/data/data_source/load_more_brand_offers_remote_data_source_implementation.dart';
-import 'package:shopping/shared/methods/brand_methods/load_more_brand_offers/data/repository_implementation/load_more_brand_offers_repo_implementation.dart';
-import 'package:shopping/shared/methods/brand_methods/load_more_brand_offers/domain/repository_abstraction/load_more_brand_offers_repo_abstraction.dart';
-import 'package:shopping/shared/methods/brand_methods/load_more_brand_offers/domain/use_cases/load_more_brand_offers_use_case.dart';
-import 'package:shopping/shared/methods/brand_methods/load_more_brand_offers/network/load_more_brand_offers_helper.dart';
-import 'package:shopping/shared/methods/brand_methods/load_more_category_products/data/data_source/load_more_category_products_remote_data_source_abstraction.dart';
-import 'package:shopping/shared/methods/brand_methods/load_more_category_products/data/data_source/load_more_category_products_remote_data_source_implementation.dart';
-import 'package:shopping/shared/methods/brand_methods/load_more_category_products/data/repository_implementation/load_more_category_products_repo_implementation.dart';
-import 'package:shopping/shared/methods/brand_methods/load_more_category_products/domain/repository_abstraction/load_more_category_products_repo_abstraction.dart';
-import 'package:shopping/shared/methods/brand_methods/load_more_category_products/domain/use_cases/load_more_category_products_use_case.dart';
+import 'package:shopping/user/features/brand_items/domain/use_cases/get_brand_offers_use_case.dart';
+import 'package:shopping/user/features/brand_items/domain/use_cases/get_categories_use_case.dart';
+import 'package:shopping/user/features/brand_items/domain/use_cases/get_category_products_use_case.dart';
+import 'package:shopping/user/features/brand_items/domain/use_cases/load_more_brand_offers_use_case.dart';
+import 'package:shopping/user/features/brand_items/domain/use_cases/load_more_category_products_use_case.dart';
 import 'package:shopping/shared/methods/get_searched_products_and_offers/data/data_source/get_searched_products_and_offers_remote_data_source_abstraction.dart';
 import 'package:shopping/shared/methods/get_searched_products_and_offers/data/data_source/get_searched_products_and_offers_remote_data_source_implementation.dart';
 import 'package:shopping/shared/methods/get_searched_products_and_offers/data/repository_implementation/get_searched_products_and_offers_repo_implementation.dart';
@@ -64,23 +42,19 @@ import 'package:shopping/shared/text_form_fields/conditional_name/cubit/conditio
 import 'package:shopping/shared/text_form_fields/email/cubit/email_form_field_cubit.dart';
 import 'package:shopping/shared/text_form_fields/location_form_field/cubit/location_form_field_cubit.dart';
 import 'package:shopping/shared/text_form_fields/password/cubit/password_form_field_cubit.dart';
-
-import '../shared/methods/brand_methods/get_categories/network/get_categories_helper.dart';
-import '../shared/methods/brand_methods/get_category_products/network/get_category_products_helper.dart';
 import '../shared/methods/get_searched_products_and_offers/network/get_searched_products_and_offers_helper.dart';
-import '../shared/methods/brand_methods/load_more_category_products/network/load_more_category_products_helper.dart';
 import 'package:shopping/shared/methods/authentication_methods/refresh_token/data/data_source/refresh_token_remote_data_source_abstraction.dart';
 import 'package:shopping/shared/methods/authentication_methods/refresh_token/data/data_source/refresh_token_remote_data_source_implementation.dart';
 import 'package:shopping/shared/methods/authentication_methods/refresh_token/data/repository_implementation/refresh_token_repo_implementation.dart';
 import 'package:shopping/shared/methods/authentication_methods/refresh_token/domain/repository_abstraction/refresh_token_repo_abstraction.dart';
 import 'package:shopping/shared/methods/authentication_methods/refresh_token/domain/use_cases/refresh_token_use_case.dart';
 import 'package:shopping/shared/methods/authentication_methods/refresh_token/network/refresh_token_helper.dart';
-import '../shared/services/cache_helper.dart';
-import '../shared/services/get_images_helper.dart';
+import '../user/core/services/local/cache_helper.dart';
+import '../user/core/services/local/get_images_helper.dart';
 import '../shared/components/loading_dialog.dart';
 import '../shared/network_services/dio_inspector.dart';
-import '../shared/services/permission_handler.dart';
-import '../shared/services/secure_storage_helper.dart';
+import '../user/core/services/local/permission_handler.dart';
+import '../user/core/services/local/secure_storage_helper.dart';
 import '../shared/text_form_fields/price/cubit/price_form_field_cubit.dart';
 import '../user/core/features/email_check_and_send_verification/data/data_source/email_check_and_send_verification_remote_data_source_abstraction.dart';
 import '../user/core/features/email_check_and_send_verification/data/data_source/email_check_and_send_verification_remote_data_source_implementation.dart';
@@ -114,6 +88,11 @@ import '../user/core/features/phone_check_and_send_verification/domain/use_cases
 import '../user/core/features/phone_check_and_send_verification/network/phone_check_and_send_verification_helper.dart';
 import '../user/core/features/phone_check_and_send_verification/presentation/check_phone/controller/check_phone_cubit.dart';
 import '../user/core/features/phone_check_and_send_verification/presentation/phone_form_field/cubit/phone_form_field_cubit.dart';
+import '../user/features/brand_items/data/data_source/brand_items_remote_data_source_abstraction.dart';
+import '../user/features/brand_items/data/data_source/brand_items_remote_data_source_implementation.dart';
+import '../user/features/brand_items/data/repository_implementation/brand_items_repository_implementation.dart';
+import '../user/features/brand_items/domain/repository_abstraction/brand_items_repository_abstraction.dart';
+import '../user/features/brand_items/network/brand_items_helper.dart';
 import 'features/add_offer/controller/add_offer_cubit.dart';
 import 'features/add_product/data/data_source/add_product_remote_data_source_abstraction.dart';
 import 'features/create_brand/data/data_source/create_brand_remote_data_source_abstraction.dart';
@@ -298,127 +277,50 @@ Future<void> init() async {
 
   /// BRAND METHODS
 
-  /// 1- Get Categories
   sl.registerLazySingleton<GetCategoriesUseCase>(
-    () => GetCategoriesUseCase(
-      repositoryAbstraction: sl<GetCategoriesRepoAbstraction>(),
+        () => GetCategoriesUseCase(
+      repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>(),
     ),
   );
 
-  sl.registerLazySingleton<GetCategoriesRepoAbstraction>(
-    () => GetCategoriesRepoImplementation(
-      remoteDataSourceAbstraction:
-          sl<GetCategoriesRemoteDataSourceAbstraction>(),
-    ),
-  );
-
-  sl.registerLazySingleton<GetCategoriesRemoteDataSourceAbstraction>(
-    () => GetCategoriesRemoteDataSourceImplementation(
-      getCategoriesHelper: sl<GetCategoriesHelper>(),
-    ),
-  );
-
-  sl.registerLazySingleton<GetCategoriesHelper>(
-    () => GetCategoriesHelper(dio: sl<Dio>()),
-  );
-
-  /// 2- Get Category Products
   sl.registerLazySingleton<GetCategoryProductsUseCase>(
-    () => GetCategoryProductsUseCase(
-      repositoryAbstraction: sl<GetCategoryProductsRepoAbstraction>(),
+        () => GetCategoryProductsUseCase(
+      repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>(),
     ),
   );
-
-  sl.registerLazySingleton<GetCategoryProductsRepoAbstraction>(
-    () => GetCategoryProductsRepoImplementation(
-      remoteDataSourceAbstraction:
-          sl<GetCategoryProductsRemoteDataSourceAbstraction>(),
-    ),
-  );
-
-  sl.registerLazySingleton<GetCategoryProductsRemoteDataSourceAbstraction>(
-    () => GetCategoryProductsRemoteDataSourceImplementation(
-      getCategoryProductsHelper: sl<GetCategoryProductsHelper>(),
-    ),
-  );
-
-  sl.registerLazySingleton<GetCategoryProductsHelper>(
-    () => GetCategoryProductsHelper(dio: sl<Dio>()),
-  );
-
-  /// 3- Get Brand Offers
 
   sl.registerLazySingleton<GetBrandOffersUseCase>(
-    () => GetBrandOffersUseCase(
-      repositoryAbstraction: sl<GetBrandOffersRepoAbstraction>(),
+        () => GetBrandOffersUseCase(
+      repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>(),
     ),
   );
-
-  sl.registerLazySingleton<GetBrandOffersRepoAbstraction>(
-    () => GetBrandOffersRepoImplementation(
-      remoteDataSourceAbstraction:
-          sl<GetBrandOffersRemoteDataSourceAbstraction>(),
-    ),
-  );
-
-  sl.registerLazySingleton<GetBrandOffersRemoteDataSourceAbstraction>(
-    () => GetBrandOffersRemoteDataSourceImplementation(
-      getBrandOffersHelper: sl<GetBrandOffersHelper>(),
-    ),
-  );
-
-  sl.registerLazySingleton<GetBrandOffersHelper>(
-    () => GetBrandOffersHelper(dio: sl<Dio>()),
-  );
-
-  /// 4- Load More Category Products
 
   sl.registerLazySingleton<LoadMoreCategoryProductsUseCase>(
-    () => LoadMoreCategoryProductsUseCase(
-      repositoryAbstraction: sl<LoadMoreCategoryProductsRepoAbstraction>(),
+        () => LoadMoreCategoryProductsUseCase(
+      repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>(),
     ),
   );
-
-  sl.registerLazySingleton<LoadMoreCategoryProductsRepoAbstraction>(
-    () => LoadMoreCategoryProductsRepoImplementation(
-      remoteDataSourceAbstraction:
-          sl<LoadMoreCategoryProductsRemoteDataSourceAbstraction>(),
-    ),
-  );
-
-  sl.registerLazySingleton<LoadMoreCategoryProductsRemoteDataSourceAbstraction>(
-    () => LoadMoreCategoryProductsRemoteDataSourceImplementation(
-      loadMoreCategoryProductsHelper: sl<LoadMoreCategoryProductsHelper>(),
-    ),
-  );
-
-  sl.registerLazySingleton<LoadMoreCategoryProductsHelper>(
-    () => LoadMoreCategoryProductsHelper(dio: sl<Dio>()),
-  );
-
-  /// 5- Load More Brand Offers
 
   sl.registerLazySingleton<LoadMoreBrandOffersUseCase>(
-    () => LoadMoreBrandOffersUseCase(
-      repositoryAbstraction: sl<LoadMoreBrandOffersRepoAbstraction>(),
+        () => LoadMoreBrandOffersUseCase(
+      repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>(),
     ),
   );
 
-  sl.registerLazySingleton<LoadMoreBrandOffersRepoAbstraction>(
-    () => LoadMoreBrandOffersRepoImplementation(
-      remoteDataSourceAbstraction:
-          sl<LoadMoreBrandOffersRemoteDataSourceAbstraction>(),
+  sl.registerLazySingleton<BrandItemsRepositoryAbstraction>(
+        () => BrandItemsRepositoryImplementation(
+      brandItemsRemoteDataSourceAbstraction: sl<BrandItemsRemoteDataSourceAbstraction>(),
     ),
   );
 
-  sl.registerLazySingleton<LoadMoreBrandOffersRemoteDataSourceAbstraction>(
-    () => LoadMoreBrandOffersRemoteDataSourceImplementation(
-      loadMoreBrandOffersHelper: sl<LoadMoreBrandOffersHelper>(),
+  sl.registerLazySingleton<BrandItemsRemoteDataSourceAbstraction>(
+        () => BrandItemsRemoteDataSourceImplementation(
+      brandItemsHelper: sl<BrandItemsHelper>(),
     ),
   );
 
-  sl.registerLazySingleton<LoadMoreBrandOffersHelper>(
-    () => LoadMoreBrandOffersHelper(dio: sl<Dio>()),
+  sl.registerLazySingleton<BrandItemsHelper>(
+        () => BrandItemsHelper(dio: sl<Dio>()),
   );
 
   /// GET SEARCHED PRODUCTS ADN OFFERS

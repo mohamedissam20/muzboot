@@ -1,4 +1,4 @@
-import 'package:shopping/shared/services/permission_handler.dart';
+import 'package:shopping/user/core/services/local/permission_handler.dart';
 import 'package:dartz/dartz.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';

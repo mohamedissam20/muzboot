@@ -13,7 +13,7 @@ import 'package:shopping/admin/features/add_offer/controller/add_offer_cubit.dar
 import 'package:shopping/admin/features/add_offer/controller/add_offer_states.dart';
 import 'package:shopping/admin/features/submit_offer/domain/entity/submit_offer_screen_entity.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
-import 'package:shopping/shared/shared_entities_and_models/items_screen_parameters/items_screen_parameters_entity.dart';
+import 'package:shopping/user/features/brand_items/domain/entities/items_screen_parameters_entity.dart';
 import '../../../../shared/components/after_loading_custom_widget.dart';
 import '../../../../shared/app_constants.dart';
 import '../../../../shared/components/if_text_big_then_slide.dart';
@@ -417,7 +417,7 @@ class AddOfferScreen extends StatelessWidget {
                                                                     onTap: () {
                                                                       cubit.selectCategory(
                                                                         cubit
-                                                                            .categories[index],
+                                                                            .categories[index].categoryId,
                                                                       );
                                                                     },
                                                                     child: Center(
@@ -462,7 +462,7 @@ class AddOfferScreen extends StatelessWidget {
                                                                             ),
                                                                         child: Center(
                                                                           child: Text(
-                                                                            cubit.categories[index],
+                                                                            cubit.categories[index].categoryName,
                                                                             style:
                                                                                 TextStyles.font20Regular(
                                                                                   context: categoriesContext,

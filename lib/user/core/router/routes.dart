@@ -14,8 +14,8 @@ import 'package:shopping/user/features/authentication/remind_me/controller/remin
 import 'package:shopping/user/features/authentication/remind_me/screen/remind_me_screen.dart';
 import 'package:shopping/user/features/authentication/reset_password/controller/reset_password_cubit.dart';
 import 'package:shopping/user/features/authentication/reset_password/screen/reset_password_screen.dart';
-import 'package:shopping/user/features/brand_items/controller/brand_items_cubit.dart';
-import 'package:shopping/user/features/brand_items/screen/brand_items_screen.dart';
+import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_cubit.dart';
+import 'package:shopping/user/features/brand_items/presentation/screen/brand_items_screen.dart';
 import 'package:shopping/user/features/brands/presentation/controller/brands_cubit.dart';
 import 'package:shopping/user/features/brands/presentation/screen/user_brands_screen.dart';
 import 'package:shopping/user/features/cart/presentation/controller/cart_cubit.dart';
@@ -27,7 +27,7 @@ import 'package:shopping/shared/shared_entities_and_models/partition/partition_e
 import 'package:shopping/user/features/home/presentation/screen/home_screen.dart';
 import 'package:shopping/user/features/splash/controller/splash_cubit.dart';
 import 'package:shopping/user/features/splash/screen/splash_screen.dart';
-import '../../../shared/shared_entities_and_models/items_screen_parameters/items_screen_parameters_entity.dart';
+import '../../features/brand_items/domain/entities/items_screen_parameters_entity.dart';
 import '../../features/favorite/presentation/controller/favorite_cubit.dart';
 import '../../features/home/presentation/controller/home_cubit.dart';
 import '../../features/on_boarding/on_boarding_screen.dart';

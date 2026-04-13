@@ -10,9 +10,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shopping/admin/features/add_offer/controller/add_offer_states.dart';
 import 'package:shopping/shared/failures/dio_failures.dart';
-import 'package:shopping/shared/methods/brand_methods/get_categories/domain/use_cases/get_categories_use_case.dart';
-import 'package:shopping/shared/methods/brand_methods/get_category_products/domain/use_cases/get_category_products_use_case.dart';
-import 'package:shopping/shared/methods/brand_methods/load_more_category_products/domain/use_cases/load_more_category_products_use_case.dart';
+import 'package:shopping/user/features/brand_items/domain/use_cases/get_categories_use_case.dart';
+import 'package:shopping/user/features/brand_items/domain/use_cases/get_category_products_use_case.dart';
+import 'package:shopping/user/features/brand_items/domain/use_cases/load_more_category_products_use_case.dart';
 import 'package:shopping/shared/methods/get_searched_products_and_offers/domain/use_cases/get_searched_products_and_offers_use_case.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_product_with_real_products_values.dart';
 import '../../../../shared/app_constants.dart';
@@ -24,6 +24,7 @@ import '../../../../shared/shared_entities_and_models/brand/brand_entity.dart';
 import '../../../../shared/utils/color_manager.dart';
 import '../../../../shared/utils/contains_arabic.dart';
 import '../../../../shared/utils/text_styles.dart';
+import '../../../../user/features/brand_items/domain/entities/category_entity.dart';
 
 class AddOfferCubit extends Cubit<AddOfferStates> {
   final GetCategoriesUseCase getCategoriesUseCase;
@@ -53,7 +54,7 @@ class AddOfferCubit extends Cubit<AddOfferStates> {
   CancelToken? loadMoreCategoryProductsCancelToken;
   CancelToken? getSearchedProductsAndOffersCancelToken;
 
-  List<String> categories = [];
+  List<CategoryEntity> categories = [];
   Map<String, List<ProductWithRealValues>> categoriesProducts = {};
 
   TextEditingController controller = TextEditingController();
@@ -112,7 +113,7 @@ class AddOfferCubit extends Cubit<AddOfferStates> {
       );
       return emit(failState(failure));
     } else {
-      final List<String> categoriesResult = gettingCategoriesResult.getOrElse(
+      final List<CategoryEntity> categoriesResult = gettingCategoriesResult.getOrElse(
         () => throw Exception(),
       );
       categories = categoriesResult;
@@ -137,7 +138,7 @@ class AddOfferCubit extends Cubit<AddOfferStates> {
       emit(
         state.copyWith(
           loadingState: SuccessfulLoading(),
-          selectedCategory: state.selectedCategory ?? categories.first,
+          selectedCategory: state.selectedCategory ?? categories.first.categoryId,
           categoryLoadMoreButtonsStatus: categoryButtons,
         ),
       );
@@ -146,7 +147,7 @@ class AddOfferCubit extends Cubit<AddOfferStates> {
 
   Future<void> getCategoriesProducts({
     required void Function(Failure) setFailure,
-    required List<String> categoriesResult,
+    required List<CategoryEntity> categoriesResult,
     required String partitionId,
     required String brandId,
     required Map<String, LoadMoreButtonStatus> categoryButtons,
@@ -164,7 +165,7 @@ class AddOfferCubit extends Cubit<AddOfferStates> {
           accessToken: AppConstants.accessToken,
           partitionId: partitionId,
           brandId: brandId,
-          categoryId: category,
+          categoryId: category.categoryId,
           cancelToken: ct,
         );
 
@@ -175,10 +176,10 @@ class AddOfferCubit extends Cubit<AddOfferStates> {
           return;
         } else {
           final data = res.getOrElse(() => throw Exception());
-          categoriesProducts[category] = data.products
+          categoriesProducts[category.categoryId] = data.products
               .map((product) => product)
               .toList();
-          categoryButtons[category] = data.loadMoreButtonStatus;
+          categoryButtons[category.categoryId] = data.loadMoreButtonStatus;
           return;
         }
       }),

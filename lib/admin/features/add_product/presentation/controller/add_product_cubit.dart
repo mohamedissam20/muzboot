@@ -9,14 +9,15 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart' as app_settings;
 import 'package:shopping/shared/app_constants.dart';
-import 'package:shopping/shared/methods/brand_methods/get_categories/domain/use_cases/get_categories_use_case.dart';
+import 'package:shopping/user/features/brand_items/domain/use_cases/get_categories_use_case.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_entity.dart';
 import 'package:shopping/shared/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';
 import '../../../../../shared/failures/failure_abstract_class.dart';
 import '../../../../../shared/failures/image_failure.dart';
 import '../../../../../shared/failures/permission_failures.dart';
-import '../../../../../shared/services/get_images_helper.dart';
-import '../../../../../shared/shared_entities_and_models/items_screen_parameters/items_screen_parameters_entity.dart';
+import '../../../../../user/core/services/local/get_images_helper.dart';
+import '../../../../../user/features/brand_items/domain/entities/category_entity.dart';
+import '../../../../../user/features/brand_items/domain/entities/items_screen_parameters_entity.dart';
 import '../../../../../shared/text_form_fields/price/cubit/price_form_field_cubit.dart';
 import '../../../../../shared/components/toast.dart';
 import '../../../../../shared/utils/color_manager.dart';
@@ -55,7 +56,7 @@ class AddProductCubit extends Cubit<AddProductStates> {
 
   int maxPieces = 1;
 
-  List<String>? categories;
+  List<CategoryEntity>? categories;
 
   CancelToken? getCategoriesCancelToken;
   CancelToken? submitProductCancelToken;
@@ -81,7 +82,7 @@ class AddProductCubit extends Cubit<AddProductStates> {
     getCategoriesCancelToken?.cancel();
     getCategoriesCancelToken = CancelToken();
 
-    final Either<Failure, List<String>> getCategoriesResult =
+    final Either<Failure, List<CategoryEntity>> getCategoriesResult =
         await getCategoriesUseCase.call(
           accessToken: AppConstants.accessToken,
           partitionId: itemsScreenParametersEntity.partitionId,
@@ -460,7 +461,7 @@ class AddProductCubit extends Cubit<AddProductStates> {
       conditionalNameFormFieldCubit: categoryName,
       repeatCondition: categories!.any(
         (category) =>
-            category.trim().toLowerCase() ==
+            category.categoryName.trim().toLowerCase() ==
             categoryName.controller.text.trim().toLowerCase(),
       ),
     );

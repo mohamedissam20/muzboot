@@ -9,7 +9,7 @@ import '../failures/dio_failures.dart';
 import '../failures/failure_abstract_class.dart';
 import '../failures/failure_mapper.dart';
 import '../methods/authentication_methods/refresh_token/network/refresh_token_helper.dart';
-import '../services/secure_storage_helper.dart';
+import '../../user/core/services/local/secure_storage_helper.dart';
 import '../components/toast.dart';
 
 class ExpiredTokenInspector extends Interceptor {

@@ -10,7 +10,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:shopping/shared/components/after_loading_custom_widget.dart';
 import 'package:shopping/shared/components/drop_down_menu.dart';
 import 'package:shopping/shared/components/shared_button.dart';
-import 'package:shopping/shared/shared_entities_and_models/items_screen_parameters/items_screen_parameters_entity.dart';
+import 'package:shopping/user/features/brand_items/domain/entities/items_screen_parameters_entity.dart';
 import 'package:shopping/shared/text_form_fields/conditional_name/conditional_name_form_field.dart';
 import 'package:shopping/shared/text_form_fields/notes_or_description_text_field.dart';
 import 'package:shopping/shared/text_form_fields/price/cubit/price_form_field_cubit.dart';
