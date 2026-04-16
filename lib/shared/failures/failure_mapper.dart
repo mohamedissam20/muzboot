@@ -350,7 +350,10 @@ class FailureMapper {
   static Failure _fromDioException(DioException e, StackTrace? st) {
     switch (e.type) {
       case DioExceptionType.connectionError:
-        return const NoInternetFailure();
+        if (e.error is SocketException) {
+          return _fromSocketException(e.error as SocketException, st);
+        }
+        return const NoInternetConnectionFailure();
 
       case DioExceptionType.cancel:
         return const CancelledRequestFailure();
@@ -361,7 +364,7 @@ class FailureMapper {
         return const ConnectionTimeoutFailure();
 
       case DioExceptionType.badCertificate:
-        return const BadCertificateFailure();
+        return const SslHandshakeFailure();
 
       case DioExceptionType.badResponse:
         return _fromDioBadResponse(e, st);
@@ -507,6 +510,37 @@ class FailureMapper {
       originalException: e,
       stackTrace: st,
     );
+  }
+
+  static Failure _fromSocketException(SocketException e, [StackTrace? st]) {
+    final message = e.message.toLowerCase();
+    final osErrorCode = e.osError?.errorCode;
+
+    // DNS failure (Failed host lookup)
+    if (message.contains('failed host lookup') ||
+        message.contains('getaddrinfo')) {
+      return DnsResolutionFailure(e.message);
+    }
+
+    // Connection refused
+    if (osErrorCode == 111 ||
+        osErrorCode == 61 ||
+        message.contains('connection refused')) {
+      return ConnectionRefusedFailure(e.message);
+    }
+
+    // Network unreachable / No route to host
+    if (osErrorCode == 101 ||
+        osErrorCode == 51 ||
+        osErrorCode == 113 ||
+        osErrorCode == 65 ||
+        message.contains('network is unreachable') ||
+        message.contains('no route to host')) {
+      return NetworkUnavailableFailure(e.message);
+    }
+
+    // Default fallback for connection errors
+    return NoInternetConnectionFailure(e.message);
   }
 
   // ─────────────────────────────────────────────────────────────────────────

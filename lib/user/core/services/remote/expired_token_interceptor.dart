@@ -4,13 +4,13 @@ import 'dart:collection';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-import '../app_constants.dart';
-import '../failures/dio_failures.dart';
-import '../failures/failure_abstract_class.dart';
-import '../failures/failure_mapper.dart';
-import '../methods/authentication_methods/refresh_token/network/refresh_token_helper.dart';
-import '../../user/core/services/local/secure_storage_helper.dart';
-import '../components/toast.dart';
+import '../../../../shared/app_constants.dart';
+import '../../../../shared/failures/dio_failures.dart';
+import '../../../../shared/failures/failure_abstract_class.dart';
+import '../../../../shared/failures/failure_mapper.dart';
+import '../../../../shared/methods/authentication_methods/refresh_token/network/refresh_token_helper.dart';
+import '../local/secure_storage_helper.dart';
+import '../../../../shared/components/toast.dart';
 
 class ExpiredTokenInterceptor extends Interceptor {
   final Dio dio;

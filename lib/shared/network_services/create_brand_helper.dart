@@ -2,25 +2,19 @@ import 'dart:io';
 
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/shared/network_services/server_end_points.dart';
-import 'package:shopping/shared/network_services/upload_image_mixin.dart';
+import 'package:shopping/user/core/services/remote/dio_helper.dart';
+import 'package:shopping/user/core/services/remote/server_end_points.dart';
 import 'package:shopping/shared/shared_entities_and_models/brand/brand_entity.dart';
 import 'package:shopping/shared/shared_entities_and_models/partition/partition_model.dart';
 
 import '../failures/failure_abstract_class.dart';
-import '../failures/failure_mapper.dart';
 import '../shared_entities_and_models/brand/brand_model.dart';
 import '../shared_entities_and_models/login_or_sign_up/login_or_sign_up_result_model.dart';
-import 'firebase_helpers.dart';
 
-class CreateBrandHelper
-    with
-        ToFirestoreValueMixin,
-        UploadImageMixin,
-        SignUpWithEmailAndPasswordMixin {
-  final Dio dio;
+class CreateBrandHelper {
+  final DioHelper dioHelper;
 
-  CreateBrandHelper({required this.dio});
+  CreateBrandHelper({required this.dioHelper});
 
   Future<Either<Failure, Unit>> _createBrandDocument({
     required String accessToken,
@@ -29,28 +23,40 @@ class CreateBrandHelper
   }) async {
     final Map<String, dynamic> data = {
       "fields": {
-        BrandModel.brandIdEndPoint: firestoreValue(brandModel.brandId),
-        BrandModel.brandNameEndPoint: firestoreValue(brandModel.brandName),
-        BrandModel.brandImageEndPoint: firestoreValue(brandModel.brandImage),
-        BrandModel.brandCoverImageEndPoint: firestoreValue(
+        BrandModel.brandIdEndPoint: dioHelper.firestoreValue(
+          brandModel.brandId,
+        ),
+        BrandModel.brandNameEndPoint: dioHelper.firestoreValue(
+          brandModel.brandName,
+        ),
+        BrandModel.brandImageEndPoint: dioHelper.firestoreValue(
+          brandModel.brandImage,
+        ),
+        BrandModel.brandCoverImageEndPoint: dioHelper.firestoreValue(
           brandModel.brandCoverImage,
         ),
-        BrandModel.brandDescriptionEndPoint: firestoreValue(
+        BrandModel.brandDescriptionEndPoint: dioHelper.firestoreValue(
           brandModel.brandDescription,
         ),
-        BrandModel.brandPhoneEndPoint: firestoreValue(brandModel.brandPhone),
-        BrandModel.brandCountryKeyEndPoint: firestoreValue(
+        BrandModel.brandPhoneEndPoint: dioHelper.firestoreValue(
+          brandModel.brandPhone,
+        ),
+        BrandModel.brandCountryKeyEndPoint: dioHelper.firestoreValue(
           brandModel.brandCountryKey,
         ),
-        BrandModel.brandCountryCodeEndPoint: firestoreValue(
+        BrandModel.brandCountryCodeEndPoint: dioHelper.firestoreValue(
           brandModel.brandCountryCode,
         ),
-        BrandModel.brandEmailEndPoint: firestoreValue(brandModel.brandEmail),
-        BrandModel.brandLatLngEndPoint: firestoreValue(brandModel.brandLatLng),
-        BrandModel.brandWrittenLocationEndPoint: firestoreValue(
+        BrandModel.brandEmailEndPoint: dioHelper.firestoreValue(
+          brandModel.brandEmail,
+        ),
+        BrandModel.brandLatLngEndPoint: dioHelper.firestoreValue(
+          brandModel.brandLatLng,
+        ),
+        BrandModel.brandWrittenLocationEndPoint: dioHelper.firestoreValue(
           brandModel.brandWrittenLocation,
         ),
-        BrandModel.brandDeliveryEndPoint: firestoreValue(
+        BrandModel.brandDeliveryEndPoint: dioHelper.firestoreValue(
           BrandDeliveryModel(
             deliveryTimeFrom: brandModel.brandDelivery.deliveryTimeFrom,
             deliveryTimeTo: brandModel.brandDelivery.deliveryTimeTo,
@@ -58,15 +64,19 @@ class CreateBrandHelper
             deliveryZones: brandModel.brandDelivery.deliveryZones,
           ).toMap(),
         ),
-        BrandModel.isBrandVerifiedEndPoint: firestoreValue(
+        BrandModel.isBrandVerifiedEndPoint: dioHelper.firestoreValue(
           brandModel.isBrandVerified,
         ),
-        BrandModel.brandOrdersRateEndPoint: firestoreValue(
+        BrandModel.brandOrdersRateEndPoint: dioHelper.firestoreValue(
           brandModel.brandOrdersRate,
         ),
-        BrandModel.brandRankEndPoint: firestoreValue(brandModel.brandRank),
-        BrandModel.isBrandOpenEndPoint: firestoreValue(brandModel.isBrandOpen),
-        BrandModel.brandPartitionEndPoint: firestoreValue(
+        BrandModel.brandRankEndPoint: dioHelper.firestoreValue(
+          brandModel.brandRank,
+        ),
+        BrandModel.isBrandOpenEndPoint: dioHelper.firestoreValue(
+          brandModel.isBrandOpen,
+        ),
+        BrandModel.brandPartitionEndPoint: dioHelper.firestoreValue(
           PartitionModel(
             partitionId: brandModel.brandPartition.partitionId,
             partitionName: brandModel.brandPartition.partitionName,
@@ -76,28 +86,17 @@ class CreateBrandHelper
       },
     };
 
-    try {
-      await dio.post(
-        "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/${brandModel.brandPartition.partitionId}/${ServerEndPoints.brandsCollection}",
-        data: data,
-        options: Options(
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": 'Bearer $accessToken',
-          },
-        ),
-        queryParameters: {"documentId": brandModel.brandId},
-        cancelToken: cancelToken,
-      );
-      return Right(unit);
-    } on DioException catch (e) {
-      print('CreateBrand Firestore error status: ${e.response?.statusCode}');
-      print('CreateBrand Firestore error data: ${e.response?.data}');
-      return Left(FailureMapper.fromException(e));
-    } on Exception catch (e) {
-      print(e);
-      return Left(FailureMapper.fromException(e));
-    }
+    final result = await dioHelper.post(
+      url:
+          "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/${brandModel.brandPartition.partitionId}/${ServerEndPoints.brandsCollection}",
+      data: data,
+      accessToken: accessToken,
+      options: Options(headers: {"Content-Type": "application/json"}),
+      queryParameters: {"documentId": brandModel.brandId},
+      cancelToken: cancelToken,
+    );
+
+    return result.fold((failure) => Left(failure), (response) => Right(unit));
   }
 
   Future<Either<Failure, LoginOrSignUpResultModel>> createBrand({
@@ -108,8 +107,7 @@ class CreateBrandHelper
     required CancelToken cancelToken,
   }) async {
     final Either<Failure, LoginOrSignUpResultModel> creationResult =
-        await signUpWithEmailAndPassword(
-          dio: dio,
+        await dioHelper.signUpWithEmailAndPassword(
           email: brandModel.brandEmail,
           password: password,
           cancelToken: cancelToken,
@@ -128,13 +126,13 @@ class CreateBrandHelper
       brandModel = brandModel.copyWith(brandId: loginModel.createdId);
     }
 
-    final Either<Failure, String> uploadBrandMainImage = await uploadImage(
+    final Either<Failure, String>
+    uploadBrandMainImage = await dioHelper.uploadImage(
       fullPath:
           "${ServerEndPoints.partitionsImagesFolder}/${brandModel.brandPartition.partitionId}/${ServerEndPoints.brandsImagesFolder}/${brandModel.brandId}/${ServerEndPoints.brandMainImageFolder}",
       image: image,
       cancelToken: cancelToken,
       accessToken: loginModel.accessToken,
-      dio: dio,
     );
 
     final String brandMainImageUrl;
@@ -150,13 +148,13 @@ class CreateBrandHelper
       );
     }
 
-    final Either<Failure, String> uploadBrandCoverImage = await uploadImage(
+    final Either<Failure, String>
+    uploadBrandCoverImage = await dioHelper.uploadImage(
       fullPath:
           "${ServerEndPoints.partitionsImagesFolder}/${brandModel.brandPartition.partitionId}/${ServerEndPoints.brandsImagesFolder}/${brandModel.brandId}/${ServerEndPoints.brandCoverImageFolder}",
       image: coverImage,
       cancelToken: cancelToken,
       accessToken: loginModel.accessToken,
-      dio: dio,
     );
 
     final String brandCoverImageUrl;

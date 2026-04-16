@@ -5,9 +5,8 @@ import 'package:dio/dio.dart';
 
 import '../../../../../shared/failures/failure_abstract_class.dart';
 import '../../../../../shared/failures/failure_mapper.dart';
-import '../../../../../shared/network_services/server_end_points.dart';
+import '../../../services/remote/server_end_points.dart';
 import '../../get_user_data/data/models/user_model.dart';
-
 
 class PhoneCheckAndSendVerificationHelper {
   final Dio dio;

@@ -13,7 +13,7 @@ import '../../../../../shared/methods/authentication_methods/login_with_email_an
 import '../../../../core/features/email_check_and_send_verification/presentation/email_form_field_with_verification_button/controller/email_form_field_with_verification_button_cubit.dart';
 import '../../../../core/features/email_check_and_send_verification/presentation/email_form_field_with_verification_button/controller/email_form_field_with_verification_button_states.dart';
 import '../../../../core/utils/constants.dart';
-import '../../../../../shared/network_services/server_end_points.dart';
+import '../../../../core/services/remote/server_end_points.dart';
 import '../../../../core/features/item/domain/entities/abstract_classes/address_headers_abstract_class.dart';
 import '../../../../core/features/get_user_data/domain/emtities/user_entity.dart';
 import '../../../../../shared/text_form_fields/email/cubit/email_form_field_cubit.dart';
@@ -37,7 +37,7 @@ class RegisterCubit extends Cubit<RegisterStates> {
     required this.getLikesUseCase,
     required this.deleteAuthAccountUseCase,
     required this.deleteImageUseCase,
-  }) : super(RegisterStates.initial()){
+  }) : super(RegisterStates.initial()) {
     emailFormFieldWithVerificationButtonCubit.stream.listen(emailStateListener);
   }
 
@@ -45,7 +45,8 @@ class RegisterCubit extends Cubit<RegisterStates> {
       .sl<EmailFormFieldCubit>();
   final PasswordFormFieldCubit passwordFormFieldCubit = user_di
       .sl<PasswordFormFieldCubit>();
-  final EmailFormFieldWithVerificationButtonCubit emailFormFieldWithVerificationButtonCubit = user_di
+  final EmailFormFieldWithVerificationButtonCubit
+  emailFormFieldWithVerificationButtonCubit = user_di
       .sl<EmailFormFieldWithVerificationButtonCubit>();
 
   CancelToken? cancelLoginToken;
@@ -312,8 +313,8 @@ class RegisterCubit extends Cubit<RegisterStates> {
   }
 
   void emailStateListener(
-      EmailFormFieldWithVerificationButtonStates emailState,
-      ) {
+    EmailFormFieldWithVerificationButtonStates emailState,
+  ) {
     if (emailState.emailVerificationStatus ==
         EmailVerificationStatus.verifying) {
       emit(state.copyWith(startLoading: true));
@@ -322,7 +323,7 @@ class RegisterCubit extends Cubit<RegisterStates> {
       emit(state.copyWith(startLoading: false));
     } else if (emailState.emailVerificationStatus ==
         EmailVerificationStatus.verified) {
-      emit(state.copyWith( startLoading: false));
+      emit(state.copyWith(startLoading: false));
     }
   }
 }

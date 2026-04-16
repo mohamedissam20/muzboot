@@ -26,7 +26,9 @@ import 'package:shopping/shared/methods/authentication_methods/refresh_token/dat
 import 'package:shopping/shared/methods/authentication_methods/refresh_token/domain/repository_abstraction/refresh_token_repo_abstraction.dart';
 import 'package:shopping/shared/methods/authentication_methods/refresh_token/domain/use_cases/refresh_token_use_case.dart';
 import 'package:shopping/shared/methods/authentication_methods/refresh_token/network/refresh_token_helper.dart';
-import 'package:shopping/shared/network_services/auth_interceptor.dart';
+import 'package:shopping/user/core/app_cubit/network/like_and_unlike_helper.dart';
+import 'package:shopping/user/core/services/remote/dio_helper.dart';
+import 'package:shopping/user/core/services/remote/dio_pretty_logger.dart';
 import 'package:shopping/user/features/brand_items/domain/repository_abstraction/brand_items_repository_abstraction.dart';
 import 'package:shopping/user/features/brand_items/domain/use_cases/get_brand_offers_use_case.dart';
 import 'package:shopping/user/features/brand_items/domain/use_cases/get_categories_use_case.dart';
@@ -39,7 +41,7 @@ import 'package:shopping/shared/methods/get_searched_products_and_offers/data/re
 import 'package:shopping/shared/methods/get_searched_products_and_offers/domain/repository_abstraction/get_searched_products_and_offers_repo_abstraction.dart';
 import 'package:shopping/shared/methods/get_searched_products_and_offers/domain/use_cases/get_searched_products_and_offers_use_case.dart';
 import 'package:shopping/shared/methods/get_searched_products_and_offers/network/get_searched_products_and_offers_helper.dart';
-import 'package:shopping/shared/network_services/expired_token_interceptor.dart';
+import 'package:shopping/user/core/services/remote/expired_token_interceptor.dart';
 import 'package:shopping/user/features/brands/network/get_brands_helper.dart';
 import 'package:shopping/user/features/edit_profile/network/submit_edit_helper.dart';
 import 'package:shopping/user/core/features/item/domain/repository_abstraction/add_to_cart_repository_abstraction.dart';
@@ -55,7 +57,6 @@ import 'package:shopping/user/core/features/item/network/add_to_cart_helper.dart
 import 'package:shopping/user/core/features/item/presentation/offer/select_offer_builder/controller/select_offer_cubit.dart';
 import 'package:shopping/user/core/features/item/presentation/product/select_product_builder/controller/select_product_cubit.dart';
 import 'package:shopping/user/features/cart/network/cart_helper.dart';
-import 'package:shopping/user/core/app_cubit/network/like_helper.dart';
 import 'package:shopping/user/core/services/local/cache_helper.dart';
 import 'package:shopping/user/core/services/local/get_images_helper.dart';
 import 'package:shopping/user/core/services/local/permission_handler.dart';
@@ -71,7 +72,6 @@ import 'package:shopping/user/core/app_cubit/data/repository_implementation/like
 import 'package:shopping/user/core/app_cubit/domain/repository_abstraction/like_and_dislike_repository_abstraction.dart';
 import 'package:shopping/user/core/app_cubit/domain/use_cases/like_use_case.dart';
 import 'package:shopping/user/core/app_cubit/domain/use_cases/unlike_use_case.dart';
-import 'package:shopping/user/core/app_cubit/network/unlike_helper.dart';
 import 'package:shopping/user/core/app_cubit/app_cubit.dart';
 import 'package:shopping/user/core/app_cubit/app_states.dart';
 import 'package:shopping/user/features/authentication/create_account/data/data_source/create_account_remote_data_source_abstraction.dart';
@@ -357,7 +357,7 @@ Future<void> init() async {
   );
 
   sl.registerLazySingleton<GetCategoryProductsUseCase>(
-        () => GetCategoryProductsUseCase(
+    () => GetCategoryProductsUseCase(
       repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>(),
     ),
   );
@@ -382,7 +382,8 @@ Future<void> init() async {
 
   sl.registerLazySingleton<BrandItemsRepositoryAbstraction>(
     () => BrandItemsRepositoryImplementation(
-      brandItemsRemoteDataSourceAbstraction: sl<BrandItemsRemoteDataSourceAbstraction>(),
+      brandItemsRemoteDataSourceAbstraction:
+          sl<BrandItemsRemoteDataSourceAbstraction>(),
     ),
   );
 
@@ -534,13 +535,13 @@ Future<void> init() async {
   // DataSources
   sl.registerLazySingleton<LikeAndDislikeRemoteDataSourceAbstraction>(
     () => LikeAndDislikeRemoteDataSourceImplementation(
-      likeHelper: sl<LikeHelper>(),
-      unlikeHelper: sl<UnlikeHelper>(),
+      likeAndUnlikeHelper: sl<LikeAndUnlikeHelper>(),
     ),
   );
 
-  sl.registerLazySingleton<LikeHelper>(() => LikeHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<UnlikeHelper>(() => UnlikeHelper(dio: sl<Dio>()));
+  sl.registerLazySingleton<LikeAndUnlikeHelper>(
+    () => LikeAndUnlikeHelper(dioHelper: sl<DioHelper>()),
+  );
 
   sl.registerFactory<SelectProductCubit>(
     () => SelectProductCubit(
@@ -968,7 +969,7 @@ Future<void> init() async {
       ),
     );
     dio.interceptors.addAll([
-      AuthInterceptor(),
+      DioPrettyLogger.interceptor,
       ExpiredTokenInterceptor(dio, () {
         sl<AppCubit>().emit(
           TokenFailedState(previousState: sl<AppCubit>().state),
@@ -979,6 +980,7 @@ Future<void> init() async {
     ]);
     return dio;
   });
+  sl.registerLazySingleton<DioHelper>(() => DioHelper(dio: sl<Dio>()));
 
   // Form fields
   sl.registerFactory<EmailFormFieldCubit>(() => EmailFormFieldCubit());
@@ -1000,7 +1002,7 @@ Future<void> init() async {
   );
 
   sl.registerFactory<EmailFormFieldWithVerificationButtonCubit>(
-        () => EmailFormFieldWithVerificationButtonCubit(
+    () => EmailFormFieldWithVerificationButtonCubit(
       emailFormFieldCubit: sl<ConditionalEmailFormFieldCubit>(),
     ),
   );

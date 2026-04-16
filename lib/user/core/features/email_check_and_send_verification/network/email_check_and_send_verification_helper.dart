@@ -5,10 +5,9 @@ import 'package:dio/dio.dart';
 
 import '../../../../../shared/failures/failure_abstract_class.dart';
 import '../../../../../shared/failures/failure_mapper.dart';
-import '../../../../../shared/network_services/server_end_points.dart';
-import '../../../../../shared/secure/secure_api_keys.dart';
+import '../../../services/remote/server_end_points.dart';
+import '../../../services/remote/secure_api_keys.dart';
 import '../../get_user_data/data/models/user_model.dart';
-
 
 class EmailCheckAndSendVerificationHelper {
   final Dio dio;

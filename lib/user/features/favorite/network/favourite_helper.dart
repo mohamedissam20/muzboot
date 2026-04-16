@@ -1,9 +1,9 @@
 import 'package:dio/dio.dart';
-import 'package:shopping/shared/network_services/firebase_helpers.dart';
+import 'package:shopping/user/core/services/remote/firebase_helpers.dart';
 import 'package:dartz/dartz.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/failures/failure_mapper.dart';
-import 'package:shopping/shared/network_services/server_end_points.dart';
+import 'package:shopping/user/core/services/remote/server_end_points.dart';
 import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/address_headers_abstract_class.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_address_headers_entity.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_address_headers_model.dart';

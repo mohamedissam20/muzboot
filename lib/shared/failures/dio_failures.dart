@@ -1,23 +1,13 @@
+import 'connectivity_failures.dart';
 import 'failure_abstract_class.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Network / HTTP Failures
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// Base for all network-related failures.
-class NetworkFailure extends Failure {
-  const NetworkFailure(
-    super.message, {
-    super.code,
-    super.originalException,
-    super.stackTrace,
-  });
-}
-
 /// Device has no internet connectivity at all.
-class NoInternetFailure extends NetworkFailure {
-  const NoInternetFailure([super.message = 'No internet connection'])
-    : super(code: 'NO_INTERNET');
+class NoInternetFailure extends NoInternetConnectionFailure {
+  const NoInternetFailure([super.message]);
 }
 
 /// The request took too long to be sent or a response was not received in time.
@@ -27,9 +17,10 @@ class ConnectionTimeoutFailure extends NetworkFailure {
 }
 
 /// The SSL/TLS certificate of the server is invalid or untrusted.
-class BadCertificateFailure extends NetworkFailure {
-  const BadCertificateFailure([super.message = 'Invalid SSL certificate'])
-    : super(code: 'BAD_CERTIFICATE');
+class BadCertificateFailure extends SslHandshakeFailure {
+  const BadCertificateFailure([
+    String message = 'Invalid SSL certificate',
+  ]) : super(message, 'BAD_CERTIFICATE');
 }
 
 /// The request was explicitly cancelled (e.g. via a CancelToken).

@@ -1,222 +1,404 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/failures/failure_mapper.dart';
-import 'package:shopping/shared/network_services/expired_token_interceptor.dart';
-import 'package:shopping/shared/secure/secure_api_keys.dart';
+import 'dart:io';
 
+import 'package:mime/mime.dart';
+import 'package:shopping/shared/shared_entities_and_models/login_or_sign_up/login_or_sign_up_result_model.dart';
+import 'package:shopping/user/core/services/remote/secure_api_keys.dart';
+
+import 'server_end_points.dart';
+import '../../../../shared/failures/unknown_failure.dart';
+import 'dart:convert';
+import 'dart:typed_data' as typed_data;
+import 'dart:math';
+
+/// A robust wrapper around [Dio] that centralizes error handling,
+/// token injection, and response mapping across the entire application.
 class DioHelper {
-  static const Duration _defaultTimeout = Duration(seconds: 20);
-  static const String _refreshMarkerExtraKey = '__is_refresh_call__';
-
   final Dio dio;
 
-  DioHelper._(this.dio);
+  const DioHelper({required this.dio});
 
-  factory DioHelper.create({
-    required void Function() onUnauthorizedLogout,
-    Duration connectTimeout = _defaultTimeout,
-    Duration sendTimeout = _defaultTimeout,
-    Duration receiveTimeout = _defaultTimeout,
-    bool receiveDataWhenStatusError = true,
-  }) {
-    final Dio dio = Dio(
-      BaseOptions(
-        receiveDataWhenStatusError: receiveDataWhenStatusError,
-        sendTimeout: sendTimeout,
-        connectTimeout: connectTimeout,
-        receiveTimeout: receiveTimeout,
+  /// Performs a GET request.
+  Future<Either<Failure, Response<T>>> get<T>({
+    required String url,
+    Map<String, dynamic>? queryParameters,
+    String? accessToken,
+    Options? options,
+    CancelToken? cancelToken,
+  }) async {
+    return _request<T>(
+      () => dio.get<T>(
+        url,
+        queryParameters: queryParameters,
+        options: _mergeOptions(options, accessToken),
+        cancelToken: cancelToken,
       ),
     );
-
-    dio.interceptors.add(
-      ExpiredTokenInterceptor(dio, onUnauthorizedLogout),
-    );
-
-    return DioHelper._(dio);
   }
 
-  /// Use this when you already created Dio elsewhere and only need helper APIs.
-  factory DioHelper.from(Dio dio) => DioHelper._(dio);
-
-  Map<String, dynamic> authHeaders({required String accessToken}) {
-    return {'Authorization': 'Bearer $accessToken'};
-  }
-
-  Map<String, dynamic> supabaseServiceHeaders() {
-    return {'Authorization': 'Bearer ${SecureApiKeys.supabaseKey}'};
-  }
-
-  Options buildOptions({
+  /// Performs a POST request.
+  Future<Either<Failure, Response<T>>> post<T>({
+    required String url,
+    dynamic data,
+    Map<String, dynamic>? queryParameters,
     String? accessToken,
-    Map<String, dynamic>? headers,
-    String? contentType,
-    Map<String, dynamic>? extra,
-    bool markAsRefreshCall = false,
-    ResponseType? responseType,
-    bool? followRedirects,
-    ValidateStatus? validateStatus,
-    bool? receiveDataWhenStatusError,
-    Duration? sendTimeout,
-    Duration? receiveTimeout,
-  }) {
-    final Map<String, dynamic> mergedHeaders = {
-      if (accessToken != null) ...authHeaders(accessToken: accessToken),
-      if (headers != null) ...headers,
-    };
-
-    final Map<String, dynamic> mergedExtra = {
-      if (extra != null) ...extra,
-      if (markAsRefreshCall) _refreshMarkerExtraKey: true,
-    };
-
-    return Options(
-      headers: mergedHeaders.isEmpty ? null : mergedHeaders,
-      contentType: contentType,
-      extra: mergedExtra.isEmpty ? null : mergedExtra,
-      responseType: responseType,
-      followRedirects: followRedirects,
-      validateStatus: validateStatus,
-      receiveDataWhenStatusError: receiveDataWhenStatusError,
-      sendTimeout: sendTimeout,
-      receiveTimeout: receiveTimeout,
-    );
-  }
-
-  Future<Response<T>> get<T>(
-    String path, {
-    Map<String, dynamic>? queryParameters,
-    Object? data,
     Options? options,
     CancelToken? cancelToken,
-    ProgressCallback? onReceiveProgress,
-  }) {
-    return dio.get<T>(
-      path,
-      queryParameters: queryParameters,
-      data: data,
-      options: options,
-      cancelToken: cancelToken,
-      onReceiveProgress: onReceiveProgress ?? (received, total) {
-        if (kDebugMode) {
-          print("Downloading: ${(received / total * 100).toStringAsFixed(0)}%");
-        }
-      },
+  }) async {
+    return _request<T>(
+      () => dio.post<T>(
+        url,
+        data: data,
+        queryParameters: queryParameters,
+        options: _mergeOptions(options, accessToken),
+        cancelToken: cancelToken,
+      ),
     );
   }
 
-  Future<Response<T>> post<T>(
-    String path, {
+  /// Performs a PUT request.
+  Future<Either<Failure, Response<T>>> put<T>({
+    required String url,
     dynamic data,
     Map<String, dynamic>? queryParameters,
+    String? accessToken,
     Options? options,
     CancelToken? cancelToken,
-    ProgressCallback? onSendProgress,
-    ProgressCallback? onReceiveProgress,
-  }) {
-    return dio.post<T>(
-      path,
-      data: data,
-      queryParameters: queryParameters,
-      options: options,
-      cancelToken: cancelToken,
-      onSendProgress: onSendProgress ?? (sent, total) {
-        if (kDebugMode) {
-          print("Uploading: ${(sent / total * 100).toStringAsFixed(0)}%");
-        }
-      },
-      onReceiveProgress: onReceiveProgress ?? (received, total) {
-        if (kDebugMode) {
-          print("Downloading: ${(received / total * 100).toStringAsFixed(0)}%");
-        }
-      },
+  }) async {
+    return _request<T>(
+      () => dio.put<T>(
+        url,
+        data: data,
+        queryParameters: queryParameters,
+        options: _mergeOptions(options, accessToken),
+        cancelToken: cancelToken,
+      ),
     );
   }
 
-  Future<Response<T>> patch<T>(
-    String path, {
+  /// Performs a PATCH request.
+  Future<Either<Failure, Response<T>>> patch<T>({
+    required String url,
     dynamic data,
     Map<String, dynamic>? queryParameters,
+    String? accessToken,
     Options? options,
     CancelToken? cancelToken,
-    ProgressCallback? onSendProgress,
-    ProgressCallback? onReceiveProgress,
-  }) {
-    return dio.patch<T>(
-      path,
-      data: data,
-      queryParameters: queryParameters,
-      options: options,
-      cancelToken: cancelToken,
-      onSendProgress: onSendProgress ?? (sent, total) {
-        if (kDebugMode) {
-          print("Uploading: ${(sent / total * 100).toStringAsFixed(0)}%");
-        }
-      },
-      onReceiveProgress: onReceiveProgress ?? (received, total) {
-        if (kDebugMode) {
-          print("Downloading: ${(received / total * 100).toStringAsFixed(0)}%");
-        }
-      },
+  }) async {
+    return _request<T>(
+      () => dio.patch<T>(
+        url,
+        data: data,
+        queryParameters: queryParameters,
+        options: _mergeOptions(options, accessToken),
+        cancelToken: cancelToken,
+      ),
     );
   }
 
-  Future<Response<T>> delete<T>(
-    String path, {
-    dynamic data,
-    Map<String, dynamic>? queryParameters,
+  /// Performs a DELETE request.
+  Future<Either<Failure, Response<T>>> delete<T>({
+    required String url,
+    String? accessToken,
     Options? options,
     CancelToken? cancelToken,
-  }) {
-    return dio.delete<T>(
-      path,
-      data: data,
-      queryParameters: queryParameters,
-      options: options,
-      cancelToken: cancelToken,
+  }) async {
+    return _request<T>(
+      () => dio.delete<T>(
+        url,
+        options: _mergeOptions(options, accessToken),
+        cancelToken: cancelToken,
+      ),
     );
   }
 
-  Future<Response<T>> request<T>(
-    String path, {
-    dynamic data,
-    Map<String, dynamic>? queryParameters,
-    CancelToken? cancelToken,
+  /// Downloads a file to the system.
+  Future<Either<Failure, Response>> download({
+    required String url,
+    required dynamic savePath,
+    String? accessToken,
     Options? options,
-    ProgressCallback? onSendProgress,
-    ProgressCallback? onReceiveProgress,
-  }) {
-    return dio.request<T>(
-      path,
-      data: data,
-      queryParameters: queryParameters,
-      cancelToken: cancelToken,
-      options: options,
-      onSendProgress: onSendProgress ?? (sent, total) {
-        if (kDebugMode) {
-          print("Uploading: ${(sent / total * 100).toStringAsFixed(0)}%");
-        }
-      },
-      onReceiveProgress: onReceiveProgress ?? (received, total) {
-        if (kDebugMode) {
-          print("Downloading: ${(received / total * 100).toStringAsFixed(0)}%");
-        }
-      },
-    );
+    CancelToken? cancelToken,
+    void Function(int, int)? onReceiveProgress,
+  }) async {
+    try {
+      final response = await dio.download(
+        url,
+        savePath,
+        options: _mergeOptions(options, accessToken),
+        cancelToken: cancelToken,
+        onReceiveProgress:
+            onReceiveProgress ??
+            (received, total) {
+              if (kDebugMode && total > 0) {
+                if (kDebugMode) {
+                  print(
+                    "Downloading: ${(received / total * 100).toStringAsFixed(0)}%",
+                  );
+                }
+              }
+            },
+      );
+      return Right(response);
+    } catch (e, st) {
+      return Left(FailureMapper.fromObject(e, st));
+    }
   }
 
-  /// Safe wrapper used by most helpers in this project pattern.
-  /// Returns [Either<Failure, Response<T>>] instead of throwing.
-  Future<Either<Failure, Response<T>>> safe<T>(
-    Future<Response<T>> Function() request,
+  /// Safely merges standard [Options] with the Authorization header
+  /// if an access token is provided.
+  Options? _mergeOptions(Options? options, String? accessToken) {
+    if (accessToken == null) return options;
+
+    final authHeader = {"Authorization": 'Bearer $accessToken'};
+
+    if (options == null) {
+      return Options(headers: authHeader);
+    }
+
+    final newHeaders = Map<String, dynamic>.from(options.headers ?? {});
+    newHeaders.addAll(authHeader);
+
+    return options.copyWith(headers: newHeaders);
+  }
+
+  /// A central method that executes all API calls and safely maps any
+  /// thrown Exception/Error into an app-specific [Failure].
+  Future<Either<Failure, Response<T>>> _request<T>(
+    Future<Response<T>> Function() requestCallable,
   ) async {
     try {
-      final Response<T> response = await request();
+      final response = await requestCallable();
       return Right(response);
+    } catch (e, st) {
+      return Left(FailureMapper.fromObject(e, st));
+    }
+  }
+
+  Future<Either<Failure, String>> uploadImage({
+    required String fullPath,
+    required File image,
+    required CancelToken cancelToken,
+    required String? accessToken,
+  }) async {
+    final data = await image.readAsBytes();
+
+    try {
+      final Response result = await dio.post(
+        "${ServerEndPoints.supabaseUrl}/storage/v1/object/${ServerEndPoints.supabaseBucketName}/$fullPath",
+        options: Options(
+          headers: {
+            "Content-Type":
+                lookupMimeType(image.path) ?? "application/octet-stream",
+            "Authorization": 'Bearer ${SecureApiKeys.supabaseKey}',
+          },
+        ),
+        data: Stream.fromIterable([data]),
+        cancelToken: cancelToken,
+      );
+
+      if (result.statusCode == 200 || result.statusCode == 201) {
+        final url =
+            "${ServerEndPoints.supabaseUrl}/storage/v1/object/public/${ServerEndPoints.supabaseBucketName}/$fullPath";
+        return Right(url);
+      }
+
+      return Left(UnknownFailure("$result"));
+    } on Exception catch (e) {
+      return Left(FailureMapper.fromException(e));
+    }
+  }
+
+  Map<String, dynamic> firestoreValue(dynamic value) {
+    if (value == null) return {"nullValue": null};
+
+    if (value is String) return {"stringValue": value};
+
+    if (value is int) return {"integerValue": value};
+
+    if (value is double) return {"doubleValue": value};
+
+    if (value is num) return {"doubleValue": value.toDouble()};
+
+    if (value is bool) return {"booleanValue": value};
+
+    if (value is DateTime) {
+      return {"timestampValue": value.toUtc().toIso8601String()};
+    }
+
+    if (value is typed_data.Uint8List) {
+      return {"bytesValue": base64Encode(value)};
+    }
+
+    if (value is LatLng) {
+      return {
+        "geoPointValue": {
+          "latitude": value.latitude,
+          "longitude": value.longitude,
+        },
+      };
+    }
+
+    if (value is Map<String, dynamic>) {
+      return {
+        "mapValue": {"fields": _toFirestoreFields(value)},
+      };
+    }
+
+    if (value is List) {
+      return {
+        "arrayValue": {"values": value.map((e) => firestoreValue(e)).toList()},
+      };
+    }
+
+    // fallback لأي نوع غير معروف
+    return {"stringValue": value.toString()};
+  }
+
+  Map<String, dynamic> _toFirestoreFields(Map<String, dynamic> data) {
+    final Map<String, dynamic> result = {};
+    data.forEach((key, value) {
+      result[key] = firestoreValue(value);
+    });
+    return result;
+  }
+
+  dynamic fromFirestoreValue(Map<String, dynamic> map) {
+    // Null
+    if (map.containsKey("nullValue")) return null;
+
+    // String
+    if (map.containsKey("stringValue")) return map["stringValue"]?.toString();
+
+    // Integer
+    if (map.containsKey("integerValue")) {
+      final value = map["integerValue"];
+      if (value is int) return value;
+      if (value is String) return int.tryParse(value) ?? 0;
+      return 0;
+    }
+
+    // Double
+    if (map.containsKey("doubleValue")) {
+      final value = map["doubleValue"];
+      if (value is double) return value;
+      if (value is int) return value.toDouble();
+      if (value is String) return double.tryParse(value) ?? 0.0;
+      return 0.0;
+    }
+
+    // numberValue (Firestore standard)
+    if (map.containsKey("numberValue")) {
+      final value = map["numberValue"];
+      if (value is int || value is double) return value;
+      if (value is String) return num.tryParse(value) ?? 0;
+      return 0;
+    }
+
+    // Boolean
+    if (map.containsKey("booleanValue")) {
+      final value = map["booleanValue"];
+      if (value is bool) return value;
+      if (value is String) return value.toLowerCase() == 'true';
+      return false;
+    }
+
+    // Timestamp
+    if (map.containsKey("timestampValue")) {
+      final value = map["timestampValue"];
+      if (value is String) {
+        return DateTime.parse(value);
+      }
+      if (value is DateTime) return value;
+      return null;
+    }
+
+    // Bytes
+    if (map.containsKey("bytesValue")) {
+      final value = map["bytesValue"];
+      if (value is String) return base64Decode(value);
+      return null;
+    }
+
+    // GeoPoint
+    if (map.containsKey("geoPointValue")) {
+      final gp = map["geoPointValue"];
+      if (gp is Map<String, dynamic>) {
+        final lat = gp["latitude"];
+        final lng = gp["longitude"];
+
+        return LatLng(
+          lat is num ? lat.toDouble() : double.tryParse(lat.toString()) ?? 0.0,
+          lng is num ? lng.toDouble() : double.tryParse(lng.toString()) ?? 0.0,
+        );
+      }
+
+      return const LatLng(0.0, 0.0);
+    }
+
+    // Map
+    if (map.containsKey("mapValue")) {
+      final fields = map["mapValue"]["fields"] ?? {};
+      final safeFields = Map<String, dynamic>.from(fields);
+      return safeFields.map((k, v) => MapEntry(k, fromFirestoreValue(v)));
+    }
+
+    // Array
+    if (map.containsKey("arrayValue")) {
+      final list = map["arrayValue"]["values"] ?? [];
+      return list.map((e) => fromFirestoreValue(e)).toList();
+    }
+
+    return null;
+  }
+
+  static const _firestoreAlphabet =
+      'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+
+  String firestoreAutoId([int length = 20]) {
+    final rand = Random.secure(); // أقوى من Random العادي
+    return List.generate(
+      length,
+      (_) => _firestoreAlphabet[rand.nextInt(_firestoreAlphabet.length)],
+    ).join();
+  }
+
+  Future<Either<Failure, LoginOrSignUpResultModel>> signUpWithEmailAndPassword({
+    required String email,
+    required String password,
+    required CancelToken cancelToken,
+    required bool isBrand,
+  }) async {
+    final Map<String, dynamic> data = {
+      "email": email,
+      "password": password,
+      "returnSecureToken": true,
+    };
+
+    try {
+      final Response result = await dio.post(
+        "https://identitytoolkit.googleapis.com/v1/accounts:signUp",
+        data: data,
+        options: Options(headers: {"Content-Type": "application/json"}),
+        queryParameters: {
+          "key": isBrand
+              ? SecureApiKeys.brandsWepApiKey
+              : SecureApiKeys.wepApiKey,
+        },
+        cancelToken: cancelToken,
+      );
+
+      final LoginOrSignUpResultModel loginModel =
+          LoginOrSignUpResultModel.fromJson(result.data);
+
+      return Right(loginModel);
     } on Exception catch (e) {
       return Left(FailureMapper.fromException(e));
     }
   }
 }
-

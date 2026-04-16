@@ -3,8 +3,8 @@ import 'package:dio/dio.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/failures/failure_mapper.dart';
-import 'package:shopping/shared/network_services/firebase_helpers.dart';
-import 'package:shopping/shared/network_services/server_end_points.dart';
+import 'package:shopping/user/core/services/remote/firebase_helpers.dart';
+import 'package:shopping/user/core/services/remote/server_end_points.dart';
 import 'package:shopping/user/core/features/get_user_data/data/models/user_model.dart';
 
 import '../data/models/location_lat_lng_and_display_name_model.dart';
@@ -44,7 +44,8 @@ class GoogleMapsHelper with ToFirestoreValueMixin {
     }
   }
 
-  Future<Either<Failure, List<LocationLatLngAndDisplayNameModel>>> getSearchedPlaces({
+  Future<Either<Failure, List<LocationLatLngAndDisplayNameModel>>>
+  getSearchedPlaces({
     required String searchText,
     required CancelToken cancelToken,
   }) async {
@@ -73,13 +74,18 @@ class GoogleMapsHelper with ToFirestoreValueMixin {
 
   Future<Either<Failure, Unit>> setUserLocation({
     required String accessToken,
-    required LocationLatLngAndDisplayNameModel locationLatLngAndDisplayNameModel,
+    required LocationLatLngAndDisplayNameModel
+    locationLatLngAndDisplayNameModel,
     required String userId,
     required CancelToken cancelToken,
   }) async {
     final Map<String, dynamic> baseFields = {
-      UserModel.latEndPoint: firestoreValue(locationLatLngAndDisplayNameModel.lat),
-      UserModel.lngEndPoint: firestoreValue(locationLatLngAndDisplayNameModel.lon),
+      UserModel.latEndPoint: firestoreValue(
+        locationLatLngAndDisplayNameModel.lat,
+      ),
+      UserModel.lngEndPoint: firestoreValue(
+        locationLatLngAndDisplayNameModel.lon,
+      ),
       UserModel.writtenLocationEndPoint: firestoreValue(
         locationLatLngAndDisplayNameModel.displayName,
       ),

@@ -52,7 +52,7 @@ import 'package:shopping/shared/methods/authentication_methods/refresh_token/net
 import '../user/core/services/local/cache_helper.dart';
 import '../user/core/services/local/get_images_helper.dart';
 import '../shared/components/loading_dialog.dart';
-import '../shared/network_services/expired_token_interceptor.dart';
+import '../user/core/services/remote/expired_token_interceptor.dart';
 import '../user/core/services/local/permission_handler.dart';
 import '../user/core/services/local/secure_storage_helper.dart';
 import '../shared/text_form_fields/price/cubit/price_form_field_cubit.dart';
@@ -278,49 +278,50 @@ Future<void> init() async {
   /// BRAND METHODS
 
   sl.registerLazySingleton<GetCategoriesUseCase>(
-        () => GetCategoriesUseCase(
+    () => GetCategoriesUseCase(
       repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>(),
     ),
   );
 
   sl.registerLazySingleton<GetCategoryProductsUseCase>(
-        () => GetCategoryProductsUseCase(
+    () => GetCategoryProductsUseCase(
       repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>(),
     ),
   );
 
   sl.registerLazySingleton<GetBrandOffersUseCase>(
-        () => GetBrandOffersUseCase(
+    () => GetBrandOffersUseCase(
       repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>(),
     ),
   );
 
   sl.registerLazySingleton<LoadMoreCategoryProductsUseCase>(
-        () => LoadMoreCategoryProductsUseCase(
+    () => LoadMoreCategoryProductsUseCase(
       repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>(),
     ),
   );
 
   sl.registerLazySingleton<LoadMoreBrandOffersUseCase>(
-        () => LoadMoreBrandOffersUseCase(
+    () => LoadMoreBrandOffersUseCase(
       repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>(),
     ),
   );
 
   sl.registerLazySingleton<BrandItemsRepositoryAbstraction>(
-        () => BrandItemsRepositoryImplementation(
-      brandItemsRemoteDataSourceAbstraction: sl<BrandItemsRemoteDataSourceAbstraction>(),
+    () => BrandItemsRepositoryImplementation(
+      brandItemsRemoteDataSourceAbstraction:
+          sl<BrandItemsRemoteDataSourceAbstraction>(),
     ),
   );
 
   sl.registerLazySingleton<BrandItemsRemoteDataSourceAbstraction>(
-        () => BrandItemsRemoteDataSourceImplementation(
+    () => BrandItemsRemoteDataSourceImplementation(
       brandItemsHelper: sl<BrandItemsHelper>(),
     ),
   );
 
   sl.registerLazySingleton<BrandItemsHelper>(
-        () => BrandItemsHelper(dio: sl<Dio>()),
+    () => BrandItemsHelper(dio: sl<Dio>()),
   );
 
   /// GET SEARCHED PRODUCTS ADN OFFERS
@@ -347,9 +348,9 @@ Future<void> init() async {
     ),
   );
 
-  sl.registerLazySingleton<GetSearchedProductsAndOffersHelper>(
-    () => GetSearchedProductsAndOffersHelper(dio: sl<Dio>()),
-  );
+  // sl.registerLazySingleton<GetSearchedProductsAndOffersHelper>(
+  //   () => GetSearchedProductsAndOffersHelper(dio: sl<Dio>()),
+  // );
 
   /// GOOGLE MAPS METHODS
 
@@ -531,9 +532,9 @@ Future<void> init() async {
   );
 
   // Helper
-  sl.registerLazySingleton<SubmitOfferHelper>(
-    () => SubmitOfferHelper(dio: sl<Dio>()),
-  );
+  // sl.registerLazySingleton<SubmitOfferHelper>(
+  //   () => SubmitOfferHelper(dio: sl<Dio>()),
+  // );
 
   /// 3- Create Brand
 
@@ -564,9 +565,9 @@ Future<void> init() async {
   );
 
   // Helpers
-  sl.registerLazySingleton<CreateBrandHelper>(
-    () => CreateBrandHelper(dio: sl<Dio>()),
-  );
+  // sl.registerLazySingleton<CreateBrandHelper>(
+  //   () => CreateBrandHelper(dio: sl<Dio>()),
+  // );
 
   /// 5- Set Delivery Zones
 
