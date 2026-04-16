@@ -42,8 +42,8 @@ class SubmitOfferRepositoryImplementation
         cancelToken: cancelToken,
       );
       return Right(result);
-    } on Exception catch (e) {
-      return Left(FailureMapper.fromException(e));
+    } on Exception catch (e, st) {
+      return Left(FailureMapper.fromObject(e, st));
     }
   }
 }

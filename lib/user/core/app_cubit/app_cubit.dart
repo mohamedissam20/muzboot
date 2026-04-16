@@ -115,7 +115,6 @@ class AppCubit extends Cubit<AppStates>
     }
 
     final Either<Failure, Unit> likeResult = await likeUseCase.call(
-      accessToken: AppConstants.accessToken!,
       userId: Constants.user!.id!,
       item: item,
       cancelToken: likeCancelToken!,
@@ -221,7 +220,6 @@ class AppCubit extends Cubit<AppStates>
     }
 
     final Either<Failure, Unit> unlikeResult = await unlikeUseCase.call(
-      accessToken: AppConstants.accessToken!,
       userId: Constants.user!.id!,
       item: item,
       cancelToken: unlikeCancelToken!,

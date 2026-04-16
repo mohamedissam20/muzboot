@@ -18,42 +18,34 @@ class LikeAndDislikeRepositoryImplementation
 
   @override
   Future<Either<Failure, Unit>> like({
-    required String accessToken,
     required String userId,
     required RealValuesAbstractClass item,
     required CancelToken cancelToken,
   }) async {
     try {
       final Unit result = await likeAndDislikeRemoteDataSourceAbstraction.like(
-        accessToken: accessToken,
         userId: userId,
         item: item,
         cancelToken: cancelToken,
       );
       return Right(result);
-    } on Exception catch (e) {
-      return Left(FailureMapper.fromException(e));
+    } on Exception catch (e, st) {
+      return Left(FailureMapper.fromObject(e, st));
     }
   }
 
   @override
   Future<Either<Failure, Unit>> unlike({
-    required String accessToken,
     required String userId,
     required RealValuesAbstractClass item,
     required CancelToken cancelToken,
   }) async {
     try {
       final Unit result = await likeAndDislikeRemoteDataSourceAbstraction
-          .unlike(
-            accessToken: accessToken,
-            userId: userId,
-            item: item,
-            cancelToken: cancelToken,
-          );
+          .unlike(userId: userId, item: item, cancelToken: cancelToken);
       return Right(result);
-    } on Exception catch (e) {
-      return Left(FailureMapper.fromException(e));
+    } on Exception catch (e, st) {
+      return Left(FailureMapper.fromObject(e, st));
     }
   }
 }

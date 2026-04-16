@@ -31,7 +31,7 @@ class FailureMapper {
   /// }
   /// ```
   static Failure fromObject(Object e, [StackTrace? st]) {
-    if (e is Exception) return fromException(e, st);
+    if (e is Exception) return _fromException(e, st);
 
     // Dart Errors
     if (e is OutOfMemoryError) {
@@ -67,7 +67,7 @@ class FailureMapper {
   // ─────────────────────────────────────────────────────────────────────────
 
   /// Converts a known [Exception] into the most specific [Failure] available.
-  static Failure fromException(Exception e, [StackTrace? st]) {
+  static Failure _fromException(Exception e, [StackTrace? st]) {
     // ── Dio / HTTP ──────────────────────────────────────────────────────────
     if (e is DioException) {
       return _fromDioException(e, st);
@@ -355,17 +355,23 @@ class FailureMapper {
       return KeyNotFoundException(failure.key ?? failure.message);
     }
     if (failure is CacheFailure) {
-      return Exception('${failure.code ?? 'CACHE_FAILURE'}: ${failure.message}');
+      return Exception(
+        '${failure.code ?? 'CACHE_FAILURE'}: ${failure.message}',
+      );
     }
 
     // ── Location ──────────────────────────────────────────────────────────────
     if (failure is LocationFailure) {
-      return Exception('${failure.code ?? 'LOCATION_FAILURE'}: ${failure.message}');
+      return Exception(
+        '${failure.code ?? 'LOCATION_FAILURE'}: ${failure.message}',
+      );
     }
 
     // ── Media ─────────────────────────────────────────────────────────────────
     if (failure is MediaFailure) {
-      return Exception('${failure.code ?? 'MEDIA_FAILURE'}: ${failure.message}');
+      return Exception(
+        '${failure.code ?? 'MEDIA_FAILURE'}: ${failure.message}',
+      );
     }
 
     return Exception(failure.message);

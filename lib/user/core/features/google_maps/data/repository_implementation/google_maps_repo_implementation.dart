@@ -16,49 +16,83 @@ class GoogleMapsRepoImplementation implements GoogleMapsRepoAbstraction {
   GoogleMapsRepoImplementation({required this.remoteDataSourceAbstraction});
 
   @override
-  Future<Either<Failure, String>> getPlaceName({required LatLng currentLocation, required CancelToken cancelToken}) async {
+  Future<Either<Failure, String>> getPlaceName({
+    required LatLng currentLocation,
+    required CancelToken cancelToken,
+  }) async {
     try {
-      final String placeName = await remoteDataSourceAbstraction.getPlaceName(currentLocation: currentLocation, cancelToken: cancelToken);
+      final String placeName = await remoteDataSourceAbstraction.getPlaceName(
+        currentLocation: currentLocation,
+        cancelToken: cancelToken,
+      );
       return Right(placeName);
-    } on Exception catch (e) {
-      return Left(FailureMapper.fromException(e));
+    } on Exception catch (e, st) {
+      return Left(FailureMapper.fromObject(e, st));
     }
   }
 
   @override
-  Future<Either<Failure, List<LocationLatLngAndDisplayNameEntity>>> getSearchedPlaces({required String searchText, required CancelToken cancelToken}) async {
+  Future<Either<Failure, List<LocationLatLngAndDisplayNameEntity>>>
+  getSearchedPlaces({
+    required String searchText,
+    required CancelToken cancelToken,
+  }) async {
     try {
-      final List<LocationLatLngAndDisplayNameModel> locations = await remoteDataSourceAbstraction.getSearchedPlaces(searchText: searchText, cancelToken: cancelToken);
-      final List<LocationLatLngAndDisplayNameEntity> locationLatLngAndDisplayNameEntities = locations.map((location) => LocationLatLngAndDisplayNameEntity(
-        lat: location.lat,
-        lon: location.lon,
-        displayName: location.displayName,
-      )).toList();
+      final List<LocationLatLngAndDisplayNameModel> locations =
+          await remoteDataSourceAbstraction.getSearchedPlaces(
+            searchText: searchText,
+            cancelToken: cancelToken,
+          );
+      final List<LocationLatLngAndDisplayNameEntity>
+      locationLatLngAndDisplayNameEntities = locations
+          .map(
+            (location) => LocationLatLngAndDisplayNameEntity(
+              lat: location.lat,
+              lon: location.lon,
+              displayName: location.displayName,
+            ),
+          )
+          .toList();
       return Right(locationLatLngAndDisplayNameEntities);
-    } on Exception catch (e) {
-      return Left(FailureMapper.fromException(e));
+    } on Exception catch (e, st) {
+      return Left(FailureMapper.fromObject(e, st));
     }
   }
 
   @override
   Future<Either<Failure, Position>> getUserCurrentPosition() async {
     try {
-      final Position result = await remoteDataSourceAbstraction.getUserCurrentPosition();
+      final Position result = await remoteDataSourceAbstraction
+          .getUserCurrentPosition();
       return Right(result);
-    } on Exception catch (e) {
-      return Left(FailureMapper.fromException(e));
+    } on Exception catch (e, st) {
+      return Left(FailureMapper.fromObject(e, st));
     }
   }
 
   @override
-  Future<Either<Failure, Unit>> setUserLocation({required String accessToken, required LocationLatLngAndDisplayNameEntity locationLatLngAndDisplayNameEntity, required String userId, required CancelToken cancelToken}) async {
+  Future<Either<Failure, Unit>> setUserLocation({
+    required LocationLatLngAndDisplayNameEntity
+    locationLatLngAndDisplayNameEntity,
+    required String userId,
+    required CancelToken cancelToken,
+  }) async {
     try {
-      final LocationLatLngAndDisplayNameModel locationLatLngAndDisplayNameModel = LocationLatLngAndDisplayNameModel(lat: locationLatLngAndDisplayNameEntity.lat, lon: locationLatLngAndDisplayNameEntity.lon, displayName: locationLatLngAndDisplayNameEntity.displayName);
+      final LocationLatLngAndDisplayNameModel
+      locationLatLngAndDisplayNameModel = LocationLatLngAndDisplayNameModel(
+        lat: locationLatLngAndDisplayNameEntity.lat,
+        lon: locationLatLngAndDisplayNameEntity.lon,
+        displayName: locationLatLngAndDisplayNameEntity.displayName,
+      );
 
-      final Unit result = await remoteDataSourceAbstraction.setUserLocation(accessToken: accessToken, locationLatLngAndDisplayNameModel: locationLatLngAndDisplayNameModel, userId: userId, cancelToken: cancelToken);
+      final Unit result = await remoteDataSourceAbstraction.setUserLocation(
+        locationLatLngAndDisplayNameModel: locationLatLngAndDisplayNameModel,
+        userId: userId,
+        cancelToken: cancelToken,
+      );
       return Right(result);
-    } on Exception catch (e) {
-      return Left(FailureMapper.fromException(e));
+    } on Exception catch (e, st) {
+      return Left(FailureMapper.fromObject(e, st));
     }
   }
 }

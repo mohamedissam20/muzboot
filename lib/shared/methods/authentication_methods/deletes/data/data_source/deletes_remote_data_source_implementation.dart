@@ -3,21 +3,26 @@ import 'package:dio/dio.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/failures/failure_mapper.dart';
 import 'package:shopping/shared/methods/authentication_methods/deletes/data/data_source/deletes_remote_data_source_abstraction.dart';
-import 'package:shopping/shared/methods/authentication_methods/deletes/network/deletes_helper.dart';
+import 'package:shopping/user/core/services/remote/dio_helper.dart';
+import 'package:shopping/user/core/services/remote/secure_api_keys.dart';
+import 'package:shopping/user/core/services/remote/server_end_points.dart';
 
 class DeletesRemoteDataSourceImplementation
     implements DeletesRemoteDataSourceAbstraction {
-  final DeletesHelper deletesHelper;
+  final DioHelper dioHelper;
 
-  DeletesRemoteDataSourceImplementation({required this.deletesHelper});
+  DeletesRemoteDataSourceImplementation({required this.dioHelper});
 
   @override
   Future<Unit> deleteAuthAccount({
     required String accessToken,
     required CancelToken cancelToken,
   }) async {
-    final Either<Failure, Unit> result = await deletesHelper.deleteAuthAccount(
-      accessToken: accessToken,
+    final Either<Failure, Response> result = await dioHelper.post(
+      url: 'https://identitytoolkit.googleapis.com/v1/accounts:delete',
+      data: {'idToken': accessToken},
+      options: Options(headers: {'Content-Type': 'application/json'}),
+      queryParameters: {'key': SecureApiKeys.wepApiKey},
       cancelToken: cancelToken,
     );
 
@@ -29,13 +34,13 @@ class DeletesRemoteDataSourceImplementation
 
   @override
   Future<Unit> deleteImage({
-    required String accessToken,
     required String fullPath,
     required CancelToken cancelToken,
   }) async {
-    final Either<Failure, Unit> result = await deletesHelper.deleteImage(
-      accessToken: accessToken,
-      fullPath: fullPath,
+    final Either<Failure, Response> result = await dioHelper.delete(
+      url:
+          '${ServerEndPoints.supabaseUrl}/storage/v1/object/${ServerEndPoints.supabaseBucketName}/$fullPath',
+      accessToken: SecureApiKeys.supabaseKey,
       cancelToken: cancelToken,
     );
 
@@ -51,12 +56,12 @@ class DeletesRemoteDataSourceImplementation
     required String userId,
     required CancelToken cancelToken,
   }) async {
-    final Either<Failure, Unit> result = await deletesHelper
-        .deleteDocumentAccount(
-          accessToken: accessToken,
-          userId: userId,
-          cancelToken: cancelToken,
-        );
+    final Either<Failure, Response> result = await dioHelper.delete(
+      url:
+          'https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId',
+      accessToken: accessToken,
+      cancelToken: cancelToken,
+    );
 
     return result.fold(
       (Failure failure) => throw FailureMapper.toException(failure),

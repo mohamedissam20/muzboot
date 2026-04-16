@@ -4,19 +4,22 @@ import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/failures/failure_mapper.dart';
+import 'package:shopping/user/core/features/get_user_data/data/models/user_model.dart';
+import 'package:shopping/user/core/features/google_maps/domain/entities/move_place_entity.dart';
+import 'package:shopping/user/core/services/remote/dio_helper.dart';
+import 'package:shopping/user/core/services/remote/server_end_points.dart';
 
 import '../../location_services/get_user_current_position_helper.dart';
-import '../../network/google_maps_helper.dart';
 import '../models/location_lat_lng_and_display_name_model.dart';
 import 'google_maps_remote_data_source_abstraction.dart';
 
 class GoogleMapsRemoteDataSourceImplementation
     implements GoogleMapsRemoteDataSourceAbstraction {
-  final GoogleMapsHelper googleMapsHelper;
+  final DioHelper dioHelper;
   final GetUserCurrentPositionHelper getUserCurrentPositionHelper;
 
   GoogleMapsRemoteDataSourceImplementation({
-    required this.googleMapsHelper,
+    required this.dioHelper,
     required this.getUserCurrentPositionHelper,
   });
 
@@ -25,15 +28,27 @@ class GoogleMapsRemoteDataSourceImplementation
     required LatLng currentLocation,
     required CancelToken cancelToken,
   }) async {
-    final Either<Failure, String> result = await googleMapsHelper.getPlaceName(
-      currentLocation: currentLocation,
+    final Either<Failure, Response> result = await dioHelper.get(
+      url: "https://nominatim.openstreetmap.org/reverse",
+      queryParameters: {
+        'lat': currentLocation.latitude.toString(),
+        'lon': currentLocation.longitude.toString(),
+        'format': 'json',
+      },
+      options: Options(
+        headers: {'User-Agent': "ShopApp/1.0 (contact: support@shopapp.com)"},
+      ),
       cancelToken: cancelToken,
     );
 
-    return result.fold(
-      (Failure failure) => throw FailureMapper.toException(failure),
-      (String placeName) => placeName,
-    );
+    return result.fold((failure) => throw FailureMapper.toException(failure), (
+      response,
+    ) {
+      PlacesAddresses address = PlacesAddresses.fromJson(
+        response.data!['address'],
+      );
+      return "${address.road ?? ""}? ${address.village ?? ""}? ${address.state ?? ""}";
+    });
   }
 
   @override
@@ -41,12 +56,64 @@ class GoogleMapsRemoteDataSourceImplementation
     required String searchText,
     required CancelToken cancelToken,
   }) async {
-    final Either<Failure, List<LocationLatLngAndDisplayNameModel>> result = await googleMapsHelper
-        .getSearchedPlaces(searchText: searchText, cancelToken: cancelToken);
+    final Either<Failure, Response> result = await dioHelper.get(
+      url: "https://nominatim.openstreetmap.org/search",
+      queryParameters: {'q': searchText, 'format': 'json'},
+      options: Options(
+        headers: {'User-Agent': "ShopApp/1.0 (contact: support@shopapp.com)"},
+      ),
+      cancelToken: cancelToken,
+    );
+
+    return result.fold((failure) => throw FailureMapper.toException(failure), (
+      response,
+    ) {
+      final List data = response.data;
+
+      final List<LocationLatLngAndDisplayNameModel> locations = data
+          .whereType<Map<String, dynamic>>()
+          .map(LocationLatLngAndDisplayNameModel.fromJson)
+          .toList();
+
+      return locations;
+    });
+  }
+
+  @override
+  Future<Unit> setUserLocation({
+    required LocationLatLngAndDisplayNameModel
+    locationLatLngAndDisplayNameModel,
+    required String userId,
+    required CancelToken cancelToken,
+  }) async {
+    final Map<String, dynamic> baseFields = {
+      UserModel.latEndPoint: dioHelper.firestoreValue(
+        locationLatLngAndDisplayNameModel.lat,
+      ),
+      UserModel.lngEndPoint: dioHelper.firestoreValue(
+        locationLatLngAndDisplayNameModel.lon,
+      ),
+      UserModel.writtenLocationEndPoint: dioHelper.firestoreValue(
+        locationLatLngAndDisplayNameModel.displayName,
+      ),
+    };
+
+    final Map<String, dynamic> data = {"fields": baseFields};
+
+    final Either<Failure, Response> result = await dioHelper.patch(
+      url:
+          "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId",
+      data: data,
+      options: Options(headers: {"Content-Type": "application/json"}),
+      queryParameters: {
+        "updateMask.fieldPaths": baseFields.keys.toList()..sort(),
+      },
+      cancelToken: cancelToken,
+    );
 
     return result.fold(
       (Failure failure) => throw FailureMapper.toException(failure),
-      (List<LocationLatLngAndDisplayNameModel> locations) => locations,
+      (_) => unit,
     );
   }
 
@@ -58,26 +125,6 @@ class GoogleMapsRemoteDataSourceImplementation
     return result.fold(
       (Failure failure) => throw FailureMapper.toException(failure),
       (Position position) => position,
-    );
-  }
-
-  @override
-  Future<Unit> setUserLocation({
-    required String accessToken,
-    required LocationLatLngAndDisplayNameModel locationLatLngAndDisplayNameModel,
-    required String userId,
-    required CancelToken cancelToken,
-  }) async {
-    final Either<Failure, Unit> result = await googleMapsHelper.setUserLocation(
-      accessToken: accessToken,
-      locationLatLngAndDisplayNameModel: locationLatLngAndDisplayNameModel,
-      userId: userId,
-      cancelToken: cancelToken,
-    );
-
-    return result.fold(
-      (Failure failure) => throw FailureMapper.toException(failure),
-      (_) => unit,
     );
   }
 }

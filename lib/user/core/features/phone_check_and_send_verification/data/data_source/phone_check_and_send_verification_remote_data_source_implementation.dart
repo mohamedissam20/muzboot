@@ -1,17 +1,21 @@
+import 'dart:math';
+
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:shopping/user/core/features/get_user_data/data/models/user_model.dart';
 import 'package:shopping/user/core/features/phone_check_and_send_verification/data/data_source/phone_check_and_send_verification_remote_data_source_abstraction.dart';
+import 'package:shopping/user/core/services/remote/server_end_points.dart';
 
 import '../../../../../../shared/failures/failure_abstract_class.dart';
 import '../../../../../../shared/failures/failure_mapper.dart';
-import '../../network/phone_check_and_send_verification_helper.dart';
+import '../../../../services/remote/dio_helper.dart';
 
 class PhoneCheckAndSendVerificationRemoteDataSourceImplementation
     extends PhoneCheckAndSendVerificationRemoteDataSourceAbstraction {
-  final PhoneCheckAndSendVerificationHelper phoneCheckAndSendVerificationHelper;
+  final DioHelper dioHelper;
 
   PhoneCheckAndSendVerificationRemoteDataSourceImplementation({
-    required this.phoneCheckAndSendVerificationHelper,
+    required this.dioHelper,
   });
 
   @override
@@ -19,16 +23,39 @@ class PhoneCheckAndSendVerificationRemoteDataSourceImplementation
     required String fullPhoneNumberWithPlusAndCountryKey,
     required CancelToken cancelToken,
   }) async {
-    final Either<Failure, bool> result =
-        await phoneCheckAndSendVerificationHelper.checkPhoneExistence(
-          phone: fullPhoneNumberWithPlusAndCountryKey,
-          cancelToken: cancelToken,
-        );
+    final Map<String, dynamic> data = {
+      "structuredQuery": {
+        "from": [
+          {"collectionId": ServerEndPoints.usersCollection},
+        ],
+        "where": {
+          "fieldFilter": {
+            "field": {"fieldPath": UserModel.phoneEndPoint},
+            "op": "EQUAL",
+            "value": {"stringValue": fullPhoneNumberWithPlusAndCountryKey},
+          },
+        },
+      },
+    };
 
-    return result.fold(
-      (Failure failure) => throw FailureMapper.toException(failure),
-      (bool isExistedPhone) => isExistedPhone,
+    final Either<Failure, Response> result = await dioHelper.post(
+      url:
+          "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents:runQuery",
+      data: data,
+      cancelToken: cancelToken,
     );
+
+    return result.fold((failure) => throw FailureMapper.toException(failure), (
+      response,
+    ) {
+      final dataList = response.data as List<dynamic>? ?? [];
+
+      final bool exists = dataList.any((e) {
+        return e is Map<String, dynamic> && e.containsKey('document');
+      });
+
+      return exists;
+    });
   }
 
   @override
@@ -36,17 +63,32 @@ class PhoneCheckAndSendVerificationRemoteDataSourceImplementation
     required String fullPhoneNumberWithPlusAndCountryKey,
     required CancelToken cancelToken,
   }) async {
-    final Either<Failure, String> result =
-        await phoneCheckAndSendVerificationHelper
-            .postDataToSendWhatsappVerification(
-              fullPhoneNumberWithPlusAndCountryKey:
-                  fullPhoneNumberWithPlusAndCountryKey,
-              cancelToken: cancelToken,
-            );
+    final String smsCode = '${100000 + Random().nextInt(900000)}';
+
+    final Map<String, dynamic> data = {
+      'phone_number_or_group_id': fullPhoneNumberWithPlusAndCountryKey
+          .replaceFirst('+', ''),
+      'is_group': false,
+      'message': "the code is -> $smsCode",
+    };
+
+    final Either<Failure, Response> result = await dioHelper.post(
+      url: "https://mywhinlite.p.rapidapi.com/sendmsg",
+      data: data,
+      options: Options(
+        headers: {
+          'Content-Type': 'application/json',
+          'x-rapidapi-key':
+              'f2abac5799mshf94882c226b6de1p14752ejsn7531abf57720',
+          'x-rapidapi-host': 'mywhinlite.p.rapidapi.com',
+        },
+      ),
+      cancelToken: cancelToken,
+    );
 
     return result.fold(
-      (Failure failure) => throw FailureMapper.toException(failure),
-      (String smsCode) => smsCode,
+      (failure) => throw FailureMapper.toException(failure),
+      (response) => smsCode,
     );
   }
 }

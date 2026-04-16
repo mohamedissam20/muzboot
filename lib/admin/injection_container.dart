@@ -18,13 +18,11 @@ import 'package:shopping/shared/methods/authentication_methods/deletes/domain/re
 import 'package:shopping/shared/methods/authentication_methods/deletes/domain/use_cases/delete_auth_account_use_case.dart';
 import 'package:shopping/shared/methods/authentication_methods/deletes/domain/use_cases/delete_document_use_case.dart';
 import 'package:shopping/shared/methods/authentication_methods/deletes/domain/use_cases/delete_image_use_case.dart';
-import 'package:shopping/shared/methods/authentication_methods/deletes/network/deletes_helper.dart';
 import 'package:shopping/shared/methods/authentication_methods/login_with_email_and_password/data/data_source/login_with_email_and_password_remote_data_source_abstraction.dart';
 import 'package:shopping/shared/methods/authentication_methods/login_with_email_and_password/data/data_source/login_with_email_and_password_remote_data_source_implementation.dart';
 import 'package:shopping/shared/methods/authentication_methods/login_with_email_and_password/data/repository_implementation/login_with_email_and_password_repo_implementation.dart';
 import 'package:shopping/shared/methods/authentication_methods/login_with_email_and_password/domain/repository_abstraction/login_with_email_and_password_repo_abstraction.dart';
 import 'package:shopping/shared/methods/authentication_methods/login_with_email_and_password/domain/use_cases/login_with_email_and_password_use_case.dart';
-import 'package:shopping/shared/methods/authentication_methods/login_with_email_and_password/network/login_helper.dart';
 import 'package:shopping/user/features/brand_items/domain/use_cases/get_brand_offers_use_case.dart';
 import 'package:shopping/user/features/brand_items/domain/use_cases/get_categories_use_case.dart';
 import 'package:shopping/user/features/brand_items/domain/use_cases/get_category_products_use_case.dart';
@@ -48,7 +46,6 @@ import 'package:shopping/shared/methods/authentication_methods/refresh_token/dat
 import 'package:shopping/shared/methods/authentication_methods/refresh_token/data/repository_implementation/refresh_token_repo_implementation.dart';
 import 'package:shopping/shared/methods/authentication_methods/refresh_token/domain/repository_abstraction/refresh_token_repo_abstraction.dart';
 import 'package:shopping/shared/methods/authentication_methods/refresh_token/domain/use_cases/refresh_token_use_case.dart';
-import 'package:shopping/shared/methods/authentication_methods/refresh_token/network/refresh_token_helper.dart';
 import '../user/core/services/local/cache_helper.dart';
 import '../user/core/services/local/get_images_helper.dart';
 import '../shared/components/loading_dialog.dart';
@@ -173,15 +170,15 @@ Future<void> init() async {
     ),
   );
 
-  sl.registerLazySingleton<
-    LoginWithEmailAndPasswordRemoteDataSourceAbstraction
-  >(
-    () => LoginWithEmailAndPasswordRemoteDataSourceImplementation(
-      loginHelper: sl<LoginHelper>(),
-    ),
-  );
+  // sl.registerLazySingleton<
+  //   LoginWithEmailAndPasswordRemoteDataSourceAbstraction
+  // >(
+  //   () => LoginWithEmailAndPasswordRemoteDataSourceImplementation(
+  //     loginHelper: sl<LoginHelper>(),
+  //   ),
+  // );
 
-  sl.registerLazySingleton<LoginHelper>(() => LoginHelper(dio: sl<Dio>()));
+  // sl.registerLazySingleton<LoginHelper>(() => LoginHelper(dio: sl<Dio>()));
 
   /// 3-Refresh Token
 
@@ -197,15 +194,15 @@ Future<void> init() async {
     ),
   );
 
-  sl.registerLazySingleton<RefreshTokenRemoteDataSourceAbstraction>(
-    () => RefreshTokenRemoteDataSourceImplementation(
-      refreshTokenHelper: sl<RefreshTokenHelper>(),
-    ),
-  );
+  // sl.registerLazySingleton<RefreshTokenRemoteDataSourceAbstraction>(
+  //   () => RefreshTokenRemoteDataSourceImplementation(
+  //     refreshTokenHelper: sl<RefreshTokenHelper>(),
+  //   ),
+  // );
 
-  sl.registerLazySingleton<RefreshTokenHelper>(
-    () => RefreshTokenHelper(dio: sl<Dio>()),
-  );
+  // sl.registerLazySingleton<RefreshTokenHelper>(
+  //   () => RefreshTokenHelper(dio: sl<Dio>()),
+  // );
 
   /// 4-Phone Check And Send Verification
 
@@ -267,13 +264,13 @@ Future<void> init() async {
     ),
   );
 
-  sl.registerLazySingleton<DeletesRemoteDataSourceAbstraction>(
-    () => DeletesRemoteDataSourceImplementation(
-      deletesHelper: sl<DeletesHelper>(),
-    ),
-  );
+  // sl.registerLazySingleton<DeletesRemoteDataSourceAbstraction>(
+  //   () => DeletesRemoteDataSourceImplementation(
+  //     deletesHelper: sl<DeletesHelper>(),
+  //   ),
+  // );
 
-  sl.registerLazySingleton<DeletesHelper>(() => DeletesHelper(dio: sl<Dio>()));
+  // sl.registerLazySingleton<DeletesHelper>(() => DeletesHelper(dio: sl<Dio>()));
 
   /// BRAND METHODS
 
@@ -339,14 +336,14 @@ Future<void> init() async {
     ),
   );
 
-  sl.registerLazySingleton<
-    GetSearchedProductsAndOffersRemoteDataSourceAbstraction
-  >(
-    () => GetSearchedProductsAndOffersRemoteDataSourceImplementation(
-      getSearchedProductsAndOffersHelper:
-          sl<GetSearchedProductsAndOffersHelper>(),
-    ),
-  );
+  // sl.registerLazySingleton<
+  //   GetSearchedProductsAndOffersRemoteDataSourceAbstraction
+  // >(
+  //   () => GetSearchedProductsAndOffersRemoteDataSourceImplementation(
+  //     getSearchedProductsAndOffersHelper:
+  //         sl<GetSearchedProductsAndOffersHelper>(),
+  //   ),
+  // );
 
   // sl.registerLazySingleton<GetSearchedProductsAndOffersHelper>(
   //   () => GetSearchedProductsAndOffersHelper(dio: sl<Dio>()),

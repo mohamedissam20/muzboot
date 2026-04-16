@@ -4,13 +4,11 @@ import 'package:shopping/user/core/features/item/domain/entities/abstract_classe
 
 abstract class LikeAndDislikeRemoteDataSourceAbstraction {
   Future<Unit> like({
-    required String accessToken,
     required String userId,
     required RealValuesAbstractClass item,
     required CancelToken cancelToken,
   });
   Future<Unit> unlike({
-    required String accessToken,
     required String userId,
     required RealValuesAbstractClass item,
     required CancelToken cancelToken,

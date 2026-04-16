@@ -5,7 +5,6 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/shared/app_constants.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_address_headers_entity.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/product_address_headers_entity.dart';
@@ -31,13 +30,13 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
   final CheckCartOfferExistenceUseCase checkCartOfferExistenceUseCase;
   final CheckOfferExistenceUseCase checkOfferExistenceUseCase;
   final CheckProductExistenceUseCase checkProductExistenceUseCase;
-  final IncreaseCartOfferQuantityUseCase increaseCartOfferQuantityUseCase;
+  final IncreaseCartItemQuantityUseCase increaseCartItemQuantityUseCase;
   SelectOfferCubit({
     required this.addOfferToCartUseCase,
     required this.checkCartOfferExistenceUseCase,
     required this.checkOfferExistenceUseCase,
     required this.checkProductExistenceUseCase,
-    required this.increaseCartOfferQuantityUseCase,
+    required this.increaseCartItemQuantityUseCase,
   }) : super(SelectOfferStates.initial());
 
   static SelectOfferCubit get(context) {
@@ -573,7 +572,6 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
 
     final Either<Failure, bool> checkOfferExistence =
         await checkOfferExistenceUseCase.call(
-          accessToken: AppConstants.accessToken!,
           offerAddressHeaders: OfferAddressHeadersEntity(
             offerPartition: offer.offerPartition,
             offerBrand: offer.offerBrand,
@@ -611,7 +609,6 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
         if (productExistenceFailure.isNotEmpty) return;
 
         final productRes = await checkProductExistenceUseCase.call(
-          accessToken: AppConstants.accessToken!,
           productAddressHeaders: ProductAddressHeadersEntity(
             productPartition: op.offerProduct.productPartition,
             productBrand: op.offerProduct.productBrand,
@@ -662,7 +659,6 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
 
     final Either<Failure, CartOfferEntity?> checkCartOfferExistence =
         await checkCartOfferExistenceUseCase.call(
-          accessToken: AppConstants.accessToken!,
           userId: Constants.user!.id!,
           offerId: offer.offerId,
           cancelToken: checkCartOfferExistenceCancelToken!,
@@ -701,8 +697,7 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
             increaseCartOfferQuantityCancelToken = CancelToken();
 
             final Either<Failure, Unit> increaseCartOfferQuantityResult =
-                await increaseCartOfferQuantityUseCase.call(
-                  accessToken: AppConstants.accessToken!,
+                await increaseCartItemQuantityUseCase.call(
                   cartId: cartOffer.cartItemId!,
                   totalQuantity: totalQuantity,
                   userId: Constants.user!.id!,
@@ -801,7 +796,6 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
     required OfferWithRealProductsValues offer,
   }) async {
     return await addOfferToCartUseCase.call(
-      accessToken: AppConstants.accessToken!,
       userId: Constants.user!.id!,
       cartOfferEntity: CartOfferEntity(
         offerAddressHeaders: OfferAddressHeadersEntity(

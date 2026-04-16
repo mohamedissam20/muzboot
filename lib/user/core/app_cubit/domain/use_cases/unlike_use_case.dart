@@ -10,12 +10,10 @@ class UnlikeUseCase {
   const UnlikeUseCase({required this.repositoryAbstraction});
 
   Future<Either<Failure, Unit>> call({
-    required String accessToken,
     required String userId,
     required RealValuesAbstractClass item,
     required CancelToken cancelToken,
   }) => repositoryAbstraction.unlike(
-    accessToken: accessToken,
     userId: userId,
     item: item,
     cancelToken: cancelToken,

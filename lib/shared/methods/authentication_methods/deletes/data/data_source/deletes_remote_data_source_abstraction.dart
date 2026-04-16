@@ -8,7 +8,6 @@ abstract class DeletesRemoteDataSourceAbstraction {
   });
 
   Future<Unit> deleteImage({
-    required String accessToken,
     required String fullPath,
     required CancelToken cancelToken,
   });

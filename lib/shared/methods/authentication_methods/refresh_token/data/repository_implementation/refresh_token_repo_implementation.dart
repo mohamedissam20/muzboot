@@ -27,8 +27,8 @@ class RefreshTokenRepoImplementation implements RefreshTokenRepoAbstraction {
           userId: result.userId,
         ),
       );
-    } on Exception catch (e) {
-      return Left(FailureMapper.fromException(e));
+    } on Exception catch (e, st) {
+      return Left(FailureMapper.fromObject(e, st));
     }
   }
 }

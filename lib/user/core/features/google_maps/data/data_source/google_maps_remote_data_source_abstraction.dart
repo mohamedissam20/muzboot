@@ -5,7 +5,6 @@ import 'package:dartz/dartz.dart';
 
 import '../models/location_lat_lng_and_display_name_model.dart';
 
-
 abstract class GoogleMapsRemoteDataSourceAbstraction {
   Future<String> getPlaceName({
     required LatLng currentLocation,
@@ -20,8 +19,8 @@ abstract class GoogleMapsRemoteDataSourceAbstraction {
   Future<Position> getUserCurrentPosition();
 
   Future<Unit> setUserLocation({
-    required String accessToken,
-    required LocationLatLngAndDisplayNameModel locationLatLngAndDisplayNameModel,
+    required LocationLatLngAndDisplayNameModel
+    locationLatLngAndDisplayNameModel,
     required String userId,
     required CancelToken cancelToken,
   });

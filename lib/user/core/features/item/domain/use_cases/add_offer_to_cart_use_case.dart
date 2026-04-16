@@ -10,12 +10,10 @@ class AddOfferToCartUseCase {
   const AddOfferToCartUseCase({required this.repositoryAbstraction});
 
   Future<Either<Failure, Unit>> call({
-    required String accessToken,
     required String userId,
     required CartOfferEntity cartOfferEntity,
     required CancelToken cancelToken,
   }) => repositoryAbstraction.addOfferToCart(
-    accessToken: accessToken,
     userId: userId,
     cartOfferEntity: cartOfferEntity,
     cancelToken: cancelToken,

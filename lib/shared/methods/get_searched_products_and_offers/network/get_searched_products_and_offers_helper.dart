@@ -193,32 +193,36 @@ class GetSearchedProductsAndOffersHelper {
 
             final List<OfferProductWithRealProductsValues?> realProducts =
                 await Future.wait(
-              offer.offerProducts.map((op) async {
-                if (firstHydrationFailure != null) return null;
+                  offer.offerProducts.map((op) async {
+                    if (firstHydrationFailure != null) return null;
 
-                final productResult = await _fetchProduct(
-                  partition: op.productAddressHeadersEntity.productPartition,
-                  brand: op.productAddressHeadersEntity.productBrand,
-                  category: op.productAddressHeadersEntity.productCategory,
-                  productId: op.productAddressHeadersEntity.productId,
-                  cancelToken: cancelToken,
+                    final productResult = await _fetchProduct(
+                      partition:
+                          op.productAddressHeadersEntity.productPartition,
+                      brand: op.productAddressHeadersEntity.productBrand,
+                      category: op.productAddressHeadersEntity.productCategory,
+                      productId: op.productAddressHeadersEntity.productId,
+                      cancelToken: cancelToken,
+                    );
+
+                    return productResult.fold(
+                      (failure) {
+                        if (failure is DocumentNotFoundFailure) return null;
+                        firstHydrationFailure ??= failure;
+                        return null;
+                      },
+                      (product) {
+                        return OfferProductWithRealProductsValues(
+                          offerProduct: product.copyWith(
+                            productSpecifies: op.productSpecifies,
+                            productAdditions: op.productAdditions,
+                          ),
+                          offerProductOfferPieces: op.offerProductOfferPieces,
+                        );
+                      },
+                    );
+                  }),
                 );
-
-                return productResult.fold((failure) {
-                  if (failure is DocumentNotFoundFailure) return null;
-                  firstHydrationFailure ??= failure;
-                  return null;
-                }, (product) {
-                  return OfferProductWithRealProductsValues(
-                    offerProduct: product.copyWith(
-                      productSpecifies: op.productSpecifies,
-                      productAdditions: op.productAdditions,
-                    ),
-                    offerProductOfferPieces: op.offerProductOfferPieces,
-                  );
-                });
-              }),
-            );
 
             if (firstHydrationFailure != null) return null;
 

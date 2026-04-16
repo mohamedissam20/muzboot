@@ -18,21 +18,19 @@ class GetSearchedProductsAndOffersRepoImplementation
   @override
   Future<Either<Failure, List<RealValuesAbstractClass>>>
   getSearchedProductsAndOffers({
-    required String? accessToken,
     required String searchText,
     required CancelToken cancelToken,
   }) async {
     try {
       final List<RealValuesAbstractClass> result =
           await remoteDataSourceAbstraction.getSearchedProductsAndOffers(
-            accessToken: accessToken,
             searchText: searchText,
             cancelToken: cancelToken,
           );
 
       return Right(result);
-    } on Exception catch (e) {
-      return Left(FailureMapper.fromException(e));
+    } on Exception catch (e, st) {
+      return Left(FailureMapper.fromObject(e, st));
     }
   }
 }

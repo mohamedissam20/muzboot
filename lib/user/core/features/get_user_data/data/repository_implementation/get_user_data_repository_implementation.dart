@@ -23,13 +23,11 @@ class GetUserDataRepositoryImplementation
   @override
   Future<Either<Failure, UserEntity>> getUser({
     required String userId,
-    required String accessToken,
     required CancelToken cancelToken,
   }) async {
     try {
       final UserModel result = await remoteDataSourceAbstraction.getUser(
         userId: userId,
-        accessToken: accessToken,
         cancelToken: cancelToken,
       );
       return Right(
@@ -48,21 +46,19 @@ class GetUserDataRepositoryImplementation
           countryCode: result.countryCode,
         ),
       );
-    } on Exception catch (e) {
-      return Left(FailureMapper.fromException(e));
+    } on Exception catch (e, st) {
+      return Left(FailureMapper.fromObject(e, st));
     }
   }
 
   @override
   Future<Either<Failure, List<AddressHeadersAbstractClass>>> getLikes({
-    required String accessToken,
     required String userId,
     required CancelToken cancelToken,
   }) async {
     try {
       final List<AddressHeadersAbstractClass> result =
           await remoteDataSourceAbstraction.getLikes(
-            accessToken: accessToken,
             userId: userId,
             cancelToken: cancelToken,
           );
@@ -89,8 +85,8 @@ class GetUserDataRepositoryImplementation
       }).toList();
 
       return Right(finalResult);
-    } on Exception catch (e) {
-      return Left(FailureMapper.fromException(e));
+    } on Exception catch (e, st) {
+      return Left(FailureMapper.fromObject(e, st));
     }
   }
 }

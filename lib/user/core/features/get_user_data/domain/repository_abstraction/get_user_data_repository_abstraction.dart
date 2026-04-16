@@ -6,14 +6,12 @@ import 'package:shopping/user/core/features/get_user_data/domain/emtities/user_e
 
 abstract class GetUserDataRepositoryAbstraction {
   Future<Either<Failure, List<AddressHeadersAbstractClass>>> getLikes({
-    required String accessToken,
     required String userId,
     required CancelToken cancelToken,
   });
 
   Future<Either<Failure, UserEntity>> getUser({
     required String userId,
-    required String accessToken,
     required CancelToken cancelToken,
   });
 }

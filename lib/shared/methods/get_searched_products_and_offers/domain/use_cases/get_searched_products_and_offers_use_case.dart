@@ -12,12 +12,10 @@ class GetSearchedProductsAndOffersUseCase {
   });
 
   Future<Either<Failure, List<RealValuesAbstractClass>>> call({
-    required String? accessToken,
     required String searchText,
     required CancelToken cancelToken,
   }) {
     return repositoryAbstraction.getSearchedProductsAndOffers(
-      accessToken: accessToken,
       searchText: searchText,
       cancelToken: cancelToken,
     );

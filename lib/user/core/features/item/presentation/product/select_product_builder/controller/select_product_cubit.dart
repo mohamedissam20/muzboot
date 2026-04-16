@@ -5,17 +5,16 @@ import 'package:dio/dio.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/product_address_headers_entity.dart';
+import 'package:shopping/user/core/features/item/domain/use_cases/increase_cart_offer_quantity_use_case.dart';
 import 'package:shopping/user/core/features/item/presentation/product/select_product_builder/controller/select_product_states.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
 
-import '../../../../../../../../shared/app_constants.dart';
 import '../../../../../../../../shared/failures/failure_abstract_class.dart';
 import '../../../../../../../../shared/components/toast.dart';
 import '../../../../../../utils/constants.dart';
 import '../../../../domain/use_cases/add_product_to_cart_use_case.dart';
 import '../../../../domain/use_cases/check_cart_product_existence_use_case.dart';
 import '../../../../domain/use_cases/check_product_existence_use_case.dart';
-import '../../../../domain/use_cases/increase_cart_product_quantity_use_case.dart';
 import '../../../../domain/entities/product_entities/cart_product_entity.dart';
 import '../../../../domain/entities/review/reviews_entity.dart';
 
@@ -23,12 +22,12 @@ class SelectProductCubit extends Cubit<SelectProductStates> {
   final AddProductToCartUseCase addProductToCartUseCase;
   final CheckCartProductExistenceUseCase checkCartProductExistenceUseCase;
   final CheckProductExistenceUseCase checkProductExistenceUseCase;
-  final IncreaseCartProductQuantityUseCase increaseCartProductQuantityUseCase;
+  final IncreaseCartItemQuantityUseCase increaseCartItemQuantityUseCase;
   SelectProductCubit({
     required this.addProductToCartUseCase,
     required this.checkCartProductExistenceUseCase,
     required this.checkProductExistenceUseCase,
-    required this.increaseCartProductQuantityUseCase,
+    required this.increaseCartItemQuantityUseCase,
   }) : super(SelectProductStates.initial());
 
   static SelectProductCubit get(context) {
@@ -175,7 +174,6 @@ class SelectProductCubit extends Cubit<SelectProductStates> {
 
     final Either<Failure, bool> checkProductExistence =
         await checkProductExistenceUseCase.call(
-          accessToken: AppConstants.accessToken!,
           productAddressHeaders: ProductAddressHeadersEntity(
             productPartition: product.productEntity.productPartition,
             productBrand: product.productEntity.productBrand,
@@ -206,7 +204,6 @@ class SelectProductCubit extends Cubit<SelectProductStates> {
 
     final Either<Failure, CartProductEntity?> checkCartProductExistence =
         await checkCartProductExistenceUseCase.call(
-          accessToken: AppConstants.accessToken!,
           userId: Constants.user!.id!,
           productId: product.productEntity.productId!,
           cancelToken: checkCartProductExistenceCancelToken!,
@@ -244,8 +241,7 @@ class SelectProductCubit extends Cubit<SelectProductStates> {
             increaseCartProductQuantityCancelToken = CancelToken();
 
             final Either<Failure, Unit> increaseCartProductQuantityResult =
-                await increaseCartProductQuantityUseCase.call(
-                  accessToken: AppConstants.accessToken!,
+                await increaseCartItemQuantityUseCase.call(
                   cartId: cartProduct.cartItemId!,
                   totalQuantity: totalQuantity,
                   userId: Constants.user!.id!,
@@ -316,7 +312,6 @@ class SelectProductCubit extends Cubit<SelectProductStates> {
     required Map<String, dynamic> productAdditions,
   }) async {
     return await addProductToCartUseCase.call(
-      accessToken: AppConstants.accessToken!,
       userId: Constants.user!.id!,
       cartProductEntity: CartProductEntity(
         productAddressHeaders: ProductAddressHeadersEntity(

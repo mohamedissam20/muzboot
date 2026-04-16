@@ -10,12 +10,10 @@ class CheckCartOfferExistenceUseCase {
   const CheckCartOfferExistenceUseCase({required this.repositoryAbstraction});
 
   Future<Either<Failure, CartOfferEntity?>> call({
-    required String accessToken,
     required String userId,
     required String offerId,
     required CancelToken cancelToken,
   }) => repositoryAbstraction.checkCartOfferExistence(
-    accessToken: accessToken,
     userId: userId,
     offerId: offerId,
     cancelToken: cancelToken,

@@ -24,7 +24,6 @@ class AddToCartRepositoryImplementation
 
   @override
   Future<Either<Failure, Unit>> addOfferToCart({
-    required String accessToken,
     required String userId,
     required CartOfferEntity cartOfferEntity,
     required CancelToken cancelToken,
@@ -38,20 +37,18 @@ class AddToCartRepositoryImplementation
     );
     try {
       final Unit result = await remoteDataSourceAbstraction.addOfferToCart(
-        accessToken: accessToken,
         userId: userId,
         cartOfferModel: cartOfferModel,
         cancelToken: cancelToken,
       );
       return Right(result);
-    } on Exception catch (e) {
-      return Left(FailureMapper.fromException(e));
+    } catch (e, st) {
+      return Left(FailureMapper.fromObject(e, st));
     }
   }
 
   @override
   Future<Either<Failure, Unit>> addProductToCart({
-    required String accessToken,
     required String userId,
     required CartProductEntity cartProductEntity,
     required CancelToken cancelToken,
@@ -66,20 +63,18 @@ class AddToCartRepositoryImplementation
     );
     try {
       final Unit result = await remoteDataSourceAbstraction.addProductToCart(
-        accessToken: accessToken,
         userId: userId,
         cartProductModel: cartProductModel,
         cancelToken: cancelToken,
       );
       return Right(result);
-    } on Exception catch (e) {
-      return Left(FailureMapper.fromException(e));
+    } catch (e, st) {
+      return Left(FailureMapper.fromObject(e, st));
     }
   }
 
   @override
   Future<Either<Failure, bool>> checkOfferExistence({
-    required String accessToken,
     required OfferAddressHeadersEntity offerAddressHeaders,
     required CancelToken cancelToken,
   }) async {
@@ -91,19 +86,17 @@ class AddToCartRepositoryImplementation
         );
     try {
       final bool result = await remoteDataSourceAbstraction.checkOfferExistence(
-        accessToken: accessToken,
         offerAddressHeaders: offerAddressHeadersModel,
         cancelToken: cancelToken,
       );
       return Right(result);
-    } on Exception catch (e) {
-      return Left(FailureMapper.fromException(e));
+    } catch (e, st) {
+      return Left(FailureMapper.fromObject(e, st));
     }
   }
 
   @override
   Future<Either<Failure, bool>> checkProductExistence({
-    required String accessToken,
     required ProductAddressHeadersEntity productAddressHeaders,
     required CancelToken cancelToken,
   }) async {
@@ -117,19 +110,17 @@ class AddToCartRepositoryImplementation
     try {
       final bool result = await remoteDataSourceAbstraction
           .checkProductExistence(
-            accessToken: accessToken,
             productAddressHeaders: productAddressHeadersModel,
             cancelToken: cancelToken,
           );
       return Right(result);
-    } on Exception catch (e) {
-      return Left(FailureMapper.fromException(e));
+    } catch (e, st) {
+      return Left(FailureMapper.fromObject(e, st));
     }
   }
 
   @override
-  Future<Either<Failure, Unit>> increaseCartOfferQuantity({
-    required String accessToken,
+  Future<Either<Failure, Unit>> increaseCartItemQuantity({
     required String cartId,
     required int totalQuantity,
     required String userId,
@@ -137,45 +128,20 @@ class AddToCartRepositoryImplementation
   }) async {
     try {
       final Unit result = await remoteDataSourceAbstraction
-          .increaseCartOfferQuantity(
-            accessToken: accessToken,
+          .increaseCartItemQuantity(
             cartId: cartId,
             totalQuantity: totalQuantity,
             userId: userId,
             cancelToken: cancelToken,
           );
       return Right(result);
-    } on Exception catch (e) {
-      return Left(FailureMapper.fromException(e));
-    }
-  }
-
-  @override
-  Future<Either<Failure, Unit>> increaseCartProductQuantity({
-    required String accessToken,
-    required String cartId,
-    required int totalQuantity,
-    required String userId,
-    required CancelToken cancelToken,
-  }) async {
-    try {
-      final Unit result = await remoteDataSourceAbstraction
-          .increaseCartProductQuantity(
-            accessToken: accessToken,
-            cartId: cartId,
-            totalQuantity: totalQuantity,
-            userId: userId,
-            cancelToken: cancelToken,
-          );
-      return Right(result);
-    } on Exception catch (e) {
-      return Left(FailureMapper.fromException(e));
+    } catch (e, st) {
+      return Left(FailureMapper.fromObject(e, st));
     }
   }
 
   @override
   Future<Either<Failure, CartOfferEntity?>> checkCartOfferExistence({
-    required String accessToken,
     required String userId,
     required String offerId,
     required CancelToken cancelToken,
@@ -183,7 +149,6 @@ class AddToCartRepositoryImplementation
     try {
       final CartOfferEntity? result = await remoteDataSourceAbstraction
           .checkCartOfferExistence(
-            accessToken: accessToken,
             userId: userId,
             offerId: offerId,
             cancelToken: cancelToken,
@@ -201,14 +166,13 @@ class AddToCartRepositoryImplementation
       } else {
         return Right(null);
       }
-    } on Exception catch (e) {
-      return Left(FailureMapper.fromException(e));
+    } catch (e, st) {
+      return Left(FailureMapper.fromObject(e, st));
     }
   }
 
   @override
   Future<Either<Failure, CartProductEntity?>> checkCartProductExistence({
-    required String accessToken,
     required String userId,
     required String productId,
     required CancelToken cancelToken,
@@ -216,7 +180,6 @@ class AddToCartRepositoryImplementation
     try {
       final CartProductEntity? result = await remoteDataSourceAbstraction
           .checkCartProductExistence(
-            accessToken: accessToken,
             userId: userId,
             productId: productId,
             cancelToken: cancelToken,
@@ -235,8 +198,8 @@ class AddToCartRepositoryImplementation
       } else {
         return Right(null);
       }
-    } on Exception catch (e) {
-      return Left(FailureMapper.fromException(e));
+    } catch (e, st) {
+      return Left(FailureMapper.fromObject(e, st));
     }
   }
 }

@@ -1,14 +1,17 @@
 import 'dart:async';
 import 'dart:collection';
 
+import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:shopping/shared/shared_entities_and_models/refresh_token/refresh_token_result_model.dart';
+import 'package:shopping/user/core/services/remote/dio_helper.dart';
+import 'package:shopping/user/core/services/remote/secure_api_keys.dart';
 
 import '../../../../shared/app_constants.dart';
 import '../../../../shared/failures/dio_failures.dart';
 import '../../../../shared/failures/failure_abstract_class.dart';
 import '../../../../shared/failures/failure_mapper.dart';
-import '../../../../shared/methods/authentication_methods/refresh_token/network/refresh_token_helper.dart';
 import '../local/secure_storage_helper.dart';
 import '../../../../shared/components/toast.dart';
 
@@ -73,15 +76,19 @@ class ExpiredTokenInterceptor extends Interceptor {
 
   Future<void> _refreshAndReplay() async {
     try {
-      final RefreshTokenHelper refreshTokenHelper = RefreshTokenHelper(
-        dio: dio,
-      );
+      final Map<String, dynamic> data = {
+        "grant_type": "refresh_token",
+        "refresh_token": AppConstants.refreshToken!,
+      };
 
-      final result = await refreshTokenHelper.refreshToken(
-        refreshToken: AppConstants.refreshToken!,
+      final Either<Failure, Response> result = await DioHelper(dio: dio).post(
+        url: "https://securetoken.googleapis.com/v1/token",
+        data: data,
+        queryParameters: {"key": SecureApiKeys.wepApiKey},
+        options: Options(
+          headers: {"Content-Type": Headers.formUrlEncodedContentType},
+        ),
         cancelToken: CancelToken(),
-        // IMPORTANT (recommended inside helper):
-        // options: Options(extra: {_kIsRefreshCallKey: true})
       );
 
       await result.fold(
@@ -101,7 +108,9 @@ class ExpiredTokenInterceptor extends Interceptor {
           }
         },
         (token) async {
-          AppConstants.accessToken = token.accessToken;
+          RefreshTokenResultModel refreshTokenResultModel =
+              RefreshTokenResultModel.fromJson(token.data);
+          AppConstants.accessToken = refreshTokenResultModel.accessToken;
 
           while (_pending.isNotEmpty) {
             final p = _pending.removeFirst();
@@ -121,16 +130,16 @@ class ExpiredTokenInterceptor extends Interceptor {
             try {
               final response = await _retryWithNewToken(
                 p.requestOptions,
-                token.accessToken,
+                refreshTokenResultModel.accessToken,
               );
               p.completer.complete(response);
-            } on DioException catch (e) {
-              final f = FailureMapper.fromException(e);
+            } on DioException catch (e, st) {
+              final f = FailureMapper.fromObject(e, st);
               p.completer.completeError(
                 _asDioFailure(f, p.requestOptions, e.response),
               );
-            } on Exception catch (e) {
-              final f = FailureMapper.fromException(e);
+            } on Exception catch (e, st) {
+              final f = FailureMapper.fromObject(e, st);
               p.completer.completeError(
                 _asDioFailure(f, p.requestOptions, null),
               );
@@ -138,9 +147,9 @@ class ExpiredTokenInterceptor extends Interceptor {
           }
         },
       );
-    } on Exception catch (e) {
+    } on Exception catch (e, st) {
       // unexpected error during refresh pipeline
-      final failure = FailureMapper.fromException(e);
+      final failure = FailureMapper.fromObject(e, st);
       _rejectAllWithFailure(failure);
     } finally {
       _refreshTask = null;
@@ -215,106 +224,3 @@ class _PendingRequest {
   final DioException originalError;
   final Completer<Response> completer = Completer<Response>();
 }
-
-// class ExpiredTokenInspector extends Interceptor {
-//   final Dio dio;
-//
-//   bool _isRefreshing = false;
-//   final List<Completer<Response>> _queue = [];
-//
-//   ExpiredTokenInspector(this.dio);
-//
-//   @override
-//   void onError(DioException err, ErrorInterceptorHandler handler) async {
-//     print('🚨 Dio error: ${err.response?.statusCode} '
-//         '→ ${err.requestOptions.path}');
-//
-//     // Ignore non-401 or refresh endpoint itself
-//     if (err.response?.statusCode != 401) {
-//       return handler.next(err);
-//     }
-//
-//     final completer = Completer<Response>();
-//     _queue.add(completer);
-//
-//     if (!_isRefreshing) {
-//       _isRefreshing = true;
-//       print('🔄 Access token expired → refreshing...');
-//
-//       try {
-//         final Either<Failure, RefreshTokenResultModel> result =
-//         await user_di.sl<RefreshTokenHelper>().refreshToken(
-//           refreshToken: AppConstants.refreshToken!,
-//           cancelToken: CancelToken(),
-//         );
-//
-//         result.fold(
-//               (Failure failure) {
-//                 if(failure is UnauthorizedFailure){
-//                   showToast(text: 'Unauthorized', state: ToastStates.error);
-//                   UserConstants.appCubit.logout();
-//                 }
-//                 else{
-//                   print('❌ Refresh token failed: ${failure.message}');
-//                 }
-//             for (final c in _queue) {
-//               if (!c.isCompleted) {
-//                 c.completeError(failure);
-//               }
-//             }
-//
-//             _queue.clear();
-//             _isRefreshing = false;
-//           },
-//               (RefreshTokenResultModel token) async {
-//             print('✅ Token refreshed successfully');
-//
-//             AppConstants.accessToken = token.accessToken;
-//
-//             for (final c in _queue) {
-//               try {
-//                 final RequestOptions options = err.requestOptions;
-//
-//                 options.headers['Authorization'] =
-//                 'Bearer ${token.accessToken}';
-//
-//                 final Response response = await dio.fetch(options);
-//                 if (!c.isCompleted) {
-//                   c.complete(response);
-//                 }
-//               } on Exception catch (e) {
-//                 print('❌ Retry request failed: $e');
-//                 if (!c.isCompleted) {
-//                   c.completeError(FailureMapper.fromException(e));
-//                 }
-//               }
-//             }
-//
-//             _queue.clear();
-//             _isRefreshing = false;
-//           },
-//         );
-//       } on Exception catch (e) {
-//         print('💥 Unexpected refresh error: $e');
-//
-//         for (final c in _queue) {
-//           if (!c.isCompleted) {
-//             c.completeError(FailureMapper.fromException(e));
-//           }
-//         }
-//
-//         _queue.clear();
-//         _isRefreshing = false;
-//       }
-//     }
-//
-//     try {
-//       final Response response = await completer.future;
-//       print('🔁 Request retried successfully');
-//       return handler.resolve(response);
-//     } catch (e) {
-//       print('🚫 Request retry failed → forwarding error');
-//       return handler.next(err);
-//     }
-//   }
-// }

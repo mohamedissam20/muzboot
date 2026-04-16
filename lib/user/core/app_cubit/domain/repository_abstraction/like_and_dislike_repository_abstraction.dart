@@ -6,13 +6,11 @@ import '../../../features/item/domain/entities/abstract_classes/real_values_abst
 
 abstract class LikeAndDislikeRepositoryAbstraction {
   Future<Either<Failure, Unit>> like({
-    required String accessToken,
     required String userId,
     required RealValuesAbstractClass item,
     required CancelToken cancelToken,
   });
   Future<Either<Failure, Unit>> unlike({
-    required String accessToken,
     required String userId,
     required RealValuesAbstractClass item,
     required CancelToken cancelToken,

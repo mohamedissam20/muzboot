@@ -26,8 +26,8 @@ class EmailCheckAndSendVerificationRepositoryImplementation
         cancelToken: cancelToken,
       );
       return Right(result);
-    } on Exception catch (e) {
-      return Left(FailureMapper.fromException(e));
+    } on Exception catch (e, st) {
+      return Left(FailureMapper.fromObject(e, st));
     }
   }
 
@@ -40,8 +40,8 @@ class EmailCheckAndSendVerificationRepositoryImplementation
       final String result = await remoteDataSourceAbstraction
           .sendEmailVerification(email: email, cancelToken: cancelToken);
       return Right(result);
-    } on Exception catch (e) {
-      return Left(FailureMapper.fromException(e));
+    } on Exception catch (e, st) {
+      return Left(FailureMapper.fromObject(e, st));
     }
   }
 
@@ -54,8 +54,8 @@ class EmailCheckAndSendVerificationRepositoryImplementation
       final Unit result = await remoteDataSourceAbstraction
           .sendResetPasswordEmail(email: email, cancelToken: cancelToken);
       return Right(result);
-    } on Exception catch (e) {
-      return Left(FailureMapper.fromException(e));
+    } on Exception catch (e, st) {
+      return Left(FailureMapper.fromObject(e, st));
     }
   }
 }

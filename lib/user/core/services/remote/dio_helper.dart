@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:shopping/shared/app_constants.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/failures/failure_mapper.dart';
 import 'dart:io';
@@ -153,9 +154,9 @@ class DioHelper {
   /// Safely merges standard [Options] with the Authorization header
   /// if an access token is provided.
   Options? _mergeOptions(Options? options, String? accessToken) {
-    if (accessToken == null) return options;
-
-    final authHeader = {"Authorization": 'Bearer $accessToken'};
+    final authHeader = {
+      "Authorization": 'Bearer ${accessToken ?? AppConstants.accessToken}',
+    };
 
     if (options == null) {
       return Options(headers: authHeader);
@@ -209,8 +210,8 @@ class DioHelper {
       }
 
       return Left(UnknownFailure("$result"));
-    } on Exception catch (e) {
-      return Left(FailureMapper.fromException(e));
+    } on Exception catch (e, st) {
+      return Left(FailureMapper.fromObject(e, st));
     }
   }
 
@@ -397,8 +398,8 @@ class DioHelper {
           LoginOrSignUpResultModel.fromJson(result.data);
 
       return Right(loginModel);
-    } on Exception catch (e) {
-      return Left(FailureMapper.fromException(e));
+    } on Exception catch (e, st) {
+      return Left(FailureMapper.fromObject(e, st));
     }
   }
 }

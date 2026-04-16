@@ -21,8 +21,8 @@ class DeletesRepoImplementation implements DeletesRepoAbstraction {
         cancelToken: cancelToken,
       );
       return Right(result);
-    } on Exception catch (e) {
-      return Left(FailureMapper.fromException(e));
+    } on Exception catch (e, st) {
+      return Left(FailureMapper.fromObject(e, st));
     }
   }
 
@@ -34,13 +34,12 @@ class DeletesRepoImplementation implements DeletesRepoAbstraction {
   }) async {
     try {
       final Unit result = await remoteDataSourceAbstraction.deleteImage(
-        accessToken: accessToken,
         fullPath: fullPath,
         cancelToken: cancelToken,
       );
       return Right(result);
-    } on Exception catch (e) {
-      return Left(FailureMapper.fromException(e));
+    } on Exception catch (e, st) {
+      return Left(FailureMapper.fromObject(e, st));
     }
   }
 
@@ -57,8 +56,8 @@ class DeletesRepoImplementation implements DeletesRepoAbstraction {
         cancelToken: cancelToken,
       );
       return Right(result);
-    } on Exception catch (e) {
-      return Left(FailureMapper.fromException(e));
+    } on Exception catch (e, st) {
+      return Left(FailureMapper.fromObject(e, st));
     }
   }
 }

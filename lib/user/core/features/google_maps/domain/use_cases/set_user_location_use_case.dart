@@ -10,13 +10,12 @@ class SetUserLocationUseCase {
   SetUserLocationUseCase({required this.repoAbstraction});
 
   Future<Either<Failure, Unit>> call({
-    required String accessToken,
-    required LocationLatLngAndDisplayNameEntity locationLatLngAndDisplayNameEntity,
+    required LocationLatLngAndDisplayNameEntity
+    locationLatLngAndDisplayNameEntity,
     required String userId,
     required CancelToken cancelToken,
   }) {
     return repoAbstraction.setUserLocation(
-      accessToken: accessToken,
       locationLatLngAndDisplayNameEntity: locationLatLngAndDisplayNameEntity,
       userId: userId,
       cancelToken: cancelToken,

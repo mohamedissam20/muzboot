@@ -5,10 +5,8 @@ import 'package:shopping/user/core/features/item/domain/entities/abstract_classe
 
 abstract class GetSearchedProductsAndOffersRepoAbstraction {
   Future<Either<Failure, List<RealValuesAbstractClass>>>
-      getSearchedProductsAndOffers({
-    required String? accessToken,
+  getSearchedProductsAndOffers({
     required String searchText,
     required CancelToken cancelToken,
   });
 }
-

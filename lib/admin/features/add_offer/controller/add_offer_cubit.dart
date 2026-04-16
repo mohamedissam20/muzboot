@@ -113,9 +113,8 @@ class AddOfferCubit extends Cubit<AddOfferStates> {
       );
       return emit(failState(failure));
     } else {
-      final List<CategoryEntity> categoriesResult = gettingCategoriesResult.getOrElse(
-        () => throw Exception(),
-      );
+      final List<CategoryEntity> categoriesResult = gettingCategoriesResult
+          .getOrElse(() => throw Exception());
       categories = categoriesResult;
 
       Failure? failure;
@@ -138,7 +137,8 @@ class AddOfferCubit extends Cubit<AddOfferStates> {
       emit(
         state.copyWith(
           loadingState: SuccessfulLoading(),
-          selectedCategory: state.selectedCategory ?? categories.first.categoryId,
+          selectedCategory:
+              state.selectedCategory ?? categories.first.categoryId,
           categoryLoadMoreButtonsStatus: categoryButtons,
         ),
       );
@@ -311,7 +311,6 @@ class AddOfferCubit extends Cubit<AddOfferStates> {
     );
 
     final result = await getSearchedProductsAndOffersUseCase.call(
-      accessToken: AppConstants.accessToken,
       searchText: text,
       cancelToken: getSearchedProductsAndOffersCancelToken!,
     );

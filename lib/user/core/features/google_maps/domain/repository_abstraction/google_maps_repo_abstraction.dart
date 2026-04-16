@@ -12,7 +12,8 @@ abstract class GoogleMapsRepoAbstraction {
     required CancelToken cancelToken,
   });
 
-  Future<Either<Failure, List<LocationLatLngAndDisplayNameEntity>>> getSearchedPlaces({
+  Future<Either<Failure, List<LocationLatLngAndDisplayNameEntity>>>
+  getSearchedPlaces({
     required String searchText,
     required CancelToken cancelToken,
   });
@@ -20,8 +21,8 @@ abstract class GoogleMapsRepoAbstraction {
   Future<Either<Failure, Position>> getUserCurrentPosition();
 
   Future<Either<Failure, Unit>> setUserLocation({
-    required String accessToken,
-    required LocationLatLngAndDisplayNameEntity locationLatLngAndDisplayNameEntity,
+    required LocationLatLngAndDisplayNameEntity
+    locationLatLngAndDisplayNameEntity,
     required String userId,
     required CancelToken cancelToken,
   });

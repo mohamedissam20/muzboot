@@ -3,12 +3,7 @@ import 'package:shopping/user/core/features/item/domain/entities/abstract_classe
 
 abstract class GetSearchedProductsAndOffersRemoteDataSourceAbstraction {
   Future<List<RealValuesAbstractClass>> getSearchedProductsAndOffers({
-    required String? accessToken,
     required String searchText,
     required CancelToken cancelToken,
   });
 }
-
-
-
-

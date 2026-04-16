@@ -1,58 +1,149 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:shopping/shared/app_constants.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_address_headers_model.dart';
+import 'package:shopping/user/core/features/item/data/models/offers_models/offer_model.dart';
+import 'package:shopping/user/core/features/item/data/models/offers_models/offer_product_model.dart';
 import 'package:shopping/user/core/features/item/data/models/product_models/product_address_headers_model.dart';
 import 'package:shopping/user/core/features/item/data/data_source/add_to_cart_remote_data_source_abstraction.dart';
-import 'package:shopping/user/core/features/item/network/add_to_cart_helper.dart';
+import 'package:shopping/user/core/features/item/data/models/product_models/product_model.dart';
+import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/cart_item.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/cart_offer_model.dart';
 import 'package:shopping/user/core/features/item/data/models/product_models/cart_product_model.dart';
+import 'package:shopping/user/core/services/remote/dio_helper.dart';
+import 'package:shopping/user/core/services/remote/server_end_points.dart';
 
 import '../../../../../../../../shared/failures/failure_abstract_class.dart';
 import '../../../../../../../../shared/failures/failure_mapper.dart';
 
 class AddToCartRemoteDataSourceImplementation
     implements AddToCartRemoteDataSourceAbstraction {
-  final AddToCartHelper addToCartHelper;
+  final DioHelper dioHelper;
 
-  const AddToCartRemoteDataSourceImplementation({
-    required this.addToCartHelper,
-  });
+  const AddToCartRemoteDataSourceImplementation({required this.dioHelper});
 
   @override
   Future<Unit> addOfferToCart({
-    required String accessToken,
     required String userId,
     required CartOfferModel cartOfferModel,
     required CancelToken cancelToken,
   }) async {
-    final Either<Failure, Unit> result = await addToCartHelper.addOfferToCart(
-      accessToken: accessToken,
-      userId: userId,
-      cartOfferModel: cartOfferModel,
+    final String cartItemId = dioHelper.firestoreAutoId();
+
+    final List<Map<String, dynamic>> offerProductsFields = [];
+
+    for (final offerProduct in cartOfferModel.offerProducts) {
+      offerProductsFields.add({
+        OfferProductModel.offerProductEndPoint: ProductAddressHeadersModel(
+          productPartition:
+              offerProduct.productAddressHeadersEntity.productPartition,
+          productBrand: offerProduct.productAddressHeadersEntity.productBrand,
+          productCategory:
+              offerProduct.productAddressHeadersEntity.productCategory,
+          productId: offerProduct.productAddressHeadersEntity.productId,
+        ).toMap(),
+
+        OfferProductModel.offerProductOfferPiecesEndPoint:
+            offerProduct.offerProductOfferPieces,
+
+        ProductModel.productSpecifiesEndPoint: offerProduct.productSpecifies,
+
+        ProductModel.productAdditionsEndPoint: offerProduct.productAdditions,
+      });
+    }
+
+    final Map<String, dynamic> baseFields = {
+      CartOfferModel.offerAddressHeadersEndPoint: dioHelper.firestoreValue(
+        OfferAddressHeadersModel(
+          offerPartition: cartOfferModel.offerAddressHeaders.offerPartition,
+          offerBrand: cartOfferModel.offerAddressHeaders.offerBrand,
+          offerId: cartOfferModel.offerAddressHeaders.offerId,
+        ).toMap(),
+      ),
+
+      OfferModel.offerProductsEndPoint: dioHelper.firestoreValue(
+        offerProductsFields,
+      ),
+
+      CartItem.itemQuantityEndPoint: dioHelper.firestoreValue(
+        cartOfferModel.itemQuantity,
+      ),
+
+      CartItem.itemNotesEndPoint: dioHelper.firestoreValue(
+        cartOfferModel.itemNotes,
+      ),
+
+      CartItem.itemIdEndPoint: dioHelper.firestoreValue(cartItemId),
+
+      AppConstants.isOfferCheckToHelpLikesAndCartAndSearchAndTopRated: dioHelper
+          .firestoreValue(true),
+    };
+
+    final Map<String, dynamic> data = {"fields": baseFields};
+
+    final Either<Failure, Response> response = await dioHelper.post(
+      url:
+          "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId/${ServerEndPoints.cartCollection}",
+      options: Options(headers: {"Content-Type": "application/json"}),
+      queryParameters: {"documentId": cartItemId},
+      data: data,
       cancelToken: cancelToken,
     );
 
-    return result.fold(
+    return response.fold(
       (Failure failure) => throw FailureMapper.toException(failure),
-      (_) => unit,
+      (Response response) => unit,
     );
   }
 
   @override
   Future<Unit> addProductToCart({
-    required String accessToken,
     required String userId,
     required CartProductModel cartProductModel,
     required CancelToken cancelToken,
   }) async {
-    final Either<Failure, Unit> result = await addToCartHelper.addProductToCart(
-      accessToken: accessToken,
-      userId: userId,
-      cartProductModel: cartProductModel,
+    final String cartItemId = dioHelper.firestoreAutoId();
+
+    final Map<String, dynamic> baseFields = {
+      CartProductModel.productAddressHeadersEndPoint: dioHelper.firestoreValue(
+        ProductAddressHeadersModel(
+          productPartition:
+              cartProductModel.productAddressHeaders.productPartition,
+          productBrand: cartProductModel.productAddressHeaders.productBrand,
+          productCategory:
+              cartProductModel.productAddressHeaders.productCategory,
+          productId: cartProductModel.productAddressHeaders.productId,
+        ).toMap(),
+      ),
+      ProductModel.productSpecifiesEndPoint: dioHelper.firestoreValue(
+        cartProductModel.productSpecifies,
+      ),
+      ProductModel.productAdditionsEndPoint: dioHelper.firestoreValue(
+        cartProductModel.productAdditions,
+      ),
+      CartItem.itemQuantityEndPoint: dioHelper.firestoreValue(
+        cartProductModel.itemQuantity,
+      ),
+      CartItem.itemNotesEndPoint: dioHelper.firestoreValue(
+        cartProductModel.itemNotes,
+      ),
+      CartItem.itemIdEndPoint: dioHelper.firestoreValue(cartItemId),
+      AppConstants.isOfferCheckToHelpLikesAndCartAndSearchAndTopRated: dioHelper
+          .firestoreValue(false),
+    };
+
+    final Map<String, dynamic> data = {"fields": baseFields};
+
+    final Either<Failure, Response> response = await dioHelper.post(
+      url:
+          "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId/${ServerEndPoints.cartCollection}",
+      options: Options(headers: {"Content-Type": "application/json"}),
+      queryParameters: {"documentId": cartItemId},
+      data: data,
       cancelToken: cancelToken,
     );
 
-    return result.fold(
+    return response.fold(
       (Failure failure) => throw FailureMapper.toException(failure),
       (_) => unit,
     );
@@ -60,127 +151,187 @@ class AddToCartRemoteDataSourceImplementation
 
   @override
   Future<bool> checkOfferExistence({
-    required String accessToken,
     required OfferAddressHeadersModel offerAddressHeaders,
     required CancelToken cancelToken,
   }) async {
-    final Either<Failure, bool> result = await addToCartHelper
-        .checkOfferExistence(
-          accessToken: accessToken,
-          offerAddressHeaders: offerAddressHeaders,
-          cancelToken: cancelToken,
-        );
+    try {
+      await dioHelper.dio.get(
+        "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/${offerAddressHeaders.offerPartition}/${ServerEndPoints.brandsCollection}/${offerAddressHeaders.offerBrand}/${ServerEndPoints.offersCollection}/${offerAddressHeaders.offerId}",
+        cancelToken: cancelToken,
+      );
 
-    return result.fold(
-      (Failure failure) => throw FailureMapper.toException(failure),
-      (bool isExisted) => isExisted,
-    );
+      return true;
+    } on DioException catch (e, st) {
+      final response = e.response;
+      final status = response?.statusCode;
+      if (status == 404) {
+        return false;
+      } else {
+        return throw FailureMapper.fromObject(e, st);
+      }
+    } catch (e, st) {
+      return throw FailureMapper.fromObject(e, st);
+    }
   }
 
   @override
   Future<bool> checkProductExistence({
-    required String accessToken,
     required ProductAddressHeadersModel productAddressHeaders,
     required CancelToken cancelToken,
   }) async {
-    final Either<Failure, bool> result = await addToCartHelper
-        .checkProductExistence(
-          accessToken: accessToken,
-          productAddressHeaders: productAddressHeaders,
-          cancelToken: cancelToken,
-        );
+    try {
+      await dioHelper.dio.get(
+        "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/${productAddressHeaders.productPartition}/${ServerEndPoints.brandsCollection}/${productAddressHeaders.productBrand}/${ServerEndPoints.categoriesCollection}/${productAddressHeaders.productCategory}/${ServerEndPoints.productsCollection}/${productAddressHeaders.productId}",
+        cancelToken: cancelToken,
+      );
 
-    return result.fold(
-      (Failure failure) => throw FailureMapper.toException(failure),
-      (bool isExisted) => isExisted,
-    );
+      return true;
+    } on DioException catch (e, st) {
+      final response = e.response;
+      final status = response?.statusCode;
+      if (status == 404) {
+        return false;
+      } else {
+        return throw FailureMapper.fromObject(e, st);
+      }
+    } catch (e, st) {
+      return throw FailureMapper.fromObject(e, st);
+    }
   }
 
   @override
-  Future<Unit> increaseCartOfferQuantity({
-    required String accessToken,
+  Future<Unit> increaseCartItemQuantity({
     required String cartId,
     required int totalQuantity,
     required String userId,
     required CancelToken cancelToken,
   }) async {
-    final Either<Failure, Unit> result = await addToCartHelper
-        .increaseCartOfferQuantity(
-          accessToken: accessToken,
-          cartId: cartId,
-          userId: userId,
-          totalQuantity: totalQuantity,
-          cancelToken: cancelToken,
-        );
+    final Map<String, dynamic> data = {
+      "fields": {
+        CartItem.itemQuantityEndPoint: dioHelper.firestoreValue(totalQuantity),
+      },
+    };
 
-    return result.fold(
-      (Failure failure) => throw FailureMapper.toException(failure),
-      (_) => unit,
+    final Either<Failure, Response> response = await dioHelper.patch(
+      url:
+          "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId/${ServerEndPoints.cartCollection}/$cartId",
+      data: data,
+      options: Options(headers: {"Content-Type": "application/json"}),
+      queryParameters: {"updateMask.fieldPaths": CartItem.itemQuantityEndPoint},
+      cancelToken: cancelToken,
     );
-  }
 
-  @override
-  Future<Unit> increaseCartProductQuantity({
-    required String accessToken,
-    required String cartId,
-    required int totalQuantity,
-    required String userId,
-    required CancelToken cancelToken,
-  }) async {
-    final Either<Failure, Unit> result = await addToCartHelper
-        .increaseCartProductQuantity(
-          accessToken: accessToken,
-          cartId: cartId,
-          userId: userId,
-          totalQuantity: totalQuantity,
-          cancelToken: cancelToken,
-        );
-
-    return result.fold(
+    return response.fold(
       (Failure failure) => throw FailureMapper.toException(failure),
-      (_) => unit,
+      (Response response) => unit,
     );
   }
 
   @override
   Future<CartOfferModel?> checkCartOfferExistence({
-    required String accessToken,
     required String userId,
     required String offerId,
     required CancelToken cancelToken,
   }) async {
-    final Either<Failure, CartOfferModel?> result = await addToCartHelper
-        .checkCartOfferExistence(
-          accessToken: accessToken,
-          userId: userId,
-          offerId: offerId,
-          cancelToken: cancelToken,
-        );
+    final Either<Failure, Response> result = await dioHelper.post(
+      url:
+          "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents:runQuery",
+      cancelToken: cancelToken,
+      data: {
+        "structuredQuery": {
+          "from": [
+            {
+              "collectionId": ServerEndPoints.cartCollection,
+              "allDescendants": true,
+            },
+          ],
+          "where": {
+            "fieldFilter": {
+              "field": {
+                "fieldPath":
+                    "${CartOfferModel.offerAddressHeadersEndPoint}.${OfferModel.offerIdEndPoint}",
+              },
+              "op": "EQUAL",
+              "value": {"stringValue": offerId},
+            },
+          },
+          "limit": 1,
+        },
+      },
+    );
 
     return result.fold(
       (Failure failure) => throw FailureMapper.toException(failure),
-      (CartOfferModel? cartOfferModel) => cartOfferModel,
+      (Response response) {
+        final List data = response.data as List;
+
+        if (data.isEmpty) return null;
+
+        final doc = data.first['document'];
+        if (doc == null) return null;
+
+        final Map<String, dynamic> fields = doc['fields'];
+
+        final normalMapValues = fields.map(
+          (k, v) => MapEntry(k, dioHelper.firestoreValue(v)),
+        );
+
+        return CartOfferModel.fromJson(normalMapValues);
+      },
     );
   }
 
   @override
   Future<CartProductModel?> checkCartProductExistence({
-    required String accessToken,
     required String userId,
     required String productId,
     required CancelToken cancelToken,
   }) async {
-    final Either<Failure, CartProductModel?> result = await addToCartHelper
-        .checkCartProductExistence(
-          accessToken: accessToken,
-          userId: userId,
-          productId: productId,
-          cancelToken: cancelToken,
-        );
+    final Either<Failure, Response> result = await dioHelper.post(
+      url:
+          "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents:runQuery",
+      cancelToken: cancelToken,
+      data: {
+        "structuredQuery": {
+          "from": [
+            {
+              "collectionId": ServerEndPoints.cartCollection,
+              "allDescendants": true,
+            },
+          ],
+          "where": {
+            "fieldFilter": {
+              "field": {
+                "fieldPath":
+                    "${CartProductModel.productAddressHeadersEndPoint}.${ProductModel.productIdEndPoint}",
+              },
+              "op": "EQUAL",
+              "value": {"stringValue": productId},
+            },
+          },
+          "limit": 1,
+        },
+      },
+    );
 
     return result.fold(
       (Failure failure) => throw FailureMapper.toException(failure),
-      (CartProductModel? cartProductModel) => cartProductModel,
+      (Response response) {
+        final List data = response.data as List;
+
+        if (data.isEmpty) return null;
+
+        final doc = data.first['document'];
+        if (doc == null) return null;
+
+        final Map<String, dynamic> fields = doc['fields'];
+
+        final normalMapValues = fields.map(
+          (k, v) => MapEntry(k, dioHelper.firestoreValue(v)),
+        );
+
+        return CartProductModel.fromJson(normalMapValues);
+      },
     );
   }
 }
