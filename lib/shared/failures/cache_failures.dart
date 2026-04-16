@@ -34,6 +34,9 @@ class CacheKeyNotFoundFailure extends CacheFailure {
     this.key, [
     super.message = 'Key not found in cache',
   ]) : super(code: 'CACHE_KEY_NOT_FOUND');
+
+  @override
+  List<Object?> get props => [...super.props, key];
 }
 
 /// Failed to deserialize the cached value into the expected type.

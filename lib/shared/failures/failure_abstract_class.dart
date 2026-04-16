@@ -1,10 +1,4 @@
 import 'package:equatable/equatable.dart';
-import 'package:shopping/shared/failures/argument_error_failure.dart';
-import 'package:shopping/shared/failures/firebase_failures.dart';
-import 'package:shopping/shared/failures/formate_and_file_system_failures.dart';
-import 'package:shopping/shared/failures/permission_failures.dart';
-
-import 'connectivity_failures.dart';
 
 /// Base class for all application failures.
 ///
@@ -37,27 +31,6 @@ abstract class Failure extends Equatable {
   @override
   String toString() =>
       '$runtimeType(message: "$message"${code != null ? ', code: "$code"' : ''})';
-}
-
-/// Helper extensions to identify failure types without manual type checking everywhere.
-extension FailureX on Failure {
-  /// Returns true if this is a network or HTTP-level issue.
-  bool get isNetworkError => this is NetworkFailure;
-
-  /// Returns true if this is specifically a transport/connectivity issue (No internet, DNS, etc).
-  bool get isConnectionError => this is ConnectivityFailure;
-
-  /// Returns true if this is a data processing error (Null safety, Type mismatch, Json parsing).
-  bool get isDataError =>
-      this is JsonParseFailure ||
-      this is TypeCastFailure ||
-      this is FormatFailure;
-
-  /// Returns true if this is a Firebase/Firestore specific error.
-  bool get isFirebaseError => this is FirebaseFailure;
-
-  /// Returns true if this is a permission-related error.
-  bool get isPermissionError => this is PermissionFailure;
 }
 
 /// Base for all network-related failures.

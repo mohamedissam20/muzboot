@@ -35,6 +35,9 @@ class BadRequestFailure extends NetworkFailure {
   const BadRequestFailure([super.message = 'Bad request'])
     : statusCode = 400,
       super(code: 'BAD_REQUEST');
+
+  @override
+  List<Object?> get props => [...super.props, statusCode];
 }
 
 /// The server returned HTTP 401 — authentication required.
@@ -89,6 +92,9 @@ class ServerFailure extends NetworkFailure {
     super.originalException,
     super.stackTrace,
   }) : super(code: 'SERVER_ERROR');
+
+  @override
+  List<Object?> get props => [...super.props, statusCode];
 }
 
 /// The server is temporarily unavailable (HTTP 503).
@@ -114,6 +120,13 @@ class InvalidResponseFailure extends NetworkFailure {
 class ServiceBlockedFailure extends NetworkFailure {
   const ServiceBlockedFailure([super.message = 'Service blocked by provider'])
     : super(code: 'SERVICE_BLOCKED');
+}
+
+/// The request could not be processed by the server due to semantic errors (HTTP 422).
+class UnprocessableEntityFailure extends NetworkFailure {
+  const UnprocessableEntityFailure([
+    super.message = 'Unprocessable content',
+  ]) : super(code: 'UNPROCESSABLE_ENTITY');
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

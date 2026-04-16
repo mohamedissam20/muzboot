@@ -14,6 +14,9 @@ class ValidationFailure extends Failure {
     super.code,
     super.originalException,
   });
+
+  @override
+  List<Object?> get props => [...super.props, field];
 }
 
 /// A required field was left empty.
@@ -53,6 +56,9 @@ class TooShortFailure extends ValidationFailure {
         field: field,
         code: 'TOO_SHORT',
       );
+
+  @override
+  List<Object?> get props => [...super.props, min];
 }
 
 /// The value is longer than the maximum allowed length.
@@ -64,6 +70,9 @@ class TooLongFailure extends ValidationFailure {
         field: field,
         code: 'TOO_LONG',
       );
+
+  @override
+  List<Object?> get props => [...super.props, max];
 }
 
 /// A numeric value is outside the allowed range.
@@ -76,6 +85,9 @@ class OutOfRangeFailure extends ValidationFailure {
         field: field,
         code: 'OUT_OF_RANGE',
       );
+
+  @override
+  List<Object?> get props => [...super.props, min, max];
 }
 
 /// The value does not match the required regular expression pattern.

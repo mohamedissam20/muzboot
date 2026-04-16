@@ -21,6 +21,9 @@ class TimeoutFailure extends Failure {
   }) : super(code: 'TIMEOUT');
 
   @override
+  List<Object?> get props => [...super.props, operation, duration];
+
+  @override
   String get displayMessage =>
       operation != null ? 'Operation "$operation" timed out' : message;
 }

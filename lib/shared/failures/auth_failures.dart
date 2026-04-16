@@ -111,6 +111,9 @@ class SocialAuthFailure extends AuthFailure {
     this.provider, [
     String message = 'Social sign-in failed',
   ]) : super(message, code: 'SOCIAL_AUTH_FAILED');
+
+  @override
+  List<Object?> get props => [...super.props, provider];
 }
 
 /// The user's account does not have the required role or permission.

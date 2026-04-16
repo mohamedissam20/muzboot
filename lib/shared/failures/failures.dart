@@ -9,17 +9,20 @@ library;
 // ── Base ──────────────────────────────────────────────────────────────────────
 export 'failure_abstract_class.dart';
 
+// ── Type Extensions ───────────────────────────────────────────────────────────
+export 'failure_extensions.dart';
+
 // ── Network / HTTP ────────────────────────────────────────────────────────────
 export 'dio_failures.dart';
 
 // ── Firebase ─────────────────────────────────────────────────────────────────
-export 'firebase_failures.dart' hide FirebaseException;
+export 'firebase_failures.dart' hide AppFirebaseException;
 
 // ── Database (SQLite / Hive / etc.) ──────────────────────────────────────────
 export 'sqflite_failures.dart' hide DatabaseException;
 
 // ── File System & Serialization ───────────────────────────────────────────────
-export 'formate_and_file_system_failures.dart';
+export 'format_and_file_system_failures.dart';
 
 // ── Platform ──────────────────────────────────────────────────────────────────
 export 'platform_failure.dart';

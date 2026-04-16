@@ -33,6 +33,9 @@ class MediaTooLargeFailure extends MediaFailure {
     this.maxSizeBytes, [
     String message = 'Selected media file is too large',
   ]) : super(message, code: 'MEDIA_TOO_LARGE');
+
+  @override
+  List<Object?> get props => [...super.props, maxSizeBytes];
 }
 
 /// The media file format is not supported by the application.
@@ -42,6 +45,9 @@ class UnsupportedMediaFormatFailure extends MediaFailure {
     this.format, [
     String message = 'Unsupported media format',
   ]) : super(message, code: 'MEDIA_UNSUPPORTED_FORMAT');
+
+  @override
+  List<Object?> get props => [...super.props, format];
 }
 
 /// The media upload to a server or cloud storage failed.

@@ -160,14 +160,17 @@ class FunctionInternalFailure extends FirebaseFailure {
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Custom Firebase Exception (for code that throws its own Firebase-style errors)
+//
+// Named [AppFirebaseException] (not [FirebaseException]) to avoid shadowing
+// the official `FirebaseException` from the `firebase_core` package.
 // ─────────────────────────────────────────────────────────────────────────────
 
-class FirebaseException implements Exception {
+class AppFirebaseException implements Exception {
   final String? firebaseCode;
   final String message;
-  const FirebaseException(this.message, [this.firebaseCode]);
+  const AppFirebaseException(this.message, [this.firebaseCode]);
 
   @override
   String toString() =>
-      'FirebaseException(message: "$message"${firebaseCode != null ? ', code: "$firebaseCode"' : ''})';
+      'AppFirebaseException(message: "$message"${firebaseCode != null ? ', code: "$firebaseCode"' : ''})';
 }

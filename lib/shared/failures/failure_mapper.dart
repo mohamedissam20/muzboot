@@ -4,8 +4,8 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 
-import 'failures.dart';
 import 'exceptions.dart';
+import 'failures.dart';
 
 /// Maps between [Exception]/[Error] objects and [Failure] domain objects.
 ///
@@ -74,7 +74,7 @@ class FailureMapper {
     }
 
     // ── Firebase (custom) ───────────────────────────────────────────────────
-    if (e is FirebaseException) {
+    if (e is AppFirebaseException) {
       return _fromFirebaseException(e, st);
     }
 
@@ -229,7 +229,7 @@ class FailureMapper {
         requestOptions: _ro(),
       );
     }
-    if (failure is NoInternetFailure) {
+    if (failure is NoInternetConnectionFailure) {
       return DioException(
         type: DioExceptionType.connectionError,
         message: failure.message,
@@ -340,6 +340,34 @@ class FailureMapper {
       );
     }
 
+    // ── Auth ──────────────────────────────────────────────────────────────────
+    if (failure is AuthFailure) {
+      return Exception('${failure.code ?? 'AUTH_FAILURE'}: ${failure.message}');
+    }
+
+    // ── Validation ────────────────────────────────────────────────────────────
+    if (failure is ValidationFailure) {
+      return FormatException(failure.message, failure.field);
+    }
+
+    // ── Cache ─────────────────────────────────────────────────────────────────
+    if (failure is CacheKeyNotFoundFailure) {
+      return KeyNotFoundException(failure.key ?? failure.message);
+    }
+    if (failure is CacheFailure) {
+      return Exception('${failure.code ?? 'CACHE_FAILURE'}: ${failure.message}');
+    }
+
+    // ── Location ──────────────────────────────────────────────────────────────
+    if (failure is LocationFailure) {
+      return Exception('${failure.code ?? 'LOCATION_FAILURE'}: ${failure.message}');
+    }
+
+    // ── Media ─────────────────────────────────────────────────────────────────
+    if (failure is MediaFailure) {
+      return Exception('${failure.code ?? 'MEDIA_FAILURE'}: ${failure.message}');
+    }
+
     return Exception(failure.message);
   }
 
@@ -364,7 +392,7 @@ class FailureMapper {
         return const ConnectionTimeoutFailure();
 
       case DioExceptionType.badCertificate:
-        return const SslHandshakeFailure();
+        return const BadCertificateFailure();
 
       case DioExceptionType.badResponse:
         return _fromDioBadResponse(e, st);
@@ -424,11 +452,7 @@ class FailureMapper {
       case 415:
         return const UnsupportedMediaTypeFailure();
       case 422:
-        return NetworkFailure(
-          'Unprocessable content',
-          originalException: e,
-          stackTrace: st,
-        );
+        return const UnprocessableEntityFailure();
       case 429:
         return const TooManyRequestsFailure();
       case 500:
@@ -503,13 +527,79 @@ class FailureMapper {
     );
   }
 
-  static Failure _fromFirebaseException(FirebaseException e, StackTrace? st) {
-    return FirebaseFailure(
-      _firebaseMessage(e.firebaseCode ?? ''),
-      firebaseCode: e.firebaseCode,
-      originalException: e,
-      stackTrace: st,
-    );
+  static Failure _fromFirebaseException(
+    AppFirebaseException e,
+    StackTrace? st,
+  ) {
+    final code = e.firebaseCode ?? '';
+
+    switch (code) {
+      // ── Auth ──────────────────────────────────────────────────────────────
+      case 'EMAIL_EXISTS':
+      case 'email-already-in-use':
+        return const EmailAlreadyInUseFailure();
+      case 'WEAK_PASSWORD':
+      case 'weak-password':
+        return const WeakPasswordFailure();
+      case 'INVALID_LOGIN_CREDENTIALS':
+      case 'invalid-credential':
+        return const InvalidCredentialFailure();
+      case 'USER_DISABLED':
+      case 'user-disabled':
+        return const FirebaseUserDisabledFailure();
+      case 'EMAIL_NOT_FOUND':
+      case 'user-not-found':
+        return const FirebaseUserNotFoundFailure();
+      case 'TOKEN_EXPIRED':
+      case 'id-token-expired':
+        return const FirebaseTokenExpiredFailure();
+      case 'TOO_MANY_ATTEMPTS_TRY_LATER':
+      case 'too-many-requests':
+        return const FirebaseTooManyRequestsFailure();
+      case 'OPERATION_NOT_ALLOWED':
+      case 'operation-not-allowed':
+        return const FirebaseOperationNotAllowedFailure();
+      // ── Firestore ─────────────────────────────────────────────────────────
+      case 'PERMISSION_DENIED':
+      case 'permission-denied':
+        return const FirestorePermissionFailure();
+      case 'NOT_FOUND':
+      case 'not-found':
+        return const FirestoreNotFoundFailure();
+      case 'ALREADY_EXISTS':
+      case 'already-exists':
+        return const FirestoreAlreadyExistsFailure();
+      case 'UNAVAILABLE':
+      case 'unavailable':
+        return const FirestoreUnavailableFailure();
+      case 'DEADLINE_EXCEEDED':
+      case 'deadline-exceeded':
+        return const FirestoreDeadlineExceededFailure();
+      case 'RESOURCE_EXHAUSTED':
+      case 'resource-exhausted':
+        return const FirestoreResourceExhaustedFailure();
+      // ── Storage ───────────────────────────────────────────────────────────
+      case 'STORAGE_OBJECT_NOT_FOUND':
+      case 'object-not-found':
+        return const StorageObjectNotFoundFailure();
+      case 'STORAGE_UNAUTHORIZED':
+      case 'unauthorized':
+        return const StorageUnauthorizedFailure();
+      case 'STORAGE_QUOTA_EXCEEDED':
+      case 'quota-exceeded':
+        return const StorageQuotaExceededFailure();
+      case 'STORAGE_RETRY_LIMIT_EXCEEDED':
+      case 'retry-limit-exceeded':
+        return const StorageRetryLimitExceededFailure();
+      // ── Fallback ──────────────────────────────────────────────────────────
+      default:
+        return FirebaseFailure(
+          _firebaseMessage(code),
+          firebaseCode: code,
+          originalException: e,
+          stackTrace: st,
+        );
+    }
   }
 
   static Failure _fromSocketException(SocketException e, [StackTrace? st]) {
