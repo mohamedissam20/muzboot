@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:shopping/shared/failures/firebase_failures.dart';
 
 import 'connectivity_failures.dart';
 
@@ -89,4 +90,3 @@ class TypeCastFailure extends Failure {
   const TypeCastFailure([super.message = 'Type mismatch detected'])
     : super(code: 'TYPE_CAST_ERROR');
 }
-
