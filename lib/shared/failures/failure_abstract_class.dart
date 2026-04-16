@@ -1,5 +1,8 @@
 import 'package:equatable/equatable.dart';
+import 'package:shopping/shared/failures/argument_error_failure.dart';
 import 'package:shopping/shared/failures/firebase_failures.dart';
+import 'package:shopping/shared/failures/formate_and_file_system_failures.dart';
+import 'package:shopping/shared/failures/permission_failures.dart';
 
 import 'connectivity_failures.dart';
 
@@ -54,9 +57,7 @@ extension FailureX on Failure {
   bool get isFirebaseError => this is FirebaseFailure;
 
   /// Returns true if this is a permission-related error.
-  bool get isPermissionError =>
-      message.toLowerCase().contains('permission') ||
-      code?.toLowerCase().contains('permission') == true;
+  bool get isPermissionError => this is PermissionFailure;
 }
 
 /// Base for all network-related failures.
@@ -67,26 +68,4 @@ class NetworkFailure extends Failure {
     super.originalException,
     super.stackTrace,
   });
-}
-
-/// Base for formatting-related failures (JSON, XML, etc).
-class FormatFailure extends Failure {
-  const FormatFailure(
-    super.message, {
-    super.code,
-    super.originalException,
-    super.stackTrace,
-  });
-}
-
-/// Specifically for JSON parsing errors.
-class JsonParseFailure extends FormatFailure {
-  const JsonParseFailure([super.message = 'Error parsing JSON response'])
-    : super(code: 'JSON_PARSE_ERROR');
-}
-
-/// Specifically for type casting/mismatch errors (e.g. Null Safety).
-class TypeCastFailure extends Failure {
-  const TypeCastFailure([super.message = 'Type mismatch detected'])
-    : super(code: 'TYPE_CAST_ERROR');
 }

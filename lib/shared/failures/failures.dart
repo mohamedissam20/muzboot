@@ -4,7 +4,7 @@
 /// ```dart
 /// import 'package:shopping/shared/failures/failures.dart';
 /// ```
-library failures;
+library;
 
 // ── Base ──────────────────────────────────────────────────────────────────────
 export 'failure_abstract_class.dart';
@@ -25,13 +25,14 @@ export 'formate_and_file_system_failures.dart';
 export 'platform_failure.dart';
 
 // ── Permissions ───────────────────────────────────────────────────────────────
-export 'permission_failures.dart' hide
-    CameraPermissionException,
-    GalleryPermissionException,
-    LocationPermissionException,
-    MicrophonePermissionException,
-    NotificationPermissionException,
-    BluetoothPermissionException;
+export 'permission_failures.dart'
+    hide
+        CameraPermissionException,
+        GalleryPermissionException,
+        LocationPermissionException,
+        MicrophonePermissionException,
+        NotificationPermissionException,
+        BluetoothPermissionException;
 
 // ── Media / Image ─────────────────────────────────────────────────────────────
 export 'image_failure.dart';
