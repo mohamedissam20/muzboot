@@ -21,7 +21,7 @@ class DeletesRemoteDataSourceImplementation
     final Either<Failure, Response> result = await dioHelper.post(
       url: 'https://identitytoolkit.googleapis.com/v1/accounts:delete',
       data: {'idToken': accessToken},
-      options: Options(headers: {'Content-Type': 'application/json'}),
+      accessToken: NoAccessToken(),
       queryParameters: {'key': SecureApiKeys.wepApiKey},
       cancelToken: cancelToken,
     );
@@ -40,7 +40,7 @@ class DeletesRemoteDataSourceImplementation
     final Either<Failure, Response> result = await dioHelper.delete(
       url:
           '${ServerEndPoints.supabaseUrl}/storage/v1/object/${ServerEndPoints.supabaseBucketName}/$fullPath',
-      accessToken: SecureApiKeys.supabaseKey,
+      accessToken: SpecialAccessToken(SecureApiKeys.supabaseKey),
       cancelToken: cancelToken,
     );
 
@@ -59,7 +59,7 @@ class DeletesRemoteDataSourceImplementation
     final Either<Failure, Response> result = await dioHelper.delete(
       url:
           'https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId',
-      accessToken: accessToken,
+      accessToken: SpecialAccessToken(accessToken),
       cancelToken: cancelToken,
     );
 

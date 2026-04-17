@@ -41,6 +41,7 @@ class EmailCheckAndSendVerificationRemoteDataSourceImplementation
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents:runQuery",
       data: data,
+      accessToken: NoAccessToken(),
       cancelToken: cancelToken,
     );
 
@@ -83,8 +84,8 @@ class EmailCheckAndSendVerificationRemoteDataSourceImplementation
 
     final Either<Failure, Response> result = await dioHelper.post(
       url: "https://api.emailjs.com/api/v1.0/email/send",
-      options: Options(headers: {"Content-Type": "application/json"}),
       data: data,
+      accessToken: NoAccessToken(),
       cancelToken: cancelToken,
     );
 
@@ -109,6 +110,7 @@ class EmailCheckAndSendVerificationRemoteDataSourceImplementation
       url: "https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode",
       data: data,
       queryParameters: {"key": SecureApiKeys.wepApiKey},
+      accessToken: NoAccessToken(),
       cancelToken: cancelToken,
     );
 

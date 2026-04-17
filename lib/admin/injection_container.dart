@@ -40,7 +40,6 @@ import 'package:shopping/shared/text_form_fields/conditional_name/cubit/conditio
 import 'package:shopping/shared/text_form_fields/email/cubit/email_form_field_cubit.dart';
 import 'package:shopping/shared/text_form_fields/location_form_field/cubit/location_form_field_cubit.dart';
 import 'package:shopping/shared/text_form_fields/password/cubit/password_form_field_cubit.dart';
-import '../shared/methods/get_searched_products_and_offers/network/get_searched_products_and_offers_helper.dart';
 import 'package:shopping/shared/methods/authentication_methods/refresh_token/data/data_source/refresh_token_remote_data_source_abstraction.dart';
 import 'package:shopping/shared/methods/authentication_methods/refresh_token/data/data_source/refresh_token_remote_data_source_implementation.dart';
 import 'package:shopping/shared/methods/authentication_methods/refresh_token/data/repository_implementation/refresh_token_repo_implementation.dart';
@@ -60,7 +59,6 @@ import '../user/core/features/email_check_and_send_verification/domain/repositor
 import '../user/core/features/email_check_and_send_verification/domain/use_cases/check_email_existence_use_case.dart';
 import '../user/core/features/email_check_and_send_verification/domain/use_cases/send_email_verification_use_case.dart';
 import '../user/core/features/email_check_and_send_verification/domain/use_cases/send_reset_password_email_use_case.dart';
-import '../user/core/features/email_check_and_send_verification/network/email_check_and_send_verification_helper.dart';
 import '../user/core/features/email_check_and_send_verification/presentation/check_email/controller/check_email_cubit.dart';
 import '../user/core/features/email_check_and_send_verification/presentation/conditional_email_form_field/controller/conditional_email_form_field_cubit.dart';
 import '../user/core/features/google_maps/data/data_source/google_maps_remote_data_source_abstraction.dart';
@@ -73,7 +71,6 @@ import '../user/core/features/google_maps/domain/use_cases/get_user_current_posi
 import '../user/core/features/google_maps/domain/use_cases/set_user_location_use_case.dart';
 import '../user/core/features/google_maps/location_services/get_user_current_position_helper.dart';
 import '../user/core/features/google_maps/location_services/location_helper.dart';
-import '../user/core/features/google_maps/network/google_maps_helper.dart';
 import '../user/core/features/google_maps/presentation/map/controller/google_maps_cubit.dart';
 import '../user/core/features/google_maps/presentation/search/controller/search_location_cubit.dart';
 import '../user/core/features/phone_check_and_send_verification/data/data_source/phone_check_and_send_verification_remote_data_source_abstraction.dart';
@@ -82,7 +79,6 @@ import '../user/core/features/phone_check_and_send_verification/data/repository_
 import '../user/core/features/phone_check_and_send_verification/domain/repository_abstraction/phone_check_and_send_verification_repository_abstraction.dart';
 import '../user/core/features/phone_check_and_send_verification/domain/use_cases/check_phone_existence_use_case.dart';
 import '../user/core/features/phone_check_and_send_verification/domain/use_cases/send_phone_verification_use_case.dart';
-import '../user/core/features/phone_check_and_send_verification/network/phone_check_and_send_verification_helper.dart';
 import '../user/core/features/phone_check_and_send_verification/presentation/check_phone/controller/check_phone_cubit.dart';
 import '../user/core/features/phone_check_and_send_verification/presentation/phone_form_field/cubit/phone_form_field_cubit.dart';
 import '../user/features/brand_items/data/data_source/brand_items_remote_data_source_abstraction.dart';
@@ -143,17 +139,17 @@ Future<void> init() async {
     ),
   );
 
-  sl.registerLazySingleton<
-    EmailCheckAndSendVerificationRemoteDataSourceAbstraction
-  >(
-    () => EmailCheckAndSendVerificationRemoteDataSourceImplementation(
-      helper: sl<EmailCheckAndSendVerificationHelper>(),
-    ),
-  );
+  // sl.registerLazySingleton<
+  //   EmailCheckAndSendVerificationRemoteDataSourceAbstraction
+  // >(
+  //   () => EmailCheckAndSendVerificationRemoteDataSourceImplementation(
+  //     helper: sl<EmailCheckAndSendVerificationHelper>(),
+  //   ),
+  // );
 
-  sl.registerLazySingleton<EmailCheckAndSendVerificationHelper>(
-    () => EmailCheckAndSendVerificationHelper(dio: sl<Dio>()),
-  );
+  // sl.registerLazySingleton<EmailCheckAndSendVerificationHelper>(
+  //   () => EmailCheckAndSendVerificationHelper(dio: sl<Dio>()),
+  // );
 
   /// 2-Login With Email And Password
 
@@ -230,18 +226,18 @@ Future<void> init() async {
     ),
   );
 
-  sl.registerLazySingleton<
-    PhoneCheckAndSendVerificationRemoteDataSourceAbstraction
-  >(
-    () => PhoneCheckAndSendVerificationRemoteDataSourceImplementation(
-      phoneCheckAndSendVerificationHelper:
-          sl<PhoneCheckAndSendVerificationHelper>(),
-    ),
-  );
+  // sl.registerLazySingleton<
+  //   PhoneCheckAndSendVerificationRemoteDataSourceAbstraction
+  // >(
+  //   () => PhoneCheckAndSendVerificationRemoteDataSourceImplementation(
+  //     phoneCheckAndSendVerificationHelper:
+  //         sl<PhoneCheckAndSendVerificationHelper>(),
+  //   ),
+  // );
 
-  sl.registerLazySingleton<PhoneCheckAndSendVerificationHelper>(
-    () => PhoneCheckAndSendVerificationHelper(dio: sl<Dio>()),
-  );
+  // sl.registerLazySingleton<PhoneCheckAndSendVerificationHelper>(
+  //   () => PhoneCheckAndSendVerificationHelper(dio: sl<Dio>()),
+  // );
 
   /// 5- Deletes
 
@@ -392,16 +388,16 @@ Future<void> init() async {
   );
 
   // DataSources
-  sl.registerLazySingleton<GoogleMapsRemoteDataSourceAbstraction>(
-    () => GoogleMapsRemoteDataSourceImplementation(
-      googleMapsHelper: sl<GoogleMapsHelper>(),
-      getUserCurrentPositionHelper: sl<GetUserCurrentPositionHelper>(),
-    ),
-  );
+  // sl.registerLazySingleton<GoogleMapsRemoteDataSourceAbstraction>(
+  //   () => GoogleMapsRemoteDataSourceImplementation(
+  //     googleMapsHelper: sl<GoogleMapsHelper>(),
+  //     getUserCurrentPositionHelper: sl<GetUserCurrentPositionHelper>(),
+  //   ),
+  // );
 
-  sl.registerLazySingleton<GoogleMapsHelper>(
-    () => GoogleMapsHelper(dio: sl<Dio>()),
-  );
+  // sl.registerLazySingleton<GoogleMapsHelper>(
+  //   () => GoogleMapsHelper(dio: sl<Dio>()),
+  // );
   sl.registerLazySingleton<LocationHelper>(
     () => LocationHelper(
       getCurrentPosition: () =>

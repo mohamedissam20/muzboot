@@ -29,7 +29,7 @@ class GetSearchedProductsAndOffersRepoImplementation
           );
 
       return Right(result);
-    } on Exception catch (e, st) {
+    } catch (e, st) {
       return Left(FailureMapper.fromObject(e, st));
     }
   }

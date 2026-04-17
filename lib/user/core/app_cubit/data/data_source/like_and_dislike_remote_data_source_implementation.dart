@@ -69,7 +69,7 @@ class LikeAndDislikeRemoteDataSourceImplementation
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId/${ServerEndPoints.likesCollection}",
       data: data,
       queryParameters: {"documentId": itemId},
-      options: Options(headers: {"Content-Type": "application/json"}),
+      accessToken: UserAccessToken(),
       cancelToken: cancelToken,
     );
 
@@ -96,6 +96,7 @@ class LikeAndDislikeRemoteDataSourceImplementation
     final result = await dioHelper.delete(
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId/${ServerEndPoints.likesCollection}/$itemId",
+      accessToken: UserAccessToken(),
       cancelToken: cancelToken,
     );
 

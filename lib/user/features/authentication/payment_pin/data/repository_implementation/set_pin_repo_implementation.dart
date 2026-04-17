@@ -12,21 +12,19 @@ class SetPinRepoImplementation implements SetPinRepoAbstraction {
 
   @override
   Future<Either<Failure, Unit>> setPin({
-    required String accessToken,
     required String? pin,
     required String userId,
     required CancelToken cancelToken,
   }) async {
     try {
       final Unit result = await remoteDataSourceAbstraction.setPin(
-        accessToken: accessToken,
         pin: pin,
         userId: userId,
         cancelToken: cancelToken,
       );
       return Right(result);
-    } on Exception catch (e) {
-      return Left(FailureMapper.fromException(e));
+    } catch (e, st) {
+      return Left(FailureMapper.fromObject(e, st));
     }
   }
 }

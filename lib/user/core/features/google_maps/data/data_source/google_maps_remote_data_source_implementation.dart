@@ -38,6 +38,7 @@ class GoogleMapsRemoteDataSourceImplementation
       options: Options(
         headers: {'User-Agent': "ShopApp/1.0 (contact: support@shopapp.com)"},
       ),
+      accessToken: NoAccessToken(),
       cancelToken: cancelToken,
     );
 
@@ -62,6 +63,7 @@ class GoogleMapsRemoteDataSourceImplementation
       options: Options(
         headers: {'User-Agent': "ShopApp/1.0 (contact: support@shopapp.com)"},
       ),
+      accessToken: NoAccessToken(),
       cancelToken: cancelToken,
     );
 
@@ -104,7 +106,7 @@ class GoogleMapsRemoteDataSourceImplementation
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId",
       data: data,
-      options: Options(headers: {"Content-Type": "application/json"}),
+      accessToken: UserAccessToken(),
       queryParameters: {
         "updateMask.fieldPaths": baseFields.keys.toList()..sort(),
       },

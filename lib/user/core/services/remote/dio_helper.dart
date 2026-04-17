@@ -19,6 +19,18 @@ import 'dart:math';
 
 /// A robust wrapper around [Dio] that centralizes error handling,
 /// token injection, and response mapping across the entire application.
+
+abstract class AccessTokenType {}
+
+class UserAccessToken extends AccessTokenType {}
+
+class SpecialAccessToken extends AccessTokenType {
+  final String token;
+  SpecialAccessToken(this.token);
+}
+
+class NoAccessToken extends AccessTokenType {}
+
 class DioHelper {
   final Dio dio;
 
@@ -28,7 +40,7 @@ class DioHelper {
   Future<Either<Failure, Response<T>>> get<T>({
     required String url,
     Map<String, dynamic>? queryParameters,
-    String? accessToken,
+    required AccessTokenType accessToken,
     Options? options,
     CancelToken? cancelToken,
   }) async {
@@ -47,7 +59,7 @@ class DioHelper {
     required String url,
     dynamic data,
     Map<String, dynamic>? queryParameters,
-    String? accessToken,
+    required AccessTokenType accessToken,
     Options? options,
     CancelToken? cancelToken,
   }) async {
@@ -67,7 +79,7 @@ class DioHelper {
     required String url,
     dynamic data,
     Map<String, dynamic>? queryParameters,
-    String? accessToken,
+    required AccessTokenType accessToken,
     Options? options,
     CancelToken? cancelToken,
   }) async {
@@ -87,7 +99,7 @@ class DioHelper {
     required String url,
     dynamic data,
     Map<String, dynamic>? queryParameters,
-    String? accessToken,
+    required AccessTokenType accessToken,
     Options? options,
     CancelToken? cancelToken,
   }) async {
@@ -105,7 +117,7 @@ class DioHelper {
   /// Performs a DELETE request.
   Future<Either<Failure, Response<T>>> delete<T>({
     required String url,
-    String? accessToken,
+    required AccessTokenType accessToken,
     Options? options,
     CancelToken? cancelToken,
   }) async {
@@ -122,7 +134,7 @@ class DioHelper {
   Future<Either<Failure, Response>> download({
     required String url,
     required dynamic savePath,
-    String? accessToken,
+    required AccessTokenType accessToken,
     Options? options,
     CancelToken? cancelToken,
     void Function(int, int)? onReceiveProgress,
@@ -153,19 +165,22 @@ class DioHelper {
 
   /// Safely merges standard [Options] with the Authorization header
   /// if an access token is provided.
-  Options? _mergeOptions(Options? options, String? accessToken) {
-    final authHeader = {
-      "Authorization": 'Bearer ${accessToken ?? AppConstants.accessToken}',
-    };
+  Options? _mergeOptions(Options? options, AccessTokenType accessToken) {
+    final String? bearerToken = accessToken is UserAccessToken
+        ? AppConstants.accessToken
+        : accessToken is SpecialAccessToken
+        ? accessToken.token
+        : null;
 
-    if (options == null) {
-      return Options(headers: authHeader);
+    final Map<String, dynamic> newHeaders = Map<String, dynamic>.from(
+      options?.headers ?? {},
+    );
+
+    if (bearerToken != null) {
+      newHeaders["Authorization"] = 'Bearer $bearerToken';
     }
 
-    final newHeaders = Map<String, dynamic>.from(options.headers ?? {});
-    newHeaders.addAll(authHeader);
-
-    return options.copyWith(headers: newHeaders);
+    return (options ?? Options()).copyWith(headers: newHeaders);
   }
 
   /// A central method that executes all API calls and safely maps any
@@ -185,7 +200,7 @@ class DioHelper {
     required String fullPath,
     required File image,
     required CancelToken cancelToken,
-    required String? accessToken,
+    required AccessTokenType accessToken,
   }) async {
     final data = await image.readAsBytes();
 
@@ -210,7 +225,7 @@ class DioHelper {
       }
 
       return Left(UnknownFailure("$result"));
-    } on Exception catch (e, st) {
+    } catch (e, st) {
       return Left(FailureMapper.fromObject(e, st));
     }
   }
@@ -385,7 +400,6 @@ class DioHelper {
       final Response result = await dio.post(
         "https://identitytoolkit.googleapis.com/v1/accounts:signUp",
         data: data,
-        options: Options(headers: {"Content-Type": "application/json"}),
         queryParameters: {
           "key": isBrand
               ? SecureApiKeys.brandsWepApiKey
@@ -398,7 +412,7 @@ class DioHelper {
           LoginOrSignUpResultModel.fromJson(result.data);
 
       return Right(loginModel);
-    } on Exception catch (e, st) {
+    } catch (e, st) {
       return Left(FailureMapper.fromObject(e, st));
     }
   }

@@ -19,12 +19,14 @@ class GetUserDataRemoteDataSourceImplementation
 
   @override
   Future<List<AddressHeadersAbstractClass>> getLikes({
+    required String accessToken,
     required String userId,
     required CancelToken cancelToken,
   }) async {
     final Either<Failure, Response> result = await dioHelper.get(
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId/${ServerEndPoints.likesCollection}",
+      accessToken: SpecialAccessToken(accessToken),
       cancelToken: cancelToken,
     );
 
@@ -54,12 +56,14 @@ class GetUserDataRemoteDataSourceImplementation
 
   @override
   Future<UserModel> getUser({
+    required String accessToken,
     required String userId,
     required CancelToken cancelToken,
   }) async {
     final Either<Failure, Response> result = await dioHelper.get(
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId",
+      accessToken: SpecialAccessToken(accessToken),
       cancelToken: cancelToken,
     );
 

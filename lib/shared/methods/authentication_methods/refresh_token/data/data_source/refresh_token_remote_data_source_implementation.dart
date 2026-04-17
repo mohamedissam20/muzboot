@@ -27,6 +27,7 @@ class RefreshTokenRemoteDataSourceImplementation
       url: "https://securetoken.googleapis.com/v1/token",
       data: data,
       queryParameters: {"key": SecureApiKeys.wepApiKey},
+      accessToken: NoAccessToken(),
       options: Options(
         headers: {"Content-Type": Headers.formUrlEncodedContentType},
       ),

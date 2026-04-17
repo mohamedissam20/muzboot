@@ -2,32 +2,41 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/failures/failure_mapper.dart';
+import 'package:shopping/user/core/features/get_user_data/data/models/user_model.dart';
+import 'package:shopping/user/core/services/remote/dio_helper.dart';
+import 'package:shopping/user/core/services/remote/server_end_points.dart';
 import 'package:shopping/user/features/authentication/payment_pin/data/data_source/set_pin_remote_data_source_abstraction.dart';
-import 'package:shopping/user/features/authentication/payment_pin/network/set_pin_helper.dart';
 
 class SetPinRemoteDataSourceImplementation
     implements SetPinRemoteDataSourceAbstraction {
-  final SetPinHelper setPinHelper;
+  final DioHelper dioHelper;
 
-  SetPinRemoteDataSourceImplementation({required this.setPinHelper});
+  SetPinRemoteDataSourceImplementation({required this.dioHelper});
 
   @override
   Future<Unit> setPin({
-    required String accessToken,
     required String? pin,
     required String userId,
     required CancelToken cancelToken,
   }) async {
-    final Either<Failure, Unit> result = await setPinHelper.setPin(
-      accessToken: accessToken,
-      pin: pin,
-      userId: userId,
+    final Map<String, dynamic> data = {
+      "fields": {UserModel.pinEndPoint: dioHelper.firestoreValue(pin)},
+    };
+
+    final Either<Failure, Response> response = await dioHelper.patch(
+      url:
+          "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId",
+      data: data,
+      accessToken: UserAccessToken(),
+      queryParameters: {"updateMask.fieldPaths": UserModel.pinEndPoint},
       cancelToken: cancelToken,
     );
 
-    return result.fold(
-      (Failure failure) => throw FailureMapper.toException(failure),
-      (_) => unit,
+    return response.fold(
+      (failure) => throw FailureMapper.toException(failure),
+      (response) {
+        return unit;
+      },
     );
   }
 }

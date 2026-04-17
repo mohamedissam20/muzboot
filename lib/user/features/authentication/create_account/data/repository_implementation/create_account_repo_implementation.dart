@@ -55,8 +55,8 @@ class CreateAccountRepoImplementation implements CreateAccountRepoAbstraction {
           createdId: result.createdId,
         ),
       );
-    } on Exception catch (e) {
-      return Left(FailureMapper.fromException(e));
+    } catch (e, st) {
+      return Left(FailureMapper.fromObject(e, st));
     }
   }
 }

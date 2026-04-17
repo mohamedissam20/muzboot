@@ -26,7 +26,7 @@ class GoogleMapsRepoImplementation implements GoogleMapsRepoAbstraction {
         cancelToken: cancelToken,
       );
       return Right(placeName);
-    } on Exception catch (e, st) {
+    } catch (e, st) {
       return Left(FailureMapper.fromObject(e, st));
     }
   }
@@ -54,7 +54,7 @@ class GoogleMapsRepoImplementation implements GoogleMapsRepoAbstraction {
           )
           .toList();
       return Right(locationLatLngAndDisplayNameEntities);
-    } on Exception catch (e, st) {
+    } catch (e, st) {
       return Left(FailureMapper.fromObject(e, st));
     }
   }
@@ -65,7 +65,7 @@ class GoogleMapsRepoImplementation implements GoogleMapsRepoAbstraction {
       final Position result = await remoteDataSourceAbstraction
           .getUserCurrentPosition();
       return Right(result);
-    } on Exception catch (e, st) {
+    } catch (e, st) {
       return Left(FailureMapper.fromObject(e, st));
     }
   }
@@ -91,7 +91,7 @@ class GoogleMapsRepoImplementation implements GoogleMapsRepoAbstraction {
         cancelToken: cancelToken,
       );
       return Right(result);
-    } on Exception catch (e, st) {
+    } catch (e, st) {
       return Left(FailureMapper.fromObject(e, st));
     }
   }

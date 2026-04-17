@@ -11,9 +11,14 @@ class GetUserUseCase {
   GetUserUseCase({required this.repoAbstraction});
 
   Future<Either<Failure, UserEntity>> call({
+    required String accessToken,
     required String userId,
     required CancelToken cancelToken,
   }) {
-    return repoAbstraction.getUser(userId: userId, cancelToken: cancelToken);
+    return repoAbstraction.getUser(
+      accessToken: accessToken,
+      userId: userId,
+      cancelToken: cancelToken,
+    );
   }
 }

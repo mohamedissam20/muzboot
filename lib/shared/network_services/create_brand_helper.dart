@@ -90,7 +90,7 @@ class CreateBrandHelper {
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/${brandModel.brandPartition.partitionId}/${ServerEndPoints.brandsCollection}",
       data: data,
-      accessToken: accessToken,
+      accessToken: SpecialAccessToken(accessToken),
       options: Options(headers: {"Content-Type": "application/json"}),
       queryParameters: {"documentId": brandModel.brandId},
       cancelToken: cancelToken,
@@ -132,7 +132,7 @@ class CreateBrandHelper {
           "${ServerEndPoints.partitionsImagesFolder}/${brandModel.brandPartition.partitionId}/${ServerEndPoints.brandsImagesFolder}/${brandModel.brandId}/${ServerEndPoints.brandMainImageFolder}",
       image: image,
       cancelToken: cancelToken,
-      accessToken: loginModel.accessToken,
+      accessToken: SpecialAccessToken(loginModel.accessToken),
     );
 
     final String brandMainImageUrl;
@@ -154,7 +154,7 @@ class CreateBrandHelper {
           "${ServerEndPoints.partitionsImagesFolder}/${brandModel.brandPartition.partitionId}/${ServerEndPoints.brandsImagesFolder}/${brandModel.brandId}/${ServerEndPoints.brandCoverImageFolder}",
       image: coverImage,
       cancelToken: cancelToken,
-      accessToken: loginModel.accessToken,
+      accessToken: SpecialAccessToken(loginModel.accessToken),
     );
 
     final String brandCoverImageUrl;

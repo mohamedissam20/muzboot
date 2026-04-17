@@ -19,7 +19,7 @@ class GetBrandOffersNamesHelper {
     final result = await dioHelper.post(
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents:runQuery",
-      accessToken: accessToken,
+      accessToken: SpecialAccessToken(accessToken!),
       cancelToken: cancelToken,
       data: {
         "structuredQuery": {

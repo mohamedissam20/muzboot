@@ -31,7 +31,7 @@ class LoginWithEmailAndPasswordRemoteDataSourceImplementation
       url:
           "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword",
       data: data,
-      options: Options(headers: {"Content-Type": "application/json"}),
+      accessToken: NoAccessToken(),
       queryParameters: {"key": SecureApiKeys.wepApiKey},
       cancelToken: cancelToken,
     );

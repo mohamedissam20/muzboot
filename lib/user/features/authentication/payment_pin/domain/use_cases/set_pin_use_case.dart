@@ -9,13 +9,11 @@ class SetPinUseCase {
   SetPinUseCase({required this.repoAbstraction});
 
   Future<Either<Failure, Unit>> call({
-    required String accessToken,
     required String? pin,
     required String userId,
     required CancelToken cancelToken,
   }) {
     return repoAbstraction.setPin(
-      accessToken: accessToken,
       pin: pin,
       userId: userId,
       cancelToken: cancelToken,

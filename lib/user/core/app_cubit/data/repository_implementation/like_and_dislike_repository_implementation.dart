@@ -29,7 +29,7 @@ class LikeAndDislikeRepositoryImplementation
         cancelToken: cancelToken,
       );
       return Right(result);
-    } on Exception catch (e, st) {
+    } catch (e, st) {
       return Left(FailureMapper.fromObject(e, st));
     }
   }
@@ -44,7 +44,7 @@ class LikeAndDislikeRepositoryImplementation
       final Unit result = await likeAndDislikeRemoteDataSourceAbstraction
           .unlike(userId: userId, item: item, cancelToken: cancelToken);
       return Right(result);
-    } on Exception catch (e, st) {
+    } catch (e, st) {
       return Left(FailureMapper.fromObject(e, st));
     }
   }

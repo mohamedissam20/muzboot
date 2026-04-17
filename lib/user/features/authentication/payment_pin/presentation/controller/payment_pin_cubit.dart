@@ -6,7 +6,6 @@ import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/components/toast.dart';
 import 'package:shopping/user/features/authentication/payment_pin/presentation/controller/payment_pin_states.dart';
 
-import '../../../../../../shared/app_constants.dart';
 import '../../domain/use_cases/set_pin_use_case.dart';
 
 class PaymentPinCubit extends Cubit<PaymentPinStates> {
@@ -36,7 +35,6 @@ class PaymentPinCubit extends Cubit<PaymentPinStates> {
     cancelToken = CancelToken();
 
     final Either<Failure, Unit> result = await setPinUseCase.call(
-      accessToken: AppConstants.accessToken!,
       pin: pin,
       userId: Constants.user!.id!,
       cancelToken: cancelToken!,

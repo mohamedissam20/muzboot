@@ -27,6 +27,7 @@ import 'package:shopping/shared/methods/authentication_methods/refresh_token/dom
 import 'package:shopping/shared/methods/authentication_methods/refresh_token/domain/use_cases/refresh_token_use_case.dart';
 import 'package:shopping/shared/methods/authentication_methods/refresh_token/network/refresh_token_helper.dart';
 import 'package:shopping/user/core/app_cubit/network/like_and_unlike_helper.dart';
+import 'package:shopping/user/core/services/remote/content_type_interceptor.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/dio_pretty_logger.dart';
 import 'package:shopping/user/features/brand_items/domain/repository_abstraction/brand_items_repository_abstraction.dart';
@@ -970,6 +971,7 @@ Future<void> init() async {
     );
     dio.interceptors.addAll([
       DioPrettyLogger.interceptor,
+      ContentTypeInterceptor(),
       ExpiredTokenInterceptor(dio, () {
         sl<AppCubit>().emit(
           TokenFailedState(previousState: sl<AppCubit>().state),

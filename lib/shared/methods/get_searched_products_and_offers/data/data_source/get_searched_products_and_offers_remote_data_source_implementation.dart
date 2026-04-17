@@ -29,6 +29,7 @@ class GetSearchedProductsAndOffersRemoteDataSourceImplementation
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents:runQuery",
       cancelToken: cancelToken,
+      accessToken: UserAccessToken(),
       data: {
         "structuredQuery": {
           "from": [
@@ -90,6 +91,7 @@ class GetSearchedProductsAndOffersRemoteDataSourceImplementation
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents:runQuery",
       cancelToken: cancelToken,
+      accessToken: UserAccessToken(),
       data: {
         "structuredQuery": {
           "from": [
@@ -153,6 +155,7 @@ class GetSearchedProductsAndOffersRemoteDataSourceImplementation
     final result = await dioHelper.get(
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/$partition/$brand/${ServerEndPoints.productsCollection}/$category/${ServerEndPoints.productsCollection}/$productId",
+      accessToken: UserAccessToken(),
       cancelToken: cancelToken,
     );
 

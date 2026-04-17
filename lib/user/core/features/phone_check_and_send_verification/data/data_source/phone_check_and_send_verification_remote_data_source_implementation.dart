@@ -42,6 +42,7 @@ class PhoneCheckAndSendVerificationRemoteDataSourceImplementation
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents:runQuery",
       data: data,
+      accessToken: NoAccessToken(),
       cancelToken: cancelToken,
     );
 
@@ -75,9 +76,9 @@ class PhoneCheckAndSendVerificationRemoteDataSourceImplementation
     final Either<Failure, Response> result = await dioHelper.post(
       url: "https://mywhinlite.p.rapidapi.com/sendmsg",
       data: data,
+      accessToken: NoAccessToken(),
       options: Options(
         headers: {
-          'Content-Type': 'application/json',
           'x-rapidapi-key':
               'f2abac5799mshf94882c226b6de1p14752ejsn7531abf57720',
           'x-rapidapi-host': 'mywhinlite.p.rapidapi.com',

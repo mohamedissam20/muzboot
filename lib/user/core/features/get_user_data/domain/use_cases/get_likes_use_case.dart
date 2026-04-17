@@ -11,9 +11,14 @@ class GetLikesUseCase {
   GetLikesUseCase({required this.repoAbstraction});
 
   Future<Either<Failure, List<AddressHeadersAbstractClass>>> call({
+    required String accessToken,
     required String userId,
     required CancelToken cancelToken,
   }) {
-    return repoAbstraction.getLikes(userId: userId, cancelToken: cancelToken);
+    return repoAbstraction.getLikes(
+      accessToken: accessToken,
+      userId: userId,
+      cancelToken: cancelToken,
+    );
   }
 }

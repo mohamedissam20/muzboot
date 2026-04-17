@@ -37,7 +37,7 @@ class LoginWithEmailAndPasswordRepoImplementation
           createdId: result.createdId,
         ),
       );
-    } on Exception catch (e, st) {
+    } catch (e, st) {
       return Left(FailureMapper.fromObject(e, st));
     }
   }

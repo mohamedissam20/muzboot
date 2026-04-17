@@ -80,6 +80,7 @@ class SubmitOfferHelper {
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/${offerModel.offerPartition}/${ServerEndPoints.brandsCollection}/${offerModel.offerBrand}/${ServerEndPoints.offersCollection}",
       options: Options(headers: {"Content-Type": "application/json"}),
       queryParameters: {"documentId": offerId},
+      accessToken: SpecialAccessToken(accessToken!),
       data: data,
       cancelToken: cancelToken,
     );

@@ -84,7 +84,7 @@ class AddToCartRemoteDataSourceImplementation
     final Either<Failure, Response> response = await dioHelper.post(
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId/${ServerEndPoints.cartCollection}",
-      options: Options(headers: {"Content-Type": "application/json"}),
+      accessToken: UserAccessToken(),
       queryParameters: {"documentId": cartItemId},
       data: data,
       cancelToken: cancelToken,
@@ -137,7 +137,7 @@ class AddToCartRemoteDataSourceImplementation
     final Either<Failure, Response> response = await dioHelper.post(
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId/${ServerEndPoints.cartCollection}",
-      options: Options(headers: {"Content-Type": "application/json"}),
+      accessToken: UserAccessToken(),
       queryParameters: {"documentId": cartItemId},
       data: data,
       cancelToken: cancelToken,
@@ -216,7 +216,7 @@ class AddToCartRemoteDataSourceImplementation
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId/${ServerEndPoints.cartCollection}/$cartId",
       data: data,
-      options: Options(headers: {"Content-Type": "application/json"}),
+      accessToken: UserAccessToken(),
       queryParameters: {"updateMask.fieldPaths": CartItem.itemQuantityEndPoint},
       cancelToken: cancelToken,
     );
@@ -237,6 +237,7 @@ class AddToCartRemoteDataSourceImplementation
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents:runQuery",
       cancelToken: cancelToken,
+      accessToken: UserAccessToken(),
       data: {
         "structuredQuery": {
           "from": [
@@ -291,6 +292,7 @@ class AddToCartRemoteDataSourceImplementation
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents:runQuery",
       cancelToken: cancelToken,
+      accessToken: UserAccessToken(),
       data: {
         "structuredQuery": {
           "from": [
