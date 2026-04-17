@@ -103,7 +103,6 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
     getCategoriesCancelToken = CancelToken();
 
     final gettingCategoriesResult = await getCategoriesUseCase.call(
-      accessToken: AppConstants.accessToken,
       partitionId: partitionId,
       brandId: brandEntity.brandName,
       cancelToken: getCategoriesCancelToken!,
@@ -117,9 +116,8 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
       );
       return emit(failState(failure));
     } else {
-      final List<CategoryEntity> categoriesResult = gettingCategoriesResult.getOrElse(
-        () => throw Exception(),
-      );
+      final List<CategoryEntity> categoriesResult = gettingCategoriesResult
+          .getOrElse(() => throw Exception());
       categories = categoriesResult;
 
       Failure? failure;
@@ -179,7 +177,6 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
         getCategoriesProductsCancelToken.add(ct);
 
         final res = await getCategoryProductsUseCase.call(
-          accessToken: AppConstants.accessToken,
           partitionId: partitionId,
           brandId: brandId,
           categoryId: category.categoryId,
@@ -212,7 +209,6 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
     getBrandOffersCancelToken = CancelToken();
 
     final res = await getBrandOffersUseCase.call(
-      accessToken: AppConstants.accessToken,
       partitionId: partitionId,
       brandId: brandId,
       cancelToken: getBrandOffersCancelToken!,
@@ -253,7 +249,6 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
 
     final loadMoreCategoryProductsResult = await loadMoreCategoryProductsUseCase
         .call(
-          accessToken: AppConstants.accessToken,
           partitionId: partitionId,
           brandId: brandId,
           categoryId: categoryId,
@@ -309,7 +304,6 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
     loadMoreBrandOffersCancelToken = CancelToken();
 
     final loadMoreBrandOffersResult = await loadMoreBrandOffersUseCase.call(
-      accessToken: AppConstants.accessToken,
       partitionId: partitionId,
       brandId: brandId,
       brandOffersListLength: brandOffers.length,
@@ -399,7 +393,6 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
     );
 
     final result = await getSearchedProductsAndOffersUseCase.call(
-      accessToken: AppConstants.accessToken,
       searchText: text,
       cancelToken: getSearchedProductsAndOffersCancelToken!,
     );

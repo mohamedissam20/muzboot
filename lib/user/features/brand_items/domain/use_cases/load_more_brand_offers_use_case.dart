@@ -10,14 +10,12 @@ class LoadMoreBrandOffersUseCase {
   const LoadMoreBrandOffersUseCase({required this.repositoryAbstraction});
 
   Future<Either<Failure, OfferListAndLoadMoreEntity>> call({
-    required String? accessToken,
     required String partitionId,
     required String brandId,
     required int brandOffersListLength,
     required CancelToken cancelToken,
   }) {
     return repositoryAbstraction.loadMoreBrandOffers(
-      accessToken: accessToken,
       partitionId: partitionId,
       brandId: brandId,
       brandOffersListLength: brandOffersListLength,

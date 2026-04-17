@@ -10,13 +10,11 @@ class GetCategoriesUseCase {
   const GetCategoriesUseCase({required this.repositoryAbstraction});
 
   Future<Either<Failure, List<CategoryEntity>>> call({
-    required String? accessToken,
     required String partitionId,
     required String brandId,
     required CancelToken cancelToken,
   }) {
     return repositoryAbstraction.getCategories(
-      accessToken: accessToken,
       partitionId: partitionId,
       brandId: brandId,
       cancelToken: cancelToken,

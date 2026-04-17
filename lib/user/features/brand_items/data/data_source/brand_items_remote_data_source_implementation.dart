@@ -1,7 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/shared/app_constants.dart';
-import 'package:shopping/shared/failures/dio_failures.dart';
 import 'package:shopping/shared/failures/failures.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_model.dart';
 import 'package:shopping/user/core/features/item/data/models/product_models/product_model.dart';
@@ -13,11 +12,9 @@ import 'package:shopping/user/core/services/remote/server_end_points.dart';
 import 'package:shopping/user/features/brand_items/data/data_source/brand_items_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/brand_items/data/models/category_model.dart';
 
-import '../../../../../shared/failures/failure_abstract_class.dart';
 import '../../../../../shared/failures/failure_mapper.dart';
 import '../../domain/entities/offer_list_and_load_more_entity.dart';
 import '../../domain/entities/product_list_and_load_more_entity.dart';
-import '../../network/brand_items_helper.dart';
 
 class BrandItemsRemoteDataSourceImplementation
     extends BrandItemsRemoteDataSourceAbstraction {
@@ -279,28 +276,39 @@ class BrandItemsRemoteDataSourceImplementation
 
   @override
   Future<List<CategoryModel>> getCategories({
-    required String? accessToken,
     required String partitionId,
     required String brandId,
     required CancelToken cancelToken,
   }) async {
-    final Either<Failure, List<CategoryModel>> result = await brandItemsHelper
-        .getCategories(
-          accessToken: accessToken,
-          partitionId: partitionId,
-          brandId: brandId,
-          cancelToken: cancelToken,
-        );
+    final Either<Failure, Response> result = await dioHelper.get(
+      url:
+          "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/$partitionId/${ServerEndPoints.brandsCollection}/$brandId/${ServerEndPoints.categoriesCollection}",
+      accessToken: UserAccessToken(),
+      cancelToken: cancelToken,
+    );
 
     return result.fold(
       (Failure failure) => throw FailureMapper.toException(failure),
-      (List<CategoryModel> categories) => categories,
+      (Response response) {
+        List categories = response.data["documents"] ?? [];
+        List<CategoryModel> finalCategories = categories.map((category) {
+          final Map<String, dynamic> docFields = category['fields'];
+          final Map<String, dynamic> normalMapValues = docFields.map(
+            (String k, v) =>
+                MapEntry(k.toString(), dioHelper.fromFirestoreValue(v)),
+          );
+          return CategoryModel.fromJson(
+            normalMapValues[ProductModel.productCategoryEndPoint],
+          );
+        }).toList();
+
+        return finalCategories;
+      },
     );
   }
 
   @override
   Future<OfferListAndLoadMoreEntity> getBrandOffers({
-    required String? accessToken,
     required String partitionId,
     required String brandId,
     required CancelToken cancelToken,
@@ -319,11 +327,9 @@ class BrandItemsRemoteDataSourceImplementation
         int fetchCount = documents.length >= 10 ? 10 : documents.length;
 
         if (fetchCount == 0) {
-          return Right(
-            OfferListAndLoadMoreEntity(
-              offers: [],
-              loadMoreButtonStatus: HideButton(),
-            ),
+          return OfferListAndLoadMoreEntity(
+            offers: [],
+            loadMoreButtonStatus: HideButton(),
           );
         }
 
@@ -340,8 +346,7 @@ class BrandItemsRemoteDataSourceImplementation
                 final List<OfferProductWithRealProductsValues?> realProducts =
                     await Future.wait(
                       offer.offerProducts.map((op) async {
-                        final ProductModel product = await _fetchProduct(
-                          accessToken: accessToken,
+                        final ProductModel? product = await _fetchProduct(
                           partition:
                               op.productAddressHeadersEntity.productPartition,
                           brand: op.productAddressHeadersEntity.productBrand,
@@ -350,6 +355,8 @@ class BrandItemsRemoteDataSourceImplementation
                           productId: op.productAddressHeadersEntity.productId,
                           cancelToken: cancelToken,
                         );
+
+                        if (product == null) return null;
 
                         return OfferProductWithRealProductsValues(
                           offerProduct: product.copyWith(

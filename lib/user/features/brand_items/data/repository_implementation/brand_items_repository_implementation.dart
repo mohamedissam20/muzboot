@@ -22,7 +22,6 @@ class BrandItemsRepositoryImplementation
   @override
   Future<Either<Failure, ProductListAndLoadMoreEntity>>
   loadMoreCategoryProducts({
-    required String? accessToken,
     required String partitionId,
     required String brandId,
     required String categoryId,
@@ -32,7 +31,6 @@ class BrandItemsRepositoryImplementation
     try {
       final ProductListAndLoadMoreEntity result =
           await brandItemsRemoteDataSourceAbstraction.loadMoreCategoryProducts(
-            accessToken: accessToken,
             partitionId: partitionId,
             brandId: brandId,
             categoryId: categoryId,
@@ -47,7 +45,6 @@ class BrandItemsRepositoryImplementation
 
   @override
   Future<Either<Failure, OfferListAndLoadMoreEntity>> loadMoreBrandOffers({
-    required String? accessToken,
     required String partitionId,
     required String brandId,
     required int brandOffersListLength,
@@ -56,7 +53,6 @@ class BrandItemsRepositoryImplementation
     try {
       final OfferListAndLoadMoreEntity result =
           await brandItemsRemoteDataSourceAbstraction.loadMoreBrandOffers(
-            accessToken: accessToken,
             partitionId: partitionId,
             brandId: brandId,
             brandOffersListLength: brandOffersListLength,
@@ -70,7 +66,6 @@ class BrandItemsRepositoryImplementation
 
   @override
   Future<Either<Failure, ProductListAndLoadMoreEntity>> getCategoryProducts({
-    required String? accessToken,
     required String partitionId,
     required String brandId,
     required String categoryId,
@@ -79,7 +74,6 @@ class BrandItemsRepositoryImplementation
     try {
       final ProductListAndLoadMoreEntity result =
           await brandItemsRemoteDataSourceAbstraction.getCategoryProducts(
-            accessToken: accessToken,
             partitionId: partitionId,
             brandId: brandId,
             categoryId: categoryId,
@@ -93,7 +87,6 @@ class BrandItemsRepositoryImplementation
 
   @override
   Future<Either<Failure, List<CategoryEntity>>> getCategories({
-    required String? accessToken,
     required String partitionId,
     required String brandId,
     required CancelToken cancelToken,
@@ -101,7 +94,6 @@ class BrandItemsRepositoryImplementation
     try {
       final List<CategoryModel> result =
           await brandItemsRemoteDataSourceAbstraction.getCategories(
-            accessToken: accessToken,
             partitionId: partitionId,
             brandId: brandId,
             cancelToken: cancelToken,
@@ -125,7 +117,6 @@ class BrandItemsRepositoryImplementation
 
   @override
   Future<Either<Failure, OfferListAndLoadMoreEntity>> getBrandOffers({
-    required String? accessToken,
     required String partitionId,
     required String brandId,
     required CancelToken cancelToken,
@@ -133,7 +124,6 @@ class BrandItemsRepositoryImplementation
     try {
       final OfferListAndLoadMoreEntity result =
           await brandItemsRemoteDataSourceAbstraction.getBrandOffers(
-            accessToken: accessToken,
             partitionId: partitionId,
             brandId: brandId,
             cancelToken: cancelToken,

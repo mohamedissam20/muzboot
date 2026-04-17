@@ -10,7 +10,6 @@ class LoadMoreCategoryProductsUseCase {
   const LoadMoreCategoryProductsUseCase({required this.repositoryAbstraction});
 
   Future<Either<Failure, ProductListAndLoadMoreEntity>> call({
-    required String? accessToken,
     required String partitionId,
     required String brandId,
     required String categoryId,
@@ -18,7 +17,6 @@ class LoadMoreCategoryProductsUseCase {
     required CancelToken cancelToken,
   }) {
     return repositoryAbstraction.loadMoreCategoryProducts(
-      accessToken: accessToken,
       partitionId: partitionId,
       brandId: brandId,
       categoryId: categoryId,

@@ -9,13 +9,11 @@ class GetBrandOffersUseCase {
   const GetBrandOffersUseCase({required this.repositoryAbstraction});
 
   Future<Either<Failure, OfferListAndLoadMoreEntity>> call({
-    required String? accessToken,
     required String partitionId,
     required String brandId,
     required CancelToken cancelToken,
   }) {
     return repositoryAbstraction.getBrandOffers(
-      accessToken: accessToken,
       partitionId: partitionId,
       brandId: brandId,
       cancelToken: cancelToken,
