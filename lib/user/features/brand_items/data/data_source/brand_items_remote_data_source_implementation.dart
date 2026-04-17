@@ -22,38 +22,6 @@ class BrandItemsRemoteDataSourceImplementation
 
   BrandItemsRemoteDataSourceImplementation({required this.dioHelper});
 
-  Future<ProductModel?> _fetchProduct({
-    required String partition,
-    required String brand,
-    required String category,
-    required String productId,
-    required CancelToken cancelToken,
-  }) async {
-    final Either<Failure, Response> result = await dioHelper.get(
-      url:
-          "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/$partition/$brand/${ServerEndPoints.productsCollection}/$category/${ServerEndPoints.productsCollection}/$productId",
-      accessToken: UserAccessToken(),
-      cancelToken: cancelToken,
-    );
-
-    return result.fold(
-      (Failure failure) {
-        if (failure.isRetryable) {
-          throw FailureMapper.toException(failure);
-        }
-        return null;
-      },
-      (Response response) {
-        final fields = response.data["fields"] as Map<String, dynamic>;
-        return ProductModel.fromJson(
-          fields.map(
-            (k, v) => MapEntry(k.toString(), dioHelper.fromFirestoreValue(v)),
-          ),
-        );
-      },
-    );
-  }
-
   @override
   Future<ProductListAndLoadMoreEntity> loadMoreCategoryProducts({
     required String partitionId,
@@ -160,7 +128,7 @@ class BrandItemsRemoteDataSourceImplementation
             final List<OfferProductWithRealProductsValues?> realProducts =
                 await Future.wait(
                   offer.offerProducts.map((op) async {
-                    final ProductModel? product = await _fetchProduct(
+                    final ProductModel? product = await dioHelper.fetchProduct(
                       partition:
                           op.productAddressHeadersEntity.productPartition,
                       brand: op.productAddressHeadersEntity.productBrand,
@@ -343,30 +311,29 @@ class BrandItemsRemoteDataSourceImplementation
                 );
                 final OfferModel offer = OfferModel.fromJson(normalMapValues);
 
-                final List<OfferProductWithRealProductsValues?> realProducts =
-                    await Future.wait(
-                      offer.offerProducts.map((op) async {
-                        final ProductModel? product = await _fetchProduct(
-                          partition:
-                              op.productAddressHeadersEntity.productPartition,
-                          brand: op.productAddressHeadersEntity.productBrand,
-                          category:
-                              op.productAddressHeadersEntity.productCategory,
-                          productId: op.productAddressHeadersEntity.productId,
-                          cancelToken: cancelToken,
-                        );
-
-                        if (product == null) return null;
-
-                        return OfferProductWithRealProductsValues(
-                          offerProduct: product.copyWith(
-                            productSpecifies: op.productSpecifies,
-                            productAdditions: op.productAdditions,
-                          ),
-                          offerProductOfferPieces: op.offerProductOfferPieces,
-                        );
-                      }),
+                final List<OfferProductWithRealProductsValues?>
+                realProducts = await Future.wait(
+                  offer.offerProducts.map((op) async {
+                    final ProductModel? product = await dioHelper.fetchProduct(
+                      partition:
+                          op.productAddressHeadersEntity.productPartition,
+                      brand: op.productAddressHeadersEntity.productBrand,
+                      category: op.productAddressHeadersEntity.productCategory,
+                      productId: op.productAddressHeadersEntity.productId,
+                      cancelToken: cancelToken,
                     );
+
+                    if (product == null) return null;
+
+                    return OfferProductWithRealProductsValues(
+                      offerProduct: product.copyWith(
+                        productSpecifies: op.productSpecifies,
+                        productAdditions: op.productAdditions,
+                      ),
+                      offerProductOfferPieces: op.offerProductOfferPieces,
+                    );
+                  }),
+                );
 
                 final cleanedProducts = realProducts
                     .whereType<OfferProductWithRealProductsValues>()

@@ -8,7 +8,9 @@ import 'package:shopping/shared/failures/failure_mapper.dart';
 import 'dart:io';
 
 import 'package:mime/mime.dart';
+import 'package:shopping/shared/failures/failures.dart';
 import 'package:shopping/shared/shared_entities_and_models/login_or_sign_up/login_or_sign_up_result_model.dart';
+import 'package:shopping/user/core/features/item/data/models/product_models/product_model.dart';
 import 'package:shopping/user/core/services/remote/secure_api_keys.dart';
 
 import 'server_end_points.dart';
@@ -415,5 +417,36 @@ class DioHelper {
     } catch (e, st) {
       return Left(FailureMapper.fromObject(e, st));
     }
+  }
+
+  Future<ProductModel?> fetchProduct({
+    required String partition,
+    required String brand,
+    required String category,
+    required String productId,
+    required CancelToken cancelToken,
+  }) async {
+    final result = await get(
+      url:
+          "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/$partition/$brand/${ServerEndPoints.productsCollection}/$category/${ServerEndPoints.productsCollection}/$productId",
+      accessToken: UserAccessToken(),
+      cancelToken: cancelToken,
+    );
+
+    return result.fold(
+      (Failure failure) {
+        if (failure.isRetryable) {
+          throw FailureMapper.toException(failure);
+        }
+        return null;
+      },
+      (response) {
+        final fields = response.data["fields"] as Map<String, dynamic>;
+        final normalMapValues = fields.map(
+          (k, v) => MapEntry(k, fromFirestoreValue(v)),
+        );
+        return ProductModel.fromJson(normalMapValues);
+      },
+    );
   }
 }

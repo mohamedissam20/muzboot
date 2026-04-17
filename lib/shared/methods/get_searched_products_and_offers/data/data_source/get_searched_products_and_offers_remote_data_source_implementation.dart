@@ -2,9 +2,9 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/failures/failure_mapper.dart';
+import 'package:shopping/shared/failures/failures.dart';
 import 'package:shopping/shared/methods/get_searched_products_and_offers/data/data_source/get_searched_products_and_offers_remote_data_source_abstraction.dart';
 import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
-import 'package:shopping/shared/failures/dio_failures.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_model.dart';
@@ -21,7 +21,7 @@ class GetSearchedProductsAndOffersRemoteDataSourceImplementation
     required this.dioHelper,
   });
 
-  Future<Either<Failure, List<ProductModel>>> _searchProducts({
+  Future<List<ProductModel>> _searchProducts({
     required String searchText,
     required CancelToken cancelToken,
   }) async {
@@ -69,21 +69,21 @@ class GetSearchedProductsAndOffersRemoteDataSourceImplementation
       },
     );
 
-    return result.fold((failure) => Left(failure), (response) {
+    return result.fold((failure) => throw FailureMapper.toException(failure), (
+      response,
+    ) {
       final List data = (response.data is List) ? response.data : [];
-      return Right(
-        data.where((e) => e["document"] != null).map<ProductModel>((e) {
-          final fields = e["document"]["fields"] as Map<String, dynamic>;
-          final normalMapValues = fields.map(
-            (k, v) => MapEntry(k, dioHelper.fromFirestoreValue(v)),
-          );
-          return ProductModel.fromJson(normalMapValues);
-        }).toList(),
-      );
+      return data.where((e) => e["document"] != null).map<ProductModel>((e) {
+        final fields = e["document"]["fields"] as Map<String, dynamic>;
+        final normalMapValues = fields.map(
+          (k, v) => MapEntry(k, dioHelper.fromFirestoreValue(v)),
+        );
+        return ProductModel.fromJson(normalMapValues);
+      }).toList();
     });
   }
 
-  Future<Either<Failure, List<OfferModel>>> _searchOffers({
+  Future<List<OfferModel>> _searchOffers({
     required String searchText,
     required CancelToken cancelToken,
   }) async {
@@ -131,40 +131,17 @@ class GetSearchedProductsAndOffersRemoteDataSourceImplementation
       },
     );
 
-    return result.fold((failure) => Left(failure), (response) {
+    return result.fold((failure) => throw FailureMapper.toException(failure), (
+      response,
+    ) {
       final List data = (response.data is List) ? response.data : [];
-      return Right(
-        data.where((e) => e["document"] != null).map<OfferModel>((e) {
-          final fields = e["document"]["fields"] as Map<String, dynamic>;
-          final normalMapValues = fields.map(
-            (k, v) => MapEntry(k, dioHelper.fromFirestoreValue(v)),
-          );
-          return OfferModel.fromJson(normalMapValues);
-        }).toList(),
-      );
-    });
-  }
-
-  Future<Either<Failure, ProductModel>> _fetchProduct({
-    required String partition,
-    required String brand,
-    required String category,
-    required String productId,
-    required CancelToken cancelToken,
-  }) async {
-    final result = await dioHelper.get(
-      url:
-          "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/$partition/$brand/${ServerEndPoints.productsCollection}/$category/${ServerEndPoints.productsCollection}/$productId",
-      accessToken: UserAccessToken(),
-      cancelToken: cancelToken,
-    );
-
-    return result.fold((failure) => Left(failure), (response) {
-      final fields = response.data["fields"] as Map<String, dynamic>;
-      final normalMapValues = fields.map(
-        (k, v) => MapEntry(k, dioHelper.fromFirestoreValue(v)),
-      );
-      return Right(ProductModel.fromJson(normalMapValues));
+      return data.where((e) => e["document"] != null).map<OfferModel>((e) {
+        final fields = e["document"]["fields"] as Map<String, dynamic>;
+        final normalMapValues = fields.map(
+          (k, v) => MapEntry(k, dioHelper.fromFirestoreValue(v)),
+        );
+        return OfferModel.fromJson(normalMapValues);
+      }).toList();
     });
   }
 
@@ -194,47 +171,32 @@ class GetSearchedProductsAndOffersRemoteDataSourceImplementation
                 .map((p) => ProductWithRealValues(productEntity: p))
                 .toList();
 
-            // --- Map offers → OfferWithRealProductsValues (nested fetch) ---
-            Failure? firstHydrationFailure;
-
             final List<RealValuesAbstractClass?> offerItems = await Future.wait(
               offers.map((offer) async {
-                if (firstHydrationFailure != null) return null;
+                final List<OfferProductWithRealProductsValues?> realProducts =
+                    await Future.wait(
+                      offer.offerProducts.map((op) async {
+                        final productResult = await dioHelper.fetchProduct(
+                          partition:
+                              op.productAddressHeadersEntity.productPartition,
+                          brand: op.productAddressHeadersEntity.productBrand,
+                          category:
+                              op.productAddressHeadersEntity.productCategory,
+                          productId: op.productAddressHeadersEntity.productId,
+                          cancelToken: cancelToken,
+                        );
 
-                final List<OfferProductWithRealProductsValues?>
-                realProducts = await Future.wait(
-                  offer.offerProducts.map((op) async {
-                    if (firstHydrationFailure != null) return null;
+                        if (productResult == null) return null;
 
-                    final productResult = await _fetchProduct(
-                      partition:
-                          op.productAddressHeadersEntity.productPartition,
-                      brand: op.productAddressHeadersEntity.productBrand,
-                      category: op.productAddressHeadersEntity.productCategory,
-                      productId: op.productAddressHeadersEntity.productId,
-                      cancelToken: cancelToken,
-                    );
-
-                    return productResult.fold(
-                      (failure) {
-                        if (failure is DocumentNotFoundFailure) return null;
-                        firstHydrationFailure ??= failure;
-                        return null;
-                      },
-                      (product) {
                         return OfferProductWithRealProductsValues(
-                          offerProduct: product.copyWith(
+                          offerProduct: productResult.copyWith(
                             productSpecifies: op.productSpecifies,
                             productAdditions: op.productAdditions,
                           ),
                           offerProductOfferPieces: op.offerProductOfferPieces,
                         );
-                      },
+                      }),
                     );
-                  }),
-                );
-
-                if (firstHydrationFailure != null) return null;
 
                 final cleanedProducts = realProducts
                     .whereType<OfferProductWithRealProductsValues>()
@@ -256,10 +218,6 @@ class GetSearchedProductsAndOffersRemoteDataSourceImplementation
                 );
               }),
             );
-
-            if (firstHydrationFailure != null) {
-              return throw FailureMapper.toException(firstHydrationFailure!);
-            }
 
             final List<RealValuesAbstractClass> all = [
               ...productItems,
