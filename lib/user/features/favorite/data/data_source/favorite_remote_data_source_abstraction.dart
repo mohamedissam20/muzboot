@@ -9,18 +9,15 @@ import '../../../../core/features/item/domain/entities/abstract_classes/address_
 
 abstract class FavoriteRemoteDataSourceAbstraction {
   Future<Unit> deleteFakeLike({
-    required String accessToken,
     required String userId,
     required AddressHeadersAbstractClass addressHeaders,
     required CancelToken cancelToken,
   });
   Future<ProductWithRealValues> getProduct({
-    required String? accessToken,
     required ProductAddressHeadersModel productAddressHeadersModel,
     required CancelToken cancelToken,
   });
   Future<OfferWithRealProductsValues> getOffer({
-    required String? accessToken,
     required OfferAddressHeadersModel offerAddressHeadersModel,
     required CancelToken cancelToken,
   });

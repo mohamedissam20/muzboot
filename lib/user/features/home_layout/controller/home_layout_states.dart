@@ -1,5 +1,4 @@
 import 'package:equatable/equatable.dart';
-import 'package:shopping/user/core/utils/constants.dart';
 
 import '../../../core/utils/app_constants.dart';
 
@@ -25,10 +24,10 @@ class HomeLayoutStates extends Equatable {
   factory HomeLayoutStates.initial() {
     return HomeLayoutStates(
       loadingState: SuccessfulLoading(),
-      image: Constants.user?.image,
-      firstname: Constants.user?.firstname,
-      lastname: Constants.user?.lastname,
-      writtenLocation: Constants.user?.writtenLocation,
+      image: AppConstants.user?.image,
+      firstname: AppConstants.user?.firstname,
+      lastname: AppConstants.user?.lastname,
+      writtenLocation: AppConstants.user?.writtenLocation,
       logOuting: false,
     );
   }

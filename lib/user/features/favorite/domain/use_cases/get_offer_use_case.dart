@@ -10,12 +10,10 @@ class GetOfferUseCase {
   const GetOfferUseCase({required this.repositoryAbstraction});
 
   Future<Either<Failure, OfferWithRealProductsValues>> call({
-    required String? accessToken,
     required OfferAddressHeadersEntity offerAddressHeadersEntity,
     required CancelToken cancelToken,
   }) {
     return repositoryAbstraction.getOffer(
-      accessToken: accessToken,
       offerAddressHeadersEntity: offerAddressHeadersEntity,
       cancelToken: cancelToken,
     );

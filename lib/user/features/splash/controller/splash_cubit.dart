@@ -4,7 +4,6 @@ import 'package:shopping/user/core/failures/dio_failures.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/authentication/remind_me/domain/use_cases/refresh_token_use_case.dart';
-import 'package:shopping/user/core/utils/constants.dart';
 import 'package:shopping/user/features/splash/controller/splash_states.dart';
 
 import '../../../core/features/user_data/domain/use_cases/get_likes_use_case.dart';
@@ -43,8 +42,8 @@ class SplashCubit extends Cubit<SplashStates> {
     await Future.delayed(const Duration(seconds: 3));
 
     /// 1️⃣ Check onboarding skip
-    final onBoardingResult = Constants.cacheHelper.getData(
-      key: Constants.cacheHelper.onBoardingSkipKey,
+    final onBoardingResult = AppConstants.cacheHelper.getData(
+      key: AppConstants.cacheHelper.onBoardingSkipKey,
     );
 
     if (onBoardingResult.isLeft()) {
@@ -54,8 +53,8 @@ class SplashCubit extends Cubit<SplashStates> {
     }
 
     /// 2️⃣ Get cached refresh token
-    final refreshTokenResult = await Constants.secureStorageHelper.getData(
-      key: Constants.secureStorageHelper.refreshTokenEndPoint,
+    final refreshTokenResult = await AppConstants.secureStorageHelper.getData(
+      key: AppConstants.secureStorageHelper.refreshTokenEndPoint,
     );
 
     if (refreshTokenResult.isLeft()) {
@@ -67,8 +66,8 @@ class SplashCubit extends Cubit<SplashStates> {
     final refreshToken = refreshTokenResult.getOrElse(() => '');
     AppConstants.refreshToken = refreshToken;
 
-    final isLoggedInResult = Constants.cacheHelper.getData(
-      key: Constants.cacheHelper.isLoggedIn,
+    final isLoggedInResult = AppConstants.cacheHelper.getData(
+      key: AppConstants.cacheHelper.isLoggedIn,
     );
 
     final bool isLoggedIn = isLoggedInResult.fold((_) => false, (_) => true);
@@ -131,7 +130,7 @@ class SplashCubit extends Cubit<SplashStates> {
     }
 
     final userEntity = getUserResult.getOrElse(() => throw Exception());
-    Constants.user = userEntity;
+    AppConstants.user = userEntity;
     print("userEntity: $userEntity");
 
     /// =========================================================
@@ -158,7 +157,9 @@ class SplashCubit extends Cubit<SplashStates> {
     }
 
     final likes = getLikesResult.getOrElse(() => []);
-    Constants.appCubit.emit(Constants.appCubit.state.copyWith(likes: likes));
+    AppConstants.appCubit.emit(
+      AppConstants.appCubit.state.copyWith(likes: likes),
+    );
 
     /// 8️⃣ Navigate Home
 

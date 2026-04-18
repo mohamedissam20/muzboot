@@ -6,15 +6,12 @@ import '../models/partition_model.dart';
 
 abstract class HomeRemoteDataSourceAbstraction {
   Future<List<BannersWithRealOfferValues>> getBanners({
-    required String? accessToken,
     required CancelToken cancelToken,
   });
   Future<List<RealValuesAbstractClass>> getTopRated({
-    required String? accessToken,
     required CancelToken cancelToken,
   });
   Future<List<PartitionModel>> getPartitions({
-    required String? accessToken,
     required CancelToken cancelToken,
   });
 }

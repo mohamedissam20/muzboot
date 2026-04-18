@@ -7,7 +7,6 @@ import 'package:shopping/user/features/authentication/remind_me/domain/use_cases
 import 'package:shopping/user/features/home_layout/controller/home_layout_states.dart';
 
 import '../../../core/utils/app_constants.dart';
-import '../../../core/utils/constants.dart';
 import '../../../core/features/user_data/domain/use_cases/get_likes_use_case.dart';
 import '../../../core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
 
@@ -47,7 +46,7 @@ class HomeLayoutCubit extends Cubit<HomeLayoutStates> {
   bool guestMode = false;
 
   Future<void> retry({required bool isGuestMode}) async {
-    if (Constants.user != null) {
+    if (AppConstants.user != null) {
       return;
     }
 
@@ -99,7 +98,7 @@ class HomeLayoutCubit extends Cubit<HomeLayoutStates> {
     }
 
     final userEntity = getUserResult.getOrElse(() => throw Exception());
-    Constants.user = userEntity;
+    AppConstants.user = userEntity;
 
     /// =========================================================
     /// 7️⃣ Get Likes
@@ -120,7 +119,9 @@ class HomeLayoutCubit extends Cubit<HomeLayoutStates> {
     }
 
     final likes = getLikesResult.getOrElse(() => []);
-    Constants.appCubit.emit(Constants.appCubit.state.copyWith(likes: likes));
+    AppConstants.appCubit.emit(
+      AppConstants.appCubit.state.copyWith(likes: likes),
+    );
 
     emit(
       state.copyWith(
@@ -137,7 +138,7 @@ class HomeLayoutCubit extends Cubit<HomeLayoutStates> {
     required String writtenLocation,
     required LatLng latLng,
   }) {
-    Constants.user = Constants.user!.copyWith(
+    AppConstants.user = AppConstants.user!.copyWith(
       writtenLocation: writtenLocation,
       lat: latLng.latitude,
       lng: latLng.longitude,

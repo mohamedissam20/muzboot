@@ -8,12 +8,10 @@ class RemoveItemFromCartUseCase {
   final CartRepositoryAbstraction repositoryAbstraction;
   const RemoveItemFromCartUseCase({required this.repositoryAbstraction});
   Future<Either<Failure, Unit>> call({
-    required String accessToken,
     required String userId,
     required String itemId,
     required CancelToken cancelToken,
   }) => repositoryAbstraction.removeItemFromCart(
-    accessToken: accessToken,
     userId: userId,
     itemId: itemId,
     cancelToken: cancelToken,

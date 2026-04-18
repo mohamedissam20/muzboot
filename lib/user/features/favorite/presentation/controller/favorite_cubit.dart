@@ -1,15 +1,14 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/user/core/utils/constants.dart';
 import 'package:shopping/user/core/failures/dio_failures.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_with_real_products_values.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
+import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/favorite/domain/use_cases/delete_fake_like_use_case.dart';
 import 'package:shopping/user/features/favorite/domain/use_cases/get_offer_use_case.dart';
 import 'package:shopping/user/features/favorite/domain/use_cases/get_product_use_case.dart';
 
-import '../../../../core/utils/app_constants.dart';
 import '../../../../core/failures/failure_abstract_class.dart';
 import '../../../../core/features/item/domain/entities/offer_entities/offer_address_headers_entity.dart';
 import '../../../../core/features/item/domain/entities/offer_entities/product_address_headers_entity.dart';
@@ -46,7 +45,7 @@ class FavoriteCubit extends Cubit<FavoriteStates> {
 
   int fake = 0;
   Future<void> getLikedItems() async {
-    if (Constants.user == null) {
+    if (AppConstants.user == null) {
       return emit(
         state.copyWith(
           loadingState: SuccessfulLoading(),
@@ -65,24 +64,24 @@ class FavoriteCubit extends Cubit<FavoriteStates> {
     bool? show;
 
     Failure? anyFailure;
-    if (Constants.appCubit.state.likes.isNotEmpty) {
-      int x = Constants.appCubit.state.likes.length >= 10
+    if (AppConstants.appCubit.state.likes.isNotEmpty) {
+      int x = AppConstants.appCubit.state.likes.length >= 10
           ? 10
-          : Constants.appCubit.state.likes.length;
+          : AppConstants.appCubit.state.likes.length;
       List<int> fakeLikes = [];
       List<RealValuesAbstractClass> productsAndOffersTemp = [];
       for (int i = 0; i < x; i++) {
-        if (Constants.appCubit.state.likes[productsAndOffersTemp.length + fake]
+        if (AppConstants.appCubit.state.likes[productsAndOffersTemp.length +
+                fake]
             is OfferAddressHeadersEntity) {
           final OfferAddressHeadersEntity theLikedOffer =
-              Constants.appCubit.state.likes[productsAndOffersTemp.length +
+              AppConstants.appCubit.state.likes[productsAndOffersTemp.length +
                       fake]
                   as OfferAddressHeadersEntity;
           getOfferCancelToken?.cancel();
           getOfferCancelToken = CancelToken();
           final Either<Failure, OfferWithRealProductsValues> getOfferResult =
               await getOfferUseCase.call(
-                accessToken: AppConstants.accessToken!,
                 offerAddressHeadersEntity: theLikedOffer,
                 cancelToken: getOfferCancelToken!,
               );
@@ -95,8 +94,7 @@ class FavoriteCubit extends Cubit<FavoriteStates> {
 
                 final Either<Failure, Unit> deleteFakeLikeResult =
                     await deleteFakeLikeUseCase.call(
-                      accessToken: AppConstants.accessToken!,
-                      userId: Constants.user!.id!,
+                      userId: AppConstants.user!.id!,
                       addressHeaders: theLikedOffer,
                       cancelToken: deleteFakeLikeCancelToken!,
                     );
@@ -129,10 +127,10 @@ class FavoriteCubit extends Cubit<FavoriteStates> {
             },
           );
 
-          if (Constants.appCubit.state.likes.length ==
+          if (AppConstants.appCubit.state.likes.length ==
                   productsAndOffersTemp.length + fake ||
               i == x - 1) {
-            if (Constants.appCubit.state.likes.length ==
+            if (AppConstants.appCubit.state.likes.length ==
                 productsAndOffersTemp.length + fake) {
               show = false;
             } else {
@@ -142,7 +140,7 @@ class FavoriteCubit extends Cubit<FavoriteStates> {
           }
         } else {
           final ProductAddressHeadersEntity theLikedProduct =
-              Constants.appCubit.state.likes[productsAndOffersTemp.length +
+              AppConstants.appCubit.state.likes[productsAndOffersTemp.length +
                       fake]
                   as ProductAddressHeadersEntity;
 
@@ -151,7 +149,6 @@ class FavoriteCubit extends Cubit<FavoriteStates> {
 
           final Either<Failure, ProductWithRealValues> getProductResult =
               await getProductUseCase.call(
-                accessToken: AppConstants.accessToken!,
                 productAddressHeadersEntity: theLikedProduct,
                 cancelToken: getProductCancelToken!,
               );
@@ -164,8 +161,7 @@ class FavoriteCubit extends Cubit<FavoriteStates> {
 
                 final Either<Failure, Unit> deleteFakeLikeResult =
                     await deleteFakeLikeUseCase.call(
-                      accessToken: AppConstants.accessToken!,
-                      userId: Constants.user!.id!,
+                      userId: AppConstants.user!.id!,
                       addressHeaders: theLikedProduct,
                       cancelToken: deleteFakeLikeCancelToken!,
                     );
@@ -196,10 +192,10 @@ class FavoriteCubit extends Cubit<FavoriteStates> {
               productsAndOffersTemp.add(product);
             },
           );
-          if (Constants.appCubit.state.likes.length ==
+          if (AppConstants.appCubit.state.likes.length ==
                   productsAndOffersTemp.length + fake ||
               i == x - 1) {
-            if (Constants.appCubit.state.likes.length ==
+            if (AppConstants.appCubit.state.likes.length ==
                 productsAndOffersTemp.length + fake) {
               show = false;
             } else {
@@ -216,11 +212,13 @@ class FavoriteCubit extends Cubit<FavoriteStates> {
         );
       } else {
         for (int fakeLike in fakeLikes) {
-          Constants.appCubit.state.likes.removeAt(fakeLike);
+          AppConstants.appCubit.state.likes.removeAt(fakeLike);
         }
 
-        Constants.appCubit.emit(
-          Constants.appCubit.state.copyWith(likedItems: productsAndOffersTemp),
+        AppConstants.appCubit.emit(
+          AppConstants.appCubit.state.copyWith(
+            likedItems: productsAndOffersTemp,
+          ),
         );
 
         emit(
@@ -246,32 +244,34 @@ class FavoriteCubit extends Cubit<FavoriteStates> {
 
     Failure? anyFailure;
     List<RealValuesAbstractClass> likedItemOperatingList =
-        List<RealValuesAbstractClass>.from(Constants.appCubit.state.likedItems);
+        List<RealValuesAbstractClass>.from(
+          AppConstants.appCubit.state.likedItems,
+        );
 
-    if (Constants.appCubit.state.likes.isNotEmpty) {
+    if (AppConstants.appCubit.state.likes.isNotEmpty) {
       int x =
-          (Constants.appCubit.state.likes.length -
+          (AppConstants.appCubit.state.likes.length -
                   likedItemOperatingList.length >=
               10)
           ? 10
-          : (Constants.appCubit.state.likes.length -
+          : (AppConstants.appCubit.state.likes.length -
                 likedItemOperatingList.length);
-      if (x == 0 && Constants.appCubit.state.likes.isNotEmpty) {
+      if (x == 0 && AppConstants.appCubit.state.likes.isNotEmpty) {
         return emit(state.copyWith(loadMoreButtonStatus: HideButton()));
       }
       List<int> fakeLikes = [];
       for (int i = 0; i < x; i++) {
-        if (Constants.appCubit.state.likes[likedItemOperatingList.length + fake]
+        if (AppConstants.appCubit.state.likes[likedItemOperatingList.length +
+                fake]
             is OfferAddressHeadersEntity) {
           final OfferAddressHeadersEntity theLikedOffer =
-              Constants.appCubit.state.likes[likedItemOperatingList.length +
+              AppConstants.appCubit.state.likes[likedItemOperatingList.length +
                       fake]
                   as OfferAddressHeadersEntity;
           getOfferCancelToken?.cancel();
           getOfferCancelToken = CancelToken();
           final Either<Failure, OfferWithRealProductsValues> getOfferResult =
               await getOfferUseCase.call(
-                accessToken: AppConstants.accessToken!,
                 offerAddressHeadersEntity: theLikedOffer,
                 cancelToken: getOfferCancelToken!,
               );
@@ -284,8 +284,7 @@ class FavoriteCubit extends Cubit<FavoriteStates> {
 
                 final Either<Failure, Unit> deleteFakeLikeResult =
                     await deleteFakeLikeUseCase.call(
-                      accessToken: AppConstants.accessToken!,
-                      userId: Constants.user!.id!,
+                      userId: AppConstants.user!.id!,
                       addressHeaders: theLikedOffer,
                       cancelToken: deleteFakeLikeCancelToken!,
                     );
@@ -319,10 +318,10 @@ class FavoriteCubit extends Cubit<FavoriteStates> {
             },
           );
 
-          if (Constants.appCubit.state.likes.length ==
+          if (AppConstants.appCubit.state.likes.length ==
                   likedItemOperatingList.length + fake ||
               i == x - 1) {
-            if (Constants.appCubit.state.likes.length ==
+            if (AppConstants.appCubit.state.likes.length ==
                 likedItemOperatingList.length + fake) {
               show = false;
             } else {
@@ -332,7 +331,7 @@ class FavoriteCubit extends Cubit<FavoriteStates> {
           }
         } else {
           final ProductAddressHeadersEntity theLikedProduct =
-              Constants.appCubit.state.likes[likedItemOperatingList.length +
+              AppConstants.appCubit.state.likes[likedItemOperatingList.length +
                       fake]
                   as ProductAddressHeadersEntity;
 
@@ -341,7 +340,6 @@ class FavoriteCubit extends Cubit<FavoriteStates> {
 
           final Either<Failure, ProductWithRealValues> getProductResult =
               await getProductUseCase.call(
-                accessToken: AppConstants.accessToken!,
                 productAddressHeadersEntity: theLikedProduct,
                 cancelToken: getProductCancelToken!,
               );
@@ -354,8 +352,7 @@ class FavoriteCubit extends Cubit<FavoriteStates> {
 
                 final Either<Failure, Unit> deleteFakeLikeResult =
                     await deleteFakeLikeUseCase.call(
-                      accessToken: AppConstants.accessToken!,
-                      userId: Constants.user!.id!,
+                      userId: AppConstants.user!.id!,
                       addressHeaders: theLikedProduct,
                       cancelToken: deleteFakeLikeCancelToken!,
                     );
@@ -388,10 +385,10 @@ class FavoriteCubit extends Cubit<FavoriteStates> {
               likedItemOperatingList.add(product);
             },
           );
-          if (Constants.appCubit.state.likes.length ==
+          if (AppConstants.appCubit.state.likes.length ==
                   likedItemOperatingList.length + fake ||
               i == x - 1) {
-            if (Constants.appCubit.state.likes.length ==
+            if (AppConstants.appCubit.state.likes.length ==
                 likedItemOperatingList.length + fake) {
               show = false;
             } else {
@@ -410,14 +407,16 @@ class FavoriteCubit extends Cubit<FavoriteStates> {
         );
       } else {
         for (int fakeLike in fakeLikes) {
-          Constants.appCubit.state.likes.removeAt(fakeLike);
+          AppConstants.appCubit.state.likes.removeAt(fakeLike);
         }
 
-        Constants.appCubit.emit(
-          Constants.appCubit.state.copyWith(likedItems: likedItemOperatingList),
+        AppConstants.appCubit.emit(
+          AppConstants.appCubit.state.copyWith(
+            likedItems: likedItemOperatingList,
+          ),
         );
 
-        Constants.appCubit.cleanFavoritesScreen();
+        AppConstants.appCubit.cleanFavoritesScreen();
 
         emit(
           state.copyWith(

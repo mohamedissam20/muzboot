@@ -1,7 +1,7 @@
 import 'package:go_router/go_router.dart';
-import 'package:shopping/user/core/utils/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:shopping/user/core/router/routes.dart';
+import 'package:shopping/user/core/utils/app_constants.dart';
 
 class OnBoardingScreen extends StatelessWidget {
   const OnBoardingScreen({super.key});
@@ -11,18 +11,18 @@ class OnBoardingScreen extends StatelessWidget {
     return Scaffold(
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(0),
-        child: AppBar(
-          surfaceTintColor: Colors.transparent,
-          elevation: 0,
-        ),
+        child: AppBar(surfaceTintColor: Colors.transparent, elevation: 0),
       ),
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             MaterialButton(
-              onPressed: (){
-                Constants.cacheHelper.saveData(key: "onBoardingSkip", value: true);
+              onPressed: () {
+                AppConstants.cacheHelper.saveData(
+                  key: "onBoardingSkip",
+                  value: true,
+                );
                 context.replace(Routes.registerScreen);
               },
               color: Colors.green,

@@ -19,7 +19,6 @@ import '../../../core/utils/text_styles.dart';
 import '../../../core/utils/app_constants.dart';
 import '../../../core/components/loading_dialog.dart';
 import '../../../core/features/google_maps/domain/entities/chosen_location_latlng_adn_text_entity.dart';
-import '../../../core/utils/constants.dart';
 import '../../../core/components/if_text_big_then_slide.dart';
 import '../controller/home_layout_cubit.dart';
 import '../controller/home_layout_states.dart';
@@ -275,7 +274,7 @@ class HomeLayout extends StatelessWidget {
                                             },
                                       ),
                                       Text(
-                                        Constants.user?.email ??
+                                        AppConstants.user?.email ??
                                             "guest@shopping.com",
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
@@ -347,19 +346,21 @@ class HomeLayout extends StatelessWidget {
                                                     Routes.mapScreen,
                                                     extra: {
                                                       "initialLocation":
-                                                          Constants.user!.lat ==
+                                                          AppConstants
+                                                                      .user!
+                                                                      .lat ==
                                                                   null &&
-                                                              Constants
+                                                              AppConstants
                                                                       .user!
                                                                       .lng ==
                                                                   null
                                                           ? null
                                                           : LatLng(
-                                                              Constants
+                                                              AppConstants
                                                                   .user!
                                                                   .lat!
                                                                   .toDouble(),
-                                                              Constants
+                                                              AppConstants
                                                                   .user!
                                                                   .lng!
                                                                   .toDouble(),
@@ -505,8 +506,9 @@ class HomeLayout extends StatelessWidget {
                                           value: isDarkTheme,
                                           onChanged: (value) {
                                             value
-                                                ? Constants.appCubit.darken()
-                                                : Constants.appCubit.lighten();
+                                                ? AppConstants.appCubit.darken()
+                                                : AppConstants.appCubit
+                                                      .lighten();
                                           },
                                         ),
                                       );
@@ -657,7 +659,8 @@ class HomeLayout extends StatelessWidget {
                                                     Navigator.pop(
                                                       dialogBuilderContext,
                                                     );
-                                                    Constants.appCubit.logout();
+                                                    AppConstants.appCubit
+                                                        .logout();
                                                   },
                                                   child: Text(
                                                     'yes',

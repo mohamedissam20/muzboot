@@ -10,10 +10,6 @@ class GetPartitionsUseCase {
   const GetPartitionsUseCase({required this.repositoryAbstraction});
 
   Future<Either<Failure, List<PartitionEntity>>> call({
-    required String? accessToken,
     required CancelToken cancelToken,
-  }) => repositoryAbstraction.getPartitions(
-    accessToken: accessToken,
-    cancelToken: cancelToken,
-  );
+  }) => repositoryAbstraction.getPartitions(cancelToken: cancelToken);
 }

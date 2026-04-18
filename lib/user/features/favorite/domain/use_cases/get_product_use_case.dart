@@ -10,12 +10,10 @@ class GetProductUseCase {
   const GetProductUseCase({required this.repositoryAbstraction});
 
   Future<Either<Failure, ProductWithRealValues>> call({
-    required String? accessToken,
     required ProductAddressHeadersEntity productAddressHeadersEntity,
     required CancelToken cancelToken,
   }) {
     return repositoryAbstraction.getProduct(
-      accessToken: accessToken,
       productAddressHeadersEntity: productAddressHeadersEntity,
       cancelToken: cancelToken,
     );

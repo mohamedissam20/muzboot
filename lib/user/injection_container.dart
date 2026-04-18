@@ -6,27 +6,19 @@ import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shopping/user/core/failures/failure_abstract_class.dart';
-import 'package:shopping/shared/methods/authentication_methods/deletes/data/data_source/deletes_remote_data_source_abstraction.dart';
-import 'package:shopping/shared/methods/authentication_methods/deletes/data/data_source/deletes_remote_data_source_implementation.dart';
-import 'package:shopping/shared/methods/authentication_methods/deletes/data/repository_implementation/deletes_repo_implementation.dart';
-import 'package:shopping/shared/methods/authentication_methods/deletes/domain/repository_abstraction/deletes_repo_abstraction.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/delete_auth_account_use_case.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/delete_document_use_case.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/delete_image_use_case.dart';
-import 'package:shopping/shared/methods/authentication_methods/deletes/network/deletes_helper.dart';
 import 'package:shopping/user/features/authentication/register/data/data_source/login_with_email_and_password_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/authentication/register/data/data_source/login_with_email_and_password_remote_data_source_implementation.dart';
 import 'package:shopping/user/features/authentication/register/data/repository_implementation/login_with_email_and_password_repo_implementation.dart';
 import 'package:shopping/user/features/authentication/register/domain/repository_abstraction/login_with_email_and_password_repo_abstraction.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/login_with_email_and_password_use_case.dart';
-import 'package:shopping/shared/methods/authentication_methods/login_with_email_and_password/network/login_helper.dart';
 import 'package:shopping/user/features/authentication/remind_me/data/data_source/refresh_token_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/authentication/remind_me/data/data_source/refresh_token_remote_data_source_implementation.dart';
 import 'package:shopping/user/features/authentication/remind_me/data/repository_implementation/refresh_token_repo_implementation.dart';
 import 'package:shopping/user/features/authentication/remind_me/domain/repository_abstraction/refresh_token_repo_abstraction.dart';
 import 'package:shopping/user/features/authentication/remind_me/domain/use_cases/refresh_token_use_case.dart';
-import 'package:shopping/shared/methods/authentication_methods/refresh_token/network/refresh_token_helper.dart';
-import 'package:shopping/user/core/app_cubit/network/like_and_unlike_helper.dart';
 import 'package:shopping/user/core/services/remote/content_type_interceptor.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/dio_pretty_logger.dart';
@@ -42,10 +34,7 @@ import 'package:shopping/user/core/features/searched_products_and_offers/data/da
 import 'package:shopping/user/core/features/searched_products_and_offers/data/repository_implementation/get_searched_products_and_offers_repo_implementation.dart';
 import 'package:shopping/user/core/features/searched_products_and_offers/domain/repository_abstraction/get_searched_products_and_offers_repo_abstraction.dart';
 import 'package:shopping/user/core/features/searched_products_and_offers/domain/use_cases/get_searched_products_and_offers_use_case.dart';
-import 'package:shopping/shared/methods/get_searched_products_and_offers/network/get_searched_products_and_offers_helper.dart';
 import 'package:shopping/user/core/services/remote/expired_token_interceptor.dart';
-import 'package:shopping/user/features/brands/network/get_brands_helper.dart';
-import 'package:shopping/user/features/edit_profile/network/submit_edit_helper.dart';
 import 'package:shopping/user/core/features/item/domain/repository_abstraction/add_to_cart_repository_abstraction.dart';
 import 'package:shopping/user/core/features/item/domain/use_cases/add_offer_to_cart_use_case.dart';
 import 'package:shopping/user/core/features/item/domain/use_cases/add_product_to_cart_use_case.dart';
@@ -54,11 +43,8 @@ import 'package:shopping/user/core/features/item/domain/use_cases/check_cart_pro
 import 'package:shopping/user/core/features/item/domain/use_cases/check_offer_existence_use_case.dart';
 import 'package:shopping/user/core/features/item/domain/use_cases/check_product_existence_use_case.dart';
 import 'package:shopping/user/core/features/item/domain/use_cases/increase_cart_offer_quantity_use_case.dart';
-import 'package:shopping/user/core/features/item/domain/use_cases/increase_cart_product_quantity_use_case.dart';
-import 'package:shopping/user/core/features/item/network/add_to_cart_helper.dart';
 import 'package:shopping/user/core/features/item/presentation/offer/select_offer_builder/controller/select_offer_cubit.dart';
 import 'package:shopping/user/core/features/item/presentation/product/select_product_builder/controller/select_product_cubit.dart';
-import 'package:shopping/user/features/cart/network/cart_helper.dart';
 import 'package:shopping/user/core/services/local/cache_helper.dart';
 import 'package:shopping/user/core/services/local/get_images_helper.dart';
 import 'package:shopping/user/core/services/local/permission_handler.dart';
@@ -81,7 +67,6 @@ import 'package:shopping/user/features/authentication/create_account/data/data_s
 import 'package:shopping/user/features/authentication/create_account/data/repository_implementation/create_account_repo_implementation.dart';
 import 'package:shopping/user/features/authentication/create_account/domain/repository_abstraction/create_account_repo_abstraction.dart';
 import 'package:shopping/user/features/authentication/create_account/domain/use_cases/create_account_use_case.dart';
-import 'package:shopping/user/features/authentication/create_account/network/create_account_helper.dart';
 import 'package:shopping/user/features/authentication/create_account/presentation/controller/create_account_cubit.dart';
 import 'package:shopping/user/features/authentication/forget_password/controller/forget_password_cubit.dart';
 import 'package:shopping/user/features/authentication/payment_pin/data/data_source/set_pin_remote_data_source_abstraction.dart';
@@ -89,7 +74,6 @@ import 'package:shopping/user/features/authentication/payment_pin/data/data_sour
 import 'package:shopping/user/features/authentication/payment_pin/data/repository_implementation/set_pin_repo_implementation.dart';
 import 'package:shopping/user/features/authentication/payment_pin/domain/repository_abstraction/set_pin_repo_abstraction.dart';
 import 'package:shopping/user/features/authentication/payment_pin/domain/use_cases/set_pin_use_case.dart';
-import 'package:shopping/user/features/authentication/payment_pin/network/set_pin_helper.dart';
 import 'package:shopping/user/features/authentication/payment_pin/presentation/controller/payment_pin_cubit.dart';
 import 'package:shopping/user/features/authentication/register/presentation/controller/register_cubit.dart';
 import 'package:shopping/user/features/authentication/remind_me/presentation/controller/remind_me_cubit.dart';
@@ -121,7 +105,6 @@ import 'package:shopping/user/features/favorite/domain/repository_abstraction/fa
 import 'package:shopping/user/features/favorite/domain/use_cases/delete_fake_like_use_case.dart';
 import 'package:shopping/user/features/favorite/domain/use_cases/get_offer_use_case.dart';
 import 'package:shopping/user/features/favorite/domain/use_cases/get_product_use_case.dart';
-import 'package:shopping/user/features/favorite/network/favourite_helper.dart';
 import 'package:shopping/user/features/favorite/presentation/controller/favorite_cubit.dart';
 import 'package:shopping/user/features/home/data/data_source/home_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/home/data/data_source/home_remote_data_source_implementation.dart';
@@ -130,7 +113,6 @@ import 'package:shopping/user/features/home/domain/repository_abstraction/home_r
 import 'package:shopping/user/features/home/domain/use_cases/get_banners_use_case.dart';
 import 'package:shopping/user/features/home/domain/use_cases/get_partitions_use_case.dart';
 import 'package:shopping/user/features/home/domain/use_cases/get_top_rated_use_case.dart';
-import 'package:shopping/user/features/home/network/home_helper.dart';
 import 'package:shopping/user/features/home/presentation/controller/home_cubit.dart';
 import 'package:shopping/user/features/home_layout/controller/home_layout_cubit.dart';
 import 'package:shopping/user/features/splash/controller/splash_cubit.dart';
@@ -142,7 +124,6 @@ import 'core/features/email_check_and_send_verification/domain/repository_abstra
 import 'core/features/email_check_and_send_verification/domain/use_cases/check_email_existence_use_case.dart';
 import 'core/features/email_check_and_send_verification/domain/use_cases/send_email_verification_use_case.dart';
 import 'core/features/email_check_and_send_verification/domain/use_cases/send_reset_password_email_use_case.dart';
-import 'core/features/email_check_and_send_verification/network/email_check_and_send_verification_helper.dart';
 import 'core/features/email_check_and_send_verification/presentation/check_email/controller/check_email_cubit.dart';
 import 'core/text_form_fields/conditional_email_form_field/controller/conditional_email_form_field_cubit.dart';
 import 'core/features/email_check_and_send_verification/presentation/email_form_field_with_verification_button/controller/email_form_field_with_verification_button_cubit.dart';
@@ -152,7 +133,6 @@ import 'core/features/user_data/data/repository_implementation/get_user_data_rep
 import 'core/features/user_data/domain/repository_abstraction/get_user_data_repository_abstraction.dart';
 import 'core/features/user_data/domain/use_cases/get_likes_use_case.dart';
 import 'core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
-import 'core/features/get_user_data/network/get_user_data_helper.dart';
 import 'core/features/google_maps/data/data_source/google_maps_remote_data_source_abstraction.dart';
 import 'core/features/google_maps/data/data_source/google_maps_remote_data_source_implementation.dart';
 import 'core/features/google_maps/data/repository_implementation/google_maps_repo_implementation.dart';
@@ -163,7 +143,6 @@ import 'core/features/google_maps/domain/use_cases/get_user_current_position_use
 import 'core/features/google_maps/domain/use_cases/set_user_location_use_case.dart';
 import 'core/features/google_maps/location_services/get_user_current_position_helper.dart';
 import 'core/features/google_maps/location_services/location_helper.dart';
-import 'core/features/google_maps/network/google_maps_helper.dart';
 import 'core/features/google_maps/presentation/map/controller/google_maps_cubit.dart';
 import 'core/features/google_maps/presentation/search/controller/search_location_cubit.dart';
 import 'core/features/phone_check_and_send_verification/data/data_source/phone_check_and_send_verification_remote_data_source_abstraction.dart';
@@ -172,14 +151,12 @@ import 'core/features/phone_check_and_send_verification/data/repository_implemen
 import 'core/features/phone_check_and_send_verification/domain/repository_abstraction/phone_check_and_send_verification_repository_abstraction.dart';
 import 'core/features/phone_check_and_send_verification/domain/use_cases/check_phone_existence_use_case.dart';
 import 'core/features/phone_check_and_send_verification/domain/use_cases/send_phone_verification_use_case.dart';
-import 'core/features/phone_check_and_send_verification/network/phone_check_and_send_verification_helper.dart';
 import 'core/features/phone_check_and_send_verification/presentation/check_phone/controller/check_phone_cubit.dart';
 import 'core/text_form_fields/phone_form_field/cubit/phone_form_field_cubit.dart';
 import 'core/features/phone_check_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_cubit.dart';
 import 'features/brand_items/data/data_source/brand_items_remote_data_source_abstraction.dart';
 import 'features/brand_items/data/data_source/brand_items_remote_data_source_implementation.dart';
 import 'features/brand_items/data/repository_implementation/brand_items_repository_implementation.dart';
-import 'features/brand_items/network/brand_items_helper.dart';
 
 final GetIt sl = GetIt.instance;
 

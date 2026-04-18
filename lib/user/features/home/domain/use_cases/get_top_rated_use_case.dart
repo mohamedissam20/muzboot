@@ -10,10 +10,6 @@ class GetTopRatedUseCase {
   const GetTopRatedUseCase({required this.repositoryAbstraction});
 
   Future<Either<Failure, List<RealValuesAbstractClass>>> call({
-    required String? accessToken,
     required CancelToken cancelToken,
-  }) => repositoryAbstraction.getTopRated(
-    accessToken: accessToken,
-    cancelToken: cancelToken,
-  );
+  }) => repositoryAbstraction.getTopRated(cancelToken: cancelToken);
 }

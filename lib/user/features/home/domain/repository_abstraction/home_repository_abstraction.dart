@@ -7,15 +7,12 @@ import '../entities/partition_entity.dart';
 
 abstract class HomeRepositoryAbstraction {
   Future<Either<Failure, List<BannersWithRealOfferValues>>> getBanners({
-    required String? accessToken,
     required CancelToken cancelToken,
   });
   Future<Either<Failure, List<RealValuesAbstractClass>>> getTopRated({
-    required String? accessToken,
     required CancelToken cancelToken,
   });
   Future<Either<Failure, List<PartitionEntity>>> getPartitions({
-    required String? accessToken,
     required CancelToken cancelToken,
   });
 }

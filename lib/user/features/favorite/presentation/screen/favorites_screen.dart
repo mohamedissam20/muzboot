@@ -9,7 +9,6 @@ import 'package:go_router/go_router.dart';
 import 'package:shopping/user/core/features/app_cubit/controller/app_cubit.dart';
 import 'package:shopping/user/core/features/app_cubit/controller/app_states.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
-import 'package:shopping/user/core/utils/constants.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_with_real_products_values.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
 import 'package:shopping/user/features/favorite/presentation/controller/favorite_states.dart';
@@ -47,7 +46,7 @@ class FavoritesScreen extends StatelessWidget {
               await cubit.getLikedItems();
             },
             child: ConditionalBuilder(
-              condition: Constants.user == null,
+              condition: AppConstants.user == null,
               builder: (_) => Column(
                 children: [
                   Text(

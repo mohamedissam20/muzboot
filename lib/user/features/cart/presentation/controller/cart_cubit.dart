@@ -1,7 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
-import 'package:shopping/user/core/utils/constants.dart';
 import 'package:shopping/user/features/cart/domain/use_cases/get_cart_items_use_case.dart';
 import 'package:shopping/user/features/cart/domain/use_cases/remove_item_from_cart_use_case.dart';
 import 'package:shopping/user/features/cart/presentation/controller/cart_states.dart';
@@ -43,8 +42,7 @@ class CartCubit extends Cubit<CartStates> {
     getCartItemsCancelToken = CancelToken();
 
     final gettingCartItems = await getCartItemsUseCase.call(
-      accessToken: AppConstants.accessToken!,
-      userId: Constants.user!.id!,
+      userId: AppConstants.user!.id!,
       cancelToken: getCartItemsCancelToken!,
     );
 
@@ -90,8 +88,7 @@ class CartCubit extends Cubit<CartStates> {
     removeItemCancelToken = CancelToken();
 
     final res = await removeItemFromCartUseCase.call(
-      accessToken: AppConstants.accessToken!,
-      userId: Constants.user!.id!,
+      userId: AppConstants.user!.id!,
       itemId: itemId,
       cancelToken: removeItemCancelToken!,
     );

@@ -16,41 +16,37 @@ class CartRepositoryImplementation implements CartRepositoryAbstraction {
   @override
   Future<Either<Failure, List<CartItemWithRealValuesAbstractClass>>>
   getCartItems({
-    required String accessToken,
     required String userId,
     required CancelToken cancelToken,
   }) async {
     try {
       final List<CartItemWithRealValuesAbstractClass> result =
           await remoteDataSourceAbstraction.getCartItems(
-            accessToken: accessToken,
             userId: userId,
             cancelToken: cancelToken,
           );
 
       return Right(result);
-    } on Exception catch (e) {
-      return Left(FailureMapper.fromException(e));
+    } catch (e, st) {
+      return Left(FailureMapper.fromObject(e, st));
     }
   }
 
   @override
   Future<Either<Failure, Unit>> removeItemFromCart({
-    required String accessToken,
     required String userId,
     required String itemId,
     required CancelToken cancelToken,
   }) async {
     try {
       await remoteDataSourceAbstraction.removeItemFromCart(
-        accessToken: accessToken,
         userId: userId,
         itemId: itemId,
         cancelToken: cancelToken,
       );
       return Right(unit);
-    } on Exception catch (e) {
-      return Left(FailureMapper.fromException(e));
+    } catch (e, st) {
+      return Left(FailureMapper.fromObject(e, st));
     }
   }
 }

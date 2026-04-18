@@ -10,11 +10,11 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shopping/user/core/components/back_screen.dart';
 import 'package:shopping/user/core/components/loading_screen.dart';
+import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/utils/handle_back.dart';
 import 'package:shopping/user/core/utils/pick_image.dart';
 import 'package:shopping/user/core/utils/color_manager.dart';
 import 'package:shopping/user/core/utils/text_styles.dart';
-import 'package:shopping/user/core/utils/constants.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
 import 'package:shopping/user/core/text_form_fields/name/name_form_field.dart';
 import 'package:shopping/user/features/edit_profile/presentation/controller/edit_profile_cubit.dart';
@@ -210,7 +210,7 @@ class EditProfileScreen extends StatelessWidget {
                                           ),
                                           fallback: (_) => CachedNetworkImage(
                                             imageUrl:
-                                                "${Constants.user!.image}",
+                                                "${AppConstants.user!.image}",
                                             fit: BoxFit.cover,
                                             placeholder: (context, url) => Center(
                                               child: Platform.isIOS
@@ -297,7 +297,7 @@ class EditProfileScreen extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.start,
                               children: [
                                 Text(
-                                  Constants.user!.pin == null
+                                  AppConstants.user!.pin == null
                                       ? "Set"
                                       : "Reset Payments Pin",
                                   style: TextStyles.font20Bold(
@@ -307,7 +307,7 @@ class EditProfileScreen extends StatelessWidget {
                               ],
                             ),
                             SizedBox(height: 3.h),
-                            Constants.user!.pin == null
+                            AppConstants.user!.pin == null
                                 ? Column(
                                     children: [
                                       Row(

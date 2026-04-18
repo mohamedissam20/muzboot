@@ -22,34 +22,30 @@ class FavoriteRepositoryImplementation
 
   @override
   Future<Either<Failure, Unit>> deleteFakeLike({
-    required String accessToken,
     required String userId,
     required AddressHeadersAbstractClass addressHeaders,
     required CancelToken cancelToken,
   }) async {
     try {
       final Unit result = await remoteDataSourceAbstraction.deleteFakeLike(
-        accessToken: accessToken,
         userId: userId,
         addressHeaders: addressHeaders,
         cancelToken: cancelToken,
       );
       return Right(result);
-    } on Exception catch (e) {
-      return Left(FailureMapper.fromException(e));
+    } catch (e, st) {
+      return Left(FailureMapper.fromObject(e, st));
     }
   }
 
   @override
   Future<Either<Failure, OfferWithRealProductsValues>> getOffer({
-    required String? accessToken,
     required OfferAddressHeadersEntity offerAddressHeadersEntity,
     required CancelToken cancelToken,
   }) async {
     try {
       final OfferWithRealProductsValues result =
           await remoteDataSourceAbstraction.getOffer(
-            accessToken: accessToken,
             offerAddressHeadersModel: OfferAddressHeadersModel(
               offerPartition: offerAddressHeadersEntity.offerPartition,
               offerBrand: offerAddressHeadersEntity.offerBrand,
@@ -59,21 +55,19 @@ class FavoriteRepositoryImplementation
           );
 
       return Right(result);
-    } on Exception catch (e) {
-      return Left(FailureMapper.fromException(e));
+    } catch (e, st) {
+      return Left(FailureMapper.fromObject(e, st));
     }
   }
 
   @override
   Future<Either<Failure, ProductWithRealValues>> getProduct({
-    required String? accessToken,
     required ProductAddressHeadersEntity productAddressHeadersEntity,
     required CancelToken cancelToken,
   }) async {
     try {
       final ProductWithRealValues result = await remoteDataSourceAbstraction
           .getProduct(
-            accessToken: accessToken,
             productAddressHeadersModel: ProductAddressHeadersModel(
               productPartition: productAddressHeadersEntity.productPartition,
               productBrand: productAddressHeadersEntity.productBrand,
@@ -84,8 +78,8 @@ class FavoriteRepositoryImplementation
           );
 
       return Right(result);
-    } on Exception catch (e) {
-      return Left(FailureMapper.fromException(e));
+    } catch (e, st) {
+      return Left(FailureMapper.fromObject(e, st));
     }
   }
 }

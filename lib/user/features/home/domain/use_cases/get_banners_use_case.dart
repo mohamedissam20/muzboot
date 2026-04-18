@@ -10,10 +10,6 @@ class GetBannersUseCase {
   const GetBannersUseCase({required this.repositoryAbstraction});
 
   Future<Either<Failure, List<BannersWithRealOfferValues>>> call({
-    required String? accessToken,
     required CancelToken cancelToken,
-  }) => repositoryAbstraction.getBanners(
-    accessToken: accessToken,
-    cancelToken: cancelToken,
-  );
+  }) => repositoryAbstraction.getBanners(cancelToken: cancelToken);
 }

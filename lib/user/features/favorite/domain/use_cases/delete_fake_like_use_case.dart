@@ -10,12 +10,10 @@ class DeleteFakeLikeUseCase {
   const DeleteFakeLikeUseCase({required this.repositoryAbstraction});
 
   Future<Either<Failure, Unit>> call({
-    required String accessToken,
     required String userId,
     required AddressHeadersAbstractClass addressHeaders,
     required CancelToken cancelToken,
   }) => repositoryAbstraction.deleteFakeLike(
-    accessToken: accessToken,
     userId: userId,
     addressHeaders: addressHeaders,
     cancelToken: cancelToken,

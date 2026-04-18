@@ -5,6 +5,9 @@ import 'package:dio/dio.dart';
 import 'package:mime/mime.dart';
 import 'package:shopping/user/core/failures/failure_mapper.dart';
 import 'package:shopping/user/core/failures/failures.dart';
+import 'package:shopping/user/core/features/item/data/models/offers_models/offer_model.dart';
+import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_product_with_real_products_values.dart';
+import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_with_real_products_values.dart';
 import 'package:shopping/user/core/utils/firestore_mapper.dart';
 import 'package:shopping/user/core/features/item/data/models/product_models/product_model.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
@@ -79,6 +82,80 @@ class FirebaseSharedService {
           (k, v) => MapEntry(k, FirestoreMapper.fromFirestoreValue(v)),
         );
         return ProductModel.fromJson(normalMapValues);
+      },
+    );
+  }
+
+  Future<OfferWithRealProductsValues?> fetchOffer({
+    required String partition,
+    required String brand,
+    required String offerId,
+    required CancelToken cancelToken,
+  }) async {
+    final Either<Failure, Response> result = await dioHelper.get(
+      url:
+          "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/$partition/$brand/${ServerEndPoints.offersCollection}/$offerId",
+      accessToken: UserAccessToken(),
+      cancelToken: cancelToken,
+    );
+
+    return result.fold(
+      (Failure failure) {
+        if (failure.isRetryable) {
+          throw FailureMapper.toException(failure);
+        }
+        return null;
+      },
+      (Response response) async {
+        final Map<String, dynamic> fields = response.data['fields'];
+        final offer = OfferModel.fromJson(
+          fields.map(
+            (k, v) => MapEntry(k, FirestoreMapper.fromFirestoreValue(v)),
+          ),
+        );
+
+        final List<OfferProductWithRealProductsValues?> realProducts =
+            await Future.wait(
+              offer.offerProducts.map((op) async {
+                final CancelToken ct = CancelToken();
+                final ProductModel? product = await fetchProduct(
+                  partition: op.productAddressHeadersEntity.productPartition,
+                  brand: op.productAddressHeadersEntity.productBrand,
+                  category: op.productAddressHeadersEntity.productCategory,
+                  productId: op.productAddressHeadersEntity.productId,
+                  cancelToken: ct,
+                );
+
+                if (product == null) return null;
+
+                return OfferProductWithRealProductsValues(
+                  offerProduct: product.copyWith(
+                    productSpecifies: op.productSpecifies,
+                    productAdditions: op.productAdditions,
+                  ),
+                  offerProductOfferPieces: op.offerProductOfferPieces,
+                );
+              }),
+            );
+
+        final cleanedProducts = realProducts
+            .whereType<OfferProductWithRealProductsValues>()
+            .toList();
+
+        return OfferWithRealProductsValues(
+          offerId: offer.offerId!,
+          offerProducts: cleanedProducts,
+          offerName: offer.offerName,
+          offerDescription: offer.offerDescription,
+          offerNewPrice: offer.offerNewPrice,
+          offerExpirationDate: offer.offerExpirationDate,
+          offerMaxPieces: offer.offerMaxPieces,
+          offerPartition: offer.offerPartition,
+          offerBrand: offer.offerBrand,
+          offerFullStars: offer.offerFullStars,
+          offerHalfStars: offer.offerHalfStars,
+          offerEmptyStars: offer.offerEmptyStars,
+        );
       },
     );
   }

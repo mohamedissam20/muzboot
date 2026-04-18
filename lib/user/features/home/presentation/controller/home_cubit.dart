@@ -76,7 +76,6 @@ class HomeCubit extends Cubit<HomeStates> {
     getBannersCancelToken = CancelToken();
 
     final result = await getBannersUseCase.call(
-      accessToken: AppConstants.accessToken,
       cancelToken: getBannersCancelToken!,
     );
 
@@ -97,7 +96,6 @@ class HomeCubit extends Cubit<HomeStates> {
     getPartitionsCancelToken = CancelToken();
 
     final result = await getPartitionsUseCase.call(
-      accessToken: AppConstants.accessToken,
       cancelToken: getPartitionsCancelToken!,
     );
 
@@ -119,7 +117,6 @@ class HomeCubit extends Cubit<HomeStates> {
     getTopRatedCancelToken = CancelToken();
 
     final result = await getTopRatedUseCase.call(
-      accessToken: AppConstants.accessToken,
       cancelToken: getTopRatedCancelToken!,
     );
 

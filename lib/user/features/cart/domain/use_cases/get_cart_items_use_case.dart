@@ -9,11 +9,9 @@ class GetCartItemsUseCase {
   const GetCartItemsUseCase({required this.repositoryAbstraction});
 
   Future<Either<Failure, List<CartItemWithRealValuesAbstractClass>>> call({
-    required String accessToken,
     required String userId,
     required CancelToken cancelToken,
   }) => repositoryAbstraction.getCartItems(
-    accessToken: accessToken,
     userId: userId,
     cancelToken: cancelToken,
   );
