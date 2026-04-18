@@ -1,4 +1,5 @@
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/authentication/create_account/presentation/controller/create_account_cubit.dart';
 import 'package:shopping/user/features/authentication/create_account/presentation/screen/create_account_screen.dart';
 import 'package:shopping/user/features/authentication/forget_password/controller/forget_password_cubit.dart';
@@ -43,7 +44,6 @@ import '../features/google_maps/presentation/search/controller/search_location_c
 import '../features/google_maps/presentation/search/screen/search_location_screen.dart';
 import '../features/phone_check_and_send_verification/presentation/check_phone/controller/check_phone_cubit.dart';
 import '../features/phone_check_and_send_verification/presentation/check_phone/screen/check_phone_screen.dart';
-import '../utils/constants.dart';
 
 GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -419,7 +419,7 @@ class Routes {
           path: brandItemsScreen,
           pageBuilder: (context, state) {
             final entity = state.extra as ItemsScreenParametersEntity;
-            final bool isGuestMode = Constants.user == null;
+            final bool isGuestMode = AppConstants.user == null;
             final String? goingTo = navTracker.toPath;
             final String? goingFrom = navTracker.fromPath;
 

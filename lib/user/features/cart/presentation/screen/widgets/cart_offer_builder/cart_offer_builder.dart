@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/user/core/utils/color_manager.dart';
 import 'package:shopping/user/core/utils/text_styles.dart';
-import 'package:shopping/shared/app_constants.dart';
+import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/cart/domain/entities/cart_item_with_real_values.dart';
 
 import '../../../../../../core/components/if_text_big_then_slide.dart';

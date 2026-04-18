@@ -1,10 +1,9 @@
 import 'package:equatable/equatable.dart';
 
-import '../../../../../shared/app_constants.dart';
+import '../../../../core/utils/app_constants.dart';
 import '../../../../core/features/item/domain/entities/product_entities/product_with_real_values.dart';
 
-class ProductListAndLoadMoreEntity extends Equatable{
-
+class ProductListAndLoadMoreEntity extends Equatable {
   final List<ProductWithRealValues> products;
   final LoadMoreButtonStatus loadMoreButtonStatus;
 
@@ -14,8 +13,5 @@ class ProductListAndLoadMoreEntity extends Equatable{
   });
 
   @override
-  List<Object?> get props => [
-    products,
-    loadMoreButtonStatus,
-  ];
+  List<Object?> get props => [products, loadMoreButtonStatus];
 }

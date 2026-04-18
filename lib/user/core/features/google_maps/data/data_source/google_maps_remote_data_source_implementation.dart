@@ -8,6 +8,7 @@ import 'package:shopping/user/core/features/get_user_data/data/models/user_model
 import 'package:shopping/user/core/features/google_maps/domain/entities/move_place_entity.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
+import 'package:shopping/user/core/utils/firestore_mapper.dart';
 
 import '../../location_services/get_user_current_position_helper.dart';
 import '../models/location_lat_lng_and_display_name_model.dart';
@@ -89,13 +90,13 @@ class GoogleMapsRemoteDataSourceImplementation
     required CancelToken cancelToken,
   }) async {
     final Map<String, dynamic> baseFields = {
-      UserModel.latEndPoint: dioHelper.firestoreValue(
+      UserModel.latEndPoint: FirestoreMapper.firestoreValue(
         locationLatLngAndDisplayNameModel.lat,
       ),
-      UserModel.lngEndPoint: dioHelper.firestoreValue(
+      UserModel.lngEndPoint: FirestoreMapper.firestoreValue(
         locationLatLngAndDisplayNameModel.lon,
       ),
-      UserModel.writtenLocationEndPoint: dioHelper.firestoreValue(
+      UserModel.writtenLocationEndPoint: FirestoreMapper.firestoreValue(
         locationLatLngAndDisplayNameModel.displayName,
       ),
     };

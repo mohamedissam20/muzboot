@@ -7,15 +7,14 @@ import 'package:go_router/go_router.dart';
 import 'package:scrollable_tab_view/scrollable_tab_view.dart';
 import 'package:shopping/user/core/utils/color_manager.dart';
 import 'package:shopping/user/core/utils/text_styles.dart';
-import 'package:shopping/user/core/utils/constants.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
 import 'package:shopping/user/features/authentication/register/presentation/controller/register_cubit.dart';
 import 'package:shopping/user/features/authentication/register/presentation/controller/register_states.dart';
-import '../../../../../../shared/app_constants.dart';
+import '../../../../../core/utils/app_constants.dart';
 import '../../../../../core/components/custom_slide_fade_in_animation.dart';
-import '../../../../../../shared/text_form_fields/email/email_form_field.dart';
-import '../../../../../../shared/text_form_fields/password/password_form_field.dart';
+import '../../../../../core/text_form_fields/email/email_form_field.dart';
+import '../../../../../core/text_form_fields/password/password_form_field.dart';
 import '../../../../../core/features/email_check_and_send_verification/presentation/email_form_field_with_verification_button/views/email_form_field_with_verification_button.dart';
 import '../../../widgets.dart';
 
@@ -30,7 +29,7 @@ class RegisterScreen extends StatelessWidget {
     return BlocListener<RegisterCubit, RegisterStates>(
       listener: (BuildContext listenerContext, RegisterStates state) {
         if (state is NavigateToHomeScreen) {
-          if (Constants.user != null) {
+          if (AppConstants.user != null) {
             Routes.resetTo(Routes.homeScreen);
           }
         }
@@ -421,6 +420,8 @@ class RegisterScreen extends StatelessWidget {
                                         cubit: cubit
                                             .emailFormFieldWithVerificationButtonCubit,
                                         isEmailMustBeExists: false,
+                                        isStartLoadingPage:
+                                            formBlocSelectorModel.startLoading,
                                       ),
                                     ),
                                     SizedBox(height: 8.h),

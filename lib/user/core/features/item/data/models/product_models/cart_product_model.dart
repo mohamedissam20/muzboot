@@ -1,4 +1,4 @@
-import 'package:shopping/shared/app_constants.dart';
+import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/features/item/data/models/product_models/product_address_headers_model.dart';
 import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/cart_item.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/cart_product_entity.dart';

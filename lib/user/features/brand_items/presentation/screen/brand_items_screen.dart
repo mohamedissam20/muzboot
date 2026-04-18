@@ -19,8 +19,8 @@ import 'package:shopping/user/features/brand_items/presentation/controller/brand
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_states.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 
-import '../../../../../shared/app_constants.dart';
-import '../../../../../shared/text_form_fields/shared_field_components.dart';
+import '../../../../core/utils/app_constants.dart';
+import '../../../../core/text_form_fields/shared_field_components.dart';
 import '../../../../core/utils/color_manager.dart';
 import '../../../../core/features/item/presentation/offer/offer_builder/offer_builder.dart';
 import '../../../../core/features/item/presentation/product/product_builder/product_builder.dart';

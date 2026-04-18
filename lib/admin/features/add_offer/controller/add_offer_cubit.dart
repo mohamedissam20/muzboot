@@ -15,7 +15,7 @@ import 'package:shopping/user/features/brand_items/domain/use_cases/get_category
 import 'package:shopping/user/features/brand_items/domain/use_cases/load_more_category_products_use_case.dart';
 import 'package:shopping/user/core/features/get_searched_products_and_offers/domain/use_cases/get_searched_products_and_offers_use_case.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_product_with_real_products_values.dart';
-import '../../../../shared/app_constants.dart';
+import '../../../../user/core/utils/app_constants.dart';
 import '../../../../user/core/failures/failure_abstract_class.dart';
 import '../../../../user/core/components/if_text_big_then_slide.dart';
 import '../../../../user/core/components/shared_button.dart';

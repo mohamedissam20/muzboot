@@ -15,13 +15,12 @@ import '../../../../domain/entities/offer_entities/offer_product_with_real_produ
 import '../../../../../../router/routes.dart';
 import '../../../../../../utils/color_manager.dart';
 import '../../../../../../utils/text_styles.dart';
-import '../../../../../../../../shared/app_constants.dart';
+import '../../../../../../utils/app_constants.dart';
 import '../../../../../../components/if_text_big_then_slide.dart';
 import '../../../../../../components/shared_button.dart';
 import '../../../../domain/entities/offer_entities/offer_with_real_products_values.dart';
-import '../../../../../../../../shared/text_form_fields/notes_or_description_text_field.dart';
+import '../../../../../../text_form_fields/notes_or_description_text_field.dart';
 import '../../../../../../utils/contains_arabic.dart';
-import '../../../../../../utils/constants.dart';
 import '../../../../../../app_cubit/app_cubit.dart';
 import '../../../../../../app_cubit/app_states.dart';
 import '../../../../domain/entities/review/reviews_entity.dart';
@@ -1628,7 +1627,7 @@ mixin OfferBottomSheetMixin {
                                                           .checkedProductsLength <
                                                       offer.offerProducts.length
                                                   ? null
-                                                  : Constants.user == null
+                                                  : AppConstants.user == null
                                                   ? () => bottomSheetBuilderContext
                                                         .push(
                                                           Routes.registerScreen,
@@ -1708,7 +1707,7 @@ mixin OfferBottomSheetMixin {
                               builder: (_, isLiked) {
                                 return GestureDetector(
                                   onTap: () {
-                                    if (Constants.user == null) {
+                                    if (AppConstants.user == null) {
                                       bottomSheetBuilderContext.push(
                                         Routes.registerScreen,
                                         extra: true,
@@ -1716,9 +1715,9 @@ mixin OfferBottomSheetMixin {
                                       return;
                                     }
                                     if (isLiked) {
-                                      Constants.appCubit.unlike(item: offer);
+                                      AppConstants.appCubit.unlike(item: offer);
                                     } else {
-                                      Constants.appCubit.like(item: offer);
+                                      AppConstants.appCubit.like(item: offer);
                                     }
                                   },
                                   child: Container(

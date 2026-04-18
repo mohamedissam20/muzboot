@@ -3,15 +3,15 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/admin/features/submit_offer/presentation/controller/submit_offer_states.dart';
-import 'package:shopping/shared/app_constants.dart';
+import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/product_address_headers_entity.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_entity.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_product_entity.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_product_with_real_products_values.dart';
 
 import '../../../../../user/core/failures/failure_abstract_class.dart';
-import '../../../../../shared/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';
-import '../../../../../shared/text_form_fields/price/cubit/price_form_field_cubit.dart';
+import '../../../../../user/core/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';
+import '../../../../../user/core/text_form_fields/price/cubit/price_form_field_cubit.dart';
 import '../../../../../user/core/components/toast.dart';
 import '../../../../../admin/injection_container.dart' as admin_di;
 import '../../domain/use_cases/submit_offer_use_case.dart';

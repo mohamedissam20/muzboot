@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-import '../../../shared/app_constants.dart';
+import '../utils/app_constants.dart';
 import '../features/item/domain/entities/abstract_classes/address_headers_abstract_class.dart';
 import '../features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
 

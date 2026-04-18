@@ -2,7 +2,7 @@ import 'package:shopping/user/core/features/item/data/models/offers_models/offer
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_product_model.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/cart_offer_entity.dart';
 
-import '../../../../../../../shared/app_constants.dart';
+import '../../../../../utils/app_constants.dart';
 import '../product_models/product_address_headers_model.dart';
 import 'offer_model.dart';
 import '../../../domain/entities/abstract_classes/cart_item.dart';

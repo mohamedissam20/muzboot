@@ -12,7 +12,7 @@ import 'package:shopping/user/core/features/item/domain/entities/offer_entities/
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_states.dart';
 import 'package:shopping/user/features/brands/domain/entities/brand_entity.dart';
-import '../../../../../shared/app_constants.dart';
+import '../../../../core/utils/app_constants.dart';
 import '../../../../core/failures/dio_failures.dart';
 import '../../../../core/failures/failure_abstract_class.dart';
 import '../../../../core/features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';

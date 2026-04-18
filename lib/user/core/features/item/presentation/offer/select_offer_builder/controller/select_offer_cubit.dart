@@ -11,11 +11,11 @@ import 'package:shopping/user/core/features/item/domain/entities/offer_entities/
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_product_entity.dart';
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_with_real_products_values.dart';
-import 'package:shopping/user/core/utils/constants.dart';
 import 'package:shopping/user/core/features/item/domain/use_cases/add_offer_to_cart_use_case.dart';
 import 'package:shopping/user/core/features/item/domain/use_cases/check_offer_existence_use_case.dart';
 import 'package:shopping/user/core/features/item/domain/use_cases/check_product_existence_use_case.dart';
 import 'package:shopping/user/core/features/item/presentation/offer/select_offer_builder/controller/select_offer_states.dart';
+import 'package:shopping/user/core/utils/app_constants.dart';
 
 import '../../../../../../failures/dio_failures.dart';
 import '../../../../domain/entities/offer_entities/offer_product_with_real_products_values.dart';
@@ -659,7 +659,7 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
 
     final Either<Failure, CartOfferEntity?> checkCartOfferExistence =
         await checkCartOfferExistenceUseCase.call(
-          userId: Constants.user!.id!,
+          userId: AppConstants.user!.id!,
           offerId: offer.offerId,
           cancelToken: checkCartOfferExistenceCancelToken!,
         );
@@ -700,7 +700,7 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
                 await increaseCartItemQuantityUseCase.call(
                   cartId: cartOffer.cartItemId!,
                   totalQuantity: totalQuantity,
-                  userId: Constants.user!.id!,
+                  userId: AppConstants.user!.id!,
                   cancelToken: increaseCartOfferQuantityCancelToken!,
                 );
 
@@ -796,7 +796,7 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
     required OfferWithRealProductsValues offer,
   }) async {
     return await addOfferToCartUseCase.call(
-      userId: Constants.user!.id!,
+      userId: AppConstants.user!.id!,
       cartOfferEntity: CartOfferEntity(
         offerAddressHeaders: OfferAddressHeadersEntity(
           offerPartition: offer.offerPartition,

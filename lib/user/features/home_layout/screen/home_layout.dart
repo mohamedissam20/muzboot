@@ -16,7 +16,7 @@ import 'package:shopping/user/core/components/shared_button.dart';
 import 'package:shopping/user/features/edit_profile/presentation/screen/edit_profile_screen.dart';
 
 import '../../../core/utils/text_styles.dart';
-import '../../../../shared/app_constants.dart';
+import '../../../core/utils/app_constants.dart';
 import '../../../core/components/loading_dialog.dart';
 import '../../../core/features/google_maps/domain/entities/chosen_location_latlng_adn_text_entity.dart';
 import '../../../core/utils/constants.dart';

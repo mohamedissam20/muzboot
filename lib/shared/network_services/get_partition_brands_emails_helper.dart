@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
+import 'package:shopping/user/core/utils/firestore_mapper.dart';
 
 import '../../user/core/failures/failure_abstract_class.dart';
 import '../../user/features/brands/data/models/brand_model.dart';
@@ -71,7 +72,7 @@ class GetPartitionBrandsEmailsHelper {
             final doc = e["document"] as Map<String, dynamic>;
             final fields = (doc["fields"] ?? {}) as Map<String, dynamic>;
             final v = fields[BrandModel.brandEmailEndPoint];
-            return dioHelper.fromFirestoreValue(v).toString();
+            return FirestoreMapper.fromFirestoreValue(v).toString();
           })
           .toList();
       return Right(finalEmails);

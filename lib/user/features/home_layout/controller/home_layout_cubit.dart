@@ -6,7 +6,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/user/features/authentication/remind_me/domain/use_cases/refresh_token_use_case.dart';
 import 'package:shopping/user/features/home_layout/controller/home_layout_states.dart';
 
-import '../../../../shared/app_constants.dart';
+import '../../../core/utils/app_constants.dart';
 import '../../../core/utils/constants.dart';
 import '../../../core/features/get_user_data/domain/use_cases/get_likes_use_case.dart';
 import '../../../core/features/get_user_data/domain/use_cases/get_user_data_use_case.dart';

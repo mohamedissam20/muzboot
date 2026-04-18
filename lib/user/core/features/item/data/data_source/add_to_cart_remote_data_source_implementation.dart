@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/shared/app_constants.dart';
+import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_address_headers_model.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_model.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_product_model.dart';
@@ -12,6 +12,7 @@ import 'package:shopping/user/core/features/item/data/models/offers_models/cart_
 import 'package:shopping/user/core/features/item/data/models/product_models/cart_product_model.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
+import 'package:shopping/user/core/utils/firestore_mapper.dart';
 
 import '../../../../failures/failure_abstract_class.dart';
 import '../../../../failures/failure_mapper.dart';
@@ -28,7 +29,7 @@ class AddToCartRemoteDataSourceImplementation
     required CartOfferModel cartOfferModel,
     required CancelToken cancelToken,
   }) async {
-    final String cartItemId = dioHelper.firestoreAutoId();
+    final String cartItemId = FirestoreMapper.firestoreAutoId();
 
     final List<Map<String, dynamic>> offerProductsFields = [];
 
@@ -53,30 +54,31 @@ class AddToCartRemoteDataSourceImplementation
     }
 
     final Map<String, dynamic> baseFields = {
-      CartOfferModel.offerAddressHeadersEndPoint: dioHelper.firestoreValue(
-        OfferAddressHeadersModel(
-          offerPartition: cartOfferModel.offerAddressHeaders.offerPartition,
-          offerBrand: cartOfferModel.offerAddressHeaders.offerBrand,
-          offerId: cartOfferModel.offerAddressHeaders.offerId,
-        ).toMap(),
-      ),
+      CartOfferModel.offerAddressHeadersEndPoint:
+          FirestoreMapper.firestoreValue(
+            OfferAddressHeadersModel(
+              offerPartition: cartOfferModel.offerAddressHeaders.offerPartition,
+              offerBrand: cartOfferModel.offerAddressHeaders.offerBrand,
+              offerId: cartOfferModel.offerAddressHeaders.offerId,
+            ).toMap(),
+          ),
 
-      OfferModel.offerProductsEndPoint: dioHelper.firestoreValue(
+      OfferModel.offerProductsEndPoint: FirestoreMapper.firestoreValue(
         offerProductsFields,
       ),
 
-      CartItem.itemQuantityEndPoint: dioHelper.firestoreValue(
+      CartItem.itemQuantityEndPoint: FirestoreMapper.firestoreValue(
         cartOfferModel.itemQuantity,
       ),
 
-      CartItem.itemNotesEndPoint: dioHelper.firestoreValue(
+      CartItem.itemNotesEndPoint: FirestoreMapper.firestoreValue(
         cartOfferModel.itemNotes,
       ),
 
-      CartItem.itemIdEndPoint: dioHelper.firestoreValue(cartItemId),
+      CartItem.itemIdEndPoint: FirestoreMapper.firestoreValue(cartItemId),
 
-      AppConstants.isOfferCheckToHelpLikesAndCartAndSearchAndTopRated: dioHelper
-          .firestoreValue(true),
+      AppConstants.isOfferCheckToHelpLikesAndCartAndSearchAndTopRated:
+          FirestoreMapper.firestoreValue(true),
     };
 
     final Map<String, dynamic> data = {"fields": baseFields};
@@ -102,34 +104,35 @@ class AddToCartRemoteDataSourceImplementation
     required CartProductModel cartProductModel,
     required CancelToken cancelToken,
   }) async {
-    final String cartItemId = dioHelper.firestoreAutoId();
+    final String cartItemId = FirestoreMapper.firestoreAutoId();
 
     final Map<String, dynamic> baseFields = {
-      CartProductModel.productAddressHeadersEndPoint: dioHelper.firestoreValue(
-        ProductAddressHeadersModel(
-          productPartition:
-              cartProductModel.productAddressHeaders.productPartition,
-          productBrand: cartProductModel.productAddressHeaders.productBrand,
-          productCategory:
-              cartProductModel.productAddressHeaders.productCategory,
-          productId: cartProductModel.productAddressHeaders.productId,
-        ).toMap(),
-      ),
-      ProductModel.productSpecifiesEndPoint: dioHelper.firestoreValue(
+      CartProductModel.productAddressHeadersEndPoint:
+          FirestoreMapper.firestoreValue(
+            ProductAddressHeadersModel(
+              productPartition:
+                  cartProductModel.productAddressHeaders.productPartition,
+              productBrand: cartProductModel.productAddressHeaders.productBrand,
+              productCategory:
+                  cartProductModel.productAddressHeaders.productCategory,
+              productId: cartProductModel.productAddressHeaders.productId,
+            ).toMap(),
+          ),
+      ProductModel.productSpecifiesEndPoint: FirestoreMapper.firestoreValue(
         cartProductModel.productSpecifies,
       ),
-      ProductModel.productAdditionsEndPoint: dioHelper.firestoreValue(
+      ProductModel.productAdditionsEndPoint: FirestoreMapper.firestoreValue(
         cartProductModel.productAdditions,
       ),
-      CartItem.itemQuantityEndPoint: dioHelper.firestoreValue(
+      CartItem.itemQuantityEndPoint: FirestoreMapper.firestoreValue(
         cartProductModel.itemQuantity,
       ),
-      CartItem.itemNotesEndPoint: dioHelper.firestoreValue(
+      CartItem.itemNotesEndPoint: FirestoreMapper.firestoreValue(
         cartProductModel.itemNotes,
       ),
-      CartItem.itemIdEndPoint: dioHelper.firestoreValue(cartItemId),
-      AppConstants.isOfferCheckToHelpLikesAndCartAndSearchAndTopRated: dioHelper
-          .firestoreValue(false),
+      CartItem.itemIdEndPoint: FirestoreMapper.firestoreValue(cartItemId),
+      AppConstants.isOfferCheckToHelpLikesAndCartAndSearchAndTopRated:
+          FirestoreMapper.firestoreValue(false),
     };
 
     final Map<String, dynamic> data = {"fields": baseFields};
@@ -208,7 +211,9 @@ class AddToCartRemoteDataSourceImplementation
   }) async {
     final Map<String, dynamic> data = {
       "fields": {
-        CartItem.itemQuantityEndPoint: dioHelper.firestoreValue(totalQuantity),
+        CartItem.itemQuantityEndPoint: FirestoreMapper.firestoreValue(
+          totalQuantity,
+        ),
       },
     };
 
@@ -274,7 +279,7 @@ class AddToCartRemoteDataSourceImplementation
         final Map<String, dynamic> fields = doc['fields'];
 
         final normalMapValues = fields.map(
-          (k, v) => MapEntry(k, dioHelper.firestoreValue(v)),
+          (k, v) => MapEntry(k, FirestoreMapper.firestoreValue(v)),
         );
 
         return CartOfferModel.fromJson(normalMapValues);
@@ -329,7 +334,7 @@ class AddToCartRemoteDataSourceImplementation
         final Map<String, dynamic> fields = doc['fields'];
 
         final normalMapValues = fields.map(
-          (k, v) => MapEntry(k, dioHelper.firestoreValue(v)),
+          (k, v) => MapEntry(k, FirestoreMapper.firestoreValue(v)),
         );
 
         return CartProductModel.fromJson(normalMapValues);

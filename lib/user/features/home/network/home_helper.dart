@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/shared/app_constants.dart';
+import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/failures/dio_failures.dart';
 import 'package:shopping/user/core/failures/failure_abstract_class.dart';
 import 'package:shopping/user/core/failures/failure_mapper.dart';

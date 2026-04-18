@@ -1,14 +1,13 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/shared/app_constants.dart';
+import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/failures/dio_failures.dart';
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/features/authentication/remind_me/presentation/controller/remind_me_states.dart';
 
 import '../../../../../core/failures/failure_abstract_class.dart';
 import '../../domain/use_cases/refresh_token_use_case.dart';
-import '../../../../../core/utils/constants.dart';
 import '../../../../../core/features/get_user_data/domain/use_cases/get_likes_use_case.dart';
 import '../../../../../core/features/get_user_data/domain/use_cases/get_user_data_use_case.dart';
 
@@ -47,16 +46,16 @@ class RemindMeCubit extends Cubit<RemindMeStates> {
   Failure? failure;
 
   Future<void> getUserData() async {
-    if (Constants.user != null) {
-      name = '${Constants.user!.firstname} ${Constants.user!.lastname}';
-      image = Constants.user!.image;
+    if (AppConstants.user != null) {
+      name = '${AppConstants.user!.firstname} ${AppConstants.user!.lastname}';
+      image = AppConstants.user!.image;
       return;
     }
 
     emit(state.copyWith(startLoading: true));
 
-    final refreshTokenResult = await Constants.secureStorageHelper.getData(
-      key: Constants.secureStorageHelper.refreshTokenEndPoint,
+    final refreshTokenResult = await AppConstants.secureStorageHelper.getData(
+      key: AppConstants.secureStorageHelper.refreshTokenEndPoint,
     );
 
     if (refreshTokenResult.isLeft()) {
@@ -111,7 +110,7 @@ class RemindMeCubit extends Cubit<RemindMeStates> {
     }
 
     final userEntity = getUserResult.getOrElse(() => throw Exception());
-    Constants.user = userEntity;
+    AppConstants.user = userEntity;
 
     getLikesCancelToken?.cancel();
     getLikesCancelToken = CancelToken();
@@ -130,10 +129,12 @@ class RemindMeCubit extends Cubit<RemindMeStates> {
     }
 
     final likes = getLikesResult.getOrElse(() => []);
-    Constants.appCubit.emit(Constants.appCubit.state.copyWith(likes: likes));
+    AppConstants.appCubit.emit(
+      AppConstants.appCubit.state.copyWith(likes: likes),
+    );
 
-    name = '${Constants.user!.firstname} ${Constants.user!.lastname}';
-    image = Constants.user!.image;
+    name = '${AppConstants.user!.firstname} ${AppConstants.user!.lastname}';
+    image = AppConstants.user!.image;
 
     emit(state.copyWith(startLoading: false));
   }

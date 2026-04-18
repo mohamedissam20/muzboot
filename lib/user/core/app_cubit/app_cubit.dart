@@ -11,8 +11,7 @@ import 'package:shopping/user/core/features/item/domain/entities/offer_entities/
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
 import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
 import 'package:shopping/user/core/features/item/presentation/product/select_product_builder/view/product_bottom_sheet.dart';
-import '../../../shared/app_constants.dart';
-import '../utils/constants.dart';
+import 'package:shopping/user/core/utils/app_constants.dart';
 import '../features/item/domain/entities/abstract_classes/address_headers_abstract_class.dart';
 import '../features/item/domain/entities/offer_entities/offer_address_headers_entity.dart';
 import '../features/item/domain/entities/offer_entities/product_address_headers_entity.dart';
@@ -49,7 +48,7 @@ class AppCubit extends Cubit<AppStates>
   CancelToken? unlikeCancelToken;
 
   void darken() async {
-    final Either<Failure, Unit> darkenResult = await Constants.cacheHelper
+    final Either<Failure, Unit> darkenResult = await AppConstants.cacheHelper
         .saveData(key: 'dark', value: true);
 
     return darkenResult.fold(
@@ -64,7 +63,7 @@ class AppCubit extends Cubit<AppStates>
   }
 
   void lighten() async {
-    final Either<Failure, Unit> lightenResult = await Constants.cacheHelper
+    final Either<Failure, Unit> lightenResult = await AppConstants.cacheHelper
         .saveData(key: 'dark', value: false);
 
     return lightenResult.fold(
@@ -115,7 +114,7 @@ class AppCubit extends Cubit<AppStates>
     }
 
     final Either<Failure, Unit> likeResult = await likeUseCase.call(
-      userId: Constants.user!.id!,
+      userId: AppConstants.user!.id!,
       item: item,
       cancelToken: likeCancelToken!,
     );
@@ -220,7 +219,7 @@ class AppCubit extends Cubit<AppStates>
     }
 
     final Either<Failure, Unit> unlikeResult = await unlikeUseCase.call(
-      userId: Constants.user!.id!,
+      userId: AppConstants.user!.id!,
       item: item,
       cancelToken: unlikeCancelToken!,
     );
@@ -309,22 +308,22 @@ class AppCubit extends Cubit<AppStates>
   }
 
   Future<void> logout() async {
-    Constants.user = null;
+    AppConstants.user = null;
     AppConstants.accessToken = null;
     AppConstants.refreshToken = null;
     emit(state.copyWith(likes: [], likedItems: []));
 
-    await Constants.cacheHelper.removeData(
-      key: Constants.cacheHelper.isLoggedIn,
+    await AppConstants.cacheHelper.removeData(
+      key: AppConstants.cacheHelper.isLoggedIn,
     );
 
-    final remindMeKey = Constants.cacheHelper.getData(
-      key: Constants.cacheHelper.remindMe,
+    final remindMeKey = AppConstants.cacheHelper.getData(
+      key: AppConstants.cacheHelper.remindMe,
     );
 
     if (remindMeKey.isLeft()) {
-      await Constants.secureStorageHelper.removeData(
-        key: Constants.secureStorageHelper.refreshTokenEndPoint,
+      await AppConstants.secureStorageHelper.removeData(
+        key: AppConstants.secureStorageHelper.refreshTokenEndPoint,
       );
       Routes.resetTo(Routes.registerScreen);
     } else {
@@ -332,8 +331,8 @@ class AppCubit extends Cubit<AppStates>
       if (data != null) {
         Routes.resetTo(Routes.remindMeScreen);
       } else {
-        await Constants.secureStorageHelper.removeData(
-          key: Constants.secureStorageHelper.refreshTokenEndPoint,
+        await AppConstants.secureStorageHelper.removeData(
+          key: AppConstants.secureStorageHelper.refreshTokenEndPoint,
         );
         Routes.resetTo(Routes.registerScreen);
       }

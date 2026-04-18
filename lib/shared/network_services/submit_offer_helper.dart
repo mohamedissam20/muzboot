@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_model.dart';
+import 'package:shopping/user/core/utils/firestore_mapper.dart';
 
 import '../../user/core/failures/failure_abstract_class.dart';
 import '../../user/core/features/item/data/models/product_models/product_address_headers_model.dart';
@@ -18,7 +19,7 @@ class SubmitOfferHelper {
     required OfferModel offerModel,
     required CancelToken cancelToken,
   }) async {
-    final String offerId = dioHelper.firestoreAutoId();
+    final String offerId = FirestoreMapper.firestoreAutoId();
 
     final List<Map<String, dynamic>> offerProductsFields = [];
 
@@ -43,34 +44,34 @@ class SubmitOfferHelper {
     }
 
     final Map<String, dynamic> baseFields = {
-      OfferModel.offerIdEndPoint: dioHelper.firestoreValue(offerId),
-      OfferModel.offerProductsEndPoint: dioHelper.firestoreValue(
+      OfferModel.offerIdEndPoint: FirestoreMapper.firestoreValue(offerId),
+      OfferModel.offerProductsEndPoint: FirestoreMapper.firestoreValue(
         offerProductsFields,
       ),
-      OfferModel.offerNameEndPoint: dioHelper.firestoreValue(
+      OfferModel.offerNameEndPoint: FirestoreMapper.firestoreValue(
         offerModel.offerName,
       ),
-      OfferModel.offerDescriptionEndPoint: dioHelper.firestoreValue(
+      OfferModel.offerDescriptionEndPoint: FirestoreMapper.firestoreValue(
         offerModel.offerDescription,
       ),
-      OfferModel.offerNewPriceEndPoint: dioHelper.firestoreValue(
+      OfferModel.offerNewPriceEndPoint: FirestoreMapper.firestoreValue(
         offerModel.offerNewPrice,
       ),
-      OfferModel.offerExpirationDateEndPoint: dioHelper.firestoreValue(
+      OfferModel.offerExpirationDateEndPoint: FirestoreMapper.firestoreValue(
         offerModel.offerExpirationDate,
       ),
-      OfferModel.offerMaxPiecesEndPoint: dioHelper.firestoreValue(
+      OfferModel.offerMaxPiecesEndPoint: FirestoreMapper.firestoreValue(
         offerModel.offerMaxPieces,
       ),
-      OfferModel.offerPartitionEndPoint: dioHelper.firestoreValue(
+      OfferModel.offerPartitionEndPoint: FirestoreMapper.firestoreValue(
         offerModel.offerPartition,
       ),
-      OfferModel.offerBrandEndPoint: dioHelper.firestoreValue(
+      OfferModel.offerBrandEndPoint: FirestoreMapper.firestoreValue(
         offerModel.offerBrand,
       ),
-      OfferModel.offerFullStarsEndPoint: dioHelper.firestoreValue(0),
-      OfferModel.offerHalfStarsEndPoint: dioHelper.firestoreValue(0),
-      OfferModel.offerEmptyStarsEndPoint: dioHelper.firestoreValue(5),
+      OfferModel.offerFullStarsEndPoint: FirestoreMapper.firestoreValue(0),
+      OfferModel.offerHalfStarsEndPoint: FirestoreMapper.firestoreValue(0),
+      OfferModel.offerEmptyStarsEndPoint: FirestoreMapper.firestoreValue(5),
     };
 
     final Map<String, dynamic> data = {"fields": baseFields};

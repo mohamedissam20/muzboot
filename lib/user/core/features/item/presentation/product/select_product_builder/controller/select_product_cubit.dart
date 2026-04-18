@@ -8,10 +8,10 @@ import 'package:shopping/user/core/features/item/domain/entities/offer_entities/
 import 'package:shopping/user/core/features/item/domain/use_cases/increase_cart_offer_quantity_use_case.dart';
 import 'package:shopping/user/core/features/item/presentation/product/select_product_builder/controller/select_product_states.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
+import 'package:shopping/user/core/utils/app_constants.dart';
 
 import '../../../../../../failures/failure_abstract_class.dart';
 import '../../../../../../components/toast.dart';
-import '../../../../../../utils/constants.dart';
 import '../../../../domain/use_cases/add_product_to_cart_use_case.dart';
 import '../../../../domain/use_cases/check_cart_product_existence_use_case.dart';
 import '../../../../domain/use_cases/check_product_existence_use_case.dart';
@@ -204,7 +204,7 @@ class SelectProductCubit extends Cubit<SelectProductStates> {
 
     final Either<Failure, CartProductEntity?> checkCartProductExistence =
         await checkCartProductExistenceUseCase.call(
-          userId: Constants.user!.id!,
+          userId: AppConstants.user!.id!,
           productId: product.productEntity.productId!,
           cancelToken: checkCartProductExistenceCancelToken!,
         );
@@ -244,7 +244,7 @@ class SelectProductCubit extends Cubit<SelectProductStates> {
                 await increaseCartItemQuantityUseCase.call(
                   cartId: cartProduct.cartItemId!,
                   totalQuantity: totalQuantity,
-                  userId: Constants.user!.id!,
+                  userId: AppConstants.user!.id!,
                   cancelToken: increaseCartProductQuantityCancelToken!,
                 );
 
@@ -312,7 +312,7 @@ class SelectProductCubit extends Cubit<SelectProductStates> {
     required Map<String, dynamic> productAdditions,
   }) async {
     return await addProductToCartUseCase.call(
-      userId: Constants.user!.id!,
+      userId: AppConstants.user!.id!,
       cartProductEntity: CartProductEntity(
         productAddressHeaders: ProductAddressHeadersEntity(
           productPartition: product.productEntity.productPartition,

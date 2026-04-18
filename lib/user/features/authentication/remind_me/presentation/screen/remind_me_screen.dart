@@ -11,11 +11,10 @@ import 'package:go_router/go_router.dart';
 import 'package:shopping/user/core/utils/color_manager.dart';
 import 'package:shopping/user/core/utils/text_styles.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
-import 'package:shopping/user/core/utils/constants.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/features/authentication/widgets.dart';
 
-import '../../../../../../shared/app_constants.dart';
+import '../../../../../core/utils/app_constants.dart';
 import '../controller/remind_me_cubit.dart';
 import '../controller/remind_me_states.dart';
 
@@ -104,10 +103,10 @@ class RemindMeScreen extends StatelessWidget {
                                   backgroundColor: Colors.red,
                                   label: "Delete",
                                   onPressed: (context) {
-                                    Constants.cacheHelper.removeData(
-                                      key: Constants.cacheHelper.remindMe,
+                                    AppConstants.cacheHelper.removeData(
+                                      key: AppConstants.cacheHelper.remindMe,
                                     );
-                                    Constants.appCubit.logout();
+                                    AppConstants.appCubit.logout();
                                   },
                                 ),
                               ],
@@ -118,8 +117,8 @@ class RemindMeScreen extends StatelessWidget {
                               child: InkWell(
                                 onTap: () {
                                   FocusScope.of(builderContext).unfocus();
-                                  Constants.cacheHelper.saveData(
-                                    key: Constants.cacheHelper.isLoggedIn,
+                                  AppConstants.cacheHelper.saveData(
+                                    key: AppConstants.cacheHelper.isLoggedIn,
                                     value: true,
                                   );
                                   navigationContext.go(Routes.homeScreen);
@@ -208,11 +207,13 @@ class RemindMeScreen extends StatelessWidget {
                         func: startLoading
                             ? null
                             : () {
-                                Constants.user = null;
+                                AppConstants.user = null;
                                 AppConstants.accessToken = null;
                                 AppConstants.refreshToken = null;
-                                Constants.appCubit.emit(
-                                  Constants.appCubit.state.copyWith(likes: []),
+                                AppConstants.appCubit.emit(
+                                  AppConstants.appCubit.state.copyWith(
+                                    likes: [],
+                                  ),
                                 );
                                 navigationContext.go(Routes.registerScreen);
                               },

@@ -10,21 +10,21 @@ import 'package:shopping/admin/features/create_brand/presentation/controller/cre
 import 'package:shopping/user/core/components/shared_button.dart';
 import 'package:shopping/user/core/functions/dialog.dart';
 import 'package:shopping/user/features/home/domain/entities/partition_entity.dart';
-import 'package:shopping/shared/text_form_fields/conditional_name/conditional_name_form_field.dart';
-import 'package:shopping/shared/text_form_fields/notes_or_description_text_field.dart';
-import 'package:shopping/shared/text_form_fields/password/password_form_field.dart';
-import 'package:shopping/shared/text_form_fields/price/price_form_field.dart';
-import 'package:shopping/shared/text_form_fields/shake.dart';
+import 'package:shopping/user/core/text_form_fields/conditional_name/conditional_name_form_field.dart';
+import 'package:shopping/user/core/text_form_fields/notes_or_description_text_field.dart';
+import 'package:shopping/user/core/text_form_fields/password/password_form_field.dart';
+import 'package:shopping/user/core/text_form_fields/price/price_form_field.dart';
+import 'package:shopping/user/core/text_form_fields/shake.dart';
 import 'package:shopping/user/core/utils/text_styles.dart';
 
 import '../../../../../user/core/components/if_text_big_then_slide.dart';
 import '../../../../../user/core/components/loading_dialog.dart';
 import '../../../../../user/core/utils/color_manager.dart';
-import '../../../../../shared/text_form_fields/shared_field_components.dart';
+import '../../../../../user/core/text_form_fields/shared_field_components.dart';
 import '../../../../../user/core/functions/pick_image.dart';
-import '../../../../../user/core/features/email_check_and_send_verification/presentation/conditional_email_form_field/conditional_email_form_field.dart';
+import '../../../../../user/core/text_form_fields/conditional_email_form_field/conditional_email_form_field.dart';
 import '../../../../../user/core/features/google_maps/domain/entities/chosen_location_latlng_adn_text_entity.dart';
-import '../../../../../user/core/features/phone_check_and_send_verification/presentation/phone_form_field/phone_form_field.dart';
+import '../../../../../user/core/text_form_fields/phone_form_field/phone_form_field.dart';
 import '../../../set_delivery_zones/controller/set_delivery_zones_states.dart';
 
 class CreateBrandScreen extends StatelessWidget {

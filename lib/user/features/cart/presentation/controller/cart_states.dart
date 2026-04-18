@@ -1,9 +1,9 @@
 import 'package:equatable/equatable.dart';
-import 'package:shopping/shared/app_constants.dart';
+import 'package:shopping/user/core/utils/app_constants.dart';
 
-class CartStates extends Equatable{
+class CartStates extends Equatable {
   final LoadingState startLoading;
-  final Map<String,bool> isDeletingItemsMap;
+  final Map<String, bool> isDeletingItemsMap;
 
   const CartStates({
     required this.startLoading,
@@ -11,25 +11,19 @@ class CartStates extends Equatable{
   });
 
   factory CartStates.initial() {
-    return CartStates(
-      startLoading : Loading(),
-      isDeletingItemsMap : {},
-    );
+    return CartStates(startLoading: Loading(), isDeletingItemsMap: {});
   }
 
   CartStates copyWith({
     LoadingState? startLoading,
-    Map<String,bool>? isDeletingItemsMap,
+    Map<String, bool>? isDeletingItemsMap,
   }) {
     return CartStates(
-      startLoading : startLoading ?? this.startLoading,
-      isDeletingItemsMap : isDeletingItemsMap ?? this.isDeletingItemsMap,
+      startLoading: startLoading ?? this.startLoading,
+      isDeletingItemsMap: isDeletingItemsMap ?? this.isDeletingItemsMap,
     );
   }
 
   @override
-  List<Object?> get props => [
-    startLoading,
-    isDeletingItemsMap,
-  ];
+  List<Object?> get props => [startLoading, isDeletingItemsMap];
 }

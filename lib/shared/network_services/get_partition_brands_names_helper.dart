@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
+import 'package:shopping/user/core/utils/firestore_mapper.dart';
 import 'package:shopping/user/features/brands/data/models/brand_model.dart';
 import 'package:shopping/user/features/home/data/models/partition_model.dart';
 
@@ -71,7 +72,7 @@ class GetPartitionBrandsNamesHelper {
             final doc = e["document"] as Map<String, dynamic>;
             final fields = (doc["fields"] ?? {}) as Map<String, dynamic>;
             final v = fields[BrandModel.brandNameEndPoint];
-            return dioHelper.fromFirestoreValue(v).toString();
+            return FirestoreMapper.fromFirestoreValue(v).toString();
           })
           .toList();
       return Right(finalNames);

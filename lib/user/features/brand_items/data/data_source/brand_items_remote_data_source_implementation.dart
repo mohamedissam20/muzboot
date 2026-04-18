@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/shared/app_constants.dart';
+import 'package:shopping/user/core/services/remote/firebase_helpers.dart';
+import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/failures/failures.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_model.dart';
 import 'package:shopping/user/core/features/item/data/models/product_models/product_model.dart';
@@ -9,6 +10,7 @@ import 'package:shopping/user/core/features/item/domain/entities/offer_entities/
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
+import 'package:shopping/user/core/utils/firestore_mapper.dart';
 import 'package:shopping/user/features/brand_items/data/data_source/brand_items_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/brand_items/data/models/category_model.dart';
 
@@ -19,8 +21,12 @@ import '../../domain/entities/product_list_and_load_more_entity.dart';
 class BrandItemsRemoteDataSourceImplementation
     extends BrandItemsRemoteDataSourceAbstraction {
   final DioHelper dioHelper;
+  final FirebaseSharedService firebaseSharedService;
 
-  BrandItemsRemoteDataSourceImplementation({required this.dioHelper});
+  BrandItemsRemoteDataSourceImplementation({
+    required this.dioHelper,
+    required this.firebaseSharedService,
+  });
 
   @override
   Future<ProductListAndLoadMoreEntity> loadMoreCategoryProducts({
@@ -60,7 +66,7 @@ class BrandItemsRemoteDataSourceImplementation
           final Map<String, dynamic> docFields = product['fields'];
           final Map<String, dynamic> normalMapValues = docFields.map(
             (String k, v) =>
-                MapEntry(k.toString(), dioHelper.fromFirestoreValue(v)),
+                MapEntry(k.toString(), FirestoreMapper.fromFirestoreValue(v)),
           );
           finalProducts.add(
             ProductWithRealValues(
@@ -121,21 +127,23 @@ class BrandItemsRemoteDataSourceImplementation
             final Map<String, dynamic> docFields = doc['fields'];
             final Map<String, dynamic> normalMapValues = docFields.map(
               (String k, v) =>
-                  MapEntry(k.toString(), dioHelper.fromFirestoreValue(v)),
+                  MapEntry(k.toString(), FirestoreMapper.fromFirestoreValue(v)),
             );
             final OfferModel offer = OfferModel.fromJson(normalMapValues);
 
             final List<OfferProductWithRealProductsValues?> realProducts =
                 await Future.wait(
                   offer.offerProducts.map((op) async {
-                    final ProductModel? product = await dioHelper.fetchProduct(
-                      partition:
-                          op.productAddressHeadersEntity.productPartition,
-                      brand: op.productAddressHeadersEntity.productBrand,
-                      category: op.productAddressHeadersEntity.productCategory,
-                      productId: op.productAddressHeadersEntity.productId,
-                      cancelToken: cancelToken,
-                    );
+                    final ProductModel? product = await firebaseSharedService
+                        .fetchProduct(
+                          partition:
+                              op.productAddressHeadersEntity.productPartition,
+                          brand: op.productAddressHeadersEntity.productBrand,
+                          category:
+                              op.productAddressHeadersEntity.productCategory,
+                          productId: op.productAddressHeadersEntity.productId,
+                          cancelToken: cancelToken,
+                        );
 
                     if (product == null) return null;
 
@@ -220,7 +228,7 @@ class BrandItemsRemoteDataSourceImplementation
           final Map<String, dynamic> docFields = product['fields'];
           final Map<String, dynamic> normalMapValues = docFields.map(
             (String k, v) =>
-                MapEntry(k.toString(), dioHelper.fromFirestoreValue(v)),
+                MapEntry(k.toString(), FirestoreMapper.fromFirestoreValue(v)),
           );
           finalProducts.add(
             ProductWithRealValues(
@@ -263,7 +271,7 @@ class BrandItemsRemoteDataSourceImplementation
           final Map<String, dynamic> docFields = category['fields'];
           final Map<String, dynamic> normalMapValues = docFields.map(
             (String k, v) =>
-                MapEntry(k.toString(), dioHelper.fromFirestoreValue(v)),
+                MapEntry(k.toString(), FirestoreMapper.fromFirestoreValue(v)),
           );
           return CategoryModel.fromJson(
             normalMapValues[ProductModel.productCategoryEndPoint],
@@ -301,27 +309,29 @@ class BrandItemsRemoteDataSourceImplementation
           );
         }
 
-        final List<OfferWithRealProductsValues?> hydratedOffers =
-            await Future.wait(
-              documents.take(fetchCount).map((doc) async {
-                final Map<String, dynamic> docFields = doc['fields'];
-                final Map<String, dynamic> normalMapValues = docFields.map(
-                  (String k, v) =>
-                      MapEntry(k.toString(), dioHelper.fromFirestoreValue(v)),
-                );
-                final OfferModel offer = OfferModel.fromJson(normalMapValues);
+        final List<OfferWithRealProductsValues?>
+        hydratedOffers = await Future.wait(
+          documents.take(fetchCount).map((doc) async {
+            final Map<String, dynamic> docFields = doc['fields'];
+            final Map<String, dynamic> normalMapValues = docFields.map(
+              (String k, v) =>
+                  MapEntry(k.toString(), FirestoreMapper.fromFirestoreValue(v)),
+            );
+            final OfferModel offer = OfferModel.fromJson(normalMapValues);
 
-                final List<OfferProductWithRealProductsValues?>
-                realProducts = await Future.wait(
+            final List<OfferProductWithRealProductsValues?> realProducts =
+                await Future.wait(
                   offer.offerProducts.map((op) async {
-                    final ProductModel? product = await dioHelper.fetchProduct(
-                      partition:
-                          op.productAddressHeadersEntity.productPartition,
-                      brand: op.productAddressHeadersEntity.productBrand,
-                      category: op.productAddressHeadersEntity.productCategory,
-                      productId: op.productAddressHeadersEntity.productId,
-                      cancelToken: cancelToken,
-                    );
+                    final ProductModel? product = await firebaseSharedService
+                        .fetchProduct(
+                          partition:
+                              op.productAddressHeadersEntity.productPartition,
+                          brand: op.productAddressHeadersEntity.productBrand,
+                          category:
+                              op.productAddressHeadersEntity.productCategory,
+                          productId: op.productAddressHeadersEntity.productId,
+                          cancelToken: cancelToken,
+                        );
 
                     if (product == null) return null;
 
@@ -335,26 +345,26 @@ class BrandItemsRemoteDataSourceImplementation
                   }),
                 );
 
-                final cleanedProducts = realProducts
-                    .whereType<OfferProductWithRealProductsValues>()
-                    .toList();
+            final cleanedProducts = realProducts
+                .whereType<OfferProductWithRealProductsValues>()
+                .toList();
 
-                return OfferWithRealProductsValues(
-                  offerId: offer.offerId!,
-                  offerProducts: cleanedProducts,
-                  offerName: offer.offerName,
-                  offerDescription: offer.offerDescription,
-                  offerNewPrice: offer.offerNewPrice,
-                  offerExpirationDate: offer.offerExpirationDate,
-                  offerMaxPieces: offer.offerMaxPieces,
-                  offerPartition: offer.offerPartition,
-                  offerBrand: offer.offerBrand,
-                  offerFullStars: offer.offerFullStars,
-                  offerHalfStars: offer.offerHalfStars,
-                  offerEmptyStars: offer.offerEmptyStars,
-                );
-              }),
+            return OfferWithRealProductsValues(
+              offerId: offer.offerId!,
+              offerProducts: cleanedProducts,
+              offerName: offer.offerName,
+              offerDescription: offer.offerDescription,
+              offerNewPrice: offer.offerNewPrice,
+              offerExpirationDate: offer.offerExpirationDate,
+              offerMaxPieces: offer.offerMaxPieces,
+              offerPartition: offer.offerPartition,
+              offerBrand: offer.offerBrand,
+              offerFullStars: offer.offerFullStars,
+              offerHalfStars: offer.offerHalfStars,
+              offerEmptyStars: offer.offerEmptyStars,
             );
+          }),
+        );
 
         final finalOffers = hydratedOffers
             .whereType<OfferWithRealProductsValues>()

@@ -4,18 +4,17 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:shopping/shared/text_form_fields/location_form_field/cubit/location_form_field_cubit.dart';
-import 'package:shopping/shared/text_form_fields/name/cubit/name_form_field_cubit.dart';
-import 'package:shopping/shared/text_form_fields/password/cubit/password_form_field_cubit.dart';
+import 'package:shopping/user/core/text_form_fields/location_form_field/cubit/location_form_field_cubit.dart';
+import 'package:shopping/user/core/text_form_fields/name/cubit/name_form_field_cubit.dart';
+import 'package:shopping/user/core/text_form_fields/password/cubit/password_form_field_cubit.dart';
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/features/get_user_data/domain/emtities/user_entity.dart';
 import 'package:shopping/user/features/authentication/create_account/domain/use_cases/create_account_use_case.dart';
 import 'package:shopping/user/injection_container.dart' as user_di;
-import '../../../../../../shared/app_constants.dart';
+import '../../../../../core/utils/app_constants.dart';
 import '../../../register/domain/entities/login_or_sign_up_result_entity.dart';
 import '../../../../../core/features/phone_check_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_cubit.dart';
 import '../../../../../core/features/phone_check_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_states.dart';
-import '../../../../../core/utils/constants.dart';
 import 'create_account_states.dart';
 import 'package:flutter/material.dart';
 
@@ -208,7 +207,7 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
 
       cancelCreationToken = CancelToken();
 
-      Constants.user = UserEntity(
+      AppConstants.user = UserEntity(
         firstname: firstNameCubit.controller.text.trim(),
         lastname: lastNameCubit.controller.text.trim(),
         phone: phoneFormFieldWithVerificationButtonCubit
@@ -235,7 +234,7 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
 
       final Either<Failure, LoginOrSignUpResultEntity> result =
           await createAccountUseCase.call(
-            user: Constants.user!,
+            user: AppConstants.user!,
             password: passwordCubit.controller.text,
             image: state.croppedImage,
             cancelToken: cancelCreationToken!,
@@ -247,22 +246,22 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
           showToast(text: failure.message, state: ToastStates.error);
         },
         (LoginOrSignUpResultEntity loginOrSignUpResultEntity) async {
-          await Constants.secureStorageHelper.saveData(
-            key: Constants.secureStorageHelper.refreshTokenEndPoint,
+          await AppConstants.secureStorageHelper.saveData(
+            key: AppConstants.secureStorageHelper.refreshTokenEndPoint,
             value: loginOrSignUpResultEntity.refreshToken,
           );
-          await Constants.cacheHelper.saveData(
-            key: Constants.cacheHelper.remindMe,
+          await AppConstants.cacheHelper.saveData(
+            key: AppConstants.cacheHelper.remindMe,
             value: true,
           );
-          await Constants.cacheHelper.saveData(
-            key: Constants.cacheHelper.isLoggedIn,
+          await AppConstants.cacheHelper.saveData(
+            key: AppConstants.cacheHelper.isLoggedIn,
             value: true,
           );
 
           AppConstants.accessToken = loginOrSignUpResultEntity.accessToken;
           AppConstants.refreshToken = loginOrSignUpResultEntity.refreshToken;
-          Constants.user = Constants.user!.copyWith(
+          AppConstants.user = AppConstants.user!.copyWith(
             id: loginOrSignUpResultEntity.createdId,
           );
 

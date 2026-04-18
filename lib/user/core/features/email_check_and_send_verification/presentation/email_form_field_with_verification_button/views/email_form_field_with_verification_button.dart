@@ -5,23 +5,27 @@ import 'package:go_router/go_router.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
 import '../../check_email/screen/check_mail_screen.dart';
-import '../../conditional_email_form_field/conditional_email_form_field.dart';
+import '../../../../../text_form_fields/conditional_email_form_field/conditional_email_form_field.dart';
 import '../controller/email_form_field_with_verification_button_cubit.dart';
 import '../controller/email_form_field_with_verification_button_states.dart';
 
 class EmailFormFieldWithVerificationButton extends StatelessWidget {
   final EmailFormFieldWithVerificationButtonCubit cubit;
   final bool isEmailMustBeExists;
+  final bool isStartLoadingPage;
 
   const EmailFormFieldWithVerificationButton({
     super.key,
     required this.cubit,
     required this.isEmailMustBeExists,
+    required this.isStartLoadingPage,
   });
 
   @override
   Widget build(BuildContext navigatorContext) {
-    cubit.handleBackToThePage(isDelayed: cubit.state is VerifyEmailState);
+    if (!isStartLoadingPage) {
+      cubit.handleBackToThePage(isDelayed: cubit.state is VerifyEmailState);
+    }
     return BlocProvider.value(
       value: cubit,
       child:

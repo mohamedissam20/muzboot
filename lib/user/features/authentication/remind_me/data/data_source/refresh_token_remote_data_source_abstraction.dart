@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:shopping/shared/shared_entities_and_models/refresh_token/refresh_token_result_model.dart';
+import 'package:shopping/user/features/authentication/remind_me/data/models/refresh_token_result_model.dart';
 
 abstract class RefreshTokenRemoteDataSourceAbstraction {
   Future<RefreshTokenResultModel> refreshToken({
@@ -7,4 +7,3 @@ abstract class RefreshTokenRemoteDataSourceAbstraction {
     required CancelToken cancelToken,
   });
 }
-

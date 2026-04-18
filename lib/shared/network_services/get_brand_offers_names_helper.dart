@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_model.dart';
+import 'package:shopping/user/core/utils/firestore_mapper.dart';
 
 import '../../user/core/failures/failure_abstract_class.dart';
 
@@ -76,7 +77,7 @@ class GetBrandOffersNamesHelper {
             final doc = e["document"] as Map<String, dynamic>;
             final fields = (doc["fields"] ?? {}) as Map<String, dynamic>;
             final v = fields[OfferModel.offerNameEndPoint];
-            return dioHelper.fromFirestoreValue(v).toString();
+            return FirestoreMapper.fromFirestoreValue(v).toString();
           })
           .toList();
       return Right(finalNames);

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/user/core/utils/text_styles.dart';
 import '../utils/color_manager.dart';
-import '../../../shared/app_constants.dart';
+import '../utils/app_constants.dart';
 
 class DropDownMenuHelper extends StatelessWidget {
   final bool enable;

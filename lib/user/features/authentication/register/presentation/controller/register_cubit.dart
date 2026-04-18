@@ -8,16 +8,15 @@ import 'package:shopping/user/features/authentication/register/domain/use_cases/
 import 'package:shopping/user/features/authentication/register/domain/use_cases/delete_image_use_case.dart';
 import 'package:shopping/user/features/authentication/register/domain/entities/login_or_sign_up_result_entity.dart';
 import 'package:shopping/user/features/authentication/register/presentation/controller/register_states.dart';
-import '../../../../../../shared/app_constants.dart';
+import '../../../../../core/utils/app_constants.dart';
 import '../../domain/use_cases/login_with_email_and_password_use_case.dart';
 import '../../../../../core/features/email_check_and_send_verification/presentation/email_form_field_with_verification_button/controller/email_form_field_with_verification_button_cubit.dart';
 import '../../../../../core/features/email_check_and_send_verification/presentation/email_form_field_with_verification_button/controller/email_form_field_with_verification_button_states.dart';
-import '../../../../../core/utils/constants.dart';
 import '../../../../../core/services/remote/server_end_points.dart';
 import '../../../../../core/features/item/domain/entities/abstract_classes/address_headers_abstract_class.dart';
 import '../../../../../core/features/get_user_data/domain/emtities/user_entity.dart';
-import '../../../../../../shared/text_form_fields/email/cubit/email_form_field_cubit.dart';
-import '../../../../../../shared/text_form_fields/password/cubit/password_form_field_cubit.dart';
+import '../../../../../core/text_form_fields/email/cubit/email_form_field_cubit.dart';
+import '../../../../../core/text_form_fields/password/cubit/password_form_field_cubit.dart';
 import 'package:shopping/user/injection_container.dart' as user_di;
 import 'package:shopping/user/core/failures/failure_abstract_class.dart';
 
@@ -122,26 +121,26 @@ class RegisterCubit extends Cubit<RegisterStates> {
               return emit(state.copyWith(startLoading: false));
             },
             (UserEntity user) async {
-              Constants.user = user;
+              AppConstants.user = user;
               AppConstants.accessToken = loginOrSignUpResultEntity.accessToken;
               AppConstants.refreshToken =
                   loginOrSignUpResultEntity.refreshToken;
-              Constants.user = Constants.user!.copyWith(
+              AppConstants.user = AppConstants.user!.copyWith(
                 id: loginOrSignUpResultEntity.createdId,
               );
 
               if (state.remindMe) {
-                await Constants.cacheHelper.saveData(
-                  key: Constants.cacheHelper.remindMe,
+                await AppConstants.cacheHelper.saveData(
+                  key: AppConstants.cacheHelper.remindMe,
                   value: true,
                 );
               } else {
-                await Constants.cacheHelper.removeData(
-                  key: Constants.cacheHelper.remindMe,
+                await AppConstants.cacheHelper.removeData(
+                  key: AppConstants.cacheHelper.remindMe,
                 );
               }
-              await Constants.cacheHelper.saveData(
-                key: Constants.cacheHelper.isLoggedIn,
+              await AppConstants.cacheHelper.saveData(
+                key: AppConstants.cacheHelper.isLoggedIn,
                 value: true,
               );
               return emit(NavigateToHomeScreen(previousState: state));
@@ -229,8 +228,8 @@ class RegisterCubit extends Cubit<RegisterStates> {
             return Left(failure);
           },
           (List<AddressHeadersAbstractClass> likes) {
-            Constants.appCubit.emit(
-              Constants.appCubit.state.copyWith(likes: likes),
+            AppConstants.appCubit.emit(
+              AppConstants.appCubit.state.copyWith(likes: likes),
             );
             return Right(user);
           },
@@ -303,8 +302,8 @@ class RegisterCubit extends Cubit<RegisterStates> {
         return Left(failure);
       },
       (List<AddressHeadersAbstractClass> likes) async {
-        await Constants.secureStorageHelper.saveData(
-          key: Constants.secureStorageHelper.refreshTokenEndPoint,
+        await AppConstants.secureStorageHelper.saveData(
+          key: AppConstants.secureStorageHelper.refreshTokenEndPoint,
           value: loginOrSignUpResultEntity.refreshToken,
         );
         return Right(likes);

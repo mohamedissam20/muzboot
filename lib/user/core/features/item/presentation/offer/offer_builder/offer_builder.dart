@@ -12,11 +12,10 @@ import 'package:shopping/user/core/features/item/domain/entities/offer_entities/
 import 'package:shopping/user/core/app_cubit/app_cubit.dart';
 import 'package:shopping/user/core/app_cubit/app_states.dart';
 import 'package:shopping/user/core/components/if_text_big_then_slide.dart';
-import 'package:shopping/user/core/utils/constants.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_with_real_products_values.dart';
 
 import '../../../../../utils/color_manager.dart';
-import '../../../../../../../shared/app_constants.dart';
+import '../../../../../utils/app_constants.dart';
 import '../../../../../utils/contains_arabic.dart';
 import '../../../domain/entities/offer_entities/offer_address_headers_entity.dart';
 import '../../../domain/entities/offer_entities/product_address_headers_entity.dart';
@@ -625,7 +624,7 @@ class OfferBuilder extends StatelessWidget {
                       builder: (_, isLiked) {
                         return GestureDetector(
                           onTap: () {
-                            if (Constants.user == null) {
+                            if (AppConstants.user == null) {
                               navigationContext.push(
                                 Routes.registerScreen,
                                 extra: true,

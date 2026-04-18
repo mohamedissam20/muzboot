@@ -1,10 +1,10 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure_abstract_class.dart';
-import 'package:shopping/shared/methods/authentication_methods/deletes/domain/repository_abstraction/deletes_repo_abstraction.dart';
+import 'package:shopping/user/features/authentication/register/domain/repository_abstraction/login_with_email_and_password_repo_abstraction.dart';
 
 class DeleteDocumentUseCase {
-  final DeletesRepoAbstraction repoAbstraction;
+  final LoginWithEmailAndPasswordRepoAbstraction repoAbstraction;
 
   DeleteDocumentUseCase({required this.repoAbstraction});
 

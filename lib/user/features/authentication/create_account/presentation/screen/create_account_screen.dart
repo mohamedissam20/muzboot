@@ -9,15 +9,14 @@ import 'package:shopping/user/core/components/back_screen.dart';
 import 'package:shopping/user/core/components/drop_down_menu.dart';
 import 'package:shopping/user/core/components/if_text_big_then_slide.dart';
 import 'package:shopping/user/core/functions/handle_back.dart';
-import 'package:shopping/user/core/utils/constants.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
-import 'package:shopping/shared/text_form_fields/location_form_field/location_form_field.dart';
-import 'package:shopping/shared/text_form_fields/name/name_form_field.dart';
-import 'package:shopping/shared/text_form_fields/password/password_form_field.dart';
-import 'package:shopping/shared/text_form_fields/shake.dart';
+import 'package:shopping/user/core/text_form_fields/location_form_field/location_form_field.dart';
+import 'package:shopping/user/core/text_form_fields/name/name_form_field.dart';
+import 'package:shopping/user/core/text_form_fields/password/password_form_field.dart';
+import 'package:shopping/user/core/text_form_fields/shake.dart';
 import 'package:shopping/user/features/authentication/widgets.dart';
-import '../../../../../../shared/app_constants.dart';
+import '../../../../../core/utils/app_constants.dart';
 import '../../../../../core/components/custom_slide_fade_in_animation.dart';
 import '../../../../../core/functions/pick_image.dart';
 import '../../../../../core/utils/color_manager.dart';
@@ -41,7 +40,7 @@ class CreateAccountScreen extends StatelessWidget {
       listener:
           (BuildContext listenerContext, CreateAccountStates state) async {
             if (state is SuccessCreation) {
-              if (Constants.user != null) {
+              if (AppConstants.user != null) {
                 Routes.resetTo(Routes.paymentPinScreen);
               }
             }

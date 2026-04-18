@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
 
-import '../../../../shared/app_constants.dart';
+import '../../../../user/core/utils/app_constants.dart';
 import '../../../../user/core/features/item/domain/entities/offer_entities/offer_product_with_real_products_values.dart';
 
 class AddOfferStates extends Equatable {

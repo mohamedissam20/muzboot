@@ -9,7 +9,7 @@ import 'package:shopping/user/features/authentication/widgets.dart';
 
 import '../../../../core/components/shared_button.dart';
 import '../../../../core/features/email_check_and_send_verification/presentation/check_email/screen/check_mail_screen.dart';
-import '../../../../core/features/email_check_and_send_verification/presentation/conditional_email_form_field/conditional_email_form_field.dart';
+import '../../../../core/text_form_fields/conditional_email_form_field/conditional_email_form_field.dart';
 import '../controller/forget_password_cubit.dart';
 import '../controller/forget_password_states.dart';
 

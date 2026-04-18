@@ -9,7 +9,7 @@ import 'package:shopping/user/features/favorite/domain/use_cases/delete_fake_lik
 import 'package:shopping/user/features/favorite/domain/use_cases/get_offer_use_case.dart';
 import 'package:shopping/user/features/favorite/domain/use_cases/get_product_use_case.dart';
 
-import '../../../../../shared/app_constants.dart';
+import '../../../../core/utils/app_constants.dart';
 import '../../../../core/failures/failure_abstract_class.dart';
 import '../../../../core/features/item/domain/entities/offer_entities/offer_address_headers_entity.dart';
 import '../../../../core/features/item/domain/entities/offer_entities/product_address_headers_entity.dart';

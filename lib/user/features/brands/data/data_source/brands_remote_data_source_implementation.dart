@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
+import 'package:shopping/user/core/utils/firestore_mapper.dart';
 import 'package:shopping/user/features/brands/data/data_source/brands_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/brands/data/models/brand_model.dart';
 
@@ -34,7 +35,7 @@ class BrandsRemoteDataSourceImplementation
           final Map<String, dynamic> docFields = banner['fields'];
           final Map<String, dynamic> normalMapValues = docFields.map(
             (String k, v) =>
-                MapEntry(k.toString(), dioHelper.fromFirestoreValue(v)),
+                MapEntry(k.toString(), FirestoreMapper.fromFirestoreValue(v)),
           );
           return BrandModel.fromJson(normalMapValues);
         }).toList();

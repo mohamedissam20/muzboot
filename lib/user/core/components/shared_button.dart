@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../utils/color_manager.dart';
 import '../utils/text_styles.dart';
-import '../../../shared/app_constants.dart';
+import '../utils/app_constants.dart';
 
 class SharedButton extends StatelessWidget {
   final String text;

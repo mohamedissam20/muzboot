@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/admin/core/routes.dart';
 import 'package:shopping/admin/injection_container.dart' as admin_di;
-import '../shared/bloc_observer.dart';
+import '../user/core/utils/bloc_observer.dart';
 import '../user/core/utils/app_theme.dart';
 
 void main() async {

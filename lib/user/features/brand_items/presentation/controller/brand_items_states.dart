@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
 
-import '../../../../../shared/app_constants.dart';
+import '../../../../core/utils/app_constants.dart';
 
 class BrandItemsStates extends Equatable {
   static const _unset = Object();

@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:shopping/user/core/utils/constants.dart';
 
-import '../../../../shared/app_constants.dart';
+import '../../../core/utils/app_constants.dart';
 
 class HomeLayoutStates extends Equatable {
   static const _unset = Object();

@@ -5,6 +5,7 @@ import 'package:shopping/user/core/failures/failure_mapper.dart';
 import 'package:shopping/user/core/features/get_user_data/data/models/user_model.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
+import 'package:shopping/user/core/utils/firestore_mapper.dart';
 import 'package:shopping/user/features/authentication/payment_pin/data/data_source/set_pin_remote_data_source_abstraction.dart';
 
 class SetPinRemoteDataSourceImplementation
@@ -20,7 +21,7 @@ class SetPinRemoteDataSourceImplementation
     required CancelToken cancelToken,
   }) async {
     final Map<String, dynamic> data = {
-      "fields": {UserModel.pinEndPoint: dioHelper.firestoreValue(pin)},
+      "fields": {UserModel.pinEndPoint: FirestoreMapper.firestoreValue(pin)},
     };
 
     final Either<Failure, Response> response = await dioHelper.patch(

@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
-import '../../phone_form_field/phone_form_field.dart';
+import '../../../../../text_form_fields/phone_form_field/phone_form_field.dart';
 import '../controller/phone_form_field_with_verification_button_cubit.dart';
 import '../controller/phone_form_field_with_verification_button_states.dart';
 

@@ -16,7 +16,7 @@ import 'package:shopping/user/core/utils/color_manager.dart';
 import 'package:shopping/user/core/utils/text_styles.dart';
 import 'package:shopping/user/core/utils/constants.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
-import 'package:shopping/shared/text_form_fields/name/name_form_field.dart';
+import 'package:shopping/user/core/text_form_fields/name/name_form_field.dart';
 import 'package:shopping/user/features/edit_profile/presentation/controller/edit_profile_cubit.dart';
 
 import '../../../../core/features/phone_check_and_send_verification/presentation/phone_form_field_with_verification_button/views/phone_form_field_with_verification_button.dart';

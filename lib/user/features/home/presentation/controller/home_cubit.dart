@@ -7,7 +7,7 @@ import 'package:shopping/user/features/home/domain/use_cases/get_banners_use_cas
 import 'package:shopping/user/features/home/domain/use_cases/get_partitions_use_case.dart';
 import 'package:shopping/user/features/home/domain/use_cases/get_top_rated_use_case.dart';
 
-import '../../../../../shared/app_constants.dart';
+import '../../../../core/utils/app_constants.dart';
 import '../../domain/entities/banners_with_real_offer_values.dart';
 import 'home_states.dart';
 

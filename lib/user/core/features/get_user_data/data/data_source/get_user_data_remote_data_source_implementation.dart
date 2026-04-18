@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/shared/app_constants.dart';
+import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/failures/failure_abstract_class.dart';
 import 'package:shopping/user/core/failures/failure_mapper.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_address_headers_model.dart';
@@ -9,6 +9,7 @@ import 'package:shopping/user/core/features/item/domain/entities/abstract_classe
 import 'package:shopping/user/core/features/get_user_data/data/models/user_model.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
+import 'package:shopping/user/core/utils/firestore_mapper.dart';
 
 import 'get_user_data_remote_data_source_abstraction.dart';
 
@@ -39,7 +40,7 @@ class GetUserDataRemoteDataSourceImplementation
         final Map<String, dynamic> docFields = banner['fields'];
         final Map<String, dynamic> normalMapValues = docFields.map(
           (String k, v) =>
-              MapEntry(k.toString(), dioHelper.fromFirestoreValue(v)),
+              MapEntry(k.toString(), FirestoreMapper.fromFirestoreValue(v)),
         );
         if (normalMapValues[AppConstants
                 .isOfferCheckToHelpLikesAndCartAndSearchAndTopRated] ==
@@ -74,7 +75,7 @@ class GetUserDataRemoteDataSourceImplementation
       return UserModel.fromJson(
         fields.map(
           (String k, v) =>
-              MapEntry(k.toString(), dioHelper.fromFirestoreValue(v)),
+              MapEntry(k.toString(), FirestoreMapper.fromFirestoreValue(v)),
         ),
       );
     });

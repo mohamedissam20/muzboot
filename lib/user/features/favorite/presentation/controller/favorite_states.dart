@@ -1,8 +1,8 @@
 import 'package:equatable/equatable.dart';
 
-import '../../../../../shared/app_constants.dart';
+import '../../../../core/utils/app_constants.dart';
 
-class FavoriteStates extends Equatable{
+class FavoriteStates extends Equatable {
   final LoadingState loadingState;
   final LoadMoreButtonStatus loadMoreButtonStatus;
 
@@ -11,7 +11,7 @@ class FavoriteStates extends Equatable{
     required this.loadMoreButtonStatus,
   });
 
-  factory FavoriteStates.initial(){
+  factory FavoriteStates.initial() {
     return FavoriteStates(
       loadingState: Loading(),
       loadMoreButtonStatus: HideButton(),
@@ -21,7 +21,7 @@ class FavoriteStates extends Equatable{
   FavoriteStates copyWith({
     LoadingState? loadingState,
     LoadMoreButtonStatus? loadMoreButtonStatus,
-  }){
+  }) {
     return FavoriteStates(
       loadingState: loadingState ?? this.loadingState,
       loadMoreButtonStatus: loadMoreButtonStatus ?? this.loadMoreButtonStatus,
@@ -29,8 +29,5 @@ class FavoriteStates extends Equatable{
   }
 
   @override
-  List<Object?> get props => [
-    loadingState,
-    loadMoreButtonStatus,
-  ];
+  List<Object?> get props => [loadingState, loadMoreButtonStatus];
 }

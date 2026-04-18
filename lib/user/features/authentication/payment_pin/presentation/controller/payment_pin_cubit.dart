@@ -1,9 +1,9 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/user/core/utils/constants.dart';
 import 'package:shopping/user/core/failures/failure_abstract_class.dart';
 import 'package:shopping/user/core/components/toast.dart';
+import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/authentication/payment_pin/presentation/controller/payment_pin_states.dart';
 
 import '../../domain/use_cases/set_pin_use_case.dart';
@@ -36,7 +36,7 @@ class PaymentPinCubit extends Cubit<PaymentPinStates> {
 
     final Either<Failure, Unit> result = await setPinUseCase.call(
       pin: pin,
-      userId: Constants.user!.id!,
+      userId: AppConstants.user!.id!,
       cancelToken: cancelToken!,
     );
 
@@ -46,7 +46,7 @@ class PaymentPinCubit extends Cubit<PaymentPinStates> {
         emit(state.copyWith(startLoading: false));
       },
       (_) {
-        Constants.user = Constants.user!.copyWith(pin: pin);
+        AppConstants.user = AppConstants.user!.copyWith(pin: pin);
         emit(SuccessfulState(previousState: state));
       },
     );

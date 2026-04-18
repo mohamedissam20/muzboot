@@ -3,11 +3,11 @@ import 'dart:collection';
 
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/shared/shared_entities_and_models/refresh_token/refresh_token_result_model.dart';
+import 'package:shopping/user/features/authentication/remind_me/data/models/refresh_token_result_model.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/secure_api_keys.dart';
 
-import '../../../../shared/app_constants.dart';
+import '../../utils/app_constants.dart';
 import '../../failures/dio_failures.dart';
 import '../../failures/failure_abstract_class.dart';
 import '../../failures/failure_mapper.dart';

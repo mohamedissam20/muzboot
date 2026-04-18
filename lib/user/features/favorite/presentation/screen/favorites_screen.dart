@@ -18,7 +18,7 @@ import 'package:shopping/user/core/features/item/presentation/offer/offer_builde
 
 import '../../../../core/utils/color_manager.dart';
 import '../../../../core/utils/text_styles.dart';
-import '../../../../../shared/app_constants.dart';
+import '../../../../core/utils/app_constants.dart';
 import '../../../../core/features/item/presentation/product/product_builder/product_builder.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';

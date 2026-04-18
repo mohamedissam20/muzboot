@@ -14,7 +14,7 @@ import 'package:shopping/user/features/brands/presentation/controller/brands_sta
 
 import '../../../../core/utils/color_manager.dart';
 import '../../../../core/utils/text_styles.dart';
-import '../../../../../shared/app_constants.dart';
+import '../../../../core/utils/app_constants.dart';
 import '../../../brand_items/domain/entities/items_screen_parameters_entity.dart';
 import '../../../../core/utils/contains_arabic.dart';
 import '../../../home/domain/entities/partition_entity.dart';

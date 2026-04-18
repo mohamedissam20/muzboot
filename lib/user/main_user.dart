@@ -7,7 +7,7 @@ import 'core/utils/text_styles.dart';
 import 'core/utils/app_theme.dart';
 import 'core/app_cubit/app_cubit.dart';
 import 'core/app_cubit/app_states.dart';
-import '../shared/bloc_observer.dart';
+import 'core/utils/bloc_observer.dart';
 import 'core/utils/constants.dart';
 import 'core/router/routes.dart';
 

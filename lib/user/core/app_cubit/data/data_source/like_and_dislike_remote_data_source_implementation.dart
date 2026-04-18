@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/shared/app_constants.dart';
+import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/app_cubit/data/data_source/like_and_dislike_remote_data_source_abstraction.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_model.dart';
 import 'package:shopping/user/core/features/item/data/models/product_models/product_model.dart';
@@ -9,6 +9,7 @@ import 'package:shopping/user/core/features/item/domain/entities/offer_entities/
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
+import 'package:shopping/user/core/utils/firestore_mapper.dart';
 
 import '../../../failures/failure_mapper.dart';
 
@@ -31,35 +32,37 @@ class LikeAndDislikeRemoteDataSourceImplementation
       itemId = item.productEntity.productId!;
       data = {
         "fields": {
-          ProductModel.productPartitionEndPoint: dioHelper.firestoreValue(
+          ProductModel.productPartitionEndPoint: FirestoreMapper.firestoreValue(
             item.productEntity.productPartition,
           ),
-          ProductModel.productBrandEndPoint: dioHelper.firestoreValue(
+          ProductModel.productBrandEndPoint: FirestoreMapper.firestoreValue(
             item.productEntity.productBrand,
           ),
-          ProductModel.productIdEndPoint: dioHelper.firestoreValue(
+          ProductModel.productIdEndPoint: FirestoreMapper.firestoreValue(
             item.productEntity.productId,
           ),
-          ProductModel.productCategoryEndPoint: dioHelper.firestoreValue(
+          ProductModel.productCategoryEndPoint: FirestoreMapper.firestoreValue(
             item.productEntity.productCategory,
           ),
           AppConstants.isOfferCheckToHelpLikesAndCartAndSearchAndTopRated:
-              dioHelper.firestoreValue(false),
+              FirestoreMapper.firestoreValue(false),
         },
       };
     } else if (item is OfferWithRealProductsValues) {
       itemId = item.offerId;
       data = {
         "fields": {
-          OfferModel.offerPartitionEndPoint: dioHelper.firestoreValue(
+          OfferModel.offerPartitionEndPoint: FirestoreMapper.firestoreValue(
             item.offerPartition,
           ),
-          OfferModel.offerBrandEndPoint: dioHelper.firestoreValue(
+          OfferModel.offerBrandEndPoint: FirestoreMapper.firestoreValue(
             item.offerBrand,
           ),
-          OfferModel.offerIdEndPoint: dioHelper.firestoreValue(item.offerId),
+          OfferModel.offerIdEndPoint: FirestoreMapper.firestoreValue(
+            item.offerId,
+          ),
           AppConstants.isOfferCheckToHelpLikesAndCartAndSearchAndTopRated:
-              dioHelper.firestoreValue(true),
+              FirestoreMapper.firestoreValue(true),
         },
       };
     }

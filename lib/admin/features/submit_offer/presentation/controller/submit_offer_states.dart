@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:shopping/shared/app_constants.dart';
+import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_product_with_real_products_values.dart';
 
 class SubmitOfferStates extends Equatable {
@@ -29,14 +29,14 @@ class SubmitOfferStates extends Equatable {
 
   factory SubmitOfferStates.initial() {
     return SubmitOfferStates(
-      startLoading : Loading(),
-      offerExpirationDateSuccessColor : true,
-      hasNoExpirationDate : false,
-      enableMaxPieces : false,
-      expirationDate : null,
-      range : 0,
-      counter : 1,
-      offerProducts : [],
+      startLoading: Loading(),
+      offerExpirationDateSuccessColor: true,
+      hasNoExpirationDate: false,
+      enableMaxPieces: false,
+      expirationDate: null,
+      range: 0,
+      counter: 1,
+      offerProducts: [],
       submitting: false,
     );
   }
@@ -53,14 +53,18 @@ class SubmitOfferStates extends Equatable {
     bool? submitting,
   }) {
     return SubmitOfferStates(
-      startLoading : startLoading ?? this.startLoading,
-      offerExpirationDateSuccessColor : offerExpirationDateSuccessColor ?? this.offerExpirationDateSuccessColor,
-      hasNoExpirationDate : hasNoExpirationDate ?? this.hasNoExpirationDate,
-      enableMaxPieces : enableMaxPieces ?? this.enableMaxPieces,
-      expirationDate : expirationDate == _unset ? this.expirationDate : expirationDate as DateTime?,
-      range : range ?? this.range,
-      counter : counter ?? this.counter,
-      offerProducts : offerProducts ?? this.offerProducts,
+      startLoading: startLoading ?? this.startLoading,
+      offerExpirationDateSuccessColor:
+          offerExpirationDateSuccessColor ??
+          this.offerExpirationDateSuccessColor,
+      hasNoExpirationDate: hasNoExpirationDate ?? this.hasNoExpirationDate,
+      enableMaxPieces: enableMaxPieces ?? this.enableMaxPieces,
+      expirationDate: expirationDate == _unset
+          ? this.expirationDate
+          : expirationDate as DateTime?,
+      range: range ?? this.range,
+      counter: counter ?? this.counter,
+      offerProducts: offerProducts ?? this.offerProducts,
       submitting: submitting ?? this.submitting,
     );
   }
@@ -86,31 +90,31 @@ class FinishSelectingDate extends SubmitOfferStates {
     required SubmitOfferStates previousState,
     required this.pickedDate,
   }) : super(
-    startLoading : previousState.startLoading,
-    offerExpirationDateSuccessColor : previousState.offerExpirationDateSuccessColor,
-    hasNoExpirationDate : previousState.hasNoExpirationDate,
-    enableMaxPieces : previousState.enableMaxPieces,
-    expirationDate : previousState.expirationDate,
-    range : previousState.range,
-    counter : previousState.counter,
-    offerProducts : previousState.offerProducts,
-    submitting: previousState.submitting,
-  );
+         startLoading: previousState.startLoading,
+         offerExpirationDateSuccessColor:
+             previousState.offerExpirationDateSuccessColor,
+         hasNoExpirationDate: previousState.hasNoExpirationDate,
+         enableMaxPieces: previousState.enableMaxPieces,
+         expirationDate: previousState.expirationDate,
+         range: previousState.range,
+         counter: previousState.counter,
+         offerProducts: previousState.offerProducts,
+         submitting: previousState.submitting,
+       );
 }
 
 class FinishSubmitting extends SubmitOfferStates {
-
-  FinishSubmitting({
-    required SubmitOfferStates previousState,
-  }) : super(
-    startLoading : previousState.startLoading,
-    offerExpirationDateSuccessColor : previousState.offerExpirationDateSuccessColor,
-    hasNoExpirationDate : previousState.hasNoExpirationDate,
-    enableMaxPieces : previousState.enableMaxPieces,
-    expirationDate : previousState.expirationDate,
-    range : previousState.range,
-    counter : previousState.counter,
-    offerProducts : previousState.offerProducts,
-    submitting: previousState.submitting,
-  );
+  FinishSubmitting({required SubmitOfferStates previousState})
+    : super(
+        startLoading: previousState.startLoading,
+        offerExpirationDateSuccessColor:
+            previousState.offerExpirationDateSuccessColor,
+        hasNoExpirationDate: previousState.hasNoExpirationDate,
+        enableMaxPieces: previousState.enableMaxPieces,
+        expirationDate: previousState.expirationDate,
+        range: previousState.range,
+        counter: previousState.counter,
+        offerProducts: previousState.offerProducts,
+        submitting: previousState.submitting,
+      );
 }
