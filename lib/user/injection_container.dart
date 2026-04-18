@@ -202,12 +202,8 @@ Future<void> init() async {
     EmailCheckAndSendVerificationRemoteDataSourceAbstraction
   >(
     () => EmailCheckAndSendVerificationRemoteDataSourceImplementation(
-      helper: sl<EmailCheckAndSendVerificationHelper>(),
+      dioHelper: sl<DioHelper>(),
     ),
-  );
-
-  sl.registerLazySingleton<EmailCheckAndSendVerificationHelper>(
-    () => EmailCheckAndSendVerificationHelper(dio: sl<Dio>()),
   );
 
   /// 2-Login With Email And Password
@@ -229,11 +225,9 @@ Future<void> init() async {
     LoginWithEmailAndPasswordRemoteDataSourceAbstraction
   >(
     () => LoginWithEmailAndPasswordRemoteDataSourceImplementation(
-      loginHelper: sl<LoginHelper>(),
+      dioHelper: sl<DioHelper>(),
     ),
   );
-
-  sl.registerLazySingleton<LoginHelper>(() => LoginHelper(dio: sl<Dio>()));
 
   /// 3-Refresh Token
 
@@ -250,13 +244,8 @@ Future<void> init() async {
   );
 
   sl.registerLazySingleton<RefreshTokenRemoteDataSourceAbstraction>(
-    () => RefreshTokenRemoteDataSourceImplementation(
-      refreshTokenHelper: sl<RefreshTokenHelper>(),
-    ),
-  );
-
-  sl.registerLazySingleton<RefreshTokenHelper>(
-    () => RefreshTokenHelper(dio: sl<Dio>()),
+    () =>
+        RefreshTokenRemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
   );
 
   /// 4-Phone Check And Send Verification
@@ -289,43 +278,29 @@ Future<void> init() async {
     PhoneCheckAndSendVerificationRemoteDataSourceAbstraction
   >(
     () => PhoneCheckAndSendVerificationRemoteDataSourceImplementation(
-      phoneCheckAndSendVerificationHelper:
-          sl<PhoneCheckAndSendVerificationHelper>(),
+      dioHelper: sl<DioHelper>(),
     ),
-  );
-
-  sl.registerLazySingleton<PhoneCheckAndSendVerificationHelper>(
-    () => PhoneCheckAndSendVerificationHelper(dio: sl<Dio>()),
   );
 
   /// 5- Deletes
 
   sl.registerLazySingleton<DeleteAuthAccountUseCase>(
-    () =>
-        DeleteAuthAccountUseCase(repoAbstraction: sl<DeletesRepoAbstraction>()),
+    () => DeleteAuthAccountUseCase(
+      repoAbstraction: sl<LoginWithEmailAndPasswordRepoAbstraction>(),
+    ),
   );
 
   sl.registerLazySingleton<DeleteImageUseCase>(
-    () => DeleteImageUseCase(repoAbstraction: sl<DeletesRepoAbstraction>()),
+    () => DeleteImageUseCase(
+      repoAbstraction: sl<LoginWithEmailAndPasswordRepoAbstraction>(),
+    ),
   );
 
   sl.registerLazySingleton<DeleteDocumentUseCase>(
-    () => DeleteDocumentUseCase(repoAbstraction: sl<DeletesRepoAbstraction>()),
-  );
-
-  sl.registerLazySingleton<DeletesRepoAbstraction>(
-    () => DeletesRepoImplementation(
-      remoteDataSourceAbstraction: sl<DeletesRemoteDataSourceAbstraction>(),
+    () => DeleteDocumentUseCase(
+      repoAbstraction: sl<LoginWithEmailAndPasswordRepoAbstraction>(),
     ),
   );
-
-  sl.registerLazySingleton<DeletesRemoteDataSourceAbstraction>(
-    () => DeletesRemoteDataSourceImplementation(
-      deletesHelper: sl<DeletesHelper>(),
-    ),
-  );
-
-  sl.registerLazySingleton<DeletesHelper>(() => DeletesHelper(dio: sl<Dio>()));
 
   /// BRAND METHODS
 
@@ -368,12 +343,9 @@ Future<void> init() async {
 
   sl.registerLazySingleton<BrandItemsRemoteDataSourceAbstraction>(
     () => BrandItemsRemoteDataSourceImplementation(
-      brandItemsHelper: sl<BrandItemsHelper>(),
+      dioHelper: sl<DioHelper>(),
+      firebaseSharedService: sl<FirebaseSharedService>(),
     ),
-  );
-
-  sl.registerLazySingleton<BrandItemsHelper>(
-    () => BrandItemsHelper(dio: sl<Dio>()),
   );
 
   /// GET SEARCHED PRODUCTS ADN OFFERS
@@ -395,13 +367,9 @@ Future<void> init() async {
     GetSearchedProductsAndOffersRemoteDataSourceAbstraction
   >(
     () => GetSearchedProductsAndOffersRemoteDataSourceImplementation(
-      getSearchedProductsAndOffersHelper:
-          sl<GetSearchedProductsAndOffersHelper>(),
+      dioHelper: sl<DioHelper>(),
+      firebaseSharedService: sl<FirebaseSharedService>(),
     ),
-  );
-
-  sl.registerLazySingleton<GetSearchedProductsAndOffersHelper>(
-    () => GetSearchedProductsAndOffersHelper(dio: sl<Dio>()),
   );
 
   /// GOOGLE MAPS METHODS
@@ -449,14 +417,11 @@ Future<void> init() async {
   // DataSources
   sl.registerLazySingleton<GoogleMapsRemoteDataSourceAbstraction>(
     () => GoogleMapsRemoteDataSourceImplementation(
-      googleMapsHelper: sl<GoogleMapsHelper>(),
+      dioHelper: sl<DioHelper>(),
       getUserCurrentPositionHelper: sl<GetUserCurrentPositionHelper>(),
     ),
   );
 
-  sl.registerLazySingleton<GoogleMapsHelper>(
-    () => GoogleMapsHelper(dio: sl<Dio>()),
-  );
   sl.registerLazySingleton<LocationHelper>(
     () => LocationHelper(
       getCurrentPosition: () =>
@@ -514,12 +479,8 @@ Future<void> init() async {
   // DataSources
   sl.registerLazySingleton<LikeAndDislikeRemoteDataSourceAbstraction>(
     () => LikeAndDislikeRemoteDataSourceImplementation(
-      likeAndUnlikeHelper: sl<LikeAndUnlikeHelper>(),
+      dioHelper: sl<DioHelper>(),
     ),
-  );
-
-  sl.registerLazySingleton<LikeAndUnlikeHelper>(
-    () => LikeAndUnlikeHelper(dioHelper: sl<DioHelper>()),
   );
 
   sl.registerFactory<SelectProductCubit>(
@@ -527,8 +488,7 @@ Future<void> init() async {
       addProductToCartUseCase: sl<AddProductToCartUseCase>(),
       checkCartProductExistenceUseCase: sl<CheckCartProductExistenceUseCase>(),
       checkProductExistenceUseCase: sl<CheckProductExistenceUseCase>(),
-      increaseCartProductQuantityUseCase:
-          sl<IncreaseCartProductQuantityUseCase>(),
+      increaseCartItemQuantityUseCase: sl<IncreaseCartItemQuantityUseCase>(),
     ),
   );
 
@@ -537,7 +497,7 @@ Future<void> init() async {
       addOfferToCartUseCase: sl<AddOfferToCartUseCase>(),
       checkCartOfferExistenceUseCase: sl<CheckCartOfferExistenceUseCase>(),
       checkOfferExistenceUseCase: sl<CheckOfferExistenceUseCase>(),
-      increaseCartOfferQuantityUseCase: sl<IncreaseCartOfferQuantityUseCase>(),
+      increaseCartItemQuantityUseCase: sl<IncreaseCartItemQuantityUseCase>(),
       checkProductExistenceUseCase: sl<CheckProductExistenceUseCase>(),
     ),
   );
@@ -572,19 +532,10 @@ Future<void> init() async {
       repositoryAbstraction: sl<AddToCartRepositoryAbstraction>(),
     ),
   );
-  sl.registerLazySingleton<IncreaseCartOfferQuantityUseCase>(
-    () => IncreaseCartOfferQuantityUseCase(
+  sl.registerLazySingleton<IncreaseCartItemQuantityUseCase>(
+    () => IncreaseCartItemQuantityUseCase(
       repositoryAbstraction: sl<AddToCartRepositoryAbstraction>(),
     ),
-  );
-  sl.registerLazySingleton<IncreaseCartProductQuantityUseCase>(
-    () => IncreaseCartProductQuantityUseCase(
-      repositoryAbstraction: sl<AddToCartRepositoryAbstraction>(),
-    ),
-  );
-
-  sl.registerLazySingleton<AddToCartHelper>(
-    () => AddToCartHelper(dio: sl<Dio>()),
   );
 
   // 1- Splash
@@ -616,13 +567,7 @@ Future<void> init() async {
 
   // DataSources
   sl.registerLazySingleton<GetUserDataRemoteDataSourceAbstraction>(
-    () => GetUserDataRemoteDataSourceImplementation(
-      getUserDataHelper: sl<GetUserDataHelper>(),
-    ),
-  );
-
-  sl.registerLazySingleton<GetUserDataHelper>(
-    () => GetUserDataHelper(dio: sl<Dio>()),
+    () => GetUserDataRemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
   );
 
   // 2- register cubit
@@ -659,12 +604,9 @@ Future<void> init() async {
   // DataSources
   sl.registerLazySingleton<CreateAccountRemoteDataSourceAbstraction>(
     () => CreateAccountRemoteDataSourceImplementation(
-      createAccountHelper: sl<CreateAccountHelper>(),
+      dioHelper: sl<DioHelper>(),
+      firebaseSharedService: sl<FirebaseSharedService>(),
     ),
-  );
-
-  sl.registerLazySingleton<CreateAccountHelper>(
-    () => CreateAccountHelper(dio: sl<Dio>()),
   );
 
   // 3- Forget password
@@ -691,11 +633,8 @@ Future<void> init() async {
 
   // DataSources
   sl.registerLazySingleton<SetPinRemoteDataSourceAbstraction>(
-    () =>
-        SetPinRemoteDataSourceImplementation(setPinHelper: sl<SetPinHelper>()),
+    () => SetPinRemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
   );
-
-  sl.registerLazySingleton<SetPinHelper>(() => SetPinHelper(dio: sl<Dio>()));
 
   // 5- remind me
 
@@ -748,13 +687,7 @@ Future<void> init() async {
 
   // DataSources
   sl.registerLazySingleton<BrandsRemoteDataSourceAbstraction>(
-    () => BrandsRemoteDataSourceImplementation(
-      getBrandsHelper: sl<GetBrandsHelper>(),
-    ),
-  );
-
-  sl.registerLazySingleton<GetBrandsHelper>(
-    () => GetBrandsHelper(dio: sl<Dio>()),
+    () => BrandsRemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
   );
 
   sl.registerFactory<CartCubit>(
@@ -785,10 +718,11 @@ Future<void> init() async {
 
   // DataSources
   sl.registerLazySingleton<CartRemoteDataSourceAbstraction>(
-    () => CartRemoteDataSourceImplementation(cartHelper: sl<CartHelper>()),
+    () => CartRemoteDataSourceImplementation(
+      dioHelper: sl<DioHelper>(),
+      firebaseSharedService: sl<FirebaseSharedService>(),
+    ),
   );
-
-  sl.registerLazySingleton<CartHelper>(() => CartHelper(dio: sl<Dio>()));
 
   sl.registerFactory<EditProfileCubit>(
     () => EditProfileCubit(submitEditUseCase: sl<SubmitEditUseCase>()),
@@ -812,12 +746,9 @@ Future<void> init() async {
   // DataSources
   sl.registerLazySingleton<EditProfileRemoteDataSourceAbstraction>(
     () => EditProfileRemoteDataSourceImplementation(
-      submitEditHelper: sl<SubmitEditHelper>(),
+      dioHelper: sl<DioHelper>(),
+      firebaseSharedService: sl<FirebaseSharedService>(),
     ),
-  );
-
-  sl.registerLazySingleton<SubmitEditHelper>(
-    () => SubmitEditHelper(dio: sl<Dio>()),
   );
 
   sl.registerFactory<FavoriteCubit>(
@@ -855,12 +786,9 @@ Future<void> init() async {
   // DataSources
   sl.registerLazySingleton<FavoriteRemoteDataSourceAbstraction>(
     () => FavoriteRemoteDataSourceImplementation(
-      favouriteHelper: sl<FavouriteHelper>(),
+      dioHelper: sl<DioHelper>(),
+      firebaseSharedService: sl<FirebaseSharedService>(),
     ),
-  );
-
-  sl.registerLazySingleton<FavouriteHelper>(
-    () => FavouriteHelper(dio: sl<Dio>()),
   );
 
   // Helpers
@@ -911,10 +839,11 @@ Future<void> init() async {
 
   // DataSources
   sl.registerLazySingleton<HomeRemoteDataSourceAbstraction>(
-    () => HomeRemoteDataSourceImplementation(homeHelper: sl<HomeHelper>()),
+    () => HomeRemoteDataSourceImplementation(
+      dioHelper: sl<DioHelper>(),
+      firebaseSharedService: sl<FirebaseSharedService>(),
+    ),
   );
-
-  sl.registerLazySingleton<HomeHelper>(() => HomeHelper(dio: sl<Dio>()));
 
   sl.registerFactory<HomeLayoutCubit>(
     () => HomeLayoutCubit(

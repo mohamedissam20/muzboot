@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/injection_container.dart' as user_di;
 import 'package:flutter/material.dart';
 import 'core/utils/color_manager.dart';
@@ -8,7 +9,6 @@ import 'core/utils/app_theme.dart';
 import 'core/features/app_cubit/controller/app_cubit.dart';
 import 'core/features/app_cubit/controller/app_states.dart';
 import 'core/utils/bloc_observer.dart';
-import 'core/utils/constants.dart';
 import 'core/router/routes.dart';
 
 void main() async {
@@ -27,7 +27,7 @@ class UserApp extends StatelessWidget {
       minTextAdapt: true,
       builder: (_, __) {
         return BlocProvider.value(
-          value: Constants.appCubit,
+          value: AppConstants.appCubit,
           child: BlocSelector<AppCubit, AppStates, bool>(
             selector: (AppStates state) => state.isDarkTheme,
             builder: (_, isDarkTheme) {
