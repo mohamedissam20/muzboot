@@ -1,7 +1,7 @@
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:equatable/equatable.dart';
-import 'package:shopping/user/core/app_cubit/app_cubit.dart';
-import 'package:shopping/user/core/features/get_user_data/domain/emtities/user_entity.dart';
+import 'package:shopping/user/core/features/app_cubit/controller/app_cubit.dart';
+import 'package:shopping/user/core/features/user_data/domain/emtities/user_entity.dart';
 import 'package:shopping/user/core/services/local/cache_helper.dart';
 import 'package:shopping/user/core/services/local/secure_storage_helper.dart';
 import 'package:shopping/user/injection_container.dart' as user_di;

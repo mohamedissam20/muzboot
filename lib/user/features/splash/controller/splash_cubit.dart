@@ -7,8 +7,8 @@ import 'package:shopping/user/features/authentication/remind_me/domain/use_cases
 import 'package:shopping/user/core/utils/constants.dart';
 import 'package:shopping/user/features/splash/controller/splash_states.dart';
 
-import '../../../core/features/get_user_data/domain/use_cases/get_likes_use_case.dart';
-import '../../../core/features/get_user_data/domain/use_cases/get_user_data_use_case.dart';
+import '../../../core/features/user_data/domain/use_cases/get_likes_use_case.dart';
+import '../../../core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
 
 class SplashCubit extends Cubit<SplashStates> {
   final RefreshTokenUseCase refreshTokenUseCase;

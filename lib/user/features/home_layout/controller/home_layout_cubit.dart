@@ -8,8 +8,8 @@ import 'package:shopping/user/features/home_layout/controller/home_layout_states
 
 import '../../../core/utils/app_constants.dart';
 import '../../../core/utils/constants.dart';
-import '../../../core/features/get_user_data/domain/use_cases/get_likes_use_case.dart';
-import '../../../core/features/get_user_data/domain/use_cases/get_user_data_use_case.dart';
+import '../../../core/features/user_data/domain/use_cases/get_likes_use_case.dart';
+import '../../../core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
 
 class HomeLayoutCubit extends Cubit<HomeLayoutStates> {
   final RefreshTokenUseCase refreshTokenUseCase;

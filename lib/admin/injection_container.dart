@@ -24,11 +24,11 @@ import 'package:shopping/user/features/brand_items/domain/use_cases/get_categori
 import 'package:shopping/user/features/brand_items/domain/use_cases/get_category_products_use_case.dart';
 import 'package:shopping/user/features/brand_items/domain/use_cases/load_more_brand_offers_use_case.dart';
 import 'package:shopping/user/features/brand_items/domain/use_cases/load_more_category_products_use_case.dart';
-import 'package:shopping/user/core/features/get_searched_products_and_offers/data/data_source/get_searched_products_and_offers_remote_data_source_abstraction.dart';
-import 'package:shopping/user/core/features/get_searched_products_and_offers/data/data_source/get_searched_products_and_offers_remote_data_source_implementation.dart';
-import 'package:shopping/user/core/features/get_searched_products_and_offers/data/repository_implementation/get_searched_products_and_offers_repo_implementation.dart';
-import 'package:shopping/user/core/features/get_searched_products_and_offers/domain/repository_abstraction/get_searched_products_and_offers_repo_abstraction.dart';
-import 'package:shopping/user/core/features/get_searched_products_and_offers/domain/use_cases/get_searched_products_and_offers_use_case.dart';
+import 'package:shopping/user/core/features/searched_products_and_offers/data/data_source/get_searched_products_and_offers_remote_data_source_abstraction.dart';
+import 'package:shopping/user/core/features/searched_products_and_offers/data/data_source/get_searched_products_and_offers_remote_data_source_implementation.dart';
+import 'package:shopping/user/core/features/searched_products_and_offers/data/repository_implementation/get_searched_products_and_offers_repo_implementation.dart';
+import 'package:shopping/user/core/features/searched_products_and_offers/domain/repository_abstraction/get_searched_products_and_offers_repo_abstraction.dart';
+import 'package:shopping/user/core/features/searched_products_and_offers/domain/use_cases/get_searched_products_and_offers_use_case.dart';
 import 'package:shopping/shared/network_services/create_brand_helper.dart';
 import 'package:shopping/shared/network_services/submit_offer_helper.dart';
 import 'package:shopping/shared/network_services/submit_product_helper.dart';

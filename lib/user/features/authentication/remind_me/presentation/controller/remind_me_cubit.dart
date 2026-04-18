@@ -8,8 +8,8 @@ import 'package:shopping/user/features/authentication/remind_me/presentation/con
 
 import '../../../../../core/failures/failure_abstract_class.dart';
 import '../../domain/use_cases/refresh_token_use_case.dart';
-import '../../../../../core/features/get_user_data/domain/use_cases/get_likes_use_case.dart';
-import '../../../../../core/features/get_user_data/domain/use_cases/get_user_data_use_case.dart';
+import '../../../../../core/features/user_data/domain/use_cases/get_likes_use_case.dart';
+import '../../../../../core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
 
 class RemindMeCubit extends Cubit<RemindMeStates> {
   final RefreshTokenUseCase refreshTokenUseCase;

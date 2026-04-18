@@ -14,14 +14,14 @@ import '../../../../../core/features/email_check_and_send_verification/presentat
 import '../../../../../core/features/email_check_and_send_verification/presentation/email_form_field_with_verification_button/controller/email_form_field_with_verification_button_states.dart';
 import '../../../../../core/services/remote/server_end_points.dart';
 import '../../../../../core/features/item/domain/entities/abstract_classes/address_headers_abstract_class.dart';
-import '../../../../../core/features/get_user_data/domain/emtities/user_entity.dart';
+import '../../../../../core/features/user_data/domain/emtities/user_entity.dart';
 import '../../../../../core/text_form_fields/email/cubit/email_form_field_cubit.dart';
 import '../../../../../core/text_form_fields/password/cubit/password_form_field_cubit.dart';
 import 'package:shopping/user/injection_container.dart' as user_di;
 import 'package:shopping/user/core/failures/failure_abstract_class.dart';
 
-import '../../../../../core/features/get_user_data/domain/use_cases/get_likes_use_case.dart';
-import '../../../../../core/features/get_user_data/domain/use_cases/get_user_data_use_case.dart';
+import '../../../../../core/features/user_data/domain/use_cases/get_likes_use_case.dart';
+import '../../../../../core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
 
 class RegisterCubit extends Cubit<RegisterStates> {
   final LoginWithEmailAndPasswordUseCase loginWithEmailAndPasswordUseCase;

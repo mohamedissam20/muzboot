@@ -8,7 +8,7 @@ import 'package:shopping/user/core/text_form_fields/location_form_field/cubit/lo
 import 'package:shopping/user/core/text_form_fields/name/cubit/name_form_field_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/password/cubit/password_form_field_cubit.dart';
 import 'package:shopping/user/core/components/toast.dart';
-import 'package:shopping/user/core/features/get_user_data/domain/emtities/user_entity.dart';
+import 'package:shopping/user/core/features/user_data/domain/emtities/user_entity.dart';
 import 'package:shopping/user/features/authentication/create_account/domain/use_cases/create_account_use_case.dart';
 import 'package:shopping/user/injection_container.dart' as user_di;
 import '../../../../../core/utils/app_constants.dart';

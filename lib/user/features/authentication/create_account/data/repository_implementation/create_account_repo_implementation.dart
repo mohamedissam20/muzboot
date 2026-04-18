@@ -6,8 +6,8 @@ import 'package:shopping/user/core/failures/failure_abstract_class.dart';
 import 'package:shopping/user/core/failures/failure_mapper.dart';
 import 'package:shopping/user/features/authentication/register/domain/entities/login_or_sign_up_result_entity.dart';
 import 'package:shopping/user/features/authentication/register/data/models/login_or_sign_up_result_model.dart';
-import 'package:shopping/user/core/features/get_user_data/domain/emtities/user_entity.dart';
-import 'package:shopping/user/core/features/get_user_data/data/models/user_model.dart';
+import 'package:shopping/user/core/features/user_data/domain/emtities/user_entity.dart';
+import 'package:shopping/user/core/features/user_data/data/models/user_model.dart';
 import 'package:shopping/user/features/authentication/create_account/domain/repository_abstraction/create_account_repo_abstraction.dart';
 
 import '../data_source/create_account_remote_data_source_abstraction.dart';

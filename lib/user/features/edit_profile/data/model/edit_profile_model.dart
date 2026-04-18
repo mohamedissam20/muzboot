@@ -1,4 +1,4 @@
-import 'package:shopping/user/core/features/get_user_data/data/models/user_model.dart';
+import 'package:shopping/user/core/features/user_data/data/models/user_model.dart';
 import 'package:shopping/user/features/edit_profile/domain/entity/edit_profile_entity.dart';
 
 class EditProfileModel extends EditProfileEntity {

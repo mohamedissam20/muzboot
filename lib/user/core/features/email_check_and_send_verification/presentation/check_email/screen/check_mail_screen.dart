@@ -12,7 +12,7 @@ import 'package:shopping/user/core/utils/text_styles.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
 import 'package:shopping/user/features/authentication/widgets.dart';
 
-import '../../../../../functions/handle_back.dart';
+import '../../../../../utils/handle_back.dart';
 import '../../../../../router/routes.dart';
 import '../controller/check_email_cubit.dart';
 import '../controller/check_email_states.dart';

@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:shopping/user/features/authentication/register/data/models/login_or_sign_up_result_model.dart';
-import 'package:shopping/user/core/features/get_user_data/data/models/user_model.dart';
+import 'package:shopping/user/core/features/user_data/data/models/user_model.dart';
 
 abstract class CreateAccountRemoteDataSourceAbstraction {
   Future<LoginOrSignUpResultModel> createAccount({

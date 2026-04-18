@@ -9,8 +9,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shopping/user/core/utils/text_styles.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_product_with_real_products_values.dart';
-import 'package:shopping/user/core/app_cubit/app_cubit.dart';
-import 'package:shopping/user/core/app_cubit/app_states.dart';
+import 'package:shopping/user/core/features/app_cubit/controller/app_cubit.dart';
+import 'package:shopping/user/core/features/app_cubit/controller/app_states.dart';
 import 'package:shopping/user/core/components/if_text_big_then_slide.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_with_real_products_values.dart';
 
