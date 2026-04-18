@@ -1,8 +1,8 @@
 import 'package:equatable/equatable.dart';
-import 'package:shopping/shared/shared_entities_and_models/brand/brand_entity.dart';
-import 'package:shopping/shared/shared_entities_and_models/partition/partition_entity.dart';
+import 'package:shopping/user/features/brands/domain/entities/brand_entity.dart';
+import 'package:shopping/user/features/home/domain/entities/partition_entity.dart';
 
-class CategoryEntity extends Equatable{
+class CategoryEntity extends Equatable {
   final String categoryId;
   final String categoryName;
   final String categoryImageURL;

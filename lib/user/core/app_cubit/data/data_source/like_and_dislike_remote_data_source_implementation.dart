@@ -10,7 +10,7 @@ import 'package:shopping/user/core/features/item/domain/entities/product_entitie
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
 
-import '../../../../../shared/failures/failure_mapper.dart';
+import '../../../failures/failure_mapper.dart';
 
 class LikeAndDislikeRemoteDataSourceImplementation
     implements LikeAndDislikeRemoteDataSourceAbstraction {

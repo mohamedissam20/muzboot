@@ -5,13 +5,13 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart' as app_settings;
 import 'package:shopping/user/core/components/toast.dart';
-import 'package:shopping/shared/failures/failure_abstract_class.dart';
-import 'package:shopping/shared/failures/image_failure.dart';
-import 'package:shopping/shared/failures/permission_failures.dart';
-import 'package:shopping/shared/functions/dialog.dart';
+import 'package:shopping/user/core/failures/failure_abstract_class.dart';
+import 'package:shopping/user/core/failures/image_failure.dart';
+import 'package:shopping/user/core/failures/permission_failures.dart';
+import 'package:shopping/user/core/functions/dialog.dart';
 import 'package:shopping/user/core/services/local/permission_handler.dart';
-import 'package:shopping/shared/utils/color_manager.dart';
-import 'package:shopping/shared/utils/text_styles.dart';
+import 'package:shopping/user/core/utils/color_manager.dart';
+import 'package:shopping/user/core/utils/text_styles.dart';
 import 'package:shopping/user/core/services/local/get_images_helper.dart';
 
 /// Shows a stylized bottom sheet to choose between Camera and Gallery.

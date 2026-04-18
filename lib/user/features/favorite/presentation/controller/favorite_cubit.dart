@@ -2,7 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/core/utils/constants.dart';
-import 'package:shopping/shared/failures/dio_failures.dart';
+import 'package:shopping/user/core/failures/dio_failures.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_with_real_products_values.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
 import 'package:shopping/user/features/favorite/domain/use_cases/delete_fake_like_use_case.dart';
@@ -10,7 +10,7 @@ import 'package:shopping/user/features/favorite/domain/use_cases/get_offer_use_c
 import 'package:shopping/user/features/favorite/domain/use_cases/get_product_use_case.dart';
 
 import '../../../../../shared/app_constants.dart';
-import '../../../../../shared/failures/failure_abstract_class.dart';
+import '../../../../core/failures/failure_abstract_class.dart';
 import '../../../../core/features/item/domain/entities/offer_entities/offer_address_headers_entity.dart';
 import '../../../../core/features/item/domain/entities/offer_entities/product_address_headers_entity.dart';
 import '../../../../core/features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';

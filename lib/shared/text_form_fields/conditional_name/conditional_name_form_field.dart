@@ -5,7 +5,7 @@ import 'package:shopping/shared/text_form_fields/shared_field_components.dart';
 import 'package:shopping/shared/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';
 import 'package:shopping/shared/text_form_fields/conditional_name/cubit/conditional_name_form_field_states.dart';
 import 'package:shopping/shared/text_form_fields/special_condition_entity.dart';
-import '../../utils/color_manager.dart';
+import '../../../user/core/utils/color_manager.dart';
 
 class ConditionalNameFormField extends StatelessWidget {
   final ConditionalNameFormFieldCubit cubit;

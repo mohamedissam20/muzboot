@@ -1,11 +1,11 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/shared/failures/failure_abstract_class.dart';
+import 'package:shopping/user/core/failures/failure_abstract_class.dart';
 import 'package:shopping/user/features/edit_profile/data/model/edit_profile_model.dart';
 import 'package:shopping/user/features/edit_profile/domain/entity/edit_profile_entity.dart';
 import 'package:shopping/user/features/edit_profile/domain/repository_abstraction/edit_profile_repository_abstraction.dart';
 
-import '../../../../../shared/failures/failure_mapper.dart';
+import '../../../../core/failures/failure_mapper.dart';
 import '../../network/submit_edit_helper.dart';
 import '../data_source/edit_profile_remote_data_source_abstraction.dart';
 

@@ -5,7 +5,7 @@ import 'package:shopping/user/core/features/item/domain/entities/offer_entities/
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_with_real_products_values.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
 
-import '../../../../../shared/failures/failure_abstract_class.dart';
+import '../../../../core/failures/failure_abstract_class.dart';
 import '../../../../core/features/item/domain/entities/abstract_classes/address_headers_abstract_class.dart';
 
 abstract class FavoriteRepositoryAbstraction {

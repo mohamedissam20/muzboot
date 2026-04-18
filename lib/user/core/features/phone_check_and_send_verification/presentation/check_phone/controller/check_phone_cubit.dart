@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/shared/failures/failure_abstract_class.dart';
+import 'package:shopping/user/core/failures/failure_abstract_class.dart';
 import '../../../../../components/toast.dart';
 import '../../../domain/use_cases/send_phone_verification_use_case.dart';
 import 'check_phone_states.dart';

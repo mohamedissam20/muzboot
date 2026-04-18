@@ -4,11 +4,11 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/admin/features/create_brand/data/data_source/create_brand_remote_data_source_abstraction.dart';
 import 'package:shopping/admin/features/create_brand/domain/repository_abstraction/create_brand_repository_abstraction.dart';
-import 'package:shopping/shared/failures/failure_abstract_class.dart';
-import 'package:shopping/shared/shared_entities_and_models/brand/brand_entity.dart';
-import 'package:shopping/shared/shared_entities_and_models/brand/brand_model.dart';
+import 'package:shopping/user/core/failures/failure_abstract_class.dart';
+import 'package:shopping/user/features/brands/domain/entities/brand_entity.dart';
+import 'package:shopping/user/features/brands/data/models/brand_model.dart';
 
-import '../../../../../shared/failures/failure_mapper.dart';
+import '../../../../../user/core/failures/failure_mapper.dart';
 import '../../../../../user/features/authentication/register/data/models/login_or_sign_up_result_model.dart';
 
 class CreateBrandRepositoryImplementation

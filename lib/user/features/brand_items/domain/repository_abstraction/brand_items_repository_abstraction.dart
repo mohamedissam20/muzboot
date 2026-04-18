@@ -2,7 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/features/brand_items/domain/entities/category_entity.dart';
 
-import '../../../../../shared/failures/failure_abstract_class.dart';
+import '../../../../core/failures/failure_abstract_class.dart';
 import '../entities/offer_list_and_load_more_entity.dart';
 import '../entities/product_list_and_load_more_entity.dart';
 

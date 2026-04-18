@@ -7,14 +7,14 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:permission_handler/permission_handler.dart' as app_settings;
 import 'package:shopping/user/core/components/back_screen.dart';
 import 'package:shopping/user/core/components/if_text_big_then_slide.dart';
-import 'package:shopping/shared/functions/dialog.dart';
-import 'package:shopping/shared/functions/handle_back.dart';
+import 'package:shopping/user/core/functions/dialog.dart';
+import 'package:shopping/user/core/functions/handle_back.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
 
 import '../../../../../components/loading_dialog.dart';
-import '../../../../../../../shared/utils/color_manager.dart';
-import '../../../../../../../shared/utils/text_styles.dart';
+import '../../../../../utils/color_manager.dart';
+import '../../../../../utils/text_styles.dart';
 import '../../../domain/entities/chosen_location_latlng_adn_text_entity.dart';
 import '../controller/google_maps_cubit.dart';
 import '../controller/google_maps_states.dart';

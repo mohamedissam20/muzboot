@@ -1,11 +1,11 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/shared/failures/failure_abstract_class.dart';
+import 'package:shopping/user/core/failures/failure_abstract_class.dart';
 import 'package:shopping/user/features/cart/data/data_source/cart_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/cart/domain/entities/cart_item_with_real_values.dart';
 import 'package:shopping/user/features/cart/domain/repository_abstraction/cart_repository_abstraction.dart';
 
-import '../../../../../shared/failures/failure_mapper.dart';
+import '../../../../core/failures/failure_mapper.dart';
 
 class CartRepositoryImplementation implements CartRepositoryAbstraction {
   final CartRemoteDataSourceAbstraction remoteDataSourceAbstraction;
@@ -14,7 +14,8 @@ class CartRepositoryImplementation implements CartRepositoryAbstraction {
   });
 
   @override
-  Future<Either<Failure, List<CartItemWithRealValuesAbstractClass>>> getCartItems({
+  Future<Either<Failure, List<CartItemWithRealValuesAbstractClass>>>
+  getCartItems({
     required String accessToken,
     required String userId,
     required CancelToken cancelToken,

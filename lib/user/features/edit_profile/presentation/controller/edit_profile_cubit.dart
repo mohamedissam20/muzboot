@@ -12,7 +12,7 @@ import 'package:shopping/user/features/edit_profile/presentation/controller/edit
 import 'package:shopping/user/features/edit_profile/presentation/screen/edit_profile_screen.dart';
 import 'package:shopping/user/injection_container.dart' as user_di;
 import '../../../../../shared/app_constants.dart';
-import '../../../../../shared/failures/failure_abstract_class.dart';
+import '../../../../core/failures/failure_abstract_class.dart';
 import '../../../../core/components/toast.dart';
 import '../../../../core/features/phone_check_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_cubit.dart';
 import '../../../../core/features/phone_check_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_states.dart';

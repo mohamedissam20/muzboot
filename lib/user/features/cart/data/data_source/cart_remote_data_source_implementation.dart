@@ -4,8 +4,8 @@ import 'package:shopping/user/features/cart/network/cart_helper.dart';
 import 'package:shopping/user/features/cart/data/data_source/cart_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/cart/domain/entities/cart_item_with_real_values.dart';
 
-import '../../../../../shared/failures/failure_abstract_class.dart';
-import '../../../../../shared/failures/failure_mapper.dart';
+import '../../../../core/failures/failure_abstract_class.dart';
+import '../../../../core/failures/failure_mapper.dart';
 
 class CartRemoteDataSourceImplementation
     implements CartRemoteDataSourceAbstraction {

@@ -1,11 +1,11 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/shared/failures/failure_abstract_class.dart';
-import 'package:shopping/shared/shared_entities_and_models/brand/brand_entity.dart';
+import 'package:shopping/user/core/failures/failure_abstract_class.dart';
+import 'package:shopping/user/features/brands/domain/entities/brand_entity.dart';
 import 'package:shopping/user/features/brands/domain/repository_abstraction/brands_repository_abstraction.dart';
 
-import '../../../../../shared/failures/failure_mapper.dart';
-import '../../../../../shared/shared_entities_and_models/partition/partition_entity.dart';
+import '../../../../core/failures/failure_mapper.dart';
+import '../../../home/domain/entities/partition_entity.dart';
 import '../data_source/brands_remote_data_source_abstraction.dart';
 
 class BrandsRepositoryImplementation implements BrandsRepositoryAbstraction {

@@ -2,11 +2,11 @@ import 'dart:io';
 
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/shared/failures/unknown_failure.dart';
+import 'package:shopping/user/core/failures/unknown_failure.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
 
-import '../failures/failure_abstract_class.dart';
-import '../failures/failure_mapper.dart';
+import '../../user/core/failures/failure_abstract_class.dart';
+import '../../user/core/failures/failure_mapper.dart';
 import '../../user/core/features/item/data/models/product_models/product_model.dart';
 
 class SubmitProductHelper {

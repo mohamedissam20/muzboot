@@ -1,8 +1,8 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 
-import '../../../../../../shared/failures/failure_abstract_class.dart';
-import '../../../../../../shared/failures/failure_mapper.dart';
+import '../../../../failures/failure_abstract_class.dart';
+import '../../../../failures/failure_mapper.dart';
 import '../../domain/repository_abstraction/email_check_and_send_verification_repository_abstraction.dart';
 import '../data_source/email_check_and_send_verification_remote_data_source_abstraction.dart';
 

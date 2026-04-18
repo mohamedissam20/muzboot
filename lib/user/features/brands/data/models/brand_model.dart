@@ -1,7 +1,7 @@
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:shopping/shared/shared_entities_and_models/brand/brand_entity.dart';
+import 'package:shopping/user/features/brands/domain/entities/brand_entity.dart';
 
-import '../partition/partition_model.dart';
+import '../../../home/data/models/partition_model.dart';
 
 class BrandModel extends BrandEntity {
   static const String brandIdEndPoint = 'brand_id';

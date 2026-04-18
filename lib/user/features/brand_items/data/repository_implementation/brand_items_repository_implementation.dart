@@ -4,8 +4,8 @@ import 'package:shopping/user/features/brand_items/data/models/category_model.da
 import 'package:shopping/user/features/brand_items/domain/entities/category_entity.dart';
 import 'package:shopping/user/features/brand_items/domain/repository_abstraction/brand_items_repository_abstraction.dart';
 
-import '../../../../../shared/failures/failure_abstract_class.dart';
-import '../../../../../shared/failures/failure_mapper.dart';
+import '../../../../core/failures/failure_abstract_class.dart';
+import '../../../../core/failures/failure_mapper.dart';
 import '../../domain/entities/offer_list_and_load_more_entity.dart';
 import '../../domain/entities/product_list_and_load_more_entity.dart';
 import '../data_source/brand_items_remote_data_source_abstraction.dart';

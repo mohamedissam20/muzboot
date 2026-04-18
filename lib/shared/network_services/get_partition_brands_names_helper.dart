@@ -2,10 +2,10 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
-import 'package:shopping/shared/shared_entities_and_models/brand/brand_model.dart';
-import 'package:shopping/shared/shared_entities_and_models/partition/partition_model.dart';
+import 'package:shopping/user/features/brands/data/models/brand_model.dart';
+import 'package:shopping/user/features/home/data/models/partition_model.dart';
 
-import '../failures/failure_abstract_class.dart';
+import '../../user/core/failures/failure_abstract_class.dart';
 
 class GetPartitionBrandsNamesHelper {
   final DioHelper dioHelper;

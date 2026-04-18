@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:marquee/marquee.dart';
-import '../../../shared/utils/contains_arabic.dart';
+import '../utils/contains_arabic.dart';
 
 enum TextPositionIfNotSliding { center, notCenter }
 

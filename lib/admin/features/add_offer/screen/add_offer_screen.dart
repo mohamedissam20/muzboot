@@ -21,8 +21,8 @@ import '../../../../user/core/components/shared_button.dart';
 import '../../../../user/core/features/item/domain/entities/offer_entities/offer_product_with_real_products_values.dart';
 import '../../../../shared/text_form_fields/shared_field_components.dart';
 import '../../../../user/core/features/item/presentation/product/product_builder/product_builder.dart';
-import '../../../../shared/utils/color_manager.dart';
-import '../../../../shared/utils/text_styles.dart';
+import '../../../../user/core/utils/color_manager.dart';
+import '../../../../user/core/utils/text_styles.dart';
 
 class SearchModel extends Equatable {
   final String? searchWord;

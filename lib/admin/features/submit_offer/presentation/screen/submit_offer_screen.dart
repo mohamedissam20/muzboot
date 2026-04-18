@@ -18,8 +18,8 @@ import '../../../../../user/core/components/if_text_big_then_slide.dart';
 import '../../../../../shared/text_form_fields/conditional_name/conditional_name_form_field.dart';
 import '../../../../../shared/text_form_fields/price/price_form_field.dart';
 import '../../../../../shared/text_form_fields/shake.dart';
-import '../../../../../shared/utils/color_manager.dart';
-import '../../../../../shared/utils/text_styles.dart';
+import '../../../../../user/core/utils/color_manager.dart';
+import '../../../../../user/core/utils/text_styles.dart';
 import '../../domain/entity/submit_offer_screen_entity.dart';
 
 class MaxPiecesModel extends Equatable {

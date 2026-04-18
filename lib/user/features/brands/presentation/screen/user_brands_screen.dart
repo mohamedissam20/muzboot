@@ -12,12 +12,12 @@ import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/features/brands/presentation/controller/brands_cubit.dart';
 import 'package:shopping/user/features/brands/presentation/controller/brands_states.dart';
 
-import '../../../../../shared/utils/color_manager.dart';
-import '../../../../../shared/utils/text_styles.dart';
+import '../../../../core/utils/color_manager.dart';
+import '../../../../core/utils/text_styles.dart';
 import '../../../../../shared/app_constants.dart';
 import '../../../brand_items/domain/entities/items_screen_parameters_entity.dart';
-import '../../../../../shared/utils/contains_arabic.dart';
-import '../../../../../shared/shared_entities_and_models/partition/partition_entity.dart';
+import '../../../../core/utils/contains_arabic.dart';
+import '../../../home/domain/entities/partition_entity.dart';
 
 class UserBrandsScreen extends StatelessWidget {
   final PartitionEntity partitionEntity;

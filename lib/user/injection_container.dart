@@ -5,7 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:shopping/shared/failures/failure_abstract_class.dart';
+import 'package:shopping/user/core/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/methods/authentication_methods/deletes/data/data_source/deletes_remote_data_source_abstraction.dart';
 import 'package:shopping/shared/methods/authentication_methods/deletes/data/data_source/deletes_remote_data_source_implementation.dart';
 import 'package:shopping/shared/methods/authentication_methods/deletes/data/repository_implementation/deletes_repo_implementation.dart';

@@ -3,13 +3,13 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:shopping/shared/utils/color_manager.dart';
-import 'package:shopping/shared/utils/text_styles.dart';
+import 'package:shopping/user/core/utils/color_manager.dart';
+import 'package:shopping/user/core/utils/text_styles.dart';
 import 'package:shopping/user/core/features/item/presentation/offer/select_offer_builder/controller/select_offer_cubit.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_product_with_real_products_values.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_with_real_products_values.dart';
 
-import '../../../../../../../../../shared/utils/contains_arabic.dart';
+import '../../../../../../../utils/contains_arabic.dart';
 import '../../controller/select_offer_states.dart';
 
 class OfferProductDetails extends StatelessWidget {
@@ -275,8 +275,8 @@ class OfferProductDetails extends StatelessWidget {
                                             ),
                                             boxShadow: [
                                               BoxShadow(
-                                                color: Colors.black.withValues(alpha:
-                                                  0.05,
+                                                color: Colors.black.withValues(
+                                                  alpha: 0.05,
                                                 ),
                                                 blurRadius: 6.r,
                                                 offset: Offset(0, 3.r),
@@ -405,7 +405,9 @@ class OfferProductDetails extends StatelessWidget {
                                     borderRadius: BorderRadius.circular(25.r),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: Colors.black.withValues(alpha: 0.05),
+                                        color: Colors.black.withValues(
+                                          alpha: 0.05,
+                                        ),
                                         blurRadius: 6.r,
                                         offset: Offset(0, 3.r),
                                       ),

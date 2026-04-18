@@ -1,8 +1,8 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/shared/failures/dio_failures.dart';
-import 'package:shopping/shared/failures/unknown_failure.dart';
+import 'package:shopping/user/core/failures/dio_failures.dart';
+import 'package:shopping/user/core/failures/unknown_failure.dart';
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/delete_auth_account_use_case.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/delete_image_use_case.dart';
@@ -19,7 +19,7 @@ import '../../../../../core/features/get_user_data/domain/emtities/user_entity.d
 import '../../../../../../shared/text_form_fields/email/cubit/email_form_field_cubit.dart';
 import '../../../../../../shared/text_form_fields/password/cubit/password_form_field_cubit.dart';
 import 'package:shopping/user/injection_container.dart' as user_di;
-import 'package:shopping/shared/failures/failure_abstract_class.dart';
+import 'package:shopping/user/core/failures/failure_abstract_class.dart';
 
 import '../../../../../core/features/get_user_data/domain/use_cases/get_likes_use_case.dart';
 import '../../../../../core/features/get_user_data/domain/use_cases/get_user_data_use_case.dart';

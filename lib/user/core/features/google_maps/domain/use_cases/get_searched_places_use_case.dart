@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/shared/failures/failure_abstract_class.dart';
+import 'package:shopping/user/core/failures/failure_abstract_class.dart';
 import '../entities/searched_location_entity.dart';
 import '../repository_abstraction/google_maps_repo_abstraction.dart';
 

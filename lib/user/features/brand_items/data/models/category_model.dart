@@ -1,9 +1,8 @@
-import 'package:shopping/shared/shared_entities_and_models/brand/brand_model.dart';
+import 'package:shopping/user/features/brands/data/models/brand_model.dart';
 import 'package:shopping/user/features/brand_items/domain/entities/category_entity.dart';
-import 'package:shopping/shared/shared_entities_and_models/partition/partition_model.dart';
+import 'package:shopping/user/features/home/data/models/partition_model.dart';
 
-class CategoryModel extends CategoryEntity{
-
+class CategoryModel extends CategoryEntity {
   static const String categoryIdEndPoint = "category_id";
   static const String categoryNameEndPoint = "category_name";
   static const String categoryImageURLEndPoint = "category_image_url";
@@ -18,17 +17,19 @@ class CategoryModel extends CategoryEntity{
     required super.categoryBrand,
   });
 
-  factory CategoryModel.fromJson(Map<String,dynamic> json){
+  factory CategoryModel.fromJson(Map<String, dynamic> json) {
     return CategoryModel(
       categoryId: json[categoryIdEndPoint],
       categoryName: json[categoryNameEndPoint],
       categoryImageURL: json[categoryImageURLEndPoint],
-      categoryPartition: PartitionModel.fromJson(json[categoryPartitionEndPoint]),
+      categoryPartition: PartitionModel.fromJson(
+        json[categoryPartitionEndPoint],
+      ),
       categoryBrand: BrandModel.fromJson(json[categoryBrandEndPoint]),
     );
   }
 
-  Map<String,dynamic> toMap(){
+  Map<String, dynamic> toMap() {
     return {
       categoryIdEndPoint: categoryId,
       categoryNameEndPoint: categoryName,
@@ -59,5 +60,4 @@ class CategoryModel extends CategoryEntity{
       ).toMap(),
     };
   }
-
 }

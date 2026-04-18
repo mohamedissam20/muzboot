@@ -13,7 +13,7 @@ import 'package:shopping/admin/features/set_delivery_zones/screen/set_delivery_z
 import 'package:shopping/admin/features/submit_offer/presentation/controller/submit_offer_cubit.dart';
 import 'package:shopping/admin/features/submit_offer/presentation/screen/submit_offer_screen.dart';
 import 'package:shopping/admin/injection_container.dart' as admin_di;
-import 'package:shopping/shared/shared_entities_and_models/partition/partition_entity.dart';
+import 'package:shopping/user/features/home/domain/entities/partition_entity.dart';
 import '../../user/features/brand_items/domain/entities/items_screen_parameters_entity.dart';
 import '../../user/core/features/email_check_and_send_verification/presentation/check_email/controller/check_email_cubit.dart';
 import '../../user/core/features/email_check_and_send_verification/presentation/check_email/screen/check_mail_screen.dart';

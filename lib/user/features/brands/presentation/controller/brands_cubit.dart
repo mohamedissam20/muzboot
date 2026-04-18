@@ -4,9 +4,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/features/brands/presentation/controller/brands_states.dart';
 
 import '../../../../../shared/app_constants.dart';
-import '../../../../../shared/failures/failure_abstract_class.dart';
-import '../../../../../shared/shared_entities_and_models/partition/partition_entity.dart';
-import '../../../../../shared/shared_entities_and_models/brand/brand_entity.dart';
+import '../../../../core/failures/failure_abstract_class.dart';
+import '../../../home/domain/entities/partition_entity.dart';
+import '../../domain/entities/brand_entity.dart';
 import '../../domain/use_cases/get_brands_use_case.dart';
 
 class BrandsCubit extends Cubit<BrandsStates> {

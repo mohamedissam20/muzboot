@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/shared/failures/failure_abstract_class.dart';
+import 'package:shopping/user/core/failures/failure_abstract_class.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_address_headers_entity.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_address_headers_model.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/product_address_headers_entity.dart';
@@ -10,7 +10,7 @@ import 'package:shopping/user/core/features/item/domain/entities/offer_entities/
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/cart_product_entity.dart';
 import 'package:shopping/user/core/features/item/data/models/product_models/cart_product_model.dart';
 
-import '../../../../../../shared/failures/failure_mapper.dart';
+import '../../../../failures/failure_mapper.dart';
 import '../models/product_models/product_address_headers_model.dart';
 import '../models/offers_models/cart_offer_model.dart';
 

@@ -5,7 +5,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/shared/failures/failure_abstract_class.dart';
+import 'package:shopping/user/core/failures/failure_abstract_class.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_address_headers_entity.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/product_address_headers_entity.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_product_entity.dart';
@@ -17,7 +17,7 @@ import 'package:shopping/user/core/features/item/domain/use_cases/check_offer_ex
 import 'package:shopping/user/core/features/item/domain/use_cases/check_product_existence_use_case.dart';
 import 'package:shopping/user/core/features/item/presentation/offer/select_offer_builder/controller/select_offer_states.dart';
 
-import '../../../../../../../../shared/failures/dio_failures.dart';
+import '../../../../../../failures/dio_failures.dart';
 import '../../../../domain/entities/offer_entities/offer_product_with_real_products_values.dart';
 import '../../../../domain/use_cases/check_cart_offer_existence_use_case.dart';
 import '../../../../domain/use_cases/increase_cart_offer_quantity_use_case.dart';

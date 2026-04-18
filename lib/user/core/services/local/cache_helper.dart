@@ -2,11 +2,11 @@ import 'dart:io';
 import 'package:dartz/dartz.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:shopping/shared/failures/failure_abstract_class.dart';
-import 'package:shopping/shared/failures/format_and_file_system_failures.dart';
-import 'package:shopping/shared/failures/key_not_found.dart';
-import 'package:shopping/shared/failures/platform_failure.dart';
-import 'package:shopping/shared/failures/unknown_failure.dart';
+import 'package:shopping/user/core/failures/failure_abstract_class.dart';
+import 'package:shopping/user/core/failures/format_and_file_system_failures.dart';
+import 'package:shopping/user/core/failures/key_not_found.dart';
+import 'package:shopping/user/core/failures/platform_failure.dart';
+import 'package:shopping/user/core/failures/unknown_failure.dart';
 
 class CacheHelper {
   final SharedPreferences sharedPreferences;

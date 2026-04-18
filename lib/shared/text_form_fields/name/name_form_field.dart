@@ -1,8 +1,8 @@
 import 'package:shopping/shared/text_form_fields/shake.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../utils/color_manager.dart';
-import '../../utils/restricted_names.dart';
+import '../../../user/core/utils/color_manager.dart';
+import '../../../user/core/utils/restricted_names.dart';
 import '../shared_field_components.dart';
 import 'cubit/name_form_field_cubit.dart';
 import 'cubit/name_form_field_states.dart';

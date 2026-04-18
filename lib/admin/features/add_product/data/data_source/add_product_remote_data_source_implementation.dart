@@ -6,8 +6,8 @@ import 'package:shopping/admin/features/add_product/data/data_source/add_product
 import 'package:shopping/shared/network_services/submit_product_helper.dart';
 import 'package:shopping/user/core/features/item/data/models/product_models/product_model.dart';
 
-import '../../../../../shared/failures/failure_abstract_class.dart';
-import '../../../../../shared/failures/failure_mapper.dart';
+import '../../../../../user/core/failures/failure_abstract_class.dart';
+import '../../../../../user/core/failures/failure_mapper.dart';
 
 class AddProductRemoteDataSourceImplementation
     implements SubmitProductRemoteDataSourceAbstraction {

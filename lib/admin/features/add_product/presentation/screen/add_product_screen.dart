@@ -19,8 +19,8 @@ import 'package:shopping/shared/text_form_fields/price/price_form_field.dart';
 import '../../../../../user/core/components/loading_dialog.dart';
 import '../../../../../shared/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';
 import '../../../../../shared/text_form_fields/shake.dart';
-import '../../../../../shared/utils/color_manager.dart';
-import '../../../../../shared/utils/text_styles.dart';
+import '../../../../../user/core/utils/color_manager.dart';
+import '../../../../../user/core/utils/text_styles.dart';
 import '../controller/add_product_cubit.dart';
 import '../controller/add_product_states.dart';
 

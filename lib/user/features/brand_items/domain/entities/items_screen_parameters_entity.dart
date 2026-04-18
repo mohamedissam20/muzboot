@@ -1,6 +1,6 @@
-import '../../../../../shared/shared_entities_and_models/brand/brand_entity.dart';
+import '../../../brands/domain/entities/brand_entity.dart';
 
-class ItemsScreenParametersEntity{
+class ItemsScreenParametersEntity {
   final String partitionId;
   final BrandEntity brandEntity;
 

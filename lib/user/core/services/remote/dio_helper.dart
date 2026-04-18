@@ -2,8 +2,8 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shopping/shared/app_constants.dart';
-import 'package:shopping/shared/failures/failure_abstract_class.dart';
-import 'package:shopping/shared/failures/failure_mapper.dart';
+import 'package:shopping/user/core/failures/failure_abstract_class.dart';
+import 'package:shopping/user/core/failures/failure_mapper.dart';
 
 /// A robust wrapper around [Dio] that centralizes error handling,
 /// token injection, and response mapping across the entire application.
@@ -183,5 +183,4 @@ class DioHelper {
       return Left(FailureMapper.fromObject(e, st));
     }
   }
-
 }

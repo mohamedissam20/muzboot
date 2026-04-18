@@ -4,7 +4,7 @@ import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_model.dart';
 
-import '../failures/failure_abstract_class.dart';
+import '../../user/core/failures/failure_abstract_class.dart';
 import '../../user/core/features/item/data/models/product_models/product_address_headers_model.dart';
 import '../../user/core/features/item/data/models/offers_models/offer_product_model.dart';
 import '../../user/core/features/item/data/models/product_models/product_model.dart';

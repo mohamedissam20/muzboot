@@ -4,9 +4,9 @@ import 'package:device_info_plus/device_info_plus.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter/services.dart';
 import 'package:permission_handler/permission_handler.dart' as ph;
-import '../../../../../shared/failures/failure_abstract_class.dart';
-import '../../../../shared/failures/permission_failures.dart';
-import '../../../../shared/failures/unknown_failure.dart';
+import '../../failures/failure_abstract_class.dart';
+import '../../failures/permission_failures.dart';
+import '../../failures/unknown_failure.dart';
 
 /// ------------------------------------------------------------
 ///                      ENUM TYPES

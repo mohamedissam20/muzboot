@@ -15,11 +15,11 @@ import 'package:shopping/user/core/features/item/presentation/product/product_bu
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_with_real_products_values.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
 
-import '../../../../../shared/utils/color_manager.dart';
-import '../../../../../shared/utils/text_styles.dart';
+import '../../../../core/utils/color_manager.dart';
+import '../../../../core/utils/text_styles.dart';
 import '../../../../../shared/app_constants.dart';
 import '../../../../core/utils/constants.dart';
-import '../../../../../shared/utils/contains_arabic.dart';
+import '../../../../core/utils/contains_arabic.dart';
 import '../controller/home_cubit.dart';
 import '../controller/home_states.dart';
 

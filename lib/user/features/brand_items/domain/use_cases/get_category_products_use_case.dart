@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/shared/failures/failure_abstract_class.dart';
+import 'package:shopping/user/core/failures/failure_abstract_class.dart';
 import 'package:shopping/user/features/brand_items/domain/entities/product_list_and_load_more_entity.dart';
 
 import '../repository_abstraction/brand_items_repository_abstraction.dart';

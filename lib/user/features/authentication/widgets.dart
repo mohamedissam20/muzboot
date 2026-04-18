@@ -2,13 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lottie/lottie.dart';
 
-import '../../../shared/utils/text_styles.dart';
+import '../../core/utils/text_styles.dart';
 
-class AuthenticationWidgets{
-
-  static Widget logo({
-    required String lottieName,
-  }) {
+class AuthenticationWidgets {
+  static Widget logo({required String lottieName}) {
     return Lottie.asset(
       'assets/lotties/$lottieName.json',
       fit: BoxFit.cover,
@@ -18,24 +15,13 @@ class AuthenticationWidgets{
     );
   }
 
-  static Widget title({
-    required BuildContext context,
-    required String text,
-  }){
+  static Widget title({required BuildContext context, required String text}) {
     return Row(
-      children: [
-        Text(
-          text,
-          style: TextStyles.font24Bold(context: context),
-        ),
-      ],
+      children: [Text(text, style: TextStyles.font24Bold(context: context))],
     );
   }
 
-  static Widget body({
-    required BuildContext context,
-    required String text,
-  }){
+  static Widget body({required BuildContext context, required String text}) {
     return Row(
       children: [
         Expanded(
@@ -46,12 +32,11 @@ class AuthenticationWidgets{
                 textAlign: TextAlign.start,
                 text,
                 style: TextStyles.font15Regular(context: context),
-              )
+              ),
             ],
           ),
         ),
       ],
     );
   }
-
 }

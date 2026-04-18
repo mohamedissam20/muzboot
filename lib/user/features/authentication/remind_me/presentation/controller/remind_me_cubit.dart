@@ -2,11 +2,11 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/shared/app_constants.dart';
-import 'package:shopping/shared/failures/dio_failures.dart';
+import 'package:shopping/user/core/failures/dio_failures.dart';
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/features/authentication/remind_me/presentation/controller/remind_me_states.dart';
 
-import '../../../../../../shared/failures/failure_abstract_class.dart';
+import '../../../../../core/failures/failure_abstract_class.dart';
 import '../../domain/use_cases/refresh_token_use_case.dart';
 import '../../../../../core/utils/constants.dart';
 import '../../../../../core/features/get_user_data/domain/use_cases/get_likes_use_case.dart';

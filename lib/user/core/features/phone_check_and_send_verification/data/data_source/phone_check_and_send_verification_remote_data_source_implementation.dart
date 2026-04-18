@@ -6,8 +6,8 @@ import 'package:shopping/user/core/features/get_user_data/data/models/user_model
 import 'package:shopping/user/core/features/phone_check_and_send_verification/data/data_source/phone_check_and_send_verification_remote_data_source_abstraction.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
 
-import '../../../../../../shared/failures/failure_abstract_class.dart';
-import '../../../../../../shared/failures/failure_mapper.dart';
+import '../../../../failures/failure_abstract_class.dart';
+import '../../../../failures/failure_mapper.dart';
 import '../../../../services/remote/dio_helper.dart';
 
 class PhoneCheckAndSendVerificationRemoteDataSourceImplementation

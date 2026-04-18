@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:shopping/shared/utils/color_manager.dart';
+import 'package:shopping/user/core/utils/color_manager.dart';
 
 class PremiumDraggableContainer extends StatelessWidget {
   final Widget child;
@@ -48,7 +48,9 @@ class PremiumDraggableContainer extends StatelessWidget {
                   width: 40.w,
                   height: 4.h,
                   decoration: BoxDecoration(
-                    color: ColorManager.grey(context: context).withValues(alpha: 0.5),
+                    color: ColorManager.grey(
+                      context: context,
+                    ).withValues(alpha: 0.5),
                     borderRadius: BorderRadius.circular(2.r),
                   ),
                 ),
@@ -59,9 +61,7 @@ class PremiumDraggableContainer extends StatelessWidget {
                   controller: scrollController,
                   padding: EdgeInsets.zero,
                   physics: const ClampingScrollPhysics(),
-                  children: [
-                    child,
-                  ],
+                  children: [child],
                 ),
               ),
             ],

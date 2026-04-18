@@ -1,7 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/shared/failures/failure_abstract_class.dart';
-import 'package:shopping/shared/failures/failure_mapper.dart';
+import 'package:shopping/user/core/failures/failure_abstract_class.dart';
+import 'package:shopping/user/core/failures/failure_mapper.dart';
 import 'package:shopping/user/features/authentication/remind_me/data/data_source/refresh_token_remote_data_source_abstraction.dart';
 import 'package:shopping/shared/shared_entities_and_models/refresh_token/refresh_token_result_model.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';

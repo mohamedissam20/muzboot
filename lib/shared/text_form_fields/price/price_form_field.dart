@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:shopping/shared/utils/english_price.dart';
-import '../../utils/color_manager.dart';
-import '../../utils/text_styles.dart';
+import 'package:shopping/user/core/utils/english_price.dart';
+import '../../../user/core/utils/color_manager.dart';
+import '../../../user/core/utils/text_styles.dart';
 import '../../app_constants.dart';
-import '../../utils/is_valid_price.dart';
+import '../../../user/core/utils/is_valid_price.dart';
 import '../shake.dart';
 import '../shared_field_components.dart';
 import 'cubit/price_form_field_cubit.dart';

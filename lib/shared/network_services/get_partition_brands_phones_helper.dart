@@ -3,9 +3,9 @@ import 'package:dio/dio.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
 
-import '../failures/failure_abstract_class.dart';
-import '../shared_entities_and_models/brand/brand_model.dart';
-import '../shared_entities_and_models/partition/partition_model.dart';
+import '../../user/core/failures/failure_abstract_class.dart';
+import '../../user/features/brands/data/models/brand_model.dart';
+import '../../user/features/home/data/models/partition_model.dart';
 
 class GetPartitionBrandsPhonesHelper {
   final DioHelper dioHelper;

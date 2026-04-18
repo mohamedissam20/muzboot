@@ -3,8 +3,8 @@ import 'package:dio/dio.dart';
 import 'package:shopping/user/core/app_cubit/data/data_source/like_and_dislike_remote_data_source_abstraction.dart';
 import 'package:shopping/user/core/app_cubit/domain/repository_abstraction/like_and_dislike_repository_abstraction.dart';
 
-import '../../../../../shared/failures/failure_abstract_class.dart';
-import '../../../../../shared/failures/failure_mapper.dart';
+import '../../../failures/failure_abstract_class.dart';
+import '../../../failures/failure_mapper.dart';
 import '../../../features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
 
 class LikeAndDislikeRepositoryImplementation

@@ -1,7 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 
-import '../../../../../shared/failures/failure_abstract_class.dart';
+import '../../../../core/failures/failure_abstract_class.dart';
 import '../entities/banners_with_real_offer_values.dart';
 import '../repository_abstraction/home_repository_abstraction.dart';
 

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shopping/shared/text_form_fields/shared_field_components.dart';
-import '../utils/color_manager.dart';
-import '../utils/text_styles.dart';
+import '../../user/core/utils/color_manager.dart';
+import '../../user/core/utils/text_styles.dart';
 
 class NotesOrDescriptionTextField extends StatelessWidget {
   final TextEditingController controller;

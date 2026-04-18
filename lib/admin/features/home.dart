@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shopping/admin/core/routes.dart';
-import 'package:shopping/shared/shared_entities_and_models/partition/partition_entity.dart';
-import '../../shared/utils/color_manager.dart';
-import '../../shared/utils/contains_arabic.dart';
-import '../../shared/utils/text_styles.dart';
+import 'package:shopping/user/features/home/domain/entities/partition_entity.dart';
+import '../../user/core/utils/color_manager.dart';
+import '../../user/core/utils/contains_arabic.dart';
+import '../../user/core/utils/text_styles.dart';
 
 class Home extends StatelessWidget {
   const Home({super.key});

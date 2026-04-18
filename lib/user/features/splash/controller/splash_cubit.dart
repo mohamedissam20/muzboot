@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/shared/failures/dio_failures.dart';
+import 'package:shopping/user/core/failures/dio_failures.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/shared/app_constants.dart';
 import 'package:shopping/user/features/authentication/remind_me/domain/use_cases/refresh_token_use_case.dart';

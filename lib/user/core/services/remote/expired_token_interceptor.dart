@@ -8,9 +8,9 @@ import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/secure_api_keys.dart';
 
 import '../../../../shared/app_constants.dart';
-import '../../../../shared/failures/dio_failures.dart';
-import '../../../../shared/failures/failure_abstract_class.dart';
-import '../../../../shared/failures/failure_mapper.dart';
+import '../../failures/dio_failures.dart';
+import '../../failures/failure_abstract_class.dart';
+import '../../failures/failure_mapper.dart';
 import '../local/secure_storage_helper.dart';
 import '../../components/toast.dart';
 

@@ -1,7 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 
-import '../../../../../../shared/failures/failure_abstract_class.dart';
+import '../../../../failures/failure_abstract_class.dart';
 
 abstract class PhoneCheckAndSendVerificationRepositoryAbstraction {
   Future<Either<Failure, bool>> checkPhoneExistence({

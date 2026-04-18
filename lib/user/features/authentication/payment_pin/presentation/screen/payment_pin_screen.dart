@@ -7,7 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
 
-import '../../../../../../shared/utils/text_styles.dart';
+import '../../../../../core/utils/text_styles.dart';
 import '../../../widgets.dart';
 import '../controller/payment_pin_cubit.dart';
 import '../controller/payment_pin_states.dart';

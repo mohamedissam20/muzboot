@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
 
-import 'package:shopping/shared/utils/color_manager.dart';
+import 'package:shopping/user/core/utils/color_manager.dart';
 
 class ProductImageNavigator extends StatefulWidget {
   final PageController controller;
@@ -74,8 +74,8 @@ class _ProductImageNavigatorState extends State<ProductImageNavigator> {
                 ),
                 Spacer(),
                 _buildAnimatedArrow(
-                  visible: showArrows &&
-                      selectedImage != widget.totalImages - 1,
+                  visible:
+                      showArrows && selectedImage != widget.totalImages - 1,
                   icon: Icons.chevron_right_rounded,
                   onPressed: () => _goToPage(selectedImage + 1),
                 ),
@@ -158,4 +158,3 @@ class _ProductImageNavigatorState extends State<ProductImageNavigator> {
     );
   }
 }
-

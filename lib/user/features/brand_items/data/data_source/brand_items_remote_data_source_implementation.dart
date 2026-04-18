@@ -1,7 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/shared/app_constants.dart';
-import 'package:shopping/shared/failures/failures.dart';
+import 'package:shopping/user/core/failures/failures.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_model.dart';
 import 'package:shopping/user/core/features/item/data/models/product_models/product_model.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_product_with_real_products_values.dart';
@@ -12,7 +12,7 @@ import 'package:shopping/user/core/services/remote/server_end_points.dart';
 import 'package:shopping/user/features/brand_items/data/data_source/brand_items_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/brand_items/data/models/category_model.dart';
 
-import '../../../../../shared/failures/failure_mapper.dart';
+import '../../../../core/failures/failure_mapper.dart';
 import '../../domain/entities/offer_list_and_load_more_entity.dart';
 import '../../domain/entities/product_list_and_load_more_entity.dart';
 

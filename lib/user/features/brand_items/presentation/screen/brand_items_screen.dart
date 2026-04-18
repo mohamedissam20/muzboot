@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:shopping/shared/utils/text_styles.dart';
+import 'package:shopping/user/core/utils/text_styles.dart';
 import 'package:shopping/user/core/components/after_loading_custom_widget.dart';
 import 'package:shopping/user/core/components/if_text_big_then_slide.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
@@ -21,7 +21,7 @@ import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 
 import '../../../../../shared/app_constants.dart';
 import '../../../../../shared/text_form_fields/shared_field_components.dart';
-import '../../../../../shared/utils/color_manager.dart';
+import '../../../../core/utils/color_manager.dart';
 import '../../../../core/features/item/presentation/offer/offer_builder/offer_builder.dart';
 import '../../../../core/features/item/presentation/product/product_builder/product_builder.dart';
 

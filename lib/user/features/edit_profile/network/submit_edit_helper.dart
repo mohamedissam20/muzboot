@@ -1,15 +1,15 @@
 import 'dart:io';
 
-import 'package:shopping/shared/failures/unknown_failure.dart';
+import 'package:shopping/user/core/failures/unknown_failure.dart';
 import 'package:shopping/user/core/services/remote/firebase_helpers.dart';
 import 'package:shopping/user/core/services/remote/upload_image_mixin.dart';
 
 import '../data/model/edit_profile_model.dart';
-import '../../../../shared/failures/failure_mapper.dart';
+import '../../../core/failures/failure_mapper.dart';
 import 'package:dartz/dartz.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
 import '../../../core/features/get_user_data/data/models/user_model.dart';
-import '../../../../shared/failures/failure_abstract_class.dart';
+import '../../../core/failures/failure_abstract_class.dart';
 import 'package:dio/dio.dart';
 
 abstract class EditImageStatus {

@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/admin/core/routes.dart';
 import 'package:shopping/admin/injection_container.dart' as admin_di;
 import '../shared/bloc_observer.dart';
-import '../shared/utils/app_theme.dart';
+import '../user/core/utils/app_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();

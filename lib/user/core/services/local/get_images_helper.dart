@@ -3,15 +3,15 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter/services.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:shopping/shared/failures/argument_error_failure.dart';
-import 'package:shopping/shared/failures/format_and_file_system_failures.dart';
-import 'package:shopping/shared/failures/image_failure.dart';
-import 'package:shopping/shared/failures/out_of_memory_failure.dart';
+import 'package:shopping/user/core/failures/argument_error_failure.dart';
+import 'package:shopping/user/core/failures/format_and_file_system_failures.dart';
+import 'package:shopping/user/core/failures/image_failure.dart';
+import 'package:shopping/user/core/failures/out_of_memory_failure.dart';
 import 'permission_handler.dart';
 import 'package:flutter/material.dart';
-import 'package:shopping/shared/failures/failure_abstract_class.dart';
-import 'package:shopping/shared/failures/platform_failure.dart';
-import 'package:shopping/shared/failures/unknown_failure.dart';
+import 'package:shopping/user/core/failures/failure_abstract_class.dart';
+import 'package:shopping/user/core/failures/platform_failure.dart';
+import 'package:shopping/user/core/failures/unknown_failure.dart';
 
 class GetImagesHelper {
   final PermissionHandlerService permissionHandler;

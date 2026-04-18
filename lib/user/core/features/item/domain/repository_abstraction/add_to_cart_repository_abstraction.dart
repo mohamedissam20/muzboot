@@ -5,7 +5,7 @@ import 'package:shopping/user/core/features/item/domain/entities/offer_entities/
 
 import '../entities/offer_entities/cart_offer_entity.dart';
 import '../entities/product_entities/cart_product_entity.dart';
-import '../../../../../../shared/failures/failure_abstract_class.dart';
+import '../../../../failures/failure_abstract_class.dart';
 
 abstract class AddToCartRepositoryAbstraction {
   Future<Either<Failure, Unit>> addProductToCart({

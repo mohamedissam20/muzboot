@@ -3,10 +3,10 @@ import 'package:dio/dio.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
 import 'package:shopping/user/features/brands/data/data_source/brands_remote_data_source_abstraction.dart';
-import 'package:shopping/shared/shared_entities_and_models/brand/brand_model.dart';
+import 'package:shopping/user/features/brands/data/models/brand_model.dart';
 
-import '../../../../../shared/failures/failure_abstract_class.dart';
-import '../../../../../shared/failures/failure_mapper.dart';
+import '../../../../core/failures/failure_abstract_class.dart';
+import '../../../../core/failures/failure_mapper.dart';
 
 class BrandsRemoteDataSourceImplementation
     implements BrandsRemoteDataSourceAbstraction {

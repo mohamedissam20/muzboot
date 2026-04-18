@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/shared/text_form_fields/shake.dart';
 import 'package:shopping/shared/text_form_fields/shared_field_components.dart';
-import 'package:shopping/shared/utils/color_manager.dart';
-import 'package:shopping/shared/utils/email_text_input_formatter.dart';
+import 'package:shopping/user/core/utils/color_manager.dart';
+import 'package:shopping/user/core/utils/email_text_input_formatter.dart';
 
 import 'controller/conditional_email_form_field_cubit.dart';
 import 'controller/conditional_email_form_field_states.dart';

@@ -1,9 +1,9 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:shopping/shared/shared_entities_and_models/partition/partition_entity.dart';
+import 'package:shopping/user/features/home/domain/entities/partition_entity.dart';
 
-import '../../../admin/features/set_delivery_zones/controller/set_delivery_zones_states.dart';
+import '../../../../../admin/features/set_delivery_zones/controller/set_delivery_zones_states.dart';
 
 class BrandDeliveryEntity extends Equatable {
   final int deliveryTimeFrom;
@@ -64,10 +64,7 @@ class BrandDeliveryModel extends BrandDeliveryEntity {
               'color': zone.color.toARGB32(),
               'points': zone.points
                   .map(
-                    (point) => {
-                      'lat': point.latitude,
-                      'lng': point.longitude,
-                    },
+                    (point) => {'lat': point.latitude, 'lng': point.longitude},
                   )
                   .toList(),
             },

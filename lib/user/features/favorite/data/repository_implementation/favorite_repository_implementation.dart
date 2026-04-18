@@ -3,8 +3,8 @@ import 'package:dio/dio.dart';
 import 'package:shopping/user/features/favorite/data/data_source/favorite_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/favorite/domain/repository_abstraction/favorite_repository_abstraction.dart';
 
-import '../../../../../shared/failures/failure_abstract_class.dart';
-import '../../../../../shared/failures/failure_mapper.dart';
+import '../../../../core/failures/failure_abstract_class.dart';
+import '../../../../core/failures/failure_mapper.dart';
 import '../../../../core/features/item/domain/entities/abstract_classes/address_headers_abstract_class.dart';
 import '../../../../core/features/item/domain/entities/offer_entities/offer_address_headers_entity.dart';
 import '../../../../core/features/item/data/models/offers_models/offer_address_headers_model.dart';

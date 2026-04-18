@@ -6,8 +6,8 @@ import 'package:shopping/user/core/features/get_user_data/data/models/user_model
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/secure_api_keys.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
-import '../../../../../../shared/failures/failure_abstract_class.dart';
-import '../../../../../../shared/failures/failure_mapper.dart';
+import '../../../../failures/failure_abstract_class.dart';
+import '../../../../failures/failure_mapper.dart';
 import 'email_check_and_send_verification_remote_data_source_abstraction.dart';
 
 class EmailCheckAndSendVerificationRemoteDataSourceImplementation

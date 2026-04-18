@@ -13,14 +13,14 @@ import '../../../../domain/entities/offer_entities/offer_address_headers_entity.
 import '../../../../domain/entities/offer_entities/product_address_headers_entity.dart';
 import '../../../../domain/entities/offer_entities/offer_product_with_real_products_values.dart';
 import '../../../../../../router/routes.dart';
-import '../../../../../../../../shared/utils/color_manager.dart';
-import '../../../../../../../../shared/utils/text_styles.dart';
+import '../../../../../../utils/color_manager.dart';
+import '../../../../../../utils/text_styles.dart';
 import '../../../../../../../../shared/app_constants.dart';
 import '../../../../../../components/if_text_big_then_slide.dart';
 import '../../../../../../components/shared_button.dart';
 import '../../../../domain/entities/offer_entities/offer_with_real_products_values.dart';
 import '../../../../../../../../shared/text_form_fields/notes_or_description_text_field.dart';
-import '../../../../../../../../shared/utils/contains_arabic.dart';
+import '../../../../../../utils/contains_arabic.dart';
 import '../../../../../../utils/constants.dart';
 import '../../../../../../app_cubit/app_cubit.dart';
 import '../../../../../../app_cubit/app_states.dart';

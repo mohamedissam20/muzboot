@@ -23,7 +23,7 @@ import 'package:shopping/user/features/cart/presentation/screen/cart_screen.dart
 import 'package:shopping/user/features/edit_profile/presentation/controller/edit_profile_cubit.dart';
 import 'package:shopping/user/features/edit_profile/presentation/screen/edit_profile_screen.dart';
 import 'package:shopping/user/features/favorite/presentation/screen/favorites_screen.dart';
-import 'package:shopping/shared/shared_entities_and_models/partition/partition_entity.dart';
+import 'package:shopping/user/features/home/domain/entities/partition_entity.dart';
 import 'package:shopping/user/features/home/presentation/screen/home_screen.dart';
 import 'package:shopping/user/features/splash/controller/splash_cubit.dart';
 import 'package:shopping/user/features/splash/screen/splash_screen.dart';

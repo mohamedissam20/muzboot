@@ -1,19 +1,19 @@
-import 'package:shopping/shared/failures/argument_error_failure.dart';
-import 'package:shopping/shared/failures/auth_failures.dart';
-import 'package:shopping/shared/failures/cache_failures.dart';
-import 'package:shopping/shared/failures/connectivity_failures.dart';
-import 'package:shopping/shared/failures/dio_failures.dart';
-import 'package:shopping/shared/failures/failure_abstract_class.dart';
-import 'package:shopping/shared/failures/firebase_failures.dart';
-import 'package:shopping/shared/failures/format_and_file_system_failures.dart';
-import 'package:shopping/shared/failures/image_failure.dart';
-import 'package:shopping/shared/failures/location_failures.dart';
-import 'package:shopping/shared/failures/permission_failures.dart';
-import 'package:shopping/shared/failures/platform_failure.dart';
-import 'package:shopping/shared/failures/sqflite_failures.dart';
-import 'package:shopping/shared/failures/timeout_failure.dart';
-import 'package:shopping/shared/failures/unknown_failure.dart';
-import 'package:shopping/shared/failures/validation_failures.dart';
+import 'package:shopping/user/core/failures/argument_error_failure.dart';
+import 'package:shopping/user/core/failures/auth_failures.dart';
+import 'package:shopping/user/core/failures/cache_failures.dart';
+import 'package:shopping/user/core/failures/connectivity_failures.dart';
+import 'package:shopping/user/core/failures/dio_failures.dart';
+import 'package:shopping/user/core/failures/failure_abstract_class.dart';
+import 'package:shopping/user/core/failures/firebase_failures.dart';
+import 'package:shopping/user/core/failures/format_and_file_system_failures.dart';
+import 'package:shopping/user/core/failures/image_failure.dart';
+import 'package:shopping/user/core/failures/location_failures.dart';
+import 'package:shopping/user/core/failures/permission_failures.dart';
+import 'package:shopping/user/core/failures/platform_failure.dart';
+import 'package:shopping/user/core/failures/sqflite_failures.dart';
+import 'package:shopping/user/core/failures/timeout_failure.dart';
+import 'package:shopping/user/core/failures/unknown_failure.dart';
+import 'package:shopping/user/core/failures/validation_failures.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Failure Type Extensions
@@ -106,15 +106,15 @@ extension FailureX on Failure {
   /// Use this in retry policies to avoid pointlessly retrying failures that
   /// are deterministic (e.g. validation errors, auth errors).
   bool get isRetryable => switch (this) {
-        // Network issues are transient — always worth retrying
-        ConnectivityFailure() => true,
-        NetworkTimeoutFailure() => true,
-        ServiceUnavailableFailure() => true,
-        // Too many requests — do NOT retry immediately (respect back-off)
-        TooManyRequestsFailure() => false,
-        // Generic network errors may be transient
-        NetworkFailure() => true,
-        // Everything else is deterministic — do not retry
-        _ => false,
-      };
+    // Network issues are transient — always worth retrying
+    ConnectivityFailure() => true,
+    NetworkTimeoutFailure() => true,
+    ServiceUnavailableFailure() => true,
+    // Too many requests — do NOT retry immediately (respect back-off)
+    TooManyRequestsFailure() => false,
+    // Generic network errors may be transient
+    NetworkFailure() => true,
+    // Everything else is deterministic — do not retry
+    _ => false,
+  };
 }

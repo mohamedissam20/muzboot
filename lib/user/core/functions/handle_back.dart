@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:shopping/shared/functions/dialog.dart';
+import 'package:shopping/user/core/functions/dialog.dart';
 
 Future<void> handleBack({
   required BuildContext navigationContext,

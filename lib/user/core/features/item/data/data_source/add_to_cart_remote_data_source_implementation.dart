@@ -13,8 +13,8 @@ import 'package:shopping/user/core/features/item/data/models/product_models/cart
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
 
-import '../../../../../../../../shared/failures/failure_abstract_class.dart';
-import '../../../../../../../../shared/failures/failure_mapper.dart';
+import '../../../../failures/failure_abstract_class.dart';
+import '../../../../failures/failure_mapper.dart';
 
 class AddToCartRemoteDataSourceImplementation
     implements AddToCartRemoteDataSourceAbstraction {

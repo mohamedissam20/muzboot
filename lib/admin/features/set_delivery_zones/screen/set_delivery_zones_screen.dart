@@ -6,9 +6,9 @@ import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/user/core/components/glass_button.dart';
 import 'package:shopping/user/core/components/free_draggable_container.dart';
-import 'package:shopping/shared/functions/dialog.dart';
-import 'package:shopping/shared/utils/color_manager.dart';
-import 'package:shopping/shared/utils/text_styles.dart';
+import 'package:shopping/user/core/functions/dialog.dart';
+import 'package:shopping/user/core/utils/color_manager.dart';
+import 'package:shopping/user/core/utils/text_styles.dart';
 import '../controller/set_delivery_zones_cubit.dart';
 import '../controller/set_delivery_zones_states.dart';
 

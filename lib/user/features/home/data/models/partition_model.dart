@@ -1,9 +1,6 @@
-
-
-import 'partition_entity.dart';
+import '../../domain/entities/partition_entity.dart';
 
 class PartitionModel extends PartitionEntity {
-
   static const String partitionIdEndPoint = "partition_id";
   static const String partitionNameEndPoint = "partition_name";
   static const String partitionImageEndPoint = "partition_image";
@@ -15,19 +12,18 @@ class PartitionModel extends PartitionEntity {
   });
 
   factory PartitionModel.fromJson(Map<String, dynamic> json) {
-
     return PartitionModel(
       partitionId: json[partitionIdEndPoint],
       partitionName: json[partitionNameEndPoint],
-      partitionImage:  json[partitionImageEndPoint],
+      partitionImage: json[partitionImageEndPoint],
     );
   }
 
-  Map<String, dynamic> toMap(){
+  Map<String, dynamic> toMap() {
     return {
-      partitionIdEndPoint : partitionId,
-      partitionNameEndPoint : partitionName,
-      partitionImageEndPoint : partitionImage,
+      partitionIdEndPoint: partitionId,
+      partitionNameEndPoint: partitionName,
+      partitionImageEndPoint: partitionImage,
     };
   }
 }

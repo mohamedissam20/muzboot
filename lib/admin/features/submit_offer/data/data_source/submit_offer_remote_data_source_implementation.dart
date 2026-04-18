@@ -4,8 +4,8 @@ import 'package:shopping/admin/features/submit_offer/data/data_source/submit_off
 import 'package:shopping/shared/network_services/submit_offer_helper.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_model.dart';
 
-import '../../../../../shared/failures/failure_abstract_class.dart';
-import '../../../../../shared/failures/failure_mapper.dart';
+import '../../../../../user/core/failures/failure_abstract_class.dart';
+import '../../../../../user/core/failures/failure_mapper.dart';
 
 class SubmitOfferRemoteDataSourceImplementation
     implements SubmitOfferRemoteDataSourceAbstraction {
