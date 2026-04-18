@@ -1,12 +1,12 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:email_validator/email_validator.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
 import '../../../components/toast.dart';
 import '../../../failures/failure_abstract_class.dart';
 import '../../../features/email_check_and_send_verification/domain/use_cases/check_email_existence_use_case.dart';
 import 'conditional_email_form_field_states.dart';
-import 'package:shopping/user/core/utils/is_valid_email.dart';
 
 class ConditionalEmailFormFieldCubit
     extends Cubit<ConditionalEmailFormFieldStates> {
@@ -42,7 +42,7 @@ class ConditionalEmailFormFieldCubit
   }
 
   void onFieldChange() {
-    isValidEmailFormat = isValidEmail(email: controller.text.trim());
+    isValidEmailFormat = EmailValidator.validate(controller.text.trim());
     if (!isFirstTime) {
       if (formKey.currentState != null) {
         if (formKey.currentState!.validate()) {

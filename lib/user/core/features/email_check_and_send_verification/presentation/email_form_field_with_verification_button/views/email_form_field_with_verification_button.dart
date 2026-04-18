@@ -24,7 +24,9 @@ class EmailFormFieldWithVerificationButton extends StatelessWidget {
   @override
   Widget build(BuildContext navigatorContext) {
     if (!isStartLoadingPage) {
-      cubit.handleBackToThePage(isDelayed: cubit.state is VerifyEmailState);
+      cubit.handleAfterLeaveTheButton(
+        isDelayed: cubit.state is VerifyEmailState,
+      );
     }
     return BlocProvider.value(
       value: cubit,
@@ -45,6 +47,10 @@ class EmailFormFieldWithVerificationButton extends StatelessWidget {
                         email: cubit.emailFormFieldCubit.controller.text.trim(),
                         isComingFromForgetPasswordScreen: isEmailMustBeExists,
                       ),
+                    );
+
+                    cubit.handleAfterLeaveTheButton(
+                      isDelayed: cubit.state is VerifyEmailState,
                     );
                   }
                 },

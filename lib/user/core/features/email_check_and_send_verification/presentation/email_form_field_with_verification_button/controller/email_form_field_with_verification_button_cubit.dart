@@ -1,3 +1,4 @@
+import 'package:email_validator/email_validator.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/core/router/routes.dart';
 
@@ -27,6 +28,9 @@ class EmailFormFieldWithVerificationButtonCubit
   }
 
   void emailControllerListener() {
+    emailFormFieldCubit.isValidEmailFormat = EmailValidator.validate(
+      emailFormFieldCubit.controller.text.trim(),
+    );
     emailListener();
   }
 
@@ -83,13 +87,10 @@ class EmailFormFieldWithVerificationButtonCubit
     }
   }
 
-  void handleBackToThePage({required bool isDelayed}) async {
+  void handleAfterLeaveTheButton({required bool isDelayed}) async {
     if (AppConstants.verifiedEmails.contains(
       emailFormFieldCubit.controller.text.trim(),
     )) {
-      if (isDelayed) {
-        await Future.delayed(Routes.transitionDuration);
-      }
       emit(
         state.copyWith(
           disableEmailVerificationButton: true,
@@ -100,6 +101,8 @@ class EmailFormFieldWithVerificationButtonCubit
       if (isDelayed) {
         await Future.delayed(Routes.transitionDuration);
       }
+
+      print("a7777777777777777777777777777777777aaaaaaaaaaaaaaaaaaa");
       emit(
         state.copyWith(
           disableEmailVerificationButton:
