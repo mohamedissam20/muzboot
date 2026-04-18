@@ -7,12 +7,12 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/shared/text_form_fields/location_form_field/cubit/location_form_field_cubit.dart';
 import 'package:shopping/shared/text_form_fields/name/cubit/name_form_field_cubit.dart';
 import 'package:shopping/shared/text_form_fields/password/cubit/password_form_field_cubit.dart';
-import 'package:shopping/shared/components/toast.dart';
+import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/features/get_user_data/domain/emtities/user_entity.dart';
 import 'package:shopping/user/features/authentication/create_account/domain/use_cases/create_account_use_case.dart';
 import 'package:shopping/user/injection_container.dart' as user_di;
 import '../../../../../../shared/app_constants.dart';
-import '../../../../../../shared/shared_entities_and_models/login_or_sign_up/login_or_sign_up_result_entity.dart';
+import '../../../register/domain/entities/login_or_sign_up_result_entity.dart';
 import '../../../../../core/features/phone_check_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_cubit.dart';
 import '../../../../../core/features/phone_check_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_states.dart';
 import '../../../../../core/utils/constants.dart';
@@ -23,7 +23,7 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
   final CreateAccountUseCase createAccountUseCase;
 
   CreateAccountCubit({required this.createAccountUseCase})
-    : super(CreateAccountStates.initial()){
+    : super(CreateAccountStates.initial()) {
     phoneFormFieldWithVerificationButtonCubit.stream.listen(phoneStateListener);
   }
 
@@ -37,7 +37,9 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
   PasswordFormFieldCubit passwordCubit = user_di.sl<PasswordFormFieldCubit>();
   PasswordFormFieldCubit confirmPasswordCubit = user_di
       .sl<PasswordFormFieldCubit>();
-  PhoneFormFieldWithVerificationButtonCubit phoneFormFieldWithVerificationButtonCubit = user_di.sl<PhoneFormFieldWithVerificationButtonCubit>();
+  PhoneFormFieldWithVerificationButtonCubit
+  phoneFormFieldWithVerificationButtonCubit = user_di
+      .sl<PhoneFormFieldWithVerificationButtonCubit>();
   LocationFormFieldCubit locationCubit = user_di.sl<LocationFormFieldCubit>();
 
   @override
@@ -75,8 +77,8 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
   }
 
   void phoneStateListener(
-      PhoneFormFieldWithVerificationButtonStates phoneState,
-      ) {
+    PhoneFormFieldWithVerificationButtonStates phoneState,
+  ) {
     if (phoneState.phoneVerificationStatus ==
         PhoneVerificationStatus.verifying) {
       emit(state.copyWith(startLoading: true));
@@ -179,7 +181,10 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
       confirmPasswordCubit.onSubmitInvalidForm();
       isAllFieldsValid = false;
     }
-    if (phoneFormFieldWithVerificationButtonCubit.state.phoneVerificationStatus != PhoneVerificationStatus.verified) {
+    if (phoneFormFieldWithVerificationButtonCubit
+            .state
+            .phoneVerificationStatus !=
+        PhoneVerificationStatus.verified) {
       showToast(text: "you must verify phone", state: ToastStates.error);
       isAllFieldsValid = false;
     }
@@ -206,7 +211,9 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
       Constants.user = UserEntity(
         firstname: firstNameCubit.controller.text.trim(),
         lastname: lastNameCubit.controller.text.trim(),
-        phone: phoneFormFieldWithVerificationButtonCubit.phoneFormFieldCubit.theCompletePhoneNumber,
+        phone: phoneFormFieldWithVerificationButtonCubit
+            .phoneFormFieldCubit
+            .theCompletePhoneNumber,
         email: email,
         lat: userLocation?.latitude,
         lng: userLocation?.longitude,
@@ -216,8 +223,14 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
             : state.userTextLocation!,
         image: null,
         pin: null,
-        countryKey: phoneFormFieldWithVerificationButtonCubit.phoneFormFieldCubit.state.countryKey,
-        countryCode: phoneFormFieldWithVerificationButtonCubit.phoneFormFieldCubit.state.countryCode,
+        countryKey: phoneFormFieldWithVerificationButtonCubit
+            .phoneFormFieldCubit
+            .state
+            .countryKey,
+        countryCode: phoneFormFieldWithVerificationButtonCubit
+            .phoneFormFieldCubit
+            .state
+            .countryCode,
       );
 
       final Either<Failure, LoginOrSignUpResultEntity> result =

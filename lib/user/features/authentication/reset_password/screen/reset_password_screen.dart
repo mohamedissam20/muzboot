@@ -4,10 +4,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shopping/user/core/router/routes.dart';
-import 'package:shopping/shared/components/shared_button.dart';
+import 'package:shopping/user/core/components/shared_button.dart';
 import 'package:shopping/user/features/authentication/reset_password/controller/reset_password_states.dart';
 import 'package:shopping/user/features/authentication/widgets.dart';
-import '../../../../../shared/components/loading_dialog.dart';
+import '../../../../core/components/loading_dialog.dart';
 import '../controller/reset_password_cubit.dart';
 
 class ResetPasswordScreen extends StatelessWidget {

@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 
 import '../../../../../shared/shared_entities_and_models/brand/brand_model.dart';
-import '../../../../../shared/shared_entities_and_models/login_or_sign_up/login_or_sign_up_result_model.dart';
+import '../../../../../user/features/authentication/register/data/models/login_or_sign_up_result_model.dart';
 
 abstract class CreateBrandRemoteDataSourceAbstraction {
   Future<LoginOrSignUpResultModel> createBrand({

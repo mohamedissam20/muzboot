@@ -10,8 +10,8 @@ import 'package:shopping/user/core/features/item/domain/entities/offer_entities/
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_address_headers_model.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/product_address_headers_entity.dart';
 import 'package:shopping/user/core/features/item/data/models/product_models/product_address_headers_model.dart';
-import 'package:shopping/shared/shared_entities_and_models/banner/banner_model.dart';
-import 'package:shopping/shared/shared_entities_and_models/banner/banners_with_real_offer_values.dart';
+import 'package:shopping/user/features/home/data/models/banner_model.dart';
+import 'package:shopping/user/features/home/domain/entities/banners_with_real_offer_values.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_model.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_product_with_real_products_values.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_with_real_products_values.dart';

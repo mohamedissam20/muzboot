@@ -16,8 +16,8 @@ import '../../../../../../router/routes.dart';
 import '../../../../../../../../shared/utils/color_manager.dart';
 import '../../../../../../../../shared/utils/text_styles.dart';
 import '../../../../../../../../shared/app_constants.dart';
-import '../../../../../../../../shared/components/if_text_big_then_slide.dart';
-import '../../../../../../../../shared/components/shared_button.dart';
+import '../../../../../../components/if_text_big_then_slide.dart';
+import '../../../../../../components/shared_button.dart';
 import '../../../../domain/entities/offer_entities/offer_with_real_products_values.dart';
 import '../../../../../../../../shared/text_form_fields/notes_or_description_text_field.dart';
 import '../../../../../../../../shared/utils/contains_arabic.dart';
@@ -31,114 +31,197 @@ import '../controller/select_offer_states.dart';
 import 'widgets/offer_specifies_and_additions_builder.dart';
 
 mixin OfferBottomSheetMixin {
-  void selectedOffer({required BuildContext pageContext, required OfferWithRealProductsValues offer}) {
-    if (AppConstants.offerDateInlineCondition(theOffer: offer) == AppConstants.expiredText) {
+  void selectedOffer({
+    required BuildContext pageContext,
+    required OfferWithRealProductsValues offer,
+  }) {
+    if (AppConstants.offerDateInlineCondition(theOffer: offer) ==
+        AppConstants.expiredText) {
       return;
     }
     showModalBottomSheet(
       enableDrag: false,
       useRootNavigator: true,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.only(topLeft: Radius.circular(10.r), topRight: Radius.circular(10.r)),
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(10.r),
+          topRight: Radius.circular(10.r),
+        ),
       ),
       clipBehavior: Clip.antiAliasWithSaveLayer,
       context: pageContext,
       isScrollControlled: true,
       builder: (BuildContext bottomSheetBuilderContext) {
         double theOldPrice = 0;
-        for (OfferProductWithRealProductsValues offerProduct in offer.offerProducts) {
-          theOldPrice += (offerProduct.offerProduct.productPrice + offerProduct.offerProductOfferPieces);
+        for (OfferProductWithRealProductsValues offerProduct
+            in offer.offerProducts) {
+          theOldPrice +=
+              (offerProduct.offerProduct.productPrice +
+              offerProduct.offerProductOfferPieces);
         }
 
         return BlocProvider(
           create: (_) => di.sl<SelectOfferCubit>()..start(offer: offer),
           child: BlocListener<SelectOfferCubit, SelectOfferStates>(
-            listener: (BuildContext listenerContext, SelectOfferStates listenerState) {
-              if (listenerState is FinishSubmittingOffer) {
-                Navigator.pop(bottomSheetBuilderContext);
-                if (listenerState.anyCartChanges == true) {
-                  ScaffoldMessenger.of(pageContext).showSnackBar(
-                    SnackBar(
-                      backgroundColor: ColorManager.appMainColor(context: listenerContext),
-                      content: Row(
-                        children: [
-                          Icon(
-                            Icons.add_shopping_cart,
-                            color: ColorManager.themeReverseColor(context: listenerContext),
-                            size: 20.r,
+            listener:
+                (
+                  BuildContext listenerContext,
+                  SelectOfferStates listenerState,
+                ) {
+                  if (listenerState is FinishSubmittingOffer) {
+                    Navigator.pop(bottomSheetBuilderContext);
+                    if (listenerState.anyCartChanges == true) {
+                      ScaffoldMessenger.of(pageContext).showSnackBar(
+                        SnackBar(
+                          backgroundColor: ColorManager.appMainColor(
+                            context: listenerContext,
                           ),
-                          SizedBox(width: 6),
-                          Text(
-                            'Successfully Added',
-                            style: TextStyles.font20Regular(context: listenerContext).copyWith(color: ColorManager.themeReverseColor(context: listenerContext)),
-                          ),
-                          Spacer(),
-                          GestureDetector(
-                            onTap: () {
-                              ScaffoldMessenger.of(pageContext).clearSnackBars();
-                            },
-                            child: Row(
-                              children: [
-                                Text(
-                                  'Cart',
-                                  style: TextStyles.font20Regular(context: listenerContext).copyWith(color: ColorManager.themeReverseColor(context: listenerContext)),
+                          content: Row(
+                            children: [
+                              Icon(
+                                Icons.add_shopping_cart,
+                                color: ColorManager.themeReverseColor(
+                                  context: listenerContext,
                                 ),
-                                Icon(
-                                  Icons.arrow_forward_ios,
-                                  color: ColorManager.themeReverseColor(context: listenerContext),
-                                  size: 20.r,
+                                size: 20.r,
+                              ),
+                              SizedBox(width: 6),
+                              Text(
+                                'Successfully Added',
+                                style:
+                                    TextStyles.font20Regular(
+                                      context: listenerContext,
+                                    ).copyWith(
+                                      color: ColorManager.themeReverseColor(
+                                        context: listenerContext,
+                                      ),
+                                    ),
+                              ),
+                              Spacer(),
+                              GestureDetector(
+                                onTap: () {
+                                  ScaffoldMessenger.of(
+                                    pageContext,
+                                  ).clearSnackBars();
+                                },
+                                child: Row(
+                                  children: [
+                                    Text(
+                                      'Cart',
+                                      style:
+                                          TextStyles.font20Regular(
+                                            context: listenerContext,
+                                          ).copyWith(
+                                            color:
+                                                ColorManager.themeReverseColor(
+                                                  context: listenerContext,
+                                                ),
+                                          ),
+                                    ),
+                                    Icon(
+                                      Icons.arrow_forward_ios,
+                                      color: ColorManager.themeReverseColor(
+                                        context: listenerContext,
+                                      ),
+                                      size: 20.r,
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                    ),
-                  );
-                }
-              }
-            },
+                        ),
+                      );
+                    }
+                  }
+                },
             child: Padding(
-              padding: EdgeInsets.only(bottom: MediaQuery.of(bottomSheetBuilderContext).viewInsets.bottom),
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.of(
+                  bottomSheetBuilderContext,
+                ).viewInsets.bottom,
+              ),
               child: FractionallySizedBox(
                 heightFactor: 0.8,
                 child: Container(
-                  color: ColorManager.backgroundColor(context: bottomSheetBuilderContext),
+                  color: ColorManager.backgroundColor(
+                    context: bottomSheetBuilderContext,
+                  ),
                   child: Stack(
                     children: [
                       SingleChildScrollView(
                         child: Column(
                           children: [
                             SizedBox(
-                              height: MediaQuery.sizeOf(bottomSheetBuilderContext).height * 0.8 * .6,
-                              width: MediaQuery.sizeOf(bottomSheetBuilderContext).height * 0.8 * .6,
+                              height:
+                                  MediaQuery.sizeOf(
+                                    bottomSheetBuilderContext,
+                                  ).height *
+                                  0.8 *
+                                  .6,
+                              width:
+                                  MediaQuery.sizeOf(
+                                    bottomSheetBuilderContext,
+                                  ).height *
+                                  0.8 *
+                                  .6,
                               child: Stack(
                                 children: [
                                   Builder(
                                     builder: (BuildContext context) => PageView.builder(
-                                      controller: SelectOfferCubit.get(context).pageController,
+                                      controller: SelectOfferCubit.get(
+                                        context,
+                                      ).pageController,
                                       onPageChanged: (pageIndex) {
-                                        SelectOfferCubit.get(context).selectImage(pageIndex);
+                                        SelectOfferCubit.get(
+                                          context,
+                                        ).selectImage(pageIndex);
                                       },
-                                      itemBuilder: (context, index) => CachedNetworkImage(
-                                        imageUrl: SelectOfferCubit.get(context).images[index],
-                                        fit: BoxFit.cover,
-                                        placeholder: (context, url) => Center(child: Platform.isIOS ? CupertinoActivityIndicator() : CircularProgressIndicator()),
-                                        errorWidget: (context, url, error) => Center(
-                                          child: Icon(
-                                            Icons.broken_image,
-                                            size: 25.r,
-                                            color: ColorManager.grey(context: bottomSheetBuilderContext),
+                                      itemBuilder: (context, index) =>
+                                          CachedNetworkImage(
+                                            imageUrl: SelectOfferCubit.get(
+                                              context,
+                                            ).images[index],
+                                            fit: BoxFit.cover,
+                                            placeholder: (context, url) => Center(
+                                              child: Platform.isIOS
+                                                  ? CupertinoActivityIndicator()
+                                                  : CircularProgressIndicator(),
+                                            ),
+                                            errorWidget:
+                                                (context, url, error) => Center(
+                                                  child: Icon(
+                                                    Icons.broken_image,
+                                                    size: 25.r,
+                                                    color: ColorManager.grey(
+                                                      context:
+                                                          bottomSheetBuilderContext,
+                                                    ),
+                                                  ),
+                                                ),
                                           ),
-                                        ),
-                                      ),
-                                      itemCount: SelectOfferCubit.get(context).images.length,
+                                      itemCount: SelectOfferCubit.get(
+                                        context,
+                                      ).images.length,
                                     ),
                                   ),
                                   Builder(
                                     builder: (BuildContext context) {
-                                      if (SelectOfferCubit.get(context).images.length > 1) {
-                                        return ProductImageNavigator(controller: SelectOfferCubit.get(context).pageController, totalImages: SelectOfferCubit.get(context).images.length, onImageSelected: SelectOfferCubit.get(context).selectImage);
+                                      if (SelectOfferCubit.get(
+                                            context,
+                                          ).images.length >
+                                          1) {
+                                        return ProductImageNavigator(
+                                          controller: SelectOfferCubit.get(
+                                            context,
+                                          ).pageController,
+                                          totalImages: SelectOfferCubit.get(
+                                            context,
+                                          ).images.length,
+                                          onImageSelected: SelectOfferCubit.get(
+                                            context,
+                                          ).selectImage,
+                                        );
                                       } else {
                                         return SizedBox.shrink();
                                       }
@@ -154,28 +237,58 @@ mixin OfferBottomSheetMixin {
                                 children: [
                                   IfTextBigThenSlide(
                                     text: offer.offerName,
-                                    textStyle: TextStyles.font25Bold(context: bottomSheetBuilderContext),
-                                    ifTextIsNotBig: TextPositionIfNotSliding.notCenter,
+                                    textStyle: TextStyles.font25Bold(
+                                      context: bottomSheetBuilderContext,
+                                    ),
+                                    ifTextIsNotBig:
+                                        TextPositionIfNotSliding.notCenter,
                                   ),
                                   SizedBox(height: 8.h),
                                   Row(
                                     children: [
                                       Expanded(
                                         child: Text(
-                                          offer.offerDescription ?? "No Description",
+                                          offer.offerDescription ??
+                                              "No Description",
                                           maxLines: 200,
                                           overflow: TextOverflow.ellipsis,
-                                          textDirection: containsArabic(offer.offerDescription ?? "No Description") ? TextDirection.rtl : TextDirection.ltr,
-                                          style: TextStyles.font19Regular(context: bottomSheetBuilderContext).copyWith(color: ColorManager.grey(context: bottomSheetBuilderContext)),
+                                          textDirection:
+                                              containsArabic(
+                                                offer.offerDescription ??
+                                                    "No Description",
+                                              )
+                                              ? TextDirection.rtl
+                                              : TextDirection.ltr,
+                                          style:
+                                              TextStyles.font19Regular(
+                                                context:
+                                                    bottomSheetBuilderContext,
+                                              ).copyWith(
+                                                color: ColorManager.grey(
+                                                  context:
+                                                      bottomSheetBuilderContext,
+                                                ),
+                                              ),
                                         ),
                                       ),
                                     ],
                                   ),
                                   Padding(
-                                    padding: EdgeInsetsDirectional.only(top: 8.0.h),
+                                    padding: EdgeInsetsDirectional.only(
+                                      top: 8.0.h,
+                                    ),
                                     child: Text(
                                       "Offer products (${offer.offerProducts.length}) : ",
-                                      style: TextStyles.font20Regular(context: bottomSheetBuilderContext).copyWith(color: ColorManager.themeReverseColor(context: bottomSheetBuilderContext)),
+                                      style:
+                                          TextStyles.font20Regular(
+                                            context: bottomSheetBuilderContext,
+                                          ).copyWith(
+                                            color:
+                                                ColorManager.themeReverseColor(
+                                                  context:
+                                                      bottomSheetBuilderContext,
+                                                ),
+                                          ),
                                     ),
                                   ),
                                   SizedBox(
@@ -184,56 +297,178 @@ mixin OfferBottomSheetMixin {
                                       scrollDirection: Axis.horizontal,
                                       physics: const BouncingScrollPhysics(),
                                       itemCount: offer.offerProducts.length,
-                                      separatorBuilder: (_, __) => SizedBox(width: 12.r),
+                                      separatorBuilder: (_, __) =>
+                                          SizedBox(width: 12.r),
                                       itemBuilder: (_, index) {
                                         return Column(
-                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
                                           children: [
                                             SizedBox(
                                               height: 40.r,
-                                              child: BlocSelector<SelectOfferCubit, SelectOfferStates, ({int? opedSpecificsAndAdditions, bool startLoading, bool isCheckedProductsContainsProductName})>(
-                                                selector: (state) => (opedSpecificsAndAdditions: state.openedSpecificsAndAdditions, startLoading: state.startLoading, isCheckedProductsContainsProductName: state.checkedProducts.contains(offer.offerProducts[index].offerProduct.productName)),
-                                                builder: (context, ({int? opedSpecificsAndAdditions, bool startLoading, bool isCheckedProductsContainsProductName}) offerProductsModel) {
-                                                  final bool isProductHasNoSpecifiesOrAdditions = offer.offerProducts[index].offerProduct.productSpecifies.isEmpty && offer.offerProducts[index].offerProduct.productAdditions.isEmpty;
-                                                  final bool isProductOpen = offerProductsModel.opedSpecificsAndAdditions == index;
-
-                                                  return GestureDetector(
-                                                    onTap: offerProductsModel.startLoading || isProductHasNoSpecifiesOrAdditions
-                                                        ? null
-                                                        : () {
-                                                            SelectOfferCubit.get(context).handleOpedSpecificsAndAdditions(index);
-                                                          },
-                                                    child: AnimatedContainer(
-                                                      duration: const Duration(milliseconds: 250),
-                                                      padding: EdgeInsets.symmetric(horizontal: 12.r, vertical: 8.r),
-                                                      decoration: BoxDecoration(
-                                                        color: isProductOpen ? (ColorManager.appMainColorReverse(context: bottomSheetBuilderContext)) : ColorManager.appMainColor(context: bottomSheetBuilderContext),
-                                                        borderRadius: BorderRadius.circular(12.r),
-                                                        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.15), blurRadius: 6, offset: const Offset(0, 3))],
-                                                      ),
-                                                      child: Row(
-                                                        children: [
-                                                          Text(
-                                                            "${offer.offerProducts[index].offerProductOfferPieces}x ${offer.offerProducts[index].offerProduct.productName}",
-                                                            style: TextStyles.font16SemiBold(context: bottomSheetBuilderContext).copyWith(
-                                                              color: isProductOpen ? ColorManager.themeSameColor(context: bottomSheetBuilderContext) : ColorManager.themeReverseColor(context: bottomSheetBuilderContext),
-                                                            ),
+                                              child:
+                                                  BlocSelector<
+                                                    SelectOfferCubit,
+                                                    SelectOfferStates,
+                                                    ({
+                                                      int?
+                                                      opedSpecificsAndAdditions,
+                                                      bool startLoading,
+                                                      bool
+                                                      isCheckedProductsContainsProductName,
+                                                    })
+                                                  >(
+                                                    selector: (state) => (
+                                                      opedSpecificsAndAdditions:
+                                                          state
+                                                              .openedSpecificsAndAdditions,
+                                                      startLoading:
+                                                          state.startLoading,
+                                                      isCheckedProductsContainsProductName: state
+                                                          .checkedProducts
+                                                          .contains(
+                                                            offer
+                                                                .offerProducts[index]
+                                                                .offerProduct
+                                                                .productName,
                                                           ),
-                                                          if (offerProductsModel.isCheckedProductsContainsProductName)
-                                                            Padding(
-                                                              padding: const EdgeInsets.only(left: 6.0),
-                                                              child: Icon(
-                                                                Icons.verified_rounded,
-                                                                size: 18.r,
-                                                                color: isProductOpen ? ColorManager.themeSameColor(context: bottomSheetBuilderContext) : ColorManager.appMainColorReverse(context: bottomSheetBuilderContext),
+                                                    ),
+                                                    builder:
+                                                        (
+                                                          context,
+                                                          ({
+                                                            int?
+                                                            opedSpecificsAndAdditions,
+                                                            bool startLoading,
+                                                            bool
+                                                            isCheckedProductsContainsProductName,
+                                                          })
+                                                          offerProductsModel,
+                                                        ) {
+                                                          final bool
+                                                          isProductHasNoSpecifiesOrAdditions =
+                                                              offer
+                                                                  .offerProducts[index]
+                                                                  .offerProduct
+                                                                  .productSpecifies
+                                                                  .isEmpty &&
+                                                              offer
+                                                                  .offerProducts[index]
+                                                                  .offerProduct
+                                                                  .productAdditions
+                                                                  .isEmpty;
+                                                          final bool
+                                                          isProductOpen =
+                                                              offerProductsModel
+                                                                  .opedSpecificsAndAdditions ==
+                                                              index;
+
+                                                          return GestureDetector(
+                                                            onTap:
+                                                                offerProductsModel
+                                                                        .startLoading ||
+                                                                    isProductHasNoSpecifiesOrAdditions
+                                                                ? null
+                                                                : () {
+                                                                    SelectOfferCubit.get(
+                                                                      context,
+                                                                    ).handleOpedSpecificsAndAdditions(
+                                                                      index,
+                                                                    );
+                                                                  },
+                                                            child: AnimatedContainer(
+                                                              duration:
+                                                                  const Duration(
+                                                                    milliseconds:
+                                                                        250,
+                                                                  ),
+                                                              padding:
+                                                                  EdgeInsets.symmetric(
+                                                                    horizontal:
+                                                                        12.r,
+                                                                    vertical:
+                                                                        8.r,
+                                                                  ),
+                                                              decoration: BoxDecoration(
+                                                                color:
+                                                                    isProductOpen
+                                                                    ? (ColorManager.appMainColorReverse(
+                                                                        context:
+                                                                            bottomSheetBuilderContext,
+                                                                      ))
+                                                                    : ColorManager.appMainColor(
+                                                                        context:
+                                                                            bottomSheetBuilderContext,
+                                                                      ),
+                                                                borderRadius:
+                                                                    BorderRadius.circular(
+                                                                      12.r,
+                                                                    ),
+                                                                boxShadow: [
+                                                                  BoxShadow(
+                                                                    color: Colors
+                                                                        .black
+                                                                        .withValues(
+                                                                          alpha:
+                                                                              0.15,
+                                                                        ),
+                                                                    blurRadius:
+                                                                        6,
+                                                                    offset:
+                                                                        const Offset(
+                                                                          0,
+                                                                          3,
+                                                                        ),
+                                                                  ),
+                                                                ],
+                                                              ),
+                                                              child: Row(
+                                                                children: [
+                                                                  Text(
+                                                                    "${offer.offerProducts[index].offerProductOfferPieces}x ${offer.offerProducts[index].offerProduct.productName}",
+                                                                    style:
+                                                                        TextStyles.font16SemiBold(
+                                                                          context:
+                                                                              bottomSheetBuilderContext,
+                                                                        ).copyWith(
+                                                                          color:
+                                                                              isProductOpen
+                                                                              ? ColorManager.themeSameColor(
+                                                                                  context: bottomSheetBuilderContext,
+                                                                                )
+                                                                              : ColorManager.themeReverseColor(
+                                                                                  context: bottomSheetBuilderContext,
+                                                                                ),
+                                                                        ),
+                                                                  ),
+                                                                  if (offerProductsModel
+                                                                      .isCheckedProductsContainsProductName)
+                                                                    Padding(
+                                                                      padding: const EdgeInsets.only(
+                                                                        left:
+                                                                            6.0,
+                                                                      ),
+                                                                      child: Icon(
+                                                                        Icons
+                                                                            .verified_rounded,
+                                                                        size: 18
+                                                                            .r,
+                                                                        color:
+                                                                            isProductOpen
+                                                                            ? ColorManager.themeSameColor(
+                                                                                context: bottomSheetBuilderContext,
+                                                                              )
+                                                                            : ColorManager.appMainColorReverse(
+                                                                                context: bottomSheetBuilderContext,
+                                                                              ),
+                                                                      ),
+                                                                    ),
+                                                                ],
                                                               ),
                                                             ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  );
-                                                },
-                                              ),
+                                                          );
+                                                        },
+                                                  ),
                                             ),
                                           ],
                                         );
@@ -242,15 +477,24 @@ mixin OfferBottomSheetMixin {
                                   ),
                                   Padding(
                                     padding: EdgeInsets.all(8.0.r),
-                                    child: BlocSelector<SelectOfferCubit, SelectOfferStates, int?>(
-                                      selector: (SelectOfferStates state) => state.openedSpecificsAndAdditions,
-                                      builder: (context, openedIndex) {
-                                        if (openedIndex == null) {
-                                          return SizedBox.shrink();
-                                        }
-                                        return OfferProductDetails(offer: offer, openedIndex: openedIndex);
-                                      },
-                                    ),
+                                    child:
+                                        BlocSelector<
+                                          SelectOfferCubit,
+                                          SelectOfferStates,
+                                          int?
+                                        >(
+                                          selector: (SelectOfferStates state) =>
+                                              state.openedSpecificsAndAdditions,
+                                          builder: (context, openedIndex) {
+                                            if (openedIndex == null) {
+                                              return SizedBox.shrink();
+                                            }
+                                            return OfferProductDetails(
+                                              offer: offer,
+                                              openedIndex: openedIndex,
+                                            );
+                                          },
+                                        ),
                                   ),
                                   // BlocSelector<SelectOfferCubit,SelectOfferStates,SelectedOfferProductSpecifiesAndAdditionsModel>(
                                   //   selector: (SelectOfferStates state)=> SelectedOfferProductSpecifiesAndAdditionsModel(
@@ -588,105 +832,248 @@ mixin OfferBottomSheetMixin {
                                   //   },
                                   // ),
                                   SizedBox(height: 8.r),
-                                  BlocSelector<SelectOfferCubit, SelectOfferStates, ({int counter, bool startLoading})>(
-                                    selector: (state) => (counter: state.counter, startLoading: state.startLoading),
-                                    builder: (context, ({int counter, bool startLoading}) counterModel) {
-                                      bool canDecrease = counterModel.counter > 1 && !counterModel.startLoading;
-                                      bool canIncrease = (offer.offerMaxPieces! == 0 || counterModel.counter < offer.offerMaxPieces!) && !counterModel.startLoading;
+                                  BlocSelector<
+                                    SelectOfferCubit,
+                                    SelectOfferStates,
+                                    ({int counter, bool startLoading})
+                                  >(
+                                    selector: (state) => (
+                                      counter: state.counter,
+                                      startLoading: state.startLoading,
+                                    ),
+                                    builder:
+                                        (
+                                          context,
+                                          ({int counter, bool startLoading})
+                                          counterModel,
+                                        ) {
+                                          bool canDecrease =
+                                              counterModel.counter > 1 &&
+                                              !counterModel.startLoading;
+                                          bool canIncrease =
+                                              (offer.offerMaxPieces! == 0 ||
+                                                  counterModel.counter <
+                                                      offer.offerMaxPieces!) &&
+                                              !counterModel.startLoading;
 
-                                      return Container(
-                                        padding: EdgeInsets.symmetric(horizontal: 10.r, vertical: 8.r),
-                                        decoration: BoxDecoration(
-                                          color: ColorManager.appMainColor(context: bottomSheetBuilderContext),
-                                          borderRadius: BorderRadius.circular(30.r),
-                                          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 6.r, offset: Offset(0, 3.r))],
-                                        ),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            GestureDetector(
-                                              onTap: canDecrease ? () => SelectOfferCubit.get(context).decreaseCounter(offer) : null,
-                                              child: AnimatedContainer(
-                                                duration: Duration(milliseconds: 200),
-                                                width: 36.r,
-                                                height: 36.r,
-                                                decoration: BoxDecoration(
-                                                  shape: BoxShape.circle,
-                                                  color: canDecrease ? ColorManager.appMainColorReverse(context: bottomSheetBuilderContext) : ColorManager.grey(context: bottomSheetBuilderContext),
-                                                ),
-                                                child: Icon(
-                                                  Icons.remove,
-                                                  color: canDecrease ? ColorManager.themeSameColor(context: bottomSheetBuilderContext) : ColorManager.themeReverseColor(context: bottomSheetBuilderContext),
-                                                  size: 22.r,
-                                                ),
-                                              ),
+                                          return Container(
+                                            padding: EdgeInsets.symmetric(
+                                              horizontal: 10.r,
+                                              vertical: 8.r,
                                             ),
-                                            SizedBox(width: 10.r),
-                                            Text('${counterModel.counter}', style: TextStyles.font22SemiBold(context: bottomSheetBuilderContext)),
-                                            SizedBox(width: 10.r),
-                                            GestureDetector(
-                                              onTap: canIncrease ? () => SelectOfferCubit.get(context).increaseCounter(offer) : null,
-                                              child: AnimatedContainer(
-                                                duration: Duration(milliseconds: 200),
-                                                width: 36.r,
-                                                height: 36.r,
-                                                decoration: BoxDecoration(
-                                                  shape: BoxShape.circle,
-                                                  color: canIncrease ? ColorManager.appMainColorReverse(context: bottomSheetBuilderContext) : ColorManager.grey(context: bottomSheetBuilderContext),
-                                                ),
-                                                child: Icon(
-                                                  Icons.add,
-                                                  color: canIncrease ? ColorManager.themeSameColor(context: bottomSheetBuilderContext) : ColorManager.themeReverseColor(context: bottomSheetBuilderContext),
-                                                  size: 22.r,
-                                                ),
+                                            decoration: BoxDecoration(
+                                              color: ColorManager.appMainColor(
+                                                context:
+                                                    bottomSheetBuilderContext,
                                               ),
+                                              borderRadius:
+                                                  BorderRadius.circular(30.r),
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: Colors.black
+                                                      .withValues(alpha: 0.05),
+                                                  blurRadius: 6.r,
+                                                  offset: Offset(0, 3.r),
+                                                ),
+                                              ],
                                             ),
-                                          ],
-                                        ),
-                                      );
-                                    },
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                GestureDetector(
+                                                  onTap: canDecrease
+                                                      ? () =>
+                                                            SelectOfferCubit.get(
+                                                              context,
+                                                            ).decreaseCounter(
+                                                              offer,
+                                                            )
+                                                      : null,
+                                                  child: AnimatedContainer(
+                                                    duration: Duration(
+                                                      milliseconds: 200,
+                                                    ),
+                                                    width: 36.r,
+                                                    height: 36.r,
+                                                    decoration: BoxDecoration(
+                                                      shape: BoxShape.circle,
+                                                      color: canDecrease
+                                                          ? ColorManager.appMainColorReverse(
+                                                              context:
+                                                                  bottomSheetBuilderContext,
+                                                            )
+                                                          : ColorManager.grey(
+                                                              context:
+                                                                  bottomSheetBuilderContext,
+                                                            ),
+                                                    ),
+                                                    child: Icon(
+                                                      Icons.remove,
+                                                      color: canDecrease
+                                                          ? ColorManager.themeSameColor(
+                                                              context:
+                                                                  bottomSheetBuilderContext,
+                                                            )
+                                                          : ColorManager.themeReverseColor(
+                                                              context:
+                                                                  bottomSheetBuilderContext,
+                                                            ),
+                                                      size: 22.r,
+                                                    ),
+                                                  ),
+                                                ),
+                                                SizedBox(width: 10.r),
+                                                Text(
+                                                  '${counterModel.counter}',
+                                                  style: TextStyles.font22SemiBold(
+                                                    context:
+                                                        bottomSheetBuilderContext,
+                                                  ),
+                                                ),
+                                                SizedBox(width: 10.r),
+                                                GestureDetector(
+                                                  onTap: canIncrease
+                                                      ? () =>
+                                                            SelectOfferCubit.get(
+                                                              context,
+                                                            ).increaseCounter(
+                                                              offer,
+                                                            )
+                                                      : null,
+                                                  child: AnimatedContainer(
+                                                    duration: Duration(
+                                                      milliseconds: 200,
+                                                    ),
+                                                    width: 36.r,
+                                                    height: 36.r,
+                                                    decoration: BoxDecoration(
+                                                      shape: BoxShape.circle,
+                                                      color: canIncrease
+                                                          ? ColorManager.appMainColorReverse(
+                                                              context:
+                                                                  bottomSheetBuilderContext,
+                                                            )
+                                                          : ColorManager.grey(
+                                                              context:
+                                                                  bottomSheetBuilderContext,
+                                                            ),
+                                                    ),
+                                                    child: Icon(
+                                                      Icons.add,
+                                                      color: canIncrease
+                                                          ? ColorManager.themeSameColor(
+                                                              context:
+                                                                  bottomSheetBuilderContext,
+                                                            )
+                                                          : ColorManager.themeReverseColor(
+                                                              context:
+                                                                  bottomSheetBuilderContext,
+                                                            ),
+                                                      size: 22.r,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          );
+                                        },
                                   ),
                                   SizedBox(height: 8.h),
                                   Container(
-                                    padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 12.w),
+                                    padding: EdgeInsets.symmetric(
+                                      vertical: 8.h,
+                                      horizontal: 12.w,
+                                    ),
                                     decoration: BoxDecoration(
-                                      color: ColorManager.appMainColor(context: bottomSheetBuilderContext),
+                                      color: ColorManager.appMainColor(
+                                        context: bottomSheetBuilderContext,
+                                      ),
                                       borderRadius: BorderRadius.circular(12.r),
-                                      boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, 2))],
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black12,
+                                          blurRadius: 4,
+                                          offset: Offset(0, 2),
+                                        ),
+                                      ],
                                     ),
                                     child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
                                       children: [
                                         Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
-                                            BlocSelector<SelectOfferCubit, SelectOfferStates, double>(
-                                              selector: (state) => state.oldPrice,
+                                            BlocSelector<
+                                              SelectOfferCubit,
+                                              SelectOfferStates,
+                                              double
+                                            >(
+                                              selector: (state) =>
+                                                  state.oldPrice,
                                               builder: (BuildContext con, oldPrice) => Text(
                                                 "${oldPrice.toStringAsFixed(1)} EGP",
-                                                style: TextStyles.font14SemiBold(context: bottomSheetBuilderContext).copyWith(
-                                                  color: ColorManager.grey(context: bottomSheetBuilderContext),
-                                                  decoration: TextDecoration.lineThrough,
-                                                  decorationColor: Colors.red,
-                                                  decorationThickness: 2,
-                                                ),
+                                                style:
+                                                    TextStyles.font14SemiBold(
+                                                      context:
+                                                          bottomSheetBuilderContext,
+                                                    ).copyWith(
+                                                      color: ColorManager.grey(
+                                                        context:
+                                                            bottomSheetBuilderContext,
+                                                      ),
+                                                      decoration: TextDecoration
+                                                          .lineThrough,
+                                                      decorationColor:
+                                                          Colors.red,
+                                                      decorationThickness: 2,
+                                                    ),
                                               ),
                                             ),
-                                            BlocSelector<SelectOfferCubit, SelectOfferStates, double>(
-                                              selector: (state) => state.newPrice,
-                                              builder: (BuildContext con, newPrice) => Text(
-                                                "${newPrice.toStringAsFixed(1)} EGP",
-                                                style: Theme.of(con).textTheme.bodyMedium!.copyWith(fontSize: 20.r, fontWeight: FontWeight.bold),
-                                              ),
+                                            BlocSelector<
+                                              SelectOfferCubit,
+                                              SelectOfferStates,
+                                              double
+                                            >(
+                                              selector: (state) =>
+                                                  state.newPrice,
+                                              builder:
+                                                  (
+                                                    BuildContext con,
+                                                    newPrice,
+                                                  ) => Text(
+                                                    "${newPrice.toStringAsFixed(1)} EGP",
+                                                    style: Theme.of(con)
+                                                        .textTheme
+                                                        .bodyMedium!
+                                                        .copyWith(
+                                                          fontSize: 20.r,
+                                                          fontWeight:
+                                                              FontWeight.bold,
+                                                        ),
+                                                  ),
                                             ),
                                           ],
                                         ),
                                         Container(
-                                          padding: EdgeInsets.symmetric(vertical: 4.h, horizontal: 8.w),
-                                          decoration: BoxDecoration(color: Colors.redAccent, borderRadius: BorderRadius.circular(8.r)),
+                                          padding: EdgeInsets.symmetric(
+                                            vertical: 4.h,
+                                            horizontal: 8.w,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: Colors.redAccent,
+                                            borderRadius: BorderRadius.circular(
+                                              8.r,
+                                            ),
+                                          ),
                                           child: Text(
                                             "-${((theOldPrice - offer.offerNewPrice) / theOldPrice * 100).toStringAsFixed(1)}%",
-                                            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14.r),
+                                            style: TextStyle(
+                                              color: Colors.white,
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 14.r,
+                                            ),
                                           ),
                                         ),
                                       ],
@@ -694,29 +1081,75 @@ mixin OfferBottomSheetMixin {
                                   ),
                                   SizedBox(height: 8.h),
                                   Container(
-                                    padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 12.w),
+                                    padding: EdgeInsets.symmetric(
+                                      vertical: 8.h,
+                                      horizontal: 12.w,
+                                    ),
                                     decoration: BoxDecoration(
-                                      color: ColorManager.appMainColor(context: bottomSheetBuilderContext),
+                                      color: ColorManager.appMainColor(
+                                        context: bottomSheetBuilderContext,
+                                      ),
                                       borderRadius: BorderRadius.circular(12.r),
-                                      boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, 2))],
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black12,
+                                          blurRadius: 4,
+                                          offset: Offset(0, 2),
+                                        ),
+                                      ],
                                     ),
                                     child: ConditionalBuilder(
-                                      condition: AppConstants.offerDateInlineCondition(theOffer: offer) == AppConstants.expiredText || AppConstants.offerDateInlineCondition(theOffer: offer) == AppConstants.untilStocksLastText,
+                                      condition:
+                                          AppConstants.offerDateInlineCondition(
+                                                theOffer: offer,
+                                              ) ==
+                                              AppConstants.expiredText ||
+                                          AppConstants.offerDateInlineCondition(
+                                                theOffer: offer,
+                                              ) ==
+                                              AppConstants.untilStocksLastText,
                                       builder: (BuildContext context) => Text(
-                                        AppConstants.offerDateInlineCondition(theOffer: offer),
+                                        AppConstants.offerDateInlineCondition(
+                                          theOffer: offer,
+                                        ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: TextStyles.font21Bold(context: bottomSheetBuilderContext).copyWith(
-                                          color: AppConstants.offerDateInlineCondition(theOffer: offer) == AppConstants.expiredText ? ColorManager.grey(context: bottomSheetBuilderContext) : ColorManager.themeReverseColor(context: bottomSheetBuilderContext),
-                                        ),
+                                        style:
+                                            TextStyles.font21Bold(
+                                              context:
+                                                  bottomSheetBuilderContext,
+                                            ).copyWith(
+                                              color:
+                                                  AppConstants.offerDateInlineCondition(
+                                                        theOffer: offer,
+                                                      ) ==
+                                                      AppConstants.expiredText
+                                                  ? ColorManager.grey(
+                                                      context:
+                                                          bottomSheetBuilderContext,
+                                                    )
+                                                  : ColorManager.themeReverseColor(
+                                                      context:
+                                                          bottomSheetBuilderContext,
+                                                    ),
+                                            ),
                                       ),
                                       fallback: (_) => StreamBuilder<int>(
-                                        stream: Stream.periodic(const Duration(seconds: 1), (_) => 0),
+                                        stream: Stream.periodic(
+                                          const Duration(seconds: 1),
+                                          (_) => 0,
+                                        ),
                                         builder: (context, snapshot) {
-                                          final remainingText = AppConstants.offerDateInlineCondition(theOffer: offer);
+                                          final remainingText =
+                                              AppConstants.offerDateInlineCondition(
+                                                theOffer: offer,
+                                              );
 
-                                          if (remainingText == AppConstants.expiredText) {
-                                            Navigator.pop(bottomSheetBuilderContext);
+                                          if (remainingText ==
+                                              AppConstants.expiredText) {
+                                            Navigator.pop(
+                                              bottomSheetBuilderContext,
+                                            );
                                             return const SizedBox.shrink();
                                           }
 
@@ -724,7 +1157,10 @@ mixin OfferBottomSheetMixin {
 
                                           try {
                                             if (remainingText.contains(":")) {
-                                              final parts = remainingText.split(":").map(int.parse).toList();
+                                              final parts = remainingText
+                                                  .split(":")
+                                                  .map(int.parse)
+                                                  .toList();
                                               final hours = parts[0];
                                               final minutes = parts[1];
                                               final seconds = parts[2];
@@ -734,11 +1170,14 @@ mixin OfferBottomSheetMixin {
                                                 humanReadable.add("${hours}h");
                                               }
                                               if (minutes > 0) {
-                                                humanReadable.add("${minutes}m");
+                                                humanReadable.add(
+                                                  "${minutes}m",
+                                                );
                                               }
                                               humanReadable.add("${seconds}s");
 
-                                              formattedTime = humanReadable.join(" ");
+                                              formattedTime = humanReadable
+                                                  .join(" ");
                                             }
                                           } catch (_) {}
 
@@ -746,7 +1185,16 @@ mixin OfferBottomSheetMixin {
                                             formattedTime,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: TextStyles.font21Bold(context: bottomSheetBuilderContext).copyWith(color: ColorManager.themeReverseColor(context: bottomSheetBuilderContext)),
+                                            style:
+                                                TextStyles.font21Bold(
+                                                  context:
+                                                      bottomSheetBuilderContext,
+                                                ).copyWith(
+                                                  color: ColorManager.themeReverseColor(
+                                                    context:
+                                                        bottomSheetBuilderContext,
+                                                  ),
+                                                ),
                                           );
                                         },
                                       ),
@@ -757,220 +1205,453 @@ mixin OfferBottomSheetMixin {
                                     "Notes : ",
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: Theme.of(bottomSheetBuilderContext).textTheme.bodyMedium!.copyWith(fontSize: 19.r),
+                                    style: Theme.of(bottomSheetBuilderContext)
+                                        .textTheme
+                                        .bodyMedium!
+                                        .copyWith(fontSize: 19.r),
                                   ),
                                   SizedBox(height: 5.h),
-                                  BlocSelector<SelectOfferCubit, SelectOfferStates, bool>(
-                                    selector: (SelectOfferStates state) => state.startLoading,
-                                    builder: (BuildContext notesBuilderContext, bool startLoading) {
-                                      return NotesOrDescriptionTextField(controller: SelectOfferCubit.get(notesBuilderContext).notesController, enable: !startLoading, label: "");
-                                    },
+                                  BlocSelector<
+                                    SelectOfferCubit,
+                                    SelectOfferStates,
+                                    bool
+                                  >(
+                                    selector: (SelectOfferStates state) =>
+                                        state.startLoading,
+                                    builder:
+                                        (
+                                          BuildContext notesBuilderContext,
+                                          bool startLoading,
+                                        ) {
+                                          return NotesOrDescriptionTextField(
+                                            controller: SelectOfferCubit.get(
+                                              notesBuilderContext,
+                                            ).notesController,
+                                            enable: !startLoading,
+                                            label: "",
+                                          );
+                                        },
                                   ),
                                   SizedBox(height: 8.h),
-                                  BlocSelector<SelectOfferCubit, SelectOfferStates, ({bool isReviewsLoading, bool isReviewsOpened, List<ReviewsEntity>? reviews, bool startLoading,})>(
-                                    selector: (SelectOfferStates state) => (isReviewsOpened: state.isReviewsOpened, isReviewsLoading: state.isReviewsLoading, reviews: state.reviews, startLoading: state.startLoading),
-                                    builder: (BuildContext reviewsBuilderContext, ({bool isReviewsLoading, bool isReviewsOpened, List<ReviewsEntity>? reviews, bool startLoading,}) reviewsModel) {
-                                      return Column(
-                                        children: [
-                                          Row(
-                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  BlocSelector<
+                                    SelectOfferCubit,
+                                    SelectOfferStates,
+                                    ({
+                                      bool isReviewsLoading,
+                                      bool isReviewsOpened,
+                                      List<ReviewsEntity>? reviews,
+                                      bool startLoading,
+                                    })
+                                  >(
+                                    selector: (SelectOfferStates state) => (
+                                      isReviewsOpened: state.isReviewsOpened,
+                                      isReviewsLoading: state.isReviewsLoading,
+                                      reviews: state.reviews,
+                                      startLoading: state.startLoading,
+                                    ),
+                                    builder:
+                                        (
+                                          BuildContext reviewsBuilderContext,
+                                          ({
+                                            bool isReviewsLoading,
+                                            bool isReviewsOpened,
+                                            List<ReviewsEntity>? reviews,
+                                            bool startLoading,
+                                          })
+                                          reviewsModel,
+                                        ) {
+                                          return Column(
                                             children: [
-                                              GestureDetector(
-                                                onTap: reviewsModel.isReviewsLoading || reviewsModel.startLoading
-                                                    ? null
-                                                    : () async {
-                                                        if (reviewsModel.isReviewsOpened) {
-                                                          SelectOfferCubit.get(reviewsBuilderContext).closeReviews();
-                                                        } else {
-                                                          if (reviewsModel.reviews == null) {
-                                                            SelectOfferCubit.get(reviewsBuilderContext).getReviews(offer);
-                                                          } else {
-                                                            SelectOfferCubit.get(reviewsBuilderContext).openReviews();
-                                                          }
-                                                        }
-                                                      },
-                                                child: Row(
-                                                  children: [
-                                                    Text(
-                                                      "Reviews",
-                                                      maxLines: 1,
-                                                      overflow: TextOverflow.ellipsis,
-                                                      style: Theme.of(reviewsBuilderContext).textTheme.bodyMedium!.copyWith(fontWeight: FontWeight.bold, fontSize: 26.r),
-                                                    ),
-                                                    SizedBox(width: 8),
-                                                    AnimatedRotation(
-                                                      turns: reviewsModel.isReviewsOpened ? 0.5 : 0,
-                                                      duration: const Duration(milliseconds: 200),
-                                                      child: Icon(
-                                                        Icons.keyboard_arrow_down_outlined,
-                                                        color: ColorManager.themeReverseColor(context: bottomSheetBuilderContext),
-                                                        size: 24.r,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
                                               Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment
+                                                        .spaceBetween,
                                                 children: [
-                                                  ...List.generate(
-                                                    offer.offerFullStars.toInt(),
-                                                    (_) => Icon(
-                                                      Icons.star,
-                                                      color: ColorManager.appMainColorReverse(context: bottomSheetBuilderContext),
-                                                      size: 20.r,
-                                                    ),
-                                                  ),
-                                                  ...List.generate(
-                                                    offer.offerHalfStars.toInt(),
-                                                    (_) => Icon(
-                                                      Icons.star_half,
-                                                      color: ColorManager.appMainColorReverse(context: bottomSheetBuilderContext),
-                                                      size: 20.r,
-                                                    ),
-                                                  ),
-                                                  ...List.generate(
-                                                    offer.offerEmptyStars.toInt(),
-                                                    (_) => Icon(
-                                                      Icons.star_border,
-                                                      color: ColorManager.appMainColorReverse(context: bottomSheetBuilderContext),
-                                                      size: 20.r,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ],
-                                          ),
-                                          SizedBox(height: 6.h),
-                                          if (reviewsModel.isReviewsLoading) LinearProgressIndicator(),
-                                          if (reviewsModel.isReviewsLoading) SizedBox(height: 6.h),
-                                          ConditionalBuilder(
-                                            condition: reviewsModel.isReviewsOpened,
-                                            builder: (_) => ConditionalBuilder(
-                                              condition: reviewsModel.isReviewsLoading,
-                                              builder: (_) => const SizedBox.shrink(),
-                                              fallback: (_) => ConditionalBuilder(
-                                                condition: reviewsModel.reviews!.isNotEmpty,
-                                                builder: (_) => ListView.separated(
-                                                  shrinkWrap: true,
-                                                  physics: const NeverScrollableScrollPhysics(),
-                                                  itemBuilder: (_, index) => Column(
-                                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                                    children: [
-                                                      Container(
-                                                        decoration: BoxDecoration(
-                                                          borderRadius: BorderRadius.circular(15.r),
-                                                          color: ColorManager.appMainColor(context: bottomSheetBuilderContext),
+                                                  GestureDetector(
+                                                    onTap:
+                                                        reviewsModel
+                                                                .isReviewsLoading ||
+                                                            reviewsModel
+                                                                .startLoading
+                                                        ? null
+                                                        : () async {
+                                                            if (reviewsModel
+                                                                .isReviewsOpened) {
+                                                              SelectOfferCubit.get(
+                                                                reviewsBuilderContext,
+                                                              ).closeReviews();
+                                                            } else {
+                                                              if (reviewsModel
+                                                                      .reviews ==
+                                                                  null) {
+                                                                SelectOfferCubit.get(
+                                                                  reviewsBuilderContext,
+                                                                ).getReviews(
+                                                                  offer,
+                                                                );
+                                                              } else {
+                                                                SelectOfferCubit.get(
+                                                                  reviewsBuilderContext,
+                                                                ).openReviews();
+                                                              }
+                                                            }
+                                                          },
+                                                    child: Row(
+                                                      children: [
+                                                        Text(
+                                                          "Reviews",
+                                                          maxLines: 1,
+                                                          overflow: TextOverflow
+                                                              .ellipsis,
+                                                          style:
+                                                              Theme.of(
+                                                                    reviewsBuilderContext,
+                                                                  )
+                                                                  .textTheme
+                                                                  .bodyMedium!
+                                                                  .copyWith(
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .bold,
+                                                                    fontSize:
+                                                                        26.r,
+                                                                  ),
                                                         ),
-                                                        clipBehavior: Clip.antiAliasWithSaveLayer,
-                                                        padding: EdgeInsetsDirectional.all(8.r),
-                                                        child: Row(
-                                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                                          children: [
-                                                            Column(
-                                                              children: [
-                                                                SizedBox(height: 2.h),
-                                                                Container(
-                                                                  width: 35.r,
-                                                                  height: 35.r,
-                                                                  decoration: BoxDecoration(shape: BoxShape.circle),
-                                                                  clipBehavior: Clip.antiAliasWithSaveLayer,
-                                                                  child: CachedNetworkImage(
-                                                                    imageUrl: "${reviewsModel.reviews![index].reviewerImage}",
-                                                                    fit: BoxFit.cover,
-                                                                    placeholder: (context, url) => Center(child: Platform.isIOS ? CupertinoActivityIndicator() : CircularProgressIndicator()),
-                                                                    errorWidget: (context, url, error) => Center(
-                                                                      child: Icon(
-                                                                        Icons.broken_image,
-                                                                        size: 25.r,
-                                                                        color: ColorManager.grey(context: bottomSheetBuilderContext),
-                                                                      ),
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                              ],
-                                                            ),
-                                                            SizedBox(width: 10.w),
-                                                            Expanded(
-                                                              child: Column(
-                                                                crossAxisAlignment: containsArabic(reviewsModel.reviews![index].reviewText) ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-                                                                children: [
-                                                                  Row(
-                                                                    children: [
-                                                                      Expanded(
-                                                                        child: Text(
-                                                                          reviewsModel.reviews![index].reviewerName,
-                                                                          maxLines: 1,
-                                                                          overflow: TextOverflow.ellipsis,
-                                                                          style: TextStyles.font20Regular(context: bottomSheetBuilderContext),
-                                                                        ),
-                                                                      ),
-                                                                    ],
-                                                                  ),
-                                                                  SizedBox(height: 5.h),
-                                                                  Text(
-                                                                    reviewsModel.reviews![index].reviewText,
-                                                                    textDirection: containsArabic(reviewsModel.reviews![index].reviewText) ? TextDirection.rtl : TextDirection.ltr,
-                                                                    style: TextStyles.font21Regular(context: bottomSheetBuilderContext),
-                                                                  ),
-                                                                ],
+                                                        SizedBox(width: 8),
+                                                        AnimatedRotation(
+                                                          turns:
+                                                              reviewsModel
+                                                                  .isReviewsOpened
+                                                              ? 0.5
+                                                              : 0,
+                                                          duration:
+                                                              const Duration(
+                                                                milliseconds:
+                                                                    200,
                                                               ),
+                                                          child: Icon(
+                                                            Icons
+                                                                .keyboard_arrow_down_outlined,
+                                                            color: ColorManager.themeReverseColor(
+                                                              context:
+                                                                  bottomSheetBuilderContext,
                                                             ),
-                                                          ],
+                                                            size: 24.r,
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                  Row(
+                                                    children: [
+                                                      ...List.generate(
+                                                        offer.offerFullStars
+                                                            .toInt(),
+                                                        (_) => Icon(
+                                                          Icons.star,
+                                                          color: ColorManager.appMainColorReverse(
+                                                            context:
+                                                                bottomSheetBuilderContext,
+                                                          ),
+                                                          size: 20.r,
                                                         ),
                                                       ),
-                                                      Padding(
-                                                        padding: EdgeInsetsDirectional.only(start: 8.w, top: 1.h),
-                                                        child: Text(
-                                                          '${reviewsModel.reviews![index].reviewDate}',
-                                                          style: TextStyles.font14Regular(context: bottomSheetBuilderContext).copyWith(color: ColorManager.grey(context: bottomSheetBuilderContext)),
+                                                      ...List.generate(
+                                                        offer.offerHalfStars
+                                                            .toInt(),
+                                                        (_) => Icon(
+                                                          Icons.star_half,
+                                                          color: ColorManager.appMainColorReverse(
+                                                            context:
+                                                                bottomSheetBuilderContext,
+                                                          ),
+                                                          size: 20.r,
+                                                        ),
+                                                      ),
+                                                      ...List.generate(
+                                                        offer.offerEmptyStars
+                                                            .toInt(),
+                                                        (_) => Icon(
+                                                          Icons.star_border,
+                                                          color: ColorManager.appMainColorReverse(
+                                                            context:
+                                                                bottomSheetBuilderContext,
+                                                          ),
+                                                          size: 20.r,
                                                         ),
                                                       ),
                                                     ],
                                                   ),
-                                                  separatorBuilder: (_, __) => SizedBox(height: 10.h),
-                                                  itemCount: reviewsModel.reviews!.length,
-                                                ),
-                                                fallback: (_) => Row(
-                                                  mainAxisAlignment: MainAxisAlignment.center,
-                                                  children: [
-                                                    Text(
-                                                      "no reviews yet",
-                                                      style: TextStyles.font20Regular(context: bottomSheetBuilderContext).copyWith(color: ColorManager.grey(context: bottomSheetBuilderContext)),
-                                                    ),
-                                                  ],
-                                                ),
+                                                ],
                                               ),
-                                            ),
-                                            fallback: (_) => const SizedBox.shrink(),
-                                          ),
-                                        ],
-                                      );
-                                    },
+                                              SizedBox(height: 6.h),
+                                              if (reviewsModel.isReviewsLoading)
+                                                LinearProgressIndicator(),
+                                              if (reviewsModel.isReviewsLoading)
+                                                SizedBox(height: 6.h),
+                                              ConditionalBuilder(
+                                                condition: reviewsModel
+                                                    .isReviewsOpened,
+                                                builder: (_) => ConditionalBuilder(
+                                                  condition: reviewsModel
+                                                      .isReviewsLoading,
+                                                  builder: (_) =>
+                                                      const SizedBox.shrink(),
+                                                  fallback: (_) => ConditionalBuilder(
+                                                    condition: reviewsModel
+                                                        .reviews!
+                                                        .isNotEmpty,
+                                                    builder: (_) => ListView.separated(
+                                                      shrinkWrap: true,
+                                                      physics:
+                                                          const NeverScrollableScrollPhysics(),
+                                                      itemBuilder: (_, index) => Column(
+                                                        crossAxisAlignment:
+                                                            CrossAxisAlignment
+                                                                .start,
+                                                        children: [
+                                                          Container(
+                                                            decoration: BoxDecoration(
+                                                              borderRadius:
+                                                                  BorderRadius.circular(
+                                                                    15.r,
+                                                                  ),
+                                                              color: ColorManager.appMainColor(
+                                                                context:
+                                                                    bottomSheetBuilderContext,
+                                                              ),
+                                                            ),
+                                                            clipBehavior: Clip
+                                                                .antiAliasWithSaveLayer,
+                                                            padding:
+                                                                EdgeInsetsDirectional.all(
+                                                                  8.r,
+                                                                ),
+                                                            child: Row(
+                                                              crossAxisAlignment:
+                                                                  CrossAxisAlignment
+                                                                      .start,
+                                                              children: [
+                                                                Column(
+                                                                  children: [
+                                                                    SizedBox(
+                                                                      height:
+                                                                          2.h,
+                                                                    ),
+                                                                    Container(
+                                                                      width:
+                                                                          35.r,
+                                                                      height:
+                                                                          35.r,
+                                                                      decoration: BoxDecoration(
+                                                                        shape: BoxShape
+                                                                            .circle,
+                                                                      ),
+                                                                      clipBehavior:
+                                                                          Clip.antiAliasWithSaveLayer,
+                                                                      child: CachedNetworkImage(
+                                                                        imageUrl:
+                                                                            "${reviewsModel.reviews![index].reviewerImage}",
+                                                                        fit: BoxFit
+                                                                            .cover,
+                                                                        placeholder:
+                                                                            (
+                                                                              context,
+                                                                              url,
+                                                                            ) => Center(
+                                                                              child: Platform.isIOS
+                                                                                  ? CupertinoActivityIndicator()
+                                                                                  : CircularProgressIndicator(),
+                                                                            ),
+                                                                        errorWidget:
+                                                                            (
+                                                                              context,
+                                                                              url,
+                                                                              error,
+                                                                            ) => Center(
+                                                                              child: Icon(
+                                                                                Icons.broken_image,
+                                                                                size: 25.r,
+                                                                                color: ColorManager.grey(
+                                                                                  context: bottomSheetBuilderContext,
+                                                                                ),
+                                                                              ),
+                                                                            ),
+                                                                      ),
+                                                                    ),
+                                                                  ],
+                                                                ),
+                                                                SizedBox(
+                                                                  width: 10.w,
+                                                                ),
+                                                                Expanded(
+                                                                  child: Column(
+                                                                    crossAxisAlignment:
+                                                                        containsArabic(
+                                                                          reviewsModel
+                                                                              .reviews![index]
+                                                                              .reviewText,
+                                                                        )
+                                                                        ? CrossAxisAlignment
+                                                                              .end
+                                                                        : CrossAxisAlignment
+                                                                              .start,
+                                                                    children: [
+                                                                      Row(
+                                                                        children: [
+                                                                          Expanded(
+                                                                            child: Text(
+                                                                              reviewsModel.reviews![index].reviewerName,
+                                                                              maxLines: 1,
+                                                                              overflow: TextOverflow.ellipsis,
+                                                                              style: TextStyles.font20Regular(
+                                                                                context: bottomSheetBuilderContext,
+                                                                              ),
+                                                                            ),
+                                                                          ),
+                                                                        ],
+                                                                      ),
+                                                                      SizedBox(
+                                                                        height:
+                                                                            5.h,
+                                                                      ),
+                                                                      Text(
+                                                                        reviewsModel
+                                                                            .reviews![index]
+                                                                            .reviewText,
+                                                                        textDirection:
+                                                                            containsArabic(
+                                                                              reviewsModel.reviews![index].reviewText,
+                                                                            )
+                                                                            ? TextDirection.rtl
+                                                                            : TextDirection.ltr,
+                                                                        style: TextStyles.font21Regular(
+                                                                          context:
+                                                                              bottomSheetBuilderContext,
+                                                                        ),
+                                                                      ),
+                                                                    ],
+                                                                  ),
+                                                                ),
+                                                              ],
+                                                            ),
+                                                          ),
+                                                          Padding(
+                                                            padding:
+                                                                EdgeInsetsDirectional.only(
+                                                                  start: 8.w,
+                                                                  top: 1.h,
+                                                                ),
+                                                            child: Text(
+                                                              '${reviewsModel.reviews![index].reviewDate}',
+                                                              style:
+                                                                  TextStyles.font14Regular(
+                                                                    context:
+                                                                        bottomSheetBuilderContext,
+                                                                  ).copyWith(
+                                                                    color: ColorManager.grey(
+                                                                      context:
+                                                                          bottomSheetBuilderContext,
+                                                                    ),
+                                                                  ),
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                      separatorBuilder:
+                                                          (_, __) => SizedBox(
+                                                            height: 10.h,
+                                                          ),
+                                                      itemCount: reviewsModel
+                                                          .reviews!
+                                                          .length,
+                                                    ),
+                                                    fallback: (_) => Row(
+                                                      mainAxisAlignment:
+                                                          MainAxisAlignment
+                                                              .center,
+                                                      children: [
+                                                        Text(
+                                                          "no reviews yet",
+                                                          style:
+                                                              TextStyles.font20Regular(
+                                                                context:
+                                                                    bottomSheetBuilderContext,
+                                                              ).copyWith(
+                                                                color: ColorManager.grey(
+                                                                  context:
+                                                                      bottomSheetBuilderContext,
+                                                                ),
+                                                              ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                ),
+                                                fallback: (_) =>
+                                                    const SizedBox.shrink(),
+                                              ),
+                                            ],
+                                          );
+                                        },
                                   ),
                                   SizedBox(height: 6.h),
-                                  BlocSelector<SelectOfferCubit, SelectOfferStates, ({int checkedProductsLength, bool startLoading})>(
-                                    selector: (SelectOfferStates state) => (checkedProductsLength: state.checkedProducts.length, startLoading: state.startLoading),
-                                    builder: (BuildContext notesBuilderContext, ({int checkedProductsLength, bool startLoading}) addOfferButtonModel) {
-                                      return ConditionalBuilder(
-                                        condition: !addOfferButtonModel.startLoading,
-                                        builder: (_) => SharedButton(
-                                          text: "Add To Cart",
-                                          func: addOfferButtonModel.checkedProductsLength < offer.offerProducts.length
-                                              ? null
-                                              : Constants.user == null
-                                              ? () => bottomSheetBuilderContext.push(Routes.registerScreen, extra: true)
-                                              : () {
-                                                  SelectOfferCubit.get(notesBuilderContext).addButton(offer);
-                                                },
-                                        ),
-                                        fallback: (context) => Column(
-                                          children: [
-                                            SizedBox(width: double.infinity),
-                                            Platform.isIOS ? CupertinoActivityIndicator() : CircularProgressIndicator(),
-                                          ],
-                                        ),
-                                      );
-                                    },
+                                  BlocSelector<
+                                    SelectOfferCubit,
+                                    SelectOfferStates,
+                                    ({
+                                      int checkedProductsLength,
+                                      bool startLoading,
+                                    })
+                                  >(
+                                    selector: (SelectOfferStates state) => (
+                                      checkedProductsLength:
+                                          state.checkedProducts.length,
+                                      startLoading: state.startLoading,
+                                    ),
+                                    builder:
+                                        (
+                                          BuildContext notesBuilderContext,
+                                          ({
+                                            int checkedProductsLength,
+                                            bool startLoading,
+                                          })
+                                          addOfferButtonModel,
+                                        ) {
+                                          return ConditionalBuilder(
+                                            condition: !addOfferButtonModel
+                                                .startLoading,
+                                            builder: (_) => SharedButton(
+                                              text: "Add To Cart",
+                                              func:
+                                                  addOfferButtonModel
+                                                          .checkedProductsLength <
+                                                      offer.offerProducts.length
+                                                  ? null
+                                                  : Constants.user == null
+                                                  ? () => bottomSheetBuilderContext
+                                                        .push(
+                                                          Routes.registerScreen,
+                                                          extra: true,
+                                                        )
+                                                  : () {
+                                                      SelectOfferCubit.get(
+                                                        notesBuilderContext,
+                                                      ).addButton(offer);
+                                                    },
+                                            ),
+                                            fallback: (context) => Column(
+                                              children: [
+                                                SizedBox(
+                                                  width: double.infinity,
+                                                ),
+                                                Platform.isIOS
+                                                    ? CupertinoActivityIndicator()
+                                                    : CircularProgressIndicator(),
+                                              ],
+                                            ),
+                                          );
+                                        },
                                   ),
                                 ],
                               ),
@@ -990,13 +1671,23 @@ mixin OfferBottomSheetMixin {
                                 height: 30.r,
                                 width: 30.r,
                                 decoration: BoxDecoration(
-                                  color: ColorManager.themeReverseColor(context: bottomSheetBuilderContext),
+                                  color: ColorManager.themeReverseColor(
+                                    context: bottomSheetBuilderContext,
+                                  ),
                                   shape: BoxShape.circle,
-                                  boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 4.r, offset: Offset(0, 2.r))],
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black26,
+                                      blurRadius: 4.r,
+                                      offset: Offset(0, 2.r),
+                                    ),
+                                  ],
                                 ),
                                 child: Icon(
                                   Icons.arrow_back,
-                                  color: ColorManager.themeSameColor(context: bottomSheetBuilderContext),
+                                  color: ColorManager.themeSameColor(
+                                    context: bottomSheetBuilderContext,
+                                  ),
                                   size: 20.r,
                                 ),
                               ),
@@ -1018,7 +1709,10 @@ mixin OfferBottomSheetMixin {
                                 return GestureDetector(
                                   onTap: () {
                                     if (Constants.user == null) {
-                                      bottomSheetBuilderContext.push(Routes.registerScreen, extra: true);
+                                      bottomSheetBuilderContext.push(
+                                        Routes.registerScreen,
+                                        extra: true,
+                                      );
                                       return;
                                     }
                                     if (isLiked) {
@@ -1029,8 +1723,19 @@ mixin OfferBottomSheetMixin {
                                   },
                                   child: Container(
                                     padding: EdgeInsets.all(4.r),
-                                    decoration: BoxDecoration(color: isLiked ? Colors.red : Colors.black45, shape: BoxShape.circle),
-                                    child: Icon(isLiked ? Icons.favorite : Icons.favorite_outline, color: Colors.white, size: 20.r),
+                                    decoration: BoxDecoration(
+                                      color: isLiked
+                                          ? Colors.red
+                                          : Colors.black45,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Icon(
+                                      isLiked
+                                          ? Icons.favorite
+                                          : Icons.favorite_outline,
+                                      color: Colors.white,
+                                      size: 20.r,
+                                    ),
                                   ),
                                 );
                               },

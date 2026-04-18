@@ -6,7 +6,7 @@ import 'package:shopping/user/features/home/data/data_source/home_remote_data_so
 import 'package:shopping/user/features/home/network/home_helper.dart';
 
 import '../../../../../shared/failures/failure_mapper.dart';
-import '../../../../../shared/shared_entities_and_models/banner/banners_with_real_offer_values.dart';
+import '../../domain/entities/banners_with_real_offer_values.dart';
 import '../../../../../shared/shared_entities_and_models/partition/partition_model.dart';
 
 class HomeRemoteDataSourceImplementation

@@ -4,8 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:shopping/shared/components/glass_button.dart';
-import 'package:shopping/shared/components/free_draggable_container.dart';
+import 'package:shopping/user/core/components/glass_button.dart';
+import 'package:shopping/user/core/components/free_draggable_container.dart';
 import 'package:shopping/shared/functions/dialog.dart';
 import 'package:shopping/shared/utils/color_manager.dart';
 import 'package:shopping/shared/utils/text_styles.dart';
@@ -225,7 +225,10 @@ class SetDeliveryZonesScreen extends StatelessWidget {
                               Expanded(
                                 child: ElevatedButton.icon(
                                   onPressed: () => cubit.deleteEdge(),
-                                  icon: const Icon(Icons.delete, color: Colors.white),
+                                  icon: const Icon(
+                                    Icons.delete,
+                                    color: Colors.white,
+                                  ),
                                   label: const FittedBox(
                                     fit: BoxFit.scaleDown,
                                     child: Text(
@@ -235,7 +238,9 @@ class SetDeliveryZonesScreen extends StatelessWidget {
                                   ),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: Colors.red,
-                                    padding: EdgeInsets.symmetric(vertical: 12.h),
+                                    padding: EdgeInsets.symmetric(
+                                      vertical: 12.h,
+                                    ),
                                     elevation: 10,
                                   ),
                                 ),
@@ -249,9 +254,14 @@ class SetDeliveryZonesScreen extends StatelessWidget {
                               Expanded(
                                 child: ElevatedButton.icon(
                                   onPressed: () {
-                                    cubit.deleteZone(overlayState.activeZoneId!);
+                                    cubit.deleteZone(
+                                      overlayState.activeZoneId!,
+                                    );
                                   },
-                                  icon: const Icon(Icons.delete, color: Colors.white),
+                                  icon: const Icon(
+                                    Icons.delete,
+                                    color: Colors.white,
+                                  ),
                                   label: const FittedBox(
                                     fit: BoxFit.scaleDown,
                                     child: Text(
@@ -261,7 +271,9 @@ class SetDeliveryZonesScreen extends StatelessWidget {
                                   ),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: Colors.red,
-                                    padding: EdgeInsets.symmetric(vertical: 12.h),
+                                    padding: EdgeInsets.symmetric(
+                                      vertical: 12.h,
+                                    ),
                                     elevation: 10,
                                   ),
                                 ),
@@ -273,7 +285,10 @@ class SetDeliveryZonesScreen extends StatelessWidget {
                             Expanded(
                               child: ElevatedButton.icon(
                                 onPressed: () => cubit.cancelMove(),
-                                icon: const Icon(Icons.close, color: Colors.white),
+                                icon: const Icon(
+                                  Icons.close,
+                                  color: Colors.white,
+                                ),
                                 label: const FittedBox(
                                   fit: BoxFit.scaleDown,
                                   child: Text(
@@ -292,7 +307,10 @@ class SetDeliveryZonesScreen extends StatelessWidget {
                             Expanded(
                               child: ElevatedButton.icon(
                                 onPressed: () => cubit.confirmMove(),
-                                icon: const Icon(Icons.check, color: Colors.white),
+                                icon: const Icon(
+                                  Icons.check,
+                                  color: Colors.white,
+                                ),
                                 label: const FittedBox(
                                   fit: BoxFit.scaleDown,
                                   child: Text(
@@ -808,11 +826,12 @@ class ManageZonesWidget extends StatelessWidget {
                                           ),
                                         ),
                                         IconButton(
-                                          onPressed: () => _showRenameZoneDialog(
-                                            context,
-                                            cubit,
-                                            zone,
-                                          ),
+                                          onPressed: () =>
+                                              _showRenameZoneDialog(
+                                                context,
+                                                cubit,
+                                                zone,
+                                              ),
                                           icon: Icon(
                                             Icons.edit_outlined,
                                             color: ColorManager.appMainColor(
@@ -854,14 +873,3 @@ class ManageZonesWidget extends StatelessWidget {
     );
   }
 }
-
-
-
-
-
-
-
-
-
-
-

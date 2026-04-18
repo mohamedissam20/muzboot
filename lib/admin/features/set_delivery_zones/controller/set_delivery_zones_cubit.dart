@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/admin/features/set_delivery_zones/controller/set_delivery_zones_states.dart';
-import 'package:shopping/shared/components/free_draggable_container.dart';
+import 'package:shopping/user/core/components/free_draggable_container.dart';
 
 class SetDeliveryZonesCubit extends Cubit<SetDeliveryZonesStates> {
   SetDeliveryZonesCubit() : super(SetDeliveryZonesStates.initial());
@@ -93,7 +93,9 @@ class SetDeliveryZonesCubit extends Cubit<SetDeliveryZonesStates> {
     }
 
     _pushHistorySnapshot();
-    final activeZone = state.zones.firstWhere((z) => z.id == state.activeZoneId);
+    final activeZone = state.zones.firstWhere(
+      (z) => z.id == state.activeZoneId,
+    );
     _movementZoneId = activeZone.id;
     _movementStartPoints = List<LatLng>.from(activeZone.points);
   }
@@ -311,7 +313,12 @@ class SetDeliveryZonesCubit extends Cubit<SetDeliveryZonesStates> {
 
     final currentZone = state.zones.firstWhere(
       (z) => z.id == id,
-      orElse: () => const DeliveryZone(id: '', name: '', color: Colors.transparent, points: []),
+      orElse: () => const DeliveryZone(
+        id: '',
+        name: '',
+        color: Colors.transparent,
+        points: [],
+      ),
     );
     if (currentZone.id.isEmpty || currentZone.name == normalized) return;
 
@@ -438,9 +445,7 @@ class SetDeliveryZonesCubit extends Cubit<SetDeliveryZonesStates> {
 
   void _captureInitialSnapshotFromCurrentZones() {
     _initialZonesSnapshot = state.zones
-        .map(
-          (z) => z.copyWith(points: List<LatLng>.from(z.points)),
-        )
+        .map((z) => z.copyWith(points: List<LatLng>.from(z.points)))
         .toList();
   }
 
@@ -482,8 +487,7 @@ class SetDeliveryZonesCubit extends Cubit<SetDeliveryZonesStates> {
     final now = DateTime.now();
     final lastEmit = _lastCameraMoveEmitAt;
 
-    if (lastEmit == null ||
-        now.difference(lastEmit) >= _cameraMoveThrottle) {
+    if (lastEmit == null || now.difference(lastEmit) >= _cameraMoveThrottle) {
       _applyPendingCameraMove();
       return;
     }

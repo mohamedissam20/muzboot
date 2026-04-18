@@ -12,7 +12,7 @@ import 'package:shopping/user/core/features/item/domain/entities/offer_entities/
 import '../../../../../shared/failures/failure_abstract_class.dart';
 import '../../../../../shared/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';
 import '../../../../../shared/text_form_fields/price/cubit/price_form_field_cubit.dart';
-import '../../../../../shared/components/toast.dart';
+import '../../../../../user/core/components/toast.dart';
 import '../../../../../admin/injection_container.dart' as admin_di;
 import '../../domain/use_cases/submit_offer_use_case.dart';
 

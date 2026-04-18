@@ -6,10 +6,10 @@ import 'package:flutter_otp_text_field/flutter_otp_text_field.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shopping/shared/app_constants.dart';
-import 'package:shopping/shared/components/back_screen.dart';
+import 'package:shopping/user/core/components/back_screen.dart';
 import 'package:shopping/shared/utils/color_manager.dart';
 import 'package:shopping/shared/utils/text_styles.dart';
-import 'package:shopping/shared/components/shared_button.dart';
+import 'package:shopping/user/core/components/shared_button.dart';
 import 'package:shopping/user/features/authentication/widgets.dart';
 
 import '../../../../../../../shared/functions/handle_back.dart';

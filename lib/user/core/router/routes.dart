@@ -5,13 +5,13 @@ import 'package:shopping/user/features/authentication/forget_password/controller
 import 'package:shopping/user/features/authentication/forget_password/screen/forget_password_screen.dart';
 import 'package:shopping/user/features/authentication/payment_pin/presentation/controller/payment_pin_cubit.dart';
 import 'package:shopping/user/features/authentication/payment_pin/presentation/screen/payment_pin_screen.dart';
-import 'package:shopping/user/features/authentication/register/controller/register_cubit.dart';
-import 'package:shopping/user/features/authentication/register/screen/register_screen.dart';
+import 'package:shopping/user/features/authentication/register/presentation/controller/register_cubit.dart';
+import 'package:shopping/user/features/authentication/register/presentation/screen/register_screen.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
-import 'package:shopping/user/features/authentication/remind_me/controller/remind_me_cubit.dart';
-import 'package:shopping/user/features/authentication/remind_me/screen/remind_me_screen.dart';
+import 'package:shopping/user/features/authentication/remind_me/presentation/controller/remind_me_cubit.dart';
+import 'package:shopping/user/features/authentication/remind_me/presentation/screen/remind_me_screen.dart';
 import 'package:shopping/user/features/authentication/reset_password/controller/reset_password_cubit.dart';
 import 'package:shopping/user/features/authentication/reset_password/screen/reset_password_screen.dart';
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_cubit.dart';

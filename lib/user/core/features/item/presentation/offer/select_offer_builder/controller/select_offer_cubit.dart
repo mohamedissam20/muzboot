@@ -9,7 +9,7 @@ import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_address_headers_entity.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/product_address_headers_entity.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_product_entity.dart';
-import 'package:shopping/shared/components/toast.dart';
+import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_with_real_products_values.dart';
 import 'package:shopping/user/core/utils/constants.dart';
 import 'package:shopping/user/core/features/item/domain/use_cases/add_offer_to_cart_use_case.dart';

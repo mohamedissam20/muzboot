@@ -3,7 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/core/utils/constants.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
-import 'package:shopping/shared/components/toast.dart';
+import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/features/authentication/payment_pin/presentation/controller/payment_pin_states.dart';
 
 import '../../domain/use_cases/set_pin_use_case.dart';

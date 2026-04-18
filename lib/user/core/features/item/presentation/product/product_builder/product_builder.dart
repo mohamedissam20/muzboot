@@ -10,7 +10,7 @@ import 'package:shopping/shared/utils/color_manager.dart';
 import 'package:shopping/shared/utils/text_styles.dart';
 import 'package:shopping/user/core/app_cubit/app_cubit.dart';
 import 'package:shopping/user/core/app_cubit/app_states.dart';
-import 'package:shopping/shared/components/if_text_big_then_slide.dart';
+import 'package:shopping/user/core/components/if_text_big_then_slide.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_address_headers_entity.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/product_address_headers_entity.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';

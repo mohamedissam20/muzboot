@@ -9,9 +9,9 @@ import 'package:shopping/admin/features/create_brand/presentation/controller/cre
 import 'package:shopping/admin/features/set_delivery_zones/controller/set_delivery_zones_states.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/shared_entities_and_models/brand/brand_entity.dart';
-import 'package:shopping/shared/shared_entities_and_models/login_or_sign_up/login_or_sign_up_result_entity.dart';
+import 'package:shopping/user/features/authentication/register/domain/entities/login_or_sign_up_result_entity.dart';
 import 'package:shopping/shared/text_form_fields/price/cubit/price_form_field_cubit.dart';
-import '../../../../../shared/components/toast.dart';
+import '../../../../../user/core/components/toast.dart';
 import 'package:shopping/shared/shared_entities_and_models/partition/partition_entity.dart';
 import 'package:shopping/shared/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';
 import 'package:shopping/admin/injection_container.dart' as admin_di;
@@ -20,7 +20,6 @@ import 'package:shopping/shared/text_form_fields/password/cubit/password_form_fi
 import '../../../../../user/core/features/email_check_and_send_verification/presentation/conditional_email_form_field/controller/conditional_email_form_field_cubit.dart';
 import '../../../../../user/core/features/phone_check_and_send_verification/presentation/phone_form_field/cubit/phone_form_field_cubit.dart';
 import '../../../../../user/core/features/phone_check_and_send_verification/presentation/phone_form_field/cubit/phone_form_field_states.dart';
-
 
 class CreateBrandCubit extends Cubit<CreateBrandStates> {
   final CreateBrandUseCase createBrandUseCase;

@@ -6,7 +6,7 @@ import 'package:shopping/user/core/app_cubit/domain/use_cases/unlike_use_case.da
 import 'package:shopping/user/core/features/item/presentation/offer/select_offer_builder/view/offer_bottom_sheet.dart';
 import 'package:shopping/shared/failures/failures.dart';
 
-import 'package:shopping/shared/components/toast.dart';
+import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_with_real_products_values.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
 import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';

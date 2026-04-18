@@ -10,7 +10,7 @@ import 'package:shopping/user/core/features/item/presentation/product/select_pro
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
 
 import '../../../../../../../../shared/failures/failure_abstract_class.dart';
-import '../../../../../../../../shared/components/toast.dart';
+import '../../../../../../components/toast.dart';
 import '../../../../../../utils/constants.dart';
 import '../../../../domain/use_cases/add_product_to_cart_use_case.dart';
 import '../../../../domain/use_cases/check_cart_product_existence_use_case.dart';

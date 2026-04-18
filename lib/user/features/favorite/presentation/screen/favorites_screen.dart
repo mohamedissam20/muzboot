@@ -8,7 +8,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shopping/user/core/app_cubit/app_cubit.dart';
 import 'package:shopping/user/core/app_cubit/app_states.dart';
-import 'package:shopping/shared/components/shared_button.dart';
+import 'package:shopping/user/core/components/shared_button.dart';
 import 'package:shopping/user/core/utils/constants.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_with_real_products_values.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';

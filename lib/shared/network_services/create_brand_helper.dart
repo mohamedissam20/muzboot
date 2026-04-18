@@ -9,7 +9,7 @@ import 'package:shopping/shared/shared_entities_and_models/partition/partition_m
 
 import '../failures/failure_abstract_class.dart';
 import '../shared_entities_and_models/brand/brand_model.dart';
-import '../shared_entities_and_models/login_or_sign_up/login_or_sign_up_result_model.dart';
+import '../../user/features/authentication/register/data/models/login_or_sign_up_result_model.dart';
 
 class CreateBrandHelper {
   final DioHelper dioHelper;

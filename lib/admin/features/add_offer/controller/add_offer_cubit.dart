@@ -13,12 +13,12 @@ import 'package:shopping/shared/failures/dio_failures.dart';
 import 'package:shopping/user/features/brand_items/domain/use_cases/get_categories_use_case.dart';
 import 'package:shopping/user/features/brand_items/domain/use_cases/get_category_products_use_case.dart';
 import 'package:shopping/user/features/brand_items/domain/use_cases/load_more_category_products_use_case.dart';
-import 'package:shopping/shared/methods/get_searched_products_and_offers/domain/use_cases/get_searched_products_and_offers_use_case.dart';
+import 'package:shopping/user/core/features/get_searched_products_and_offers/domain/use_cases/get_searched_products_and_offers_use_case.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_product_with_real_products_values.dart';
 import '../../../../shared/app_constants.dart';
 import '../../../../shared/failures/failure_abstract_class.dart';
-import '../../../../shared/components/if_text_big_then_slide.dart';
-import '../../../../shared/components/shared_button.dart';
+import '../../../../user/core/components/if_text_big_then_slide.dart';
+import '../../../../user/core/components/shared_button.dart';
 import '../../../../user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
 import '../../../../shared/shared_entities_and_models/brand/brand_entity.dart';
 import '../../../../shared/utils/color_manager.dart';
@@ -99,7 +99,6 @@ class AddOfferCubit extends Cubit<AddOfferStates> {
     getCategoriesCancelToken = CancelToken();
 
     final gettingCategoriesResult = await getCategoriesUseCase.call(
-      accessToken: AppConstants.accessToken,
       partitionId: partitionId,
       brandId: brandEntity.brandName,
       cancelToken: getCategoriesCancelToken!,
@@ -162,7 +161,6 @@ class AddOfferCubit extends Cubit<AddOfferStates> {
         getCategoriesProductsCancelToken.add(ct);
 
         final res = await getCategoryProductsUseCase.call(
-          accessToken: AppConstants.accessToken,
           partitionId: partitionId,
           brandId: brandId,
           categoryId: category.categoryId,
@@ -208,7 +206,6 @@ class AddOfferCubit extends Cubit<AddOfferStates> {
 
     final loadMoreCategoryProductsResult = await loadMoreCategoryProductsUseCase
         .call(
-          accessToken: AppConstants.accessToken,
           partitionId: partitionId,
           brandId: brandId,
           categoryId: categoryId,

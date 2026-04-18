@@ -2,7 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
-import '../../../../../../../shared/components/toast.dart';
+import '../../../../../components/toast.dart';
 import '../../../../../../../shared/failures/failure_abstract_class.dart';
 import '../../../domain/use_cases/check_email_existence_use_case.dart';
 import 'conditional_email_form_field_states.dart';

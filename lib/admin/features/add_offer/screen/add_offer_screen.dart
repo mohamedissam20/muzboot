@@ -14,10 +14,10 @@ import 'package:shopping/admin/features/add_offer/controller/add_offer_states.da
 import 'package:shopping/admin/features/submit_offer/domain/entity/submit_offer_screen_entity.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
 import 'package:shopping/user/features/brand_items/domain/entities/items_screen_parameters_entity.dart';
-import '../../../../shared/components/after_loading_custom_widget.dart';
+import '../../../../user/core/components/after_loading_custom_widget.dart';
 import '../../../../shared/app_constants.dart';
-import '../../../../shared/components/if_text_big_then_slide.dart';
-import '../../../../shared/components/shared_button.dart';
+import '../../../../user/core/components/if_text_big_then_slide.dart';
+import '../../../../user/core/components/shared_button.dart';
 import '../../../../user/core/features/item/domain/entities/offer_entities/offer_product_with_real_products_values.dart';
 import '../../../../shared/text_form_fields/shared_field_components.dart';
 import '../../../../user/core/features/item/presentation/product/product_builder/product_builder.dart';
@@ -417,7 +417,8 @@ class AddOfferScreen extends StatelessWidget {
                                                                     onTap: () {
                                                                       cubit.selectCategory(
                                                                         cubit
-                                                                            .categories[index].categoryId,
+                                                                            .categories[index]
+                                                                            .categoryId,
                                                                       );
                                                                     },
                                                                     child: Center(

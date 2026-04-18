@@ -5,14 +5,14 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:permission_handler/permission_handler.dart' as app_settings;
-import 'package:shopping/shared/components/back_screen.dart';
-import 'package:shopping/shared/components/if_text_big_then_slide.dart';
+import 'package:shopping/user/core/components/back_screen.dart';
+import 'package:shopping/user/core/components/if_text_big_then_slide.dart';
 import 'package:shopping/shared/functions/dialog.dart';
 import 'package:shopping/shared/functions/handle_back.dart';
 import 'package:shopping/user/core/router/routes.dart';
-import 'package:shopping/shared/components/shared_button.dart';
+import 'package:shopping/user/core/components/shared_button.dart';
 
-import '../../../../../../../shared/components/loading_dialog.dart';
+import '../../../../../components/loading_dialog.dart';
 import '../../../../../../../shared/utils/color_manager.dart';
 import '../../../../../../../shared/utils/text_styles.dart';
 import '../../../domain/entities/chosen_location_latlng_adn_text_entity.dart';

@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
-import 'package:shopping/shared/components/toast.dart';
+import 'package:shopping/user/core/components/toast.dart';
 import 'dart:math' as math;
 import '../../../../../../../shared/failures/dio_failures.dart';
 import '../../../../../../../shared/failures/permission_failures.dart';

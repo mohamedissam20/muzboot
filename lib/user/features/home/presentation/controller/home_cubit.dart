@@ -8,7 +8,7 @@ import 'package:shopping/user/features/home/domain/use_cases/get_partitions_use_
 import 'package:shopping/user/features/home/domain/use_cases/get_top_rated_use_case.dart';
 
 import '../../../../../shared/app_constants.dart';
-import '../../../../../shared/shared_entities_and_models/banner/banners_with_real_offer_values.dart';
+import '../../domain/entities/banners_with_real_offer_values.dart';
 import 'home_states.dart';
 
 class HomeCubit extends Cubit<HomeStates> {

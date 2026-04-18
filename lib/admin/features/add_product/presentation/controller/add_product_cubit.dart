@@ -19,7 +19,7 @@ import '../../../../../user/core/services/local/get_images_helper.dart';
 import '../../../../../user/features/brand_items/domain/entities/category_entity.dart';
 import '../../../../../user/features/brand_items/domain/entities/items_screen_parameters_entity.dart';
 import '../../../../../shared/text_form_fields/price/cubit/price_form_field_cubit.dart';
-import '../../../../../shared/components/toast.dart';
+import '../../../../../user/core/components/toast.dart';
 import '../../../../../shared/utils/color_manager.dart';
 import '../../../../../shared/utils/text_styles.dart';
 import '../../domain/use_cases/submit_product_use_case.dart';
@@ -84,7 +84,6 @@ class AddProductCubit extends Cubit<AddProductStates> {
 
     final Either<Failure, List<CategoryEntity>> getCategoriesResult =
         await getCategoriesUseCase.call(
-          accessToken: AppConstants.accessToken,
           partitionId: itemsScreenParametersEntity.partitionId,
           brandId: itemsScreenParametersEntity.brandEntity.brandName,
           cancelToken: getCategoriesCancelToken!,

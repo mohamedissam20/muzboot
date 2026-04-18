@@ -8,9 +8,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shopping/shared/utils/text_styles.dart';
-import 'package:shopping/shared/components/after_loading_custom_widget.dart';
-import 'package:shopping/shared/components/if_text_big_then_slide.dart';
-import 'package:shopping/shared/components/shared_button.dart';
+import 'package:shopping/user/core/components/after_loading_custom_widget.dart';
+import 'package:shopping/user/core/components/if_text_big_then_slide.dart';
+import 'package:shopping/user/core/components/shared_button.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_with_real_products_values.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
 import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
@@ -442,7 +442,8 @@ class BrandItemsScreen extends StatelessWidget {
                                                             onTap: () {
                                                               cubit.selectCategory(
                                                                 cubit
-                                                                    .categories[index].categoryId,
+                                                                    .categories[index]
+                                                                    .categoryId,
                                                               );
                                                             },
                                                             child: Center(
@@ -495,7 +496,8 @@ class BrandItemsScreen extends StatelessWidget {
                                                                 child: Center(
                                                                   child: Text(
                                                                     cubit
-                                                                        .categories[index].categoryName,
+                                                                        .categories[index]
+                                                                        .categoryName,
                                                                     style:
                                                                         TextStyles.font20Regular(
                                                                           context:

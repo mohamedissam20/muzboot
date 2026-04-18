@@ -9,7 +9,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/shared/utils/text_styles.dart';
 import 'package:shopping/shared/utils/color_manager.dart';
 
-import '../../../../../../../shared/components/if_text_big_then_slide.dart';
+import '../../../../../../core/components/if_text_big_then_slide.dart';
 import '../../../../domain/entities/cart_item_with_real_values.dart';
 import '../../../controller/cart_cubit.dart';
 import '../../../controller/cart_states.dart';

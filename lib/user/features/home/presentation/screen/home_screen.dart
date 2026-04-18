@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:shopping/shared/components/if_text_big_then_slide.dart';
+import 'package:shopping/user/core/components/if_text_big_then_slide.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/features/item/presentation/offer/offer_builder/offer_builder.dart';
 import 'package:shopping/user/core/features/item/presentation/product/product_builder/product_builder.dart';

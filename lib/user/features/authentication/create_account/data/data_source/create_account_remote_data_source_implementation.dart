@@ -5,9 +5,12 @@ import 'package:dio/dio.dart';
 import 'package:shopping/shared/failures/failure_abstract_class.dart';
 import 'package:shopping/shared/failures/failure_mapper.dart';
 
-import 'package:shopping/shared/shared_entities_and_models/login_or_sign_up/login_or_sign_up_result_model.dart';
+import 'package:shopping/user/features/authentication/register/data/models/login_or_sign_up_result_model.dart';
+import 'package:shopping/shared/utils/firestore_mapper.dart';
 import 'package:shopping/user/core/features/get_user_data/data/models/user_model.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
+import 'package:shopping/user/core/services/remote/firebase_helpers.dart';
+import 'package:shopping/user/core/services/remote/secure_api_keys.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
 
 import 'create_account_remote_data_source_abstraction.dart';
@@ -15,8 +18,12 @@ import 'create_account_remote_data_source_abstraction.dart';
 class CreateAccountRemoteDataSourceImplementation
     implements CreateAccountRemoteDataSourceAbstraction {
   final DioHelper dioHelper;
+  final FirebaseSharedService firebaseSharedService;
 
-  CreateAccountRemoteDataSourceImplementation({required this.dioHelper});
+  CreateAccountRemoteDataSourceImplementation({
+    required this.dioHelper,
+    required this.firebaseSharedService,
+  });
 
   Future<Unit> _createDocumentUser({
     required String accessToken,
@@ -26,26 +33,32 @@ class CreateAccountRemoteDataSourceImplementation
   }) async {
     final Map<String, dynamic> data = {
       "fields": {
-        UserModel.emailEndPoint: dioHelper.firestoreValue(userModel.email),
-        UserModel.firstnameEndPoint: dioHelper.firestoreValue(
+        UserModel.emailEndPoint: FirestoreMapper.firestoreValue(
+          userModel.email,
+        ),
+        UserModel.firstnameEndPoint: FirestoreMapper.firestoreValue(
           userModel.firstname,
         ),
-        UserModel.lastnameEndPoint: dioHelper.firestoreValue(
+        UserModel.lastnameEndPoint: FirestoreMapper.firestoreValue(
           userModel.lastname,
         ),
-        UserModel.phoneEndPoint: dioHelper.firestoreValue(userModel.phone),
-        UserModel.idEndPoint: dioHelper.firestoreValue(userId),
-        UserModel.pinEndPoint: dioHelper.firestoreValue(userModel.pin),
-        UserModel.countryKeyEndPoint: dioHelper.firestoreValue(
+        UserModel.phoneEndPoint: FirestoreMapper.firestoreValue(
+          userModel.phone,
+        ),
+        UserModel.idEndPoint: FirestoreMapper.firestoreValue(userId),
+        UserModel.pinEndPoint: FirestoreMapper.firestoreValue(userModel.pin),
+        UserModel.countryKeyEndPoint: FirestoreMapper.firestoreValue(
           userModel.countryKey,
         ),
-        UserModel.countryCodeEndPoint: dioHelper.firestoreValue(
+        UserModel.countryCodeEndPoint: FirestoreMapper.firestoreValue(
           userModel.countryCode,
         ),
-        UserModel.imageEndPoint: dioHelper.firestoreValue(userModel.image),
-        UserModel.latEndPoint: dioHelper.firestoreValue(userModel.lat),
-        UserModel.lngEndPoint: dioHelper.firestoreValue(userModel.lng),
-        UserModel.writtenLocationEndPoint: dioHelper.firestoreValue(
+        UserModel.imageEndPoint: FirestoreMapper.firestoreValue(
+          userModel.image,
+        ),
+        UserModel.latEndPoint: FirestoreMapper.firestoreValue(userModel.lat),
+        UserModel.lngEndPoint: FirestoreMapper.firestoreValue(userModel.lng),
+        UserModel.writtenLocationEndPoint: FirestoreMapper.firestoreValue(
           userModel.writtenLocation,
         ),
       },
@@ -72,24 +85,32 @@ class CreateAccountRemoteDataSourceImplementation
     required File? image,
     required CancelToken cancelToken,
   }) async {
-    final Either<Failure, LoginOrSignUpResultModel> creationResult =
-        await dioHelper.signUpWithEmailAndPassword(
-          email: user.email,
-          password: password,
-          cancelToken: cancelToken,
-          isBrand: false,
-        );
+    final Map<String, dynamic> data = {
+      "email": user.email,
+      "password": password,
+      "returnSecureToken": true,
+    };
+
+    final Either<Failure, Response> creationResult = await dioHelper.post(
+      url: "https://identitytoolkit.googleapis.com/v1/accounts:signUp",
+      data: data,
+      queryParameters: {"key": SecureApiKeys.wepApiKey},
+      accessToken: NoAccessToken(),
+      cancelToken: cancelToken,
+    );
 
     return await creationResult.fold(
       (Failure failure) => throw FailureMapper.toException(failure),
-      (LoginOrSignUpResultModel loginModel) async {
+      (Response response) async {
+        final LoginOrSignUpResultModel loginModel =
+            LoginOrSignUpResultModel.fromJson(response.data);
         if (image != null) {
-          final Either<Failure, String> result = await dioHelper.uploadImage(
+          final Either<Failure, String>
+          result = await firebaseSharedService.uploadImage(
             fullPath:
                 "${ServerEndPoints.userImageEndPoint}/${loginModel.createdId}/${ServerEndPoints.userImageFolder}",
             image: image,
             cancelToken: cancelToken,
-            accessToken: SpecialAccessToken(loginModel.accessToken),
           );
 
           return await result.fold(

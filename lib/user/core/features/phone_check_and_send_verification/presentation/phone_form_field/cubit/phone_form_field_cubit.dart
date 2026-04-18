@@ -2,7 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
-import '../../../../../../../shared/components/toast.dart';
+import '../../../../../components/toast.dart';
 import '../../../../../../../shared/failures/failure_abstract_class.dart';
 import '../../../../../../../shared/utils/is_valid_phone.dart';
 import '../../../custom_country_picker/cubit/countries.dart';

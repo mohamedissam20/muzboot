@@ -6,7 +6,7 @@ import 'package:shopping/user/features/cart/domain/use_cases/get_cart_items_use_
 import 'package:shopping/user/features/cart/domain/use_cases/remove_item_from_cart_use_case.dart';
 import 'package:shopping/user/features/cart/presentation/controller/cart_states.dart';
 
-import '../../../../../shared/components/toast.dart';
+import '../../../../core/components/toast.dart';
 import '../../domain/entities/cart_item_with_real_values.dart';
 
 class CartCubit extends Cubit<CartStates> {

@@ -2,7 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
 import '../../../../../shared/failures/failure_abstract_class.dart';
-import '../../../../../shared/shared_entities_and_models/banner/banners_with_real_offer_values.dart';
+import '../entities/banners_with_real_offer_values.dart';
 import '../../../../../shared/shared_entities_and_models/partition/partition_entity.dart';
 
 abstract class HomeRepositoryAbstraction {
@@ -19,4 +19,3 @@ abstract class HomeRepositoryAbstraction {
     required CancelToken cancelToken,
   });
 }
-

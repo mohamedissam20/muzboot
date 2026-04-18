@@ -3,7 +3,6 @@ import 'dart:collection';
 
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shopping/shared/shared_entities_and_models/refresh_token/refresh_token_result_model.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/secure_api_keys.dart';
@@ -13,12 +12,17 @@ import '../../../../shared/failures/dio_failures.dart';
 import '../../../../shared/failures/failure_abstract_class.dart';
 import '../../../../shared/failures/failure_mapper.dart';
 import '../local/secure_storage_helper.dart';
-import '../../../../shared/components/toast.dart';
+import '../../components/toast.dart';
 
 class ExpiredTokenInterceptor extends Interceptor {
   final Dio dio;
   final Function() logoutFunction;
-  ExpiredTokenInterceptor(this.dio, this.logoutFunction);
+  final SecureStorageHelper secureStorageHelper;
+  ExpiredTokenInterceptor(
+    this.dio,
+    this.logoutFunction,
+    this.secureStorageHelper,
+  );
 
   Future<void>? _refreshTask;
   final Queue<_PendingRequest> _pending = Queue<_PendingRequest>();
@@ -94,12 +98,9 @@ class ExpiredTokenInterceptor extends Interceptor {
 
       await result.fold(
         (failure) async {
-          // Unauthorized => logout immediately
+          // Unauthorized => logout immediately`
           if (failure is UnauthorizedFailure) {
             showToast(text: 'Unauthorized', state: ToastStates.error);
-            final SecureStorageHelper secureStorageHelper = SecureStorageHelper(
-              flutterSecureStorage: FlutterSecureStorage(),
-            );
             await secureStorageHelper.removeData(
               key: secureStorageHelper.refreshTokenEndPoint,
             );

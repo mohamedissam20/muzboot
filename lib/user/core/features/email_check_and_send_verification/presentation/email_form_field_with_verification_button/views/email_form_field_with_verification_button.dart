@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shopping/user/core/router/routes.dart';
-import 'package:shopping/shared/components/shared_button.dart';
+import 'package:shopping/user/core/components/shared_button.dart';
 import '../../check_email/screen/check_mail_screen.dart';
 import '../../conditional_email_form_field/conditional_email_form_field.dart';
 import '../controller/email_form_field_with_verification_button_cubit.dart';
@@ -13,67 +13,134 @@ class EmailFormFieldWithVerificationButton extends StatelessWidget {
   final EmailFormFieldWithVerificationButtonCubit cubit;
   final bool isEmailMustBeExists;
 
-  const EmailFormFieldWithVerificationButton({super.key, required this.cubit, required this.isEmailMustBeExists});
+  const EmailFormFieldWithVerificationButton({
+    super.key,
+    required this.cubit,
+    required this.isEmailMustBeExists,
+  });
 
   @override
   Widget build(BuildContext navigatorContext) {
     cubit.handleBackToThePage(isDelayed: cubit.state is VerifyEmailState);
     return BlocProvider.value(
       value: cubit,
-      child: BlocListener<EmailFormFieldWithVerificationButtonCubit, EmailFormFieldWithVerificationButtonStates>(
-        listener: (BuildContext listenerContext, EmailFormFieldWithVerificationButtonStates state) {
-          if (state is VerifyEmailState) {
-            navigatorContext.push(
-              Routes.checkMailScreen,
-              extra: EmailParametersModel(email: cubit.emailFormFieldCubit.controller.text.trim(), isComingFromForgetPasswordScreen: isEmailMustBeExists),
-            );
-          }
-        },
-        child: BlocSelector<EmailFormFieldWithVerificationButtonCubit, EmailFormFieldWithVerificationButtonStates, ({bool disableEmailVerificationButton, EmailVerificationStatus emailVerificationStatus})>(
-          selector: (EmailFormFieldWithVerificationButtonStates state) {
-            return (disableEmailVerificationButton: state.disableEmailVerificationButton, emailVerificationStatus: state.emailVerificationStatus);
-          },
-          builder: (BuildContext context, ({bool disableEmailVerificationButton, EmailVerificationStatus emailVerificationStatus}) state) {
-            return Column(
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        children: [ConditionalEmailFormField(cubit: cubit.emailFormFieldCubit, isEnabled: state.emailVerificationStatus != EmailVerificationStatus.verifying, isEmailMustBeExists: false)],
+      child:
+          BlocListener<
+            EmailFormFieldWithVerificationButtonCubit,
+            EmailFormFieldWithVerificationButtonStates
+          >(
+            listener:
+                (
+                  BuildContext listenerContext,
+                  EmailFormFieldWithVerificationButtonStates state,
+                ) {
+                  if (state is VerifyEmailState) {
+                    navigatorContext.push(
+                      Routes.checkMailScreen,
+                      extra: EmailParametersModel(
+                        email: cubit.emailFormFieldCubit.controller.text.trim(),
+                        isComingFromForgetPasswordScreen: isEmailMustBeExists,
                       ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 5.h),
-                SharedButton(
-                  text: switch (state.emailVerificationStatus) {
-                    EmailVerificationStatus.verified => "next",
-                    EmailVerificationStatus.notVerified => state.disableEmailVerificationButton ? "enter right email format" : "verify",
-                    EmailVerificationStatus.verifying => "Verifying...",
+                    );
+                  }
+                },
+            child:
+                BlocSelector<
+                  EmailFormFieldWithVerificationButtonCubit,
+                  EmailFormFieldWithVerificationButtonStates,
+                  ({
+                    bool disableEmailVerificationButton,
+                    EmailVerificationStatus emailVerificationStatus,
+                  })
+                >(
+                  selector: (EmailFormFieldWithVerificationButtonStates state) {
+                    return (
+                      disableEmailVerificationButton:
+                          state.disableEmailVerificationButton,
+                      emailVerificationStatus: state.emailVerificationStatus,
+                    );
                   },
-                  func: state.emailVerificationStatus == EmailVerificationStatus.verifying
-                      ? null
-                      : state.disableEmailVerificationButton
-                      ? state.emailVerificationStatus == EmailVerificationStatus.notVerified
-                            ? null
-                            : () {
-                                if (isEmailMustBeExists) {
-                                  navigatorContext.push(Routes.resetPasswordScreen, extra: cubit.emailFormFieldCubit.controller.text.trim());
-                                } else {
-                                  navigatorContext.push(Routes.createAccountScreen, extra: cubit.emailFormFieldCubit.controller.text.trim());
-                                }
-                              }
-                      : () async {
-                          FocusScope.of(context).unfocus();
-                          await cubit.verifyEmail(isEmailShouldBeExists: isEmailMustBeExists);
-                        },
+                  builder:
+                      (
+                        BuildContext context,
+                        ({
+                          bool disableEmailVerificationButton,
+                          EmailVerificationStatus emailVerificationStatus,
+                        })
+                        state,
+                      ) {
+                        return Column(
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    children: [
+                                      ConditionalEmailFormField(
+                                        cubit: cubit.emailFormFieldCubit,
+                                        isEnabled:
+                                            state.emailVerificationStatus !=
+                                            EmailVerificationStatus.verifying,
+                                        isEmailMustBeExists: false,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: 5.h),
+                            SharedButton(
+                              text: switch (state.emailVerificationStatus) {
+                                EmailVerificationStatus.verified => "next",
+                                EmailVerificationStatus.notVerified =>
+                                  state.disableEmailVerificationButton
+                                      ? "enter right email format"
+                                      : "verify",
+                                EmailVerificationStatus.verifying =>
+                                  "Verifying...",
+                              },
+                              func:
+                                  state.emailVerificationStatus ==
+                                      EmailVerificationStatus.verifying
+                                  ? null
+                                  : state.disableEmailVerificationButton
+                                  ? state.emailVerificationStatus ==
+                                            EmailVerificationStatus.notVerified
+                                        ? null
+                                        : () {
+                                            if (isEmailMustBeExists) {
+                                              navigatorContext.push(
+                                                Routes.resetPasswordScreen,
+                                                extra: cubit
+                                                    .emailFormFieldCubit
+                                                    .controller
+                                                    .text
+                                                    .trim(),
+                                              );
+                                            } else {
+                                              navigatorContext.push(
+                                                Routes.createAccountScreen,
+                                                extra: cubit
+                                                    .emailFormFieldCubit
+                                                    .controller
+                                                    .text
+                                                    .trim(),
+                                              );
+                                            }
+                                          }
+                                  : () async {
+                                      FocusScope.of(context).unfocus();
+                                      await cubit.verifyEmail(
+                                        isEmailShouldBeExists:
+                                            isEmailMustBeExists,
+                                      );
+                                    },
+                            ),
+                          ],
+                        );
+                      },
                 ),
-              ],
-            );
-          },
-        ),
-      ),
+          ),
     );
   }
 }
