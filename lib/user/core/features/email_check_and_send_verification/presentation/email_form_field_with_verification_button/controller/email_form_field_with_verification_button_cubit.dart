@@ -87,7 +87,7 @@ class EmailFormFieldWithVerificationButtonCubit
     }
   }
 
-  void handleAfterLeaveTheButton({required bool isDelayed}) async {
+  void controlButtonState({required bool isDelayed}) async {
     if (AppConstants.verifiedEmails.contains(
       emailFormFieldCubit.controller.text.trim(),
     )) {
@@ -101,8 +101,6 @@ class EmailFormFieldWithVerificationButtonCubit
       if (isDelayed) {
         await Future.delayed(Routes.transitionDuration);
       }
-
-      print("a7777777777777777777777777777777777aaaaaaaaaaaaaaaaaaa");
       emit(
         state.copyWith(
           disableEmailVerificationButton:

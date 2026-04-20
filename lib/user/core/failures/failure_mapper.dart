@@ -11,7 +11,7 @@ import 'failures.dart';
 ///
 /// • [fromException] — converts any exception to the most specific [Failure].
 /// • [fromObject]   — like [fromException] but also handles [Error] descendants.
-/// • [toException]  — converts a [Failure] back into a corresponding [Exception].
+/// • [toException] — converts a [Failure] back into a corresponding [Exception].
 class FailureMapper {
   // ─────────────────────────────────────────────────────────────────────────
   // Helpers
@@ -104,12 +104,7 @@ class FailureMapper {
 
     // ── Timeout ─────────────────────────────────────────────────────────────
     if (e is TimeoutException) {
-      return TimeoutFailure(
-        e.message ?? 'Operation timed out',
-        duration: e.duration,
-        originalException: e,
-        stackTrace: st,
-      );
+      return TimeoutFailure(e.message ?? 'Operation timed out', duration: e.duration, originalException: e, stackTrace: st);
     }
 
     // ── Permissions ──────────────────────────────────────────────────────────
@@ -171,10 +166,7 @@ class FailureMapper {
       return MissingPluginException(failure.message);
     }
     if (failure is PlatformFailure) {
-      return PlatformException(
-        message: failure.message,
-        code: failure.code ?? '',
-      );
+      return PlatformException(message: failure.message, code: failure.code ?? '');
     }
 
     // ── Timeout ──────────────────────────────────────────────────────────────
@@ -213,13 +205,38 @@ class FailureMapper {
         type: DioExceptionType.cancel,
         message: failure.message,
         requestOptions: _ro(),
+        error: failure,
+        response: Response(
+          requestOptions: _ro(),
+          statusCode: 499, // 🔥 unofficial but widely used for client cancel
+          statusMessage: 'Client Closed Request',
+          data: {
+            'error': {
+              'code': 499,
+              'status': 'CANCELLED',
+              'message': failure.message,
+            }
+          },
+        ),
       );
     }
     if (failure is ConnectionTimeoutFailure) {
       return DioException(
-        type: DioExceptionType.receiveTimeout,
+        type: DioExceptionType.connectionTimeout,
         message: failure.message,
         requestOptions: _ro(),
+        response: Response(
+          requestOptions: _ro(),
+          statusCode: 408,
+          statusMessage: 'Request Timeout',
+          data: {
+            'error': {
+              'code': 408,
+              'status': 'CONNECTION_TIMEOUT',
+              'message': failure.message,
+            },
+          },
+        ),
       );
     }
     if (failure is BadCertificateFailure) {
@@ -227,6 +244,18 @@ class FailureMapper {
         type: DioExceptionType.badCertificate,
         message: failure.message,
         requestOptions: _ro(),
+        response: Response(
+          requestOptions: _ro(),
+          statusCode: 495,
+          statusMessage: 'SSL Certificate Error',
+          data: {
+            'error': {
+              'code': 495,
+              'status': 'BAD_CERTIFICATE',
+              'message': failure.message,
+            },
+          },
+        ),
       );
     }
     if (failure is NoInternetConnectionFailure) {
@@ -234,6 +263,18 @@ class FailureMapper {
         type: DioExceptionType.connectionError,
         message: failure.message,
         requestOptions: _ro(),
+        response: Response(
+          requestOptions: _ro(),
+          statusCode: 503,
+          statusMessage: 'Service Unavailable',
+          data: {
+            'error': {
+              'code': 503,
+              'status': 'NO_INTERNET_CONNECTION',
+              'message': failure.message,
+            },
+          },
+        ),
       );
     }
     if (failure is UnauthorizedFailure) {
@@ -245,6 +286,13 @@ class FailureMapper {
           requestOptions: _ro(),
           statusCode: 401,
           statusMessage: 'Unauthorized',
+          data: {
+            'error': {
+              'code': 401,
+              'status': 'UNAUTHORIZED',
+              'message': failure.message,
+            },
+          },
         ),
       );
     }
@@ -253,7 +301,18 @@ class FailureMapper {
         type: DioExceptionType.badResponse,
         message: failure.message,
         requestOptions: _ro(),
-        response: Response(requestOptions: _ro(), statusCode: 403),
+        response: Response(
+          requestOptions: _ro(),
+          statusCode: 403,
+          statusMessage: 'Forbidden',
+          data: {
+            'error': {
+              'code': 403,
+              'status': 'FORBIDDEN',
+              'message': failure.message,
+            },
+          },
+        ),
       );
     }
     if (failure is NotFoundFailure) {
@@ -261,7 +320,18 @@ class FailureMapper {
         type: DioExceptionType.badResponse,
         message: failure.message,
         requestOptions: _ro(),
-        response: Response(requestOptions: _ro(), statusCode: 404),
+        response: Response(
+          requestOptions: _ro(),
+          statusCode: 404,
+          statusMessage: 'Not Found',
+          data: {
+            'error': {
+              'code': 404,
+              'status': 'NOT_FOUND',
+              'message': failure.message,
+            },
+          },
+        ),
       );
     }
     if (failure is ConflictFailure) {
@@ -272,8 +342,13 @@ class FailureMapper {
         response: Response(
           requestOptions: _ro(),
           statusCode: 409,
+          statusMessage: 'Conflict',
           data: {
-            'error': {'message': failure.message, 'status': 'ALREADY_EXISTS'},
+            'error': {
+              'code': 409,
+              'status': 'ALREADY_EXISTS',
+              'message': failure.message,
+            },
           },
         ),
       );
@@ -283,7 +358,18 @@ class FailureMapper {
         type: DioExceptionType.badResponse,
         message: failure.message,
         requestOptions: _ro(),
-        response: Response(requestOptions: _ro(), statusCode: 429),
+        response: Response(
+          requestOptions: _ro(),
+          statusCode: 429,
+          statusMessage: 'Too Many Requests',
+          data: {
+            'error': {
+              'code': 429,
+              'status': 'TOO_MANY_REQUESTS',
+              'message': failure.message,
+            },
+          },
+        ),
       );
     }
     if (failure is ServiceUnavailableFailure) {
@@ -291,7 +377,18 @@ class FailureMapper {
         type: DioExceptionType.badResponse,
         message: failure.message,
         requestOptions: _ro(),
-        response: Response(requestOptions: _ro(), statusCode: 503),
+        response: Response(
+          requestOptions: _ro(),
+          statusCode: 503,
+          statusMessage: 'Service Unavailable',
+          data: {
+            'error': {
+              'code': 503,
+              'status': 'SERVICE_UNAVAILABLE',
+              'message': failure.message,
+            },
+          },
+        ),
       );
     }
     if (failure is ServerFailure) {
@@ -302,9 +399,77 @@ class FailureMapper {
         response: Response(
           requestOptions: _ro(),
           statusCode: failure.statusCode ?? 500,
+          statusMessage: 'Server Error',
+          data: {
+            'error': {
+              'code': failure.statusCode ?? 500,
+              'status': 'SERVER_ERROR',
+              'message': failure.message,
+            },
+          },
         ),
       );
     }
+
+    // Preserve Firestore identity when lower layers throw exceptions again.
+    if (failure is FirestoreNotFoundFailure) {
+      return DioException(
+        type: DioExceptionType.badResponse,
+        message: failure.message,
+        requestOptions: _ro(),
+        response: Response(
+          requestOptions: _ro(),
+          statusCode: 404,
+          statusMessage: 'Not Found',
+          data: {
+            'error': {
+              'code': 404,
+              'status': 'NOT_FOUND',
+              'message': failure.firebaseCode,
+            },
+          },
+        ),
+      );
+    }
+    if (failure is FirestoreAlreadyExistsFailure) {
+      return DioException(
+        type: DioExceptionType.badResponse,
+        message: failure.message,
+        requestOptions: _ro(),
+        response: Response(
+          requestOptions: _ro(),
+          statusCode: 409,
+          statusMessage: 'Conflict',
+          data: {
+            'error': {
+              'code': 409,
+              'status': 'ALREADY_EXISTS',
+              'message': failure.firebaseCode,
+            },
+          },
+        ),
+      );
+    }
+    if (failure is FirestorePermissionFailure) {
+      return DioException(
+        type: DioExceptionType.badResponse,
+        message: failure.message,
+        requestOptions: _ro(),
+        response: Response(
+          requestOptions: _ro(),
+          statusCode: 403,
+          statusMessage: 'Forbidden',
+          data: {
+            'error': {
+              'code': 403,
+              'status': 'PERMISSION_DENIED',
+              'message': failure.firebaseCode,
+            },
+          },
+        ),
+      );
+    }
+
     if (failure is DioFailure) {
       if (failure.statusCode != null) {
         return DioException(
@@ -314,9 +479,18 @@ class FailureMapper {
           response: Response(
             requestOptions: _ro(),
             statusCode: failure.statusCode,
+            statusMessage: 'Dio Error',
+            data: {
+              'error': {
+                'code': failure.statusCode,
+                'status': 'DIO_FAILURE',
+                'message': failure.message,
+              },
+            },
           ),
         );
       }
+
       return DioException(
         type: DioExceptionType.unknown,
         message: failure.message,
@@ -333,8 +507,13 @@ class FailureMapper {
         response: Response(
           requestOptions: _ro(),
           statusCode: 400,
+          statusMessage: 'Firebase Error',
           data: {
-            'error': {'message': failure.firebaseCode},
+            'error': {
+              'code': 400,
+              'status': 'FIREBASE_ERROR',
+              'message': failure.firebaseCode,
+            },
           },
         ),
       );
@@ -355,23 +534,17 @@ class FailureMapper {
       return KeyNotFoundException(failure.key ?? failure.message);
     }
     if (failure is CacheFailure) {
-      return Exception(
-        '${failure.code ?? 'CACHE_FAILURE'}: ${failure.message}',
-      );
+      return Exception('${failure.code ?? 'CACHE_FAILURE'}: ${failure.message}');
     }
 
     // ── Location ──────────────────────────────────────────────────────────────
     if (failure is LocationFailure) {
-      return Exception(
-        '${failure.code ?? 'LOCATION_FAILURE'}: ${failure.message}',
-      );
+      return Exception('${failure.code ?? 'LOCATION_FAILURE'}: ${failure.message}');
     }
 
     // ── Media ─────────────────────────────────────────────────────────────────
     if (failure is MediaFailure) {
-      return Exception(
-        '${failure.code ?? 'MEDIA_FAILURE'}: ${failure.message}',
-      );
+      return Exception('${failure.code ?? 'MEDIA_FAILURE'}: ${failure.message}');
     }
 
     return Exception(failure.message);
@@ -404,11 +577,7 @@ class FailureMapper {
         return _fromDioBadResponse(e, st);
 
       default:
-        return NetworkFailure(
-          e.message ?? 'Unexpected network error',
-          originalException: e,
-          stackTrace: st,
-        );
+        return NetworkFailure(e.message ?? 'Unexpected network error', originalException: e, stackTrace: st);
     }
   }
 
@@ -424,19 +593,33 @@ class FailureMapper {
 
     // Firebase REST API error envelope
     if (data is Map && data['error'] is Map) {
-      final errorMap = data['error'] as Map;
-      final code = errorMap['message']?.toString() ?? '';
-      final status = errorMap['status']?.toString() ?? '';
+      final errorMap = Map<String, dynamic>.from(data['error'] as Map);
+      final String rawMessage = errorMap['message']?.toString() ?? '';
+      final String normalizedStatus = (errorMap['status']?.toString() ?? '').trim().toUpperCase();
+      final String normalizedMessage = rawMessage.trim().toLowerCase();
+      final int? numericCode = errorMap['code'] is int ? errorMap['code'] as int : int.tryParse(errorMap['code']?.toString() ?? '');
 
-      if (status == 'ALREADY_EXISTS') {
+      // Firestore REST can report error identity through status/code/message.
+      if (normalizedStatus == 'NOT_FOUND' || numericCode == 404 || normalizedMessage == 'not-found' || normalizedMessage == 'not_found' || normalizedMessage.contains('not found')) {
+        return const FirestoreNotFoundFailure();
+      }
+      if (normalizedStatus == 'ALREADY_EXISTS' || numericCode == 409) {
         return const FirestoreAlreadyExistsFailure();
       }
-      return FirebaseFailure(
-        _firebaseMessage(code),
-        firebaseCode: code,
-        originalException: e,
-        stackTrace: st,
-      );
+      if (normalizedStatus == 'PERMISSION_DENIED' || numericCode == 403) {
+        return const FirestorePermissionFailure();
+      }
+      if (normalizedStatus == 'UNAVAILABLE' || numericCode == 503) {
+        return const FirestoreUnavailableFailure();
+      }
+      if (normalizedStatus == 'DEADLINE_EXCEEDED' || numericCode == 504) {
+        return const FirestoreDeadlineExceededFailure();
+      }
+      if (normalizedStatus == 'RESOURCE_EXHAUSTED' || numericCode == 429) {
+        return const FirestoreResourceExhaustedFailure();
+      }
+
+      return FirebaseFailure(_firebaseMessage(rawMessage), firebaseCode: rawMessage, originalException: e, stackTrace: st);
     }
 
     // Standard HTTP status codes
@@ -462,52 +645,25 @@ class FailureMapper {
       case 429:
         return const TooManyRequestsFailure();
       case 500:
-        return ServerFailure(
-          'Internal server error',
-          statusCode: 500,
-          originalException: e,
-          stackTrace: st,
-        );
+        return ServerFailure('Internal server error', statusCode: 500, originalException: e, stackTrace: st);
       case 502:
-        return ServerFailure(
-          'Bad gateway',
-          statusCode: 502,
-          originalException: e,
-          stackTrace: st,
-        );
+        return ServerFailure('Bad gateway', statusCode: 502, originalException: e, stackTrace: st);
       case 503:
         return const ServiceUnavailableFailure();
       case 504:
-        return ServerFailure(
-          'Gateway timeout',
-          statusCode: 504,
-          originalException: e,
-          stackTrace: st,
-        );
+        return ServerFailure('Gateway timeout', statusCode: 504, originalException: e, stackTrace: st);
       default:
         if (status != null) {
           if (status >= 500) {
-            return ServerFailure(
-              'Server error',
-              statusCode: status,
-              originalException: e,
-              stackTrace: st,
-            );
+            return ServerFailure('Server error', statusCode: status, originalException: e, stackTrace: st);
           }
-          return NetworkFailure(
-            'HTTP error $status',
-            originalException: e,
-            stackTrace: st,
-          );
+          return NetworkFailure('HTTP error $status', originalException: e, stackTrace: st);
         }
         return const InvalidResponseFailure();
     }
   }
 
-  static Failure _fromFileSystemException(
-    FileSystemException e,
-    StackTrace? st,
-  ) {
+  static Failure _fromFileSystemException(FileSystemException e, StackTrace? st) {
     final msg = e.message.toLowerCase();
     if (msg.contains('permission') || msg.contains('access denied')) {
       return FilePermissionDeniedFailure(e.message);
@@ -525,18 +681,10 @@ class FailureMapper {
     if (e is MissingPluginException) {
       return MissingPluginFailure(e.message ?? 'Plugin not registered');
     }
-    return PlatformFailure(
-      e.message ?? 'Platform error',
-      code: e.code,
-      originalException: e,
-      stackTrace: st,
-    );
+    return PlatformFailure(e.message ?? 'Platform error', code: e.code, originalException: e, stackTrace: st);
   }
 
-  static Failure _fromFirebaseException(
-    AppFirebaseException e,
-    StackTrace? st,
-  ) {
+  static Failure _fromFirebaseException(AppFirebaseException e, StackTrace? st) {
     final code = e.firebaseCode ?? '';
 
     switch (code) {
@@ -599,12 +747,7 @@ class FailureMapper {
         return const StorageRetryLimitExceededFailure();
       // ── Fallback ──────────────────────────────────────────────────────────
       default:
-        return FirebaseFailure(
-          _firebaseMessage(code),
-          firebaseCode: code,
-          originalException: e,
-          stackTrace: st,
-        );
+        return FirebaseFailure(_firebaseMessage(code), firebaseCode: code, originalException: e, stackTrace: st);
     }
   }
 
@@ -613,25 +756,17 @@ class FailureMapper {
     final osErrorCode = e.osError?.errorCode;
 
     // DNS failure (Failed host lookup)
-    if (message.contains('failed host lookup') ||
-        message.contains('getaddrinfo')) {
+    if (message.contains('failed host lookup') || message.contains('getaddrinfo')) {
       return DnsResolutionFailure(e.message);
     }
 
     // Connection refused
-    if (osErrorCode == 111 ||
-        osErrorCode == 61 ||
-        message.contains('connection refused')) {
+    if (osErrorCode == 111 || osErrorCode == 61 || message.contains('connection refused')) {
       return ConnectionRefusedFailure(e.message);
     }
 
     // Network unreachable / No route to host
-    if (osErrorCode == 101 ||
-        osErrorCode == 51 ||
-        osErrorCode == 113 ||
-        osErrorCode == 65 ||
-        message.contains('network is unreachable') ||
-        message.contains('no route to host')) {
+    if (osErrorCode == 101 || osErrorCode == 51 || osErrorCode == 113 || osErrorCode == 65 || message.contains('network is unreachable') || message.contains('no route to host')) {
       return NetworkUnavailableFailure(e.message);
     }
 

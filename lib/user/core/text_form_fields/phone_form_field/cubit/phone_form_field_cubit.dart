@@ -203,32 +203,7 @@ class PhoneFormFieldCubit extends Cubit<PhoneFormFieldStates> {
   }
 
   void onChangePhone() {
-    isExistsPhone = false;
-    isValidPhoneLength = isValidPhone(
-      value: controller.text.trim(),
-      iSOneLength: countriesAndLengths[state.countryCode] == null
-          ? true
-          : countriesAndLengths[state.countryCode]!.length == 1
-          ? true
-          : false,
-      theLength: countriesAndLengths[state.countryCode] == null
-          ? 10
-          : countriesAndLengths[state
-                .countryCode]![countriesAndLengths[state.countryCode]!.length -
-                1],
-      minLength: countriesAndLengths[state.countryCode] == null
-          ? 10
-          : countriesAndLengths[state.countryCode]![0],
-      maxLength: countriesAndLengths[state.countryCode] == null
-          ? 10
-          : countriesAndLengths[state
-                .countryCode]![countriesAndLengths[state.countryCode]!.length -
-                1],
-    );
-    theCompletePhoneNumber = state.countryCode == 'EG'
-        ? "${state.countryKey}${controller.text}".replaceFirst("0", "")
-        : "${state.countryKey}${controller.text}";
-
+    onChangePhoneButDoNotAffectsState();
     if (!isFirstTime) {
       if (formKey.currentState != null) {
         if (formKey.currentState!.validate()) {
@@ -250,6 +225,34 @@ class PhoneFormFieldCubit extends Cubit<PhoneFormFieldStates> {
     } else {
       emit(state.copyWith(writtenPhoneLength: "${controller.text.length}"));
     }
+  }
+
+  void onChangePhoneButDoNotAffectsState(){
+    isExistsPhone = false;
+    isValidPhoneLength = isValidPhone(
+      value: controller.text.trim(),
+      iSOneLength: countriesAndLengths[state.countryCode] == null
+          ? true
+          : countriesAndLengths[state.countryCode]!.length == 1
+          ? true
+          : false,
+      theLength: countriesAndLengths[state.countryCode] == null
+          ? 10
+          : countriesAndLengths[state
+          .countryCode]![countriesAndLengths[state.countryCode]!.length -
+          1],
+      minLength: countriesAndLengths[state.countryCode] == null
+          ? 10
+          : countriesAndLengths[state.countryCode]![0],
+      maxLength: countriesAndLengths[state.countryCode] == null
+          ? 10
+          : countriesAndLengths[state
+          .countryCode]![countriesAndLengths[state.countryCode]!.length -
+          1],
+    );
+    theCompletePhoneNumber = state.countryCode == 'EG'
+        ? "${state.countryKey}${controller.text}".replaceFirst("0", "")
+        : "${state.countryKey}${controller.text}";
   }
 
   void onSubmitInvalidForm() {
