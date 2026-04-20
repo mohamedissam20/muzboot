@@ -890,7 +890,6 @@ Future<void> init() async {
     return dio;
   });
   sl.registerLazySingleton<DioHelper>(() => DioHelper(dio: sl<Dio>()));
-
   sl.registerLazySingleton<FirebaseSharedService>(
     () => FirebaseSharedService(dioHelper: sl<DioHelper>()),
   );

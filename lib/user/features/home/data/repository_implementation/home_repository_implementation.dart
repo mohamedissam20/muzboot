@@ -1,9 +1,8 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/failures/failure_abstract_class.dart';
+import 'package:shopping/user/core/error/app_error.dart';
 import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
 
-import '../../../../core/failures/failure_mapper.dart';
 import '../../domain/entities/banners_with_real_offer_values.dart';
 import '../../domain/entities/partition_entity.dart';
 import '../../domain/repository_abstraction/home_repository_abstraction.dart';
@@ -17,55 +16,39 @@ class HomeRepositoryImplementation implements HomeRepositoryAbstraction {
   });
 
   @override
-  Future<Either<Failure, List<BannersWithRealOfferValues>>> getBanners({
+  Future<Either<AppError, List<BannersWithRealOfferValues>>> getBanners({
     required CancelToken cancelToken,
-  }) async {
-    try {
-      final List<BannersWithRealOfferValues> result =
-          await homeRemoteDataSourceAbstraction.getBanners(
-            cancelToken: cancelToken,
-          );
-      return Right(result);
-    } catch (e, st) {
-      return Left(FailureMapper.fromObject(e, st));
-    }
+  }) {
+    return homeRemoteDataSourceAbstraction.getBanners(cancelToken: cancelToken);
   }
 
   @override
-  Future<Either<Failure, List<PartitionEntity>>> getPartitions({
+  Future<Either<AppError, List<PartitionEntity>>> getPartitions({
     required CancelToken cancelToken,
   }) async {
-    try {
-      final List<PartitionEntity> result = await homeRemoteDataSourceAbstraction
-          .getPartitions(cancelToken: cancelToken);
-      return Right(
-        result
-            .map(
-              (partition) => PartitionEntity(
-                partitionId: partition.partitionId,
-                partitionName: partition.partitionName,
-                partitionImage: partition.partitionImage,
-              ),
-            )
-            .toList(),
-      );
-    } catch (e, st) {
-      return Left(FailureMapper.fromObject(e, st));
-    }
+    final result = await homeRemoteDataSourceAbstraction.getPartitions(
+      cancelToken: cancelToken,
+    );
+
+    return result.map(
+      (partitions) => partitions
+          .map(
+            (partition) => PartitionEntity(
+              partitionId: partition.partitionId,
+              partitionName: partition.partitionName,
+              partitionImage: partition.partitionImage,
+            ),
+          )
+          .toList(),
+    );
   }
 
   @override
-  Future<Either<Failure, List<RealValuesAbstractClass>>> getTopRated({
+  Future<Either<AppError, List<RealValuesAbstractClass>>> getTopRated({
     required CancelToken cancelToken,
-  }) async {
-    try {
-      final List<RealValuesAbstractClass> result =
-          await homeRemoteDataSourceAbstraction.getTopRated(
-            cancelToken: cancelToken,
-          );
-      return Right(result);
-    } catch (e, st) {
-      return Left(FailureMapper.fromObject(e, st));
-    }
+  }) {
+    return homeRemoteDataSourceAbstraction.getTopRated(
+      cancelToken: cancelToken,
+    );
   }
 }

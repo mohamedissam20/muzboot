@@ -1,15 +1,18 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:shopping/user/core/error/app_error.dart';
 
-import '../../../../core/failures/failure_abstract_class.dart';
 import '../entities/partition_entity.dart';
 import '../repository_abstraction/home_repository_abstraction.dart';
 
 class GetPartitionsUseCase {
   final HomeRepositoryAbstraction repositoryAbstraction;
+
   const GetPartitionsUseCase({required this.repositoryAbstraction});
 
-  Future<Either<Failure, List<PartitionEntity>>> call({
+  Future<Either<AppError, List<PartitionEntity>>> call({
     required CancelToken cancelToken,
-  }) => repositoryAbstraction.getPartitions(cancelToken: cancelToken);
+  }) {
+    return repositoryAbstraction.getPartitions(cancelToken: cancelToken);
+  }
 }

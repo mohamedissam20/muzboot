@@ -1,13 +1,13 @@
+import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/user/core/failures/failure_abstract_class.dart';
+import 'package:shopping/user/core/error/app_error.dart';
 import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
 import 'package:shopping/user/features/home/domain/entities/partition_entity.dart';
 import 'package:shopping/user/features/home/domain/use_cases/get_banners_use_case.dart';
 import 'package:shopping/user/features/home/domain/use_cases/get_partitions_use_case.dart';
 import 'package:shopping/user/features/home/domain/use_cases/get_top_rated_use_case.dart';
 
-import '../../../../core/utils/app_constants.dart';
 import '../../domain/entities/banners_with_real_offer_values.dart';
 import 'home_states.dart';
 
@@ -20,7 +20,7 @@ class HomeCubit extends Cubit<HomeStates> {
     required this.getBannersUseCase,
     required this.getPartitionsUseCase,
     required this.getTopRatedUseCase,
-  }) : super(HomeStates.initial());
+  }) : super(const HomeLoading());
 
   CancelToken? getBannersCancelToken;
   void cancelGetBrandsToken() => getBannersCancelToken?.cancel();
@@ -45,33 +45,58 @@ class HomeCubit extends Cubit<HomeStates> {
     return super.close();
   }
 
-  List<BannersWithRealOfferValues> banners = [];
-  List<PartitionEntity> partitions = [];
-  List<RealValuesAbstractClass> topRated = [];
-
   Future<void> getHomeScreenData() async {
-    emit(state.copyWith(loadingState: Loading()));
+    emit(const HomeLoading());
 
-    Failure? anyFailure;
+    final List<dynamic> results = await Future.wait<dynamic>(
+      [
+        _loadBanners(),
+        _loadPartitions(),
+        _loadTopRated(),
+      ],
+    );
 
-    await Future.wait([
-      _loadBanners((f) => anyFailure ??= f),
-      _loadPartitions((f) => anyFailure ??= f),
-      _loadTopRated((f) => anyFailure ??= f),
-    ]);
+    final Either<AppError, List<BannersWithRealOfferValues>> bannersResult =
+        results[0] as Either<AppError, List<BannersWithRealOfferValues>>;
+    final Either<AppError, List<PartitionEntity>> partitionsResult =
+        results[1] as Either<AppError, List<PartitionEntity>>;
+    final Either<AppError, List<RealValuesAbstractClass>> topRatedResult =
+        results[2] as Either<AppError, List<RealValuesAbstractClass>>;
 
-    if (anyFailure != null) {
-      return emit(
-        state.copyWith(loadingState: FailureLoading(anyFailure!.message)),
-      );
+    AppError? firstError;
+    List<BannersWithRealOfferValues> banners = <BannersWithRealOfferValues>[];
+    List<PartitionEntity> partitions = <PartitionEntity>[];
+    List<RealValuesAbstractClass> topRated = <RealValuesAbstractClass>[];
+
+    bannersResult.fold(
+      (error) => firstError ??= error,
+      (data) => banners = data,
+    );
+    partitionsResult.fold(
+      (error) => firstError ??= error,
+      (data) => partitions = data,
+    );
+    topRatedResult.fold(
+      (error) => firstError ??= error,
+      (data) => topRated = data,
+    );
+
+    if (firstError != null) {
+      emit(HomeError(firstError!.message));
+      return;
     }
 
-    emit(state.copyWith(loadingState: SuccessfulLoading()));
+    emit(
+      HomeLoaded(
+        banners: banners,
+        partitions: partitions,
+        topRated: topRated,
+      ),
+    );
   }
 
-  Future<void> _loadBanners(void Function(Failure) setFailure) async {
-    banners = [];
-
+  Future<Either<AppError, List<BannersWithRealOfferValues>>>
+      _loadBanners() async {
     getBannersCancelToken?.cancel();
     getBannersCancelToken = CancelToken();
 
@@ -80,18 +105,10 @@ class HomeCubit extends Cubit<HomeStates> {
     );
 
     cancelGetBrandsToken();
-
-    if (result.isLeft()) {
-      final failure = result.swap().getOrElse(() => throw Exception());
-      setFailure(failure);
-      return;
-    } else {
-      banners = result.getOrElse(() => throw Exception());
-    }
+    return result;
   }
 
-  Future<void> _loadPartitions(void Function(Failure) setFailure) async {
-    partitions = [];
+  Future<Either<AppError, List<PartitionEntity>>> _loadPartitions() async {
     getPartitionsCancelToken?.cancel();
     getPartitionsCancelToken = CancelToken();
 
@@ -99,20 +116,12 @@ class HomeCubit extends Cubit<HomeStates> {
       cancelToken: getPartitionsCancelToken!,
     );
 
-    if (result.isLeft()) {
-      final failure = result.swap().getOrElse(() => throw Exception());
-      return setFailure(failure);
-    } else {
-      final List<PartitionEntity> partitionsResult = result.getOrElse(
-        () => throw Exception(),
-      );
-      partitions = partitionsResult;
-    }
+    cancelGetPartitionsToken();
+    return result;
   }
 
-  Future<void> _loadTopRated(void Function(Failure) setFailure) async {
-    topRated = [];
-
+  Future<Either<AppError, List<RealValuesAbstractClass>>> _loadTopRated()
+      async {
     getTopRatedCancelToken?.cancel();
     getTopRatedCancelToken = CancelToken();
 
@@ -121,12 +130,6 @@ class HomeCubit extends Cubit<HomeStates> {
     );
 
     cancelGetTopRatedToken();
-
-    if (result.isLeft()) {
-      final failure = result.swap().getOrElse(() => throw Exception());
-      return setFailure(failure);
-    } else {
-      topRated = result.getOrElse(() => throw Exception());
-    }
+    return result;
   }
 }

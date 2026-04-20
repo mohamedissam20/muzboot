@@ -29,18 +29,17 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext navigationContext) {
     HomeCubit cubit = navigationContext.read<HomeCubit>();
 
-    return BlocSelector<HomeCubit, HomeStates, LoadingState>(
-      selector: (HomeStates state) => state.loadingState,
-      builder: (BuildContext homeContext, LoadingState loadingState) {
-        if (loadingState is Loading) {
+    return BlocBuilder<HomeCubit, HomeStates>(
+      builder: (BuildContext homeContext, HomeStates state) {
+        if (state is HomeLoading) {
           return const Center(child: CircularProgressIndicator());
-        } else if (loadingState is SuccessfulLoading) {
+        } else if (state is HomeLoaded) {
           return RefreshIndicator(
             onRefresh: () async {
               await cubit.getHomeScreenData();
             },
             child: SingleChildScrollView(
-              physics: AlwaysScrollableScrollPhysics(),
+              physics: const AlwaysScrollableScrollPhysics(),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -57,9 +56,9 @@ class HomeScreen extends StatelessWidget {
                   SizedBox(
                     width: MediaQuery.of(homeContext).size.width,
                     child: ConditionalBuilder(
-                      condition: cubit.banners.isNotEmpty,
+                      condition: state.banners.isNotEmpty,
                       builder: (_) => CarouselSlider(
-                        items: cubit.banners
+                        items: state.banners
                             .map(
                               (banner) => GestureDetector(
                                 onTap: () {
@@ -74,8 +73,8 @@ class HomeScreen extends StatelessWidget {
                                   width: double.infinity,
                                   placeholder: (_, url) => Center(
                                     child: Platform.isIOS
-                                        ? CupertinoActivityIndicator()
-                                        : CircularProgressIndicator(),
+                                        ? const CupertinoActivityIndicator()
+                                        : const CircularProgressIndicator(),
                                   ),
                                   errorWidget: (_, url, error) => Center(
                                     child: Icon(
@@ -99,20 +98,19 @@ class HomeScreen extends StatelessWidget {
                           enableInfiniteScroll: true,
                           reverse: false,
                           autoPlay: true,
-                          autoPlayInterval: Duration(seconds: 3),
-                          autoPlayAnimationDuration: Duration(seconds: 1),
+                          autoPlayInterval: const Duration(seconds: 3),
+                          autoPlayAnimationDuration: const Duration(seconds: 1),
                           autoPlayCurve: Curves.fastOutSlowIn,
                           scrollDirection: Axis.horizontal,
                         ),
                       ),
                       fallback: (_) => IfTextBigThenSlide(
                         text: "No offers yet",
-                        textStyle:
-                            TextStyles.font20Regular(
-                              context: homeContext,
-                            ).copyWith(
-                              color: ColorManager.grey(context: homeContext),
-                            ),
+                        textStyle: TextStyles.font20Regular(
+                          context: homeContext,
+                        ).copyWith(
+                          color: ColorManager.grey(context: homeContext),
+                        ),
                         ifTextIsNotBig: TextPositionIfNotSliding.center,
                       ),
                     ),
@@ -140,7 +138,7 @@ class HomeScreen extends StatelessWidget {
                                 onTap: () {
                                   navigationContext.push(
                                     Routes.brandsScreen,
-                                    extra: cubit.partitions[index],
+                                    extra: state.partitions[index],
                                   );
                                 },
                                 child: Container(
@@ -171,9 +169,9 @@ class HomeScreen extends StatelessWidget {
                                       BoxShadow(
                                         color: ColorManager.themeReverseColor(
                                           context: partitionContext,
-                                        ).withOpacity(.1),
+                                        ).withValues(alpha: 0.1),
                                         blurRadius: 6,
-                                        offset: Offset(0, 3),
+                                        offset: const Offset(0, 3),
                                       ),
                                     ],
                                   ),
@@ -185,14 +183,14 @@ class HomeScreen extends StatelessWidget {
                                         child: AspectRatio(
                                           aspectRatio: 1,
                                           child: CachedNetworkImage(
-                                            imageUrl: cubit
+                                            imageUrl: state
                                                 .partitions[index]
                                                 .partitionImage,
                                             fit: BoxFit.cover,
                                             placeholder: (context, url) => Center(
                                               child: Platform.isIOS
-                                                  ? CupertinoActivityIndicator()
-                                                  : CircularProgressIndicator(),
+                                                  ? const CupertinoActivityIndicator()
+                                                  : const CircularProgressIndicator(),
                                             ),
                                             errorWidget:
                                                 (context, url, error) => Center(
@@ -214,7 +212,7 @@ class HomeScreen extends StatelessWidget {
                                           end: 7.r,
                                         ),
                                         child: Text(
-                                          cubit.partitions[index].partitionName,
+                                          state.partitions[index].partitionName,
                                           textAlign: TextAlign.center,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
@@ -223,9 +221,7 @@ class HomeScreen extends StatelessWidget {
                                           ),
                                           textDirection:
                                               containsArabic(
-                                                cubit
-                                                    .partitions[index]
-                                                    .partitionName,
+                                                state.partitions[index].partitionName,
                                               )
                                               ? TextDirection.rtl
                                               : TextDirection.ltr,
@@ -235,11 +231,11 @@ class HomeScreen extends StatelessWidget {
                                   ),
                                 ),
                               ),
-                              if (index == cubit.partitions.length - 1)
+                              if (index == state.partitions.length - 1)
                                 SizedBox(width: 10.r),
                             ],
                           ),
-                      itemCount: cubit.partitions.length,
+                      itemCount: state.partitions.length,
                     ),
                   ),
                   SizedBox(height: 12.r),
@@ -254,13 +250,13 @@ class HomeScreen extends StatelessWidget {
                   ),
                   SizedBox(height: 12.r),
                   ConditionalBuilder(
-                    condition: cubit.topRated.isNotEmpty,
+                    condition: state.topRated.isNotEmpty,
                     builder: (_) => SizedBox(
                       height: 305,
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
                         itemBuilder: (BuildContext itemContext, int index) {
-                          final theItem = cubit.topRated[index];
+                          final theItem = state.topRated[index];
                           return Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -275,13 +271,13 @@ class HomeScreen extends StatelessWidget {
                                   product: theItem,
                                   isUserScreen: true,
                                 ),
-                              if (index == cubit.topRated.length - 1)
+                              if (index == state.topRated.length - 1)
                                 SizedBox(width: 10.r),
                             ],
                           );
                         },
                         separatorBuilder: (_, index) => SizedBox(width: 10.r),
-                        itemCount: cubit.topRated.length,
+                        itemCount: state.topRated.length,
                       ),
                     ),
                     fallback: (_) => IfTextBigThenSlide(
@@ -298,13 +294,13 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
           );
-        } else if (loadingState is FailureLoading) {
+        } else if (state is HomeError) {
           return Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  loadingState.message,
+                  state.message,
                   style: TextStyles.font14Regular(context: homeContext),
                   textAlign: TextAlign.center,
                 ),
