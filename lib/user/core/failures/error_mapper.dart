@@ -93,10 +93,11 @@ class ConcurrentModificationFailure extends AppError {
   });
 }
 
+/// The application ran out of memory.
 class OutOfMemoryFailure extends AppError {
   const OutOfMemoryFailure({
     super.message =
-    'Not enough memory — please close other apps and try again.',
+        'Not enough memory — please close other apps and try again.',
     super.type = 'OUT_OF_MEMORY',
     required super.raw,
     required super.stackTrace,
