@@ -1,6 +1,5 @@
 import 'package:shopping/user/core/error/app_error.dart';
 
-
 class DatabaseException implements Exception {
   final String message;
   final String code;
@@ -36,7 +35,8 @@ class DatabaseCorruptionFailure extends DatabaseFailure {
     super.type = 'DB_CORRUPTION',
     required super.raw,
     required super.stackTrace,
-  }) : super(errorCategory: ErrorCategory.system);
+    super.errorCategory = ErrorCategory.system,
+  });
 }
 
 class DatabaseMigrationFailure extends DatabaseFailure {
@@ -55,7 +55,8 @@ class DatabaseQueryFailure extends DatabaseFailure {
     super.type = 'DB_QUERY',
     required super.raw,
     required super.stackTrace,
-  }) : super(errorCategory: ErrorCategory.programming);
+    super.errorCategory = ErrorCategory.programming,
+  });
 }
 
 class DatabaseOpenFailure extends DatabaseFailure {
@@ -64,7 +65,8 @@ class DatabaseOpenFailure extends DatabaseFailure {
     super.type = 'DB_OPEN',
     required super.raw,
     required super.stackTrace,
-  }) : super(errorCategory: ErrorCategory.system);
+    super.errorCategory = ErrorCategory.system,
+  });
 }
 
 class DatabaseRecordNotFoundFailure extends DatabaseFailure {
@@ -93,7 +95,8 @@ class DatabaseLockedFailure extends DatabaseFailure {
     super.type = 'DB_LOCKED',
     required super.raw,
     required super.stackTrace,
-  }) : super(errorCategory: ErrorCategory.system);
+    super.errorCategory = ErrorCategory.system,
+  });
 }
 
 class DatabaseFailureMapper {
@@ -131,4 +134,3 @@ class DatabaseFailureMapper {
     }
   }
 }
-

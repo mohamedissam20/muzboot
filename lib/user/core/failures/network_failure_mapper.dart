@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/error/app_error.dart';
 
+// DiskFullFailure (FileSystemFailure subclass) is used for HTTP 507 mapping.
 import 'format_failure_mapper.dart';
-
 
 // ──── Auth Failures ────────────────────────────────────────────────────────────
 
@@ -276,14 +276,6 @@ class NetworkUnavailableFailure extends ConnectivityFailure {
     super.raw,
     super.stackTrace,
     super.errorCategory = ErrorCategory.network,
-  });
-}
-
-class NoInternetFailure extends NoInternetConnectionFailure {
-  const NoInternetFailure({
-    super.message = 'No internet connection',
-    super.raw,
-    super.stackTrace,
   });
 }
 
@@ -622,12 +614,19 @@ class NetworkFailureMapper {
     final message = e.message.toLowerCase();
     final osErrorCode = e.osError?.errorCode;
 
-    if (message.contains('failed host lookup') || message.contains('getaddrinfo')) {
+    if (message.contains('failed host lookup') ||
+        message.contains('getaddrinfo')) {
       return DnsResolutionFailure(message: e.message, raw: e, stackTrace: st);
     }
 
-    if (osErrorCode == 111 || osErrorCode == 61 || message.contains('connection refused')) {
-      return ConnectionRefusedFailure(message: e.message, raw: e, stackTrace: st);
+    if (osErrorCode == 111 ||
+        osErrorCode == 61 ||
+        message.contains('connection refused')) {
+      return ConnectionRefusedFailure(
+        message: e.message,
+        raw: e,
+        stackTrace: st,
+      );
     }
 
     if (osErrorCode == 101 ||
@@ -636,10 +635,18 @@ class NetworkFailureMapper {
         osErrorCode == 65 ||
         message.contains('network is unreachable') ||
         message.contains('no route to host')) {
-      return NetworkUnavailableFailure(message: e.message, raw: e, stackTrace: st);
+      return NetworkUnavailableFailure(
+        message: e.message,
+        raw: e,
+        stackTrace: st,
+      );
     }
 
-    return NoInternetConnectionFailure(message: e.message, raw: e, stackTrace: st);
+    return NoInternetConnectionFailure(
+      message: e.message,
+      raw: e,
+      stackTrace: st,
+    );
   }
 
   /// Helper to check if any needle is contained in source
@@ -651,4 +658,3 @@ class NetworkFailureMapper {
     return false;
   }
 }
-

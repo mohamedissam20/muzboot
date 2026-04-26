@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:shopping/user/core/error/app_error.dart';
 
-
 class FileSystemFailure extends AppError {
   const FileSystemFailure({
     super.message = 'File system error',
@@ -111,7 +110,7 @@ class JsonParseFailure extends FormatFailure {
     super.type = 'JSON_PARSE',
     required super.raw,
     required super.stackTrace,
-    super.errorCategory = ErrorCategory.programming
+    super.errorCategory = ErrorCategory.programming,
   });
 }
 
@@ -121,7 +120,7 @@ class XmlParseFailure extends FormatFailure {
     super.type = 'XML_PARSE',
     required super.raw,
     required super.stackTrace,
-    super.errorCategory = ErrorCategory.programming
+    super.errorCategory = ErrorCategory.programming,
   });
 }
 
@@ -131,7 +130,7 @@ class CsvParseFailure extends FormatFailure {
     super.type = 'CSV_PARSE',
     required super.raw,
     required super.stackTrace,
-    super.errorCategory = ErrorCategory.programming
+    super.errorCategory = ErrorCategory.programming,
   });
 }
 
@@ -141,7 +140,7 @@ class ImageDecodeFailure extends FormatFailure {
     super.type = 'IMAGE_DECODE',
     required super.raw,
     required super.stackTrace,
-    super.errorCategory = ErrorCategory.programming
+    super.errorCategory = ErrorCategory.programming,
   });
 }
 
@@ -151,7 +150,7 @@ class SchemaValidationFailure extends FormatFailure {
     super.type = 'SCHEMA_VALIDATION',
     required super.raw,
     required super.stackTrace,
-    super.errorCategory = ErrorCategory.programming
+    super.errorCategory = ErrorCategory.programming,
   });
 }
 
@@ -161,7 +160,7 @@ class UnsupportedEncodingFailure extends FormatFailure {
     super.type = 'UNSUPPORTED_ENCODING',
     required super.raw,
     required super.stackTrace,
-    super.errorCategory = ErrorCategory.programming
+    super.errorCategory = ErrorCategory.programming,
   });
 }
 
@@ -188,7 +187,10 @@ class FormatFailureMapper {
   }
 
   /// Maps FileSystemException to appropriate file failure
-  static AppError fromFileSystemException(FileSystemException e, StackTrace? st) {
+  static AppError fromFileSystemException(
+    FileSystemException e,
+    StackTrace? st,
+  ) {
     final msg = e.message.toLowerCase();
 
     if (msg.contains('no such file')) {
@@ -219,4 +221,3 @@ class FormatFailureMapper {
     return FileSystemFailure(raw: e, stackTrace: st);
   }
 }
-

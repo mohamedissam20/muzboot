@@ -39,11 +39,11 @@ class CacheKeyNotFoundFailure extends CacheFailure {
     super.raw,
     super.stackTrace,
   }) : key = keyOrMessage,
-        super(
-        message: message ?? keyOrMessage ?? 'Key not found in cache',
-        type: 'CACHE_KEY_NOT_FOUND',
-        errorCategory: ErrorCategory.programming,
-      );
+       super(
+         message: message ?? keyOrMessage ?? 'Key not found in cache',
+         type: 'CACHE_KEY_NOT_FOUND',
+         errorCategory: ErrorCategory.programming,
+       );
 }
 
 class CacheParseFailure extends CacheFailure {
@@ -106,18 +106,20 @@ class CacheFullFailure extends CacheFailure {
   });
 }
 
+/// Legacy alias for [CacheKeyNotFoundFailure].
+/// Prefer using [CacheKeyNotFoundFailure] directly in new code.
 class KeyNotFoundFailure extends CacheKeyNotFoundFailure {
-  const KeyNotFoundFailure([
+  const KeyNotFoundFailure({
     String? keyOrMessage,
     String? message,
     Object? raw,
     StackTrace? stackTrace,
-  ]) : super(
-    keyOrMessage: keyOrMessage,
-    message: message,
-    raw: raw,
-    stackTrace: stackTrace,
-  );
+  }) : super(
+         keyOrMessage: keyOrMessage,
+         message: message,
+         raw: raw,
+         stackTrace: stackTrace,
+       );
 }
 
 class CacheFailureMapper {
@@ -148,11 +150,7 @@ class CacheFailureMapper {
       case 'CACHE_FULL':
         return CacheFullFailure(raw: e, stackTrace: st);
       default:
-        return CacheReadFailure(
-          message: e.message,
-          raw: e,
-          stackTrace: st,
-        );
+        return CacheReadFailure(message: e.message, raw: e, stackTrace: st);
     }
   }
 
