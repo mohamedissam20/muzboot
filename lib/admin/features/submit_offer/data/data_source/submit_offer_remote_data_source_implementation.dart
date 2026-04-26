@@ -28,7 +28,7 @@ class SubmitOfferRemoteDataSourceImplementation
     );
 
     return result.fold(
-      (Failure failure) => throw FailureMapper.toException(failure),
+      (Failure failure) => /*throw FailureMapper.toException(failure)*/ throw Exception(),
       (_) => unit,
     );
   }

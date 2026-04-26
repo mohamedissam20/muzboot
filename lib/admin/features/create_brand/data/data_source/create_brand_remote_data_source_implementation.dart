@@ -34,7 +34,7 @@ class CreateBrandRemoteDataSourceImplementation
         );
 
     return result.fold(
-      (Failure failure) => throw FailureMapper.toException(failure),
+      (Failure failure) => /*throw FailureMapper.toException(failure)*/ throw Exception(),
       (LoginOrSignUpResultModel loginOrSignUpResultModel) =>
           loginOrSignUpResultModel,
     );

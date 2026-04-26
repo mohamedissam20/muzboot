@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -300,13 +302,18 @@ class DioHelper {
   }
 
   AppError _mapDioError(DioException exception, StackTrace stackTrace) {
-    return AppError(
+
+    final AppError appError = AppError(
       message: _extractMessage(exception),
       type: exception.type.name.toUpperCase(),
       code: exception.response?.statusCode,
       raw: exception,
       stackTrace: stackTrace,
     );
+
+    print(appError.toString());
+
+    return appError;
   }
 
   String _extractMessage(DioException exception) {

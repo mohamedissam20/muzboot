@@ -1,66 +1,96 @@
-import 'failure_abstract_class.dart';
+import 'package:shopping/user/core/error/app_error.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Location / Maps Failures
 // ─────────────────────────────────────────────────────────────────────────────
 
-/// Base for all location and mapping failures.
-class LocationFailure extends Failure {
-  const LocationFailure(
-    super.message, {
+class LocationFailure extends AppError {
+  const LocationFailure({
+    required super.message,
+    required super.type,
     super.code,
-    super.originalException,
+    super.raw,
     super.stackTrace,
+    required super.errorCategory,
   });
 }
 
-/// The device location service (GPS) is turned off.
 class LocationServiceDisabledFailure extends LocationFailure {
-  const LocationServiceDisabledFailure([
-    super.message = 'Location service is disabled — please turn on GPS',
-  ]) : super(code: 'LOCATION_SERVICE_DISABLED');
+  const LocationServiceDisabledFailure({
+    super.message = 'Location service is disabled - please turn on GPS',
+    super.type = 'LOCATION_SERVICE_DISABLED',
+    super.raw,
+    super.stackTrace,
+    super.errorCategory = ErrorCategory.system,
+  });
 }
 
-/// GPS hardware is not available on this device.
 class GpsUnavailableFailure extends LocationFailure {
-  const GpsUnavailableFailure([
+  const GpsUnavailableFailure({
     super.message = 'GPS is not available on this device',
-  ]) : super(code: 'GPS_UNAVAILABLE');
+    super.type = 'GPS_UNAVAILABLE',
+    super.raw,
+    super.stackTrace,
+    super.errorCategory = ErrorCategory.system,
+  });
 }
 
-/// Forward/reverse geocoding (address ↔ coordinates conversion) failed.
 class GeocodingFailure extends LocationFailure {
-  const GeocodingFailure([super.message = 'Geocoding failed'])
-    : super(code: 'GEOCODING');
+  const GeocodingFailure({
+    super.message = 'Geocoding failed',
+    super.type = 'GEOCODING',
+    super.raw,
+    super.stackTrace,
+    super.errorCategory = ErrorCategory.system,
+  });
 }
 
-/// The location accuracy is insufficient for the operation (e.g. needs high accuracy).
 class LocationAccuracyInsufficientFailure extends LocationFailure {
-  const LocationAccuracyInsufficientFailure([
+  const LocationAccuracyInsufficientFailure({
     super.message = 'Location accuracy is insufficient',
-  ]) : super(code: 'LOCATION_ACCURACY');
+    super.type = 'LOCATION_ACCURACY',
+    super.raw,
+    super.stackTrace,
+    super.errorCategory = ErrorCategory.system,
+  });
 }
 
-/// A geofencing operation (register/monitor region) failed.
 class GeofencingFailure extends LocationFailure {
-  const GeofencingFailure([super.message = 'Geofencing operation failed'])
-    : super(code: 'GEOFENCING');
+  const GeofencingFailure({
+    super.message = 'Geofencing operation failed',
+    super.type = 'GEOFENCING',
+    super.raw,
+    super.stackTrace,
+    super.errorCategory = ErrorCategory.system,
+  });
 }
 
-/// The map could not be loaded or rendered.
 class MapLoadFailure extends LocationFailure {
-  const MapLoadFailure([super.message = 'Failed to load map'])
-    : super(code: 'MAP_LOAD');
+  const MapLoadFailure({
+    super.message = 'Failed to load map',
+    super.type = 'MAP_LOAD',
+    super.raw,
+    super.stackTrace,
+    super.errorCategory = ErrorCategory.system,
+  });
 }
 
-/// The route or directions could not be calculated.
 class RouteCalculationFailure extends LocationFailure {
-  const RouteCalculationFailure([super.message = 'Route calculation failed'])
-    : super(code: 'ROUTE_CALCULATION');
+  const RouteCalculationFailure({
+    super.message = 'Route calculation failed',
+    super.type = 'ROUTE_CALCULATION',
+    super.raw,
+    super.stackTrace,
+    super.errorCategory = ErrorCategory.system,
+  });
 }
 
-/// Real-time location updates timed out.
 class LocationTimeoutFailure extends LocationFailure {
-  const LocationTimeoutFailure([super.message = 'Location update timed out'])
-    : super(code: 'LOCATION_TIMEOUT');
+  const LocationTimeoutFailure({
+    super.message = 'Location update timed out',
+    super.type = 'LOCATION_TIMEOUT',
+    super.raw,
+    super.stackTrace,
+    super.errorCategory = ErrorCategory.system,
+  });
 }
