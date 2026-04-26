@@ -1,7 +1,5 @@
 import 'package:shopping/user/core/error/app_error.dart';
 
-import 'out_of_memory_failure.dart';
-
 // ─────────────────────────────────────────────────────────────────────────────
 // Argument / Input Failures
 // ─────────────────────────────────────────────────────────────────────────────
@@ -92,6 +90,17 @@ class ConcurrentModificationFailure extends AppError {
     required super.raw,
     required super.stackTrace,
     super.errorCategory = ErrorCategory.programming,
+  });
+}
+
+class OutOfMemoryFailure extends AppError {
+  const OutOfMemoryFailure({
+    super.message =
+    'Not enough memory — please close other apps and try again.',
+    super.type = 'OUT_OF_MEMORY',
+    required super.raw,
+    required super.stackTrace,
+    super.errorCategory = ErrorCategory.system,
   });
 }
 

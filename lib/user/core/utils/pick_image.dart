@@ -7,7 +7,7 @@ import 'package:permission_handler/permission_handler.dart' as app_settings;
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/failures/failure_abstract_class.dart';
 import 'package:shopping/user/core/failures/image_failure.dart';
-import 'package:shopping/user/core/failures/permission_failures.dart';
+import 'package:shopping/user/core/failures/permission_failure_mapper.dart';
 import 'package:shopping/user/core/utils/dialog.dart';
 import 'package:shopping/user/core/services/local/permission_handler.dart';
 import 'package:shopping/user/core/utils/color_manager.dart';

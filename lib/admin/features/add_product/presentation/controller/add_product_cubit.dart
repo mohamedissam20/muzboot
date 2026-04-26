@@ -14,7 +14,7 @@ import 'package:shopping/user/core/features/item/domain/entities/product_entitie
 import 'package:shopping/user/core/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';
 import '../../../../../user/core/failures/failure_abstract_class.dart';
 import '../../../../../user/core/failures/image_failure.dart';
-import '../../../../../user/core/failures/permission_failures.dart';
+import '../../../../../user/core/failures/permission_failure_mapper.dart';
 import '../../../../../user/core/services/local/get_images_helper.dart';
 import '../../../../../user/features/brand_items/domain/entities/category_entity.dart';
 import '../../../../../user/features/brand_items/domain/entities/items_screen_parameters_entity.dart';

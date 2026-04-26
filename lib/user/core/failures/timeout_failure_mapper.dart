@@ -2,8 +2,6 @@ import 'dart:async';
 
 import 'package:shopping/user/core/error/app_error.dart';
 
-import 'location_failures.dart';
-
 class TimeoutFailure extends AppError {
   final String? operation;
   final Duration? duration;
@@ -49,6 +47,16 @@ class DatabaseTimeoutFailure extends TimeoutFailure {
     required super.duration,
     super.message = 'Database operation timed out',
     super.type = 'DATABASE_TIMEOUT',
+    required super.raw,
+    required super.stackTrace,
+    super.errorCategory = ErrorCategory.system,
+  });
+}
+
+class LocationTimeoutFailure extends TimeoutFailure {
+  const LocationTimeoutFailure({
+    super.message = 'Location update timed out',
+    super.type = 'LOCATION_TIMEOUT',
     required super.raw,
     required super.stackTrace,
     super.errorCategory = ErrorCategory.system,

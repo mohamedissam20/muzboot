@@ -110,16 +110,11 @@ class CacheFullFailure extends CacheFailure {
 /// Prefer using [CacheKeyNotFoundFailure] directly in new code.
 class KeyNotFoundFailure extends CacheKeyNotFoundFailure {
   const KeyNotFoundFailure({
-    String? keyOrMessage,
-    String? message,
-    Object? raw,
-    StackTrace? stackTrace,
-  }) : super(
-         keyOrMessage: keyOrMessage,
-         message: message,
-         raw: raw,
-         stackTrace: stackTrace,
-       );
+    super.keyOrMessage,
+    super.message,
+    super.raw,
+    super.stackTrace,
+  });
 }
 
 class CacheFailureMapper {

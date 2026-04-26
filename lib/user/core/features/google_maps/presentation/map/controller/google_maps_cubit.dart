@@ -8,7 +8,7 @@ import 'package:shopping/user/core/failures/failure_abstract_class.dart';
 import 'package:shopping/user/core/components/toast.dart';
 import 'dart:math' as math;
 import '../../../../../failures/dio_failures.dart';
-import '../../../../../failures/permission_failures.dart';
+import '../../../../../failures/permission_failure_mapper.dart';
 import '../../../domain/use_cases/get_place_name_use_case.dart';
 import '../../../domain/use_cases/get_user_current_position_use_case.dart';
 import 'google_maps_states.dart';

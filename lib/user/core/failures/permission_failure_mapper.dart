@@ -1,5 +1,5 @@
 import 'package:shopping/user/core/error/app_error.dart';
-import 'location_failures.dart' show LocationServiceDisabledFailure;
+import 'package:shopping/user/core/failures/platform_failure_mapper.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Permission Failures

@@ -1,9 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:shopping/user/core/error/app_error.dart';
 
-import 'image_failure.dart';
-import 'location_failures.dart';
-
 class PlatformFailure extends AppError {
   const PlatformFailure({
     required super.message,
@@ -65,10 +62,142 @@ class IncompatibleOSVersionFailure extends PlatformFailure {
   });
 }
 
+// ──── Media Failures ────────────────────────────────────────────────────────────
+class MediaFailure extends AppError {
+  const MediaFailure({
+    required super.message,
+    required super.type,
+    super.code,
+    super.raw,
+    super.stackTrace,
+    required super.errorCategory,
+  });
+}
+
+class MediaCancelledFailure extends MediaFailure {
+  const MediaCancelledFailure({
+    super.message = 'No media selected',
+    super.type = 'MEDIA_CANCELLED',
+    super.raw,
+    super.stackTrace,
+    super.errorCategory = ErrorCategory.programming,
+  });
+}
+
+class LocationFailure extends AppError {
+  const LocationFailure({
+    required super.message,
+    required super.type,
+    super.code,
+    super.raw,
+    super.stackTrace,
+    required super.errorCategory,
+  });
+}
+
+class MediaDecodeFailure extends MediaFailure {
+  const MediaDecodeFailure({
+    super.message = 'Failed to decode media file',
+    super.type = 'MEDIA_DECODE',
+    super.raw,
+    super.stackTrace,
+    super.errorCategory = ErrorCategory.programming,
+  });
+}
+
+class MediaTooLargeFailure extends MediaFailure {
+  final int? maxSizeBytes;
+
+  const MediaTooLargeFailure({
+    this.maxSizeBytes,
+    super.message = 'Selected media file is too large',
+    super.type = 'MEDIA_TOO_LARGE',
+    super.raw,
+    super.stackTrace,
+    super.errorCategory = ErrorCategory.programming,
+  });
+
+  @override
+  List<Object?> get props => <Object?>[...super.props, maxSizeBytes];
+}
+
+class UnsupportedMediaFormatFailure extends MediaFailure {
+  final String? format;
+
+  const UnsupportedMediaFormatFailure({
+    this.format,
+    super.message = 'Unsupported media format',
+    super.type = 'MEDIA_UNSUPPORTED_FORMAT',
+    super.raw,
+    super.stackTrace,
+    super.errorCategory = ErrorCategory.programming,
+  });
+
+  @override
+  List<Object?> get props => <Object?>[...super.props, format];
+}
+
+class MediaUploadFailure extends MediaFailure {
+  const MediaUploadFailure({
+    super.message = 'Media upload failed',
+    super.type = 'MEDIA_UPLOAD',
+    super.raw,
+    super.stackTrace,
+    super.errorCategory = ErrorCategory.system,
+  });
+}
+
+class MediaCropFailure extends MediaFailure {
+  const MediaCropFailure({
+    super.message = 'Image crop failed',
+    super.type = 'MEDIA_CROP',
+    super.raw,
+    super.stackTrace,
+    super.errorCategory = ErrorCategory.programming,
+  });
+}
+
+class VideoProcessingFailure extends MediaFailure {
+  const VideoProcessingFailure({
+    super.message = 'Video processing failed',
+    super.type = 'VIDEO_PROCESSING',
+    super.raw,
+    super.stackTrace,
+    super.errorCategory = ErrorCategory.system,
+  });
+}
+
+class AudioFailure extends MediaFailure {
+  const AudioFailure({
+    super.message = 'Audio operation failed',
+    super.type = 'AUDIO_FAILURE',
+    super.raw,
+    super.stackTrace,
+    super.errorCategory = ErrorCategory.system,
+  });
+}
+
+class CancelImageFailure extends MediaCancelledFailure {
+  const CancelImageFailure({
+    super.message = 'No media selected',
+    super.raw,
+    super.stackTrace,
+  });
+}
+
+class LocationServiceDisabledFailure extends LocationFailure {
+  const LocationServiceDisabledFailure({
+    super.message = 'Location service is disabled - please turn on GPS',
+    super.type = 'LOCATION_SERVICE_DISABLED',
+    super.raw,
+    super.stackTrace,
+    super.errorCategory = ErrorCategory.system,
+  });
+}
+
 class PlatformFailureMapper {
   const PlatformFailureMapper._();
 
-  /// Maps PlatformException to appropriate platform failure
   static AppError fromPlatformException(PlatformException e, StackTrace? st) {
     final msg = e.message?.toLowerCase() ?? '';
     final code = e.code.toLowerCase();
@@ -100,7 +229,6 @@ class PlatformFailureMapper {
     return NativeChannelFailure(raw: e, stackTrace: st);
   }
 
-  /// Maps MissingPluginException to plugin failure
   static AppError fromMissingPluginException(
     MissingPluginException e,
     StackTrace? st,
@@ -108,7 +236,6 @@ class PlatformFailureMapper {
     return MissingPluginFailure(raw: e, stackTrace: st);
   }
 
-  /// Helper to check if any needle is contained in source
   static bool _containsAny(String? source, List<String> needles) {
     if (source == null) return false;
     for (final needle in needles) {

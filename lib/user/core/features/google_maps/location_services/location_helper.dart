@@ -1,7 +1,5 @@
 import 'dart:async';
-import 'package:shopping/user/core/failures/failure_abstract_class.dart';
-import 'package:shopping/user/core/failures/permission_failures.dart';
-import 'package:shopping/user/core/failures/unknown_failure.dart';
+import 'package:shopping/user/core/failures/permission_failure_mapper.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';

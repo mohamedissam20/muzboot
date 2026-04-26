@@ -5,7 +5,7 @@ import 'package:dartz/dartz.dart';
 import 'package:flutter/services.dart';
 import 'package:permission_handler/permission_handler.dart' as ph;
 import '../../failures/failure_abstract_class.dart';
-import '../../failures/permission_failures.dart';
+import '../../failures/permission_failure_mapper.dart';
 import '../../failures/unknown_failure.dart';
 
 /// ------------------------------------------------------------
