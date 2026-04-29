@@ -14,7 +14,7 @@ class SubmitOfferHelper {
   final DioHelper dioHelper;
   const SubmitOfferHelper({required this.dioHelper});
 
-  Future<Either<Failure, Unit>> submitOffer({
+  Future<Either<AppError, Unit>> submitOffer({
     required String? accessToken,
     required OfferModel offerModel,
     required CancelToken cancelToken,

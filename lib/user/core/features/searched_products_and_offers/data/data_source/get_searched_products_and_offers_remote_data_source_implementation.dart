@@ -1,8 +1,7 @@
+import 'package:shopping/user/core/error/app_error.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/failures/failure_abstract_class.dart';
 import 'package:shopping/user/core/failures/failure_mapper.dart';
-import 'package:shopping/user/core/failures/failures.dart';
 import 'package:shopping/user/core/features/searched_products_and_offers/data/data_source/get_searched_products_and_offers_remote_data_source_abstraction.dart';
 import 'package:shopping/user/core/utils/firestore_mapper.dart';
 import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
@@ -25,11 +24,12 @@ class GetSearchedProductsAndOffersRemoteDataSourceImplementation
     required this.firebaseSharedService,
   });
 
-  Future<List<ProductModel>> _searchProducts({
+  Future<Either<AppError, List<ProductModel>>> _searchProducts({
     required String searchText,
     required CancelToken cancelToken,
-  }) async {
-    final result = await dioHelper.post(
+  }) async
+  {
+    final result = await dioHelper.postAppError(
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents:runQuery",
       cancelToken: cancelToken,
@@ -73,25 +73,28 @@ class GetSearchedProductsAndOffersRemoteDataSourceImplementation
       },
     );
 
-    return result.fold((failure) => throw FailureMapper.toException(failure), (
+    return result.fold((failure) => Left(FailureMapper.fromObject(failure)), (
       response,
     ) {
       final List data = (response.data is List) ? response.data : [];
-      return data.where((e) => e["document"] != null).map<ProductModel>((e) {
-        final fields = e["document"]["fields"] as Map<String, dynamic>;
-        final normalMapValues = fields.map(
-          (k, v) => MapEntry(k, FirestoreMapper.fromFirestoreValue(v)),
-        );
-        return ProductModel.fromJson(normalMapValues);
-      }).toList();
+      return Right(
+        data.where((e) => e["document"] != null).map<ProductModel>((e) {
+          final fields = e["document"]["fields"] as Map<String, dynamic>;
+          final normalMapValues = fields.map(
+            (k, v) => MapEntry(k, FirestoreMapper.fromFirestoreValue(v)),
+          );
+          return ProductModel.fromJson(normalMapValues);
+        }).toList(),
+      );
     });
   }
 
-  Future<List<OfferModel>> _searchOffers({
+  Future<Either<AppError, List<OfferModel>>> _searchOffers({
     required String searchText,
     required CancelToken cancelToken,
-  }) async {
-    final result = await dioHelper.post(
+  }) async
+  {
+    final result = await dioHelper.postAppError(
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents:runQuery",
       cancelToken: cancelToken,
@@ -135,104 +138,124 @@ class GetSearchedProductsAndOffersRemoteDataSourceImplementation
       },
     );
 
-    return result.fold((failure) => throw FailureMapper.toException(failure), (
+    return result.fold((failure) => Left(FailureMapper.fromObject(failure)), (
       response,
     ) {
       final List data = (response.data is List) ? response.data : [];
-      return data.where((e) => e["document"] != null).map<OfferModel>((e) {
-        final fields = e["document"]["fields"] as Map<String, dynamic>;
-        final normalMapValues = fields.map(
-          (k, v) => MapEntry(k, FirestoreMapper.fromFirestoreValue(v)),
-        );
-        return OfferModel.fromJson(normalMapValues);
-      }).toList();
+      return Right(
+        data.where((e) => e["document"] != null).map<OfferModel>((e) {
+          final fields = e["document"]["fields"] as Map<String, dynamic>;
+          final normalMapValues = fields.map(
+            (k, v) => MapEntry(k, FirestoreMapper.fromFirestoreValue(v)),
+          );
+          return OfferModel.fromJson(normalMapValues);
+        }).toList(),
+      );
     });
   }
 
   @override
-  Future<List<RealValuesAbstractClass>> getSearchedProductsAndOffers({
+  Future<Either<AppError, List<RealValuesAbstractClass>>>
+  getSearchedProductsAndOffers({
     required String searchText,
     required CancelToken cancelToken,
-  }) async {
+  }) async
+  {
     final results = await Future.wait([
       _searchProducts(searchText: searchText, cancelToken: cancelToken),
       _searchOffers(searchText: searchText, cancelToken: cancelToken),
     ]);
 
-    if (cancelToken.isCancelled) return [];
+    if (cancelToken.isCancelled) return Right([]);
 
-    final productsEither = results[0] as Either<Failure, List<ProductModel>>;
-    final offersEither = results[1] as Either<Failure, List<OfferModel>>;
+    final productsEither = results[0] as Either<AppError, List<ProductModel>>;
+    final offersEither = results[1] as Either<AppError, List<OfferModel>>;
 
-    return productsEither.fold(
-      (failure) => throw FailureMapper.toException(failure),
-      (products) async {
-        return offersEither.fold(
-          (failure) => throw FailureMapper.toException(failure),
-          (offers) async {
-            // --- Map products → ProductWithRealValues ---
-            final List<RealValuesAbstractClass> productItems = products
-                .map((p) => ProductWithRealValues(productEntity: p))
-                .toList();
+    if (productsEither.isLeft()) {
+      final AppError failure = productsEither.swap().getOrElse(() => throw Exception());
+      return Left(FailureMapper.fromObject(failure));
+    }
 
-            final List<RealValuesAbstractClass?> offerItems = await Future.wait(
-              offers.map((offer) async {
-                final List<OfferProductWithRealProductsValues?>
-                realProducts = await Future.wait(
-                  offer.offerProducts.map((op) async {
-                    final productResult = await firebaseSharedService
-                        .fetchProduct(
-                          partition:
-                              op.productAddressHeadersEntity.productPartition,
-                          brand: op.productAddressHeadersEntity.productBrand,
-                          category:
-                              op.productAddressHeadersEntity.productCategory,
-                          productId: op.productAddressHeadersEntity.productId,
-                          cancelToken: cancelToken,
-                        );
+    if (offersEither.isLeft()) {
+      final AppError failure = offersEither.swap().getOrElse(() => throw Exception());
+      return Left(FailureMapper.fromObject(failure));
+    }
 
-                    if (productResult == null) return null;
+    final List<ProductModel> products = productsEither.getOrElse(() => throw Exception());
+    final List<OfferModel> offers = offersEither.getOrElse(() => throw Exception());
 
-                    return OfferProductWithRealProductsValues(
-                      offerProduct: productResult.copyWith(
-                        productSpecifies: op.productSpecifies,
-                        productAdditions: op.productAdditions,
-                      ),
-                      offerProductOfferPieces: op.offerProductOfferPieces,
-                    );
-                  }),
+    // --- Map products → ProductWithRealValues ---
+    final List<RealValuesAbstractClass> productItems = products
+        .map((p) => ProductWithRealValues(productEntity: p))
+        .toList();
+
+    final List<RealValuesAbstractClass?> offerItems = await Future.wait(
+      offers.map((offer) async {
+        final List<Either<AppError, OfferProductWithRealProductsValues>>
+        realProducts = await Future.wait(
+          offer.offerProducts.map((op) async {
+            final productResult = await firebaseSharedService
+                .fetchProduct(
+                  partition:
+                      op.productAddressHeadersEntity.productPartition,
+                  brand: op.productAddressHeadersEntity.productBrand,
+                  category:
+                      op.productAddressHeadersEntity.productCategory,
+                  productId: op.productAddressHeadersEntity.productId,
+                  cancelToken: cancelToken,
                 );
 
-                final cleanedProducts = realProducts
-                    .whereType<OfferProductWithRealProductsValues>()
-                    .toList();
+            if (productResult.isLeft()) {
+              final AppError failure = productResult.swap().getOrElse(() => throw Exception());
+              return Left(failure);
+            }
 
-                return OfferWithRealProductsValues(
-                  offerId: offer.offerId!,
-                  offerProducts: cleanedProducts,
-                  offerName: offer.offerName,
-                  offerDescription: offer.offerDescription,
-                  offerNewPrice: offer.offerNewPrice,
-                  offerExpirationDate: offer.offerExpirationDate,
-                  offerMaxPieces: offer.offerMaxPieces,
-                  offerPartition: offer.offerPartition,
-                  offerBrand: offer.offerBrand,
-                  offerFullStars: offer.offerFullStars,
-                  offerHalfStars: offer.offerHalfStars,
-                  offerEmptyStars: offer.offerEmptyStars,
-                );
-              }),
+            final ProductModel product = productResult.getOrElse(() => throw Exception());
+
+            return Right(
+              OfferProductWithRealProductsValues(
+                offerProduct: product.copyWith(
+                  productSpecifies: op.productSpecifies,
+                  productAdditions: op.productAdditions,
+                ),
+                offerProductOfferPieces: op.offerProductOfferPieces,
+              ),
             );
-
-            final List<RealValuesAbstractClass> all = [
-              ...productItems,
-              ...offerItems.whereType<RealValuesAbstractClass>(),
-            ];
-
-            return all;
-          },
+          }),
         );
-      },
+
+        final List<OfferProductWithRealProductsValues> cleanedProducts = [];
+
+        for (final realProduct in realProducts) {
+          if (realProduct.isLeft()) {
+            return null;
+          } else {
+            cleanedProducts.add(realProduct.getOrElse(() => throw Exception()));
+          }
+        }
+
+        return OfferWithRealProductsValues(
+          offerId: offer.offerId!,
+          offerProducts: cleanedProducts,
+          offerName: offer.offerName,
+          offerDescription: offer.offerDescription,
+          offerNewPrice: offer.offerNewPrice,
+          offerExpirationDate: offer.offerExpirationDate,
+          offerMaxPieces: offer.offerMaxPieces,
+          offerPartition: offer.offerPartition,
+          offerBrand: offer.offerBrand,
+          offerFullStars: offer.offerFullStars,
+          offerHalfStars: offer.offerHalfStars,
+          offerEmptyStars: offer.offerEmptyStars,
+        );
+      }),
     );
+
+    final List<RealValuesAbstractClass> all = [
+      ...productItems,
+      ...offerItems.whereType<RealValuesAbstractClass>(),
+    ];
+
+    return Right(all);
   }
 }

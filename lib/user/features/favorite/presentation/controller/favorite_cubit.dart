@@ -80,19 +80,19 @@ class FavoriteCubit extends Cubit<FavoriteStates> {
                   as OfferAddressHeadersEntity;
           getOfferCancelToken?.cancel();
           getOfferCancelToken = CancelToken();
-          final Either<Failure, OfferWithRealProductsValues> getOfferResult =
+          final Either<AppError, OfferWithRealProductsValues> getOfferResult =
               await getOfferUseCase.call(
                 offerAddressHeadersEntity: theLikedOffer,
                 cancelToken: getOfferCancelToken!,
               );
 
           await getOfferResult.fold(
-            (Failure failure) async {
+            (AppError failure) async {
               if (failure is DocumentNotFoundFailure) {
                 deleteFakeLikeCancelToken?.cancel();
                 deleteFakeLikeCancelToken = CancelToken();
 
-                final Either<Failure, Unit> deleteFakeLikeResult =
+                final Either<AppError, Unit> deleteFakeLikeResult =
                     await deleteFakeLikeUseCase.call(
                       userId: AppConstants.user!.id!,
                       addressHeaders: theLikedOffer,
@@ -100,7 +100,7 @@ class FavoriteCubit extends Cubit<FavoriteStates> {
                     );
 
                 return deleteFakeLikeResult.fold(
-                  (Failure failure) {
+                  (AppError failure) {
                     anyFailure = failure;
                     return emit(
                       state.copyWith(
@@ -147,19 +147,19 @@ class FavoriteCubit extends Cubit<FavoriteStates> {
           getProductCancelToken?.cancel();
           getProductCancelToken = CancelToken();
 
-          final Either<Failure, ProductWithRealValues> getProductResult =
+          final Either<AppError, ProductWithRealValues> getProductResult =
               await getProductUseCase.call(
                 productAddressHeadersEntity: theLikedProduct,
                 cancelToken: getProductCancelToken!,
               );
 
           await getProductResult.fold(
-            (Failure failure) async {
+            (AppError failure) async {
               if (failure is DocumentNotFoundFailure) {
                 deleteFakeLikeCancelToken?.cancel();
                 deleteFakeLikeCancelToken = CancelToken();
 
-                final Either<Failure, Unit> deleteFakeLikeResult =
+                final Either<AppError, Unit> deleteFakeLikeResult =
                     await deleteFakeLikeUseCase.call(
                       userId: AppConstants.user!.id!,
                       addressHeaders: theLikedProduct,
@@ -167,7 +167,7 @@ class FavoriteCubit extends Cubit<FavoriteStates> {
                     );
 
                 return deleteFakeLikeResult.fold(
-                  (Failure failure) {
+                  (AppError failure) {
                     anyFailure = failure;
                     return emit(
                       state.copyWith(
@@ -270,19 +270,19 @@ class FavoriteCubit extends Cubit<FavoriteStates> {
                   as OfferAddressHeadersEntity;
           getOfferCancelToken?.cancel();
           getOfferCancelToken = CancelToken();
-          final Either<Failure, OfferWithRealProductsValues> getOfferResult =
+          final Either<AppError, OfferWithRealProductsValues> getOfferResult =
               await getOfferUseCase.call(
                 offerAddressHeadersEntity: theLikedOffer,
                 cancelToken: getOfferCancelToken!,
               );
 
           await getOfferResult.fold(
-            (Failure failure) async {
+            (AppError failure) async {
               if (failure is DocumentNotFoundFailure) {
                 deleteFakeLikeCancelToken?.cancel();
                 deleteFakeLikeCancelToken = CancelToken();
 
-                final Either<Failure, Unit> deleteFakeLikeResult =
+                final Either<AppError, Unit> deleteFakeLikeResult =
                     await deleteFakeLikeUseCase.call(
                       userId: AppConstants.user!.id!,
                       addressHeaders: theLikedOffer,
@@ -290,7 +290,7 @@ class FavoriteCubit extends Cubit<FavoriteStates> {
                     );
 
                 return deleteFakeLikeResult.fold(
-                  (Failure failure) {
+                  (AppError failure) {
                     anyFailure = failure;
                     return emit(
                       state.copyWith(
@@ -338,19 +338,19 @@ class FavoriteCubit extends Cubit<FavoriteStates> {
           getProductCancelToken?.cancel();
           getProductCancelToken = CancelToken();
 
-          final Either<Failure, ProductWithRealValues> getProductResult =
+          final Either<AppError, ProductWithRealValues> getProductResult =
               await getProductUseCase.call(
                 productAddressHeadersEntity: theLikedProduct,
                 cancelToken: getProductCancelToken!,
               );
 
           await getProductResult.fold(
-            (Failure failure) async {
+            (AppError failure) async {
               if (failure is DocumentNotFoundFailure) {
                 deleteFakeLikeCancelToken?.cancel();
                 deleteFakeLikeCancelToken = CancelToken();
 
-                final Either<Failure, Unit> deleteFakeLikeResult =
+                final Either<AppError, Unit> deleteFakeLikeResult =
                     await deleteFakeLikeUseCase.call(
                       userId: AppConstants.user!.id!,
                       addressHeaders: theLikedProduct,
@@ -358,7 +358,7 @@ class FavoriteCubit extends Cubit<FavoriteStates> {
                     );
 
                 return deleteFakeLikeResult.fold(
-                  (Failure failure) {
+                  (AppError failure) {
                     anyFailure = failure;
                     return emit(
                       state.copyWith(

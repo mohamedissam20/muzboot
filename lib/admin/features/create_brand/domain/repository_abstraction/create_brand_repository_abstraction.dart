@@ -8,7 +8,7 @@ import 'package:shopping/user/features/brands/domain/entities/brand_entity.dart'
 import '../../../../../user/features/authentication/register/data/models/login_or_sign_up_result_model.dart';
 
 abstract class CreateBrandRepositoryAbstraction {
-  Future<Either<Failure, LoginOrSignUpResultModel>> createBrand({
+  Future<Either<AppError, LoginOrSignUpResultModel>> createBrand({
     required BrandEntity brandEntity,
     required String password,
     required File mainImage,

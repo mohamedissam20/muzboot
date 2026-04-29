@@ -74,7 +74,7 @@ class AddOfferCubit extends Cubit<AddOfferStates> {
     return super.close();
   }
 
-  AddOfferStates failState(Failure failure) {
+  AddOfferStates failState(AppError failure) {
     return state.copyWith(loadingState: FailureLoading(failure.message));
   }
 

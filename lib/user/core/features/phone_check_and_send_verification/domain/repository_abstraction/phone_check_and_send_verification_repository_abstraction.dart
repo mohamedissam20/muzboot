@@ -1,14 +1,13 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-
-import '../../../../failures/failure_abstract_class.dart';
+import 'package:shopping/user/core/error/app_error.dart';
 
 abstract class PhoneCheckAndSendVerificationRepositoryAbstraction {
-  Future<Either<Failure, bool>> checkPhoneExistence({
+  Future<Either<AppError, bool>> checkPhoneExistence({
     required String fullPhoneNumberWithPlusAndCountryKey,
     required CancelToken cancelToken,
   });
-  Future<Either<Failure, String>> sendPhoneVerification({
+  Future<Either<AppError, String>> sendPhoneVerification({
     required String fullPhoneNumberWithPlusAndCountryKey,
     required CancelToken cancelToken,
   });

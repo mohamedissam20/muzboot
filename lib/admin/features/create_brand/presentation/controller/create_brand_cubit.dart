@@ -364,7 +364,7 @@ class CreateBrandCubit extends Cubit<CreateBrandStates> {
       brandPartition: partitionEntity,
     );
 
-    final Either<Failure, LoginOrSignUpResultEntity> submitBrandDataResult =
+    final Either<AppError, LoginOrSignUpResultEntity> submitBrandDataResult =
         await createBrandUseCase.call(
           brandEntity: brandEntity,
           password: passwordCubit.controller.text,

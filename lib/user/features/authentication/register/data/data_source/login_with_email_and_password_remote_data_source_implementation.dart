@@ -1,3 +1,4 @@
+import 'package:shopping/user/core/error/app_error.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure_abstract_class.dart';
@@ -17,7 +18,7 @@ class LoginWithEmailAndPasswordRemoteDataSourceImplementation
   });
 
   @override
-  Future<LoginOrSignUpResultModel> loginWithEmailAndPassword({
+  Future<Either<AppError, LoginOrSignUpResultModel>> loginWithEmailAndPassword({
     required String email,
     required String password,
     required CancelToken cancelToken,
@@ -28,7 +29,7 @@ class LoginWithEmailAndPasswordRemoteDataSourceImplementation
       "returnSecureToken": true,
     };
 
-    final Either<Failure, Response> result = await dioHelper.post(
+    final Either<AppError, Response> result = await dioHelper.postAppError(
       url:
           "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword",
       data: data,
@@ -38,17 +39,17 @@ class LoginWithEmailAndPasswordRemoteDataSourceImplementation
     );
 
     return result.fold(
-      (Failure failure) => throw FailureMapper.toException(failure),
+      (AppError failure) => return Left(FailureMapper.fromObject(failure)),
       (Response response) => LoginOrSignUpResultModel.fromJson(response.data),
     );
   }
 
   @override
-  Future<Unit> deleteAuthAccount({
+  Future<Either<AppError, Unit>> deleteAuthAccount({
     required String accessToken,
     required CancelToken cancelToken,
   }) async {
-    final Either<Failure, Response> result = await dioHelper.post(
+    final Either<AppError, Response> result = await dioHelper.postAppError(
       url: 'https://identitytoolkit.googleapis.com/v1/accounts:delete',
       data: {'idToken': accessToken},
       accessToken: NoAccessToken(),
@@ -57,17 +58,17 @@ class LoginWithEmailAndPasswordRemoteDataSourceImplementation
     );
 
     return result.fold(
-      (Failure failure) => throw FailureMapper.toException(failure),
+      (AppError failure) => return Left(FailureMapper.fromObject(failure)),
       (_) => unit,
     );
   }
 
   @override
-  Future<Unit> deleteImage({
+  Future<Either<AppError, Unit>> deleteImage({
     required String fullPath,
     required CancelToken cancelToken,
   }) async {
-    final Either<Failure, Response> result = await dioHelper.delete(
+    final Either<AppError, Response> result = await dioHelper.deleteAppError(
       url:
           '${ServerEndPoints.supabaseUrl}/storage/v1/object/${ServerEndPoints.supabaseBucketName}/$fullPath',
       accessToken: SpecialAccessToken(SecureApiKeys.supabaseKey),
@@ -75,18 +76,18 @@ class LoginWithEmailAndPasswordRemoteDataSourceImplementation
     );
 
     return result.fold(
-      (Failure failure) => throw FailureMapper.toException(failure),
+      (AppError failure) => return Left(FailureMapper.fromObject(failure)),
       (_) => unit,
     );
   }
 
   @override
-  Future<Unit> deleteDocument({
+  Future<Either<AppError, Unit>> deleteDocument({
     required String accessToken,
     required String userId,
     required CancelToken cancelToken,
   }) async {
-    final Either<Failure, Response> result = await dioHelper.delete(
+    final Either<AppError, Response> result = await dioHelper.deleteAppError(
       url:
           'https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId',
       accessToken: SpecialAccessToken(accessToken),
@@ -94,7 +95,7 @@ class LoginWithEmailAndPasswordRemoteDataSourceImplementation
     );
 
     return result.fold(
-      (Failure failure) => throw FailureMapper.toException(failure),
+      (AppError failure) => return Left(FailureMapper.fromObject(failure)),
       (_) => unit,
     );
   }

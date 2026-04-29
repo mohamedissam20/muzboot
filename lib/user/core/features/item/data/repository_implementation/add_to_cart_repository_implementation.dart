@@ -1,6 +1,6 @@
+import 'package:shopping/user/core/error/app_error.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/failures/failure_abstract_class.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_address_headers_entity.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_address_headers_model.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/product_address_headers_entity.dart';
@@ -10,7 +10,6 @@ import 'package:shopping/user/core/features/item/domain/entities/offer_entities/
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/cart_product_entity.dart';
 import 'package:shopping/user/core/features/item/data/models/product_models/cart_product_model.dart';
 
-import '../../../../failures/failure_mapper.dart';
 import '../models/product_models/product_address_headers_model.dart';
 import '../models/offers_models/cart_offer_model.dart';
 
@@ -23,7 +22,7 @@ class AddToCartRepositoryImplementation
   });
 
   @override
-  Future<Either<Failure, Unit>> addOfferToCart({
+  Future<Either<AppError, Unit>> addOfferToCart({
     required String userId,
     required CartOfferEntity cartOfferEntity,
     required CancelToken cancelToken,
@@ -35,20 +34,15 @@ class AddToCartRepositoryImplementation
       itemNotes: cartOfferEntity.itemNotes,
       cartItemId: cartOfferEntity.cartItemId,
     );
-    try {
-      final Unit result = await remoteDataSourceAbstraction.addOfferToCart(
-        userId: userId,
-        cartOfferModel: cartOfferModel,
-        cancelToken: cancelToken,
-      );
-      return Right(result);
-    } catch (e, st) {
-      return Left(FailureMapper.fromObject(e, st));
-    }
+    return await remoteDataSourceAbstraction.addOfferToCart(
+      userId: userId,
+      cartOfferModel: cartOfferModel,
+      cancelToken: cancelToken,
+    );
   }
 
   @override
-  Future<Either<Failure, Unit>> addProductToCart({
+  Future<Either<AppError, Unit>> addProductToCart({
     required String userId,
     required CartProductEntity cartProductEntity,
     required CancelToken cancelToken,
@@ -61,20 +55,15 @@ class AddToCartRepositoryImplementation
       itemNotes: cartProductEntity.itemNotes,
       cartItemId: cartProductEntity.cartItemId,
     );
-    try {
-      final Unit result = await remoteDataSourceAbstraction.addProductToCart(
-        userId: userId,
-        cartProductModel: cartProductModel,
-        cancelToken: cancelToken,
-      );
-      return Right(result);
-    } catch (e, st) {
-      return Left(FailureMapper.fromObject(e, st));
-    }
+    return await remoteDataSourceAbstraction.addProductToCart(
+      userId: userId,
+      cartProductModel: cartProductModel,
+      cancelToken: cancelToken,
+    );
   }
 
   @override
-  Future<Either<Failure, bool>> checkOfferExistence({
+  Future<Either<AppError, bool>> checkOfferExistence({
     required OfferAddressHeadersEntity offerAddressHeaders,
     required CancelToken cancelToken,
   }) async {
@@ -84,19 +73,14 @@ class AddToCartRepositoryImplementation
           offerBrand: offerAddressHeaders.offerBrand,
           offerId: offerAddressHeaders.offerId,
         );
-    try {
-      final bool result = await remoteDataSourceAbstraction.checkOfferExistence(
-        offerAddressHeaders: offerAddressHeadersModel,
-        cancelToken: cancelToken,
-      );
-      return Right(result);
-    } catch (e, st) {
-      return Left(FailureMapper.fromObject(e, st));
-    }
+    return await remoteDataSourceAbstraction.checkOfferExistence(
+      offerAddressHeaders: offerAddressHeadersModel,
+      cancelToken: cancelToken,
+    );
   }
 
   @override
-  Future<Either<Failure, bool>> checkProductExistence({
+  Future<Either<AppError, bool>> checkProductExistence({
     required ProductAddressHeadersEntity productAddressHeaders,
     required CancelToken cancelToken,
   }) async {
@@ -107,99 +91,77 @@ class AddToCartRepositoryImplementation
           productCategory: productAddressHeaders.productCategory,
           productId: productAddressHeaders.productId,
         );
-    try {
-      final bool result = await remoteDataSourceAbstraction
-          .checkProductExistence(
-            productAddressHeaders: productAddressHeadersModel,
-            cancelToken: cancelToken,
-          );
-      return Right(result);
-    } catch (e, st) {
-      return Left(FailureMapper.fromObject(e, st));
-    }
+    return await remoteDataSourceAbstraction.checkProductExistence(
+      productAddressHeaders: productAddressHeadersModel,
+      cancelToken: cancelToken,
+    );
   }
 
   @override
-  Future<Either<Failure, Unit>> increaseCartItemQuantity({
+  Future<Either<AppError, Unit>> increaseCartItemQuantity({
     required String cartId,
     required int totalQuantity,
     required String userId,
     required CancelToken cancelToken,
   }) async {
-    try {
-      final Unit result = await remoteDataSourceAbstraction
-          .increaseCartItemQuantity(
-            cartId: cartId,
-            totalQuantity: totalQuantity,
-            userId: userId,
-            cancelToken: cancelToken,
-          );
-      return Right(result);
-    } catch (e, st) {
-      return Left(FailureMapper.fromObject(e, st));
-    }
+    return await remoteDataSourceAbstraction.increaseCartItemQuantity(
+      cartId: cartId,
+      totalQuantity: totalQuantity,
+      userId: userId,
+      cancelToken: cancelToken,
+    );
   }
 
   @override
-  Future<Either<Failure, CartOfferEntity?>> checkCartOfferExistence({
+  Future<Either<AppError, CartOfferEntity?>> checkCartOfferExistence({
     required String userId,
     required String offerId,
     required CancelToken cancelToken,
   }) async {
-    try {
-      final CartOfferEntity? result = await remoteDataSourceAbstraction
-          .checkCartOfferExistence(
-            userId: userId,
-            offerId: offerId,
-            cancelToken: cancelToken,
-          );
-      if (result != null) {
-        return Right(
-          CartOfferEntity(
-            offerAddressHeaders: result.offerAddressHeaders,
-            offerProducts: result.offerProducts,
-            itemQuantity: result.itemQuantity,
-            itemNotes: result.itemNotes,
-            cartItemId: result.cartItemId,
-          ),
-        );
-      } else {
-        return Right(null);
-      }
-    } catch (e, st) {
-      return Left(FailureMapper.fromObject(e, st));
-    }
+    final result = await remoteDataSourceAbstraction.checkCartOfferExistence(
+      userId: userId,
+      offerId: offerId,
+      cancelToken: cancelToken,
+    );
+    return result.fold((error) => Left(error), (result) {
+      if (result == null) return Right(null);
+
+      return Right(
+        CartOfferEntity(
+          offerAddressHeaders: result.offerAddressHeaders,
+          offerProducts: result.offerProducts,
+          itemQuantity: result.itemQuantity,
+          itemNotes: result.itemNotes,
+          cartItemId: result.cartItemId,
+        ),
+      );
+    });
   }
 
   @override
-  Future<Either<Failure, CartProductEntity?>> checkCartProductExistence({
+  Future<Either<AppError, CartProductEntity?>> checkCartProductExistence({
     required String userId,
     required String productId,
     required CancelToken cancelToken,
   }) async {
-    try {
-      final CartProductEntity? result = await remoteDataSourceAbstraction
-          .checkCartProductExistence(
-            userId: userId,
-            productId: productId,
-            cancelToken: cancelToken,
-          );
-      if (result != null) {
-        return Right(
-          CartProductEntity(
-            productAddressHeaders: result.productAddressHeaders,
-            productSpecifies: result.productSpecifies,
-            productAdditions: result.productAdditions,
-            itemQuantity: result.itemQuantity,
-            itemNotes: result.itemNotes,
-            cartItemId: result.cartItemId,
-          ),
-        );
-      } else {
-        return Right(null);
-      }
-    } catch (e, st) {
-      return Left(FailureMapper.fromObject(e, st));
-    }
+    final result = await remoteDataSourceAbstraction.checkCartProductExistence(
+      userId: userId,
+      productId: productId,
+      cancelToken: cancelToken,
+    );
+    return result.fold((error) => Left(error), (result) {
+      if (result == null) return Right(null);
+
+      return Right(
+        CartProductEntity(
+          productAddressHeaders: result.productAddressHeaders,
+          productSpecifies: result.productSpecifies,
+          productAdditions: result.productAdditions,
+          itemQuantity: result.itemQuantity,
+          itemNotes: result.itemNotes,
+          cartItemId: result.cartItemId,
+        ),
+      );
+    });
   }
 }

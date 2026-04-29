@@ -13,7 +13,7 @@ class SubmitProductHelper {
   final Dio dio;
   const SubmitProductHelper({required this.dio});
 
-  Future<Either<Failure, Unit>> submitProduct({
+  Future<Either<AppError, Unit>> submitProduct({
     required String? accessToken,
     required ProductModel productModel,
     required List<File> images,
@@ -77,7 +77,7 @@ class SubmitProductHelper {
     //   );
     // });
 
-    // final List<Either<Failure, String>> results = await Future.wait(
+    // final List<Either<AppError, String>> results = await Future.wait(
     //   uploadFutures,
     // );
 
@@ -129,7 +129,7 @@ class SubmitProductHelper {
 
     //   return Right(unit);
     // } on Exception catch (e) {
-    //   return Left(FailureMapper.fromException(e));
+    //   return Left(AppErrorMapper.fromException(e));
     // }
   }
 }

@@ -2,11 +2,11 @@ import 'dart:math';
 
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:shopping/user/core/error/app_error.dart';
 import 'package:shopping/user/core/features/user_data/data/models/user_model.dart';
 import 'package:shopping/user/core/features/phone_check_and_send_verification/data/data_source/phone_check_and_send_verification_remote_data_source_abstraction.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
 
-import '../../../../failures/failure_abstract_class.dart';
 import '../../../../failures/failure_mapper.dart';
 import '../../../../services/remote/dio_helper.dart';
 
@@ -19,7 +19,7 @@ class PhoneCheckAndSendVerificationRemoteDataSourceImplementation
   });
 
   @override
-  Future<bool> checkPhoneExistence({
+  Future<Either<AppError, bool>> checkPhoneExistence({
     required String fullPhoneNumberWithPlusAndCountryKey,
     required CancelToken cancelToken,
   }) async {
@@ -38,7 +38,7 @@ class PhoneCheckAndSendVerificationRemoteDataSourceImplementation
       },
     };
 
-    final Either<Failure, Response> result = await dioHelper.post(
+    final Either<AppError, Response> result = await dioHelper.postAppError(
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents:runQuery",
       data: data,
@@ -46,21 +46,22 @@ class PhoneCheckAndSendVerificationRemoteDataSourceImplementation
       cancelToken: cancelToken,
     );
 
-    return result.fold((failure) => throw FailureMapper.toException(failure), (
-      response,
-    ) {
-      final dataList = response.data as List<dynamic>? ?? [];
+    return result.fold(
+      (failure) => Left(FailureMapper.fromObject(failure)),
+      (response) {
+        final dataList = response.data as List<dynamic>? ?? [];
 
-      final bool exists = dataList.any((e) {
-        return e is Map<String, dynamic> && e.containsKey('document');
-      });
+        final bool exists = dataList.any((e) {
+          return e is Map<String, dynamic> && e.containsKey('document');
+        });
 
-      return exists;
-    });
+        return Right(exists);
+      },
+    );
   }
 
   @override
-  Future<String> sendPhoneVerification({
+  Future<Either<AppError, String>> sendPhoneVerification({
     required String fullPhoneNumberWithPlusAndCountryKey,
     required CancelToken cancelToken,
   }) async {
@@ -73,7 +74,7 @@ class PhoneCheckAndSendVerificationRemoteDataSourceImplementation
       'message': "the code is -> $smsCode",
     };
 
-    final Either<Failure, Response> result = await dioHelper.post(
+    final Either<AppError, Response> result = await dioHelper.postAppError(
       url: "https://mywhinlite.p.rapidapi.com/sendmsg",
       data: data,
       accessToken: NoAccessToken(),
@@ -88,8 +89,8 @@ class PhoneCheckAndSendVerificationRemoteDataSourceImplementation
     );
 
     return result.fold(
-      (failure) => throw FailureMapper.toException(failure),
-      (response) => smsCode,
+      (failure) => Left(FailureMapper.fromObject(failure)),
+      (response) => Right(smsCode),
     );
   }
 }

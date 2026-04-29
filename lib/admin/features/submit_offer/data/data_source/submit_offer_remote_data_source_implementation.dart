@@ -21,14 +21,14 @@ class SubmitOfferRemoteDataSourceImplementation
     required OfferModel offerModel,
     required CancelToken cancelToken,
   }) async {
-    final Either<Failure, Unit> result = await submitOfferHelper.submitOffer(
+    final Either<AppError, Unit> result = await submitOfferHelper.submitOffer(
       accessToken: accessToken,
       offerModel: offerModel,
       cancelToken: cancelToken,
     );
 
     return result.fold(
-      (Failure failure) => /*throw FailureMapper.toException(failure)*/ throw Exception(),
+      (AppError failure) => /*throw FailureMapper.toException(failure)*/ throw Exception(),
       (_) => unit,
     );
   }

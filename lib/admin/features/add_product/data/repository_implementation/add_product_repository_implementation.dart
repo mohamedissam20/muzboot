@@ -20,7 +20,7 @@ class AddProductRepositoryImplementation
   });
 
   @override
-  Future<Either<Failure, Unit>> submitProduct({
+  Future<Either<AppError, Unit>> submitProduct({
     required ProductEntity productEntity,
     required List<File> images,
     required CancelToken cancelToken,

@@ -1,11 +1,9 @@
+import 'package:shopping/user/core/error/app_error.dart';
 import 'dart:io';
 
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/failures/failure_abstract_class.dart';
-import 'package:shopping/user/core/failures/failure_mapper.dart';
 import 'package:shopping/user/features/authentication/register/domain/entities/login_or_sign_up_result_entity.dart';
-import 'package:shopping/user/features/authentication/register/data/models/login_or_sign_up_result_model.dart';
 import 'package:shopping/user/core/features/user_data/domain/emtities/user_entity.dart';
 import 'package:shopping/user/core/features/user_data/data/models/user_model.dart';
 import 'package:shopping/user/features/authentication/create_account/domain/repository_abstraction/create_account_repo_abstraction.dart';
@@ -18,7 +16,7 @@ class CreateAccountRepoImplementation implements CreateAccountRepoAbstraction {
   CreateAccountRepoImplementation({required this.remoteDataSourceAbstraction});
 
   @override
-  Future<Either<Failure, LoginOrSignUpResultEntity>> createAccount({
+  Future<Either<AppError, LoginOrSignUpResultEntity>> createAccount({
     required UserEntity user,
     required String password,
     required File? image,
@@ -39,24 +37,21 @@ class CreateAccountRepoImplementation implements CreateAccountRepoAbstraction {
       countryCode: user.countryCode,
     );
 
-    try {
-      final LoginOrSignUpResultModel result = await remoteDataSourceAbstraction
-          .createAccount(
-            user: userModel,
-            password: password,
-            image: image,
-            cancelToken: cancelToken,
-          );
-
-      return Right(
+    final result = await remoteDataSourceAbstraction.createAccount(
+      user: userModel,
+      password: password,
+      image: image,
+      cancelToken: cancelToken,
+    );
+    return result.fold(
+      (error) => Left(error),
+      (result) => Right(
         LoginOrSignUpResultEntity(
           accessToken: result.accessToken,
           refreshToken: result.refreshToken,
           createdId: result.createdId,
         ),
-      );
-    } catch (e, st) {
-      return Left(FailureMapper.fromObject(e, st));
-    }
+      ),
+    );
   }
 }

@@ -1,8 +1,8 @@
+import 'package:shopping/user/core/error/app_error.dart';
 import 'dart:io';
 
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/failures/failure_abstract_class.dart';
 import 'package:shopping/user/core/failures/failure_mapper.dart';
 
 import 'package:shopping/user/features/authentication/register/data/models/login_or_sign_up_result_model.dart';
@@ -25,7 +25,7 @@ class CreateAccountRemoteDataSourceImplementation
     required this.firebaseSharedService,
   });
 
-  Future<Unit> _createDocumentUser({
+  Future<Either<AppError, Unit>> _createDocumentUser({
     required String accessToken,
     required String userId,
     required UserModel userModel,
@@ -64,7 +64,7 @@ class CreateAccountRemoteDataSourceImplementation
       },
     };
 
-    final Either<Failure, Response> result = await dioHelper.post(
+    final Either<AppError, Response> result = await dioHelper.postAppError(
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}",
       data: data,
@@ -73,13 +73,13 @@ class CreateAccountRemoteDataSourceImplementation
       cancelToken: cancelToken,
     );
     return result.fold(
-      (Failure failure) => throw FailureMapper.toException(failure),
-      (_) => unit,
+      (AppError failure) => Left(FailureMapper.fromObject(failure)),
+      (_) => Right(unit),
     );
   }
 
   @override
-  Future<LoginOrSignUpResultModel> createAccount({
+  Future<Either<AppError, LoginOrSignUpResultModel>> createAccount({
     required UserModel user,
     required String password,
     required File? image,
@@ -91,21 +91,22 @@ class CreateAccountRemoteDataSourceImplementation
       "returnSecureToken": true,
     };
 
-    final Either<Failure, Response> creationResult = await dioHelper.post(
-      url: "https://identitytoolkit.googleapis.com/v1/accounts:signUp",
-      data: data,
-      queryParameters: {"key": SecureApiKeys.wepApiKey},
-      accessToken: NoAccessToken(),
-      cancelToken: cancelToken,
-    );
+    final Either<AppError, Response> creationResult = await dioHelper
+        .postAppError(
+          url: "https://identitytoolkit.googleapis.com/v1/accounts:signUp",
+          data: data,
+          queryParameters: {"key": SecureApiKeys.wepApiKey},
+          accessToken: NoAccessToken(),
+          cancelToken: cancelToken,
+        );
 
     return await creationResult.fold(
-      (Failure failure) => throw FailureMapper.toException(failure),
+      (AppError failure) => Left(FailureMapper.fromObject(failure)),
       (Response response) async {
         final LoginOrSignUpResultModel loginModel =
             LoginOrSignUpResultModel.fromJson(response.data);
         if (image != null) {
-          final Either<Failure, String>
+          final Either<AppError, String>
           result = await firebaseSharedService.uploadImage(
             fullPath:
                 "${ServerEndPoints.userImageEndPoint}/${loginModel.createdId}/${ServerEndPoints.userImageFolder}",
@@ -114,7 +115,7 @@ class CreateAccountRemoteDataSourceImplementation
           );
 
           return await result.fold(
-            (Failure failure) => throw FailureMapper.toException(failure),
+            (AppError failure) => Left(FailureMapper.fromObject(failure)),
             (String imageUrl) async {
               await _createDocumentUser(
                 accessToken: loginModel.accessToken,
@@ -136,7 +137,7 @@ class CreateAccountRemoteDataSourceImplementation
                 cancelToken: cancelToken,
               );
 
-              return loginModel;
+              return Right(loginModel);
             },
           );
         } else {
@@ -160,7 +161,7 @@ class CreateAccountRemoteDataSourceImplementation
             cancelToken: cancelToken,
           );
 
-          return loginModel;
+          return Right(loginModel);
         }
       },
     );

@@ -24,7 +24,7 @@ class CreateBrandRemoteDataSourceImplementation
     required File coverImage,
     required CancelToken cancelToken,
   }) async {
-    final Either<Failure, LoginOrSignUpResultModel> result =
+    final Either<AppError, LoginOrSignUpResultModel> result =
         await createBrandHelper.createBrand(
           brandModel: brandModel,
           password: password,
@@ -34,7 +34,7 @@ class CreateBrandRemoteDataSourceImplementation
         );
 
     return result.fold(
-      (Failure failure) => /*throw FailureMapper.toException(failure)*/ throw Exception(),
+      (AppError failure) => /*throw FailureMapper.toException(failure)*/ throw Exception(),
       (LoginOrSignUpResultModel loginOrSignUpResultModel) =>
           loginOrSignUpResultModel,
     );

@@ -30,18 +30,18 @@ class ResetPasswordCubit extends Cubit<ResetPasswordStates> {
   Future<void> sendResetPasswordMessage({required String email}) async {
     cancelToken = CancelToken();
 
-    final Either<Failure, bool> result = await AppConstants.secureStorageHelper
+    final Either<AppError, bool> result = await AppConstants.secureStorageHelper
         .containsKey(
           key: AppConstants.secureStorageHelper.refreshTokenEndPoint,
         );
 
-    result.fold((Failure failure) {}, (bool isKeyStored) {});
+    result.fold((AppError failure) {}, (bool isKeyStored) {});
 
-    final Either<Failure, Unit> sending = await sendResetPasswordEmailUseCase
+    final Either<AppError, Unit> sending = await sendResetPasswordEmailUseCase
         .call(email: email, cancelToken: cancelToken!);
 
     sending.fold(
-      (Failure failure) {
+      (AppError failure) {
         showToast(text: failure.message, state: ToastStates.error);
         emit(state.copyWith(startLoading: false));
       },

@@ -1,12 +1,11 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/failures/failure_abstract_class.dart';
+import 'package:shopping/user/core/error/app_error.dart';
 import 'package:shopping/user/features/edit_profile/data/data_source/edit_profile_remote_data_source_implementation.dart';
 import 'package:shopping/user/features/edit_profile/data/model/edit_profile_model.dart';
 import 'package:shopping/user/features/edit_profile/domain/entity/edit_profile_entity.dart';
 import 'package:shopping/user/features/edit_profile/domain/repository_abstraction/edit_profile_repository_abstraction.dart';
 
-import '../../../../core/failures/failure_mapper.dart';
 import '../data_source/edit_profile_remote_data_source_abstraction.dart';
 
 class EditProfileRepositoryImplementation
@@ -19,29 +18,24 @@ class EditProfileRepositoryImplementation
   });
 
   @override
-  Future<Either<Failure, String?>> submitEdit({
+  Future<Either<AppError, String?>> submitEdit({
     required EditProfileEntity editProfileEntity,
     required EditImageStatus image,
     required CancelToken cancelToken,
-  }) async {
-    try {
-      final String? result = await editProfileRemoteDataSourceAbstraction
-          .submitEdit(
-            editProfileModel: EditProfileModel(
-              firstname: editProfileEntity.firstname,
-              lastname: editProfileEntity.lastname,
-              countryCode: editProfileEntity.countryCode,
-              countryKey: editProfileEntity.countryKey,
-              phone: editProfileEntity.phone,
-              pin: editProfileEntity.pin,
-              id: editProfileEntity.id,
-            ),
-            image: image,
-            cancelToken: cancelToken,
-          );
-      return Right(result);
-    } catch (e, st) {
-      return Left(FailureMapper.fromObject(e, st));
-    }
+  }) {
+    return editProfileRemoteDataSourceAbstraction
+        .submitEdit(
+          editProfileModel: EditProfileModel(
+            firstname: editProfileEntity.firstname,
+            lastname: editProfileEntity.lastname,
+            countryCode: editProfileEntity.countryCode,
+            countryKey: editProfileEntity.countryKey,
+            phone: editProfileEntity.phone,
+            pin: editProfileEntity.pin,
+            id: editProfileEntity.id,
+          ),
+          image: image,
+          cancelToken: cancelToken,
+        );
   }
 }

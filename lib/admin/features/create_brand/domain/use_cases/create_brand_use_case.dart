@@ -13,7 +13,7 @@ class CreateBrandUseCase {
 
   const CreateBrandUseCase({required this.repositoryAbstraction});
 
-  Future<Either<Failure, LoginOrSignUpResultModel>> call({
+  Future<Either<AppError, LoginOrSignUpResultModel>> call({
     required BrandEntity brandEntity,
     required String password,
     required File mainImage,

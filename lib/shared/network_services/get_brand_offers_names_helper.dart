@@ -11,7 +11,7 @@ class GetBrandOffersNamesHelper {
   final DioHelper dioHelper;
   const GetBrandOffersNamesHelper({required this.dioHelper});
 
-  Future<Either<Failure, List<String>>> getBrandOffersNames({
+  Future<Either<AppError, List<String>>> getBrandOffersNames({
     required String? accessToken,
     required String partitionId,
     required String brandId,

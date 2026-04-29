@@ -11,7 +11,7 @@ class SubmitProductUseCase {
   final SubmitProductRepositoryAbstraction repositoryAbstraction;
   const SubmitProductUseCase({required this.repositoryAbstraction});
 
-  Future<Either<Failure, Unit>> call({
+  Future<Either<AppError, Unit>> call({
     required ProductEntity productEntity,
     required List<File> images,
     required CancelToken cancelToken,

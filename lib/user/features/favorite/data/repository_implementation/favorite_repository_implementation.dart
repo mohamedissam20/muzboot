@@ -1,10 +1,9 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:shopping/user/core/error/app_error.dart';
 import 'package:shopping/user/features/favorite/data/data_source/favorite_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/favorite/domain/repository_abstraction/favorite_repository_abstraction.dart';
 
-import '../../../../core/failures/failure_abstract_class.dart';
-import '../../../../core/failures/failure_mapper.dart';
 import '../../../../core/features/item/domain/entities/abstract_classes/address_headers_abstract_class.dart';
 import '../../../../core/features/item/domain/entities/offer_entities/offer_address_headers_entity.dart';
 import '../../../../core/features/item/data/models/offers_models/offer_address_headers_model.dart';
@@ -21,65 +20,46 @@ class FavoriteRepositoryImplementation
   });
 
   @override
-  Future<Either<Failure, Unit>> deleteFakeLike({
+  Future<Either<AppError, Unit>> deleteFakeLike({
     required String userId,
     required AddressHeadersAbstractClass addressHeaders,
     required CancelToken cancelToken,
-  }) async {
-    try {
-      final Unit result = await remoteDataSourceAbstraction.deleteFakeLike(
-        userId: userId,
-        addressHeaders: addressHeaders,
-        cancelToken: cancelToken,
-      );
-      return Right(result);
-    } catch (e, st) {
-      return Left(FailureMapper.fromObject(e, st));
-    }
+  }) {
+    return remoteDataSourceAbstraction.deleteFakeLike(
+      userId: userId,
+      addressHeaders: addressHeaders,
+      cancelToken: cancelToken,
+    );
   }
 
   @override
-  Future<Either<Failure, OfferWithRealProductsValues>> getOffer({
+  Future<Either<AppError, OfferWithRealProductsValues>> getOffer({
     required OfferAddressHeadersEntity offerAddressHeadersEntity,
     required CancelToken cancelToken,
-  }) async {
-    try {
-      final OfferWithRealProductsValues result =
-          await remoteDataSourceAbstraction.getOffer(
-            offerAddressHeadersModel: OfferAddressHeadersModel(
-              offerPartition: offerAddressHeadersEntity.offerPartition,
-              offerBrand: offerAddressHeadersEntity.offerBrand,
-              offerId: offerAddressHeadersEntity.offerId,
-            ),
-            cancelToken: cancelToken,
-          );
-
-      return Right(result);
-    } catch (e, st) {
-      return Left(FailureMapper.fromObject(e, st));
-    }
+  }) {
+    return remoteDataSourceAbstraction.getOffer(
+      offerAddressHeadersModel: OfferAddressHeadersModel(
+        offerPartition: offerAddressHeadersEntity.offerPartition,
+        offerBrand: offerAddressHeadersEntity.offerBrand,
+        offerId: offerAddressHeadersEntity.offerId,
+      ),
+      cancelToken: cancelToken,
+    );
   }
 
   @override
-  Future<Either<Failure, ProductWithRealValues>> getProduct({
+  Future<Either<AppError, ProductWithRealValues>> getProduct({
     required ProductAddressHeadersEntity productAddressHeadersEntity,
     required CancelToken cancelToken,
-  }) async {
-    try {
-      final ProductWithRealValues result = await remoteDataSourceAbstraction
-          .getProduct(
-            productAddressHeadersModel: ProductAddressHeadersModel(
-              productPartition: productAddressHeadersEntity.productPartition,
-              productBrand: productAddressHeadersEntity.productBrand,
-              productCategory: productAddressHeadersEntity.productCategory,
-              productId: productAddressHeadersEntity.productId,
-            ),
-            cancelToken: cancelToken,
-          );
-
-      return Right(result);
-    } catch (e, st) {
-      return Left(FailureMapper.fromObject(e, st));
-    }
+  }) {
+    return remoteDataSourceAbstraction.getProduct(
+      productAddressHeadersModel: ProductAddressHeadersModel(
+        productPartition: productAddressHeadersEntity.productPartition,
+        productBrand: productAddressHeadersEntity.productBrand,
+        productCategory: productAddressHeadersEntity.productCategory,
+        productId: productAddressHeadersEntity.productId,
+      ),
+      cancelToken: cancelToken,
+    );
   }
 }

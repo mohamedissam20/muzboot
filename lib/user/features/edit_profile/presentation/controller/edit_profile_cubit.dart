@@ -214,7 +214,7 @@ class EditProfileCubit extends Cubit<EditProfileStates> {
       emit(state.copyWith(startLoading: true));
 
       submitEditCancelToken = CancelToken();
-      final Either<Failure, String?> result = await submitEditUseCase.call(
+      final Either<AppError, String?> result = await submitEditUseCase.call(
         editProfileEntity: EditProfileEntity(
           firstname: firstnameFormFieldCubit.controller.text.trim(),
           lastname: lastnameFormFieldCubit.controller.text.trim(),
@@ -241,7 +241,7 @@ class EditProfileCubit extends Cubit<EditProfileStates> {
       );
 
       result.fold(
-        (Failure failure) {
+        (AppError failure) {
           emit(state.copyWith(startLoading: false));
           showToast(text: failure.message, state: ToastStates.error);
         },

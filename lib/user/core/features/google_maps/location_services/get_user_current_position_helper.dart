@@ -1,7 +1,7 @@
+import 'package:shopping/user/core/error/app_error.dart';
 import 'package:shopping/user/core/services/local/permission_handler.dart';
 import 'package:dartz/dartz.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:shopping/user/core/failures/failure_abstract_class.dart';
 import 'location_helper.dart';
 
 class GetUserCurrentPositionHelper {
@@ -12,18 +12,18 @@ class GetUserCurrentPositionHelper {
     required this.locationHelper,
   });
 
-  Future<Either<Failure, Position>>
+  Future<Either<AppError, Position>>
   theMainMethodForGettingUserCurrentPosition() async {
-    final Either<Failure, Unit> grantedResult = await permissionHandler
+    final Either<AppError, Unit> grantedResult = await permissionHandler
         .requestPermission(type: AppPermissionType.location);
 
-    return await grantedResult.fold((Failure failure) => Left(failure), (
+    return await grantedResult.fold((AppError failure) => Left(failure), (
       _,
     ) async {
-      final Either<Failure, Position> currentPositionResult =
+      final Either<AppError, Position> currentPositionResult =
           await locationHelper.getCurrentUserLocation();
       return currentPositionResult.fold(
-        (Failure failure) => Left(failure),
+        (AppError failure) => Left(failure),
         (Position position) => Right(position),
       );
     });

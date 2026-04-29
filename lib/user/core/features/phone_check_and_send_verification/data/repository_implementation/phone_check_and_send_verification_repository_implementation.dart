@@ -1,8 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:shopping/user/core/error/app_error.dart';
 
-import '../../../../failures/failure_abstract_class.dart';
-import '../../../../failures/failure_mapper.dart';
 import '../../domain/repository_abstraction/phone_check_and_send_verification_repository_abstraction.dart';
 import '../data_source/phone_check_and_send_verification_remote_data_source_abstraction.dart';
 
@@ -16,37 +15,26 @@ class PhoneCheckAndSendVerificationRepositoryImplementation
   });
 
   @override
-  Future<Either<Failure, bool>> checkPhoneExistence({
+  Future<Either<AppError, bool>> checkPhoneExistence({
     required String fullPhoneNumberWithPlusAndCountryKey,
     required CancelToken cancelToken,
-  }) async {
-    try {
-      final bool result = await remoteDataSourceAbstraction.checkPhoneExistence(
-        fullPhoneNumberWithPlusAndCountryKey:
-            fullPhoneNumberWithPlusAndCountryKey,
-        cancelToken: cancelToken,
-      );
-      return Right(result);
-    } catch (e, st) {
-      return Left(FailureMapper.fromObject(e, st));
-    }
+  }) {
+    return remoteDataSourceAbstraction.checkPhoneExistence(
+      fullPhoneNumberWithPlusAndCountryKey:
+          fullPhoneNumberWithPlusAndCountryKey,
+      cancelToken: cancelToken,
+    );
   }
 
   @override
-  Future<Either<Failure, String>> sendPhoneVerification({
+  Future<Either<AppError, String>> sendPhoneVerification({
     required String fullPhoneNumberWithPlusAndCountryKey,
     required CancelToken cancelToken,
-  }) async {
-    try {
-      final String result = await remoteDataSourceAbstraction
-          .sendPhoneVerification(
-            fullPhoneNumberWithPlusAndCountryKey:
-                fullPhoneNumberWithPlusAndCountryKey,
-            cancelToken: cancelToken,
-          );
-      return Right(result);
-    } catch (e, st) {
-      return Left(FailureMapper.fromObject(e, st));
-    }
+  }) {
+    return remoteDataSourceAbstraction.sendPhoneVerification(
+      fullPhoneNumberWithPlusAndCountryKey:
+          fullPhoneNumberWithPlusAndCountryKey,
+      cancelToken: cancelToken,
+    );
   }
 }

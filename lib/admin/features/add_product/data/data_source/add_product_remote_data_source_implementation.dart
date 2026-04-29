@@ -23,7 +23,7 @@ class AddProductRemoteDataSourceImplementation
     required List<File> images,
     required CancelToken cancelToken,
   }) async {
-    final Either<Failure, Unit> result = await submitProductHelper
+    final Either<AppError, Unit> result = await submitProductHelper
         .submitProduct(
           accessToken: null,
           productModel: productModel,
@@ -32,7 +32,7 @@ class AddProductRemoteDataSourceImplementation
         );
 
     return result.fold(
-      (Failure failure) => /*throw FailureMapper.toException(failure)*/ throw Exception("Failed to submit product: ${failure.message}"),
+      (AppError failure) => /*throw FailureMapper.toException(failure)*/ throw Exception("Failed to submit product: ${failure.message}"),
       (_) => unit,
     );
   }

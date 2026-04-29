@@ -19,7 +19,7 @@ class CreateBrandRepositoryImplementation
   });
 
   @override
-  Future<Either<Failure, LoginOrSignUpResultModel>> createBrand({
+  Future<Either<AppError, LoginOrSignUpResultModel>> createBrand({
     required BrandEntity brandEntity,
     required String password,
     required File mainImage,

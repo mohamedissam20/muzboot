@@ -3,13 +3,13 @@ import 'dart:collection';
 
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:shopping/user/core/error/app_error.dart';
 import 'package:shopping/user/features/authentication/remind_me/data/models/refresh_token_result_model.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/secure_api_keys.dart';
 
+import '../../failures/network_failures/network_failures.dart';
 import '../../utils/app_constants.dart';
-import '../../failures/dio_failures.dart';
-import '../../failures/failure_abstract_class.dart';
 import '../../failures/failure_mapper.dart';
 import '../local/secure_storage_helper.dart';
 import '../../components/toast.dart';
@@ -85,7 +85,7 @@ class ExpiredTokenInterceptor extends Interceptor {
         "refresh_token": AppConstants.refreshToken!,
       };
 
-      final Either<Failure, Response> result = await DioHelper(dio: dio).post(
+      final Either<AppError, Response> result = await DioHelper(dio: dio).postAppError(
         url: "https://securetoken.googleapis.com/v1/token",
         data: data,
         queryParameters: {"key": SecureApiKeys.wepApiKey},
@@ -158,7 +158,7 @@ class ExpiredTokenInterceptor extends Interceptor {
     }
   }
 
-  void _rejectAllWithFailure(Failure failure) {
+  void _rejectAllWithFailure(AppError failure) {
     while (_pending.isNotEmpty) {
       final p = _pending.removeFirst();
       p.completer.completeError(
@@ -168,7 +168,7 @@ class ExpiredTokenInterceptor extends Interceptor {
   }
 
   DioException _asDioFailure(
-    Failure failure,
+    AppError failure,
     RequestOptions requestOptions,
     Response? response,
   ) {

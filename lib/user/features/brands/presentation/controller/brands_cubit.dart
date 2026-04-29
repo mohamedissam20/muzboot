@@ -35,14 +35,14 @@ class BrandsCubit extends Cubit<BrandsStates> {
     getBrandsCancelToken?.cancel();
     getBrandsCancelToken = CancelToken();
 
-    final Either<Failure, List<BrandEntity>> getBrandsResult =
+    final Either<AppError, List<BrandEntity>> getBrandsResult =
         await getBrandsUseCase.call(
           partitionId: partitionEntity.partitionId,
           cancelToken: getBrandsCancelToken!,
         );
 
     return await getBrandsResult.fold(
-      (Failure failure) {
+      (AppError failure) {
         return emit(
           state.copyWith(loadingState: FailureLoading(failure.message)),
         );

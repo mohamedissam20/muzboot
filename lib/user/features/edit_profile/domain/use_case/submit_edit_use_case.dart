@@ -10,7 +10,7 @@ class SubmitEditUseCase {
   final EditProfileRepositoryAbstraction repositoryAbstraction;
   const SubmitEditUseCase({required this.repositoryAbstraction});
 
-  Future<Either<Failure, String?>> call({
+  Future<Either<AppError, String?>> call({
     required EditProfileEntity editProfileEntity,
     required EditImageStatus image,
     required CancelToken cancelToken,

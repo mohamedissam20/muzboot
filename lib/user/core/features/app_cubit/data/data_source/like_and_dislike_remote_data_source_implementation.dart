@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:shopping/user/core/error/app_error.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/features/app_cubit/data/data_source/like_and_dislike_remote_data_source_abstraction.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_model.dart';
@@ -20,7 +21,7 @@ class LikeAndDislikeRemoteDataSourceImplementation
   const LikeAndDislikeRemoteDataSourceImplementation({required this.dioHelper});
 
   @override
-  Future<Unit> like({
+  Future<Either<AppError,Unit>> like({
     required String userId,
     required RealValuesAbstractClass item,
     required CancelToken cancelToken,
@@ -67,7 +68,7 @@ class LikeAndDislikeRemoteDataSourceImplementation
       };
     }
 
-    final result = await dioHelper.post(
+    final result = await dioHelper.postAppError(
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId/${ServerEndPoints.likesCollection}",
       data: data,
@@ -77,13 +78,13 @@ class LikeAndDislikeRemoteDataSourceImplementation
     );
 
     return result.fold(
-      (failure) => throw FailureMapper.toException(failure),
-      (_) => unit,
+      (failure) => Left(FailureMapper.fromObject(failure)),
+      (_) => Right(unit),
     );
   }
 
   @override
-  Future<Unit> unlike({
+  Future<Either<AppError,Unit>> unlike({
     required String userId,
     required RealValuesAbstractClass item,
     required CancelToken cancelToken,
@@ -96,7 +97,7 @@ class LikeAndDislikeRemoteDataSourceImplementation
       itemId = item.offerId;
     }
 
-    final result = await dioHelper.delete(
+    final result = await dioHelper.deleteAppError(
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId/${ServerEndPoints.likesCollection}/$itemId",
       accessToken: UserAccessToken(),
@@ -104,8 +105,8 @@ class LikeAndDislikeRemoteDataSourceImplementation
     );
 
     return result.fold(
-      (failure) => throw FailureMapper.toException(failure),
-      (_) => unit,
+      (failure) => Left( FailureMapper.fromObject(failure)),
+      (_) => Right(unit),
     );
   }
 }

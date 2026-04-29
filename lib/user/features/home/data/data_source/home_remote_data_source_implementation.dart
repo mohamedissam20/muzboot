@@ -64,8 +64,6 @@ class HomeRemoteDataSourceImplementation
               cancelToken: ct,
             );
 
-            if (offerWithReal == null) return null;
-
             return BannersWithRealOfferValues(
               bannerImage: banner.bannerImage,
               bannerOffer: offerWithReal,
@@ -155,8 +153,6 @@ class HomeRemoteDataSourceImplementation
                 productId: header.productId,
                 cancelToken: ct,
               );
-
-              if (productModel == null) return null;
 
               return ProductWithRealValues(productEntity: productModel);
             }

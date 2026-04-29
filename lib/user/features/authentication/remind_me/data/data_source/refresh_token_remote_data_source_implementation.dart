@@ -1,3 +1,4 @@
+import 'package:shopping/user/core/error/app_error.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure_abstract_class.dart';
@@ -14,7 +15,7 @@ class RefreshTokenRemoteDataSourceImplementation
   RefreshTokenRemoteDataSourceImplementation({required this.dioHelper});
 
   @override
-  Future<RefreshTokenResultModel> refreshToken({
+  Future<Either<AppError, RefreshTokenResultModel>> refreshToken({
     required String refreshToken,
     required CancelToken cancelToken,
   }) async {
@@ -23,7 +24,7 @@ class RefreshTokenRemoteDataSourceImplementation
       "refresh_token": refreshToken,
     };
 
-    final Either<Failure, Response> result = await dioHelper.post(
+    final Either<AppError, Response> result = await dioHelper.postAppError(
       url: "https://securetoken.googleapis.com/v1/token",
       data: data,
       queryParameters: {"key": SecureApiKeys.wepApiKey},
@@ -35,7 +36,7 @@ class RefreshTokenRemoteDataSourceImplementation
     );
 
     return result.fold(
-      (Failure failure) => throw FailureMapper.toException(failure),
+      (AppError failure) => return Left(FailureMapper.fromObject(failure)),
       (Response response) => RefreshTokenResultModel.fromJson(response.data),
     );
   }

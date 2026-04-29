@@ -82,7 +82,7 @@ class AddProductCubit extends Cubit<AddProductStates> {
     getCategoriesCancelToken?.cancel();
     getCategoriesCancelToken = CancelToken();
 
-    final Either<Failure, List<CategoryEntity>> getCategoriesResult =
+    final Either<AppError, List<CategoryEntity>> getCategoriesResult =
         await getCategoriesUseCase.call(
           partitionId: itemsScreenParametersEntity.partitionId,
           brandId: itemsScreenParametersEntity.brandEntity.brandName,
@@ -138,12 +138,12 @@ class AddProductCubit extends Cubit<AddProductStates> {
 
   Future<void> getImage({required ImageSource imageSource}) async {
     final GetImagesHelper getImagesHelper = admin_di.sl<GetImagesHelper>();
-    final Either<Failure, File> result = await getImagesHelper.getImage(
+    final Either<AppError, File> result = await getImagesHelper.getImage(
       imageSource: imageSource,
     );
 
     return result.fold(
-      (Failure failure) {
+      (AppError failure) {
         if (failure is CancelImageFailure) {
           return;
         } else if (failure is CameraPermissionFailure) {
@@ -678,7 +678,7 @@ class AddProductCubit extends Cubit<AddProductStates> {
         productMaxPieces: state.enableMaxPieces ? maxPieces : null,
       );
 
-      final Either<Failure, Unit> submitResult = await submitProductUseCase
+      final Either<AppError, Unit> submitResult = await submitProductUseCase
           .call(
             productEntity: tempProductEntity,
             images: state.croppedImages,
@@ -686,7 +686,7 @@ class AddProductCubit extends Cubit<AddProductStates> {
           );
 
       submitResult.fold(
-        (Failure failure) {
+        (AppError failure) {
           showToast(text: failure.message, state: ToastStates.error);
           emit(state.copyWith(submitting: false));
         },

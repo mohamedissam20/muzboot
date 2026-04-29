@@ -6,23 +6,17 @@ import 'package:shopping/user/core/features/user_data/data/models/user_model.dar
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/secure_api_keys.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
-import '../../../../failures/failure_abstract_class.dart';
+import '../../../../error/app_error.dart';
 import '../../../../failures/failure_mapper.dart';
 import 'email_check_and_send_verification_remote_data_source_abstraction.dart';
 
-class EmailCheckAndSendVerificationRemoteDataSourceImplementation
-    extends EmailCheckAndSendVerificationRemoteDataSourceAbstraction {
+class EmailCheckAndSendVerificationRemoteDataSourceImplementation extends EmailCheckAndSendVerificationRemoteDataSourceAbstraction {
   final DioHelper dioHelper;
 
-  EmailCheckAndSendVerificationRemoteDataSourceImplementation({
-    required this.dioHelper,
-  });
+  EmailCheckAndSendVerificationRemoteDataSourceImplementation({required this.dioHelper});
 
   @override
-  Future<bool> checkEmailExistence({
-    required String email,
-    required CancelToken cancelToken,
-  }) async {
+  Future<Either<AppError, bool>> checkEmailExistence({required String email, required CancelToken cancelToken}) async {
     final Map<String, dynamic> data = {
       "structuredQuery": {
         "from": [
@@ -37,32 +31,21 @@ class EmailCheckAndSendVerificationRemoteDataSourceImplementation
         },
       },
     };
-    final Either<Failure, Response> result = await dioHelper.post(
-      url:
-          "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents:runQuery",
-      data: data,
-      accessToken: NoAccessToken(),
-      cancelToken: cancelToken,
-    );
+    final Either<AppError, Response> result = await dioHelper.postAppError(url: "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents:runQuery", data: data, accessToken: NoAccessToken(), cancelToken: cancelToken);
 
-    return result.fold((failure) => throw FailureMapper.toException(failure), (
-      response,
-    ) {
+    return result.fold((failure) => Left(FailureMapper.fromObject(failure)), (response) {
       final dataList = response.data as List<dynamic>? ?? [];
 
       final bool exists = dataList.any((e) {
         return e is Map<String, dynamic> && e.containsKey('document');
       });
 
-      return exists;
+      return Right(exists);
     });
   }
 
   @override
-  Future<String> sendEmailVerification({
-    required String email,
-    required CancelToken cancelToken,
-  }) async {
+  Future<Either<AppError, String>> sendEmailVerification({required String email, required CancelToken cancelToken}) async {
     final String subject = 'verify your account';
     final String name = "trz";
     final String serviceId = 'service_sdhe0vx';
@@ -74,50 +57,24 @@ class EmailCheckAndSendVerificationRemoteDataSourceImplementation
       "service_id": serviceId,
       "template_id": templateId,
       "user_id": publicKey,
-      "template_params": {
-        'my_name': name,
-        "to_email": email,
-        "message": smsCode,
-        "subject": subject,
-      },
+      "template_params": {'my_name': name, "to_email": email, "message": smsCode, "subject": subject},
     };
 
-    final Either<Failure, Response> result = await dioHelper.post(
-      url: "https://api.emailjs.com/api/v1.0/email/send",
-      data: data,
-      accessToken: NoAccessToken(),
-      cancelToken: cancelToken,
-    );
+    final Either<AppError, Response> result = await dioHelper.postAppError(url: "https://api.emailjs.com/api/v1.0/email/send", data: data, accessToken: NoAccessToken(), cancelToken: cancelToken);
 
-    return result.fold((failure) => throw FailureMapper.toException(failure), (
-      response,
-    ) {
-      return smsCode;
+    return result.fold((failure) => Left(FailureMapper.fromObject(failure)), (response) {
+      return Right(smsCode);
     });
   }
 
   @override
-  Future<Unit> sendResetPasswordEmail({
-    required String email,
-    required CancelToken cancelToken,
-  }) async {
-    final Map<String, dynamic> data = {
-      "requestType": "PASSWORD_RESET",
-      "email": email,
-    };
+  Future<Either<AppError, Unit>> sendResetPasswordEmail({required String email, required CancelToken cancelToken}) async {
+    final Map<String, dynamic> data = {"requestType": "PASSWORD_RESET", "email": email};
 
-    final Either<Failure, Response> result = await dioHelper.post(
-      url: "https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode",
-      data: data,
-      queryParameters: {"key": SecureApiKeys.wepApiKey},
-      accessToken: NoAccessToken(),
-      cancelToken: cancelToken,
-    );
+    final Either<AppError, Response> result = await dioHelper.postAppError(url: "https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode", data: data, queryParameters: {"key": SecureApiKeys.wepApiKey}, accessToken: NoAccessToken(), cancelToken: cancelToken);
 
-    return result.fold((failure) => throw FailureMapper.toException(failure), (
-      response,
-    ) {
-      return unit;
+    return result.fold((failure) => Left(FailureMapper.fromObject(failure)), (response) {
+      return Right(unit);
     });
   }
 }

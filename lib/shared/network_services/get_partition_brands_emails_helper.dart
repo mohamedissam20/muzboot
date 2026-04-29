@@ -12,7 +12,7 @@ class GetPartitionBrandsEmailsHelper {
   final DioHelper dioHelper;
   const GetPartitionBrandsEmailsHelper({required this.dioHelper});
 
-  Future<Either<Failure, List<String>>> getPartitionBrandsEmails({
+  Future<Either<AppError, List<String>>> getPartitionBrandsEmails({
     required String partitionId,
     required CancelToken cancelToken,
   }) async {

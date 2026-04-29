@@ -1,14 +1,12 @@
+import 'package:shopping/user/core/error/app_error.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/failures/failure_abstract_class.dart';
-import 'package:shopping/user/core/failures/failure_mapper.dart';
 import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/address_headers_abstract_class.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_address_headers_entity.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_address_headers_model.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/product_address_headers_entity.dart';
 import 'package:shopping/user/core/features/item/data/models/product_models/product_address_headers_model.dart';
 import 'package:shopping/user/core/features/user_data/domain/emtities/user_entity.dart';
-import 'package:shopping/user/core/features/user_data/data/models/user_model.dart';
 
 import '../../domain/repository_abstraction/get_user_data_repository_abstraction.dart';
 import '../data_source/get_user_data_remote_data_source_abstraction.dart';
@@ -21,18 +19,19 @@ class GetUserDataRepositoryImplementation
   });
 
   @override
-  Future<Either<Failure, UserEntity>> getUser({
+  Future<Either<AppError, UserEntity>> getUser({
     required String accessToken,
     required String userId,
     required CancelToken cancelToken,
   }) async {
-    try {
-      final UserModel result = await remoteDataSourceAbstraction.getUser(
-        accessToken: accessToken,
-        userId: userId,
-        cancelToken: cancelToken,
-      );
-      return Right(
+    final result = await remoteDataSourceAbstraction.getUser(
+      accessToken: accessToken,
+      userId: userId,
+      cancelToken: cancelToken,
+    );
+    return result.fold(
+      (error) => Left(error),
+      (result) => Right(
         UserEntity(
           firstname: result.firstname,
           lastname: result.lastname,
@@ -47,50 +46,48 @@ class GetUserDataRepositoryImplementation
           countryKey: result.countryKey,
           countryCode: result.countryCode,
         ),
-      );
-    } catch (e, st) {
-      return Left(FailureMapper.fromObject(e, st));
-    }
+      ),
+    );
   }
 
   @override
-  Future<Either<Failure, List<AddressHeadersAbstractClass>>> getLikes({
+  Future<Either<AppError, List<AddressHeadersAbstractClass>>> getLikes({
     required String accessToken,
     required String userId,
     required CancelToken cancelToken,
   }) async {
-    try {
-      final List<AddressHeadersAbstractClass> result =
-          await remoteDataSourceAbstraction.getLikes(
-            accessToken: accessToken,
-            userId: userId,
-            cancelToken: cancelToken,
-          );
+    final result = await remoteDataSourceAbstraction.getLikes(
+      accessToken: accessToken,
+      userId: userId,
+      cancelToken: cancelToken,
+    );
 
-      final List<AddressHeadersAbstractClass> finalResult = result.map((
-        element,
-      ) {
-        if (element is ProductAddressHeadersModel) {
-          return ProductAddressHeadersEntity(
-            productPartition: element.productPartition,
-            productBrand: element.productBrand,
-            productCategory: element.productCategory,
-            productId: element.productId,
-          );
-        } else if (element is OfferAddressHeadersModel) {
-          return OfferAddressHeadersEntity(
-            offerPartition: element.offerPartition,
-            offerBrand: element.offerBrand,
-            offerId: element.offerId,
-          );
-        } else {
-          throw ArgumentError('Unknown element type: ${element.runtimeType}');
-        }
-      }).toList();
+    return result.fold(
+      (error) => Left(error),
+      (result) {
+        final List<AddressHeadersAbstractClass> finalResult = result.map((
+          element,
+        ) {
+          if (element is ProductAddressHeadersModel) {
+            return ProductAddressHeadersEntity(
+              productPartition: element.productPartition,
+              productBrand: element.productBrand,
+              productCategory: element.productCategory,
+              productId: element.productId,
+            );
+          } else if (element is OfferAddressHeadersModel) {
+            return OfferAddressHeadersEntity(
+              offerPartition: element.offerPartition,
+              offerBrand: element.offerBrand,
+              offerId: element.offerId,
+            );
+          } else {
+            throw ArgumentError('Unknown element type: ${element.runtimeType}');
+          }
+        }).toList();
 
-      return Right(finalResult);
-    } catch (e, st) {
-      return Left(FailureMapper.fromObject(e, st));
-    }
+        return Right(finalResult);
+      },
+    );
   }
 }

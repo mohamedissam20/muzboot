@@ -1,3 +1,4 @@
+import 'package:shopping/user/core/error/app_error.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure_abstract_class.dart';
@@ -13,22 +14,18 @@ class RefreshTokenRepoImplementation implements RefreshTokenRepoAbstraction {
   RefreshTokenRepoImplementation({required this.remoteDataSourceAbstraction});
 
   @override
-  Future<Either<Failure, RefreshTokenResultEntity>> refreshToken({
+  Future<Either<AppError, RefreshTokenResultEntity>> refreshToken({
     required String refreshToken,
     required CancelToken cancelToken,
   }) async {
-    try {
-      final RefreshTokenResultModel result = await remoteDataSourceAbstraction
+    final result = await remoteDataSourceAbstraction
           .refreshToken(refreshToken: refreshToken, cancelToken: cancelToken);
-
-      return Right(
-        RefreshTokenResultEntity(
+    return result.fold(
+      (error) => Left(error),
+      (result) => Right(RefreshTokenResultEntity(
           accessToken: result.accessToken,
           userId: result.userId,
-        ),
-      );
-    } catch (e, st) {
-      return Left(FailureMapper.fromObject(e, st));
-    }
+        ),),
+    );
   }
 }

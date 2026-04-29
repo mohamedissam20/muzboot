@@ -76,7 +76,7 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
     return super.close();
   }
 
-  BrandItemsStates failState(Failure failure) {
+  BrandItemsStates failState(AppError failure) {
     return state.copyWith(loadingState: FailureLoading(failure.message));
   }
 

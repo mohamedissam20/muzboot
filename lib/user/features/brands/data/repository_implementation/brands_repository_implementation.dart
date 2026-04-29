@@ -1,10 +1,9 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/failures/failure_abstract_class.dart';
+import 'package:shopping/user/core/error/app_error.dart';
 import 'package:shopping/user/features/brands/domain/entities/brand_entity.dart';
 import 'package:shopping/user/features/brands/domain/repository_abstraction/brands_repository_abstraction.dart';
 
-import '../../../../core/failures/failure_mapper.dart';
 import '../../../home/domain/entities/partition_entity.dart';
 import '../data_source/brands_remote_data_source_abstraction.dart';
 
@@ -15,15 +14,19 @@ class BrandsRepositoryImplementation implements BrandsRepositoryAbstraction {
   });
 
   @override
-  Future<Either<Failure, List<BrandEntity>>> getBrands({
+  Future<Either<AppError, List<BrandEntity>>> getBrands({
     required String partitionId,
     required CancelToken cancelToken,
   }) async {
-    try {
-      final List<BrandEntity> result = await brandsRemoteDataSourceAbstraction
-          .getBrands(partitionId: partitionId, cancelToken: cancelToken);
-      return Right(
-        result
+    final result = await brandsRemoteDataSourceAbstraction.getBrands(
+      partitionId: partitionId,
+      cancelToken: cancelToken,
+    );
+
+    return result.fold(
+      (AppError failure) => Left(failure),
+      (brands) => Right(
+        brands
             .map(
               (brand) => BrandEntity(
                 brandName: brand.brandName,
@@ -55,9 +58,7 @@ class BrandsRepositoryImplementation implements BrandsRepositoryAbstraction {
               ),
             )
             .toList(),
-      );
-    } catch (e, st) {
-      return Left(FailureMapper.fromObject(e, st));
-    }
+      ),
+    );
   }
 }

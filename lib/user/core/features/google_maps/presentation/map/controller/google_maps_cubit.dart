@@ -4,11 +4,12 @@ import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:shopping/user/core/failures/failure_abstract_class.dart';
 import 'package:shopping/user/core/components/toast.dart';
+import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/location_failures/location_failures.dart';
+import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
+import 'package:shopping/user/core/failures/permission_failures/permission_failures.dart';
 import 'dart:math' as math;
-import '../../../../../failures/dio_failures.dart';
-import '../../../../../failures/permission_failure_mapper.dart';
 import '../../../domain/use_cases/get_place_name_use_case.dart';
 import '../../../domain/use_cases/get_user_current_position_use_case.dart';
 import 'google_maps_states.dart';
@@ -141,12 +142,12 @@ class GoogleMapsCubit extends Cubit<GoogleMapsStates> {
   }
 
   Future<void> getCurrentLocation() async {
-    final Either<Failure, Position> result = await getUserCurrentPositionUseCase
-        .call();
+    final Either<AppError, Position> result =
+        await getUserCurrentPositionUseCase.call();
 
     return result.fold(
-      (Failure failure) {
-        if (failure is! CancelTokenFailure) {
+      (AppError failure) {
+        if (failure is! CancelledRequestFailure) {
           if (failure is LocationDisabledFailure) {
             return emit(ShowEnableLocationDialog(previousState: state));
           } else if (failure is LocationPermissionFailure) {
@@ -183,14 +184,14 @@ class GoogleMapsCubit extends Cubit<GoogleMapsStates> {
   Future<void> getPlaceName() async {
     emit(state.copyWith(loadingPlaceName: true));
 
-    final Either<Failure, String> result = await getPlaceNameUseCase.call(
+    final Either<AppError, String> result = await getPlaceNameUseCase.call(
       latLng: currentLocation!,
       currentCancelMoveToken: currentCancelMoveToken!,
     );
 
     return result.fold(
-      (Failure failure) {
-        if (failure is! CancelTokenFailure) {
+      (AppError failure) {
+        if (failure is! CancelledRequestFailure) {
           return emit(
             state.copyWith(
               hintText: failure.message,
@@ -232,13 +233,13 @@ class GoogleMapsCubit extends Cubit<GoogleMapsStates> {
   //     onUpdateLocationCancelToken?.cancel();
   //     onUpdateLocationCancelToken = CancelToken();
 
-  //     final Either<Failure, Unit> settingUserLocationResult =
+  //     final Either<AppError, Unit> settingUserLocationResult =
   //         await onUpdateLocationUseCase.call(
   //           ChosenLocationLatLngAndTextEntity(currentLocation!, state.hintText),
   //         );
 
   //     return settingUserLocationResult.fold(
-  //       (Failure failure) {
+  //       (AppError failure) {
   //         showToast(text: failure.message, state: ToastStates.error);
   //         return emit(state.copyWith(isSettingLocation: false));
   //       },

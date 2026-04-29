@@ -3,8 +3,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:shopping/user/core/failures/dio_failures.dart';
-import 'package:shopping/user/core/failures/failure_abstract_class.dart';
+import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
 import 'package:shopping/user/core/features/google_maps/presentation/search/controller/search_location_states.dart';
 import '../../../domain/entities/searched_location_entity.dart';
 import '../../../domain/use_cases/get_searched_places_use_case.dart';
@@ -43,15 +43,15 @@ class SearchLocationCubit extends Cubit<SearchLocationStates> {
 
     emit(state.copyWith(loadingSearchList: true, searchedPlaces: []));
 
-    final Either<Failure, List<LocationLatLngAndDisplayNameEntity>> result =
+    final Either<AppError, List<LocationLatLngAndDisplayNameEntity>> result =
         await getSearchedPlacesUseCase.call(
           searchText: text,
           cancelToken: cancelToken,
         );
 
     return result.fold(
-      (Failure failure) {
-        if (failure is! CancelTokenFailure) {
+      (AppError failure) {
+        if (failure is! CancelledRequestFailure) {
           emit(
             state.copyWith(
               searchedPlaces: [],

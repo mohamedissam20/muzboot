@@ -277,7 +277,7 @@ class SubmitOfferCubit extends Cubit<SubmitOfferStates> {
         offerEmptyStars: 5,
       );
 
-      final Either<Failure, Unit> submitResult = await submitOfferUseCase.call(
+      final Either<AppError, Unit> submitResult = await submitOfferUseCase.call(
         accessToken: null,
         offerEntity: tempOfferEntity,
         cancelToken: submitOfferCancelToken!,

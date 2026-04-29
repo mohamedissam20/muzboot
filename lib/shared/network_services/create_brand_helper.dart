@@ -22,7 +22,7 @@ class CreateBrandHelper {
     required this.firebaseSharedService,
   });
 
-  Future<Either<Failure, Unit>> _createBrandDocument({
+  Future<Either<AppError, Unit>> _createBrandDocument({
     required String accessToken,
     required BrandModel brandModel,
     required CancelToken cancelToken,
@@ -105,7 +105,7 @@ class CreateBrandHelper {
     return result.fold((failure) => Left(failure), (response) => Right(unit));
   }
 
-  Future<Either<Failure, LoginOrSignUpResultModel>> createBrand({
+  Future<Either<AppError, LoginOrSignUpResultModel>> createBrand({
     required BrandModel brandModel,
     required String password,
     required File image,
@@ -113,7 +113,7 @@ class CreateBrandHelper {
     required CancelToken cancelToken,
   }) async {
     throw UnimplementedError();
-    // final Either<Failure, LoginOrSignUpResultModel> creationResult =
+    // final Either<AppError, LoginOrSignUpResultModel> creationResult =
     //     await firebaseSharedService.signUpWithEmailAndPassword(
     //       email: brandModel.brandEmail,
     //       password: password,
@@ -133,7 +133,7 @@ class CreateBrandHelper {
     //   brandModel = brandModel.copyWith(brandId: loginModel.createdId);
     // }
 
-    // final Either<Failure, String>
+    // final Either<AppError, String>
     // uploadBrandMainImage = await dioHelper.uploadImage(
     //   fullPath:
     //       "${ServerEndPoints.partitionsImagesFolder}/${brandModel.brandPartition.partitionId}/${ServerEndPoints.brandsImagesFolder}/${brandModel.brandId}/${ServerEndPoints.brandMainImageFolder}",
@@ -155,7 +155,7 @@ class CreateBrandHelper {
     //   );
     // }
 
-    // final Either<Failure, String>
+    // final Either<AppError, String>
     // uploadBrandCoverImage = await dioHelper.uploadImage(
     //   fullPath:
     //       "${ServerEndPoints.partitionsImagesFolder}/${brandModel.brandPartition.partitionId}/${ServerEndPoints.brandsImagesFolder}/${brandModel.brandId}/${ServerEndPoints.brandCoverImageFolder}",
@@ -182,14 +182,14 @@ class CreateBrandHelper {
     //   brandCoverImage: brandCoverImageUrl,
     // );
 
-    // final Either<Failure, Unit> createDocBrand = await _createBrandDocument(
+    // final Either<AppError, Unit> createDocBrand = await _createBrandDocument(
     //   accessToken: loginModel.accessToken,
     //   brandModel: brandModel,
     //   cancelToken: cancelToken,
     // );
 
     // return createDocBrand.fold(
-    //   (Failure failure) => Left(failure),
+    //   (AppError failure) => Left(failure),
     //   (_) => Right(loginModel),
     // );
   }

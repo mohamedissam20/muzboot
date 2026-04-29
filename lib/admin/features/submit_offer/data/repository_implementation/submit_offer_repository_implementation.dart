@@ -16,7 +16,7 @@ class SubmitOfferRepositoryImplementation
   });
 
   @override
-  Future<Either<Failure, Unit>> submitOffer({
+  Future<Either<AppError, Unit>> submitOffer({
     required String? accessToken,
     required OfferEntity offerEntity,
     required CancelToken cancelToken,

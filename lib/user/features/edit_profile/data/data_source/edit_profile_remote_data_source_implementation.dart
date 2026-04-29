@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:shopping/user/core/error/app_error.dart';
 import 'package:shopping/user/core/features/user_data/data/models/user_model.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/firebase_helpers.dart';
@@ -9,7 +10,6 @@ import 'package:shopping/user/core/services/remote/server_end_points.dart';
 import 'package:shopping/user/core/utils/firestore_mapper.dart';
 import 'package:shopping/user/features/edit_profile/data/data_source/edit_profile_remote_data_source_abstraction.dart';
 
-import '../../../../core/failures/failure_abstract_class.dart';
 import '../../../../core/failures/failure_mapper.dart';
 import '../model/edit_profile_model.dart';
 
@@ -40,7 +40,7 @@ class EditProfileRemoteDataSourceImplementation
   });
 
   @override
-  Future<String?> submitEdit({
+  Future<Either<AppError, String?>> submitEdit({
     required EditProfileModel editProfileModel,
     required EditImageStatus image,
     required CancelToken cancelToken,
@@ -69,7 +69,7 @@ class EditProfileRemoteDataSourceImplementation
     String? imageUrl;
 
     if (image is NewImage) {
-      final Either<Failure, String>
+      final Either<AppError, String>
       uploadImageResult = await firebaseSharedService.uploadImage(
         fullPath:
             "${ServerEndPoints.userImageEndPoint}/${editProfileModel.id}/${ServerEndPoints.userImageFolder}",
@@ -77,10 +77,10 @@ class EditProfileRemoteDataSourceImplementation
         cancelToken: cancelToken,
       );
       if (uploadImageResult.isLeft()) {
-        final Failure failure = uploadImageResult.swap().getOrElse(
+        final AppError failure = uploadImageResult.swap().getOrElse(
           () => throw Exception(),
         );
-        throw FailureMapper.toException(failure);
+        return Left(failure);
       }
       imageUrl = uploadImageResult.getOrElse(() => "");
       baseFields[UserModel.imageEndPoint] = FirestoreMapper.firestoreValue(
@@ -93,7 +93,7 @@ class EditProfileRemoteDataSourceImplementation
     }
 
     final Map<String, dynamic> data = {"fields": baseFields};
-    final Either<Failure, Response> result = await dioHelper.patch(
+    final Either<AppError, Response> result = await dioHelper.patchAppError(
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/${editProfileModel.id}",
       queryParameters: {
@@ -105,14 +105,14 @@ class EditProfileRemoteDataSourceImplementation
     );
 
     return result.fold(
-      (Failure failure) => throw FailureMapper.toException(failure),
+      (AppError failure) => Left(FailureMapper.fromObject(failure)),
       (Response response) {
         if (image is NewImage) {
-          return imageUrl;
+          return Right(imageUrl);
         } else if (image is OldImage) {
-          return image.oldImage;
+          return Right(image.oldImage);
         } else {
-          return null;
+          return Right(null);
         }
       },
     );

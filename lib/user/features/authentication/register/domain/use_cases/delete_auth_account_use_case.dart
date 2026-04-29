@@ -1,3 +1,4 @@
+import 'package:shopping/user/core/error/app_error.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure_abstract_class.dart';
@@ -7,7 +8,7 @@ class DeleteAuthAccountUseCase {
   final LoginWithEmailAndPasswordRepoAbstraction repoAbstraction;
   DeleteAuthAccountUseCase({required this.repoAbstraction});
 
-  Future<Either<Failure, Unit>> call({
+  Future<Either<AppError, Unit>> call({
     required String accessToken,
     required CancelToken cancelToken,
   }) {

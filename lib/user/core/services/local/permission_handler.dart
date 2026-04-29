@@ -2,11 +2,11 @@ import 'dart:async';
 import 'dart:io';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:dartz/dartz.dart';
-import 'package:flutter/services.dart';
 import 'package:permission_handler/permission_handler.dart' as ph;
-import '../../failures/failure_abstract_class.dart';
-import '../../failures/permission_failure_mapper.dart';
-import '../../failures/unknown_failure.dart';
+import 'package:shopping/user/core/error/app_error.dart';
+
+import '../../failures/failure_mapper.dart';
+import '../../failures/permission_failures/permission_failures.dart';
 
 /// ------------------------------------------------------------
 ///                      ENUM TYPES
@@ -20,7 +20,7 @@ class PermissionHandlerService {
   /// ------------------------------------------------------------
   ///  MAIN PUBLIC METHOD TO REQUEST PERMISSION
   /// ------------------------------------------------------------
-  Future<Either<Failure, Unit>> requestPermission({
+  Future<Either<AppError, Unit>> requestPermission({
     required AppPermissionType type,
   }) async {
     try {
@@ -34,17 +34,15 @@ class PermissionHandlerService {
         case AppPermissionType.gallery:
           return _handleGalleryPermission();
       }
-    } on PlatformException catch (e) {
-      return Left(UnknownFailure("Platform Error: ${e.message}"));
-    } catch (e) {
-      return Left(UnknownFailure("Unexpected Permission Error: $e"));
+    } catch (e, st) {
+      return Left(FailureMapper.fromObject(e, st));
     }
   }
 
   /// ------------------------------------------------------------
   ///  LOCATION PERMISSION (Geolocator) HANDLING
   /// ------------------------------------------------------------
-  Future<Either<Failure, Unit>> _handleLocationPermission() async {
+  Future<Either<AppError, Unit>> _handleLocationPermission() async {
     final ph.Permission permission = ph.Permission.locationWhenInUse;
 
     ph.PermissionStatus status = await permission.status;
@@ -52,28 +50,28 @@ class PermissionHandlerService {
 
     // Permanently denied
     if (status.isPermanentlyDenied) {
-      return Left(LocationPermissionFailure());
+      return Left(LocationPermissionFailure(raw: null, stackTrace: null));
     }
 
     // Ask every time (denied but cannot show rationale and not permanently denied)
     if (status.isDenied && !rationale) {
       final newStatus = await permission.request();
       if (!newStatus.isGranted) {
-        return Left(LocationPermissionFailure());
+        return Left(LocationPermissionFailure(raw: null, stackTrace: null));
       }
       return const Right(unit);
     }
 
     // Rationale (user needs explanation)
     if (rationale) {
-      return Left(LocationPermissionFailure());
+      return Left(LocationPermissionFailure(raw: null, stackTrace: null));
     }
 
     // Normal first-time request
     if (!status.isGranted) {
       final req = await permission.request();
       if (!req.isGranted) {
-        return Left(LocationPermissionFailure());
+        return Left(LocationPermissionFailure(raw: null, stackTrace: null));
       }
     }
 
@@ -84,7 +82,7 @@ class PermissionHandlerService {
   /// ------------------------------------------------------------
   ///  CAMERA PERMISSION HANDLING
   /// ------------------------------------------------------------
-  Future<Either<Failure, Unit>> _handleCameraPermission() async {
+  Future<Either<AppError, Unit>> _handleCameraPermission() async {
     final ph.Permission permission = ph.Permission.camera;
 
     ph.PermissionStatus status = await permission.status;
@@ -92,7 +90,7 @@ class PermissionHandlerService {
 
     // Permanently denied
     if (status.isPermanentlyDenied) {
-      return Left(CameraPermissionFailure());
+      return Left(CameraPermissionFailure(raw: null, stackTrace: null));
     }
 
     // --- Detect Ask Every Time ---
@@ -101,7 +99,7 @@ class PermissionHandlerService {
       final newStatus = await permission.request();
 
       if (!newStatus.isGranted) {
-        return Left(CameraPermissionFailure());
+        return Left(CameraPermissionFailure(raw: null, stackTrace: null));
       }
 
       return const Right(unit);
@@ -109,14 +107,14 @@ class PermissionHandlerService {
 
     // Rationale (should show explanation)
     if (rationale) {
-      return Left(CameraPermissionFailure());
+      return Left(CameraPermissionFailure(raw: null, stackTrace: null));
     }
 
     // Normal first-time request
     if (!status.isGranted) {
       final req = await permission.request();
       if (!req.isGranted) {
-        return Left(CameraPermissionFailure());
+        return Left(CameraPermissionFailure(raw: null, stackTrace: null));
       }
     }
 
@@ -126,7 +124,7 @@ class PermissionHandlerService {
   /// ------------------------------------------------------------
   ///  GALLERY / PHOTOS PERMISSION HANDLING
   /// ------------------------------------------------------------
-  Future<Either<Failure, Unit>> _handleGalleryPermission() async {
+  Future<Either<AppError, Unit>> _handleGalleryPermission() async {
     ph.Permission permission;
 
     if (Platform.isAndroid) {
@@ -145,7 +143,7 @@ class PermissionHandlerService {
 
     // Permanently denied
     if (status.isPermanentlyDenied) {
-      return Left(GalleryPermissionFailure());
+      return Left(GalleryPermissionFailure(raw: null, stackTrace: null));
     }
 
     // --- Detect Ask Every Time ---
@@ -153,20 +151,20 @@ class PermissionHandlerService {
       final newStatus = await permission.request();
 
       if (!newStatus.isGranted && newStatus != ph.PermissionStatus.limited) {
-        return Left(GalleryPermissionFailure());
+        return Left(GalleryPermissionFailure(raw: null, stackTrace: null));
       }
 
       return const Right(unit);
     }
 
     if (rationale) {
-      return Left(GalleryPermissionFailure());
+      return Left(GalleryPermissionFailure(raw: null, stackTrace: null));
     }
 
     if (!status.isGranted) {
       final req = await permission.request();
       if (!req.isGranted && req != ph.PermissionStatus.limited) {
-        return Left(GalleryPermissionFailure());
+        return Left(GalleryPermissionFailure(raw: null, stackTrace: null));
       }
     }
 

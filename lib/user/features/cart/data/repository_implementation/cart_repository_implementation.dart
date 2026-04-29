@@ -1,11 +1,9 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/failures/failure_abstract_class.dart';
+import 'package:shopping/user/core/error/app_error.dart';
 import 'package:shopping/user/features/cart/data/data_source/cart_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/cart/domain/entities/cart_item_with_real_values.dart';
 import 'package:shopping/user/features/cart/domain/repository_abstraction/cart_repository_abstraction.dart';
-
-import '../../../../core/failures/failure_mapper.dart';
 
 class CartRepositoryImplementation implements CartRepositoryAbstraction {
   final CartRemoteDataSourceAbstraction remoteDataSourceAbstraction;
@@ -14,39 +12,27 @@ class CartRepositoryImplementation implements CartRepositoryAbstraction {
   });
 
   @override
-  Future<Either<Failure, List<CartItemWithRealValuesAbstractClass>>>
+  Future<Either<AppError, List<CartItemWithRealValuesAbstractClass>>>
   getCartItems({
     required String userId,
     required CancelToken cancelToken,
-  }) async {
-    try {
-      final List<CartItemWithRealValuesAbstractClass> result =
-          await remoteDataSourceAbstraction.getCartItems(
-            userId: userId,
-            cancelToken: cancelToken,
-          );
-
-      return Right(result);
-    } catch (e, st) {
-      return Left(FailureMapper.fromObject(e, st));
-    }
+  }) {
+    return remoteDataSourceAbstraction.getCartItems(
+      userId: userId,
+      cancelToken: cancelToken,
+    );
   }
 
   @override
-  Future<Either<Failure, Unit>> removeItemFromCart({
+  Future<Either<AppError, Unit>> removeItemFromCart({
     required String userId,
     required String itemId,
     required CancelToken cancelToken,
-  }) async {
-    try {
-      await remoteDataSourceAbstraction.removeItemFromCart(
-        userId: userId,
-        itemId: itemId,
-        cancelToken: cancelToken,
-      );
-      return Right(unit);
-    } catch (e, st) {
-      return Left(FailureMapper.fromObject(e, st));
-    }
+  }) {
+    return remoteDataSourceAbstraction.removeItemFromCart(
+      userId: userId,
+      itemId: itemId,
+      cancelToken: cancelToken,
+    );
   }
 }

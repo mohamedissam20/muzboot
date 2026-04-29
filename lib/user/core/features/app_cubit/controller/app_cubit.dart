@@ -1,10 +1,10 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shopping/user/core/failures/firebase_failures/firebase_failures.dart';
 import 'package:shopping/user/core/features/app_cubit/domain/use_cases/like_use_case.dart';
 import 'package:shopping/user/core/features/app_cubit/domain/use_cases/unlike_use_case.dart';
 import 'package:shopping/user/core/features/item/presentation/offer/select_offer_builder/view/offer_bottom_sheet.dart';
-import 'package:shopping/user/core/failures/failures.dart';
 
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_with_real_products_values.dart';
@@ -12,6 +12,7 @@ import 'package:shopping/user/core/features/item/domain/entities/product_entitie
 import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
 import 'package:shopping/user/core/features/item/presentation/product/select_product_builder/view/product_bottom_sheet.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
+import '../../../error/app_error.dart';
 import '../../item/domain/entities/abstract_classes/address_headers_abstract_class.dart';
 import '../../item/domain/entities/offer_entities/offer_address_headers_entity.dart';
 import '../../item/domain/entities/offer_entities/product_address_headers_entity.dart';
@@ -48,11 +49,11 @@ class AppCubit extends Cubit<AppStates>
   CancelToken? unlikeCancelToken;
 
   void darken() async {
-    final Either<Failure, Unit> darkenResult = await AppConstants.cacheHelper
+    final Either<AppError, Unit> darkenResult = await AppConstants.cacheHelper
         .saveData(key: 'dark', value: true);
 
     return darkenResult.fold(
-      (Failure failure) {
+      (AppError failure) {
         showToast(text: failure.message, state: ToastStates.error);
         return emit(state.copyWith(isDarkTheme: false));
       },
@@ -63,11 +64,11 @@ class AppCubit extends Cubit<AppStates>
   }
 
   void lighten() async {
-    final Either<Failure, Unit> lightenResult = await AppConstants.cacheHelper
+    final Either<AppError, Unit> lightenResult = await AppConstants.cacheHelper
         .saveData(key: 'dark', value: false);
 
     return lightenResult.fold(
-      (Failure failure) {
+      (AppError failure) {
         showToast(text: failure.message, state: ToastStates.error);
         return emit(state.copyWith(isDarkTheme: true));
       },
@@ -113,14 +114,14 @@ class AppCubit extends Cubit<AppStates>
       );
     }
 
-    final Either<Failure, Unit> likeResult = await likeUseCase.call(
+    final Either<AppError, Unit> likeResult = await likeUseCase.call(
       userId: AppConstants.user!.id!,
       item: item,
       cancelToken: likeCancelToken!,
     );
 
-    return likeResult.fold((Failure failure) {
-      if (failure is! DocumentAlreadyExistsFailure) {
+    return likeResult.fold((AppError failure) {
+      if (failure is! FirestoreAlreadyExistsFailure) {
         if (item is ProductWithRealValues) {
           emit(
             state.copyWith(
@@ -218,13 +219,13 @@ class AppCubit extends Cubit<AppStates>
       );
     }
 
-    final Either<Failure, Unit> unlikeResult = await unlikeUseCase.call(
+    final Either<AppError, Unit> unlikeResult = await unlikeUseCase.call(
       userId: AppConstants.user!.id!,
       item: item,
       cancelToken: unlikeCancelToken!,
     );
 
-    return unlikeResult.fold((Failure failure) {
+    return unlikeResult.fold((AppError failure) {
       if (item is ProductWithRealValues) {
         emit(
           state.copyWith(

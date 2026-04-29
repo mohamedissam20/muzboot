@@ -34,14 +34,14 @@ class PaymentPinCubit extends Cubit<PaymentPinStates> {
 
     cancelToken = CancelToken();
 
-    final Either<Failure, Unit> result = await setPinUseCase.call(
+    final Either<AppError, Unit> result = await setPinUseCase.call(
       pin: pin,
       userId: AppConstants.user!.id!,
       cancelToken: cancelToken!,
     );
 
     return result.fold(
-      (Failure failure) {
+      (AppError failure) {
         showToast(text: failure.message, state: ToastStates.error);
         emit(state.copyWith(startLoading: false));
       },

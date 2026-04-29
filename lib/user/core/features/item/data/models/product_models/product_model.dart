@@ -17,7 +17,7 @@ class ProductModel extends ProductEntity{
   static const String productAdditionsEndPoint = "product_additions";
   static const String productMaxPiecesEndPoint = 'product_max_pieces';
 
-  ProductModel({
+  const ProductModel({
     required super.productId,
     required super.productFullStars,
     required super.productHalfStars,

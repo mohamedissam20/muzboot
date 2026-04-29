@@ -5,7 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:shopping/user/core/failures/failure_abstract_class.dart';
+import 'package:shopping/user/core/error/app_error.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/delete_auth_account_use_case.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/delete_document_use_case.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/delete_image_use_case.dart';
@@ -434,7 +434,7 @@ Future<void> init() async {
   // Bloc
   sl.registerLazySingleton<AppCubit>(() {
     bool? initialIsDarkTheme;
-    final Either<Failure, dynamic> result = sl<CacheHelper>().getData(
+    final Either<AppError, dynamic> result = sl<CacheHelper>().getData(
       key: sl<CacheHelper>().isDarkKey,
     );
 

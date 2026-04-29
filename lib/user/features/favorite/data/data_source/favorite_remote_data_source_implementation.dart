@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:shopping/user/core/error/app_error.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_model.dart';
 import 'package:shopping/user/core/features/item/data/models/product_models/product_model.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_address_headers_entity.dart';
@@ -12,7 +13,6 @@ import 'package:shopping/user/core/services/remote/server_end_points.dart';
 import 'package:shopping/user/core/utils/firestore_mapper.dart';
 import 'package:shopping/user/features/favorite/data/data_source/favorite_remote_data_source_abstraction.dart';
 
-import '../../../../core/failures/failure_abstract_class.dart';
 import '../../../../core/failures/failure_mapper.dart';
 import '../../../../core/features/item/domain/entities/abstract_classes/address_headers_abstract_class.dart';
 import '../../../../core/features/item/data/models/offers_models/offer_address_headers_model.dart';
@@ -31,7 +31,7 @@ class FavoriteRemoteDataSourceImplementation
   });
 
   @override
-  Future<Unit> deleteFakeLike({
+  Future<Either<AppError, Unit>> deleteFakeLike({
     required String userId,
     required AddressHeadersAbstractClass addressHeaders,
     required CancelToken cancelToken,
@@ -44,7 +44,7 @@ class FavoriteRemoteDataSourceImplementation
       itemId = addressHeaders.offerId;
     }
 
-    final Either<Failure, Response> result = await dioHelper.delete(
+    final Either<AppError, Response> result = await dioHelper.deleteAppError(
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId/${ServerEndPoints.likesCollection}/$itemId",
       accessToken: UserAccessToken(),
@@ -52,19 +52,19 @@ class FavoriteRemoteDataSourceImplementation
     );
 
     return result.fold(
-      (Failure failure) => throw FailureMapper.toException(failure),
+      (AppError failure) => Left(FailureMapper.fromObject(failure)),
       (Response response) {
-        return unit;
+        return Right(unit);
       },
     );
   }
 
   @override
-  Future<OfferWithRealProductsValues> getOffer({
+  Future<Either<AppError, OfferWithRealProductsValues>> getOffer({
     required OfferAddressHeadersModel offerAddressHeadersModel,
     required CancelToken cancelToken,
   }) async {
-    final Either<Failure, Response> result = await dioHelper.get(
+    final Either<AppError, Response> result = await dioHelper.getAppError(
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/${offerAddressHeadersModel.offerPartition}/${ServerEndPoints.brandsCollection}/${offerAddressHeadersModel.offerBrand}/${ServerEndPoints.offersCollection}/${offerAddressHeadersModel.offerId}",
       accessToken: UserAccessToken(),
@@ -72,7 +72,7 @@ class FavoriteRemoteDataSourceImplementation
     );
 
     return result.fold(
-      (Failure failure) => throw FailureMapper.toException(failure),
+      (AppError failure) => Left(FailureMapper.fromObject(failure)),
       (Response response) async {
         final Map<String, dynamic> fields = response.data['fields'];
         final offer = OfferModel.fromJson(
@@ -85,8 +85,8 @@ class FavoriteRemoteDataSourceImplementation
         final List<OfferProductWithRealProductsValues?>
         realProducts = await Future.wait(
           offer.offerProducts.map((op) async {
-            final Either<Failure, Response>
-            productResponse = await dioHelper.get(
+            final Either<AppError, Response>
+            productResponse = await dioHelper.getAppError(
               url:
                   "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/${op.productAddressHeadersEntity.productPartition}/${ServerEndPoints.brandsCollection}/${op.productAddressHeadersEntity.productBrand}/${ServerEndPoints.categoriesCollection}/${op.productAddressHeadersEntity.productCategory}/${ServerEndPoints.productsCollection}/${op.productAddressHeadersEntity.productId}",
               accessToken: UserAccessToken(),
@@ -94,7 +94,7 @@ class FavoriteRemoteDataSourceImplementation
             );
 
             return productResponse.fold(
-              (Failure failure) => throw FailureMapper.toException(failure),
+              (AppError failure) => null,
               (Response productResponse) {
                 final Map<String, dynamic> productFields =
                     productResponse.data["fields"];
@@ -125,7 +125,7 @@ class FavoriteRemoteDataSourceImplementation
             .whereType<OfferProductWithRealProductsValues>()
             .toList();
 
-        return OfferWithRealProductsValues(
+        return Right(OfferWithRealProductsValues(
           offerId: offer.offerId!,
           offerProducts: cleanedProducts,
           offerName: offer.offerName,
@@ -138,17 +138,17 @@ class FavoriteRemoteDataSourceImplementation
           offerFullStars: offer.offerFullStars,
           offerHalfStars: offer.offerHalfStars,
           offerEmptyStars: offer.offerEmptyStars,
-        );
+        ));
       },
     );
   }
 
   @override
-  Future<ProductWithRealValues> getProduct({
+  Future<Either<AppError, ProductWithRealValues>> getProduct({
     required ProductAddressHeadersModel productAddressHeadersModel,
     required CancelToken cancelToken,
   }) async {
-    final Either<Failure, Response> result = await dioHelper.get(
+    final Either<AppError, Response> result = await dioHelper.getAppError(
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/${productAddressHeadersModel.productPartition}/${ServerEndPoints.brandsCollection}/${productAddressHeadersModel.productBrand}/${ServerEndPoints.categoriesCollection}/${productAddressHeadersModel.productCategory}/${ServerEndPoints.productsCollection}/${productAddressHeadersModel.productId}",
       accessToken: UserAccessToken(),
@@ -156,18 +156,18 @@ class FavoriteRemoteDataSourceImplementation
     );
 
     return result.fold(
-      (Failure failure) => throw FailureMapper.toException(failure),
+      (AppError failure) => Left(FailureMapper.fromObject(failure)),
       (Response response) {
         final Map<String, dynamic> fields = response.data["fields"];
 
-        return ProductWithRealValues(
+        return Right(ProductWithRealValues(
           productEntity: ProductModel.fromJson(
             fields.map(
               (String k, v) =>
                   MapEntry(k.toString(), FirestoreMapper.fromFirestoreValue(v)),
             ),
           ),
-        );
+        ));
       },
     );
   }

@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/failures/failure_abstract_class.dart';
+import 'package:shopping/user/core/error/app_error.dart';
 import 'package:shopping/user/features/brand_items/domain/entities/offer_list_and_load_more_entity.dart';
 
 import '../repository_abstraction/brand_items_repository_abstraction.dart';
@@ -9,7 +9,7 @@ class LoadMoreBrandOffersUseCase {
   final BrandItemsRepositoryAbstraction repositoryAbstraction;
   const LoadMoreBrandOffersUseCase({required this.repositoryAbstraction});
 
-  Future<Either<Failure, OfferListAndLoadMoreEntity>> call({
+  Future<Either<AppError, OfferListAndLoadMoreEntity>> call({
     required String partitionId,
     required String brandId,
     required int brandOffersListLength,

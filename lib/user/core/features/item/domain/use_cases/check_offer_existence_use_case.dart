@@ -1,6 +1,6 @@
+import 'package:shopping/user/core/error/app_error.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/failures/failure_abstract_class.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_address_headers_entity.dart';
 import 'package:shopping/user/core/features/item/domain/repository_abstraction/add_to_cart_repository_abstraction.dart';
 
@@ -8,7 +8,7 @@ class CheckOfferExistenceUseCase {
   final AddToCartRepositoryAbstraction repositoryAbstraction;
   const CheckOfferExistenceUseCase({required this.repositoryAbstraction});
 
-  Future<Either<Failure, bool>> call({
+  Future<Either<AppError, bool>> call({
     required OfferAddressHeadersEntity offerAddressHeaders,
     required CancelToken cancelToken,
   }) => repositoryAbstraction.checkOfferExistence(

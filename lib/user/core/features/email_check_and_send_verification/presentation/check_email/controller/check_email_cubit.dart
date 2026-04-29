@@ -2,8 +2,8 @@ import 'dart:async';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/user/core/failures/failure_abstract_class.dart';
 import '../../../../../components/toast.dart';
+import '../../../../../error/app_error.dart';
 import '../../../domain/use_cases/send_email_verification_use_case.dart';
 import 'check_email_states.dart';
 
@@ -44,11 +44,11 @@ class CheckMailCubit extends Cubit<CheckMailStates> {
   Future<void> sendMessage({required String email}) async {
     cancelToken = CancelToken();
 
-    final Either<Failure, String> result = await sendEmailVerificationUseCase
+    final Either<AppError, String> result = await sendEmailVerificationUseCase
         .call(email: email, cancelToken: cancelToken!);
 
     result.fold(
-      (Failure failure) {
+      (AppError failure) {
         showToast(text: failure.message, state: ToastStates.error);
         emit(FailToSendEmail(previousState: state));
       },

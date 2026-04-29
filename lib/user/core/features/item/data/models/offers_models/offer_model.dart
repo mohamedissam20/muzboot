@@ -17,7 +17,7 @@ class OfferModel extends OfferEntity{
   static const String offerHalfStarsEndPoint = 'offer_half_stars';
   static const String offerEmptyStarsEndPoint = 'offer_empty_stars';
 
-  OfferModel({
+  const OfferModel({
     required super.offerId,
     required super.offerProducts,
     required super.offerName,

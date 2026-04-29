@@ -1,3 +1,4 @@
+import 'package:shopping/user/core/error/app_error.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure_abstract_class.dart';
@@ -15,7 +16,7 @@ class SetPinRemoteDataSourceImplementation
   SetPinRemoteDataSourceImplementation({required this.dioHelper});
 
   @override
-  Future<Unit> setPin({
+  Future<Either<AppError, Unit>> setPin({
     required String? pin,
     required String userId,
     required CancelToken cancelToken,
@@ -24,7 +25,7 @@ class SetPinRemoteDataSourceImplementation
       "fields": {UserModel.pinEndPoint: FirestoreMapper.firestoreValue(pin)},
     };
 
-    final Either<Failure, Response> response = await dioHelper.patch(
+    final Either<AppError, Response> response = await dioHelper.patchAppError(
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId",
       data: data,
@@ -34,7 +35,7 @@ class SetPinRemoteDataSourceImplementation
     );
 
     return response.fold(
-      (failure) => throw FailureMapper.toException(failure),
+      (failure) => return Left(FailureMapper.fromObject(failure)),
       (response) {
         return unit;
       },
