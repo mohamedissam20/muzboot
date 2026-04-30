@@ -9,6 +9,7 @@ import 'package:shopping/user/core/features/item/domain/entities/offer_entities/
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
+import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
 import 'package:shopping/user/core/utils/firestore_mapper.dart';
 import 'package:shopping/user/features/brand_items/data/data_source/brand_items_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/brand_items/data/models/category_model.dart';
@@ -21,11 +22,12 @@ import '../../domain/entities/product_list_and_load_more_entity.dart';
 class BrandItemsRemoteDataSourceImplementation
     extends BrandItemsRemoteDataSourceAbstraction {
   final DioHelper dioHelper;
-  final FirebaseSharedService firebaseSharedService;
+  final SharedRepositoryImplementationMethods
+  sharedRepositoryImplementationMethods;
 
   BrandItemsRemoteDataSourceImplementation({
     required this.dioHelper,
-    required this.firebaseSharedService,
+    required this.sharedRepositoryImplementationMethods,
   });
 
   @override
@@ -421,7 +423,7 @@ class BrandItemsRemoteDataSourceImplementation
           );
         }).toList();
 
-        return Right(finalCategories);
+        return Right(finalCategories.map((model) => model.toEntity()).toList());
       },
     );
   }

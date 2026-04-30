@@ -60,4 +60,14 @@ class CategoryModel extends CategoryEntity {
       ).toMap(),
     };
   }
+
+  CategoryEntity toEntity() {
+    return CategoryEntity(
+      categoryId: categoryId,
+      categoryName: categoryName,
+      categoryImageURL: categoryImageURL,
+      categoryPartition: categoryPartition,
+      categoryBrand: categoryBrand,
+    );
+  }
 }
