@@ -11,18 +11,7 @@ abstract class LoginWithEmailAndPasswordRepoAbstraction {
     required CancelToken cancelToken,
   });
 
-  Future<Either<AppError, Unit>> deleteAuthAccount({
-    required String accessToken,
-    required CancelToken cancelToken,
-  });
-
-  Future<Either<AppError, Unit>> deleteImage({
-    required String accessToken,
-    required String fullPath,
-    required CancelToken cancelToken,
-  });
-
-  Future<Either<AppError, Unit>> deleteDocument({
+  Future<Either<AppError, Unit>> loginWithoutDocument({
     required String accessToken,
     required String userId,
     required CancelToken cancelToken,

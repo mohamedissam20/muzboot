@@ -6,7 +6,10 @@ import 'package:shopping/user/core/features/item/domain/entities/offer_entities/
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_address_headers_model.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/product_address_headers_entity.dart';
 import 'package:shopping/user/core/features/item/data/models/product_models/product_address_headers_model.dart';
+import 'package:shopping/user/core/features/user_data/data/models/user_model.dart';
 import 'package:shopping/user/core/features/user_data/domain/emtities/user_entity.dart';
+import 'package:shopping/user/core/utils/app_constants.dart';
+import 'package:shopping/user/core/utils/firestore_mapper.dart';
 
 import '../../domain/repository_abstraction/get_user_data_repository_abstraction.dart';
 import '../data_source/get_user_data_remote_data_source_abstraction.dart';
@@ -29,25 +32,17 @@ class GetUserDataRepositoryImplementation
       userId: userId,
       cancelToken: cancelToken,
     );
-    return result.fold(
-      (error) => Left(error),
-      (result) => Right(
-        UserEntity(
-          firstname: result.firstname,
-          lastname: result.lastname,
-          phone: result.phone,
-          email: result.email,
-          lat: result.lat,
-          lng: result.lng,
-          id: result.id,
-          writtenLocation: result.writtenLocation,
-          image: result.image,
-          pin: result.pin,
-          countryKey: result.countryKey,
-          countryCode: result.countryCode,
+    return result.fold((error) => Left(error), (Response response) {
+      final Map<String, dynamic> fields = response.data["fields"];
+      final UserModel userModel = UserModel.fromJson(
+        fields.map(
+          (String k, v) =>
+              MapEntry(k.toString(), FirestoreMapper.fromFirestoreValue(v)),
         ),
-      ),
-    );
+      );
+      final UserEntity userEntity = userModel.toEntity();
+      return Right(userEntity);
+    });
   }
 
   @override
@@ -62,32 +57,46 @@ class GetUserDataRepositoryImplementation
       cancelToken: cancelToken,
     );
 
-    return result.fold(
-      (error) => Left(error),
-      (result) {
-        final List<AddressHeadersAbstractClass> finalResult = result.map((
-          element,
-        ) {
-          if (element is ProductAddressHeadersModel) {
-            return ProductAddressHeadersEntity(
-              productPartition: element.productPartition,
-              productBrand: element.productBrand,
-              productCategory: element.productCategory,
-              productId: element.productId,
-            );
-          } else if (element is OfferAddressHeadersModel) {
-            return OfferAddressHeadersEntity(
-              offerPartition: element.offerPartition,
-              offerBrand: element.offerBrand,
-              offerId: element.offerId,
-            );
-          } else {
-            throw ArgumentError('Unknown element type: ${element.runtimeType}');
-          }
-        }).toList();
+    return result.fold((error) => Left(error), (Response response) {
+      List likes = response.data["documents"] ?? [];
 
-        return Right(finalResult);
-      },
-    );
+      List<AddressHeadersAbstractClass> finalLikes = likes.map((like) {
+        final Map<String, dynamic> docFields = like['fields'];
+        final Map<String, dynamic> normalMapValues = docFields.map(
+          (String k, v) =>
+              MapEntry(k.toString(), FirestoreMapper.fromFirestoreValue(v)),
+        );
+        if (normalMapValues[AppConstants
+                .isOfferCheckToHelpLikesAndCartAndSearchAndTopRated] ==
+            true) {
+          return OfferAddressHeadersModel.fromJson(normalMapValues);
+        } else {
+          return ProductAddressHeadersModel.fromJson(normalMapValues);
+        }
+      }).toList();
+
+      final List<AddressHeadersAbstractClass> finalResult = finalLikes.map((
+        element,
+      ) {
+        if (element is ProductAddressHeadersModel) {
+          return ProductAddressHeadersEntity(
+            productPartition: element.productPartition,
+            productBrand: element.productBrand,
+            productCategory: element.productCategory,
+            productId: element.productId,
+          );
+        } else if (element is OfferAddressHeadersModel) {
+          return OfferAddressHeadersEntity(
+            offerPartition: element.offerPartition,
+            offerBrand: element.offerBrand,
+            offerId: element.offerId,
+          );
+        } else {
+          throw ArgumentError('Unknown element type: ${element.runtimeType}');
+        }
+      }).toList();
+
+      return Right(finalResult);
+    });
   }
 }

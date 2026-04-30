@@ -5,15 +5,13 @@ import 'package:shopping/user/core/error/app_error.dart';
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/failures/firebase_failures/firebase_failures.dart';
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
-import 'package:shopping/user/features/authentication/register/domain/use_cases/delete_auth_account_use_case.dart';
-import 'package:shopping/user/features/authentication/register/domain/use_cases/delete_image_use_case.dart';
 import 'package:shopping/user/features/authentication/register/domain/entities/login_or_sign_up_result_entity.dart';
+import 'package:shopping/user/features/authentication/register/domain/use_cases/login_without_document_use_case.dart';
 import 'package:shopping/user/features/authentication/register/presentation/controller/register_states.dart';
 import '../../../../../core/utils/app_constants.dart';
 import '../../domain/use_cases/login_with_email_and_password_use_case.dart';
 import '../../../../../core/features/email_check_and_send_verification/presentation/email_form_field_with_verification_button/controller/email_form_field_with_verification_button_cubit.dart';
 import '../../../../../core/features/email_check_and_send_verification/presentation/email_form_field_with_verification_button/controller/email_form_field_with_verification_button_states.dart';
-import '../../../../../core/services/remote/server_end_points.dart';
 import '../../../../../core/features/item/domain/entities/abstract_classes/address_headers_abstract_class.dart';
 import '../../../../../core/features/user_data/domain/emtities/user_entity.dart';
 import '../../../../../core/text_form_fields/email/cubit/email_form_field_cubit.dart';
@@ -27,15 +25,12 @@ class RegisterCubit extends Cubit<RegisterStates> {
   final LoginWithEmailAndPasswordUseCase loginWithEmailAndPasswordUseCase;
   final GetUserUseCase getUserUseCase;
   final GetLikesUseCase getLikesUseCase;
-  final DeleteAuthAccountUseCase deleteAuthAccountUseCase;
-  final DeleteImageUseCase deleteImageUseCase;
-
+  final LoginWithoutDocumentUseCase loginWithoutDocumentUseCase;
   RegisterCubit({
     required this.loginWithEmailAndPasswordUseCase,
     required this.getUserUseCase,
     required this.getLikesUseCase,
-    required this.deleteAuthAccountUseCase,
-    required this.deleteImageUseCase,
+    required this.loginWithoutDocumentUseCase,
   }) : super(RegisterStates.initial()) {
     emailFormFieldWithVerificationButtonCubit.stream.listen(emailStateListener);
   }
@@ -171,73 +166,24 @@ class RegisterCubit extends Cubit<RegisterStates> {
     return await getUserResult.fold(
       (AppError failure) async {
         if (_isDocumentNotFound(failure)) {
-          final Either<AppError, Unit> deleteFakeAuthAccountResult =
-              await deleteFakeAuthAccountIfDocumentNotFound(
-                loginOrSignUpResultEntity: loginOrSignUpResultEntity,
+          final Either<AppError, Unit> loginWithoutDocumentResult =
+              await loginWithoutDocumentUseCase.call(
+                accessToken: loginOrSignUpResultEntity.accessToken,
+                userId: loginOrSignUpResultEntity.createdId,
+                cancelToken: getUserCancelToken!,
               );
 
-          return await deleteFakeAuthAccountResult.fold(
-            (AppError failure) async {
-              if (_isDocumentNotFound(failure)) {
-                final Either<AppError, Unit> deleteFakeImageResult =
-                    await deleteFakeImageIfDocumentNotFound(
-                      loginOrSignUpResultEntity: loginOrSignUpResultEntity,
-                    );
-                return await deleteFakeImageResult.fold(
-                  (AppError failure) {
-                    if (_isDocumentNotFound(failure)) {
-                      return Left(
-                        AppError(
-                          message: "invalid username or password",
-                          type: "INVALID_CREDENTIALS_ERROR",
-                          errorCategory: ErrorCategory.system,
-                        ),
-                      );
-                    } else {
-                      return Left(failure);
-                    }
-                  },
-                  (_) {
-                    return Left(
-                      AppError(
-                        message: "invalid username or password",
-                        type: "INVALID_CREDENTIALS_ERROR",
-                        errorCategory: ErrorCategory.system,
-                      ),
-                    );
-                  },
-                );
-              }
+          return await loginWithoutDocumentResult.fold(
+            (AppError failure) {
               return Left(failure);
             },
-            (_) async {
-              final Either<AppError, Unit> deleteFakeImageResult =
-                  await deleteFakeImageIfDocumentNotFound(
-                    loginOrSignUpResultEntity: loginOrSignUpResultEntity,
-                  );
-              return await deleteFakeImageResult.fold(
-                (AppError failure) {
-                  if (_isDocumentNotFound(failure)) {
-                    return Left(
-                      AppError(
-                        message: "invalid username or password",
-                        type: "INVALID_CREDENTIALS_ERROR",
-                        errorCategory: ErrorCategory.system,
-                      ),
-                    );
-                  } else {
-                    return Left(failure);
-                  }
-                },
-                (_) {
-                  return Left(
-                    AppError(
-                      message: "invalid username or password",
-                      type: "INVALID_CREDENTIALS_ERROR",
-                      errorCategory: ErrorCategory.system,
-                    ),
-                  );
-                },
+            (_) {
+              return Left(
+                AppError(
+                  message: "invalid username or password",
+                  type: "INVALID_CREDENTIALS_ERROR",
+                  errorCategory: ErrorCategory.system,
+                ),
               );
             },
           );
@@ -261,52 +207,6 @@ class RegisterCubit extends Cubit<RegisterStates> {
             return Right(user);
           },
         );
-      },
-    );
-  }
-
-  Future<Either<AppError, Unit>> deleteFakeAuthAccountIfDocumentNotFound({
-    required LoginOrSignUpResultEntity loginOrSignUpResultEntity,
-  }) async {
-    deleteFakeAuthAccountCancelToken?.cancel();
-    deleteFakeAuthAccountCancelToken = CancelToken();
-
-    final Either<AppError, Unit> deleteFakeAuthAccountResult =
-        await deleteAuthAccountUseCase.call(
-          accessToken: loginOrSignUpResultEntity.accessToken,
-          cancelToken: deleteFakeAuthAccountCancelToken!,
-        );
-
-    return await deleteFakeAuthAccountResult.fold(
-      (AppError failure) {
-        return Left(failure);
-      },
-      (_) {
-        return Right(unit);
-      },
-    );
-  }
-
-  Future<Either<AppError, Unit>> deleteFakeImageIfDocumentNotFound({
-    required LoginOrSignUpResultEntity loginOrSignUpResultEntity,
-  }) async {
-    deleteFakeImageCancelToken?.cancel();
-    deleteFakeImageCancelToken = CancelToken();
-
-    final Either<AppError, Unit>
-    deleteFakeImageResult = await deleteImageUseCase.call(
-      accessToken: loginOrSignUpResultEntity.accessToken,
-      fullPath:
-          "${ServerEndPoints.userImageEndPoint}/${loginOrSignUpResultEntity.createdId}/${ServerEndPoints.userImageFolder}",
-      cancelToken: deleteFakeAuthAccountCancelToken!,
-    );
-
-    return await deleteFakeImageResult.fold(
-      (AppError failure) {
-        return Left(failure);
-      },
-      (_) {
-        return Right(unit);
       },
     );
   }

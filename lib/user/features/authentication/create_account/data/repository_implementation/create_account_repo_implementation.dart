@@ -3,6 +3,10 @@ import 'dart:io';
 
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:shopping/user/core/services/remote/server_end_points.dart';
+import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
+import 'package:shopping/user/core/utils/firestore_mapper.dart';
+import 'package:shopping/user/features/authentication/register/data/models/login_or_sign_up_result_model.dart';
 import 'package:shopping/user/features/authentication/register/domain/entities/login_or_sign_up_result_entity.dart';
 import 'package:shopping/user/core/features/user_data/domain/emtities/user_entity.dart';
 import 'package:shopping/user/core/features/user_data/data/models/user_model.dart';
@@ -12,8 +16,13 @@ import '../data_source/create_account_remote_data_source_abstraction.dart';
 
 class CreateAccountRepoImplementation implements CreateAccountRepoAbstraction {
   final CreateAccountRemoteDataSourceAbstraction remoteDataSourceAbstraction;
+  final SharedRepositoryImplementationMethods
+  sharedRepositoryImplementationMethods;
 
-  CreateAccountRepoImplementation({required this.remoteDataSourceAbstraction});
+  CreateAccountRepoImplementation({
+    required this.remoteDataSourceAbstraction,
+    required this.sharedRepositoryImplementationMethods,
+  });
 
   @override
   Future<Either<AppError, LoginOrSignUpResultEntity>> createAccount({
@@ -22,36 +31,90 @@ class CreateAccountRepoImplementation implements CreateAccountRepoAbstraction {
     required File? image,
     required CancelToken cancelToken,
   }) async {
-    final UserModel userModel = UserModel(
-      firstname: user.firstname,
-      lastname: user.lastname,
-      phone: user.phone,
-      email: user.email,
-      lat: user.lat,
-      lng: user.lng,
-      id: user.id,
-      writtenLocation: user.writtenLocation,
-      image: user.image,
-      pin: user.pin,
-      countryKey: user.countryKey,
-      countryCode: user.countryCode,
-    );
+    final Map<String, dynamic> data = {
+      "email": user.email,
+      "password": password,
+      "returnSecureToken": true,
+    };
 
     final result = await remoteDataSourceAbstraction.createAccount(
-      user: userModel,
-      password: password,
+      data: data,
       image: image,
       cancelToken: cancelToken,
     );
-    return result.fold(
-      (error) => Left(error),
-      (result) => Right(
-        LoginOrSignUpResultEntity(
-          accessToken: result.accessToken,
-          refreshToken: result.refreshToken,
-          createdId: result.createdId,
-        ),
-      ),
-    );
+    return result.fold((error) => Left(error), (Response response) async {
+      final LoginOrSignUpResultModel loginModel =
+          LoginOrSignUpResultModel.fromJson(response.data);
+      if (image != null) {
+        final Either<AppError, String>
+        result = await sharedRepositoryImplementationMethods.uploadImage(
+          fullPath:
+              "${ServerEndPoints.userImageEndPoint}/${loginModel.createdId}/${ServerEndPoints.userImageFolder}",
+          image: image,
+          cancelToken: cancelToken,
+        );
+
+        return await result.fold((AppError failure) => Left(failure), (
+          String imageUrl,
+        ) async {
+          final Map<String, dynamic> data = {
+            "fields": {
+              UserModel.emailEndPoint: FirestoreMapper.firestoreValue(
+                user.email,
+              ),
+              UserModel.firstnameEndPoint: FirestoreMapper.firestoreValue(
+                user.firstname,
+              ),
+              UserModel.lastnameEndPoint: FirestoreMapper.firestoreValue(
+                user.lastname,
+              ),
+              UserModel.phoneEndPoint: FirestoreMapper.firestoreValue(
+                user.phone,
+              ),
+              UserModel.idEndPoint: FirestoreMapper.firestoreValue(
+                loginModel.createdId,
+              ),
+              UserModel.pinEndPoint: FirestoreMapper.firestoreValue(null),
+              UserModel.countryKeyEndPoint: FirestoreMapper.firestoreValue(
+                user.countryKey,
+              ),
+              UserModel.countryCodeEndPoint: FirestoreMapper.firestoreValue(
+                user.countryCode,
+              ),
+              UserModel.imageEndPoint: FirestoreMapper.firestoreValue(imageUrl),
+              UserModel.latEndPoint: FirestoreMapper.firestoreValue(user.lat),
+              UserModel.lngEndPoint: FirestoreMapper.firestoreValue(user.lng),
+              UserModel.writtenLocationEndPoint: FirestoreMapper.firestoreValue(
+                user.writtenLocation,
+              ),
+            },
+          };
+
+          await remoteDataSourceAbstraction.createDocumentUser(
+            accessToken: loginModel.accessToken,
+            userId: loginModel.createdId,
+            data: data,
+            cancelToken: cancelToken,
+          );
+
+          final LoginOrSignUpResultEntity loginOrSignUpResultEntity = loginModel
+              .toEntity();
+
+          return Right(loginOrSignUpResultEntity);
+        });
+      } else {
+        await remoteDataSourceAbstraction.createDocumentUser(
+          accessToken: loginModel.accessToken,
+          userId: loginModel.createdId,
+          data: data,
+          cancelToken: cancelToken,
+        );
+
+        final LoginOrSignUpResultEntity loginOrSignUpResultEntity = loginModel
+            .toEntity();
+
+        return Right(loginOrSignUpResultEntity);
+      }
+    });
   }
 }

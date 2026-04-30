@@ -18,4 +18,12 @@ class LoginOrSignUpResultModel extends LoginOrSignUpResultEntity {
       createdId: json[createdIdEndPoint],
     );
   }
+
+  LoginOrSignUpResultEntity toEntity() {
+    return LoginOrSignUpResultEntity(
+      accessToken: accessToken,
+      refreshToken: refreshToken,
+      createdId: createdId,
+    );
+  }
 }

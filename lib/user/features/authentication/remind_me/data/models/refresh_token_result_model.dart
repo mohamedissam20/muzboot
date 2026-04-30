@@ -15,4 +15,8 @@ class RefreshTokenResultModel extends RefreshTokenResultEntity {
       userId: json[userIdEndPoint],
     );
   }
+
+  RefreshTokenResultEntity toEntity() {
+    return RefreshTokenResultEntity(accessToken: accessToken, userId: userId);
+  }
 }
