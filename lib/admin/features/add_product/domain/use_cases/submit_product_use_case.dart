@@ -2,9 +2,8 @@ import 'dart:io';
 
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-
-import '../../../../../user/core/failures/failure_abstract_class.dart';
-import '../../../../../user/core/features/item/domain/entities/product_entities/product_entity.dart';
+import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_entity.dart';
 import '../repository_abstraction/add_product_repository_abstraction.dart';
 
 class SubmitProductUseCase {

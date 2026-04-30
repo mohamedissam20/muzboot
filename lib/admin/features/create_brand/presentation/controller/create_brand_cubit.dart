@@ -7,7 +7,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/admin/features/create_brand/domain/use_cases/create_brand_use_case.dart';
 import 'package:shopping/admin/features/create_brand/presentation/controller/create_brand_states.dart';
 import 'package:shopping/admin/features/set_delivery_zones/controller/set_delivery_zones_states.dart';
-import 'package:shopping/user/core/failures/failure_abstract_class.dart';
+import 'package:shopping/user/core/error/app_error.dart';
 import 'package:shopping/user/features/brands/domain/entities/brand_entity.dart';
 import 'package:shopping/user/features/authentication/register/domain/entities/login_or_sign_up_result_entity.dart';
 import 'package:shopping/user/core/text_form_fields/price/cubit/price_form_field_cubit.dart';
@@ -376,7 +376,7 @@ class CreateBrandCubit extends Cubit<CreateBrandStates> {
     createBrandCancelToken?.cancel();
 
     if (submitBrandDataResult.isLeft()) {
-      final Failure failure = submitBrandDataResult.swap().getOrElse(
+      final AppError failure = submitBrandDataResult.swap().getOrElse(
         () => throw Exception(),
       );
       showToast(text: failure.message, state: ToastStates.error);

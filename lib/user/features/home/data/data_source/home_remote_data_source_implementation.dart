@@ -39,43 +39,42 @@ class HomeRemoteDataSourceImplementation
       cancelToken: cancelToken,
     );
 
-    return result.fold(
-      (error) async => Left(error),
-      (response) async {
-        final List<dynamic> banners = response.data['documents'] ?? <dynamic>[];
+    return result.fold((error) async => Left(error), (response) async {
+      final List<dynamic> banners = response.data['documents'] ?? <dynamic>[];
 
-        final List<BannerModel> initialBanners = banners.map((banner) {
-          final Map<String, dynamic> docFields = banner['fields'];
-          final Map<String, dynamic> normalMapValues = docFields.map(
-            (String k, v) =>
-                MapEntry(k.toString(), FirestoreMapper.fromFirestoreValue(v)),
+      final List<BannerModel> initialBanners = banners.map((banner) {
+        final Map<String, dynamic> docFields = banner['fields'];
+        final Map<String, dynamic> normalMapValues = docFields.map(
+          (String k, v) =>
+              MapEntry(k.toString(), FirestoreMapper.fromFirestoreValue(v)),
+        );
+        return BannerModel.fromJson(normalMapValues);
+      }).toList();
+
+      final List<BannersWithRealOfferValues?> finalBanners = await Future.wait(
+        initialBanners.map((banner) async {
+          final CancelToken ct = CancelToken();
+          final offerWithReal = await firebaseSharedService.fetchOffer(
+            partition: banner.bannerOffer.offerPartition,
+            brand: banner.bannerOffer.offerBrand,
+            offerId: banner.bannerOffer.offerId,
+            cancelToken: ct,
           );
-          return BannerModel.fromJson(normalMapValues);
-        }).toList();
 
-        final List<BannersWithRealOfferValues?> finalBanners =
-            await Future.wait(
-          initialBanners.map((banner) async {
-            final CancelToken ct = CancelToken();
-            final offerWithReal = await firebaseSharedService.fetchOffer(
-              partition: banner.bannerOffer.offerPartition,
-              brand: banner.bannerOffer.offerBrand,
-              offerId: banner.bannerOffer.offerId,
-              cancelToken: ct,
-            );
-
-            return BannersWithRealOfferValues(
+          return offerWithReal.fold(
+            (failure) => null,
+            (offer) => BannersWithRealOfferValues(
               bannerImage: banner.bannerImage,
-              bannerOffer: offerWithReal,
-            );
-          }),
-        );
+              bannerOffer: offer,
+            ),
+          );
+        }),
+      );
 
-        return Right(
-          finalBanners.whereType<BannersWithRealOfferValues>().toList(),
-        );
-      },
-    );
+      return Right(
+        finalBanners.whereType<BannersWithRealOfferValues>().toList(),
+      );
+    });
   }
 
   @override
@@ -89,24 +88,21 @@ class HomeRemoteDataSourceImplementation
       cancelToken: cancelToken,
     );
 
-    return result.fold(
-      (error) async => Left(error),
-      (response) async {
-        final List<dynamic> partitions =
-            response.data['documents'] ?? <dynamic>[];
+    return result.fold((error) async => Left(error), (response) async {
+      final List<dynamic> partitions =
+          response.data['documents'] ?? <dynamic>[];
 
-        final List<PartitionModel> finalPartitions = partitions.map((banner) {
-          final Map<String, dynamic> docFields = banner['fields'];
-          final Map<String, dynamic> normalMapValues = docFields.map(
-            (String k, v) =>
-                MapEntry(k.toString(), FirestoreMapper.fromFirestoreValue(v)),
-          );
-          return PartitionModel.fromJson(normalMapValues);
-        }).toList();
+      final List<PartitionModel> finalPartitions = partitions.map((banner) {
+        final Map<String, dynamic> docFields = banner['fields'];
+        final Map<String, dynamic> normalMapValues = docFields.map(
+          (String k, v) =>
+              MapEntry(k.toString(), FirestoreMapper.fromFirestoreValue(v)),
+        );
+        return PartitionModel.fromJson(normalMapValues);
+      }).toList();
 
-        return Right(finalPartitions);
-      },
-    );
+      return Right(finalPartitions);
+    });
   }
 
   @override
@@ -120,56 +116,59 @@ class HomeRemoteDataSourceImplementation
       cancelToken: cancelToken,
     );
 
-    return result.fold(
-      (error) async => Left(error),
-      (response) async {
-        final List<dynamic> topRated =
-            response.data['documents'] ?? <dynamic>[];
+    return result.fold((error) async => Left(error), (response) async {
+      final List<dynamic> topRated = response.data['documents'] ?? <dynamic>[];
 
-        final List<dynamic> headersList = topRated.map((banner) {
-          final Map<String, dynamic> docFields = banner['fields'];
-          final Map<String, dynamic> normalMapValues = docFields.map(
-            (String k, v) =>
-                MapEntry(k.toString(), FirestoreMapper.fromFirestoreValue(v)),
-          );
-          if (normalMapValues[AppConstants
-                  .isOfferCheckToHelpLikesAndCartAndSearchAndTopRated] ==
-              true) {
-            return OfferAddressHeadersModel.fromJson(normalMapValues);
-          }
-          return ProductAddressHeadersModel.fromJson(normalMapValues);
-        }).toList();
-
-        final List<RealValuesAbstractClass?> realTopRatedItems =
-            await Future.wait(
-          headersList.map((header) async {
-            final CancelToken ct = CancelToken();
-
-            if (header is ProductAddressHeadersEntity) {
-              final productModel = await firebaseSharedService.fetchProduct(
-                partition: header.productPartition,
-                brand: header.productBrand,
-                category: header.productCategory,
-                productId: header.productId,
-                cancelToken: ct,
-              );
-
-              return ProductWithRealValues(productEntity: productModel);
-            }
-            if (header is OfferAddressHeadersEntity) {
-              return firebaseSharedService.fetchOffer(
-                partition: header.offerPartition,
-                brand: header.offerBrand,
-                offerId: header.offerId,
-                cancelToken: ct,
-              );
-            }
-            return null;
-          }),
+      final List<dynamic> headersList = topRated.map((banner) {
+        final Map<String, dynamic> docFields = banner['fields'];
+        final Map<String, dynamic> normalMapValues = docFields.map(
+          (String k, v) =>
+              MapEntry(k.toString(), FirestoreMapper.fromFirestoreValue(v)),
         );
+        if (normalMapValues[AppConstants
+                .isOfferCheckToHelpLikesAndCartAndSearchAndTopRated] ==
+            true) {
+          return OfferAddressHeadersModel.fromJson(normalMapValues);
+        }
+        return ProductAddressHeadersModel.fromJson(normalMapValues);
+      }).toList();
 
-        return Right(realTopRatedItems.whereType<RealValuesAbstractClass>().toList());
-      },
-    );
+      final List<RealValuesAbstractClass?> realTopRatedItems =
+          await Future.wait(
+            headersList.map((header) async {
+              final CancelToken ct = CancelToken();
+
+              if (header is ProductAddressHeadersEntity) {
+                final productModel = await firebaseSharedService.fetchProduct(
+                  partition: header.productPartition,
+                  brand: header.productBrand,
+                  category: header.productCategory,
+                  productId: header.productId,
+                  cancelToken: ct,
+                );
+
+                return productModel.fold(
+                  (failure) => null,
+                  (product) => ProductWithRealValues(productEntity: product),
+                );
+              }
+              if (header is OfferAddressHeadersEntity) {
+                final offer = await firebaseSharedService.fetchOffer(
+                  partition: header.offerPartition,
+                  brand: header.offerBrand,
+                  offerId: header.offerId,
+                  cancelToken: ct,
+                );
+
+                return offer.fold((failure) => null, (offer) => offer);
+              }
+              return null;
+            }),
+          );
+
+      return Right(
+        realTopRatedItems.whereType<RealValuesAbstractClass>().toList(),
+      );
+    });
   }
 }

@@ -142,7 +142,7 @@ import 'core/features/google_maps/domain/use_cases/get_searched_places_use_case.
 import 'core/features/google_maps/domain/use_cases/get_user_current_position_use_case.dart';
 import 'core/features/google_maps/domain/use_cases/set_user_location_use_case.dart';
 import 'core/features/google_maps/location_services/get_user_current_position_helper.dart';
-import 'core/features/google_maps/location_services/location_helper.dart';
+import 'core/features/google_maps/data/data_source/location_helper.dart';
 import 'core/features/google_maps/presentation/map/controller/google_maps_cubit.dart';
 import 'core/features/google_maps/presentation/search/controller/search_location_cubit.dart';
 import 'core/features/phone_check_and_send_verification/data/data_source/phone_check_and_send_verification_remote_data_source_abstraction.dart';

@@ -1,10 +1,10 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shopping/user/core/error/app_error.dart';
 import 'package:shopping/user/features/brands/presentation/controller/brands_states.dart';
 
 import '../../../../core/utils/app_constants.dart';
-import '../../../../core/failures/failure_abstract_class.dart';
 import '../../../home/domain/entities/partition_entity.dart';
 import '../../domain/entities/brand_entity.dart';
 import '../../domain/use_cases/get_brands_use_case.dart';

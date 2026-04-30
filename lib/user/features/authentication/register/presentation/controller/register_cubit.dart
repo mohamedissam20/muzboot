@@ -1,8 +1,10 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/user/core/failures/failures.dart';
+import 'package:shopping/user/core/error/app_error.dart';
 import 'package:shopping/user/core/components/toast.dart';
+import 'package:shopping/user/core/failures/firebase_failures/firebase_failures.dart';
+import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/delete_auth_account_use_case.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/delete_image_use_case.dart';
 import 'package:shopping/user/features/authentication/register/domain/entities/login_or_sign_up_result_entity.dart';
@@ -28,13 +30,23 @@ class RegisterCubit extends Cubit<RegisterStates> {
   final DeleteAuthAccountUseCase deleteAuthAccountUseCase;
   final DeleteImageUseCase deleteImageUseCase;
 
-  RegisterCubit({required this.loginWithEmailAndPasswordUseCase, required this.getUserUseCase, required this.getLikesUseCase, required this.deleteAuthAccountUseCase, required this.deleteImageUseCase}) : super(RegisterStates.initial()) {
+  RegisterCubit({
+    required this.loginWithEmailAndPasswordUseCase,
+    required this.getUserUseCase,
+    required this.getLikesUseCase,
+    required this.deleteAuthAccountUseCase,
+    required this.deleteImageUseCase,
+  }) : super(RegisterStates.initial()) {
     emailFormFieldWithVerificationButtonCubit.stream.listen(emailStateListener);
   }
 
-  final EmailFormFieldCubit emailFormFieldCubit = user_di.sl<EmailFormFieldCubit>();
-  final PasswordFormFieldCubit passwordFormFieldCubit = user_di.sl<PasswordFormFieldCubit>();
-  final EmailFormFieldWithVerificationButtonCubit emailFormFieldWithVerificationButtonCubit = user_di.sl<EmailFormFieldWithVerificationButtonCubit>();
+  final EmailFormFieldCubit emailFormFieldCubit = user_di
+      .sl<EmailFormFieldCubit>();
+  final PasswordFormFieldCubit passwordFormFieldCubit = user_di
+      .sl<PasswordFormFieldCubit>();
+  final EmailFormFieldWithVerificationButtonCubit
+  emailFormFieldWithVerificationButtonCubit = user_di
+      .sl<EmailFormFieldWithVerificationButtonCubit>();
 
   CancelToken? cancelLoginToken;
   CancelToken? getUserCancelToken;
@@ -85,7 +97,12 @@ class RegisterCubit extends Cubit<RegisterStates> {
       emit(state.copyWith(startLoading: true));
 
       cancelLoginToken = CancelToken();
-      final Either<AppError, LoginOrSignUpResultEntity> loginResult = await loginWithEmailAndPasswordUseCase.call(email: emailFormFieldCubit.controller.text.trim(), password: passwordFormFieldCubit.controller.text, cancelToken: cancelLoginToken!);
+      final Either<AppError, LoginOrSignUpResultEntity> loginResult =
+          await loginWithEmailAndPasswordUseCase.call(
+            email: emailFormFieldCubit.controller.text.trim(),
+            password: passwordFormFieldCubit.controller.text,
+            cancelToken: cancelLoginToken!,
+          );
 
       return await loginResult.fold(
         (AppError failure) {
@@ -93,7 +110,10 @@ class RegisterCubit extends Cubit<RegisterStates> {
           return emit(state.copyWith(startLoading: false));
         },
         (LoginOrSignUpResultEntity loginOrSignUpResultEntity) async {
-          final Either<AppError, UserEntity> getUserResult = await getUserAfterSuccessLogin(loginOrSignUpResultEntity: loginOrSignUpResultEntity);
+          final Either<AppError, UserEntity> getUserResult =
+              await getUserAfterSuccessLogin(
+                loginOrSignUpResultEntity: loginOrSignUpResultEntity,
+              );
 
           return await getUserResult.fold(
             (AppError failure) {
@@ -103,15 +123,26 @@ class RegisterCubit extends Cubit<RegisterStates> {
             (UserEntity user) async {
               AppConstants.user = user;
               AppConstants.accessToken = loginOrSignUpResultEntity.accessToken;
-              AppConstants.refreshToken = loginOrSignUpResultEntity.refreshToken;
-              AppConstants.user = AppConstants.user!.copyWith(id: loginOrSignUpResultEntity.createdId);
+              AppConstants.refreshToken =
+                  loginOrSignUpResultEntity.refreshToken;
+              AppConstants.user = AppConstants.user!.copyWith(
+                id: loginOrSignUpResultEntity.createdId,
+              );
 
               if (state.remindMe) {
-                await AppConstants.cacheHelper.saveData(key: AppConstants.cacheHelper.remindMe, value: true);
+                await AppConstants.cacheHelper.saveData(
+                  key: AppConstants.cacheHelper.remindMe,
+                  value: true,
+                );
               } else {
-                await AppConstants.cacheHelper.removeData(key: AppConstants.cacheHelper.remindMe);
+                await AppConstants.cacheHelper.removeData(
+                  key: AppConstants.cacheHelper.remindMe,
+                );
               }
-              await AppConstants.cacheHelper.saveData(key: AppConstants.cacheHelper.isLoggedIn, value: true);
+              await AppConstants.cacheHelper.saveData(
+                key: AppConstants.cacheHelper.isLoggedIn,
+                value: true,
+              );
               return emit(NavigateToHomeScreen(previousState: state));
             },
           );
@@ -121,54 +152,91 @@ class RegisterCubit extends Cubit<RegisterStates> {
   }
 
   bool _isDocumentNotFound(AppError failure) {
-    return failure is FirestoreNotFoundFailure || failure is DocumentNotFoundFailure;
+    return failure is FirestoreNotFoundFailure || failure is NotFoundFailure;
   }
 
-  Future<Either<AppError, UserEntity>> getUserAfterSuccessLogin({required LoginOrSignUpResultEntity loginOrSignUpResultEntity}) async {
+  Future<Either<AppError, UserEntity>> getUserAfterSuccessLogin({
+    required LoginOrSignUpResultEntity loginOrSignUpResultEntity,
+  }) async {
     getUserCancelToken?.cancel();
     getUserCancelToken = CancelToken();
 
-    final Either<AppError, UserEntity> getUserResult = await getUserUseCase.call(userId: loginOrSignUpResultEntity.createdId, accessToken: loginOrSignUpResultEntity.accessToken, cancelToken: getUserCancelToken!);
+    final Either<AppError, UserEntity> getUserResult = await getUserUseCase
+        .call(
+          userId: loginOrSignUpResultEntity.createdId,
+          accessToken: loginOrSignUpResultEntity.accessToken,
+          cancelToken: getUserCancelToken!,
+        );
 
     return await getUserResult.fold(
       (AppError failure) async {
-        print(failure.runtimeType);
-      print(_isDocumentNotFound(failure));
         if (_isDocumentNotFound(failure)) {
-          final Either<AppError, Unit> deleteFakeAuthAccountResult = await deleteFakeAuthAccountIfDocumentNotFound(loginOrSignUpResultEntity: loginOrSignUpResultEntity);
+          final Either<AppError, Unit> deleteFakeAuthAccountResult =
+              await deleteFakeAuthAccountIfDocumentNotFound(
+                loginOrSignUpResultEntity: loginOrSignUpResultEntity,
+              );
 
           return await deleteFakeAuthAccountResult.fold(
             (AppError failure) async {
-
               if (_isDocumentNotFound(failure)) {
-                final Either<AppError, Unit> deleteFakeImageResult = await deleteFakeImageIfDocumentNotFound(loginOrSignUpResultEntity: loginOrSignUpResultEntity);
+                final Either<AppError, Unit> deleteFakeImageResult =
+                    await deleteFakeImageIfDocumentNotFound(
+                      loginOrSignUpResultEntity: loginOrSignUpResultEntity,
+                    );
                 return await deleteFakeImageResult.fold(
                   (AppError failure) {
                     if (_isDocumentNotFound(failure)) {
-                      return Left(UnknownFailure("invalid username or password"));
+                      return Left(
+                        AppError(
+                          message: "invalid username or password",
+                          type: "INVALID_CREDENTIALS_ERROR",
+                          errorCategory: ErrorCategory.system,
+                        ),
+                      );
                     } else {
                       return Left(failure);
                     }
                   },
                   (_) {
-                    return Left(UnknownFailure("invalid username or password"));
+                    return Left(
+                      AppError(
+                        message: "invalid username or password",
+                        type: "INVALID_CREDENTIALS_ERROR",
+                        errorCategory: ErrorCategory.system,
+                      ),
+                    );
                   },
                 );
               }
               return Left(failure);
             },
             (_) async {
-              final Either<AppError, Unit> deleteFakeImageResult = await deleteFakeImageIfDocumentNotFound(loginOrSignUpResultEntity: loginOrSignUpResultEntity);
+              final Either<AppError, Unit> deleteFakeImageResult =
+                  await deleteFakeImageIfDocumentNotFound(
+                    loginOrSignUpResultEntity: loginOrSignUpResultEntity,
+                  );
               return await deleteFakeImageResult.fold(
                 (AppError failure) {
                   if (_isDocumentNotFound(failure)) {
-                    return Left(UnknownFailure("invalid username or password"));
+                    return Left(
+                      AppError(
+                        message: "invalid username or password",
+                        type: "INVALID_CREDENTIALS_ERROR",
+                        errorCategory: ErrorCategory.system,
+                      ),
+                    );
                   } else {
                     return Left(failure);
                   }
                 },
                 (_) {
-                  return Left(UnknownFailure("invalid username or password"));
+                  return Left(
+                    AppError(
+                      message: "invalid username or password",
+                      type: "INVALID_CREDENTIALS_ERROR",
+                      errorCategory: ErrorCategory.system,
+                    ),
+                  );
                 },
               );
             },
@@ -178,13 +246,18 @@ class RegisterCubit extends Cubit<RegisterStates> {
         }
       },
       (UserEntity user) async {
-        final Either<AppError, List<AddressHeadersAbstractClass>> getLikesResult = await getLikes(loginOrSignUpResultEntity: loginOrSignUpResultEntity);
+        final Either<AppError, List<AddressHeadersAbstractClass>>
+        getLikesResult = await getLikes(
+          loginOrSignUpResultEntity: loginOrSignUpResultEntity,
+        );
         return await getLikesResult.fold(
           (AppError failure) {
             return Left(failure);
           },
           (List<AddressHeadersAbstractClass> likes) {
-            AppConstants.appCubit.emit(AppConstants.appCubit.state.copyWith(likes: likes));
+            AppConstants.appCubit.emit(
+              AppConstants.appCubit.state.copyWith(likes: likes),
+            );
             return Right(user);
           },
         );
@@ -192,11 +265,17 @@ class RegisterCubit extends Cubit<RegisterStates> {
     );
   }
 
-  Future<Either<AppError, Unit>> deleteFakeAuthAccountIfDocumentNotFound({required LoginOrSignUpResultEntity loginOrSignUpResultEntity}) async {
+  Future<Either<AppError, Unit>> deleteFakeAuthAccountIfDocumentNotFound({
+    required LoginOrSignUpResultEntity loginOrSignUpResultEntity,
+  }) async {
     deleteFakeAuthAccountCancelToken?.cancel();
     deleteFakeAuthAccountCancelToken = CancelToken();
 
-    final Either<AppError, Unit> deleteFakeAuthAccountResult = await deleteAuthAccountUseCase.call(accessToken: loginOrSignUpResultEntity.accessToken, cancelToken: deleteFakeAuthAccountCancelToken!);
+    final Either<AppError, Unit> deleteFakeAuthAccountResult =
+        await deleteAuthAccountUseCase.call(
+          accessToken: loginOrSignUpResultEntity.accessToken,
+          cancelToken: deleteFakeAuthAccountCancelToken!,
+        );
 
     return await deleteFakeAuthAccountResult.fold(
       (AppError failure) {
@@ -208,11 +287,19 @@ class RegisterCubit extends Cubit<RegisterStates> {
     );
   }
 
-  Future<Either<AppError, Unit>> deleteFakeImageIfDocumentNotFound({required LoginOrSignUpResultEntity loginOrSignUpResultEntity}) async {
+  Future<Either<AppError, Unit>> deleteFakeImageIfDocumentNotFound({
+    required LoginOrSignUpResultEntity loginOrSignUpResultEntity,
+  }) async {
     deleteFakeImageCancelToken?.cancel();
     deleteFakeImageCancelToken = CancelToken();
 
-    final Either<AppError, Unit> deleteFakeImageResult = await deleteImageUseCase.call(accessToken: loginOrSignUpResultEntity.accessToken, fullPath: "${ServerEndPoints.userImageEndPoint}/${loginOrSignUpResultEntity.createdId}/${ServerEndPoints.userImageFolder}", cancelToken: deleteFakeAuthAccountCancelToken!);
+    final Either<AppError, Unit>
+    deleteFakeImageResult = await deleteImageUseCase.call(
+      accessToken: loginOrSignUpResultEntity.accessToken,
+      fullPath:
+          "${ServerEndPoints.userImageEndPoint}/${loginOrSignUpResultEntity.createdId}/${ServerEndPoints.userImageFolder}",
+      cancelToken: deleteFakeAuthAccountCancelToken!,
+    );
 
     return await deleteFakeImageResult.fold(
       (AppError failure) {
@@ -224,29 +311,44 @@ class RegisterCubit extends Cubit<RegisterStates> {
     );
   }
 
-  Future<Either<AppError, List<AddressHeadersAbstractClass>>> getLikes({required LoginOrSignUpResultEntity loginOrSignUpResultEntity}) async {
+  Future<Either<AppError, List<AddressHeadersAbstractClass>>> getLikes({
+    required LoginOrSignUpResultEntity loginOrSignUpResultEntity,
+  }) async {
     getLikesCancelToken?.cancel();
     getLikesCancelToken = CancelToken();
 
-    final Either<AppError, List<AddressHeadersAbstractClass>> getLikesResult = await getLikesUseCase.call(accessToken: loginOrSignUpResultEntity.accessToken, userId: loginOrSignUpResultEntity.createdId, cancelToken: getLikesCancelToken!);
+    final Either<AppError, List<AddressHeadersAbstractClass>> getLikesResult =
+        await getLikesUseCase.call(
+          accessToken: loginOrSignUpResultEntity.accessToken,
+          userId: loginOrSignUpResultEntity.createdId,
+          cancelToken: getLikesCancelToken!,
+        );
 
     return await getLikesResult.fold(
       (AppError failure) {
         return Left(failure);
       },
       (List<AddressHeadersAbstractClass> likes) async {
-        await AppConstants.secureStorageHelper.saveData(key: AppConstants.secureStorageHelper.refreshTokenEndPoint, value: loginOrSignUpResultEntity.refreshToken);
+        await AppConstants.secureStorageHelper.saveData(
+          key: AppConstants.secureStorageHelper.refreshTokenEndPoint,
+          value: loginOrSignUpResultEntity.refreshToken,
+        );
         return Right(likes);
       },
     );
   }
 
-  void emailStateListener(EmailFormFieldWithVerificationButtonStates emailState) {
-    if (emailState.emailVerificationStatus == EmailVerificationStatus.verifying) {
+  void emailStateListener(
+    EmailFormFieldWithVerificationButtonStates emailState,
+  ) {
+    if (emailState.emailVerificationStatus ==
+        EmailVerificationStatus.verifying) {
       emit(state.copyWith(startLoading: true));
-    } else if (emailState.emailVerificationStatus == EmailVerificationStatus.notVerified) {
+    } else if (emailState.emailVerificationStatus ==
+        EmailVerificationStatus.notVerified) {
       emit(state.copyWith(startLoading: false));
-    } else if (emailState.emailVerificationStatus == EmailVerificationStatus.verified) {
+    } else if (emailState.emailVerificationStatus ==
+        EmailVerificationStatus.verified) {
       emit(state.copyWith(startLoading: false));
     }
   }

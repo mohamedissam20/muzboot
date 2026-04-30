@@ -3,9 +3,8 @@ import 'dart:io';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/admin/features/create_brand/data/data_source/create_brand_remote_data_source_abstraction.dart';
+import 'package:shopping/user/core/error/app_error.dart';
 
-import '../../../../../user/core/failures/failure_abstract_class.dart';
-import '../../../../../user/core/failures/failure_mapper.dart';
 import '../../../../../shared/network_services/create_brand_helper.dart';
 import '../../../../../user/features/brands/data/models/brand_model.dart';
 import '../../../../../user/features/authentication/register/data/models/login_or_sign_up_result_model.dart';
@@ -34,7 +33,8 @@ class CreateBrandRemoteDataSourceImplementation
         );
 
     return result.fold(
-      (AppError failure) => /*throw FailureMapper.toException(failure)*/ throw Exception(),
+      (AppError failure) => /*throw FailureMapper.toException(failure)*/
+          throw Exception(),
       (LoginOrSignUpResultModel loginOrSignUpResultModel) =>
           loginOrSignUpResultModel,
     );

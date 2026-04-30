@@ -4,7 +4,7 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/admin/features/create_brand/domain/repository_abstraction/create_brand_repository_abstraction.dart';
 
-import '../../../../../user/core/failures/failure_abstract_class.dart';
+import '../../../../../user/core/error/app_error.dart';
 import '../../../../../user/features/brands/domain/entities/brand_entity.dart';
 import '../../../../../user/features/authentication/register/data/models/login_or_sign_up_result_model.dart';
 

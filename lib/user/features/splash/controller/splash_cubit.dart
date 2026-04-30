@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/user/core/failures/dio_failures.dart';
+import 'package:shopping/user/core/failures/firebase_failures/firebase_failures.dart';
+import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/authentication/remind_me/domain/use_cases/refresh_token_use_case.dart';
@@ -87,7 +88,8 @@ class SplashCubit extends Cubit<SplashStates> {
     if (refreshResult.isLeft()) {
       final failure = refreshResult.swap().getOrElse(() => throw Exception());
 
-      if (failure is UnauthorizedFailure) {
+      if (failure is StorageUnauthorizedFailure ||
+          failure is UnauthorizedFailure) {
         print("Unauthorized refresh token");
         emit(NavigateTo(previousState: state, route: Routes.registerScreen));
       } else {

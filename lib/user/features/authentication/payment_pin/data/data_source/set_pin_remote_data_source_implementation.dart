@@ -1,7 +1,6 @@
 import 'package:shopping/user/core/error/app_error.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/failures/failure_abstract_class.dart';
 import 'package:shopping/user/core/failures/failure_mapper.dart';
 import 'package:shopping/user/core/features/user_data/data/models/user_model.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
@@ -35,10 +34,8 @@ class SetPinRemoteDataSourceImplementation
     );
 
     return response.fold(
-      (failure) => return Left(FailureMapper.fromObject(failure)),
-      (response) {
-        return unit;
-      },
+      (failure) => Left(FailureMapper.fromObject(failure)),
+      (response) => right(unit),
     );
   }
 }

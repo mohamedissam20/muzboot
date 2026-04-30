@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
 import 'package:shopping/user/features/brand_items/domain/entities/category_entity.dart';
 import 'package:shopping/user/features/brand_items/domain/use_cases/get_brand_offers_use_case.dart';
 import 'package:shopping/user/features/brand_items/domain/use_cases/get_categories_use_case.dart';
@@ -13,8 +14,7 @@ import 'package:shopping/user/core/features/item/domain/entities/product_entitie
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_states.dart';
 import 'package:shopping/user/features/brands/domain/entities/brand_entity.dart';
 import '../../../../core/utils/app_constants.dart';
-import '../../../../core/failures/dio_failures.dart';
-import '../../../../core/failures/failure_abstract_class.dart';
+import '../../../../core/error/app_error.dart';
 import '../../../../core/features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
 
 class BrandItemsCubit extends Cubit<BrandItemsStates> {
@@ -120,7 +120,7 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
           .getOrElse(() => throw Exception());
       categories = categoriesResult;
 
-      Failure? failure;
+      AppError? failure;
 
       final categoryButtons = <String, LoadMoreButtonStatus>{};
       LoadMoreButtonStatus? offersLoadMoreButton;
@@ -161,7 +161,7 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
   }
 
   Future<void> getCategoriesProducts({
-    required void Function(Failure) setFailure,
+    required void Function(AppError) setFailure,
     required List<CategoryEntity> categoriesResult,
     required String partitionId,
     required String brandId,
@@ -199,7 +199,7 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
   }
 
   Future<LoadMoreButtonStatus?> getBrandOffers({
-    required void Function(Failure) setFailure,
+    required void Function(AppError) setFailure,
     required String partitionId,
     required String brandId,
   }) async {
@@ -401,7 +401,7 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
 
     if (result.isLeft()) {
       final failure = result.swap().getOrElse(() => throw Exception());
-      if (failure is! CancelTokenFailure) {
+      if (failure is! CancelledRequestFailure) {
         emit(
           state.copyWith(
             loadingSearchState: FailureLoading(failure.message),

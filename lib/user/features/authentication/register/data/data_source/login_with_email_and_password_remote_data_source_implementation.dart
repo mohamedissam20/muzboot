@@ -1,7 +1,6 @@
 import 'package:shopping/user/core/error/app_error.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/failures/failure_abstract_class.dart';
 import 'package:shopping/user/core/failures/failure_mapper.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
 import 'package:shopping/user/features/authentication/register/data/data_source/login_with_email_and_password_remote_data_source_abstraction.dart';
@@ -39,8 +38,9 @@ class LoginWithEmailAndPasswordRemoteDataSourceImplementation
     );
 
     return result.fold(
-      (AppError failure) => return Left(FailureMapper.fromObject(failure)),
-      (Response response) => LoginOrSignUpResultModel.fromJson(response.data),
+      (AppError failure) => Left(FailureMapper.fromObject(failure)),
+      (Response response) =>
+          Right(LoginOrSignUpResultModel.fromJson(response.data)),
     );
   }
 
@@ -58,8 +58,8 @@ class LoginWithEmailAndPasswordRemoteDataSourceImplementation
     );
 
     return result.fold(
-      (AppError failure) => return Left(FailureMapper.fromObject(failure)),
-      (_) => unit,
+      (AppError failure) => Left(FailureMapper.fromObject(failure)),
+      (_) => right(unit),
     );
   }
 
@@ -76,8 +76,8 @@ class LoginWithEmailAndPasswordRemoteDataSourceImplementation
     );
 
     return result.fold(
-      (AppError failure) => return Left(FailureMapper.fromObject(failure)),
-      (_) => unit,
+      (AppError failure) => Left(FailureMapper.fromObject(failure)),
+      (_) => right(unit),
     );
   }
 
@@ -95,8 +95,8 @@ class LoginWithEmailAndPasswordRemoteDataSourceImplementation
     );
 
     return result.fold(
-      (AppError failure) => return Left(FailureMapper.fromObject(failure)),
-      (_) => unit,
+      (AppError failure) => Left(FailureMapper.fromObject(failure)),
+      (_) => right(unit),
     );
   }
 }

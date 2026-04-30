@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shopping/user/core/error/app_error.dart';
 import 'package:shopping/user/core/text_form_fields/name/cubit/name_form_field_cubit.dart';
 import 'package:shopping/user/features/edit_profile/data/data_source/edit_profile_remote_data_source_implementation.dart';
 import 'package:shopping/user/features/edit_profile/domain/entity/edit_profile_entity.dart';
@@ -11,7 +12,6 @@ import 'package:shopping/user/features/edit_profile/presentation/controller/edit
 import 'package:shopping/user/features/edit_profile/presentation/screen/edit_profile_screen.dart';
 import 'package:shopping/user/injection_container.dart' as user_di;
 import '../../../../core/utils/app_constants.dart';
-import '../../../../core/failures/failure_abstract_class.dart';
 import '../../../../core/components/toast.dart';
 import '../../../../core/features/phone_check_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_cubit.dart';
 import '../../../../core/features/phone_check_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_states.dart';

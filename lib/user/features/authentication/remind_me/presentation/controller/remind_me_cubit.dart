@@ -1,12 +1,12 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
-import 'package:shopping/user/core/failures/dio_failures.dart';
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/features/authentication/remind_me/presentation/controller/remind_me_states.dart';
 
-import '../../../../../core/failures/failure_abstract_class.dart';
 import '../../domain/use_cases/refresh_token_use_case.dart';
 import '../../../../../core/features/user_data/domain/use_cases/get_likes_use_case.dart';
 import '../../../../../core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
@@ -43,7 +43,7 @@ class RemindMeCubit extends Cubit<RemindMeStates> {
   String? image;
   GlobalKey<FormState> key = GlobalKey<FormState>();
 
-  Failure? failure;
+  AppError? failure;
 
   Future<void> getUserData() async {
     if (AppConstants.user != null) {
@@ -78,7 +78,7 @@ class RemindMeCubit extends Cubit<RemindMeStates> {
     );
 
     if (refreshResult.isLeft()) {
-      final Failure failure = refreshResult.swap().getOrElse(
+      final AppError failure = refreshResult.swap().getOrElse(
         () => throw Exception(),
       );
       showToast(text: failure.message, state: ToastStates.error);

@@ -2,11 +2,7 @@ import 'dart:io';
 
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/failures/unknown_failure.dart';
-import 'package:shopping/user/core/services/remote/server_end_points.dart';
-
-import '../../user/core/failures/failure_abstract_class.dart';
-import '../../user/core/failures/failure_mapper.dart';
+import 'package:shopping/user/core/error/app_error.dart';
 import '../../user/core/features/item/data/models/product_models/product_model.dart';
 
 class SubmitProductHelper {
@@ -19,7 +15,7 @@ class SubmitProductHelper {
     required List<File> images,
     required CancelToken cancelToken,
   }) async {
-    return Left(UnknownFailure("Unexpected"));
+    throw UnimplementedError();
     // final String categoryId = firestoreAutoId();
     // final String productId = firestoreAutoId();
 

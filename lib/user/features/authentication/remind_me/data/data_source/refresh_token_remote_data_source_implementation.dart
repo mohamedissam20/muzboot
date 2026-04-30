@@ -1,7 +1,6 @@
 import 'package:shopping/user/core/error/app_error.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/failures/failure_abstract_class.dart';
 import 'package:shopping/user/core/failures/failure_mapper.dart';
 import 'package:shopping/user/features/authentication/remind_me/data/data_source/refresh_token_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/authentication/remind_me/data/models/refresh_token_result_model.dart';
@@ -36,8 +35,9 @@ class RefreshTokenRemoteDataSourceImplementation
     );
 
     return result.fold(
-      (AppError failure) => return Left(FailureMapper.fromObject(failure)),
-      (Response response) => RefreshTokenResultModel.fromJson(response.data),
+      (AppError failure) => Left(FailureMapper.fromObject(failure)),
+      (Response response) =>
+          Right(RefreshTokenResultModel.fromJson(response.data)),
     );
   }
 }

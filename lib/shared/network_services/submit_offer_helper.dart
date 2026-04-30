@@ -1,11 +1,11 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:shopping/user/core/error/app_error.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_model.dart';
 import 'package:shopping/user/core/utils/firestore_mapper.dart';
 
-import '../../user/core/failures/failure_abstract_class.dart';
 import '../../user/core/features/item/data/models/product_models/product_address_headers_model.dart';
 import '../../user/core/features/item/data/models/offers_models/offer_product_model.dart';
 import '../../user/core/features/item/data/models/product_models/product_model.dart';
@@ -76,7 +76,7 @@ class SubmitOfferHelper {
 
     final Map<String, dynamic> data = {"fields": baseFields};
 
-    final response = await dioHelper.post(
+    final response = await dioHelper.postAppError(
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/${offerModel.offerPartition}/${ServerEndPoints.brandsCollection}/${offerModel.offerBrand}/${ServerEndPoints.offersCollection}",
       options: Options(headers: {"Content-Type": "application/json"}),

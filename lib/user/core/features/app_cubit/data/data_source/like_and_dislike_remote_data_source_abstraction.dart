@@ -1,17 +1,17 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/error/app_error.dart';
-import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
 
 abstract class LikeAndDislikeRemoteDataSourceAbstraction {
-  Future<Either<AppError,Unit>> like({
+  Future<Either<AppError, Response>> like({
     required String userId,
-    required RealValuesAbstractClass item,
+    required Map<String, dynamic> data,
+    required String itemId,
     required CancelToken cancelToken,
   });
-  Future<Either<AppError,Unit>> unlike({
+  Future<Either<AppError, Response>> unlike({
     required String userId,
-    required RealValuesAbstractClass item,
+    required String itemId,
     required CancelToken cancelToken,
   });
 }

@@ -2,25 +2,20 @@ import 'dart:io';
 
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:shopping/user/core/error/app_error.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
-import 'package:shopping/user/core/services/remote/firebase_helpers.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
 import 'package:shopping/user/core/utils/firestore_mapper.dart';
 import 'package:shopping/user/features/brands/domain/entities/brand_entity.dart';
 import 'package:shopping/user/features/home/data/models/partition_model.dart';
 
-import '../../user/core/failures/failure_abstract_class.dart';
 import '../../user/features/brands/data/models/brand_model.dart';
 import '../../user/features/authentication/register/data/models/login_or_sign_up_result_model.dart';
 
 class CreateBrandHelper {
   final DioHelper dioHelper;
-  final FirebaseSharedService firebaseSharedService;
 
-  CreateBrandHelper({
-    required this.dioHelper,
-    required this.firebaseSharedService,
-  });
+  CreateBrandHelper({required this.dioHelper});
 
   Future<Either<AppError, Unit>> _createBrandDocument({
     required String accessToken,
@@ -92,7 +87,7 @@ class CreateBrandHelper {
       },
     };
 
-    final result = await dioHelper.post(
+    final result = await dioHelper.postAppError(
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/${brandModel.brandPartition.partitionId}/${ServerEndPoints.brandsCollection}",
       data: data,

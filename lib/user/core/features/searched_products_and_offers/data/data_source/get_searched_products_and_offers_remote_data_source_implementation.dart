@@ -17,18 +17,17 @@ import 'package:shopping/user/core/features/item/domain/entities/product_entitie
 class GetSearchedProductsAndOffersRemoteDataSourceImplementation
     implements GetSearchedProductsAndOffersRemoteDataSourceAbstraction {
   final DioHelper dioHelper;
-  final FirebaseSharedService firebaseSharedService;
+  final FirebaseSharedHelper firebaseSharedHelper;
 
   const GetSearchedProductsAndOffersRemoteDataSourceImplementation({
     required this.dioHelper,
-    required this.firebaseSharedService,
+    required this.firebaseSharedHelper,
   });
 
   Future<Either<AppError, List<ProductModel>>> _searchProducts({
     required String searchText,
     required CancelToken cancelToken,
-  }) async
-  {
+  }) async {
     final result = await dioHelper.postAppError(
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents:runQuery",
@@ -92,8 +91,7 @@ class GetSearchedProductsAndOffersRemoteDataSourceImplementation
   Future<Either<AppError, List<OfferModel>>> _searchOffers({
     required String searchText,
     required CancelToken cancelToken,
-  }) async
-  {
+  }) async {
     final result = await dioHelper.postAppError(
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents:runQuery",
@@ -159,8 +157,7 @@ class GetSearchedProductsAndOffersRemoteDataSourceImplementation
   getSearchedProductsAndOffers({
     required String searchText,
     required CancelToken cancelToken,
-  }) async
-  {
+  }) async {
     final results = await Future.wait([
       _searchProducts(searchText: searchText, cancelToken: cancelToken),
       _searchOffers(searchText: searchText, cancelToken: cancelToken),
@@ -172,17 +169,25 @@ class GetSearchedProductsAndOffersRemoteDataSourceImplementation
     final offersEither = results[1] as Either<AppError, List<OfferModel>>;
 
     if (productsEither.isLeft()) {
-      final AppError failure = productsEither.swap().getOrElse(() => throw Exception());
+      final AppError failure = productsEither.swap().getOrElse(
+        () => throw Exception(),
+      );
       return Left(FailureMapper.fromObject(failure));
     }
 
     if (offersEither.isLeft()) {
-      final AppError failure = offersEither.swap().getOrElse(() => throw Exception());
+      final AppError failure = offersEither.swap().getOrElse(
+        () => throw Exception(),
+      );
       return Left(FailureMapper.fromObject(failure));
     }
 
-    final List<ProductModel> products = productsEither.getOrElse(() => throw Exception());
-    final List<OfferModel> offers = offersEither.getOrElse(() => throw Exception());
+    final List<ProductModel> products = productsEither.getOrElse(
+      () => throw Exception(),
+    );
+    final List<OfferModel> offers = offersEither.getOrElse(
+      () => throw Exception(),
+    );
 
     // --- Map products → ProductWithRealValues ---
     final List<RealValuesAbstractClass> productItems = products
@@ -194,23 +199,24 @@ class GetSearchedProductsAndOffersRemoteDataSourceImplementation
         final List<Either<AppError, OfferProductWithRealProductsValues>>
         realProducts = await Future.wait(
           offer.offerProducts.map((op) async {
-            final productResult = await firebaseSharedService
-                .fetchProduct(
-                  partition:
-                      op.productAddressHeadersEntity.productPartition,
-                  brand: op.productAddressHeadersEntity.productBrand,
-                  category:
-                      op.productAddressHeadersEntity.productCategory,
-                  productId: op.productAddressHeadersEntity.productId,
-                  cancelToken: cancelToken,
-                );
+            final productResult = await firebaseSharedHelper.fetchProduct(
+              partition: op.productAddressHeadersEntity.productPartition,
+              brand: op.productAddressHeadersEntity.productBrand,
+              category: op.productAddressHeadersEntity.productCategory,
+              productId: op.productAddressHeadersEntity.productId,
+              cancelToken: cancelToken,
+            );
 
             if (productResult.isLeft()) {
-              final AppError failure = productResult.swap().getOrElse(() => throw Exception());
+              final AppError failure = productResult.swap().getOrElse(
+                () => throw Exception(),
+              );
               return Left(failure);
             }
 
-            final ProductModel product = productResult.getOrElse(() => throw Exception());
+            final ProductModel product = productResult.getOrElse(
+              () => throw Exception(),
+            );
 
             return Right(
               OfferProductWithRealProductsValues(

@@ -9,14 +9,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shopping/admin/features/add_offer/controller/add_offer_states.dart';
-import 'package:shopping/user/core/failures/dio_failures.dart';
+import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
 import 'package:shopping/user/features/brand_items/domain/use_cases/get_categories_use_case.dart';
 import 'package:shopping/user/features/brand_items/domain/use_cases/get_category_products_use_case.dart';
 import 'package:shopping/user/features/brand_items/domain/use_cases/load_more_category_products_use_case.dart';
 import 'package:shopping/user/core/features/searched_products_and_offers/domain/use_cases/get_searched_products_and_offers_use_case.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_product_with_real_products_values.dart';
 import '../../../../user/core/utils/app_constants.dart';
-import '../../../../user/core/failures/failure_abstract_class.dart';
 import '../../../../user/core/components/if_text_big_then_slide.dart';
 import '../../../../user/core/components/shared_button.dart';
 import '../../../../user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
@@ -116,7 +116,7 @@ class AddOfferCubit extends Cubit<AddOfferStates> {
           .getOrElse(() => throw Exception());
       categories = categoriesResult;
 
-      Failure? failure;
+      AppError? failure;
 
       final categoryButtons = <String, LoadMoreButtonStatus>{};
       await Future.wait([
@@ -145,7 +145,7 @@ class AddOfferCubit extends Cubit<AddOfferStates> {
   }
 
   Future<void> getCategoriesProducts({
-    required void Function(Failure) setFailure,
+    required void Function(AppError) setFailure,
     required List<CategoryEntity> categoriesResult,
     required String partitionId,
     required String brandId,
@@ -316,7 +316,7 @@ class AddOfferCubit extends Cubit<AddOfferStates> {
 
     if (result.isLeft()) {
       final failure = result.swap().getOrElse(() => throw Exception());
-      if (failure is! CancelTokenFailure) {
+      if (failure is! CancelledRequestFailure) {
         emit(
           state.copyWith(
             loadingSearchState: FailureLoading(failure.message),
