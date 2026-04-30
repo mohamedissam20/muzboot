@@ -58,4 +58,14 @@ class CartOfferModel extends CartOfferEntity {
       AppConstants.isOfferCheckToHelpLikesAndCartAndSearchAndTopRated: true,
     };
   }
+
+  CartOfferEntity toEntity() {
+    return CartOfferEntity(
+      offerAddressHeaders: offerAddressHeaders,
+      offerProducts: offerProducts,
+      itemQuantity: itemQuantity,
+      itemNotes: itemNotes,
+      cartItemId: cartItemId,
+    );
+  }
 }

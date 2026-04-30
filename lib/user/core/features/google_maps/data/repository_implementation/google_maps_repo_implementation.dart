@@ -44,7 +44,7 @@ class GoogleMapsRepoImplementation implements GoogleMapsRepoAbstraction {
   }
 
   @override
-  Future<Either<AppError, List<LocationLatLngAndDisplayNameModel>>>
+  Future<Either<AppError, List<LocationLatLngAndDisplayNameEntity>>>
   getSearchedPlaces({
     required String searchText,
     required CancelToken cancelToken,
@@ -55,9 +55,9 @@ class GoogleMapsRepoImplementation implements GoogleMapsRepoAbstraction {
     return result.fold((failure) => Left(failure), (response) {
       final List data = response.data;
 
-      final List<LocationLatLngAndDisplayNameModel> locations = data
+      final List<LocationLatLngAndDisplayNameEntity> locations = data
           .whereType<Map<String, dynamic>>()
-          .map(LocationLatLngAndDisplayNameModel.fromJson)
+          .map((x) => LocationLatLngAndDisplayNameModel.fromJson(x).toEntity())
           .toList();
 
       return Right(locations);

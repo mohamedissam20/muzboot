@@ -1,8 +1,7 @@
 import 'package:shopping/user/core/features/item/data/models/product_models/product_model.dart';
 import '../../../domain/entities/offer_entities/product_address_headers_entity.dart';
 
-class ProductAddressHeadersModel extends ProductAddressHeadersEntity{
-
+class ProductAddressHeadersModel extends ProductAddressHeadersEntity {
   ProductAddressHeadersModel({
     required super.productPartition,
     required super.productBrand,
@@ -10,7 +9,7 @@ class ProductAddressHeadersModel extends ProductAddressHeadersEntity{
     required super.productId,
   });
 
-  factory ProductAddressHeadersModel.fromJson(Map<String,dynamic> json){
+  factory ProductAddressHeadersModel.fromJson(Map<String, dynamic> json) {
     return ProductAddressHeadersModel(
       productPartition: json[ProductModel.productPartitionEndPoint],
       productBrand: json[ProductModel.productBrandEndPoint],
@@ -28,4 +27,12 @@ class ProductAddressHeadersModel extends ProductAddressHeadersEntity{
     };
   }
 
+  ProductAddressHeadersEntity toEntity() {
+    return ProductAddressHeadersEntity(
+      productPartition: productPartition,
+      productBrand: productBrand,
+      productCategory: productCategory,
+      productId: productId,
+    );
+  }
 }

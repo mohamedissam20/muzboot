@@ -3,10 +3,10 @@ import 'package:shopping/user/core/features/item/data/models/product_models/prod
 
 import '../../../domain/entities/offer_entities/offer_product_entity.dart';
 
-class OfferProductModel extends OfferProductEntity{
-
+class OfferProductModel extends OfferProductEntity {
   static const String offerProductEndPoint = "offer_product";
-  static const String offerProductOfferPiecesEndPoint = "offer_product_offer_pieces";
+  static const String offerProductOfferPiecesEndPoint =
+      "offer_product_offer_pieces";
 
   const OfferProductModel({
     required super.productAddressHeadersEntity,
@@ -17,26 +17,35 @@ class OfferProductModel extends OfferProductEntity{
 
   factory OfferProductModel.fromJson(Map<String, dynamic> json) {
     return OfferProductModel(
-      productAddressHeadersEntity : ProductAddressHeadersModel.fromJson(
+      productAddressHeadersEntity: ProductAddressHeadersModel.fromJson(
         Map<String, dynamic>.of(json[offerProductEndPoint]),
       ),
-      offerProductOfferPieces : json[offerProductOfferPiecesEndPoint],
-      productSpecifies : json[ProductModel.productSpecifiesEndPoint],
-      productAdditions : json[ProductModel.productAdditionsEndPoint],
+      offerProductOfferPieces: json[offerProductOfferPiecesEndPoint],
+      productSpecifies: json[ProductModel.productSpecifiesEndPoint],
+      productAdditions: json[ProductModel.productAdditionsEndPoint],
     );
   }
 
   Map<String, dynamic> toMap() {
     return {
-      offerProductEndPoint : ProductAddressHeadersModel(
+      offerProductEndPoint: ProductAddressHeadersModel(
         productId: productAddressHeadersEntity.productId,
         productPartition: productAddressHeadersEntity.productPartition,
         productBrand: productAddressHeadersEntity.productBrand,
         productCategory: productAddressHeadersEntity.productCategory,
       ).toMap(),
       offerProductOfferPiecesEndPoint: offerProductOfferPieces,
-      ProductModel.productSpecifiesEndPoint : productSpecifies,
-      ProductModel.productAdditionsEndPoint : productAdditions,
+      ProductModel.productSpecifiesEndPoint: productSpecifies,
+      ProductModel.productAdditionsEndPoint: productAdditions,
     };
+  }
+
+  OfferProductEntity toEntity() {
+    return OfferProductEntity(
+      productAddressHeadersEntity: productAddressHeadersEntity,
+      offerProductOfferPieces: offerProductOfferPieces,
+      productSpecifies: productSpecifies,
+      productAdditions: productAdditions,
+    );
   }
 }

@@ -1,6 +1,12 @@
 import 'package:shopping/user/core/error/app_error.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:shopping/user/core/failures/firebase_failures/firebase_failures.dart';
+import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
+import 'package:shopping/user/core/features/item/data/models/offers_models/offer_model.dart';
+import 'package:shopping/user/core/features/item/data/models/offers_models/offer_product_model.dart';
+import 'package:shopping/user/core/features/item/data/models/product_models/product_model.dart';
+import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/cart_item.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_address_headers_entity.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_address_headers_model.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/product_address_headers_entity.dart';
@@ -9,6 +15,8 @@ import 'package:shopping/user/core/features/item/domain/repository_abstraction/a
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/cart_offer_entity.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/cart_product_entity.dart';
 import 'package:shopping/user/core/features/item/data/models/product_models/cart_product_model.dart';
+import 'package:shopping/user/core/utils/app_constants.dart';
+import 'package:shopping/user/core/utils/firestore_mapper.dart';
 
 import '../models/product_models/product_address_headers_model.dart';
 import '../models/offers_models/cart_offer_model.dart';
@@ -27,18 +35,68 @@ class AddToCartRepositoryImplementation
     required CartOfferEntity cartOfferEntity,
     required CancelToken cancelToken,
   }) async {
-    final CartOfferModel cartOfferModel = CartOfferModel(
-      offerAddressHeaders: cartOfferEntity.offerAddressHeaders,
-      offerProducts: cartOfferEntity.offerProducts,
-      itemQuantity: cartOfferEntity.itemQuantity,
-      itemNotes: cartOfferEntity.itemNotes,
-      cartItemId: cartOfferEntity.cartItemId,
-    );
-    return await remoteDataSourceAbstraction.addOfferToCart(
+    final String cartItemId = FirestoreMapper.firestoreAutoId();
+
+    final List<Map<String, dynamic>> offerProductsFields = [];
+
+    for (final offerProduct in cartOfferEntity.offerProducts) {
+      offerProductsFields.add({
+        OfferProductModel.offerProductEndPoint: ProductAddressHeadersModel(
+          productPartition:
+              offerProduct.productAddressHeadersEntity.productPartition,
+          productBrand: offerProduct.productAddressHeadersEntity.productBrand,
+          productCategory:
+              offerProduct.productAddressHeadersEntity.productCategory,
+          productId: offerProduct.productAddressHeadersEntity.productId,
+        ).toMap(),
+
+        OfferProductModel.offerProductOfferPiecesEndPoint:
+            offerProduct.offerProductOfferPieces,
+
+        ProductModel.productSpecifiesEndPoint: offerProduct.productSpecifies,
+
+        ProductModel.productAdditionsEndPoint: offerProduct.productAdditions,
+      });
+    }
+
+    final Map<String, dynamic> baseFields = {
+      CartOfferModel
+          .offerAddressHeadersEndPoint: FirestoreMapper.firestoreValue(
+        OfferAddressHeadersModel(
+          offerPartition: cartOfferEntity.offerAddressHeaders.offerPartition,
+          offerBrand: cartOfferEntity.offerAddressHeaders.offerBrand,
+          offerId: cartOfferEntity.offerAddressHeaders.offerId,
+        ).toMap(),
+      ),
+
+      OfferModel.offerProductsEndPoint: FirestoreMapper.firestoreValue(
+        offerProductsFields,
+      ),
+
+      CartItem.itemQuantityEndPoint: FirestoreMapper.firestoreValue(
+        cartOfferEntity.itemQuantity,
+      ),
+
+      CartItem.itemNotesEndPoint: FirestoreMapper.firestoreValue(
+        cartOfferEntity.itemNotes,
+      ),
+
+      CartItem.itemIdEndPoint: FirestoreMapper.firestoreValue(cartItemId),
+
+      AppConstants.isOfferCheckToHelpLikesAndCartAndSearchAndTopRated:
+          FirestoreMapper.firestoreValue(true),
+    };
+
+    final Map<String, dynamic> data = {"fields": baseFields};
+
+    final result = await remoteDataSourceAbstraction.addItemToCart(
       userId: userId,
-      cartOfferModel: cartOfferModel,
+      data: data,
+      cartItemId: cartItemId,
       cancelToken: cancelToken,
     );
+
+    return result.fold((AppError failure) => Left(failure), (_) => Right(unit));
   }
 
   @override
@@ -47,19 +105,47 @@ class AddToCartRepositoryImplementation
     required CartProductEntity cartProductEntity,
     required CancelToken cancelToken,
   }) async {
-    final CartProductModel cartProductModel = CartProductModel(
-      productAddressHeaders: cartProductEntity.productAddressHeaders,
-      productSpecifies: cartProductEntity.productSpecifies,
-      productAdditions: cartProductEntity.productAdditions,
-      itemQuantity: cartProductEntity.itemQuantity,
-      itemNotes: cartProductEntity.itemNotes,
-      cartItemId: cartProductEntity.cartItemId,
-    );
-    return await remoteDataSourceAbstraction.addProductToCart(
+    final String cartItemId = FirestoreMapper.firestoreAutoId();
+
+    final Map<String, dynamic> baseFields = {
+      CartProductModel
+          .productAddressHeadersEndPoint: FirestoreMapper.firestoreValue(
+        ProductAddressHeadersModel(
+          productPartition:
+              cartProductEntity.productAddressHeaders.productPartition,
+          productBrand: cartProductEntity.productAddressHeaders.productBrand,
+          productCategory:
+              cartProductEntity.productAddressHeaders.productCategory,
+          productId: cartProductEntity.productAddressHeaders.productId,
+        ).toMap(),
+      ),
+      ProductModel.productSpecifiesEndPoint: FirestoreMapper.firestoreValue(
+        cartProductEntity.productSpecifies,
+      ),
+      ProductModel.productAdditionsEndPoint: FirestoreMapper.firestoreValue(
+        cartProductEntity.productAdditions,
+      ),
+      CartItem.itemQuantityEndPoint: FirestoreMapper.firestoreValue(
+        cartProductEntity.itemQuantity,
+      ),
+      CartItem.itemNotesEndPoint: FirestoreMapper.firestoreValue(
+        cartProductEntity.itemNotes,
+      ),
+      CartItem.itemIdEndPoint: FirestoreMapper.firestoreValue(cartItemId),
+      AppConstants.isOfferCheckToHelpLikesAndCartAndSearchAndTopRated:
+          FirestoreMapper.firestoreValue(false),
+    };
+
+    final Map<String, dynamic> data = {"fields": baseFields};
+
+    final result = await remoteDataSourceAbstraction.addItemToCart(
       userId: userId,
-      cartProductModel: cartProductModel,
+      data: data,
+      cartItemId: cartItemId,
       cancelToken: cancelToken,
     );
+
+    return result.fold((AppError failure) => Left(failure), (_) => Right(unit));
   }
 
   @override
@@ -73,10 +159,19 @@ class AddToCartRepositoryImplementation
           offerBrand: offerAddressHeaders.offerBrand,
           offerId: offerAddressHeaders.offerId,
         );
-    return await remoteDataSourceAbstraction.checkOfferExistence(
+
+    final result = await remoteDataSourceAbstraction.checkOfferExistence(
       offerAddressHeaders: offerAddressHeadersModel,
       cancelToken: cancelToken,
     );
+
+    return result.fold((AppError failure) {
+      if (failure is NotFoundFailure || failure is FirestoreNotFoundFailure) {
+        return Right(false);
+      } else {
+        return Left(failure);
+      }
+    }, (_) => Right(true));
   }
 
   @override
@@ -91,10 +186,18 @@ class AddToCartRepositoryImplementation
           productCategory: productAddressHeaders.productCategory,
           productId: productAddressHeaders.productId,
         );
-    return await remoteDataSourceAbstraction.checkProductExistence(
+    final result = await remoteDataSourceAbstraction.checkProductExistence(
       productAddressHeaders: productAddressHeadersModel,
       cancelToken: cancelToken,
     );
+
+    return result.fold((AppError failure) {
+      if (failure is NotFoundFailure || failure is FirestoreNotFoundFailure) {
+        return Right(false);
+      } else {
+        return Left(failure);
+      }
+    }, (_) => Right(true));
   }
 
   @override
@@ -104,64 +207,75 @@ class AddToCartRepositoryImplementation
     required String userId,
     required CancelToken cancelToken,
   }) async {
-    return await remoteDataSourceAbstraction.increaseCartItemQuantity(
-      cartId: cartId,
-      totalQuantity: totalQuantity,
-      userId: userId,
-      cancelToken: cancelToken,
+    final Map<String, dynamic> data = {
+      "fields": {
+        CartItem.itemQuantityEndPoint: FirestoreMapper.firestoreValue(
+          totalQuantity,
+        ),
+      },
+    };
+
+    final Either<AppError, Response> response =
+        await remoteDataSourceAbstraction.increaseCartItemQuantity(
+          cartId: cartId,
+          data: data,
+          userId: userId,
+          cancelToken: cancelToken,
+        );
+
+    return response.fold(
+      (AppError failure) => Left(failure),
+      (_) => Right(unit),
     );
   }
 
   @override
-  Future<Either<AppError, CartOfferEntity?>> checkCartOfferExistence({
+  Future<Either<AppError, CartItem?>> checkCartItemExistence({
     required String userId,
-    required String offerId,
+    required String itemId,
+    required bool isOffer,
     required CancelToken cancelToken,
   }) async {
-    final result = await remoteDataSourceAbstraction.checkCartOfferExistence(
+    final String itemFieldPath = isOffer
+        ? "${CartOfferModel.offerAddressHeadersEndPoint}.${OfferModel.offerIdEndPoint}"
+        : "${CartProductModel.productAddressHeadersEndPoint}.${ProductModel.productIdEndPoint}";
+
+    final result = await remoteDataSourceAbstraction.checkCartItemExistence(
       userId: userId,
-      offerId: offerId,
+      itemId: itemId,
       cancelToken: cancelToken,
+      itemFieldPath: itemFieldPath,
     );
-    return result.fold((error) => Left(error), (result) {
-      if (result == null) return Right(null);
 
-      return Right(
-        CartOfferEntity(
-          offerAddressHeaders: result.offerAddressHeaders,
-          offerProducts: result.offerProducts,
-          itemQuantity: result.itemQuantity,
-          itemNotes: result.itemNotes,
-          cartItemId: result.cartItemId,
-        ),
+    return result.fold((AppError failure) => Left(failure), (
+      Response response,
+    ) {
+      final List data = response.data as List;
+
+      if (data.isEmpty) return Right(null);
+
+      final doc = data.first['document'];
+      if (doc == null) return Right(null);
+
+      final Map<String, dynamic> fields = doc['fields'];
+
+      final normalMapValues = fields.map(
+        (k, v) => MapEntry(k, FirestoreMapper.firestoreValue(v)),
       );
-    });
-  }
 
-  @override
-  Future<Either<AppError, CartProductEntity?>> checkCartProductExistence({
-    required String userId,
-    required String productId,
-    required CancelToken cancelToken,
-  }) async {
-    final result = await remoteDataSourceAbstraction.checkCartProductExistence(
-      userId: userId,
-      productId: productId,
-      cancelToken: cancelToken,
-    );
-    return result.fold((error) => Left(error), (result) {
-      if (result == null) return Right(null);
+      if (isOffer) {
+        CartOfferModel cartOfferModel = CartOfferModel.fromJson(
+          normalMapValues,
+        );
 
-      return Right(
-        CartProductEntity(
-          productAddressHeaders: result.productAddressHeaders,
-          productSpecifies: result.productSpecifies,
-          productAdditions: result.productAdditions,
-          itemQuantity: result.itemQuantity,
-          itemNotes: result.itemNotes,
-          cartItemId: result.cartItemId,
-        ),
-      );
+        return Right(cartOfferModel.toEntity());
+      } else {
+        final CartProductModel cartProductModel = CartProductModel.fromJson(
+          normalMapValues,
+        );
+
+        return Right(cartProductModel.toEntity());
+      }
     });
   }
 }

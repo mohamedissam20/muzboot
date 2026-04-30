@@ -38,7 +38,7 @@ import 'package:shopping/user/core/services/remote/expired_token_interceptor.dar
 import 'package:shopping/user/core/features/item/domain/repository_abstraction/add_to_cart_repository_abstraction.dart';
 import 'package:shopping/user/core/features/item/domain/use_cases/add_offer_to_cart_use_case.dart';
 import 'package:shopping/user/core/features/item/domain/use_cases/add_product_to_cart_use_case.dart';
-import 'package:shopping/user/core/features/item/domain/use_cases/check_cart_offer_existence_use_case.dart';
+import 'package:shopping/user/core/features/item/domain/use_cases/check_cart_item_existence_use_case.dart';
 import 'package:shopping/user/core/features/item/domain/use_cases/check_cart_product_existence_use_case.dart';
 import 'package:shopping/user/core/features/item/domain/use_cases/check_offer_existence_use_case.dart';
 import 'package:shopping/user/core/features/item/domain/use_cases/check_product_existence_use_case.dart';

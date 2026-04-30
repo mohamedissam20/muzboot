@@ -62,4 +62,21 @@ class UserModel extends UserEntity {
       countryCodeEndPoint: countryCode,
     };
   }
+
+  UserEntity toEntity() {
+    return UserEntity(
+      firstname: firstname,
+      lastname: lastname,
+      phone: phone,
+      email: email,
+      lat: lat,
+      lng: lng,
+      id: id,
+      writtenLocation: writtenLocation,
+      image: image,
+      pin: pin,
+      countryKey: countryKey,
+      countryCode: countryCode,
+    );
+  }
 }

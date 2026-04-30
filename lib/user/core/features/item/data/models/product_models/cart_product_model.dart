@@ -50,4 +50,15 @@ class CartProductModel extends CartProductEntity {
       AppConstants.isOfferCheckToHelpLikesAndCartAndSearchAndTopRated: false,
     };
   }
+
+  CartProductEntity toEntity() {
+    return CartProductEntity(
+      productAddressHeaders: productAddressHeaders,
+      productSpecifies: productSpecifies,
+      productAdditions: productAdditions,
+      itemQuantity: itemQuantity,
+      itemNotes: itemNotes,
+      cartItemId: cartItemId,
+    );
+  }
 }

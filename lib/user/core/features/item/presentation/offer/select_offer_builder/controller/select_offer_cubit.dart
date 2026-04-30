@@ -8,6 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/core/error/app_error.dart' show AppError;
 import 'package:shopping/user/core/failures/firebase_failures/firebase_failures.dart';
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
+import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/cart_item.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_address_headers_entity.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/product_address_headers_entity.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_product_entity.dart';
@@ -20,7 +21,7 @@ import 'package:shopping/user/core/features/item/presentation/offer/select_offer
 import 'package:shopping/user/core/utils/app_constants.dart';
 
 import '../../../../domain/entities/offer_entities/offer_product_with_real_products_values.dart';
-import '../../../../domain/use_cases/check_cart_offer_existence_use_case.dart';
+import '../../../../domain/use_cases/check_cart_item_existence_use_case.dart';
 import '../../../../domain/use_cases/increase_cart_offer_quantity_use_case.dart';
 import '../../../../domain/entities/offer_entities/cart_offer_entity.dart';
 import '../../../../domain/entities/review/reviews_entity.dart';
@@ -28,13 +29,13 @@ import 'package:collection/collection.dart';
 
 class SelectOfferCubit extends Cubit<SelectOfferStates> {
   final AddOfferToCartUseCase addOfferToCartUseCase;
-  final CheckCartOfferExistenceUseCase checkCartOfferExistenceUseCase;
+  final CheckCartItemExistenceUseCase checkCartItemExistenceUseCase;
   final CheckOfferExistenceUseCase checkOfferExistenceUseCase;
   final CheckProductExistenceUseCase checkProductExistenceUseCase;
   final IncreaseCartItemQuantityUseCase increaseCartItemQuantityUseCase;
   SelectOfferCubit({
     required this.addOfferToCartUseCase,
-    required this.checkCartOfferExistenceUseCase,
+    required this.checkCartItemExistenceUseCase,
     required this.checkOfferExistenceUseCase,
     required this.checkProductExistenceUseCase,
     required this.increaseCartItemQuantityUseCase,
@@ -659,10 +660,11 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
     checkCartOfferExistenceCancelToken?.cancel();
     checkCartOfferExistenceCancelToken = CancelToken();
 
-    final Either<AppError, CartOfferEntity?> checkCartOfferExistence =
-        await checkCartOfferExistenceUseCase.call(
+    final Either<AppError, CartItem?> checkCartOfferExistence =
+        await checkCartItemExistenceUseCase.call(
           userId: AppConstants.user!.id!,
-          offerId: offer.offerId,
+          itemId: offer.offerId,
+          isOffer: true,
           cancelToken: checkCartOfferExistenceCancelToken!,
         );
 
@@ -675,9 +677,8 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
       showToast(text: failure.message, state: ToastStates.error);
       return emit(state.copyWith(startLoading: false));
     } else {
-      final CartOfferEntity? cartOffer = checkCartOfferExistence.getOrElse(
-        () => null,
-      );
+      final CartOfferEntity? cartOffer =
+          checkCartOfferExistence.getOrElse(() => null) as CartOfferEntity?;
 
       if (cartOffer != null) {
         final bool theSameOffer = isSameOffer(
