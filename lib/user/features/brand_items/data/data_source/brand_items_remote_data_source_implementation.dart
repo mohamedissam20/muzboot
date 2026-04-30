@@ -1,10 +1,8 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/error/app_error.dart';
-import 'package:shopping/user/core/services/remote/firebase_helpers.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_model.dart';
 import 'package:shopping/user/core/features/item/data/models/product_models/product_model.dart';
-import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_product_with_real_products_values.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_with_real_products_values.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
@@ -133,88 +131,45 @@ class BrandItemsRemoteDataSourceImplementation
     final int startValueIndex = brandOffersListLength;
     final int endValueIndex = startValueIndex + fetchCount;
 
-    final List<OfferWithRealProductsValues?> hydratedOffers = await Future.wait(
-      documents.sublist(startValueIndex, endValueIndex).map((doc) async {
-        final Map<String, dynamic> docFields = doc['fields'];
-        final Map<String, dynamic> normalMapValues = docFields.map(
-          (String k, v) =>
-              MapEntry(k.toString(), FirestoreMapper.fromFirestoreValue(v)),
-        );
-        final OfferModel offer = OfferModel.fromJson(normalMapValues);
+    final List<Either<AppError, OfferWithRealProductsValues>> offersResult =
+        await Future.wait(
+          documents.sublist(startValueIndex, endValueIndex).map((doc) async {
+            final Map<String, dynamic> docFields = doc['fields'];
+            final Map<String, dynamic> normalMapValues = docFields.map(
+              (String k, v) =>
+                  MapEntry(k.toString(), FirestoreMapper.fromFirestoreValue(v)),
+            );
+            final offer = OfferModel.fromJson(normalMapValues);
 
-        final List<Either<AppError, OfferProductWithRealProductsValues>>
-        realProducts = await Future.wait(
-          offer.offerProducts.map((op) async {
-            final productResult = await firebaseSharedService.fetchProduct(
-              partition: op.productAddressHeadersEntity.productPartition,
-              brand: op.productAddressHeadersEntity.productBrand,
-              category: op.productAddressHeadersEntity.productCategory,
-              productId: op.productAddressHeadersEntity.productId,
+            return await sharedRepositoryImplementationMethods.fetchOffer(
+              partition: offer.offerPartition,
+              brand: offer.offerBrand,
+              offerId: offer.offerId!,
               cancelToken: cancelToken,
             );
-
-            if (productResult.isLeft()) {
-              final AppError failure = productResult.swap().getOrElse(
-                () => throw Exception(),
-              );
-              return Left(failure);
-            }
-
-            final ProductModel product = productResult.getOrElse(
-              () => throw Exception(),
-            );
-
-            return Right(
-              OfferProductWithRealProductsValues(
-                offerProduct: product.copyWith(
-                  productSpecifies: op.productSpecifies,
-                  productAdditions: op.productAdditions,
-                ),
-                offerProductOfferPieces: op.offerProductOfferPieces,
-              ),
-            );
-          }),
+          }).toList(),
         );
 
-        final List<OfferProductWithRealProductsValues> cleanedProducts = [];
-
-        for (final realProduct in realProducts) {
-          if (realProduct.isLeft()) {
-            return null;
-          } else {
-            cleanedProducts.add(realProduct.getOrElse(() => throw Exception()));
-          }
-        }
-
-        return OfferWithRealProductsValues(
-          offerId: offer.offerId!,
-          offerProducts: cleanedProducts,
-          offerName: offer.offerName,
-          offerDescription: offer.offerDescription,
-          offerNewPrice: offer.offerNewPrice,
-          offerExpirationDate: offer.offerExpirationDate,
-          offerMaxPieces: offer.offerMaxPieces,
-          offerPartition: offer.offerPartition,
-          offerBrand: offer.offerBrand,
-          offerFullStars: offer.offerFullStars,
-          offerHalfStars: offer.offerHalfStars,
-          offerEmptyStars: offer.offerEmptyStars,
-        );
-      }),
-    );
-
-    final finalOffers = hydratedOffers
-        .whereType<OfferWithRealProductsValues>()
+    final List<OfferWithRealProductsValues> offerItems = offersResult
+        .where((element) => element.isRight())
+        .map((element) => element.getOrElse(() => throw Exception()))
         .toList();
 
+    final List<AppError> offerFailures = offersResult
+        .where((element) => element.isLeft())
+        .map((element) => element.swap().getOrElse(() => throw Exception()))
+        .toList();
+
+    final List all = [...offerItems, ...offerFailures];
+
     final LoadMoreButtonStatus loadMoreButtonStatus =
-        documents.length > (finalOffers.length + brandOffersListLength)
+        documents.length > (all.length + brandOffersListLength)
         ? ShowButton()
         : HideButton();
 
     return Right(
       OfferListAndLoadMoreEntity(
-        offers: finalOffers,
+        offers: all,
         loadMoreButtonStatus: loadMoreButtonStatus,
       ),
     );
@@ -310,86 +265,46 @@ class BrandItemsRemoteDataSourceImplementation
       );
     }
 
-    final List<OfferWithRealProductsValues?> hydratedOffers = await Future.wait(
-      documents.take(fetchCount).map((doc) async {
-        final Map<String, dynamic> docFields = doc['fields'];
-        final Map<String, dynamic> normalMapValues = docFields.map(
-          (String k, v) =>
-              MapEntry(k.toString(), FirestoreMapper.fromFirestoreValue(v)),
-        );
-        final OfferModel offer = OfferModel.fromJson(normalMapValues);
+    final int startValueIndex = 0;
+    final int endValueIndex = fetchCount;
 
-        final List<Either<AppError, OfferProductWithRealProductsValues>>
-        realProducts = await Future.wait(
-          offer.offerProducts.map((op) async {
-            final productResult = await firebaseSharedService.fetchProduct(
-              partition: op.productAddressHeadersEntity.productPartition,
-              brand: op.productAddressHeadersEntity.productBrand,
-              category: op.productAddressHeadersEntity.productCategory,
-              productId: op.productAddressHeadersEntity.productId,
+    final List<Either<AppError, OfferWithRealProductsValues>> offersResult =
+        await Future.wait(
+          documents.sublist(startValueIndex, endValueIndex).map((doc) async {
+            final Map<String, dynamic> docFields = doc['fields'];
+            final Map<String, dynamic> normalMapValues = docFields.map(
+              (String k, v) =>
+                  MapEntry(k.toString(), FirestoreMapper.fromFirestoreValue(v)),
+            );
+            final offer = OfferModel.fromJson(normalMapValues);
+
+            return await sharedRepositoryImplementationMethods.fetchOffer(
+              partition: offer.offerPartition,
+              brand: offer.offerBrand,
+              offerId: offer.offerId!,
               cancelToken: cancelToken,
             );
-
-            if (productResult.isLeft()) {
-              final AppError failure = productResult.swap().getOrElse(
-                () => throw Exception(),
-              );
-              return Left(failure);
-            }
-
-            final ProductModel product = productResult.getOrElse(
-              () => throw Exception(),
-            );
-
-            return Right(
-              OfferProductWithRealProductsValues(
-                offerProduct: product.copyWith(
-                  productSpecifies: op.productSpecifies,
-                  productAdditions: op.productAdditions,
-                ),
-                offerProductOfferPieces: op.offerProductOfferPieces,
-              ),
-            );
-          }),
+          }).toList(),
         );
 
-        final List<OfferProductWithRealProductsValues> cleanedProducts = [];
-
-        for (final realProduct in realProducts) {
-          if (realProduct.isLeft()) {
-            return null;
-          } else {
-            cleanedProducts.add(realProduct.getOrElse(() => throw Exception()));
-          }
-        }
-
-        return OfferWithRealProductsValues(
-          offerId: offer.offerId!,
-          offerProducts: cleanedProducts,
-          offerName: offer.offerName,
-          offerDescription: offer.offerDescription,
-          offerNewPrice: offer.offerNewPrice,
-          offerExpirationDate: offer.offerExpirationDate,
-          offerMaxPieces: offer.offerMaxPieces,
-          offerPartition: offer.offerPartition,
-          offerBrand: offer.offerBrand,
-          offerFullStars: offer.offerFullStars,
-          offerHalfStars: offer.offerHalfStars,
-          offerEmptyStars: offer.offerEmptyStars,
-        );
-      }),
-    );
-
-    final finalOffers = hydratedOffers
-        .whereType<OfferWithRealProductsValues>()
+    final List<OfferWithRealProductsValues> offerItems = offersResult
+        .where((element) => element.isRight())
+        .map((element) => element.getOrElse(() => throw Exception()))
         .toList();
 
+    final List<AppError> offerFailures = offersResult
+        .where((element) => element.isLeft())
+        .map((element) => element.swap().getOrElse(() => throw Exception()))
+        .toList();
+
+    final List all = [...offerItems, ...offerFailures];
+
     final LoadMoreButtonStatus loadMoreButtonStatus =
-        documents.length > finalOffers.length ? ShowButton() : HideButton();
+        documents.length > all.length ? ShowButton() : HideButton();
 
     return Right(
       OfferListAndLoadMoreEntity(
-        offers: finalOffers,
+        offers: all,
         loadMoreButtonStatus: loadMoreButtonStatus,
       ),
     );

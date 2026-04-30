@@ -19,6 +19,7 @@ class GetSearchedProductsAndOffersRemoteDataSourceImplementation
     required this.sharedRepositoryImplementationMethods,
   });
 
+  @override
   Future<Either<AppError, Response>> searchProducts({
     required String searchText,
     required CancelToken cancelToken,
@@ -68,6 +69,7 @@ class GetSearchedProductsAndOffersRemoteDataSourceImplementation
     );
   }
 
+  @override
   Future<Either<AppError, Response>> searchOffers({
     required String searchText,
     required CancelToken cancelToken,

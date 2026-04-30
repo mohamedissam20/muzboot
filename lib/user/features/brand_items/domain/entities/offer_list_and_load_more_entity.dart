@@ -1,10 +1,9 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../../core/utils/app_constants.dart';
-import '../../../../core/features/item/domain/entities/offer_entities/offer_with_real_products_values.dart';
 
 class OfferListAndLoadMoreEntity extends Equatable {
-  final List<OfferWithRealProductsValues> offers;
+  final List offers;
   final LoadMoreButtonStatus loadMoreButtonStatus;
 
   const OfferListAndLoadMoreEntity({
