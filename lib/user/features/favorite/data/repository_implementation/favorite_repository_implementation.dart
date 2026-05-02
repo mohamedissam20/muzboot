@@ -7,7 +7,7 @@ import 'package:shopping/user/core/features/item/domain/entities/offer_entities/
 import 'package:shopping/user/features/favorite/data/data_source/favorite_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/favorite/domain/repository_abstraction/favorite_repository_abstraction.dart';
 
-abstract class FavoriteRepositoryImplementation
+class FavoriteRepositoryImplementation
     implements FavoriteRepositoryAbstraction {
   final FavoriteRemoteDataSourceAbstraction remoteDataSourceAbstraction;
   const FavoriteRepositoryImplementation({

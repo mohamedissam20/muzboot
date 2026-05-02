@@ -6,14 +6,13 @@ import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shopping/user/core/error/app_error.dart';
-import 'package:shopping/user/features/authentication/register/domain/use_cases/delete_auth_account_use_case.dart';
-import 'package:shopping/user/features/authentication/register/domain/use_cases/delete_document_use_case.dart';
-import 'package:shopping/user/features/authentication/register/domain/use_cases/delete_image_use_case.dart';
+import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
 import 'package:shopping/user/features/authentication/register/data/data_source/login_with_email_and_password_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/authentication/register/data/data_source/login_with_email_and_password_remote_data_source_implementation.dart';
 import 'package:shopping/user/features/authentication/register/data/repository_implementation/login_with_email_and_password_repo_implementation.dart';
 import 'package:shopping/user/features/authentication/register/domain/repository_abstraction/login_with_email_and_password_repo_abstraction.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/login_with_email_and_password_use_case.dart';
+import 'package:shopping/user/features/authentication/register/domain/use_cases/login_without_document_use_case.dart';
 import 'package:shopping/user/features/authentication/remind_me/data/data_source/refresh_token_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/authentication/remind_me/data/data_source/refresh_token_remote_data_source_implementation.dart';
 import 'package:shopping/user/features/authentication/remind_me/data/repository_implementation/refresh_token_repo_implementation.dart';
@@ -39,7 +38,6 @@ import 'package:shopping/user/core/features/item/domain/repository_abstraction/a
 import 'package:shopping/user/core/features/item/domain/use_cases/add_offer_to_cart_use_case.dart';
 import 'package:shopping/user/core/features/item/domain/use_cases/add_product_to_cart_use_case.dart';
 import 'package:shopping/user/core/features/item/domain/use_cases/check_cart_item_existence_use_case.dart';
-import 'package:shopping/user/core/features/item/domain/use_cases/check_cart_product_existence_use_case.dart';
 import 'package:shopping/user/core/features/item/domain/use_cases/check_offer_existence_use_case.dart';
 import 'package:shopping/user/core/features/item/domain/use_cases/check_product_existence_use_case.dart';
 import 'package:shopping/user/core/features/item/domain/use_cases/increase_cart_offer_quantity_use_case.dart';
@@ -103,8 +101,6 @@ import 'package:shopping/user/features/favorite/data/data_source/favorite_remote
 import 'package:shopping/user/features/favorite/data/repository_implementation/favorite_repository_implementation.dart';
 import 'package:shopping/user/features/favorite/domain/repository_abstraction/favorite_repository_abstraction.dart';
 import 'package:shopping/user/features/favorite/domain/use_cases/delete_fake_like_use_case.dart';
-import 'package:shopping/user/features/favorite/domain/use_cases/get_offer_use_case.dart';
-import 'package:shopping/user/features/favorite/domain/use_cases/get_product_use_case.dart';
 import 'package:shopping/user/features/favorite/presentation/controller/favorite_cubit.dart';
 import 'package:shopping/user/features/home/data/data_source/home_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/home/data/data_source/home_remote_data_source_implementation.dart';
@@ -141,7 +137,6 @@ import 'core/features/google_maps/domain/use_cases/get_place_name_use_case.dart'
 import 'core/features/google_maps/domain/use_cases/get_searched_places_use_case.dart';
 import 'core/features/google_maps/domain/use_cases/get_user_current_position_use_case.dart';
 import 'core/features/google_maps/domain/use_cases/set_user_location_use_case.dart';
-import 'core/features/google_maps/location_services/get_user_current_position_helper.dart';
 import 'core/features/google_maps/data/data_source/location_helper.dart';
 import 'core/features/google_maps/presentation/map/controller/google_maps_cubit.dart';
 import 'core/features/google_maps/presentation/search/controller/search_location_cubit.dart';
@@ -214,6 +209,12 @@ Future<void> init() async {
     ),
   );
 
+  sl.registerLazySingleton<LoginWithoutDocumentUseCase>(
+    () => LoginWithoutDocumentUseCase(
+      repoAbstraction: sl<LoginWithEmailAndPasswordRepoAbstraction>(),
+    ),
+  );
+
   sl.registerLazySingleton<LoginWithEmailAndPasswordRepoAbstraction>(
     () => LoginWithEmailAndPasswordRepoImplementation(
       remoteDataSourceAbstraction:
@@ -282,26 +283,6 @@ Future<void> init() async {
     ),
   );
 
-  /// 5- Deletes
-
-  sl.registerLazySingleton<DeleteAuthAccountUseCase>(
-    () => DeleteAuthAccountUseCase(
-      repoAbstraction: sl<LoginWithEmailAndPasswordRepoAbstraction>(),
-    ),
-  );
-
-  sl.registerLazySingleton<DeleteImageUseCase>(
-    () => DeleteImageUseCase(
-      repoAbstraction: sl<LoginWithEmailAndPasswordRepoAbstraction>(),
-    ),
-  );
-
-  sl.registerLazySingleton<DeleteDocumentUseCase>(
-    () => DeleteDocumentUseCase(
-      repoAbstraction: sl<LoginWithEmailAndPasswordRepoAbstraction>(),
-    ),
-  );
-
   /// BRAND METHODS
 
   sl.registerLazySingleton<GetCategoriesUseCase>(
@@ -338,13 +319,16 @@ Future<void> init() async {
     () => BrandItemsRepositoryImplementation(
       brandItemsRemoteDataSourceAbstraction:
           sl<BrandItemsRemoteDataSourceAbstraction>(),
+      sharedRepositoryImplementationMethods:
+          sl<SharedRepositoryImplementationMethods>(),
     ),
   );
 
   sl.registerLazySingleton<BrandItemsRemoteDataSourceAbstraction>(
     () => BrandItemsRemoteDataSourceImplementation(
       dioHelper: sl<DioHelper>(),
-      firebaseSharedService: sl<FirebaseSharedService>(),
+      sharedRepositoryImplementationMethods:
+          sl<SharedRepositoryImplementationMethods>(),
     ),
   );
 
@@ -360,6 +344,8 @@ Future<void> init() async {
     () => GetSearchedProductsAndOffersRepoImplementation(
       remoteDataSourceAbstraction:
           sl<GetSearchedProductsAndOffersRemoteDataSourceAbstraction>(),
+      sharedRepositoryImplementationMethods:
+          sl<SharedRepositoryImplementationMethods>(),
     ),
   );
 
@@ -368,7 +354,8 @@ Future<void> init() async {
   >(
     () => GetSearchedProductsAndOffersRemoteDataSourceImplementation(
       dioHelper: sl<DioHelper>(),
-      firebaseSharedService: sl<FirebaseSharedService>(),
+      sharedRepositoryImplementationMethods:
+          sl<SharedRepositoryImplementationMethods>(),
     ),
   );
 
@@ -411,6 +398,7 @@ Future<void> init() async {
   sl.registerLazySingleton<GoogleMapsRepoAbstraction>(
     () => GoogleMapsRepoImplementation(
       remoteDataSourceAbstraction: sl<GoogleMapsRemoteDataSourceAbstraction>(),
+      permissionHandler: sl<PermissionHandlerService>(),
     ),
   );
 
@@ -418,7 +406,7 @@ Future<void> init() async {
   sl.registerLazySingleton<GoogleMapsRemoteDataSourceAbstraction>(
     () => GoogleMapsRemoteDataSourceImplementation(
       dioHelper: sl<DioHelper>(),
-      getUserCurrentPositionHelper: sl<GetUserCurrentPositionHelper>(),
+      locationHelper: sl<LocationHelper>(),
     ),
   );
 
@@ -486,16 +474,16 @@ Future<void> init() async {
   sl.registerFactory<SelectProductCubit>(
     () => SelectProductCubit(
       addProductToCartUseCase: sl<AddProductToCartUseCase>(),
-      checkCartProductExistenceUseCase: sl<CheckCartProductExistenceUseCase>(),
       checkProductExistenceUseCase: sl<CheckProductExistenceUseCase>(),
       increaseCartItemQuantityUseCase: sl<IncreaseCartItemQuantityUseCase>(),
+      checkCartItemExistenceUseCase: sl<CheckCartItemExistenceUseCase>(),
     ),
   );
 
   sl.registerFactory<SelectOfferCubit>(
     () => SelectOfferCubit(
       addOfferToCartUseCase: sl<AddOfferToCartUseCase>(),
-      checkCartOfferExistenceUseCase: sl<CheckCartOfferExistenceUseCase>(),
+      checkCartItemExistenceUseCase: sl<CheckCartItemExistenceUseCase>(),
       checkOfferExistenceUseCase: sl<CheckOfferExistenceUseCase>(),
       increaseCartItemQuantityUseCase: sl<IncreaseCartItemQuantityUseCase>(),
       checkProductExistenceUseCase: sl<CheckProductExistenceUseCase>(),
@@ -512,16 +500,12 @@ Future<void> init() async {
       repositoryAbstraction: sl<AddToCartRepositoryAbstraction>(),
     ),
   );
-  sl.registerLazySingleton<CheckCartOfferExistenceUseCase>(
-    () => CheckCartOfferExistenceUseCase(
+  sl.registerLazySingleton<CheckCartItemExistenceUseCase>(
+    () => CheckCartItemExistenceUseCase(
       repositoryAbstraction: sl<AddToCartRepositoryAbstraction>(),
     ),
   );
-  sl.registerLazySingleton<CheckCartProductExistenceUseCase>(
-    () => CheckCartProductExistenceUseCase(
-      repositoryAbstraction: sl<AddToCartRepositoryAbstraction>(),
-    ),
-  );
+
   sl.registerLazySingleton<CheckOfferExistenceUseCase>(
     () => CheckOfferExistenceUseCase(
       repositoryAbstraction: sl<AddToCartRepositoryAbstraction>(),
@@ -574,11 +558,10 @@ Future<void> init() async {
 
   sl.registerFactory<RegisterCubit>(
     () => RegisterCubit(
-      deleteAuthAccountUseCase: sl<DeleteAuthAccountUseCase>(),
-      deleteImageUseCase: sl<DeleteImageUseCase>(),
       loginWithEmailAndPasswordUseCase: sl<LoginWithEmailAndPasswordUseCase>(),
       getUserUseCase: sl<GetUserUseCase>(),
       getLikesUseCase: sl<GetLikesUseCase>(),
+      loginWithoutDocumentUseCase: sl<LoginWithoutDocumentUseCase>(),
     ),
   );
 
@@ -598,6 +581,8 @@ Future<void> init() async {
     () => CreateAccountRepoImplementation(
       remoteDataSourceAbstraction:
           sl<CreateAccountRemoteDataSourceAbstraction>(),
+      sharedRepositoryImplementationMethods:
+          sl<SharedRepositoryImplementationMethods>(),
     ),
   );
 
@@ -605,7 +590,7 @@ Future<void> init() async {
   sl.registerLazySingleton<CreateAccountRemoteDataSourceAbstraction>(
     () => CreateAccountRemoteDataSourceImplementation(
       dioHelper: sl<DioHelper>(),
-      firebaseSharedService: sl<FirebaseSharedService>(),
+      sharedRepo: sl<SharedRepositoryImplementationMethods>(),
     ),
   );
 
@@ -713,6 +698,8 @@ Future<void> init() async {
   sl.registerLazySingleton<CartRepositoryAbstraction>(
     () => CartRepositoryImplementation(
       remoteDataSourceAbstraction: sl<CartRemoteDataSourceAbstraction>(),
+      sharedRepositoryImplementationMethods:
+          sl<SharedRepositoryImplementationMethods>(),
     ),
   );
 
@@ -720,7 +707,8 @@ Future<void> init() async {
   sl.registerLazySingleton<CartRemoteDataSourceAbstraction>(
     () => CartRemoteDataSourceImplementation(
       dioHelper: sl<DioHelper>(),
-      firebaseSharedService: sl<FirebaseSharedService>(),
+      sharedRepositoryImplementationMethods:
+          sl<SharedRepositoryImplementationMethods>(),
     ),
   );
 
@@ -740,36 +728,24 @@ Future<void> init() async {
     () => EditProfileRepositoryImplementation(
       editProfileRemoteDataSourceAbstraction:
           sl<EditProfileRemoteDataSourceAbstraction>(),
+      sharedRepositoryImplementationMethods:
+          sl<SharedRepositoryImplementationMethods>(),
     ),
   );
 
   // DataSources
   sl.registerLazySingleton<EditProfileRemoteDataSourceAbstraction>(
-    () => EditProfileRemoteDataSourceImplementation(
-      dioHelper: sl<DioHelper>(),
-      firebaseSharedService: sl<FirebaseSharedService>(),
-    ),
+    () => EditProfileRemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
   );
 
   sl.registerFactory<FavoriteCubit>(
     () => FavoriteCubit(
-      getProductUseCase: sl<GetProductUseCase>(),
-      getOfferUseCase: sl<GetOfferUseCase>(),
       deleteFakeLikeUseCase: sl<DeleteFakeLikeUseCase>(),
+      sharedMethods: sl<SharedRepositoryImplementationMethods>(),
     ),
   );
 
   // UseCases
-  sl.registerLazySingleton<GetProductUseCase>(
-    () => GetProductUseCase(
-      repositoryAbstraction: sl<FavoriteRepositoryAbstraction>(),
-    ),
-  );
-  sl.registerLazySingleton<GetOfferUseCase>(
-    () => GetOfferUseCase(
-      repositoryAbstraction: sl<FavoriteRepositoryAbstraction>(),
-    ),
-  );
   sl.registerLazySingleton<DeleteFakeLikeUseCase>(
     () => DeleteFakeLikeUseCase(
       repositoryAbstraction: sl<FavoriteRepositoryAbstraction>(),
@@ -785,22 +761,13 @@ Future<void> init() async {
 
   // DataSources
   sl.registerLazySingleton<FavoriteRemoteDataSourceAbstraction>(
-    () => FavoriteRemoteDataSourceImplementation(
-      dioHelper: sl<DioHelper>(),
-      firebaseSharedService: sl<FirebaseSharedService>(),
-    ),
+    () => FavoriteRemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
   );
 
   // Helpers
   sl.registerLazySingleton<PermissionHandlerService>(
     () => PermissionHandlerService(),
   );
-  sl.registerLazySingleton<GetUserCurrentPositionHelper>(() {
-    return GetUserCurrentPositionHelper(
-      permissionHandler: sl<PermissionHandlerService>(),
-      locationHelper: sl<LocationHelper>(),
-    );
-  });
   sl.registerLazySingleton<GetImagesHelper>(
     () => GetImagesHelper(permissionHandler: sl<PermissionHandlerService>()),
   );
@@ -834,6 +801,8 @@ Future<void> init() async {
   sl.registerLazySingleton<HomeRepositoryAbstraction>(
     () => HomeRepositoryImplementation(
       homeRemoteDataSourceAbstraction: sl<HomeRemoteDataSourceAbstraction>(),
+      sharedRepositoryImplementationMethods:
+          sl<SharedRepositoryImplementationMethods>(),
     ),
   );
 
@@ -841,7 +810,8 @@ Future<void> init() async {
   sl.registerLazySingleton<HomeRemoteDataSourceAbstraction>(
     () => HomeRemoteDataSourceImplementation(
       dioHelper: sl<DioHelper>(),
-      firebaseSharedService: sl<FirebaseSharedService>(),
+      sharedRepositoryImplementationMethods:
+          sl<SharedRepositoryImplementationMethods>(),
     ),
   );
 
@@ -890,8 +860,13 @@ Future<void> init() async {
     return dio;
   });
   sl.registerLazySingleton<DioHelper>(() => DioHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<FirebaseSharedService>(
-    () => FirebaseSharedService(dioHelper: sl<DioHelper>()),
+  sl.registerLazySingleton<FirebaseSharedHelper>(
+    () => FirebaseSharedHelper(dioHelper: sl<DioHelper>()),
+  );
+  sl.registerLazySingleton<SharedRepositoryImplementationMethods>(
+    () => SharedRepositoryImplementationMethods(
+      firebaseSharedHelper: sl<FirebaseSharedHelper>(),
+    ),
   );
 
   // Form fields
