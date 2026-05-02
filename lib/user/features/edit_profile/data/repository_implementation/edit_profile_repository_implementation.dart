@@ -1,20 +1,43 @@
+import 'dart:io';
+
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/error/app_error.dart';
-import 'package:shopping/user/features/edit_profile/data/data_source/edit_profile_remote_data_source_implementation.dart';
-import 'package:shopping/user/features/edit_profile/data/model/edit_profile_model.dart';
+import 'package:shopping/user/core/features/user_data/data/models/user_model.dart';
+import 'package:shopping/user/core/services/remote/server_end_points.dart';
+import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
+import 'package:shopping/user/core/utils/firestore_mapper.dart';
 import 'package:shopping/user/features/edit_profile/domain/entity/edit_profile_entity.dart';
 import 'package:shopping/user/features/edit_profile/domain/repository_abstraction/edit_profile_repository_abstraction.dart';
 
 import '../data_source/edit_profile_remote_data_source_abstraction.dart';
 
+abstract class EditImageStatus {
+  const EditImageStatus();
+}
+
+class NewImage extends EditImageStatus {
+  final File croppedImage;
+  const NewImage({required this.croppedImage});
+}
+
+class OldImage extends EditImageStatus {
+  final String oldImage;
+  const OldImage({required this.oldImage});
+}
+
+class RemoveImage extends EditImageStatus {}
+
 class EditProfileRepositoryImplementation
     implements EditProfileRepositoryAbstraction {
   final EditProfileRemoteDataSourceAbstraction
   editProfileRemoteDataSourceAbstraction;
+  final SharedRepositoryImplementationMethods
+  sharedRepositoryImplementationMethods;
 
   const EditProfileRepositoryImplementation({
     required this.editProfileRemoteDataSourceAbstraction,
+    required this.sharedRepositoryImplementationMethods,
   });
 
   @override
@@ -22,20 +45,73 @@ class EditProfileRepositoryImplementation
     required EditProfileEntity editProfileEntity,
     required EditImageStatus image,
     required CancelToken cancelToken,
-  }) {
-    return editProfileRemoteDataSourceAbstraction
-        .submitEdit(
-          editProfileModel: EditProfileModel(
-            firstname: editProfileEntity.firstname,
-            lastname: editProfileEntity.lastname,
-            countryCode: editProfileEntity.countryCode,
-            countryKey: editProfileEntity.countryKey,
-            phone: editProfileEntity.phone,
-            pin: editProfileEntity.pin,
-            id: editProfileEntity.id,
-          ),
-          image: image,
+  }) async {
+    final Map<String, dynamic> baseFields = {
+      UserModel.firstnameEndPoint: FirestoreMapper.firestoreValue(
+        editProfileEntity.firstname,
+      ),
+      UserModel.lastnameEndPoint: FirestoreMapper.firestoreValue(
+        editProfileEntity.lastname,
+      ),
+      UserModel.phoneEndPoint: FirestoreMapper.firestoreValue(
+        editProfileEntity.phone,
+      ),
+      UserModel.pinEndPoint: FirestoreMapper.firestoreValue(
+        editProfileEntity.pin,
+      ),
+      UserModel.countryKeyEndPoint: FirestoreMapper.firestoreValue(
+        editProfileEntity.countryKey,
+      ),
+      UserModel.countryCodeEndPoint: FirestoreMapper.firestoreValue(
+        editProfileEntity.countryCode,
+      ),
+    };
+
+    String? imageUrl;
+
+    if (image is NewImage) {
+      final Either<AppError, String>
+      uploadImageResult = await sharedRepositoryImplementationMethods.uploadImage(
+        fullPath:
+            "${ServerEndPoints.userImageEndPoint}/${editProfileEntity.id}/${ServerEndPoints.userImageFolder}",
+        image: image.croppedImage,
+        cancelToken: cancelToken,
+      );
+      if (uploadImageResult.isLeft()) {
+        final AppError failure = uploadImageResult.swap().getOrElse(
+          () => throw Exception(),
+        );
+        return Left(failure);
+      }
+      imageUrl = uploadImageResult.getOrElse(() => "");
+      baseFields[UserModel.imageEndPoint] = FirestoreMapper.firestoreValue(
+        imageUrl,
+      );
+    } else if (image is RemoveImage) {
+      baseFields[UserModel.imageEndPoint] = FirestoreMapper.firestoreValue(
+        null,
+      );
+    }
+
+    final Map<String, dynamic> data = {"fields": baseFields};
+    final Either<AppError, Response> result =
+        await editProfileRemoteDataSourceAbstraction.submitEdit(
+          userId: editProfileEntity.id,
+          data: data,
+          fieldPaths: baseFields.keys.toList()..sort(),
           cancelToken: cancelToken,
         );
+
+    return result.fold((AppError failure) => Left(failure), (
+      Response response,
+    ) {
+      if (image is NewImage) {
+        return Right(imageUrl);
+      } else if (image is OldImage) {
+        return Right(image.oldImage);
+      } else {
+        return Right(null);
+      }
+    });
   }
 }

@@ -23,4 +23,28 @@ class EditProfileModel extends EditProfileEntity {
       UserModel.idEndPoint: id,
     };
   }
+
+  factory EditProfileModel.fromEntity(EditProfileEntity entity) {
+    return EditProfileModel(
+      firstname: entity.firstname,
+      lastname: entity.lastname,
+      countryCode: entity.countryCode,
+      countryKey: entity.countryKey,
+      phone: entity.phone,
+      pin: entity.pin,
+      id: entity.id,
+    );
+  }
+
+  EditProfileEntity toEntity() {
+    return EditProfileEntity(
+      firstname: firstname,
+      lastname: lastname,
+      countryCode: countryCode,
+      countryKey: countryKey,
+      phone: phone,
+      pin: pin,
+      id: id,
+    );
+  }
 }

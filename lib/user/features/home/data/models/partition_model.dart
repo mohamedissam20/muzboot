@@ -26,4 +26,20 @@ class PartitionModel extends PartitionEntity {
       partitionImageEndPoint: partitionImage,
     };
   }
+
+  factory PartitionModel.fromEntity(PartitionEntity entity) {
+    return PartitionModel(
+      partitionId: entity.partitionId,
+      partitionName: entity.partitionName,
+      partitionImage: entity.partitionImage,
+    );
+  }
+
+  PartitionEntity toEntity() {
+    return PartitionEntity(
+      partitionId: partitionId,
+      partitionName: partitionName,
+      partitionImage: partitionImage,
+    );
+  }
 }

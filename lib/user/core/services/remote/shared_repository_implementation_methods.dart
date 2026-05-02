@@ -130,9 +130,7 @@ class SharedRepositoryImplementationMethods {
 
         if (failedProducts.isNotEmpty) {
           return Left(
-            FetchOfferProductsFailures(
-              failedFetchOfferProductFailures: failedProducts,
-            ),
+            FetchOfferFailure(failedFetchOfferProductFailures: failedProducts),
           );
         }
 

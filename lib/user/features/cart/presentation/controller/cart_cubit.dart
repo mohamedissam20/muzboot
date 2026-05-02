@@ -33,7 +33,7 @@ class CartCubit extends Cubit<CartStates> {
     return super.close();
   }
 
-  List<CartItemWithRealValuesAbstractClass> cartItems = [];
+  List cartItems = [];
 
   Future<void> start() async {
     emit(state.copyWith(startLoading: Loading()));

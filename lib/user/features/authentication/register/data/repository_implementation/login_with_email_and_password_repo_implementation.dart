@@ -66,6 +66,20 @@ class LoginWithEmailAndPasswordRepoImplementation
     }, (response) => Right(unit));
   }
 
+  Future<Either<AppError, Unit>> _deleteUserImage({
+    required String accessToken,
+    required String userId,
+    required CancelToken cancelToken,
+  }) async {
+    final result = await _deleteImage(
+      accessToken: accessToken,
+      fullPath:
+          "${ServerEndPoints.userImageEndPoint}/$userId/${ServerEndPoints.userImageFolder}",
+      cancelToken: cancelToken,
+    );
+    return result.fold((error) => Left(error), (response) => Right(unit));
+  }
+
   @override
   Future<Either<AppError, Unit>> loginWithoutDocument({
     required String accessToken,
@@ -78,17 +92,22 @@ class LoginWithEmailAndPasswordRepoImplementation
           cancelToken: cancelToken,
         );
 
-    return deleteFakeAuthAccountResult.fold((error) async {
-      if (_isDocumentNotFoundError(error)) {
-        final result = await _deleteImage(
-          accessToken: accessToken,
-          fullPath:
-              "${ServerEndPoints.userImageEndPoint}/$userId/${ServerEndPoints.userImageFolder}",
-          cancelToken: cancelToken,
-        );
-        return result.fold((error) => Left(error), (response) => Right(unit));
-      }
-      return Left(error);
-    }, (response) => Right(unit));
+    return deleteFakeAuthAccountResult.fold(
+      (error) async {
+        if (_isDocumentNotFoundError(error)) {
+          return _deleteUserImage(
+            accessToken: accessToken,
+            userId: userId,
+            cancelToken: cancelToken,
+          );
+        }
+        return Left(error);
+      },
+      (response) => _deleteUserImage(
+        accessToken: accessToken,
+        userId: userId,
+        cancelToken: cancelToken,
+      ),
+    );
   }
 }

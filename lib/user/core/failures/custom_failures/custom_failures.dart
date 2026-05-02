@@ -12,13 +12,23 @@ class FetchOfferProductFailure extends AppError {
       );
 }
 
-class FetchOfferProductsFailures extends AppError {
+class FetchOfferFailure extends AppError {
   final List<FetchOfferProductFailure> failedFetchOfferProductFailures;
-  FetchOfferProductsFailures({required this.failedFetchOfferProductFailures})
+  FetchOfferFailure({required this.failedFetchOfferProductFailures})
     : super(
         message:
             "Failed to fetch offer products ${failedFetchOfferProductFailures.map((e) => e.offerProductEntity.productAddressHeadersEntity.productId).toList().join("\n")}, please try again later.",
         type: "ERROR_WHILE_FETCHING_OFFER_PRODUCTS",
+        errorCategory: ErrorCategory.system,
+      );
+}
+
+class FetchProductFailure extends AppError {
+  final String productId;
+  const FetchProductFailure({required this.productId})
+    : super(
+        message: "Failed to fetch product $productId, please try again later.",
+        type: "ERROR_WHILE_FETCHING_PRODUCT",
         errorCategory: ErrorCategory.system,
       );
 }

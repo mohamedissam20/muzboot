@@ -1,6 +1,7 @@
 import 'package:shopping/user/core/error/app_error.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:shopping/user/core/failures/custom_failures/custom_failures.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_model.dart';
 import 'package:shopping/user/core/features/item/data/models/product_models/product_model.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_with_real_products_values.dart';
@@ -33,7 +34,7 @@ class GetSearchedProductsAndOffersRepoImplementation
         searchText: searchText,
         cancelToken: cancelToken,
       ),
-      remoteDataSourceAbstraction.searchProducts(
+      remoteDataSourceAbstraction.searchOffers(
         searchText: searchText,
         cancelToken: cancelToken,
       ),
@@ -102,15 +103,26 @@ class GetSearchedProductsAndOffersRepoImplementation
           }).toList(),
         );
 
-    final List<OfferWithRealProductsValues> offerItems = offersResult
-        .where((element) => element.isRight())
-        .map((element) => element.getOrElse(() => throw Exception()))
-        .toList();
+    final List<OfferWithRealProductsValues> offerItems = [];
+    final List<FetchOfferFailure> offerFailures = [];
 
-    final List<AppError> offerFailures = offersResult
-        .where((element) => element.isLeft())
-        .map((element) => element.swap().getOrElse(() => throw Exception()))
-        .toList();
+    for (final element in offersResult) {
+      if (element.isRight()) {
+        final OfferWithRealProductsValues offerItem = element.getOrElse(
+          () => throw Exception(),
+        );
+        offerItems.add(offerItem);
+      } else if (element.isLeft()) {
+        final AppError failure = element.swap().getOrElse(
+          () => throw Exception(),
+        );
+        if (failure is FetchOfferFailure) {
+          offerFailures.add(failure);
+        } else {
+          return Left(failure);
+        }
+      }
+    }
 
     final List all = [...productItems, ...offerItems, ...offerFailures];
 

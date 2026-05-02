@@ -1,14 +1,11 @@
-import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/core/error/app_error.dart';
-import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
-import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_with_real_products_values.dart';
+import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/address_headers_abstract_class.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
+import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/favorite/domain/use_cases/delete_fake_like_use_case.dart';
-import 'package:shopping/user/features/favorite/domain/use_cases/get_offer_use_case.dart';
-import 'package:shopping/user/features/favorite/domain/use_cases/get_product_use_case.dart';
 
 import '../../../../core/features/item/domain/entities/offer_entities/offer_address_headers_entity.dart';
 import '../../../../core/features/item/domain/entities/offer_entities/product_address_headers_entity.dart';
@@ -16,12 +13,10 @@ import '../../../../core/features/item/domain/entities/abstract_classes/real_val
 import 'favorite_states.dart';
 
 class FavoriteCubit extends Cubit<FavoriteStates> {
-  final GetProductUseCase getProductUseCase;
-  final GetOfferUseCase getOfferUseCase;
+  final SharedRepositoryImplementationMethods sharedMethods;
   final DeleteFakeLikeUseCase deleteFakeLikeUseCase;
   FavoriteCubit({
-    required this.getProductUseCase,
-    required this.getOfferUseCase,
+    required this.sharedMethods,
     required this.deleteFakeLikeUseCase,
   }) : super(FavoriteStates.initial());
 
@@ -44,8 +39,44 @@ class FavoriteCubit extends Cubit<FavoriteStates> {
   }
 
   int fake = 0;
-  Future<void> getLikedItems() async {
-    if (AppConstants.user == null) {
+
+  void _handleStartLoading({required bool isLoadMore}) {
+    if (isLoadMore) {
+      emit(state.copyWith(loadMoreButtonStatus: LoadingButton()));
+    } else {
+      emit(
+        state.copyWith(
+          loadingState: Loading(),
+          loadMoreButtonStatus: HideButton(),
+        ),
+      );
+    }
+  }
+
+  int _fetchCount({
+    required List<AddressHeadersAbstractClass> list,
+    int wantedCount = 10,
+    required int? likedItemOperatingListLengthOrNull,
+  }) {
+    final int listLength = list.length;
+    final int likedItemOperatingListLength =
+        likedItemOperatingListLengthOrNull ?? 0;
+
+    final bool ifListIsBiggerThanWantedCount =
+        (listLength - likedItemOperatingListLength >= wantedCount);
+
+    final int theRestOfTheListLength =
+        (listLength - likedItemOperatingListLength);
+
+    return ifListIsBiggerThanWantedCount ? wantedCount : theRestOfTheListLength;
+  }
+
+  Future<void> getLikedItems() => _fetchLikedItems(isLoadMore: false);
+
+  Future<void> loadMoreItems() => _fetchLikedItems(isLoadMore: true);
+
+  Future<void> _fetchLikedItems({required bool isLoadMore}) async {
+    if (!isLoadMore && AppConstants.user == null) {
       return emit(
         state.copyWith(
           loadingState: SuccessfulLoading(),
@@ -54,180 +85,120 @@ class FavoriteCubit extends Cubit<FavoriteStates> {
       );
     }
 
-    emit(
-      state.copyWith(
-        loadingState: Loading(),
-        loadMoreButtonStatus: HideButton(),
-      ),
-    );
+    _handleStartLoading(isLoadMore: isLoadMore);
 
     bool? show;
-
     AppError? anyFailure;
-    if (AppConstants.appCubit.state.likes.isNotEmpty) {
-      int x = AppConstants.appCubit.state.likes.length >= 10
-          ? 10
-          : AppConstants.appCubit.state.likes.length;
+    final List<AddressHeadersAbstractClass> likes =
+        AppConstants.appCubit.state.likes;
+
+    List<RealValuesAbstractClass> operatingList = isLoadMore
+        ? List<RealValuesAbstractClass>.from(
+            AppConstants.appCubit.state.likedItems,
+          )
+        : [];
+
+    if (likes.isNotEmpty) {
+      int x = _fetchCount(
+        list: likes,
+        likedItemOperatingListLengthOrNull: isLoadMore
+            ? operatingList.length
+            : null,
+      );
+
+      if (isLoadMore && x == 0) {
+        return emit(state.copyWith(loadMoreButtonStatus: HideButton()));
+      }
+
       List<int> fakeLikes = [];
-      List<RealValuesAbstractClass> productsAndOffersTemp = [];
       for (int i = 0; i < x; i++) {
-        if (AppConstants.appCubit.state.likes[productsAndOffersTemp.length +
-                fake]
-            is OfferAddressHeadersEntity) {
-          final OfferAddressHeadersEntity theLikedOffer =
-              AppConstants.appCubit.state.likes[productsAndOffersTemp.length +
-                      fake]
-                  as OfferAddressHeadersEntity;
+        final int currentIndex = operatingList.length + fake;
+        if (currentIndex >= likes.length) break;
+
+        final likedItem = likes[currentIndex];
+
+        if (likedItem is OfferAddressHeadersEntity) {
           getOfferCancelToken?.cancel();
           getOfferCancelToken = CancelToken();
-          final Either<AppError, OfferWithRealProductsValues> getOfferResult =
-              await getOfferUseCase.call(
-                offerAddressHeadersEntity: theLikedOffer,
-                cancelToken: getOfferCancelToken!,
-              );
-
-          await getOfferResult.fold(
-            (AppError failure) async {
-              if (failure is NotFoundFailure) {
-                deleteFakeLikeCancelToken?.cancel();
-                deleteFakeLikeCancelToken = CancelToken();
-
-                final Either<AppError, Unit> deleteFakeLikeResult =
-                    await deleteFakeLikeUseCase.call(
-                      userId: AppConstants.user!.id!,
-                      addressHeaders: theLikedOffer,
-                      cancelToken: deleteFakeLikeCancelToken!,
-                    );
-
-                return deleteFakeLikeResult.fold(
-                  (AppError failure) {
-                    anyFailure = failure;
-                    return emit(
-                      state.copyWith(
-                        loadingState: FailureLoading(failure.message),
-                      ),
-                    );
-                  },
-                  (_) {
-                    fakeLikes.add(productsAndOffersTemp.length + fake);
-                    fake = fake + 1;
-                    x = x + 1;
-                  },
-                );
-              } else {
-                anyFailure = failure;
-                return emit(
-                  state.copyWith(loadingState: FailureLoading(failure.message)),
-                );
-              }
-            },
-
-            (OfferWithRealProductsValues offer) async {
-              productsAndOffersTemp.add(offer);
-            },
+          final result = await sharedMethods.fetchOffer(
+            partition: likedItem.offerPartition,
+            brand: likedItem.offerBrand,
+            offerId: likedItem.offerId,
+            cancelToken: getOfferCancelToken!,
           );
 
-          if (AppConstants.appCubit.state.likes.length ==
-                  productsAndOffersTemp.length + fake ||
-              i == x - 1) {
-            if (AppConstants.appCubit.state.likes.length ==
-                productsAndOffersTemp.length + fake) {
-              show = false;
-            } else {
-              show = true;
-            }
-            i = x;
-          }
+          await result.fold(
+            (failure) async => await _onFetchFailure(
+              isLoadMore: isLoadMore,
+              failure: failure,
+              item: likedItem,
+              currentIndex: currentIndex,
+              onFakeLike: () {
+                fakeLikes.add(currentIndex);
+                fake++;
+                x++;
+              },
+              onAnyFailure: (f) => anyFailure = f,
+            ),
+            (offer) async => operatingList.add(offer),
+          );
         } else {
-          final ProductAddressHeadersEntity theLikedProduct =
-              AppConstants.appCubit.state.likes[productsAndOffersTemp.length +
-                      fake]
-                  as ProductAddressHeadersEntity;
-
+          final productItem = likedItem as ProductAddressHeadersEntity;
           getProductCancelToken?.cancel();
           getProductCancelToken = CancelToken();
-
-          final Either<AppError, ProductWithRealValues> getProductResult =
-              await getProductUseCase.call(
-                productAddressHeadersEntity: theLikedProduct,
-                cancelToken: getProductCancelToken!,
-              );
-
-          await getProductResult.fold(
-            (AppError failure) async {
-              if (failure is NotFoundFailure) {
-                deleteFakeLikeCancelToken?.cancel();
-                deleteFakeLikeCancelToken = CancelToken();
-
-                final Either<AppError, Unit> deleteFakeLikeResult =
-                    await deleteFakeLikeUseCase.call(
-                      userId: AppConstants.user!.id!,
-                      addressHeaders: theLikedProduct,
-                      cancelToken: deleteFakeLikeCancelToken!,
-                    );
-
-                return deleteFakeLikeResult.fold(
-                  (AppError failure) {
-                    anyFailure = failure;
-                    return emit(
-                      state.copyWith(
-                        loadingState: FailureLoading(failure.message),
-                      ),
-                    );
-                  },
-                  (_) {
-                    fakeLikes.add(productsAndOffersTemp.length + fake);
-                    fake = fake + 1;
-                    x = x + 1;
-                  },
-                );
-              } else {
-                anyFailure = failure;
-                return emit(
-                  state.copyWith(loadingState: FailureLoading(failure.message)),
-                );
-              }
-            },
-            (ProductWithRealValues product) {
-              productsAndOffersTemp.add(product);
-            },
+          final result = await sharedMethods.fetchProduct(
+            partition: productItem.productPartition,
+            brand: productItem.productBrand,
+            category: productItem.productCategory,
+            productId: productItem.productId,
+            cancelToken: getProductCancelToken!,
           );
-          if (AppConstants.appCubit.state.likes.length ==
-                  productsAndOffersTemp.length + fake ||
-              i == x - 1) {
-            if (AppConstants.appCubit.state.likes.length ==
-                productsAndOffersTemp.length + fake) {
-              show = false;
-            } else {
-              show = true;
-            }
-            i = x;
-          }
+
+          await result.fold(
+            (failure) async => await _onFetchFailure(
+              isLoadMore: isLoadMore,
+              failure: failure,
+              item: productItem,
+              currentIndex: currentIndex,
+              onFakeLike: () {
+                fakeLikes.add(currentIndex);
+                fake++;
+                x++;
+              },
+              onAnyFailure: (f) => anyFailure = f,
+            ),
+            (product) async => operatingList.add(
+              ProductWithRealValues(productEntity: product),
+            ),
+          );
+        }
+
+        if (anyFailure != null) break;
+
+        if (likes.length == operatingList.length + fake || i == x - 1) {
+          show = likes.length != operatingList.length + fake;
+          i = x;
         }
       }
 
-      if (anyFailure != null) {
-        return emit(
-          state.copyWith(loadingState: FailureLoading(anyFailure!.message)),
-        );
-      } else {
-        for (int fakeLike in fakeLikes) {
-          AppConstants.appCubit.state.likes.removeAt(fakeLike);
-        }
+      if (anyFailure != null) return;
 
-        AppConstants.appCubit.emit(
-          AppConstants.appCubit.state.copyWith(
-            likedItems: productsAndOffersTemp,
-          ),
-        );
-
-        emit(
-          state.copyWith(
-            loadingState: SuccessfulLoading(),
-            loadMoreButtonStatus: show! ? ShowButton() : HideButton(),
-          ),
-        );
+      for (int fakeLike in fakeLikes) {
+        AppConstants.appCubit.state.likes.removeAt(fakeLike);
       }
+
+      AppConstants.appCubit.emit(
+        AppConstants.appCubit.state.copyWith(likedItems: operatingList),
+      );
+
+      if (isLoadMore) AppConstants.appCubit.cleanFavoritesScreen();
+
+      emit(
+        state.copyWith(
+          loadingState: SuccessfulLoading(),
+          loadMoreButtonStatus: (show ?? false) ? ShowButton() : HideButton(),
+        ),
+      );
     } else {
       emit(
         state.copyWith(
@@ -238,194 +209,39 @@ class FavoriteCubit extends Cubit<FavoriteStates> {
     }
   }
 
-  Future<void> loadMoreItems() async {
-    emit(state.copyWith(loadMoreButtonStatus: LoadingButton()));
-    bool? show;
+  Future<void> _onFetchFailure({
+    required bool isLoadMore,
+    required AppError failure,
+    required dynamic item,
+    required int currentIndex,
+    required void Function() onFakeLike,
+    required void Function(AppError) onAnyFailure,
+  }) async {
+    if (failure.errorCategory != ErrorCategory.network) {
+      deleteFakeLikeCancelToken?.cancel();
+      deleteFakeLikeCancelToken = CancelToken();
 
-    AppError? anyFailure;
-    List<RealValuesAbstractClass> likedItemOperatingList =
-        List<RealValuesAbstractClass>.from(
-          AppConstants.appCubit.state.likedItems,
-        );
+      final deleteResult = await deleteFakeLikeUseCase.call(
+        userId: AppConstants.user!.id!,
+        addressHeaders: item,
+        cancelToken: deleteFakeLikeCancelToken!,
+      );
 
-    if (AppConstants.appCubit.state.likes.isNotEmpty) {
-      int x =
-          (AppConstants.appCubit.state.likes.length -
-                  likedItemOperatingList.length >=
-              10)
-          ? 10
-          : (AppConstants.appCubit.state.likes.length -
-                likedItemOperatingList.length);
-      if (x == 0 && AppConstants.appCubit.state.likes.isNotEmpty) {
-        return emit(state.copyWith(loadMoreButtonStatus: HideButton()));
-      }
-      List<int> fakeLikes = [];
-      for (int i = 0; i < x; i++) {
-        if (AppConstants.appCubit.state.likes[likedItemOperatingList.length +
-                fake]
-            is OfferAddressHeadersEntity) {
-          final OfferAddressHeadersEntity theLikedOffer =
-              AppConstants.appCubit.state.likes[likedItemOperatingList.length +
-                      fake]
-                  as OfferAddressHeadersEntity;
-          getOfferCancelToken?.cancel();
-          getOfferCancelToken = CancelToken();
-          final Either<AppError, OfferWithRealProductsValues> getOfferResult =
-              await getOfferUseCase.call(
-                offerAddressHeadersEntity: theLikedOffer,
-                cancelToken: getOfferCancelToken!,
-              );
-
-          await getOfferResult.fold(
-            (AppError failure) async {
-              if (failure is NotFoundFailure) {
-                deleteFakeLikeCancelToken?.cancel();
-                deleteFakeLikeCancelToken = CancelToken();
-
-                final Either<AppError, Unit> deleteFakeLikeResult =
-                    await deleteFakeLikeUseCase.call(
-                      userId: AppConstants.user!.id!,
-                      addressHeaders: theLikedOffer,
-                      cancelToken: deleteFakeLikeCancelToken!,
-                    );
-
-                return deleteFakeLikeResult.fold(
-                  (AppError failure) {
-                    anyFailure = failure;
-                    return emit(
-                      state.copyWith(
-                        loadMoreButtonStatus: ErrorButton(failure.message),
-                      ),
-                    );
-                  },
-                  (_) {
-                    fakeLikes.add(likedItemOperatingList.length + fake);
-                    fake = fake + 1;
-                    x = x + 1;
-                  },
-                );
-              } else {
-                anyFailure = failure;
-                return emit(
-                  state.copyWith(
-                    loadMoreButtonStatus: ErrorButton(failure.message),
-                  ),
-                );
-              }
-            },
-            (OfferWithRealProductsValues offer) async {
-              likedItemOperatingList.add(offer);
-            },
-          );
-
-          if (AppConstants.appCubit.state.likes.length ==
-                  likedItemOperatingList.length + fake ||
-              i == x - 1) {
-            if (AppConstants.appCubit.state.likes.length ==
-                likedItemOperatingList.length + fake) {
-              show = false;
-            } else {
-              show = true;
-            }
-            i = x;
-          }
-        } else {
-          final ProductAddressHeadersEntity theLikedProduct =
-              AppConstants.appCubit.state.likes[likedItemOperatingList.length +
-                      fake]
-                  as ProductAddressHeadersEntity;
-
-          getProductCancelToken?.cancel();
-          getProductCancelToken = CancelToken();
-
-          final Either<AppError, ProductWithRealValues> getProductResult =
-              await getProductUseCase.call(
-                productAddressHeadersEntity: theLikedProduct,
-                cancelToken: getProductCancelToken!,
-              );
-
-          await getProductResult.fold(
-            (AppError failure) async {
-              if (failure is NotFoundFailure) {
-                deleteFakeLikeCancelToken?.cancel();
-                deleteFakeLikeCancelToken = CancelToken();
-
-                final Either<AppError, Unit> deleteFakeLikeResult =
-                    await deleteFakeLikeUseCase.call(
-                      userId: AppConstants.user!.id!,
-                      addressHeaders: theLikedProduct,
-                      cancelToken: deleteFakeLikeCancelToken!,
-                    );
-
-                return deleteFakeLikeResult.fold(
-                  (AppError failure) {
-                    anyFailure = failure;
-                    return emit(
-                      state.copyWith(
-                        loadMoreButtonStatus: ErrorButton(failure.message),
-                      ),
-                    );
-                  },
-                  (_) {
-                    fakeLikes.add(likedItemOperatingList.length + fake);
-                    fake = fake + 1;
-                    x = x + 1;
-                  },
-                );
-              } else {
-                anyFailure = failure;
-                return emit(
-                  state.copyWith(
-                    loadMoreButtonStatus: ErrorButton(failure.message),
-                  ),
-                );
-              }
-            },
-            (ProductWithRealValues product) {
-              likedItemOperatingList.add(product);
-            },
-          );
-          if (AppConstants.appCubit.state.likes.length ==
-                  likedItemOperatingList.length + fake ||
-              i == x - 1) {
-            if (AppConstants.appCubit.state.likes.length ==
-                likedItemOperatingList.length + fake) {
-              show = false;
-            } else {
-              show = true;
-            }
-            i = x;
-          }
-        }
-      }
-
-      if (anyFailure != null) {
-        return emit(
-          state.copyWith(
-            loadMoreButtonStatus: ErrorButton(anyFailure!.message),
-          ),
-        );
-      } else {
-        for (int fakeLike in fakeLikes) {
-          AppConstants.appCubit.state.likes.removeAt(fakeLike);
-        }
-
-        AppConstants.appCubit.emit(
-          AppConstants.appCubit.state.copyWith(
-            likedItems: likedItemOperatingList,
-          ),
-        );
-
-        AppConstants.appCubit.cleanFavoritesScreen();
-
-        emit(
-          state.copyWith(
-            loadMoreButtonStatus: show! ? ShowButton() : HideButton(),
-          ),
-        );
-      }
+      return deleteResult.fold((f) {
+        onAnyFailure(f);
+        _emitError(isLoadMore, f.message);
+      }, (_) => onFakeLike());
     } else {
-      emit(state.copyWith(loadMoreButtonStatus: HideButton()));
+      onAnyFailure(failure);
+      _emitError(isLoadMore, failure.message);
+    }
+  }
+
+  void _emitError(bool isLoadMore, String message) {
+    if (isLoadMore) {
+      emit(state.copyWith(loadMoreButtonStatus: ErrorButton(message)));
+    } else {
+      emit(state.copyWith(loadingState: FailureLoading(message)));
     }
   }
 }

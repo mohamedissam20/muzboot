@@ -1,7 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
 
-import '../../domain/entities/banners_with_real_offer_values.dart';
 import '../../domain/entities/partition_entity.dart';
 
 sealed class HomeStates extends Equatable {
@@ -16,9 +14,9 @@ class HomeLoading extends HomeStates {
 }
 
 class HomeLoaded extends HomeStates {
-  final List<BannersWithRealOfferValues> banners;
+  final List banners;
   final List<PartitionEntity> partitions;
-  final List<RealValuesAbstractClass> topRated;
+  final List topRated;
 
   const HomeLoaded({
     required this.banners,
