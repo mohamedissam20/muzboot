@@ -5,16 +5,11 @@ import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/features/authentication/register/presentation/controller/register_cubit.dart';
 import 'package:shopping/user/features/authentication/register/presentation/controller/register_states.dart';
 import 'package:shopping/user/features/authentication/register/presentation/screen/widgets/cancel_button_if_guest_mode.dart';
-import 'package:shopping/user/features/authentication/register/presentation/screen/widgets/continue_as_guest_button.dart';
 import 'package:shopping/user/features/authentication/register/presentation/screen/widgets/login_and_signup_tap_bar.dart';
-import 'package:shopping/user/features/authentication/register/presentation/screen/widgets/login_button.dart';
-import 'package:shopping/user/features/authentication/register/presentation/screen/widgets/login_form.dart';
 import 'package:shopping/user/features/authentication/register/presentation/screen/widgets/logo.dart';
 import 'package:shopping/user/features/authentication/register/presentation/screen/widgets/app_bar_title.dart';
 import 'package:shopping/user/features/authentication/register/presentation/screen/widgets/sign_in_view.dart';
 import 'package:shopping/user/features/authentication/register/presentation/screen/widgets/sign_up_view.dart';
-import 'package:shopping/user/features/authentication/register/presentation/screen/widgets/signup_button.dart';
-import 'package:shopping/user/features/authentication/register/presentation/screen/widgets/title_and_body.dart';
 import '../../../../../core/utils/app_constants.dart';
 
 class RegisterScreen extends StatelessWidget {
