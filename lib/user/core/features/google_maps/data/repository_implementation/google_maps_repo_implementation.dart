@@ -8,7 +8,7 @@ import 'package:shopping/user/core/features/user_data/data/models/user_model.dar
 import 'package:shopping/user/core/services/local/permission_handler.dart';
 import 'package:shopping/user/core/utils/firestore_mapper.dart';
 
-import '../../../../error/app_error.dart';
+import '../../../../failures/failure.dart';
 import '../../domain/repository_abstraction/google_maps_repo_abstraction.dart';
 import '../data_source/google_maps_remote_data_source_abstraction.dart';
 import '../models/location_lat_lng_and_display_name_model.dart';
@@ -23,11 +23,11 @@ class GoogleMapsRepoImplementation implements GoogleMapsRepoAbstraction {
   });
 
   @override
-  Future<Either<AppError, String>> getPlaceName({
+  Future<Either<Failure, String>> getPlaceName({
     required LatLng currentLocation,
     required CancelToken cancelToken,
   }) async {
-    final Either<AppError, Response> result = await remoteDataSourceAbstraction
+    final Either<Failure, Response> result = await remoteDataSourceAbstraction
         .getPlaceName(
           currentLocation: currentLocation,
           cancelToken: cancelToken,
@@ -44,12 +44,12 @@ class GoogleMapsRepoImplementation implements GoogleMapsRepoAbstraction {
   }
 
   @override
-  Future<Either<AppError, List<LocationLatLngAndDisplayNameEntity>>>
+  Future<Either<Failure, List<LocationLatLngAndDisplayNameEntity>>>
   getSearchedPlaces({
     required String searchText,
     required CancelToken cancelToken,
   }) async {
-    final Either<AppError, Response> result = await remoteDataSourceAbstraction
+    final Either<Failure, Response> result = await remoteDataSourceAbstraction
         .getSearchedPlaces(searchText: searchText, cancelToken: cancelToken);
 
     return result.fold((failure) => Left(failure), (response) {
@@ -65,7 +65,7 @@ class GoogleMapsRepoImplementation implements GoogleMapsRepoAbstraction {
   }
 
   @override
-  Future<Either<AppError, Unit>> setUserLocation({
+  Future<Either<Failure, Unit>> setUserLocation({
     required LocationLatLngAndDisplayNameEntity
     locationLatLngAndDisplayNameEntity,
     required String userId,
@@ -85,7 +85,7 @@ class GoogleMapsRepoImplementation implements GoogleMapsRepoAbstraction {
 
     final Map<String, dynamic> data = {"fields": baseFields};
 
-    final Either<AppError, Response> result = await remoteDataSourceAbstraction
+    final Either<Failure, Response> result = await remoteDataSourceAbstraction
         .setUserLocation(
           data: data,
           userId: userId,
@@ -93,21 +93,21 @@ class GoogleMapsRepoImplementation implements GoogleMapsRepoAbstraction {
           cancelToken: cancelToken,
         );
 
-    return result.fold((AppError failure) => Left(failure), (_) => Right(unit));
+    return result.fold((Failure failure) => Left(failure), (_) => Right(unit));
   }
 
   @override
-  Future<Either<AppError, Position>> getUserCurrentPosition() async {
-    final Either<AppError, Unit> grantedResult = await permissionHandler
+  Future<Either<Failure, Position>> getUserCurrentPosition() async {
+    final Either<Failure, Unit> grantedResult = await permissionHandler
         .requestPermission(type: AppPermissionType.location);
 
-    return await grantedResult.fold((AppError failure) => Left(failure), (
+    return await grantedResult.fold((Failure failure) => Left(failure), (
       _,
     ) async {
-      final Either<AppError, Position> currentPositionResult =
+      final Either<Failure, Position> currentPositionResult =
           await remoteDataSourceAbstraction.getCurrentPosition();
       return currentPositionResult.fold(
-        (AppError failure) => Left(failure),
+        (Failure failure) => Left(failure),
         (Position position) => Right(position),
       );
     });

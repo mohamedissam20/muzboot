@@ -2,14 +2,14 @@ import 'dart:io';
 
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import '../../user/core/features/item/data/models/product_models/product_model.dart';
 
 class SubmitProductHelper {
   final Dio dio;
   const SubmitProductHelper({required this.dio});
 
-  Future<Either<AppError, Unit>> submitProduct({
+  Future<Either<Failure, Unit>> submitProduct({
     required String? accessToken,
     required ProductModel productModel,
     required List<File> images,
@@ -73,7 +73,7 @@ class SubmitProductHelper {
     //   );
     // });
 
-    // final List<Either<AppError, String>> results = await Future.wait(
+    // final List<Either<Failure, String>> results = await Future.wait(
     //   uploadFutures,
     // );
 
@@ -125,7 +125,7 @@ class SubmitProductHelper {
 
     //   return Right(unit);
     // } on Exception catch (e) {
-    //   return Left(AppErrorMapper.fromException(e));
+    //   return Left(FailureMapper.fromException(e));
     // }
   }
 }

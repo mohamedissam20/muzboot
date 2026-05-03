@@ -1,4 +1,4 @@
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/features/user_data/data/models/user_model.dart';
@@ -12,7 +12,7 @@ class SetPinRepoImplementation implements SetPinRepoAbstraction {
   SetPinRepoImplementation({required this.remoteDataSourceAbstraction});
 
   @override
-  Future<Either<AppError, Unit>> setPin({
+  Future<Either<Failure, Unit>> setPin({
     required String? pin,
     required String userId,
     required CancelToken cancelToken,
@@ -21,7 +21,7 @@ class SetPinRepoImplementation implements SetPinRepoAbstraction {
       "fields": {UserModel.pinEndPoint: FirestoreMapper.firestoreValue(pin)},
     };
 
-    final Either<AppError, Response> response =
+    final Either<Failure, Response> response =
         await remoteDataSourceAbstraction.setPin(
           data: data,
           userId: userId,

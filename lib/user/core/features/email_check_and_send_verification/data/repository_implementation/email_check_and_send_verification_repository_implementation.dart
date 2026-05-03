@@ -5,7 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:shopping/user/core/features/user_data/data/models/user_model.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
 
-import '../../../../error/app_error.dart';
+import '../../../../failures/failure.dart';
 import '../../domain/repository_abstraction/email_check_and_send_verification_repository_abstraction.dart';
 import '../data_source/email_check_and_send_verification_remote_data_source_abstraction.dart';
 
@@ -19,7 +19,7 @@ class EmailCheckAndSendVerificationRepositoryImplementation
   });
 
   @override
-  Future<Either<AppError, bool>> checkEmailExistence({
+  Future<Either<Failure, bool>> checkEmailExistence({
     required String email,
     required CancelToken cancelToken,
   }) async {
@@ -38,7 +38,7 @@ class EmailCheckAndSendVerificationRepositoryImplementation
       },
     };
 
-    final Either<AppError, Response> result = await remoteDataSourceAbstraction
+    final Either<Failure, Response> result = await remoteDataSourceAbstraction
         .checkEmailExistence(data: data, cancelToken: cancelToken);
 
     return result.fold((failure) => Left(failure), (response) {
@@ -53,7 +53,7 @@ class EmailCheckAndSendVerificationRepositoryImplementation
   }
 
   @override
-  Future<Either<AppError, String>> sendEmailVerification({
+  Future<Either<Failure, String>> sendEmailVerification({
     required String email,
     required CancelToken cancelToken,
   }) async {
@@ -76,7 +76,7 @@ class EmailCheckAndSendVerificationRepositoryImplementation
       },
     };
 
-    final Either<AppError, Response> result = await remoteDataSourceAbstraction
+    final Either<Failure, Response> result = await remoteDataSourceAbstraction
         .sendEmailVerification(data: data, cancelToken: cancelToken);
 
     return result.fold((failure) => Left(failure), (response) {
@@ -85,7 +85,7 @@ class EmailCheckAndSendVerificationRepositoryImplementation
   }
 
   @override
-  Future<Either<AppError, Unit>> sendResetPasswordEmail({
+  Future<Either<Failure, Unit>> sendResetPasswordEmail({
     required String email,
     required CancelToken cancelToken,
   }) async {
@@ -94,7 +94,7 @@ class EmailCheckAndSendVerificationRepositoryImplementation
       "email": email,
     };
 
-    final Either<AppError, Response> result = await remoteDataSourceAbstraction
+    final Either<Failure, Response> result = await remoteDataSourceAbstraction
         .sendResetPasswordEmail(data: data, cancelToken: cancelToken);
 
     return result.fold((failure) => Left(failure), (response) {

@@ -1,17 +1,17 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 
 abstract class HomeRemoteDataSourceAbstraction {
-  Future<Either<AppError, Response>> getBanners({
+  Future<Either<Failure, Response>> getBanners({
     required CancelToken cancelToken,
   });
 
-  Future<Either<AppError, Response>> getTopRated({
+  Future<Either<Failure, Response>> getTopRated({
     required CancelToken cancelToken,
   });
 
-  Future<Either<AppError, Response>> getPartitions({
+  Future<Either<Failure, Response>> getPartitions({
     required CancelToken cancelToken,
   });
 }

@@ -1,7 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/features/brands/presentation/controller/brands_states.dart';
 
 import '../../../../core/utils/app_constants.dart';
@@ -35,14 +35,14 @@ class BrandsCubit extends Cubit<BrandsStates> {
     getBrandsCancelToken?.cancel();
     getBrandsCancelToken = CancelToken();
 
-    final Either<AppError, List<BrandEntity>> getBrandsResult =
+    final Either<Failure, List<BrandEntity>> getBrandsResult =
         await getBrandsUseCase.call(
           partitionId: partitionEntity.partitionId,
           cancelToken: getBrandsCancelToken!,
         );
 
     return await getBrandsResult.fold(
-      (AppError failure) {
+      (Failure failure) {
         return emit(
           state.copyWith(loadingState: FailureLoading(failure.message)),
         );

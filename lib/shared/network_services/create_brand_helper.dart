@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
 import 'package:shopping/user/core/utils/firestore_mapper.dart';
@@ -17,7 +17,7 @@ class CreateBrandHelper {
 
   CreateBrandHelper({required this.dioHelper});
 
-  Future<Either<AppError, Unit>> _createBrandDocument({
+  Future<Either<Failure, Unit>> _createBrandDocument({
     required String accessToken,
     required BrandModel brandModel,
     required CancelToken cancelToken,
@@ -87,7 +87,7 @@ class CreateBrandHelper {
       },
     };
 
-    final result = await dioHelper.postAppError(
+    final result = await dioHelper.post(
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/${brandModel.brandPartition.partitionId}/${ServerEndPoints.brandsCollection}",
       data: data,
@@ -100,7 +100,7 @@ class CreateBrandHelper {
     return result.fold((failure) => Left(failure), (response) => Right(unit));
   }
 
-  Future<Either<AppError, LoginOrSignUpResultModel>> createBrand({
+  Future<Either<Failure, LoginOrSignUpResultModel>> createBrand({
     required BrandModel brandModel,
     required String password,
     required File image,
@@ -108,7 +108,7 @@ class CreateBrandHelper {
     required CancelToken cancelToken,
   }) async {
     throw UnimplementedError();
-    // final Either<AppError, LoginOrSignUpResultModel> creationResult =
+    // final Either<Failure, LoginOrSignUpResultModel> creationResult =
     //     await firebaseSharedService.signUpWithEmailAndPassword(
     //       email: brandModel.brandEmail,
     //       password: password,
@@ -128,7 +128,7 @@ class CreateBrandHelper {
     //   brandModel = brandModel.copyWith(brandId: loginModel.createdId);
     // }
 
-    // final Either<AppError, String>
+    // final Either<Failure, String>
     // uploadBrandMainImage = await dioHelper.uploadImage(
     //   fullPath:
     //       "${ServerEndPoints.partitionsImagesFolder}/${brandModel.brandPartition.partitionId}/${ServerEndPoints.brandsImagesFolder}/${brandModel.brandId}/${ServerEndPoints.brandMainImageFolder}",
@@ -150,7 +150,7 @@ class CreateBrandHelper {
     //   );
     // }
 
-    // final Either<AppError, String>
+    // final Either<Failure, String>
     // uploadBrandCoverImage = await dioHelper.uploadImage(
     //   fullPath:
     //       "${ServerEndPoints.partitionsImagesFolder}/${brandModel.brandPartition.partitionId}/${ServerEndPoints.brandsImagesFolder}/${brandModel.brandId}/${ServerEndPoints.brandCoverImageFolder}",
@@ -177,14 +177,14 @@ class CreateBrandHelper {
     //   brandCoverImage: brandCoverImageUrl,
     // );
 
-    // final Either<AppError, Unit> createDocBrand = await _createBrandDocument(
+    // final Either<Failure, Unit> createDocBrand = await _createBrandDocument(
     //   accessToken: loginModel.accessToken,
     //   brandModel: brandModel,
     //   cancelToken: cancelToken,
     // );
 
     // return createDocBrand.fold(
-    //   (AppError failure) => Left(failure),
+    //   (Failure failure) => Left(failure),
     //   (_) => Right(loginModel),
     // );
   }

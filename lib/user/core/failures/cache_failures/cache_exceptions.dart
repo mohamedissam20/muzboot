@@ -1,18 +1,8 @@
 class KeyNotFoundException implements Exception {
-  final String message;
+  final String key;
 
-  const KeyNotFoundException([this.message = 'Key not found']);
-
-  @override
-  String toString() => 'KeyNotFoundException: $message';
-}
-
-class CacheException implements Exception {
-  final String message;
-  final String code;
-
-  const CacheException(this.message, this.code);
+  const KeyNotFoundException(this.key);
 
   @override
-  String toString() => 'CacheException: $message (Code: $code)';
+  String toString() => 'KeyNotFoundException: $key';
 }

@@ -8,7 +8,7 @@ import 'package:shopping/user/core/features/item/domain/entities/offer_entities/
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_entity.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_product_entity.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_product_with_real_products_values.dart';
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import '../../../../../user/core/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';
 import '../../../../../user/core/text_form_fields/price/cubit/price_form_field_cubit.dart';
 import '../../../../../user/core/components/toast.dart';
@@ -276,7 +276,7 @@ class SubmitOfferCubit extends Cubit<SubmitOfferStates> {
         offerEmptyStars: 5,
       );
 
-      final Either<AppError, Unit> submitResult = await submitOfferUseCase.call(
+      final Either<Failure, Unit> submitResult = await submitOfferUseCase.call(
         accessToken: null,
         offerEntity: tempOfferEntity,
         cancelToken: submitOfferCancelToken!,
@@ -285,7 +285,7 @@ class SubmitOfferCubit extends Cubit<SubmitOfferStates> {
       submitOfferCancelToken?.cancel();
 
       if (submitResult.isLeft()) {
-        final AppError failure = submitResult.swap().getOrElse(
+        final Failure failure = submitResult.swap().getOrElse(
           () => throw Exception(),
         );
         emit(state.copyWith(submitting: false));

@@ -3,7 +3,7 @@ import 'dart:collection';
 
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/features/authentication/remind_me/data/models/refresh_token_result_model.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/secure_api_keys.dart';
@@ -85,7 +85,7 @@ class ExpiredTokenInterceptor extends Interceptor {
         "refresh_token": AppConstants.refreshToken!,
       };
 
-      final Either<AppError, Response> result = await DioHelper(dio: dio).postAppError(
+      final Either<Failure, Response> result = await DioHelper(dio: dio).post(
         url: "https://securetoken.googleapis.com/v1/token",
         data: data,
         queryParameters: {"key": SecureApiKeys.wepApiKey},
@@ -99,7 +99,7 @@ class ExpiredTokenInterceptor extends Interceptor {
       await result.fold(
         (failure) async {
           // Unauthorized => logout immediately`
-          if (failure is UnauthorizedFailure) {
+          if (failure is UnauthenticatedFailure) {
             showToast(text: 'Unauthorized', state: ToastStates.error);
             await secureStorageHelper.removeData(
               key: secureStorageHelper.refreshTokenEndPoint,
@@ -158,7 +158,7 @@ class ExpiredTokenInterceptor extends Interceptor {
     }
   }
 
-  void _rejectAllWithFailure(AppError failure) {
+  void _rejectAllWithFailure(Failure failure) {
     while (_pending.isNotEmpty) {
       final p = _pending.removeFirst();
       p.completer.completeError(
@@ -168,7 +168,7 @@ class ExpiredTokenInterceptor extends Interceptor {
   }
 
   DioException _asDioFailure(
-    AppError failure,
+    Failure failure,
     RequestOptions requestOptions,
     Response? response,
   ) {

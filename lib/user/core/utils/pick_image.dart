@@ -5,7 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart' as app_settings;
 import 'package:shopping/user/core/components/toast.dart';
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/utils/dialog.dart';
 import 'package:shopping/user/core/services/local/permission_handler.dart';
 import 'package:shopping/user/core/utils/color_manager.dart';
@@ -110,13 +110,13 @@ Future<void> getImage({
   final GetImagesHelper getImagesHelper = GetImagesHelper(
     permissionHandler: PermissionHandlerService(),
   );
-  final Either<AppError, File> result = await getImagesHelper.getImage(
+  final Either<Failure, File> result = await getImagesHelper.getImage(
     imageSource: imageSource,
     isCover: isCover,
   );
 
-  return result.fold((AppError failure) {
-    if (failure is CancelImageFailure) return;
+  return result.fold((Failure failure) {
+    if (failure is MediaCancelledFailure) return;
 
     if (failure is CameraPermissionFailure ||
         failure is GalleryPermissionFailure) {

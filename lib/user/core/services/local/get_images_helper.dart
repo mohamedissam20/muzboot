@@ -2,7 +2,7 @@ import 'dart:io';
 import 'package:dartz/dartz.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import '../../failures/failure_mapper.dart';
 import '../../failures/media_failures/media_failures.dart';
 import 'permission_handler.dart';
@@ -12,43 +12,43 @@ class GetImagesHelper {
   final PermissionHandlerService permissionHandler;
   const GetImagesHelper({required this.permissionHandler});
 
-  Future<Either<AppError, File>> getImage({
+  Future<Either<Failure, File>> getImage({
     required ImageSource imageSource,
     bool isCover = false,
   }) async {
-    final Either<AppError, Unit> granted = await permissionHandler
+    final Either<Failure, Unit> granted = await permissionHandler
         .requestPermission(
           type: imageSource == ImageSource.camera
               ? AppPermissionType.camera
               : AppPermissionType.gallery,
         );
-    return await granted.fold((AppError failure) => Left(failure), (_) async {
-      final Either<AppError, XFile> picked = await _pickImage(
+    return await granted.fold((Failure failure) => Left(failure), (_) async {
+      final Either<Failure, XFile> picked = await _pickImage(
         imageSource: imageSource,
       );
-      return await picked.fold((AppError failure) => Left(failure), (
+      return await picked.fold((Failure failure) => Left(failure), (
         XFile pickedImage,
       ) async {
-        final Either<AppError, CroppedFile> crop = await _cropImage(
+        final Either<Failure, CroppedFile> crop = await _cropImage(
           pickedImage.path,
           isCover: isCover,
         );
         return crop.fold(
-          (AppError failure) => Left(failure),
+          (Failure failure) => Left(failure),
           (CroppedFile croppedFile) => Right(File(croppedFile.path)),
         );
       });
     });
   }
 
-  Future<Either<AppError, XFile>> _pickImage({
+  Future<Either<Failure, XFile>> _pickImage({
     required ImageSource imageSource,
   }) async {
     try {
       final ImagePicker picker = ImagePicker();
       final XFile? pickedFile = await picker.pickImage(source: imageSource);
       if (pickedFile == null) {
-        return Left(CancelImageFailure());
+        return Left(MediaCancelledFailure(rawError: null, stackTrace: null));
       }
       return Right(pickedFile);
     } catch (e, st) {
@@ -56,7 +56,7 @@ class GetImagesHelper {
     }
   }
 
-  Future<Either<AppError, CroppedFile>> _cropImage(
+  Future<Either<Failure, CroppedFile>> _cropImage(
     String path, {
     bool isCover = false,
   }) async {
@@ -89,7 +89,7 @@ class GetImagesHelper {
       );
 
       if (result == null) {
-        return Left(CancelImageFailure());
+        return Left(MediaCancelledFailure(rawError: null, stackTrace: null));
       }
       return Right(result);
     } catch (e, st) {

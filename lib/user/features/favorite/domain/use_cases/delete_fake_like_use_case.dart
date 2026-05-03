@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/address_headers_abstract_class.dart';
 
 import '../repository_abstraction/favorite_repository_abstraction.dart';
@@ -9,7 +9,7 @@ class DeleteFakeLikeUseCase {
   final FavoriteRepositoryAbstraction repositoryAbstraction;
   const DeleteFakeLikeUseCase({required this.repositoryAbstraction});
 
-  Future<Either<AppError, Unit>> call({
+  Future<Either<Failure, Unit>> call({
     required String userId,
     required AddressHeadersAbstractClass addressHeaders,
     required CancelToken cancelToken,

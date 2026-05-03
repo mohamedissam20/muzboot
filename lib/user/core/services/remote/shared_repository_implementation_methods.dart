@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/custom_failures/custom_failures.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_model.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_product_with_real_products_values.dart';
@@ -18,13 +18,13 @@ class SharedRepositoryImplementationMethods {
 
   SharedRepositoryImplementationMethods({required this.firebaseSharedHelper});
 
-  Future<Either<AppError, String>> uploadImage({
+  Future<Either<Failure, String>> uploadImage({
     required String fullPath,
     required File image,
     required CancelToken cancelToken,
   }) async {
     final Uint8List data = await image.readAsBytes();
-    final Either<AppError, Response> result = await firebaseSharedHelper
+    final Either<Failure, Response> result = await firebaseSharedHelper
         .uploadImage(
           fullPath: fullPath,
           image: image,
@@ -39,7 +39,7 @@ class SharedRepositoryImplementationMethods {
     });
   }
 
-  Future<Either<AppError, ProductModel>> fetchProduct({
+  Future<Either<Failure, ProductModel>> fetchProduct({
     required String partition,
     required String brand,
     required String category,
@@ -55,7 +55,7 @@ class SharedRepositoryImplementationMethods {
     );
 
     return result.fold(
-      (AppError failure) {
+      (Failure failure) {
         return Left(failure);
       },
       (response) {
@@ -68,7 +68,7 @@ class SharedRepositoryImplementationMethods {
     );
   }
 
-  Future<Either<AppError, OfferWithRealProductsValues>> fetchOffer({
+  Future<Either<Failure, OfferWithRealProductsValues>> fetchOffer({
     required String partition,
     required String brand,
     required String offerId,
@@ -82,7 +82,7 @@ class SharedRepositoryImplementationMethods {
     );
 
     return result.fold(
-      (AppError failure) {
+      (Failure failure) {
         return Left(failure);
       },
       (Response response) async {
@@ -93,10 +93,10 @@ class SharedRepositoryImplementationMethods {
           ),
         );
 
-        final List<Either<AppError, OfferProductWithRealProductsValues>>
+        final List<Either<Failure, OfferProductWithRealProductsValues>>
         realProducts = await Future.wait(
           offer.offerProducts.map((op) async {
-            final Either<AppError, ProductModel> product = await fetchProduct(
+            final Either<Failure, ProductModel> product = await fetchProduct(
               partition: op.productAddressHeadersEntity.productPartition,
               brand: op.productAddressHeadersEntity.productBrand,
               category: op.productAddressHeadersEntity.productCategory,

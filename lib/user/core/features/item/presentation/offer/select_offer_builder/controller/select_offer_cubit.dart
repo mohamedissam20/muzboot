@@ -5,8 +5,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/user/core/error/app_error.dart' show AppError;
-import 'package:shopping/user/core/failures/firebase_failures/firebase_failures.dart';
+import 'package:shopping/user/core/failures/failure.dart' show Failure;
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
 import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/cart_item.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_address_headers_entity.dart';
@@ -572,7 +571,7 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
     checkOfferExistenceCancelToken?.cancel();
     checkOfferExistenceCancelToken = CancelToken();
 
-    final Either<AppError, bool> checkOfferExistence =
+    final Either<Failure, bool> checkOfferExistence =
         await checkOfferExistenceUseCase.call(
           offerAddressHeaders: OfferAddressHeadersEntity(
             offerPartition: offer.offerPartition,
@@ -599,7 +598,7 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
     }
 
     List<CancelToken> temp = [];
-    AppError? serverFailure;
+    Failure? serverFailure;
     List<String> productExistenceFailure = [];
     await Future.wait(
       offer.offerProducts.map((op) async {
@@ -623,8 +622,7 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
         if (productRes.isLeft()) {
           final failure = productRes.swap().getOrElse(() => throw Exception());
 
-          if (failure is FirestoreNotFoundFailure ||
-              failure is NotFoundFailure) {
+          if (failure is NotFoundFailure) {
             return;
           } else {
             serverFailure = failure;
@@ -660,7 +658,7 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
     checkCartOfferExistenceCancelToken?.cancel();
     checkCartOfferExistenceCancelToken = CancelToken();
 
-    final Either<AppError, CartItem?> checkCartOfferExistence =
+    final Either<Failure, CartItem?> checkCartOfferExistence =
         await checkCartItemExistenceUseCase.call(
           userId: AppConstants.user!.id!,
           itemId: offer.offerId,
@@ -699,7 +697,7 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
             increaseCartOfferQuantityCancelToken?.cancel();
             increaseCartOfferQuantityCancelToken = CancelToken();
 
-            final Either<AppError, Unit> increaseCartOfferQuantityResult =
+            final Either<Failure, Unit> increaseCartOfferQuantityResult =
                 await increaseCartItemQuantityUseCase.call(
                   cartId: cartOffer.cartItemId!,
                   totalQuantity: totalQuantity,
@@ -795,7 +793,7 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
     return true;
   }
 
-  Future<Either<AppError, Unit>> addOfferToCart({
+  Future<Either<Failure, Unit>> addOfferToCart({
     required OfferWithRealProductsValues offer,
   }) async {
     return await addOfferToCartUseCase.call(
@@ -857,14 +855,14 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
     addOfferToCartCancelToken?.cancel();
     addOfferToCartCancelToken = CancelToken();
 
-    final Either<AppError, Unit> addOfferToCartResult = await addOfferToCart(
+    final Either<Failure, Unit> addOfferToCartResult = await addOfferToCart(
       offer: offer,
     );
 
     addOfferToCartCancelToken?.cancel();
 
     addOfferToCartResult.fold(
-      (AppError failure) {
+      (Failure failure) {
         showToast(text: failure.message, state: ToastStates.error);
         return emit(state.copyWith(startLoading: false));
       },

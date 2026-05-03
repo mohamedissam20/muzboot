@@ -3,7 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/secure_api_keys.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
-import '../../../../error/app_error.dart';
+import '../../../../failures/failure.dart';
 import 'email_check_and_send_verification_remote_data_source_abstraction.dart';
 
 class EmailCheckAndSendVerificationRemoteDataSourceImplementation
@@ -15,11 +15,11 @@ class EmailCheckAndSendVerificationRemoteDataSourceImplementation
   });
 
   @override
-  Future<Either<AppError, Response>> checkEmailExistence({
+  Future<Either<Failure, Response>> checkEmailExistence({
     required Map<String, dynamic> data,
     required CancelToken cancelToken,
   }) async {
-    return await dioHelper.postAppError(
+    return await dioHelper.post(
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents:runQuery",
       data: data,
@@ -29,11 +29,11 @@ class EmailCheckAndSendVerificationRemoteDataSourceImplementation
   }
 
   @override
-  Future<Either<AppError, Response>> sendEmailVerification({
+  Future<Either<Failure, Response>> sendEmailVerification({
     required Map<String, dynamic> data,
     required CancelToken cancelToken,
   }) async {
-    return await dioHelper.postAppError(
+    return await dioHelper.post(
       url: "https://api.emailjs.com/api/v1.0/email/send",
       data: data,
       accessToken: NoAccessToken(),
@@ -42,11 +42,11 @@ class EmailCheckAndSendVerificationRemoteDataSourceImplementation
   }
 
   @override
-  Future<Either<AppError, Response>> sendResetPasswordEmail({
+  Future<Either<Failure, Response>> sendResetPasswordEmail({
     required Map<String, dynamic> data,
     required CancelToken cancelToken,
   }) async {
-    return await dioHelper.postAppError(
+    return await dioHelper.post(
       url: "https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode",
       data: data,
       queryParameters: {"key": SecureApiKeys.wepApiKey},

@@ -2,8 +2,8 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:shopping/user/core/error/app_error.dart';
-import 'package:shopping/user/core/features/google_maps/data/data_source/location_helper.dart';
+import 'package:shopping/user/core/failures/failure.dart';
+import 'package:shopping/user/core/services/local/location_helper.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
 
@@ -20,11 +20,11 @@ class GoogleMapsRemoteDataSourceImplementation
   });
 
   @override
-  Future<Either<AppError, Response>> getPlaceName({
+  Future<Either<Failure, Response>> getPlaceName({
     required LatLng currentLocation,
     required CancelToken cancelToken,
   }) async {
-    return await dioHelper.getAppError(
+    return await dioHelper.get(
       url: "https://nominatim.openstreetmap.org/reverse",
       queryParameters: {
         'lat': currentLocation.latitude.toString(),
@@ -40,11 +40,11 @@ class GoogleMapsRemoteDataSourceImplementation
   }
 
   @override
-  Future<Either<AppError, Response>> getSearchedPlaces({
+  Future<Either<Failure, Response>> getSearchedPlaces({
     required String searchText,
     required CancelToken cancelToken,
   }) async {
-    return await dioHelper.getAppError(
+    return await dioHelper.get(
       url: "https://nominatim.openstreetmap.org/search",
       queryParameters: {'q': searchText, 'format': 'json'},
       options: Options(
@@ -56,13 +56,13 @@ class GoogleMapsRemoteDataSourceImplementation
   }
 
   @override
-  Future<Either<AppError, Response>> setUserLocation({
+  Future<Either<Failure, Response>> setUserLocation({
     required String userId,
     required Map<String, dynamic> data,
     required List<String> fields,
     required CancelToken cancelToken,
   }) async {
-    return await dioHelper.patchAppError(
+    return await dioHelper.patch(
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId",
       data: data,
@@ -73,7 +73,7 @@ class GoogleMapsRemoteDataSourceImplementation
   }
 
   @override
-  Future<Either<AppError, Position>> getCurrentPosition() async {
+  Future<Either<Failure, Position>> getCurrentPosition() async {
     return await locationHelper.getCurrentUserLocation();
   }
 }

@@ -13,7 +13,7 @@ import 'package:shopping/user/core/features/item/domain/entities/product_entitie
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_states.dart';
 import 'package:shopping/user/features/brands/domain/entities/brand_entity.dart';
 import '../../../../core/utils/app_constants.dart';
-import '../../../../core/error/app_error.dart';
+import '../../../../core/failures/failure.dart';
 import '../../../../core/features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
 
 class BrandItemsCubit extends Cubit<BrandItemsStates> {
@@ -75,7 +75,7 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
     return super.close();
   }
 
-  BrandItemsStates failState(AppError failure) {
+  BrandItemsStates failState(Failure failure) {
     return state.copyWith(loadingState: FailureLoading(failure.message));
   }
 
@@ -119,7 +119,7 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
           .getOrElse(() => throw Exception());
       categories = categoriesResult;
 
-      AppError? failure;
+      Failure? failure;
 
       final categoryButtons = <String, LoadMoreButtonStatus>{};
       LoadMoreButtonStatus? offersLoadMoreButton;
@@ -160,7 +160,7 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
   }
 
   Future<void> getCategoriesProducts({
-    required void Function(AppError) setFailure,
+    required void Function(Failure) setFailure,
     required List<CategoryEntity> categoriesResult,
     required String partitionId,
     required String brandId,
@@ -198,7 +198,7 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
   }
 
   Future<LoadMoreButtonStatus?> getBrandOffers({
-    required void Function(AppError) setFailure,
+    required void Function(Failure) setFailure,
     required String partitionId,
     required String brandId,
   }) async {

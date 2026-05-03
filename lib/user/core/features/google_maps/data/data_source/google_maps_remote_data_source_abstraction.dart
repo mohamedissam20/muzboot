@@ -2,25 +2,25 @@ import 'package:dio/dio.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:dartz/dartz.dart';
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 
 abstract class GoogleMapsRemoteDataSourceAbstraction {
-  Future<Either<AppError, Response>> getPlaceName({
+  Future<Either<Failure, Response>> getPlaceName({
     required LatLng currentLocation,
     required CancelToken cancelToken,
   });
 
-  Future<Either<AppError, Response>> getSearchedPlaces({
+  Future<Either<Failure, Response>> getSearchedPlaces({
     required String searchText,
     required CancelToken cancelToken,
   });
 
-  Future<Either<AppError, Response>> setUserLocation({
+  Future<Either<Failure, Response>> setUserLocation({
     required String userId,
     required Map<String, dynamic> data,
     required List<String> fields,
     required CancelToken cancelToken,
   });
 
-  Future<Either<AppError, Position>> getCurrentPosition();
+  Future<Either<Failure, Position>> getCurrentPosition();
 }

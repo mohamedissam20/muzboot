@@ -1,9 +1,9 @@
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 
 abstract class GetSearchedProductsAndOffersRepoAbstraction {
-  Future<Either<AppError, List<dynamic>>> getSearchedProductsAndOffers({
+  Future<Either<Failure, List<dynamic>>> getSearchedProductsAndOffers({
     required String searchText,
     required CancelToken cancelToken,
   });

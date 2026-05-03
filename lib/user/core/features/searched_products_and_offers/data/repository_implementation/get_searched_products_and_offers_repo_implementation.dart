@@ -1,4 +1,4 @@
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/custom_failures/custom_failures.dart';
@@ -25,7 +25,7 @@ class GetSearchedProductsAndOffersRepoImplementation
   });
 
   @override
-  Future<Either<AppError, List<dynamic>>> getSearchedProductsAndOffers({
+  Future<Either<Failure, List<dynamic>>> getSearchedProductsAndOffers({
     required String searchText,
     required CancelToken cancelToken,
   }) async {
@@ -46,14 +46,14 @@ class GetSearchedProductsAndOffersRepoImplementation
     final offersEither = results[1];
 
     if (productsEither.isLeft()) {
-      final AppError failure = productsEither.swap().getOrElse(
+      final Failure failure = productsEither.swap().getOrElse(
         () => throw Exception(),
       );
       return Left(failure);
     }
 
     if (offersEither.isLeft()) {
-      final AppError failure = offersEither.swap().getOrElse(
+      final Failure failure = offersEither.swap().getOrElse(
         () => throw Exception(),
       );
       return Left(failure);
@@ -91,7 +91,7 @@ class GetSearchedProductsAndOffersRepoImplementation
         .map((p) => ProductWithRealValues(productEntity: p))
         .toList();
 
-    final List<Either<AppError, OfferWithRealProductsValues>> offersResult =
+    final List<Either<Failure, OfferWithRealProductsValues>> offersResult =
         await Future.wait(
           offersList.map((offer) async {
             return await sharedRepositoryImplementationMethods.fetchOffer(
@@ -113,7 +113,7 @@ class GetSearchedProductsAndOffersRepoImplementation
         );
         offerItems.add(offerItem);
       } else if (element.isLeft()) {
-        final AppError failure = element.swap().getOrElse(
+        final Failure failure = element.swap().getOrElse(
           () => throw Exception(),
         );
         if (failure is FetchOfferFailure) {

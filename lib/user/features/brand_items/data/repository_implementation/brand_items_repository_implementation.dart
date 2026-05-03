@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/custom_failures/custom_failures.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_model.dart';
 import 'package:shopping/user/core/features/item/data/models/product_models/product_model.dart';
@@ -30,7 +30,7 @@ class BrandItemsRepositoryImplementation
   });
 
   @override
-  Future<Either<AppError, ProductListAndLoadMoreEntity>>
+  Future<Either<Failure, ProductListAndLoadMoreEntity>>
   loadMoreCategoryProducts({
     required String partitionId,
     required String brandId,
@@ -38,7 +38,7 @@ class BrandItemsRepositoryImplementation
     required int categoryProductsListLength,
     required CancelToken cancelToken,
   }) async {
-    final Either<AppError, Response> result =
+    final Either<Failure, Response> result =
         await brandItemsRemoteDataSourceAbstraction.loadMoreCategoryProducts(
           partitionId: partitionId,
           brandId: brandId,
@@ -47,7 +47,7 @@ class BrandItemsRepositoryImplementation
           cancelToken: cancelToken,
         );
 
-    return result.fold((AppError failure) => Left(failure), (
+    return result.fold((Failure failure) => Left(failure), (
       Response response,
     ) {
       List products = response.data["documents"] ?? [];
@@ -96,13 +96,13 @@ class BrandItemsRepositoryImplementation
   }
 
   @override
-  Future<Either<AppError, OfferListAndLoadMoreEntity>> loadMoreBrandOffers({
+  Future<Either<Failure, OfferListAndLoadMoreEntity>> loadMoreBrandOffers({
     required String partitionId,
     required String brandId,
     required int brandOffersListLength,
     required CancelToken cancelToken,
   }) async {
-    final Either<AppError, Response> result =
+    final Either<Failure, Response> result =
         await brandItemsRemoteDataSourceAbstraction.loadMoreBrandOffers(
           partitionId: partitionId,
           brandId: brandId,
@@ -111,7 +111,7 @@ class BrandItemsRepositoryImplementation
         );
 
     if (result.isLeft()) {
-      final AppError failure = result.swap().getOrElse(() => throw Exception());
+      final Failure failure = result.swap().getOrElse(() => throw Exception());
       return Left(failure);
     }
 
@@ -133,7 +133,7 @@ class BrandItemsRepositoryImplementation
     final int startValueIndex = brandOffersListLength;
     final int endValueIndex = startValueIndex + fetchCount;
 
-    final List<Either<AppError, OfferWithRealProductsValues>> offersResult =
+    final List<Either<Failure, OfferWithRealProductsValues>> offersResult =
         await Future.wait(
           documents.sublist(startValueIndex, endValueIndex).map((doc) async {
             final Map<String, dynamic> docFields = doc['fields'];
@@ -162,7 +162,7 @@ class BrandItemsRepositoryImplementation
         );
         offerItems.add(offerItem);
       } else if (element.isLeft()) {
-        final AppError failure = element.swap().getOrElse(
+        final Failure failure = element.swap().getOrElse(
           () => throw Exception(),
         );
         if (failure is FetchOfferFailure) {
@@ -188,13 +188,13 @@ class BrandItemsRepositoryImplementation
   }
 
   @override
-  Future<Either<AppError, ProductListAndLoadMoreEntity>> getCategoryProducts({
+  Future<Either<Failure, ProductListAndLoadMoreEntity>> getCategoryProducts({
     required String partitionId,
     required String brandId,
     required String categoryId,
     required CancelToken cancelToken,
   }) async {
-    final Either<AppError, Response> result =
+    final Either<Failure, Response> result =
         await brandItemsRemoteDataSourceAbstraction.getCategoryProducts(
           partitionId: partitionId,
           brandId: brandId,
@@ -202,7 +202,7 @@ class BrandItemsRepositoryImplementation
           cancelToken: cancelToken,
         );
 
-    return result.fold((AppError failure) => Left(failure), (
+    return result.fold((Failure failure) => Left(failure), (
       Response response,
     ) {
       List products = response.data["documents"] ?? [];
@@ -245,12 +245,12 @@ class BrandItemsRepositoryImplementation
   }
 
   @override
-  Future<Either<AppError, OfferListAndLoadMoreEntity>> getBrandOffers({
+  Future<Either<Failure, OfferListAndLoadMoreEntity>> getBrandOffers({
     required String partitionId,
     required String brandId,
     required CancelToken cancelToken,
   }) async {
-    final Either<AppError, Response> result =
+    final Either<Failure, Response> result =
         await brandItemsRemoteDataSourceAbstraction.getBrandOffers(
           partitionId: partitionId,
           brandId: brandId,
@@ -258,7 +258,7 @@ class BrandItemsRepositoryImplementation
         );
 
     if (result.isLeft()) {
-      final AppError failure = result.swap().getOrElse(() => throw Exception());
+      final Failure failure = result.swap().getOrElse(() => throw Exception());
       return Left(failure);
     }
 
@@ -278,7 +278,7 @@ class BrandItemsRepositoryImplementation
     final int startValueIndex = 0;
     final int endValueIndex = fetchCount;
 
-    final List<Either<AppError, OfferWithRealProductsValues>> offersResult =
+    final List<Either<Failure, OfferWithRealProductsValues>> offersResult =
         await Future.wait(
           documents.sublist(startValueIndex, endValueIndex).map((doc) async {
             final Map<String, dynamic> docFields = doc['fields'];
@@ -307,7 +307,7 @@ class BrandItemsRepositoryImplementation
         );
         offerItems.add(offerItem);
       } else if (element.isLeft()) {
-        final AppError failure = element.swap().getOrElse(
+        final Failure failure = element.swap().getOrElse(
           () => throw Exception(),
         );
         if (failure is FetchOfferFailure) {
@@ -332,19 +332,19 @@ class BrandItemsRepositoryImplementation
   }
 
   @override
-  Future<Either<AppError, List<CategoryEntity>>> getCategories({
+  Future<Either<Failure, List<CategoryEntity>>> getCategories({
     required String partitionId,
     required String brandId,
     required CancelToken cancelToken,
   }) async {
-    final Either<AppError, Response> result =
+    final Either<Failure, Response> result =
         await brandItemsRemoteDataSourceAbstraction.getCategories(
           partitionId: partitionId,
           brandId: brandId,
           cancelToken: cancelToken,
         );
 
-    return result.fold((AppError failure) => Left(failure), (
+    return result.fold((Failure failure) => Left(failure), (
       Response response,
     ) {
       List categories = response.data["documents"] ?? [];

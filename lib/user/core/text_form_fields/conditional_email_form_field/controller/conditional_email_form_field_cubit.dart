@@ -3,7 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:email_validator/email_validator.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import '../../../components/toast.dart';
 import '../../../features/email_check_and_send_verification/domain/use_cases/check_email_existence_use_case.dart';
 import 'conditional_email_form_field_states.dart';
@@ -73,14 +73,14 @@ class ConditionalEmailFormFieldCubit
         startVerifying();
         checkEmailExistenceCancelToken = CancelToken();
 
-        final Either<AppError, bool> checkResult =
+        final Either<Failure, bool> checkResult =
             await checkEmailExistenceUseCase.call(
               email: controller.text.trim(),
               cancelToken: checkEmailExistenceCancelToken!,
             );
 
         return checkResult.fold(
-          (AppError failure) {
+          (Failure failure) {
             showToast(text: failure.message, state: ToastStates.error);
             return false;
           },

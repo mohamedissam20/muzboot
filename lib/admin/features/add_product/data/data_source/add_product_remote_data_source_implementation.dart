@@ -4,7 +4,7 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/admin/features/add_product/data/data_source/add_product_remote_data_source_abstraction.dart';
 import 'package:shopping/shared/network_services/submit_product_helper.dart';
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/features/item/data/models/product_models/product_model.dart';
 
 class AddProductRemoteDataSourceImplementation
@@ -21,7 +21,7 @@ class AddProductRemoteDataSourceImplementation
     required List<File> images,
     required CancelToken cancelToken,
   }) async {
-    final Either<AppError, Unit> result = await submitProductHelper
+    final Either<Failure, Unit> result = await submitProductHelper
         .submitProduct(
           accessToken: null,
           productModel: productModel,
@@ -30,7 +30,7 @@ class AddProductRemoteDataSourceImplementation
         );
 
     return result.fold(
-      (AppError failure) => /*throw FailureMapper.toException(failure)*/
+      (Failure failure) => /*throw FailureMapper.toException(failure)*/
           throw Exception("Failed to submit product: ${failure.message}"),
       (_) => unit,
     );

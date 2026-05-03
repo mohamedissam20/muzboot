@@ -8,7 +8,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart' as app_settings;
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/media_failures/media_failures.dart';
 import 'package:shopping/user/core/failures/permission_failures/permission_failures.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
@@ -82,7 +82,7 @@ class AddProductCubit extends Cubit<AddProductStates> {
     getCategoriesCancelToken?.cancel();
     getCategoriesCancelToken = CancelToken();
 
-    final Either<AppError, List<CategoryEntity>> getCategoriesResult =
+    final Either<Failure, List<CategoryEntity>> getCategoriesResult =
         await getCategoriesUseCase.call(
           partitionId: itemsScreenParametersEntity.partitionId,
           brandId: itemsScreenParametersEntity.brandEntity.brandName,
@@ -138,13 +138,13 @@ class AddProductCubit extends Cubit<AddProductStates> {
 
   Future<void> getImage({required ImageSource imageSource}) async {
     final GetImagesHelper getImagesHelper = admin_di.sl<GetImagesHelper>();
-    final Either<AppError, File> result = await getImagesHelper.getImage(
+    final Either<Failure, File> result = await getImagesHelper.getImage(
       imageSource: imageSource,
     );
 
     return result.fold(
-      (AppError failure) {
-        if (failure is CancelImageFailure) {
+      (Failure failure) {
+        if (failure is MediaCancelledFailure) {
           return;
         } else if (failure is CameraPermissionFailure) {
           emit(
@@ -678,7 +678,7 @@ class AddProductCubit extends Cubit<AddProductStates> {
         productMaxPieces: state.enableMaxPieces ? maxPieces : null,
       );
 
-      final Either<AppError, Unit> submitResult = await submitProductUseCase
+      final Either<Failure, Unit> submitResult = await submitProductUseCase
           .call(
             productEntity: tempProductEntity,
             images: state.croppedImages,
@@ -686,7 +686,7 @@ class AddProductCubit extends Cubit<AddProductStates> {
           );
 
       submitResult.fold(
-        (AppError failure) {
+        (Failure failure) {
           showToast(text: failure.message, state: ToastStates.error);
           emit(state.copyWith(submitting: false));
         },

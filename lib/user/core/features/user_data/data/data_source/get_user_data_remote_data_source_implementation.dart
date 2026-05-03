@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
 
@@ -12,12 +12,12 @@ class GetUserDataRemoteDataSourceImplementation
   GetUserDataRemoteDataSourceImplementation({required this.dioHelper});
 
   @override
-  Future<Either<AppError, Response>> getLikes({
+  Future<Either<Failure, Response>> getLikes({
     required String accessToken,
     required String userId,
     required CancelToken cancelToken,
   }) async {
-    return await dioHelper.getAppError(
+    return await dioHelper.get(
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId/${ServerEndPoints.likesCollection}",
       accessToken: SpecialAccessToken(accessToken),
@@ -26,12 +26,12 @@ class GetUserDataRemoteDataSourceImplementation
   }
 
   @override
-  Future<Either<AppError, Response>> getUser({
+  Future<Either<Failure, Response>> getUser({
     required String accessToken,
     required String userId,
     required CancelToken cancelToken,
   }) async {
-    return await dioHelper.getAppError(
+    return await dioHelper.get(
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId",
       accessToken: SpecialAccessToken(accessToken),

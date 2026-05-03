@@ -1,4 +1,4 @@
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/features/user_data/domain/emtities/user_entity.dart';
@@ -10,7 +10,7 @@ class GetUserUseCase {
 
   GetUserUseCase({required this.repoAbstraction});
 
-  Future<Either<AppError, UserEntity>> call({
+  Future<Either<Failure, UserEntity>> call({
     required String accessToken,
     required String userId,
     required CancelToken cancelToken,

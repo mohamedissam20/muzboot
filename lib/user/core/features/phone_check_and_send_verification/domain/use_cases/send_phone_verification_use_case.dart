@@ -1,4 +1,4 @@
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 
@@ -9,7 +9,7 @@ class SendPhoneVerificationUseCase {
 
   SendPhoneVerificationUseCase({required this.repoAbstraction});
 
-  Future<Either<AppError, String>> call({
+  Future<Either<Failure, String>> call({
     required String fullPhoneNumberWithPlusAndCountryKey,
     required CancelToken cancelToken,
   }) {

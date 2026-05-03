@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shopping/user/core/components/toast.dart';
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/location_failures/location_failures.dart';
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
 import 'package:shopping/user/core/failures/permission_failures/permission_failures.dart';
@@ -142,13 +142,13 @@ class GoogleMapsCubit extends Cubit<GoogleMapsStates> {
   }
 
   Future<void> getCurrentLocation() async {
-    final Either<AppError, Position> result =
+    final Either<Failure, Position> result =
         await getUserCurrentPositionUseCase.call();
 
     return result.fold(
-      (AppError failure) {
+      (Failure failure) {
         if (failure is! CancelledRequestFailure) {
-          if (failure is LocationDisabledFailure) {
+          if (failure is LocationServiceDisabledFailure) {
             return emit(ShowEnableLocationDialog(previousState: state));
           } else if (failure is LocationPermissionFailure) {
             return emit(ShowPermissionDeniedDialog(previousState: state));
@@ -184,13 +184,13 @@ class GoogleMapsCubit extends Cubit<GoogleMapsStates> {
   Future<void> getPlaceName() async {
     emit(state.copyWith(loadingPlaceName: true));
 
-    final Either<AppError, String> result = await getPlaceNameUseCase.call(
+    final Either<Failure, String> result = await getPlaceNameUseCase.call(
       latLng: currentLocation!,
       currentCancelMoveToken: currentCancelMoveToken!,
     );
 
     return result.fold(
-      (AppError failure) {
+      (Failure failure) {
         if (failure is! CancelledRequestFailure) {
           return emit(
             state.copyWith(
@@ -233,13 +233,13 @@ class GoogleMapsCubit extends Cubit<GoogleMapsStates> {
   //     onUpdateLocationCancelToken?.cancel();
   //     onUpdateLocationCancelToken = CancelToken();
 
-  //     final Either<AppError, Unit> settingUserLocationResult =
+  //     final Either<Failure, Unit> settingUserLocationResult =
   //         await onUpdateLocationUseCase.call(
   //           ChosenLocationLatLngAndTextEntity(currentLocation!, state.hintText),
   //         );
 
   //     return settingUserLocationResult.fold(
-  //       (AppError failure) {
+  //       (Failure failure) {
   //         showToast(text: failure.message, state: ToastStates.error);
   //         return emit(state.copyWith(isSettingLocation: false));
   //       },

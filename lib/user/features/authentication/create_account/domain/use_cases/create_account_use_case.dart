@@ -1,4 +1,4 @@
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'dart:io';
 
 import 'package:dartz/dartz.dart';
@@ -12,7 +12,7 @@ class CreateAccountUseCase {
 
   CreateAccountUseCase({required this.repoAbstraction});
 
-  Future<Either<AppError, LoginOrSignUpResultEntity>> call({
+  Future<Either<Failure, LoginOrSignUpResultEntity>> call({
     required UserEntity user,
     required String password,
     required File? image,

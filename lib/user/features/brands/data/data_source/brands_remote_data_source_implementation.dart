@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
 import 'package:shopping/user/core/utils/firestore_mapper.dart';
@@ -15,11 +15,11 @@ class BrandsRemoteDataSourceImplementation
   const BrandsRemoteDataSourceImplementation({required this.dioHelper});
 
   @override
-  Future<Either<AppError, List<BrandModel>>> getBrands({
+  Future<Either<Failure, List<BrandModel>>> getBrands({
     required String partitionId,
     required CancelToken cancelToken,
   }) async {
-    final Either<AppError, Response> result = await dioHelper.getAppError(
+    final Either<Failure, Response> result = await dioHelper.get(
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/$partitionId/${ServerEndPoints.brandsCollection}",
       accessToken: UserAccessToken(),
@@ -27,7 +27,7 @@ class BrandsRemoteDataSourceImplementation
     );
 
     return result.fold(
-      (AppError failure) => Left(FailureMapper.fromObject(failure)),
+      (Failure failure) => Left(FailureMapper.fromObject(failure)),
       (Response response) {
         List brands = response.data["documents"] ?? [];
 

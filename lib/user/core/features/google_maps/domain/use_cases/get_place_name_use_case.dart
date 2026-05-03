@@ -1,4 +1,4 @@
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -10,7 +10,7 @@ class GetPlaceNameUseCase {
 
   GetPlaceNameUseCase({required this.repoAbstraction});
 
-  Future<Either<AppError, String>> call({
+  Future<Either<Failure, String>> call({
     required LatLng latLng,
     required CancelToken currentCancelMoveToken,
   }) {

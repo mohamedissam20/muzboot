@@ -9,7 +9,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shopping/admin/features/add_offer/controller/add_offer_states.dart';
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
 import 'package:shopping/user/features/brand_items/domain/use_cases/get_categories_use_case.dart';
 import 'package:shopping/user/features/brand_items/domain/use_cases/get_category_products_use_case.dart';
@@ -74,7 +74,7 @@ class AddOfferCubit extends Cubit<AddOfferStates> {
     return super.close();
   }
 
-  AddOfferStates failState(AppError failure) {
+  AddOfferStates failState(Failure failure) {
     return state.copyWith(loadingState: FailureLoading(failure.message));
   }
 
@@ -116,7 +116,7 @@ class AddOfferCubit extends Cubit<AddOfferStates> {
           .getOrElse(() => throw Exception());
       categories = categoriesResult;
 
-      AppError? failure;
+      Failure? failure;
 
       final categoryButtons = <String, LoadMoreButtonStatus>{};
       await Future.wait([
@@ -145,7 +145,7 @@ class AddOfferCubit extends Cubit<AddOfferStates> {
   }
 
   Future<void> getCategoriesProducts({
-    required void Function(AppError) setFailure,
+    required void Function(Failure) setFailure,
     required List<CategoryEntity> categoriesResult,
     required String partitionId,
     required String brandId,

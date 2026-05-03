@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/features/user_data/data/models/user_model.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
@@ -41,7 +41,7 @@ class EditProfileRepositoryImplementation
   });
 
   @override
-  Future<Either<AppError, String?>> submitEdit({
+  Future<Either<Failure, String?>> submitEdit({
     required EditProfileEntity editProfileEntity,
     required EditImageStatus image,
     required CancelToken cancelToken,
@@ -70,7 +70,7 @@ class EditProfileRepositoryImplementation
     String? imageUrl;
 
     if (image is NewImage) {
-      final Either<AppError, String>
+      final Either<Failure, String>
       uploadImageResult = await sharedRepositoryImplementationMethods.uploadImage(
         fullPath:
             "${ServerEndPoints.userImageEndPoint}/${editProfileEntity.id}/${ServerEndPoints.userImageFolder}",
@@ -78,7 +78,7 @@ class EditProfileRepositoryImplementation
         cancelToken: cancelToken,
       );
       if (uploadImageResult.isLeft()) {
-        final AppError failure = uploadImageResult.swap().getOrElse(
+        final Failure failure = uploadImageResult.swap().getOrElse(
           () => throw Exception(),
         );
         return Left(failure);
@@ -94,7 +94,7 @@ class EditProfileRepositoryImplementation
     }
 
     final Map<String, dynamic> data = {"fields": baseFields};
-    final Either<AppError, Response> result =
+    final Either<Failure, Response> result =
         await editProfileRemoteDataSourceAbstraction.submitEdit(
           userId: editProfileEntity.id,
           data: data,
@@ -102,7 +102,7 @@ class EditProfileRepositoryImplementation
           cancelToken: cancelToken,
         );
 
-    return result.fold((AppError failure) => Left(failure), (
+    return result.fold((Failure failure) => Left(failure), (
       Response response,
     ) {
       if (image is NewImage) {

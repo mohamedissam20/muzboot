@@ -1,13 +1,13 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 
 abstract class CartRemoteDataSourceAbstraction {
-  Future<Either<AppError, Response>> getCartItems({
+  Future<Either<Failure, Response>> getCartItems({
     required String userId,
     required CancelToken cancelToken,
   });
-  Future<Either<AppError, Response>> removeItemFromCart({
+  Future<Either<Failure, Response>> removeItemFromCart({
     required String userId,
     required String itemId,
     required CancelToken cancelToken,

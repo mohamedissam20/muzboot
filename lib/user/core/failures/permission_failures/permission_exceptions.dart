@@ -1,53 +1,55 @@
+import '../../services/local/permission_handler.dart';
 
 class PermissionBaseException implements Exception {
+  final AppPermissionType permissionType;
   final String message;
-  const PermissionBaseException(this.message);
+  const PermissionBaseException(this.permissionType,this.message);
 }
 
 class CameraPermissionException extends PermissionBaseException {
   const CameraPermissionException([
+    super.permissionType = AppPermissionType.camera,
     super.message = 'Camera permission denied',
   ]);
-  @override
-  String toString() => 'CameraPermissionException: $message';
 }
 
 class GalleryPermissionException extends PermissionBaseException {
   const GalleryPermissionException([
+    super.permissionType = AppPermissionType.gallery,
     super.message = 'Gallery permission denied',
   ]);
-  @override
-  String toString() => 'GalleryPermissionException: $message';
 }
 
 class LocationPermissionException extends PermissionBaseException {
   const LocationPermissionException([
+    super.permissionType = AppPermissionType.location,
     super.message = 'Location permission denied',
   ]);
-  @override
-  String toString() => 'LocationPermissionException: $message';
 }
 
-class MicrophonePermissionException extends PermissionBaseException {
-  const MicrophonePermissionException([
-    super.message = 'Microphone permission denied',
-  ]);
-  @override
-  String toString() => 'MicrophonePermissionException: $message';
+class PermissionPermanentlyDeniedBaseException implements Exception {
+  final AppPermissionType permissionType;
+  final String message;
+  const PermissionPermanentlyDeniedBaseException(this.permissionType,this.message);
 }
 
-class NotificationPermissionException extends PermissionBaseException {
-  const NotificationPermissionException([
-    super.message = 'Notification permission denied',
+class CameraPermissionPermanentlyDeniedException extends PermissionPermanentlyDeniedBaseException {
+  const CameraPermissionPermanentlyDeniedException([
+    super.permissionType = AppPermissionType.camera,
+    super.message = 'Camera permission denied',
   ]);
-  @override
-  String toString() => 'NotificationPermissionException: $message';
 }
 
-class BluetoothPermissionException extends PermissionBaseException {
-  const BluetoothPermissionException([
-    super.message = 'Bluetooth permission denied',
+class GalleryPermissionPermanentlyDeniedException extends PermissionPermanentlyDeniedBaseException {
+  const GalleryPermissionPermanentlyDeniedException([
+    super.permissionType = AppPermissionType.gallery,
+    super.message = 'Gallery permission denied',
   ]);
-  @override
-  String toString() => 'BluetoothPermissionException: $message';
+}
+
+class LocationPermissionPermanentlyDeniedException extends PermissionPermanentlyDeniedBaseException {
+  const LocationPermissionPermanentlyDeniedException([
+    super.permissionType = AppPermissionType.location,
+    super.message = 'Location permission denied',
+  ]);
 }

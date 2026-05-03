@@ -2,7 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/admin/features/submit_offer/data/data_source/submit_offer_remote_data_source_abstraction.dart';
 import 'package:shopping/admin/features/submit_offer/domain/repository_abstraction/submit_offer_repository_abstraction.dart';
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_entity.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_model.dart';
 
@@ -16,7 +16,7 @@ class SubmitOfferRepositoryImplementation
   });
 
   @override
-  Future<Either<AppError, Unit>> submitOffer({
+  Future<Either<Failure, Unit>> submitOffer({
     required String? accessToken,
     required OfferEntity offerEntity,
     required CancelToken cancelToken,

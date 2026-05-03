@@ -1,13 +1,13 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/components/toast.dart';
-import 'package:shopping/user/core/failures/firebase_failures/firebase_failures.dart';
-import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
+import 'package:shopping/user/core/failures/bad_response/bad_response_failures.dart';
 import 'package:shopping/user/features/authentication/register/domain/entities/login_or_sign_up_result_entity.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/login_without_document_use_case.dart';
 import 'package:shopping/user/features/authentication/register/presentation/controller/register_states.dart';
+import '../../../../../core/failures/network_failures/network_failures.dart';
 import '../../../../../core/utils/app_constants.dart';
 import '../../domain/use_cases/login_with_email_and_password_use_case.dart';
 import '../../../../../core/features/email_check_and_send_verification/presentation/email_form_field_with_verification_button/controller/email_form_field_with_verification_button_cubit.dart';
@@ -92,7 +92,7 @@ class RegisterCubit extends Cubit<RegisterStates> {
       emit(state.copyWith(startLoading: true));
 
       cancelLoginToken = CancelToken();
-      final Either<AppError, LoginOrSignUpResultEntity> loginResult =
+      final Either<Failure, LoginOrSignUpResultEntity> loginResult =
           await loginWithEmailAndPasswordUseCase.call(
             email: emailFormFieldCubit.controller.text.trim(),
             password: passwordFormFieldCubit.controller.text,
@@ -100,18 +100,18 @@ class RegisterCubit extends Cubit<RegisterStates> {
           );
 
       return await loginResult.fold(
-        (AppError failure) {
+        (Failure failure) {
           showToast(text: failure.message, state: ToastStates.error);
           return emit(state.copyWith(startLoading: false));
         },
         (LoginOrSignUpResultEntity loginOrSignUpResultEntity) async {
-          final Either<AppError, UserEntity> getUserResult =
+          final Either<Failure, UserEntity> getUserResult =
               await getUserAfterSuccessLogin(
                 loginOrSignUpResultEntity: loginOrSignUpResultEntity,
               );
 
           return await getUserResult.fold(
-            (AppError failure) {
+            (Failure failure) {
               showToast(text: failure.message, state: ToastStates.error);
               return emit(state.copyWith(startLoading: false));
             },
@@ -146,17 +146,13 @@ class RegisterCubit extends Cubit<RegisterStates> {
     }
   }
 
-  bool _isDocumentNotFound(AppError failure) {
-    return failure is FirestoreNotFoundFailure || failure is NotFoundFailure;
-  }
-
-  Future<Either<AppError, UserEntity>> getUserAfterSuccessLogin({
+  Future<Either<Failure, UserEntity>> getUserAfterSuccessLogin({
     required LoginOrSignUpResultEntity loginOrSignUpResultEntity,
   }) async {
     getUserCancelToken?.cancel();
     getUserCancelToken = CancelToken();
 
-    final Either<AppError, UserEntity> getUserResult = await getUserUseCase
+    final Either<Failure, UserEntity> getUserResult = await getUserUseCase
         .call(
           userId: loginOrSignUpResultEntity.createdId,
           accessToken: loginOrSignUpResultEntity.accessToken,
@@ -164,9 +160,9 @@ class RegisterCubit extends Cubit<RegisterStates> {
         );
 
     return await getUserResult.fold(
-      (AppError failure) async {
-        if (_isDocumentNotFound(failure)) {
-          final Either<AppError, Unit> loginWithoutDocumentResult =
+      (Failure failure) async {
+        if (failure is NotFoundFailure) {
+          final Either<Failure, Unit> loginWithoutDocumentResult =
               await loginWithoutDocumentUseCase.call(
                 accessToken: loginOrSignUpResultEntity.accessToken,
                 userId: loginOrSignUpResultEntity.createdId,
@@ -174,16 +170,12 @@ class RegisterCubit extends Cubit<RegisterStates> {
               );
 
           return await loginWithoutDocumentResult.fold(
-            (AppError failure) {
+            (Failure failure) {
               return Left(failure);
             },
             (_) {
               return Left(
-                AppError(
-                  message: "invalid username or password",
-                  type: "INVALID_CREDENTIALS_ERROR",
-                  errorCategory: ErrorCategory.system,
-                ),
+                InvalidCredentialFailure(rawError: failure.rawError, stackTrace: failure.stackTrace),
               );
             },
           );
@@ -192,12 +184,12 @@ class RegisterCubit extends Cubit<RegisterStates> {
         }
       },
       (UserEntity user) async {
-        final Either<AppError, List<AddressHeadersAbstractClass>>
+        final Either<Failure, List<AddressHeadersAbstractClass>>
         getLikesResult = await getLikes(
           loginOrSignUpResultEntity: loginOrSignUpResultEntity,
         );
         return await getLikesResult.fold(
-          (AppError failure) {
+          (Failure failure) {
             return Left(failure);
           },
           (List<AddressHeadersAbstractClass> likes) {
@@ -211,13 +203,13 @@ class RegisterCubit extends Cubit<RegisterStates> {
     );
   }
 
-  Future<Either<AppError, List<AddressHeadersAbstractClass>>> getLikes({
+  Future<Either<Failure, List<AddressHeadersAbstractClass>>> getLikes({
     required LoginOrSignUpResultEntity loginOrSignUpResultEntity,
   }) async {
     getLikesCancelToken?.cancel();
     getLikesCancelToken = CancelToken();
 
-    final Either<AppError, List<AddressHeadersAbstractClass>> getLikesResult =
+    final Either<Failure, List<AddressHeadersAbstractClass>> getLikesResult =
         await getLikesUseCase.call(
           accessToken: loginOrSignUpResultEntity.accessToken,
           userId: loginOrSignUpResultEntity.createdId,
@@ -225,7 +217,7 @@ class RegisterCubit extends Cubit<RegisterStates> {
         );
 
     return await getLikesResult.fold(
-      (AppError failure) {
+      (Failure failure) {
         return Left(failure);
       },
       (List<AddressHeadersAbstractClass> likes) async {

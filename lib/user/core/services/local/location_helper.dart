@@ -1,15 +1,22 @@
 import 'dart:async';
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:dartz/dartz.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shopping/user/core/failures/failure_mapper.dart';
 
 class LocationHelper {
   final Future<Position> Function() getCurrentPosition;
-  const LocationHelper({required this.getCurrentPosition});
+  final Future<bool> Function() isLocationServiceEnabled;
+  const LocationHelper({required this.getCurrentPosition, required this.isLocationServiceEnabled});
 
-  Future<Either<AppError, Position>> getCurrentUserLocation() async {
+  Future<Either<Failure, Position>> getCurrentUserLocation() async {
     try {
+      final bool enabled =
+      await isLocationServiceEnabled();
+
+      if (!enabled) {
+        throw LocationServiceDisabledException();
+      }
       final Position position = await getCurrentPosition();
       return Right(position);
     } catch (e, st) {

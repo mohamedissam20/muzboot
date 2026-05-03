@@ -2,8 +2,18 @@ import 'package:dio/dio.dart';
 
 class ContentTypeInterceptor extends Interceptor {
   @override
-  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    options.headers["Content-Type"] ??= "application/json";
+  void onRequest(
+      RequestOptions options,
+      RequestInterceptorHandler handler,
+      ) {
+    final bool hasBody =
+        options.data != null &&
+            !(options.data is String && (options.data as String).isEmpty);
+
+    if (hasBody) {
+      options.headers["Content-Type"] ??= "application/json";
+    }
+
     handler.next(options);
   }
 }

@@ -1,4 +1,4 @@
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import '../entities/searched_location_entity.dart';
@@ -9,7 +9,7 @@ class GetSearchedPlacesUseCase {
 
   GetSearchedPlacesUseCase({required this.repoAbstraction});
 
-  Future<Either<AppError, List<LocationLatLngAndDisplayNameEntity>>> call({
+  Future<Either<Failure, List<LocationLatLngAndDisplayNameEntity>>> call({
     required String searchText,
     required CancelToken cancelToken,
   }) {

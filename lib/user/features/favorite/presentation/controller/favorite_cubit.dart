@@ -1,12 +1,13 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/address_headers_abstract_class.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/favorite/domain/use_cases/delete_fake_like_use_case.dart';
 
+import '../../../../core/failures/network_failures/network_failures.dart';
 import '../../../../core/features/item/domain/entities/offer_entities/offer_address_headers_entity.dart';
 import '../../../../core/features/item/domain/entities/offer_entities/product_address_headers_entity.dart';
 import '../../../../core/features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
@@ -88,7 +89,7 @@ class FavoriteCubit extends Cubit<FavoriteStates> {
     _handleStartLoading(isLoadMore: isLoadMore);
 
     bool? show;
-    AppError? anyFailure;
+    Failure? anyFailure;
     final List<AddressHeadersAbstractClass> likes =
         AppConstants.appCubit.state.likes;
 
@@ -211,13 +212,13 @@ class FavoriteCubit extends Cubit<FavoriteStates> {
 
   Future<void> _onFetchFailure({
     required bool isLoadMore,
-    required AppError failure,
+    required Failure failure,
     required dynamic item,
     required int currentIndex,
     required void Function() onFakeLike,
-    required void Function(AppError) onAnyFailure,
+    required void Function(Failure) onAnyFailure,
   }) async {
-    if (failure.errorCategory != ErrorCategory.network) {
+    if (failure is NotFoundFailure) {
       deleteFakeLikeCancelToken?.cancel();
       deleteFakeLikeCancelToken = CancelToken();
 

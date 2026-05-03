@@ -1,4 +1,4 @@
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/features/searched_products_and_offers/data/data_source/get_searched_products_and_offers_remote_data_source_abstraction.dart';
@@ -20,11 +20,11 @@ class GetSearchedProductsAndOffersRemoteDataSourceImplementation
   });
 
   @override
-  Future<Either<AppError, Response>> searchProducts({
+  Future<Either<Failure, Response>> searchProducts({
     required String searchText,
     required CancelToken cancelToken,
   }) async {
-    return await dioHelper.postAppError(
+    return await dioHelper.post(
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents:runQuery",
       cancelToken: cancelToken,
@@ -70,11 +70,11 @@ class GetSearchedProductsAndOffersRemoteDataSourceImplementation
   }
 
   @override
-  Future<Either<AppError, Response>> searchOffers({
+  Future<Either<Failure, Response>> searchOffers({
     required String searchText,
     required CancelToken cancelToken,
   }) async {
-    return await dioHelper.postAppError(
+    return await dioHelper.post(
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents:runQuery",
       cancelToken: cancelToken,

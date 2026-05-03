@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_model.dart';
@@ -10,13 +10,13 @@ class GetBrandOffersNamesHelper {
   final DioHelper dioHelper;
   const GetBrandOffersNamesHelper({required this.dioHelper});
 
-  Future<Either<AppError, List<String>>> getBrandOffersNames({
+  Future<Either<Failure, List<String>>> getBrandOffersNames({
     required String? accessToken,
     required String partitionId,
     required String brandId,
     required CancelToken cancelToken,
   }) async {
-    final result = await dioHelper.postAppError(
+    final result = await dioHelper.post(
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents:runQuery",
       accessToken: SpecialAccessToken(accessToken!),

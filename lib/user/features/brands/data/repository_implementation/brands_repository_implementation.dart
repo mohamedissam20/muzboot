@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/features/brands/domain/entities/brand_entity.dart';
 import 'package:shopping/user/features/brands/domain/repository_abstraction/brands_repository_abstraction.dart';
 
@@ -14,7 +14,7 @@ class BrandsRepositoryImplementation implements BrandsRepositoryAbstraction {
   });
 
   @override
-  Future<Either<AppError, List<BrandEntity>>> getBrands({
+  Future<Either<Failure, List<BrandEntity>>> getBrands({
     required String partitionId,
     required CancelToken cancelToken,
   }) async {
@@ -24,7 +24,7 @@ class BrandsRepositoryImplementation implements BrandsRepositoryAbstraction {
     );
 
     return result.fold(
-      (AppError failure) => Left(failure),
+      (Failure failure) => Left(failure),
       (brands) => Right(
         brands
             .map(

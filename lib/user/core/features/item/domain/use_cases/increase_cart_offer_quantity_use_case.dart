@@ -1,4 +1,4 @@
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 
@@ -8,7 +8,7 @@ class IncreaseCartItemQuantityUseCase {
   final AddToCartRepositoryAbstraction repositoryAbstraction;
   const IncreaseCartItemQuantityUseCase({required this.repositoryAbstraction});
 
-  Future<Either<AppError, Unit>> call({
+  Future<Either<Failure, Unit>> call({
     required String cartId,
     required int totalQuantity,
     required String userId,

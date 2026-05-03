@@ -4,7 +4,7 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/admin/features/add_product/data/data_source/add_product_remote_data_source_abstraction.dart';
 import 'package:shopping/admin/features/add_product/domain/repository_abstraction/add_product_repository_abstraction.dart';
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_entity.dart';
 import 'package:shopping/user/core/features/item/data/models/product_models/product_model.dart';
 
@@ -20,7 +20,7 @@ class AddProductRepositoryImplementation
   });
 
   @override
-  Future<Either<AppError, Unit>> submitProduct({
+  Future<Either<Failure, Unit>> submitProduct({
     required ProductEntity productEntity,
     required List<File> images,
     required CancelToken cancelToken,

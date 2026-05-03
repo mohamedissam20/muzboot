@@ -11,6 +11,8 @@ import 'package:shopping/user/features/authentication/register/presentation/scre
 import 'package:shopping/user/features/authentication/register/presentation/screen/widgets/login_form.dart';
 import 'package:shopping/user/features/authentication/register/presentation/screen/widgets/logo.dart';
 import 'package:shopping/user/features/authentication/register/presentation/screen/widgets/app_bar_title.dart';
+import 'package:shopping/user/features/authentication/register/presentation/screen/widgets/sign_in_view.dart';
+import 'package:shopping/user/features/authentication/register/presentation/screen/widgets/sign_up_view.dart';
 import 'package:shopping/user/features/authentication/register/presentation/screen/widgets/signup_button.dart';
 import 'package:shopping/user/features/authentication/register/presentation/screen/widgets/title_and_body.dart';
 import '../../../../../core/utils/app_constants.dart';
@@ -57,24 +59,8 @@ class RegisterScreen extends StatelessWidget {
                     selector: (RegisterStates state) => state.selectedIndex,
                     builder: (context, selectedIndex) {
                       final List<Widget> tabSections = [
-                        Column(
-                          children: [
-                            const TitleAndBody(titleText: "Welcome back", bodyText: "Login to your account to continue shopping"),
-                            separator(),
-                            const LoginForm(),
-                            separator(),
-                            const LoginButton(),
-                          ],
-                        ),
-                        Column(
-                          children: [
-                            const TitleAndBody(titleText: "Create an account", bodyText: "Create your account, it takes less than a minute."),
-                            separator(),
-                            const SignupButton(),
-                            SizedBox(height: 5.h),
-                            if (!isGuestMode) const ContinueAsGuestButton(),
-                          ],
-                        ),
+                        const SignInView(),
+                        SignUpView(isGuestMode: isGuestMode,),
                       ];
                       return IndexedStack(index: selectedIndex, children: tabSections);
                     },

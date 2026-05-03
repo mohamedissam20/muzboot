@@ -1,4 +1,4 @@
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/features/authentication/remind_me/domain/repository_abstraction/refresh_token_repo_abstraction.dart';
@@ -9,7 +9,7 @@ class RefreshTokenUseCase {
 
   RefreshTokenUseCase({required this.repoAbstraction});
 
-  Future<Either<AppError, RefreshTokenResultEntity>> call({
+  Future<Either<Failure, RefreshTokenResultEntity>> call({
     required String refreshToken,
     required CancelToken cancelToken,
   }) {

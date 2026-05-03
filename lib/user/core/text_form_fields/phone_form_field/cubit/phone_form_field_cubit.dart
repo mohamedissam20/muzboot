@@ -2,7 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import '../../../components/toast.dart';
 import '../../../utils/is_valid_phone.dart';
 import '../../../features/phone_check_and_send_verification/custom_country_picker/cubit/countries.dart';
@@ -271,14 +271,14 @@ class PhoneFormFieldCubit extends Cubit<PhoneFormFieldStates> {
         startLoading();
         cancelCheckingToken = CancelToken();
 
-        final Either<AppError, bool> checkResult =
+        final Either<Failure, bool> checkResult =
             await checkPhoneExistenceUseCase.call(
               fullPhoneNumberWithPlusAndCountryKey: theCompletePhoneNumber,
               cancelToken: cancelCheckingToken!,
             );
 
         return checkResult.fold(
-          (AppError failure) {
+          (Failure failure) {
             showToast(text: failure.message, state: ToastStates.error);
             return false;
           },

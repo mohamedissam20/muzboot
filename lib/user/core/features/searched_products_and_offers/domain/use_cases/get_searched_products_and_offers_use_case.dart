@@ -1,4 +1,4 @@
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/features/searched_products_and_offers/domain/repository_abstraction/get_searched_products_and_offers_repo_abstraction.dart';
@@ -10,7 +10,7 @@ class GetSearchedProductsAndOffersUseCase {
     required this.repositoryAbstraction,
   });
 
-  Future<Either<AppError, List<dynamic>>> call({
+  Future<Either<Failure, List<dynamic>>> call({
     required String searchText,
     required CancelToken cancelToken,
   }) {

@@ -1,6 +1,6 @@
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 
-class TimeoutFailure extends AppError {
+class TimeoutFailure extends Failure {
   final String? operation;
   final Duration? duration;
 
@@ -8,22 +8,17 @@ class TimeoutFailure extends AppError {
     this.operation,
     this.duration,
     required super.message,
-    required super.type,
-    super.code,
-    required super.raw,
-    super.stackTrace,
-    required super.errorCategory,
+    required super.rawError,
+    required super.stackTrace,
   });
 
   @override
   List<Object?> get props => [
     message,
-    type,
-    code,
     operation,
     duration,
-    raw,
-    errorCategory,
+    rawError,
+    stackTrace,
   ];
 }
 
@@ -32,10 +27,8 @@ class NetworkTimeoutFailure extends TimeoutFailure {
     required super.operation,
     required super.duration,
     super.message = 'Network request timed out',
-    super.type = 'NETWORK_TIMEOUT',
-    required super.raw,
+    required super.rawError,
     required super.stackTrace,
-    super.errorCategory = ErrorCategory.network,
   });
 }
 
@@ -44,19 +37,15 @@ class DatabaseTimeoutFailure extends TimeoutFailure {
     required super.operation,
     required super.duration,
     super.message = 'Database operation timed out',
-    super.type = 'DATABASE_TIMEOUT',
-    required super.raw,
+    required super.rawError,
     required super.stackTrace,
-    super.errorCategory = ErrorCategory.system,
   });
 }
 
 class LocationTimeoutFailure extends TimeoutFailure {
   const LocationTimeoutFailure({
     super.message = 'Location update timed out',
-    super.type = 'LOCATION_TIMEOUT',
-    required super.raw,
+    required super.rawError,
     required super.stackTrace,
-    super.errorCategory = ErrorCategory.system,
   });
 }

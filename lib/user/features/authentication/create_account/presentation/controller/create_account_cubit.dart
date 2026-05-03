@@ -3,7 +3,7 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/text_form_fields/location_form_field/cubit/location_form_field_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/name/cubit/name_form_field_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/password/cubit/password_form_field_cubit.dart';
@@ -232,7 +232,7 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
             .countryCode,
       );
 
-      final Either<AppError, LoginOrSignUpResultEntity> result =
+      final Either<Failure, LoginOrSignUpResultEntity> result =
           await createAccountUseCase.call(
             user: AppConstants.user!,
             password: passwordCubit.controller.text,
@@ -241,7 +241,7 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
           );
 
       await result.fold(
-        (AppError failure) {
+        (Failure failure) {
           emit(state.copyWith(startLoading: false));
           showToast(text: failure.message, state: ToastStates.error);
         },

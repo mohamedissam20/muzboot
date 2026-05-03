@@ -1,9 +1,9 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shopping/user/core/failures/cache_failures/cache_exceptions.dart';
 
-import '../../error/app_error.dart';
-import '../../failures/cache_failures/cache_failures.dart';
+import '../../failures/failure.dart';
 import '../../failures/failure_mapper.dart';
 import '../../failures/platform_failures/platform_failures.dart';
 
@@ -17,12 +17,12 @@ class CacheHelper {
   final String remindMe = 'remindMe';
   final String isLoggedIn = 'isLoggedIn';
 
-  Either<AppError, dynamic> getData({required String key}) {
+  Either<Failure, dynamic> getData({required String key}) {
     try {
       final result = sharedPreferences.get(key);
 
       if (result == null) {
-        return Left(KeyNotFoundFailure());
+        throw KeyNotFoundException(key);
       } else {
         return Right(result);
       }
@@ -31,14 +31,14 @@ class CacheHelper {
     }
   }
 
-  Future<Either<AppError, Unit>> saveData({required String key, required dynamic value}) async {
+  Future<Either<Failure, Unit>> saveData({required String key, required dynamic value}) async {
     if (value is String) {
       try {
         final bool result = await sharedPreferences.setString(key, value);
         if (result) {
           return Right(unit);
         }
-        return Left(AppError(message: "unknown failure", type: "UNKNOWN_FAILURE", errorCategory: ErrorCategory.system));
+        return Left(UnknownFailure());
       } catch (e, st) {
         return Left(FailureMapper.fromObject(e, st));
       }
@@ -49,7 +49,7 @@ class CacheHelper {
         if (result) {
           return Right(unit);
         }
-        return Left(AppError(message: "unknown failure", type: "UNKNOWN_FAILURE", errorCategory: ErrorCategory.system));
+        return Left(UnknownFailure());
       } catch (e, st) {
         return Left(FailureMapper.fromObject(e, st));
       }
@@ -60,7 +60,7 @@ class CacheHelper {
         if (result) {
           return Right(unit);
         }
-        return Left(AppError(message: "unknown failure", type: "UNKNOWN_FAILURE", errorCategory: ErrorCategory.system));
+        return Left(UnknownFailure());
       } catch (e, st) {
         return Left(FailureMapper.fromObject(e, st));
       }
@@ -71,7 +71,7 @@ class CacheHelper {
         if (result) {
           return Right(unit);
         }
-        return Left(AppError(message: "unknown failure", type: "UNKNOWN_FAILURE", errorCategory: ErrorCategory.system));
+        return Left(UnknownFailure());
       } catch (e, st) {
         return Left(FailureMapper.fromObject(e, st));
       }
@@ -82,7 +82,7 @@ class CacheHelper {
         if (result) {
           return Right(unit);
         }
-        return Left(AppError(message: "unknown failure", type: "UNKNOWN_FAILURE", errorCategory: ErrorCategory.system));
+        return Left(UnknownFailure());
       } catch (e, st) {
         return Left(FailureMapper.fromObject(e, st));
       }
@@ -90,16 +90,16 @@ class CacheHelper {
     return Right(unit);
   }
 
-  Future<Either<AppError, Unit>> removeData({required String key}) async {
+  Future<Either<Failure, Unit>> removeData({required String key}) async {
     try {
       final bool result = await sharedPreferences.remove(key);
       if (result) {
         return Right(unit);
       }
-      return Left(AppError(message: "unknown failure", type: "UNKNOWN_FAILURE", errorCategory: ErrorCategory.system));
-    } on PlatformException catch (e, st) {
+      return Left(UnknownFailure());
+    } on PlatformException catch (e,st) {
       return Left(
-        PlatformFailure(raw: e, stackTrace: st, message: e.message ?? 'Platform error', type: e.code, errorCategory: ErrorCategory.system),
+        PlatformFailure(message: e.message ?? 'Platform error', rawError: e, stackTrace: st),
       );
     } catch (e, st) {
       return Left(FailureMapper.fromObject(e, st));

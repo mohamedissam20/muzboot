@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
@@ -17,12 +17,12 @@ class CartRemoteDataSourceImplementation
   });
 
   @override
-  Future<Either<AppError, Response>> getCartItems({
+  Future<Either<Failure, Response>> getCartItems({
     required String userId,
     required CancelToken cancelToken,
   }) async {
     // --- Step 1: Fetch raw cart items from Firestore ---
-    return await dioHelper.getAppError(
+    return await dioHelper.get(
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId/${ServerEndPoints.cartCollection}",
       accessToken: UserAccessToken(),
@@ -31,12 +31,12 @@ class CartRemoteDataSourceImplementation
   }
 
   @override
-  Future<Either<AppError, Response>> removeItemFromCart({
+  Future<Either<Failure, Response>> removeItemFromCart({
     required String userId,
     required String itemId,
     required CancelToken cancelToken,
   }) async {
-    return await dioHelper.deleteAppError(
+    return await dioHelper.delete(
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId/${ServerEndPoints.cartCollection}/$itemId",
       accessToken: UserAccessToken(),

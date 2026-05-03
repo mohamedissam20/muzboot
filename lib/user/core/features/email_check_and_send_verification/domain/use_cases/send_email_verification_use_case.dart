@@ -1,7 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 
-import '../../../../error/app_error.dart';
+import '../../../../failures/failure.dart';
 import '../repository_abstraction/email_check_and_send_verification_repository_abstraction.dart';
 
 class SendEmailVerificationUseCase {
@@ -9,7 +9,7 @@ class SendEmailVerificationUseCase {
 
   SendEmailVerificationUseCase({required this.repoAbstraction});
 
-  Future<Either<AppError, String>> call({
+  Future<Either<Failure, String>> call({
     required String email,
     required CancelToken cancelToken,
   }) {

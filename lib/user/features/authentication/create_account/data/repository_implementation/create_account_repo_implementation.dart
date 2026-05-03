@@ -1,4 +1,4 @@
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'dart:io';
 
 import 'package:dartz/dartz.dart';
@@ -25,7 +25,7 @@ class CreateAccountRepoImplementation implements CreateAccountRepoAbstraction {
   });
 
   @override
-  Future<Either<AppError, LoginOrSignUpResultEntity>> createAccount({
+  Future<Either<Failure, LoginOrSignUpResultEntity>> createAccount({
     required UserEntity user,
     required String password,
     required File? image,
@@ -46,7 +46,7 @@ class CreateAccountRepoImplementation implements CreateAccountRepoAbstraction {
       final LoginOrSignUpResultModel loginModel =
           LoginOrSignUpResultModel.fromJson(response.data);
       if (image != null) {
-        final Either<AppError, String>
+        final Either<Failure, String>
         result = await sharedRepositoryImplementationMethods.uploadImage(
           fullPath:
               "${ServerEndPoints.userImageEndPoint}/${loginModel.createdId}/${ServerEndPoints.userImageFolder}",
@@ -54,7 +54,7 @@ class CreateAccountRepoImplementation implements CreateAccountRepoAbstraction {
           cancelToken: cancelToken,
         );
 
-        return await result.fold((AppError failure) => Left(failure), (
+        return await result.fold((Failure failure) => Left(failure), (
           String imageUrl,
         ) async {
           final Map<String, dynamic> data = {

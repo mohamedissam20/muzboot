@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import '../../../../../components/toast.dart';
 import '../../../domain/use_cases/send_phone_verification_use_case.dart';
 import 'check_phone_states.dart';
@@ -45,14 +45,14 @@ class CheckPhoneCubit extends Cubit<CheckPhoneStates> {
   Future<void> sendMessage({required String phone}) async {
     cancelToken = CancelToken();
 
-    final Either<AppError, String> result =
+    final Either<Failure, String> result =
         await sendWhatsappVerificationUseCase.call(
           fullPhoneNumberWithPlusAndCountryKey: phone,
           cancelToken: cancelToken!,
         );
 
     result.fold(
-      (AppError failure) {
+      (Failure failure) {
         showToast(text: failure.message, state: ToastStates.error);
         emit(FailToSendPhone(previousState: state));
       },

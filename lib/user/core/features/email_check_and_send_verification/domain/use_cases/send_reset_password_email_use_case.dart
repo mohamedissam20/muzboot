@@ -1,7 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 
-import '../../../../error/app_error.dart';
+import '../../../../failures/failure.dart';
 import '../repository_abstraction/email_check_and_send_verification_repository_abstraction.dart';
 
 class SendResetPasswordEmailUseCase {
@@ -9,7 +9,7 @@ class SendResetPasswordEmailUseCase {
 
   SendResetPasswordEmailUseCase({required this.repoAbstraction});
 
-  Future<Either<AppError, Unit>> call({
+  Future<Either<Failure, Unit>> call({
     required String email,
     required CancelToken cancelToken,
   }) {

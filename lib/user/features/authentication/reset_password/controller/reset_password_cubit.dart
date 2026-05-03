@@ -1,7 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/authentication/reset_password/controller/reset_password_states.dart';
@@ -30,18 +30,18 @@ class ResetPasswordCubit extends Cubit<ResetPasswordStates> {
   Future<void> sendResetPasswordMessage({required String email}) async {
     cancelToken = CancelToken();
 
-    final Either<AppError, bool> result = await AppConstants.secureStorageHelper
+    final Either<Failure, bool> result = await AppConstants.secureStorageHelper
         .containsKey(
           key: AppConstants.secureStorageHelper.refreshTokenEndPoint,
         );
 
-    result.fold((AppError failure) {}, (bool isKeyStored) {});
+    result.fold((Failure failure) {}, (bool isKeyStored) {});
 
-    final Either<AppError, Unit> sending = await sendResetPasswordEmailUseCase
+    final Either<Failure, Unit> sending = await sendResetPasswordEmailUseCase
         .call(email: email, cancelToken: cancelToken!);
 
     sending.fold(
-      (AppError failure) {
+      (Failure failure) {
         showToast(text: failure.message, state: ToastStates.error);
         emit(state.copyWith(startLoading: false));
       },

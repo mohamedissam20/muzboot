@@ -1,8 +1,7 @@
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/failures/firebase_failures/firebase_failures.dart';
-import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
+import 'package:shopping/user/core/failures/bad_response/bad_response_failures.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_model.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_product_model.dart';
 import 'package:shopping/user/core/features/item/data/models/product_models/product_model.dart';
@@ -18,6 +17,7 @@ import 'package:shopping/user/core/features/item/data/models/product_models/cart
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/utils/firestore_mapper.dart';
 
+import '../../../../failures/network_failures/network_failures.dart';
 import '../models/product_models/product_address_headers_model.dart';
 import '../models/offers_models/cart_offer_model.dart';
 
@@ -30,7 +30,7 @@ class AddToCartRepositoryImplementation
   });
 
   @override
-  Future<Either<AppError, Unit>> addOfferToCart({
+  Future<Either<Failure, Unit>> addOfferToCart({
     required String userId,
     required CartOfferEntity cartOfferEntity,
     required CancelToken cancelToken,
@@ -96,11 +96,11 @@ class AddToCartRepositoryImplementation
       cancelToken: cancelToken,
     );
 
-    return result.fold((AppError failure) => Left(failure), (_) => Right(unit));
+    return result.fold((Failure failure) => Left(failure), (_) => Right(unit));
   }
 
   @override
-  Future<Either<AppError, Unit>> addProductToCart({
+  Future<Either<Failure, Unit>> addProductToCart({
     required String userId,
     required CartProductEntity cartProductEntity,
     required CancelToken cancelToken,
@@ -145,11 +145,11 @@ class AddToCartRepositoryImplementation
       cancelToken: cancelToken,
     );
 
-    return result.fold((AppError failure) => Left(failure), (_) => Right(unit));
+    return result.fold((Failure failure) => Left(failure), (_) => Right(unit));
   }
 
   @override
-  Future<Either<AppError, bool>> checkOfferExistence({
+  Future<Either<Failure, bool>> checkOfferExistence({
     required OfferAddressHeadersEntity offerAddressHeaders,
     required CancelToken cancelToken,
   }) async {
@@ -165,8 +165,8 @@ class AddToCartRepositoryImplementation
       cancelToken: cancelToken,
     );
 
-    return result.fold((AppError failure) {
-      if (failure is NotFoundFailure || failure is FirestoreNotFoundFailure) {
+    return result.fold((Failure failure) {
+      if (failure is NotFoundFailure) {
         return Right(false);
       } else {
         return Left(failure);
@@ -175,7 +175,7 @@ class AddToCartRepositoryImplementation
   }
 
   @override
-  Future<Either<AppError, bool>> checkProductExistence({
+  Future<Either<Failure, bool>> checkProductExistence({
     required ProductAddressHeadersEntity productAddressHeaders,
     required CancelToken cancelToken,
   }) async {
@@ -191,8 +191,8 @@ class AddToCartRepositoryImplementation
       cancelToken: cancelToken,
     );
 
-    return result.fold((AppError failure) {
-      if (failure is NotFoundFailure || failure is FirestoreNotFoundFailure) {
+    return result.fold((Failure failure) {
+      if (failure is NotFoundFailure) {
         return Right(false);
       } else {
         return Left(failure);
@@ -201,7 +201,7 @@ class AddToCartRepositoryImplementation
   }
 
   @override
-  Future<Either<AppError, Unit>> increaseCartItemQuantity({
+  Future<Either<Failure, Unit>> increaseCartItemQuantity({
     required String cartId,
     required int totalQuantity,
     required String userId,
@@ -215,7 +215,7 @@ class AddToCartRepositoryImplementation
       },
     };
 
-    final Either<AppError, Response> response =
+    final Either<Failure, Response> response =
         await remoteDataSourceAbstraction.increaseCartItemQuantity(
           cartId: cartId,
           data: data,
@@ -224,13 +224,13 @@ class AddToCartRepositoryImplementation
         );
 
     return response.fold(
-      (AppError failure) => Left(failure),
+      (Failure failure) => Left(failure),
       (_) => Right(unit),
     );
   }
 
   @override
-  Future<Either<AppError, CartItem?>> checkCartItemExistence({
+  Future<Either<Failure, CartItem?>> checkCartItemExistence({
     required String userId,
     required String itemId,
     required bool isOffer,
@@ -247,7 +247,7 @@ class AddToCartRepositoryImplementation
       itemFieldPath: itemFieldPath,
     );
 
-    return result.fold((AppError failure) => Left(failure), (
+    return result.fold((Failure failure) => Left(failure), (
       Response response,
     ) {
       final List data = response.data as List;

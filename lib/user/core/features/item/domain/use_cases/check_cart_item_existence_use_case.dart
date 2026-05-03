@@ -1,4 +1,4 @@
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/cart_item.dart';
@@ -9,7 +9,7 @@ class CheckCartItemExistenceUseCase {
   final AddToCartRepositoryAbstraction repositoryAbstraction;
   const CheckCartItemExistenceUseCase({required this.repositoryAbstraction});
 
-  Future<Either<AppError, CartItem?>> call({
+  Future<Either<Failure, CartItem?>> call({
     required String userId,
     required String itemId,
     required bool isOffer,

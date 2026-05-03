@@ -1,4 +1,4 @@
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/product_address_headers_entity.dart';
@@ -8,7 +8,7 @@ class CheckProductExistenceUseCase {
   final AddToCartRepositoryAbstraction repositoryAbstraction;
   const CheckProductExistenceUseCase({required this.repositoryAbstraction});
 
-  Future<Either<AppError, bool>> call({
+  Future<Either<Failure, bool>> call({
     required ProductAddressHeadersEntity productAddressHeaders,
     required CancelToken cancelToken,
   }) => repositoryAbstraction.checkProductExistence(

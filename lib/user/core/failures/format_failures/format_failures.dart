@@ -1,163 +1,131 @@
-import 'package:shopping/user/core/error/app_error.dart';
+import '../failure.dart';
 
-class FileSystemFailure extends AppError {
+class FileSystemFailure extends Failure {
   const FileSystemFailure({
     super.message = 'File system error',
-    super.type = 'FILE_SYSTEM_ERROR',
-    required super.raw,
-    required super.stackTrace,
-    super.errorCategory = ErrorCategory.system,
+    required super.rawError,
+    required super.stackTrace
   });
 }
 
 class FileNotFoundFailure extends FileSystemFailure {
   const FileNotFoundFailure({
     super.message = 'File not found',
-    super.type = 'FILE_NOT_FOUND',
-    required super.raw,
-    required super.stackTrace,
-    super.errorCategory = ErrorCategory.system,
+    required super.rawError,
+    required super.stackTrace
   });
 }
 
 class FilePermissionDeniedFailure extends FileSystemFailure {
   const FilePermissionDeniedFailure({
     super.message = 'Permission denied for file access',
-    super.type = 'FILE_PERMISSION_DENIED',
-    required super.raw,
-    required super.stackTrace,
-    super.errorCategory = ErrorCategory.system,
+    required super.rawError,
+    required super.stackTrace
   });
 }
 
 class DiskFullFailure extends FileSystemFailure {
   const DiskFullFailure({
     super.message = 'Disk is full',
-    super.type = 'DISK_FULL',
-    required super.raw,
-    required super.stackTrace,
-    super.errorCategory = ErrorCategory.system,
+    required super.rawError,
+    required super.stackTrace
   });
 }
 
 class DirectoryNotFoundFailure extends FileSystemFailure {
   const DirectoryNotFoundFailure({
     super.message = 'Directory not found',
-    super.type = 'DIRECTORY_NOT_FOUND',
-    required super.raw,
-    required super.stackTrace,
-    super.errorCategory = ErrorCategory.system,
+    required super.rawError,
+    required super.stackTrace
   });
 }
 
 class FileLockFailure extends FileSystemFailure {
   const FileLockFailure({
     super.message = 'File is locked by another process',
-    super.type = 'FILE_LOCKED',
-    required super.raw,
-    required super.stackTrace,
-    super.errorCategory = ErrorCategory.system,
+    required super.rawError,
+    required super.stackTrace
   });
 }
 
 class FileWriteFailure extends FileSystemFailure {
   const FileWriteFailure({
     super.message = 'Failed to write file',
-    super.type = 'FILE_WRITE',
-    required super.raw,
-    required super.stackTrace,
-    super.errorCategory = ErrorCategory.system,
+    required super.rawError,
+    required super.stackTrace
   });
 }
 
 class FileReadFailure extends FileSystemFailure {
   const FileReadFailure({
     super.message = 'Failed to read file',
-    super.type = 'FILE_READ',
-    required super.raw,
-    required super.stackTrace,
-    super.errorCategory = ErrorCategory.system,
+    required super.rawError,
+    required super.stackTrace
   });
 }
 
 class InvalidPathFailure extends FileSystemFailure {
   const InvalidPathFailure({
     super.message = 'Invalid file path',
-    super.type = 'INVALID_PATH',
-    required super.raw,
-    required super.stackTrace,
-    super.errorCategory = ErrorCategory.system,
+    required super.rawError,
+    required super.stackTrace
   });
 }
 
 // ──── Format / Serialization Failures ─────────────────────────────────────────────────────────────────────────
 
-class FormatFailure extends AppError {
+class FormatFailure extends Failure {
   const FormatFailure({
     required super.message,
-    required super.type,
-    required super.raw,
-    required super.stackTrace,
-    required super.errorCategory,
+    required super.rawError,
+    required super.stackTrace
   });
 }
 
 class JsonParseFailure extends FormatFailure {
   const JsonParseFailure({
     super.message = 'Failed to parse JSON',
-    super.type = 'JSON_PARSE',
-    required super.raw,
-    required super.stackTrace,
-    super.errorCategory = ErrorCategory.programming,
+    required super.rawError,
+    required super.stackTrace
   });
 }
 
 class XmlParseFailure extends FormatFailure {
   const XmlParseFailure({
     super.message = 'Failed to parse XML',
-    super.type = 'XML_PARSE',
-    required super.raw,
-    required super.stackTrace,
-    super.errorCategory = ErrorCategory.programming,
+    required super.rawError,
+    required super.stackTrace
   });
 }
 
 class CsvParseFailure extends FormatFailure {
   const CsvParseFailure({
     super.message = 'Failed to parse CSV',
-    super.type = 'CSV_PARSE',
-    required super.raw,
-    required super.stackTrace,
-    super.errorCategory = ErrorCategory.programming,
+    required super.rawError,
+    required super.stackTrace
   });
 }
 
 class ImageDecodeFailure extends FormatFailure {
   const ImageDecodeFailure({
     super.message = 'Failed to decode image',
-    super.type = 'IMAGE_DECODE',
-    required super.raw,
-    required super.stackTrace,
-    super.errorCategory = ErrorCategory.programming,
+    required super.rawError,
+    required super.stackTrace
   });
 }
 
 class SchemaValidationFailure extends FormatFailure {
   const SchemaValidationFailure({
     super.message = 'Data does not conform to expected schema',
-    super.type = 'SCHEMA_VALIDATION',
-    required super.raw,
-    required super.stackTrace,
-    super.errorCategory = ErrorCategory.programming,
+    required super.rawError,
+    required super.stackTrace
   });
 }
 
 class UnsupportedEncodingFailure extends FormatFailure {
   const UnsupportedEncodingFailure({
     super.message = 'Unsupported data encoding',
-    super.type = 'UNSUPPORTED_ENCODING',
-    required super.raw,
-    required super.stackTrace,
-    super.errorCategory = ErrorCategory.programming,
+    required super.rawError,
+    required super.stackTrace
   });
 }

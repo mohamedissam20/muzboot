@@ -2,7 +2,7 @@ import 'dart:math';
 
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/features/user_data/data/models/user_model.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
 
@@ -19,7 +19,7 @@ class PhoneCheckAndSendVerificationRepositoryImplementation
   });
 
   @override
-  Future<Either<AppError, bool>> checkPhoneExistence({
+  Future<Either<Failure, bool>> checkPhoneExistence({
     required String fullPhoneNumberWithPlusAndCountryKey,
     required CancelToken cancelToken,
   }) async {
@@ -38,7 +38,7 @@ class PhoneCheckAndSendVerificationRepositoryImplementation
       },
     };
 
-    final Either<AppError, Response> result = await remoteDataSourceAbstraction
+    final Either<Failure, Response> result = await remoteDataSourceAbstraction
         .checkPhoneExistence(
           fullPhoneNumberWithPlusAndCountryKey:
               fullPhoneNumberWithPlusAndCountryKey,
@@ -58,7 +58,7 @@ class PhoneCheckAndSendVerificationRepositoryImplementation
   }
 
   @override
-  Future<Either<AppError, String>> sendPhoneVerification({
+  Future<Either<Failure, String>> sendPhoneVerification({
     required String fullPhoneNumberWithPlusAndCountryKey,
     required CancelToken cancelToken,
   }) async {
@@ -71,7 +71,7 @@ class PhoneCheckAndSendVerificationRepositoryImplementation
       'message': "the code is -> $smsCode",
     };
 
-    final Either<AppError, Response> result = await remoteDataSourceAbstraction
+    final Either<Failure, Response> result = await remoteDataSourceAbstraction
         .sendPhoneVerification(
           fullPhoneNumberWithPlusAndCountryKey:
               fullPhoneNumberWithPlusAndCountryKey,

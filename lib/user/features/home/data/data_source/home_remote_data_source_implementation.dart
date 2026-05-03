@@ -5,7 +5,7 @@ import 'package:shopping/user/core/services/remote/server_end_points.dart';
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
 import 'package:shopping/user/features/home/data/data_source/home_remote_data_source_abstraction.dart';
 
-import '../../../../core/error/app_error.dart';
+import '../../../../core/failures/failure.dart';
 
 class HomeRemoteDataSourceImplementation
     implements HomeRemoteDataSourceAbstraction {
@@ -19,10 +19,10 @@ class HomeRemoteDataSourceImplementation
   });
 
   @override
-  Future<Either<AppError, Response>> getBanners({
+  Future<Either<Failure, Response>> getBanners({
     required CancelToken cancelToken,
   }) async {
-    return await dioHelper.getAppError(
+    return await dioHelper.get(
       url:
           'https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.bannersCollection}',
       accessToken: UserAccessToken(),
@@ -31,10 +31,10 @@ class HomeRemoteDataSourceImplementation
   }
 
   @override
-  Future<Either<AppError, Response>> getPartitions({
+  Future<Either<Failure, Response>> getPartitions({
     required CancelToken cancelToken,
   }) async {
-    return await dioHelper.getAppError(
+    return await dioHelper.get(
       url:
           'https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}',
       accessToken: UserAccessToken(),
@@ -43,10 +43,10 @@ class HomeRemoteDataSourceImplementation
   }
 
   @override
-  Future<Either<AppError, Response>> getTopRated({
+  Future<Either<Failure, Response>> getTopRated({
     required CancelToken cancelToken,
   }) async {
-    return await dioHelper.getAppError(
+    return await dioHelper.get(
       url:
           'https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.topRatedCollection}',
       accessToken: UserAccessToken(),

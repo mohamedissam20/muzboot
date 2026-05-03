@@ -1,4 +1,4 @@
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
@@ -15,11 +15,11 @@ class LoginWithEmailAndPasswordRemoteDataSourceImplementation
   });
 
   @override
-  Future<Either<AppError, Response>> loginWithEmailAndPassword({
+  Future<Either<Failure, Response>> loginWithEmailAndPassword({
     required Map<String, dynamic> data,
     required CancelToken cancelToken,
   }) async {
-    return await dioHelper.postAppError(
+    return await dioHelper.post(
       url:
           "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword",
       data: data,
@@ -30,11 +30,11 @@ class LoginWithEmailAndPasswordRemoteDataSourceImplementation
   }
 
   @override
-  Future<Either<AppError, Response>> deleteAuthAccount({
+  Future<Either<Failure, Response>> deleteAuthAccount({
     required String accessToken,
     required CancelToken cancelToken,
   }) async {
-    return await dioHelper.postAppError(
+    return await dioHelper.post(
       url: 'https://identitytoolkit.googleapis.com/v1/accounts:delete',
       data: {'idToken': accessToken},
       accessToken: NoAccessToken(),
@@ -44,29 +44,15 @@ class LoginWithEmailAndPasswordRemoteDataSourceImplementation
   }
 
   @override
-  Future<Either<AppError, Response>> deleteImage({
+  Future<Either<Failure, Response>> deleteImage({
     required String accessToken,
     required String fullPath,
     required CancelToken cancelToken,
   }) async {
-    return await dioHelper.deleteAppError(
+    return await dioHelper.delete(
       url:
           '${ServerEndPoints.supabaseUrl}/storage/v1/object/${ServerEndPoints.supabaseBucketName}/$fullPath',
       accessToken: SpecialAccessToken(SecureApiKeys.supabaseKey),
-      cancelToken: cancelToken,
-    );
-  }
-
-  @override
-  Future<Either<AppError, Response>> deleteDocument({
-    required String accessToken,
-    required String userId,
-    required CancelToken cancelToken,
-  }) async {
-    return await dioHelper.deleteAppError(
-      url:
-          'https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId',
-      accessToken: SpecialAccessToken(accessToken),
       cancelToken: cancelToken,
     );
   }

@@ -58,7 +58,7 @@ import '../user/core/features/google_maps/domain/use_cases/get_place_name_use_ca
 import '../user/core/features/google_maps/domain/use_cases/get_searched_places_use_case.dart';
 import '../user/core/features/google_maps/domain/use_cases/get_user_current_position_use_case.dart';
 import '../user/core/features/google_maps/domain/use_cases/set_user_location_use_case.dart';
-import '../user/core/features/google_maps/data/data_source/location_helper.dart';
+import '../user/core/services/local/location_helper.dart';
 import '../user/core/features/google_maps/presentation/map/controller/google_maps_cubit.dart';
 import '../user/core/features/google_maps/presentation/search/controller/search_location_cubit.dart';
 import '../user/core/features/phone_check_and_send_verification/data/data_source/phone_check_and_send_verification_remote_data_source_abstraction.dart';
@@ -392,6 +392,7 @@ Future<void> init() async {
     () => LocationHelper(
       getCurrentPosition: () =>
           Geolocator.getCurrentPosition().timeout(const Duration(seconds: 25)),
+      isLocationServiceEnabled: Geolocator.isLocationServiceEnabled,
     ),
   );
 

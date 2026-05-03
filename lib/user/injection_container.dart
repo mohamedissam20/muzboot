@@ -5,7 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
 import 'package:shopping/user/features/authentication/register/data/data_source/login_with_email_and_password_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/authentication/register/data/data_source/login_with_email_and_password_remote_data_source_implementation.dart';
@@ -137,7 +137,7 @@ import 'core/features/google_maps/domain/use_cases/get_place_name_use_case.dart'
 import 'core/features/google_maps/domain/use_cases/get_searched_places_use_case.dart';
 import 'core/features/google_maps/domain/use_cases/get_user_current_position_use_case.dart';
 import 'core/features/google_maps/domain/use_cases/set_user_location_use_case.dart';
-import 'core/features/google_maps/data/data_source/location_helper.dart';
+import 'core/services/local/location_helper.dart';
 import 'core/features/google_maps/presentation/map/controller/google_maps_cubit.dart';
 import 'core/features/google_maps/presentation/search/controller/search_location_cubit.dart';
 import 'core/features/phone_check_and_send_verification/data/data_source/phone_check_and_send_verification_remote_data_source_abstraction.dart';
@@ -414,6 +414,7 @@ Future<void> init() async {
     () => LocationHelper(
       getCurrentPosition: () =>
           Geolocator.getCurrentPosition().timeout(const Duration(seconds: 25)),
+      isLocationServiceEnabled: Geolocator.isLocationServiceEnabled,
     ),
   );
 
@@ -422,7 +423,7 @@ Future<void> init() async {
   // Bloc
   sl.registerLazySingleton<AppCubit>(() {
     bool? initialIsDarkTheme;
-    final Either<AppError, dynamic> result = sl<CacheHelper>().getData(
+    final Either<Failure, dynamic> result = sl<CacheHelper>().getData(
       key: sl<CacheHelper>().isDarkKey,
     );
 

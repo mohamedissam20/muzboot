@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/custom_failures/custom_failures.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/cart_offer_model.dart';
 import 'package:shopping/user/core/features/item/data/models/product_models/cart_product_model.dart';
@@ -26,12 +26,12 @@ class CartRepositoryImplementation implements CartRepositoryAbstraction {
   });
 
   @override
-  Future<Either<AppError, List>> getCartItems({
+  Future<Either<Failure, List>> getCartItems({
     required String userId,
     required CancelToken cancelToken,
   }) async {
     // --- Step 1: Fetch raw cart items from Firestore ---
-    final Either<AppError, Response> result = await remoteDataSourceAbstraction
+    final Either<Failure, Response> result = await remoteDataSourceAbstraction
         .getCartItems(userId: userId, cancelToken: cancelToken);
 
     return result.fold(
@@ -56,7 +56,7 @@ class CartRepositoryImplementation implements CartRepositoryAbstraction {
           }
         }).toList();
 
-        final List<Either<AppError, CartItemWithRealValuesAbstractClass>>
+        final List<Either<Failure, CartItemWithRealValuesAbstractClass>>
         hydratedItems = await Future.wait(
           rawCartItems.map((cartItem) async {
             if (cartItem is CartProductModel) {
@@ -158,12 +158,12 @@ class CartRepositoryImplementation implements CartRepositoryAbstraction {
   }
 
   @override
-  Future<Either<AppError, Unit>> removeItemFromCart({
+  Future<Either<Failure, Unit>> removeItemFromCart({
     required String userId,
     required String itemId,
     required CancelToken cancelToken,
   }) async {
-    final Either<AppError, Response> result = await remoteDataSourceAbstraction
+    final Either<Failure, Response> result = await remoteDataSourceAbstraction
         .removeItemFromCart(
           userId: userId,
           itemId: itemId,

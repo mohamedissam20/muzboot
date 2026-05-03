@@ -1,4 +1,4 @@
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'dart:io';
 
 import 'package:dartz/dartz.dart';
@@ -22,13 +22,13 @@ class CreateAccountRemoteDataSourceImplementation
   });
 
   @override
-  Future<Either<AppError, Response>> createDocumentUser({
+  Future<Either<Failure, Response>> createDocumentUser({
     required String accessToken,
     required String userId,
     required Map<String, dynamic> data,
     required CancelToken cancelToken,
   }) async {
-    return await dioHelper.postAppError(
+    return await dioHelper.post(
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}",
       data: data,
@@ -39,12 +39,12 @@ class CreateAccountRemoteDataSourceImplementation
   }
 
   @override
-  Future<Either<AppError, Response>> createAccount({
+  Future<Either<Failure, Response>> createAccount({
     required Map<String, dynamic> data,
     required File? image,
     required CancelToken cancelToken,
   }) async {
-    return await dioHelper.postAppError(
+    return await dioHelper.post(
       url: "https://identitytoolkit.googleapis.com/v1/accounts:signUp",
       data: data,
       queryParameters: {"key": SecureApiKeys.wepApiKey},

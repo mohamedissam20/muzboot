@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:mime/mime.dart';
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/secure_api_keys.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
@@ -14,13 +14,13 @@ class FirebaseSharedHelper {
 
   const FirebaseSharedHelper({required this.dioHelper});
 
-  Future<Either<AppError, Response>> uploadImage({
+  Future<Either<Failure, Response>> uploadImage({
     required String fullPath,
     required File image,
     required CancelToken cancelToken,
     required Uint8List data,
   }) async {
-    return await dioHelper.postAppError(
+    return await dioHelper.post(
       url:
           "${ServerEndPoints.supabaseUrl}/storage/v1/object/${ServerEndPoints.supabaseBucketName}/$fullPath",
       options: Options(
@@ -36,14 +36,14 @@ class FirebaseSharedHelper {
     );
   }
 
-  Future<Either<AppError, Response>> fetchProduct({
+  Future<Either<Failure, Response>> fetchProduct({
     required String partition,
     required String brand,
     required String category,
     required String productId,
     required CancelToken cancelToken,
   }) async {
-    return await dioHelper.getAppError(
+    return await dioHelper.get(
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/$partition/$brand/${ServerEndPoints.productsCollection}/$category/${ServerEndPoints.productsCollection}/$productId",
       accessToken: UserAccessToken(),
@@ -51,13 +51,13 @@ class FirebaseSharedHelper {
     );
   }
 
-  Future<Either<AppError, Response>> fetchOffer({
+  Future<Either<Failure, Response>> fetchOffer({
     required String partition,
     required String brand,
     required String offerId,
     required CancelToken cancelToken,
   }) async {
-    return await dioHelper.getAppError(
+    return await dioHelper.get(
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/$partition/$brand/${ServerEndPoints.offersCollection}/$offerId",
       accessToken: UserAccessToken(),

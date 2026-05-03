@@ -1,4 +1,4 @@
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/address_headers_abstract_class.dart';
@@ -10,7 +10,7 @@ class GetLikesUseCase {
 
   GetLikesUseCase({required this.repoAbstraction});
 
-  Future<Either<AppError, List<AddressHeadersAbstractClass>>> call({
+  Future<Either<Failure, List<AddressHeadersAbstractClass>>> call({
     required String accessToken,
     required String userId,
     required CancelToken cancelToken,

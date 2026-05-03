@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/text_form_fields/name/cubit/name_form_field_cubit.dart';
 import 'package:shopping/user/features/edit_profile/data/repository_implementation/edit_profile_repository_implementation.dart';
 import 'package:shopping/user/features/edit_profile/domain/entity/edit_profile_entity.dart';
@@ -214,7 +214,7 @@ class EditProfileCubit extends Cubit<EditProfileStates> {
       emit(state.copyWith(startLoading: true));
 
       submitEditCancelToken = CancelToken();
-      final Either<AppError, String?> result = await submitEditUseCase.call(
+      final Either<Failure, String?> result = await submitEditUseCase.call(
         editProfileEntity: EditProfileEntity(
           firstname: firstnameFormFieldCubit.controller.text.trim(),
           lastname: lastnameFormFieldCubit.controller.text.trim(),
@@ -241,7 +241,7 @@ class EditProfileCubit extends Cubit<EditProfileStates> {
       );
 
       result.fold(
-        (AppError failure) {
+        (Failure failure) {
           emit(state.copyWith(startLoading: false));
           showToast(text: failure.message, state: ToastStates.error);
         },

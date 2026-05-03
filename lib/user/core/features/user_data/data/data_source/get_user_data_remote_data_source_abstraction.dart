@@ -1,15 +1,15 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 
 abstract class GetUserDataRemoteDataSourceAbstraction {
-  Future<Either<AppError, Response>> getLikes({
+  Future<Either<Failure, Response>> getLikes({
     required String accessToken,
     required String userId,
     required CancelToken cancelToken,
   });
 
-  Future<Either<AppError, Response>> getUser({
+  Future<Either<Failure, Response>> getUser({
     required String accessToken,
     required String userId,
     required CancelToken cancelToken,

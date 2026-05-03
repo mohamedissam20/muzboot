@@ -4,7 +4,7 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/cart_item.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/product_address_headers_entity.dart';
 import 'package:shopping/user/core/features/item/domain/use_cases/check_cart_item_existence_use_case.dart';
@@ -173,7 +173,7 @@ class SelectProductCubit extends Cubit<SelectProductStates> {
     checkProductExistenceCancelToken?.cancel();
     checkProductExistenceCancelToken = CancelToken();
 
-    final Either<AppError, bool> checkProductExistence =
+    final Either<Failure, bool> checkProductExistence =
         await checkProductExistenceUseCase.call(
           productAddressHeaders: ProductAddressHeadersEntity(
             productPartition: product.productEntity.productPartition,
@@ -203,7 +203,7 @@ class SelectProductCubit extends Cubit<SelectProductStates> {
     checkCartProductExistenceCancelToken?.cancel();
     checkCartProductExistenceCancelToken = CancelToken();
 
-    final Either<AppError, CartItem?> checkCartProductExistence =
+    final Either<Failure, CartItem?> checkCartProductExistence =
         await checkCartItemExistenceUseCase.call(
           userId: AppConstants.user!.id!,
           itemId: product.productEntity.productId!,
@@ -242,7 +242,7 @@ class SelectProductCubit extends Cubit<SelectProductStates> {
             increaseCartProductQuantityCancelToken?.cancel();
             increaseCartProductQuantityCancelToken = CancelToken();
 
-            final Either<AppError, Unit> increaseCartProductQuantityResult =
+            final Either<Failure, Unit> increaseCartProductQuantityResult =
                 await increaseCartItemQuantityUseCase.call(
                   cartId: cartProduct.cartItemId!,
                   totalQuantity: totalQuantity,
@@ -308,7 +308,7 @@ class SelectProductCubit extends Cubit<SelectProductStates> {
     return true;
   }
 
-  Future<Either<AppError, Unit>> addProductToCart({
+  Future<Either<Failure, Unit>> addProductToCart({
     required ProductWithRealValues product,
     required Map<String, dynamic> productSpecifies,
     required Map<String, dynamic> productAdditions,
@@ -342,7 +342,7 @@ class SelectProductCubit extends Cubit<SelectProductStates> {
     addProductToCartCancelToken?.cancel();
     addProductToCartCancelToken = CancelToken();
 
-    final Either<AppError, Unit> addProductToCartResult =
+    final Either<Failure, Unit> addProductToCartResult =
         await addProductToCart(
           product: product,
           productSpecifies: productSpecifies,
@@ -350,7 +350,7 @@ class SelectProductCubit extends Cubit<SelectProductStates> {
         );
 
     return addProductToCartResult.fold(
-      (AppError failure) {
+      (Failure failure) {
         showToast(text: failure.message, state: ToastStates.error);
         return emit(state.copyWith(startLoading: false));
       },

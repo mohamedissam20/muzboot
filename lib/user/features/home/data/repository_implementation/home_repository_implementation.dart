@@ -1,7 +1,8 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/custom_failures/custom_failures.dart';
+import 'package:shopping/user/core/failures/error_mapper.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_address_headers_model.dart';
 import 'package:shopping/user/core/features/item/data/models/product_models/product_address_headers_model.dart';
 import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
@@ -30,10 +31,10 @@ class HomeRepositoryImplementation implements HomeRepositoryAbstraction {
   });
 
   @override
-  Future<Either<AppError, List>> getBanners({
+  Future<Either<Failure, List>> getBanners({
     required CancelToken cancelToken,
   }) async {
-    final Either<AppError, Response> result =
+    final Either<Failure, Response> result =
         await homeRemoteDataSourceAbstraction.getBanners(
           cancelToken: cancelToken,
         );
@@ -50,7 +51,7 @@ class HomeRepositoryImplementation implements HomeRepositoryAbstraction {
         return BannerModel.fromJson(normalMapValues);
       }).toList();
 
-      final List<Either<AppError, OfferWithRealProductsValues>> offersResult =
+      final List<Either<Failure, OfferWithRealProductsValues>> offersResult =
           await Future.wait(
             initialBanners.map((doc) async {
               return await sharedRepositoryImplementationMethods.fetchOffer(
@@ -72,7 +73,7 @@ class HomeRepositoryImplementation implements HomeRepositoryAbstraction {
           );
           offerItems.add(offerItem);
         } else if (element.isLeft()) {
-          final AppError failure = element.swap().getOrElse(
+          final Failure failure = element.swap().getOrElse(
             () => throw Exception(),
           );
           if (failure is FetchOfferFailure) {
@@ -90,10 +91,10 @@ class HomeRepositoryImplementation implements HomeRepositoryAbstraction {
   }
 
   @override
-  Future<Either<AppError, List<PartitionEntity>>> getPartitions({
+  Future<Either<Failure, List<PartitionEntity>>> getPartitions({
     required CancelToken cancelToken,
   }) async {
-    final Either<AppError, Response> result =
+    final Either<Failure, Response> result =
         await homeRemoteDataSourceAbstraction.getPartitions(
           cancelToken: cancelToken,
         );
@@ -120,10 +121,10 @@ class HomeRepositoryImplementation implements HomeRepositoryAbstraction {
   }
 
   @override
-  Future<Either<AppError, List>> getTopRated({
+  Future<Either<Failure, List>> getTopRated({
     required CancelToken cancelToken,
   }) async {
-    final Either<AppError, Response> result =
+    final Either<Failure, Response> result =
         await homeRemoteDataSourceAbstraction.getTopRated(
           cancelToken: cancelToken,
         );
@@ -145,7 +146,7 @@ class HomeRepositoryImplementation implements HomeRepositoryAbstraction {
         return ProductAddressHeadersModel.fromJson(normalMapValues);
       }).toList();
 
-      final List<Either<AppError, RealValuesAbstractClass>> realTopRatedItems =
+      final List<Either<Failure, RealValuesAbstractClass>> realTopRatedItems =
           await Future.wait(
             headersList.map((header) async {
               if (header is ProductAddressHeadersEntity) {
@@ -180,11 +181,7 @@ class HomeRepositoryImplementation implements HomeRepositoryAbstraction {
                 );
               } else {
                 return Left(
-                  AppError(
-                    message: "Invalid header type",
-                    type: "INVALID_HEADER_TYPE",
-                    errorCategory: ErrorCategory.system,
-                  ),
+                  ArgumentErrorFailure(rawError: null,stackTrace: null),
                 );
               }
             }),

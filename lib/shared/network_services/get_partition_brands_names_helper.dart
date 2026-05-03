@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
 import 'package:shopping/user/core/utils/firestore_mapper.dart';
@@ -11,11 +11,11 @@ class GetPartitionBrandsNamesHelper {
   final DioHelper dioHelper;
   const GetPartitionBrandsNamesHelper({required this.dioHelper});
 
-  Future<Either<AppError, List<String>>> getPartitionBrandsNames({
+  Future<Either<Failure, List<String>>> getPartitionBrandsNames({
     required String partitionId,
     required CancelToken cancelToken,
   }) async {
-    final result = await dioHelper.postAppError(
+    final result = await dioHelper.post(
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents:runQuery",
       cancelToken: cancelToken,

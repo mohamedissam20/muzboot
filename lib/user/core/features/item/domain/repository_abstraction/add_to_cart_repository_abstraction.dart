@@ -1,4 +1,4 @@
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/cart_item.dart';
@@ -9,32 +9,32 @@ import '../entities/offer_entities/cart_offer_entity.dart';
 import '../entities/product_entities/cart_product_entity.dart';
 
 abstract class AddToCartRepositoryAbstraction {
-  Future<Either<AppError, Unit>> addProductToCart({
+  Future<Either<Failure, Unit>> addProductToCart({
     required String userId,
     required CartProductEntity cartProductEntity,
     required CancelToken cancelToken,
   });
-  Future<Either<AppError, Unit>> addOfferToCart({
+  Future<Either<Failure, Unit>> addOfferToCart({
     required String userId,
     required CartOfferEntity cartOfferEntity,
     required CancelToken cancelToken,
   });
-  Future<Either<AppError, CartItem?>> checkCartItemExistence({
+  Future<Either<Failure, CartItem?>> checkCartItemExistence({
     required String userId,
     required String itemId,
     required bool isOffer,
     required CancelToken cancelToken,
   });
 
-  Future<Either<AppError, bool>> checkProductExistence({
+  Future<Either<Failure, bool>> checkProductExistence({
     required ProductAddressHeadersEntity productAddressHeaders,
     required CancelToken cancelToken,
   });
-  Future<Either<AppError, bool>> checkOfferExistence({
+  Future<Either<Failure, bool>> checkOfferExistence({
     required OfferAddressHeadersEntity offerAddressHeaders,
     required CancelToken cancelToken,
   });
-  Future<Either<AppError, Unit>> increaseCartItemQuantity({
+  Future<Either<Failure, Unit>> increaseCartItemQuantity({
     required String cartId,
     required int totalQuantity,
     required String userId,

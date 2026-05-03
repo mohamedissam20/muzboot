@@ -1,7 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/user/core/error/app_error.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/features/home/domain/entities/partition_entity.dart';
 import 'package:shopping/user/features/home/domain/use_cases/get_banners_use_case.dart';
 import 'package:shopping/user/features/home/domain/use_cases/get_partitions_use_case.dart';
@@ -52,14 +52,14 @@ class HomeCubit extends Cubit<HomeStates> {
       _loadTopRated(),
     ]);
 
-    final Either<AppError, List> bannersResult =
-        results[0] as Either<AppError, List>;
-    final Either<AppError, List<PartitionEntity>> partitionsResult =
-        results[1] as Either<AppError, List<PartitionEntity>>;
-    final Either<AppError, List> topRatedResult =
-        results[2] as Either<AppError, List>;
+    final Either<Failure, List> bannersResult =
+        results[0] as Either<Failure, List>;
+    final Either<Failure, List<PartitionEntity>> partitionsResult =
+        results[1] as Either<Failure, List<PartitionEntity>>;
+    final Either<Failure, List> topRatedResult =
+        results[2] as Either<Failure, List>;
 
-    AppError? firstError;
+    Failure? firstError;
     List banners = [];
     List<PartitionEntity> partitions = <PartitionEntity>[];
     List topRated = [];
@@ -87,7 +87,7 @@ class HomeCubit extends Cubit<HomeStates> {
     );
   }
 
-  Future<Either<AppError, List>> _loadBanners() async {
+  Future<Either<Failure, List>> _loadBanners() async {
     getBannersCancelToken?.cancel();
     getBannersCancelToken = CancelToken();
 
@@ -99,7 +99,7 @@ class HomeCubit extends Cubit<HomeStates> {
     return result;
   }
 
-  Future<Either<AppError, List<PartitionEntity>>> _loadPartitions() async {
+  Future<Either<Failure, List<PartitionEntity>>> _loadPartitions() async {
     getPartitionsCancelToken?.cancel();
     getPartitionsCancelToken = CancelToken();
 
@@ -111,7 +111,7 @@ class HomeCubit extends Cubit<HomeStates> {
     return result;
   }
 
-  Future<Either<AppError, List>> _loadTopRated() async {
+  Future<Either<Failure, List>> _loadTopRated() async {
     getTopRatedCancelToken?.cancel();
     getTopRatedCancelToken = CancelToken();
 

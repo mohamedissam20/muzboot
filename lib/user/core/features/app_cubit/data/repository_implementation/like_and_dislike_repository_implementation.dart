@@ -9,7 +9,7 @@ import 'package:shopping/user/core/features/item/domain/entities/product_entitie
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/utils/firestore_mapper.dart';
 
-import '../../../../error/app_error.dart';
+import '../../../../failures/failure.dart';
 import '../../../item/domain/entities/abstract_classes/real_values_abstract_class.dart';
 
 class LikeAndDislikeRepositoryImplementation
@@ -22,7 +22,7 @@ class LikeAndDislikeRepositoryImplementation
   });
 
   @override
-  Future<Either<AppError, Unit>> like({
+  Future<Either<Failure, Unit>> like({
     required String userId,
     required RealValuesAbstractClass item,
     required CancelToken cancelToken,
@@ -80,7 +80,7 @@ class LikeAndDislikeRepositoryImplementation
   }
 
   @override
-  Future<Either<AppError, Unit>> unlike({
+  Future<Either<Failure, Unit>> unlike({
     required String userId,
     required RealValuesAbstractClass item,
     required CancelToken cancelToken,
