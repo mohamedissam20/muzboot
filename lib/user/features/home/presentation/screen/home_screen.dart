@@ -136,7 +136,7 @@ class HomeScreen extends StatelessWidget {
                               SizedBox(width: 10.r),
                               GestureDetector(
                                 onTap: () {
-                                  navigationContext.push(
+                                  navigationContext.trackedPush(
                                     Routes.brandsScreen,
                                     extra: state.partitions[index],
                                   );

@@ -236,7 +236,7 @@ class MapScreen extends StatelessWidget {
                                       child: InkWell(
                                         onTap: () async {
                                           final result = await navigationContext
-                                              .push(Routes.searchPlacesScreen);
+                                              .trackedPush(Routes.searchPlacesScreen);
 
                                           if (result != null) {
                                             cubit.handleBackFromSearch(result);

@@ -25,7 +25,7 @@ class ContinueAsGuestButton extends StatelessWidget {
                 onPressed: startLoading
                     ? null
                     : () {
-                        context.go(Routes.homeScreen, extra: true);
+                        context.trackedGo(Routes.homeScreen, extra: true);
                       },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: ColorManager.themeSameColor(context: context),

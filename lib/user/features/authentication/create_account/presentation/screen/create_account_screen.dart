@@ -500,7 +500,7 @@ class CreateAccountScreen extends StatelessWidget {
                                                                   .isPreferToWriteState
                                                               ? null
                                                               : () async {
-                                                                  final result = await navigationContext.push(
+                                                                  final result = await navigationContext.trackedPush(
                                                                     Routes
                                                                         .mapScreen,
                                                                     extra: {

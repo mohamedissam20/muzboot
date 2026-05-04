@@ -49,7 +49,7 @@ class ResetPasswordScreen extends StatelessWidget {
                     SharedButton(
                       text: 'Back To Login Page',
                       func: () {
-                        navigationContext.go(Routes.registerScreen);
+                        navigationContext.trackedGo(Routes.registerScreen);
                       },
                     ),
                   ],

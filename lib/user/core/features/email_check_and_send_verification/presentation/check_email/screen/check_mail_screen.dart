@@ -44,12 +44,12 @@ class CheckMailScreen extends StatelessWidget {
         if (state is SuccessfulState) {
           AppConstants.verifiedEmails.add(emailParametersModel.email);
           if (emailParametersModel.isComingFromForgetPasswordScreen) {
-            navigationContext.go(
+            navigationContext.trackedGo(
               Routes.resetPasswordScreen,
               extra: emailParametersModel.email,
             );
           } else {
-            navigationContext.replace(
+            navigationContext.trackedReplace(
               Routes.createAccountScreen,
               extra: emailParametersModel.email,
             );

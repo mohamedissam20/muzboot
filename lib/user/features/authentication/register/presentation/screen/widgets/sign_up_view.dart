@@ -15,7 +15,7 @@ class SignUpView extends StatelessWidget {
       children: [
         const TitleAndBody(titleText: "Create an account", bodyText: "Create your account, it takes less than a minute."),
         SizedBox(height: 16.h),
-        const SignupButton(),
+        const SignupFieldAndButton(),
         SizedBox(height: 5.h),
         if (!isGuestMode) const ContinueAsGuestButton(),
       ],

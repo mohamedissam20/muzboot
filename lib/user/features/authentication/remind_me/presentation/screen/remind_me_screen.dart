@@ -28,10 +28,10 @@ class RemindMeScreen extends StatelessWidget {
     return BlocListener<RemindMeCubit, RemindMeStates>(
       listener: (context, state) {
         if (state is SuccessfulState) {
-          navigationContext.go(Routes.homeScreen);
+          navigationContext.trackedGo(Routes.homeScreen);
         }
         if (state is FailureState) {
-          navigationContext.go(Routes.registerScreen);
+          navigationContext.trackedGo(Routes.registerScreen);
         }
       },
       child: Scaffold(
@@ -121,7 +121,7 @@ class RemindMeScreen extends StatelessWidget {
                                     key: AppConstants.cacheHelper.isLoggedIn,
                                     value: true,
                                   );
-                                  navigationContext.go(Routes.homeScreen);
+                                  navigationContext.trackedGo(Routes.homeScreen);
                                 },
                                 child: Container(
                                   height: 80.h,
@@ -215,7 +215,7 @@ class RemindMeScreen extends StatelessWidget {
                                     likes: [],
                                   ),
                                 );
-                                navigationContext.go(Routes.registerScreen);
+                                navigationContext.trackedGo(Routes.registerScreen);
                               },
                       ),
                     ],

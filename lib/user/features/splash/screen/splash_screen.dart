@@ -6,6 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/user/core/components/custom_slide_fade_in_animation.dart';
 import 'package:shopping/user/features/splash/controller/splash_cubit.dart';
 
+import '../../../core/router/routes.dart';
 import '../controller/splash_states.dart';
 
 class SplashScreen extends StatelessWidget {
@@ -18,7 +19,7 @@ class SplashScreen extends StatelessWidget {
     return BlocListener<SplashCubit, SplashStates>(
       listener: (BuildContext listenerContext, SplashStates state) {
         if (state is NavigateTo) {
-          navigationContext.go(state.route);
+          navigationContext.trackedGo(state.route);
         }
       },
       child: Scaffold(

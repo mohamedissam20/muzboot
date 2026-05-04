@@ -28,7 +28,7 @@ class PhoneFormFieldWithVerificationButton extends StatelessWidget {
                   PhoneFormFieldWithVerificationButtonStates state,
                 ) async {
                   if (state is VerifyPhoneState) {
-                    final result = await navigatorContext.push(
+                    final result = await navigatorContext.trackedPush(
                       Routes.checkPhoneScreen,
                       extra: cubit.phoneFormFieldCubit.theCompletePhoneNumber,
                     );

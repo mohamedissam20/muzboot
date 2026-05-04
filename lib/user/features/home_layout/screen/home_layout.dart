@@ -71,7 +71,7 @@ class HomeLayout extends StatelessWidget {
                       : [
                           GestureDetector(
                             onTap: () {
-                              navigationContext.push(
+                              navigationContext.trackedPush(
                                 Routes.registerScreen,
                                 extra: true,
                               );
@@ -137,7 +137,7 @@ class HomeLayout extends StatelessWidget {
                                         builder: (_) => GestureDetector(
                                           onTap: () async {
                                             final result =
-                                                await navigationContext.push(
+                                                await navigationContext.trackedPush(
                                                   Routes.editProfileScreen,
                                                 );
 
@@ -308,7 +308,7 @@ class HomeLayout extends StatelessWidget {
                                   SharedButton(
                                     text: "Join us",
                                     func: () {
-                                      navigationContext.push(
+                                      navigationContext.trackedPush(
                                         Routes.registerScreen,
                                         extra: true,
                                       );
@@ -342,7 +342,7 @@ class HomeLayout extends StatelessWidget {
 
                                             case (1):
                                               final result =
-                                                  await navigationContext.push(
+                                                  await navigationContext.trackedPush(
                                                     Routes.mapScreen,
                                                     extra: {
                                                       "initialLocation":
@@ -379,7 +379,7 @@ class HomeLayout extends StatelessWidget {
                                               }
 
                                             case (2):
-                                              navigationContext.push(
+                                              navigationContext.trackedPush(
                                                 Routes.cartScreen,
                                               );
                                               break;
@@ -691,7 +691,8 @@ class HomeLayout extends StatelessWidget {
                 bottomNavigationBar: BottomNavigationBar(
                   currentIndex: currentIndex,
                   onTap: (index) {
-                    navigationShell.goBranch(index, initialLocation: false);
+                    navTracker.track(index == 0 ? Routes.homeScreen : Routes.favouriteScreen);
+                    navigationShell.goBranch(index, initialLocation: index == navigationShell.currentIndex,);
                   },
                   items: [
                     BottomNavigationBarItem(

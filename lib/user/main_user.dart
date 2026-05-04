@@ -41,7 +41,6 @@ class UserApp extends StatelessWidget {
                     darkTheme: AppThemes.darkTheme,
                     themeMode: isDarkTheme ? ThemeMode.dark : ThemeMode.light,
                     routerConfig: Routes.createRouter(sessionId),
-
                     builder: (_, child) {
                       return BlocListener<AppCubit, AppStates>(
                         listener: (context, state) {

@@ -24,7 +24,7 @@ class ForgetPasswordScreen extends StatelessWidget {
     return BlocListener<ForgetPasswordCubit, ForgetPasswordStates>(
       listener: (BuildContext listenerContext, ForgetPasswordStates state) {
         if (state is SuccessfulState) {
-          listenerContext.push(
+          listenerContext.trackedPush(
             Routes.checkMailScreen,
             extra: EmailParametersModel(
               email: state.email,

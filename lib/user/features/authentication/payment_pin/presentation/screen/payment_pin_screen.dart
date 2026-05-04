@@ -22,7 +22,7 @@ class PaymentPinScreen extends StatelessWidget {
     return BlocListener<PaymentPinCubit, PaymentPinStates>(
       listener: (BuildContext listenerContext, PaymentPinStates state) {
         if (state is SuccessfulState) {
-          listenerContext.replace(Routes.homeScreen);
+          listenerContext.trackedGo(Routes.homeScreen);
         }
       },
       child: Scaffold(

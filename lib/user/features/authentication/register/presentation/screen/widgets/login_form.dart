@@ -102,7 +102,7 @@ class ForgetPassword extends StatelessWidget {
           onTap: startLoading
               ? null
               : () {
-                  context.push(Routes.forgetPasswordScreen);
+                  context.trackedPush(Routes.forgetPasswordScreen);
                 },
           child: Text(
             "Forgot Password ?",

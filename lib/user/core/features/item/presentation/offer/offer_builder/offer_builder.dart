@@ -625,7 +625,7 @@ class OfferBuilder extends StatelessWidget {
                         return GestureDetector(
                           onTap: () {
                             if (AppConstants.user == null) {
-                              navigationContext.push(
+                              navigationContext.trackedPush(
                                 Routes.registerScreen,
                                 extra: true,
                               );

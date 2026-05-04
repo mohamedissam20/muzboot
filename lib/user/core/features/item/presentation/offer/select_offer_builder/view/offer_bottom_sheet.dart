@@ -1628,11 +1628,12 @@ mixin OfferBottomSheetMixin {
                                                       offer.offerProducts.length
                                                   ? null
                                                   : AppConstants.user == null
-                                                  ? () => bottomSheetBuilderContext
-                                                        .push(
-                                                          Routes.registerScreen,
-                                                          extra: true,
-                                                        )
+                                                  ? () {
+                                                    bottomSheetBuilderContext
+                                                      .trackedPush(
+                                                    Routes.registerScreen,
+                                                    extra: true,
+                                                  );}
                                                   : () {
                                                       SelectOfferCubit.get(
                                                         notesBuilderContext,
@@ -1708,7 +1709,7 @@ mixin OfferBottomSheetMixin {
                                 return GestureDetector(
                                   onTap: () {
                                     if (AppConstants.user == null) {
-                                      bottomSheetBuilderContext.push(
+                                      bottomSheetBuilderContext.trackedPush(
                                         Routes.registerScreen,
                                         extra: true,
                                       );

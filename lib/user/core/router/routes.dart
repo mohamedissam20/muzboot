@@ -48,7 +48,7 @@ import '../features/phone_check_and_send_verification/presentation/check_phone/s
 GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 
 class Routes {
-  static const Duration transitionDuration = Duration(milliseconds: 300);
+  static const Duration transitionDuration = Duration(seconds: 5);
   static const String splashScreen = "/splashScreen";
   static const String onBoardingScreen = "/onBoardingScreen";
   static const String registerScreen = "/registerScreen";
@@ -74,6 +74,7 @@ class Routes {
   static Object? nextInitialExtra;
 
   static void resetTo(String location, {Object? extra}) {
+    navTracker.track(location);
     nextInitialLocation = location;
     nextInitialExtra = extra;
     session.value++;
@@ -82,43 +83,22 @@ class Routes {
   static int? _cachedSessionId;
   static GoRouter? _cachedRouter;
 
-  static CustomTransitionPage _page({
-    required GoRouterState state,
-    required Widget child,
-    Offset? slideInBeginOffset,
-    Offset? slideOutEndOffset,
-    bool hasSlideIn = true,
-  }) {
+  static CustomTransitionPage _page({required GoRouterState state, required Widget child, Offset? slideInBeginOffset, Offset? slideOutEndOffset, bool hasSlideIn = true}) {
     return CustomTransitionPage(
       name: state.matchedLocation,
       key: state.pageKey,
       fullscreenDialog: false,
-      transitionDuration: const Duration(milliseconds: 300),
+      transitionDuration: transitionDuration,
       child: child,
       transitionsBuilder: (context, animation, secondaryAnimation, child) {
-        final slideOut =
-            Tween<Offset>(
-                  begin: Offset.zero,
-                  end: slideOutEndOffset ?? const Offset(-1, 0),
-                )
-                .chain(CurveTween(curve: Curves.easeInOut))
-                .animate(secondaryAnimation);
+        final slideOut = Tween<Offset>(begin: Offset.zero, end: slideOutEndOffset ?? const Offset(-1, 0)).chain(CurveTween(curve: Curves.easeInOut)).animate(secondaryAnimation);
 
-        Widget animatedChild = SlideTransition(
-          position: slideOut,
-          child: child,
-        );
+        Widget animatedChild = SlideTransition(position: slideOut, child: child);
 
         if (hasSlideIn) {
-          final slideIn = Tween<Offset>(
-            begin: slideInBeginOffset ?? const Offset(1, 0),
-            end: Offset.zero,
-          ).chain(CurveTween(curve: Curves.easeInOut)).animate(animation);
+          final slideIn = Tween<Offset>(begin: slideInBeginOffset ?? const Offset(1, 0), end: Offset.zero).chain(CurveTween(curve: Curves.easeInOut)).animate(animation);
 
-          animatedChild = SlideTransition(
-            position: slideIn,
-            child: animatedChild,
-          );
+          animatedChild = SlideTransition(position: slideIn, child: animatedChild);
         }
 
         return animatedChild;
@@ -139,16 +119,10 @@ class Routes {
     final initialEx = nextInitialExtra;
     nextInitialExtra = null;
 
-    rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root_$sessionId');
-    final homeBranchKey = GlobalKey<NavigatorState>(
-      debugLabel: 'home_$sessionId',
-    );
-    final favBranchKey = GlobalKey<NavigatorState>(
-      debugLabel: 'fav_$sessionId',
-    );
+    final homeBranchKey = GlobalKey<NavigatorState>();
+    final favBranchKey = GlobalKey<NavigatorState>();
 
     _cachedRouter = GoRouter(
-      observers: [navTracker],
       initialLocation: initialLoc,
       initialExtra: initialEx,
       navigatorKey: rootNavigatorKey,
@@ -156,45 +130,41 @@ class Routes {
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
           path: splashScreen,
+          name: splashScreen,
           pageBuilder: (context, state) => _page(
             state: state,
             hasSlideIn: false,
-            child: BlocProvider(
-              create: (_) => user_di.sl<SplashCubit>()..gettingData(),
-              child: SplashScreen(),
-            ),
+            child: BlocProvider(create: (_) => user_di.sl<SplashCubit>()..gettingData(), child: SplashScreen()),
           ),
         ),
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
           path: onBoardingScreen,
-          pageBuilder: (context, state) =>
-              _page(state: state, child: OnBoardingScreen()),
+          name: onBoardingScreen,
+          pageBuilder: (context, state) => _page(state: state, child: OnBoardingScreen()),
         ),
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
           path: remindMeScreen,
+          name: remindMeScreen,
           pageBuilder: (context, state) => _page(
             state: state,
-            hasSlideIn: false,
-            child: BlocProvider(
-              create: (_) => user_di.sl<RemindMeCubit>()..getUserData(),
-              child: RemindMeScreen(),
-            ),
+            child: BlocProvider(create: (_) => user_di.sl<RemindMeCubit>()..getUserData(), child: RemindMeScreen()),
           ),
         ),
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
           path: registerScreen,
+          name: registerScreen,
           pageBuilder: (context, state) {
             final bool? guestMode = state.extra as bool?;
             final String? goingFrom = navTracker.fromPath;
+
             Offset slideInOffset = const Offset(1, 0);
 
             if (guestMode == true) {
               slideInOffset = const Offset(0, 1);
-            } else if (goingFrom == homeScreen ||
-                goingFrom == favouriteScreen) {
+            } else if (goingFrom == homeScreen || goingFrom == favouriteScreen) {
               slideInOffset = const Offset(-1, 0);
             }
 
@@ -211,14 +181,13 @@ class Routes {
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
           path: checkMailScreen,
+          name: checkMailScreen,
           pageBuilder: (context, state) {
             final model = state.extra as EmailParametersModel;
             return _page(
               state: state,
               child: BlocProvider(
-                create: (_) =>
-                    user_di.sl<CheckMailCubit>()
-                      ..sendMessage(email: model.email),
+                create: (_) => user_di.sl<CheckMailCubit>()..sendMessage(email: model.email),
                 child: CheckMailScreen(emailParametersModel: model),
               ),
             );
@@ -227,13 +196,13 @@ class Routes {
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
           path: checkPhoneScreen,
+          name: checkPhoneScreen,
           pageBuilder: (context, state) {
             final phone = state.extra as String;
             return _page(
               state: state,
               child: BlocProvider(
-                create: (_) =>
-                    user_di.sl<CheckPhoneCubit>()..sendMessage(phone: phone),
+                create: (_) => user_di.sl<CheckPhoneCubit>()..sendMessage(phone: phone),
                 child: CheckPhoneScreen(phone: phone),
               ),
             );
@@ -242,6 +211,7 @@ class Routes {
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
           path: createAccountScreen,
+          name: createAccountScreen,
           pageBuilder: (context, state) {
             final email = state.extra as String;
             return _page(
@@ -256,15 +226,14 @@ class Routes {
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
           path: mapScreen,
+          name: mapScreen,
           pageBuilder: (context, state) {
             final map = state.extra as Map<String, dynamic>;
             final LatLng? initialLocation = map['initialLocation'] as LatLng?;
             return _page(
               state: state,
               child: BlocProvider(
-                create: (_) =>
-                    user_di.sl<GoogleMapsCubit>()
-                      ..onCameraIdle(initialLocation: initialLocation),
+                create: (_) => user_di.sl<GoogleMapsCubit>()..onCameraIdle(initialLocation: initialLocation),
                 child: MapScreen(initialLocation: initialLocation),
               ),
             );
@@ -273,52 +242,43 @@ class Routes {
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
           path: searchPlacesScreen,
+          name: searchPlacesScreen,
           pageBuilder: (context, state) => _page(
             state: state,
-            child: BlocProvider(
-              create: (_) => user_di.sl<SearchLocationCubit>(),
-              child: SearchLocationScreen(),
-            ),
+            child: BlocProvider(create: (_) => user_di.sl<SearchLocationCubit>(), child: SearchLocationScreen()),
           ),
         ),
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
           path: paymentPinScreen,
+          name: paymentPinScreen,
           pageBuilder: (context, state) => _page(
             state: state,
-            child: BlocProvider(
-              create: (_) => user_di.sl<PaymentPinCubit>(),
-              child: PaymentPinScreen(),
-            ),
+            child: BlocProvider(create: (_) => user_di.sl<PaymentPinCubit>(), child: PaymentPinScreen()),
           ),
         ),
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
           path: forgetPasswordScreen,
+          name: forgetPasswordScreen,
           pageBuilder: (context, state) => _page(
             state: state,
-            child: BlocProvider(
-              create: (_) => user_di.sl<ForgetPasswordCubit>(),
-              child: ForgetPasswordScreen(),
-            ),
+            child: BlocProvider(create: (_) => user_di.sl<ForgetPasswordCubit>(), child: ForgetPasswordScreen()),
           ),
         ),
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
           path: resetPasswordScreen,
+          name: resetPasswordScreen,
           pageBuilder: (context, state) {
             final email = state.extra as String;
-            final slideOutEndOffset = navTracker.toPath == registerScreen
-                ? const Offset(0, -1)
-                : const Offset(1, 0);
+            final slideOutEndOffset = navTracker.toPath == registerScreen ? const Offset(0, -1) : const Offset(1, 0);
 
             return _page(
               state: state,
               slideOutEndOffset: slideOutEndOffset,
               child: BlocProvider(
-                create: (_) =>
-                    user_di.sl<ResetPasswordCubit>()
-                      ..sendResetPasswordMessage(email: email),
+                create: (_) => user_di.sl<ResetPasswordCubit>()..sendResetPasswordMessage(email: email),
                 child: ResetPasswordScreen(email: email),
               ),
             );
@@ -331,11 +291,13 @@ class Routes {
             final String? goingTo = navTracker.toPath;
             final String? goingFrom = navTracker.fromPath;
 
+            print(goingTo);
+            print(goingFrom);
+
             Offset slideInBeginOffset = const Offset(1, 0);
             Offset slideOutEndOffset = const Offset(-1, 0);
 
-            if (isGuestMode == true &&
-                (goingTo == registerScreen || goingFrom == registerScreen)) {
+            if (isGuestMode == true && (goingTo == registerScreen)) {
               slideInBeginOffset = Offset.zero;
               slideOutEndOffset = Offset.zero;
             }
@@ -345,9 +307,7 @@ class Routes {
               slideInBeginOffset: slideInBeginOffset,
               slideOutEndOffset: slideOutEndOffset,
               child: BlocProvider(
-                create: (_) =>
-                    user_di.sl<HomeLayoutCubit>()
-                      ..retry(isGuestMode: isGuestMode ?? false),
+                create: (_) => user_di.sl<HomeLayoutCubit>()..retry(isGuestMode: isGuestMode ?? false),
                 child: HomeLayout(navigationShell: navigationShell),
               ),
             );
@@ -358,13 +318,10 @@ class Routes {
               routes: [
                 GoRoute(
                   path: homeScreen,
+                  name: homeScreen,
                   pageBuilder: (context, state) => _page(
                     state: state,
-                    child: BlocProvider(
-                      create: (_) =>
-                          user_di.sl<HomeCubit>()..getHomeScreenData(),
-                      child: HomeScreen(),
-                    ),
+                    child: BlocProvider(create: (_) => user_di.sl<HomeCubit>()..getHomeScreenData(), child: HomeScreen()),
                   ),
                 ),
               ],
@@ -374,13 +331,10 @@ class Routes {
               routes: [
                 GoRoute(
                   path: favouriteScreen,
+                  name: favouriteScreen,
                   pageBuilder: (context, state) => _page(
                     state: state,
-                    child: BlocProvider(
-                      create: (_) =>
-                          user_di.sl<FavoriteCubit>()..getLikedItems(),
-                      child: FavoritesScreen(),
-                    ),
+                    child: BlocProvider(create: (_) => user_di.sl<FavoriteCubit>()..getLikedItems(), child: FavoritesScreen()),
                   ),
                 ),
               ],
@@ -390,25 +344,27 @@ class Routes {
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
           path: editProfileScreen,
+          name: editProfileScreen,
           pageBuilder: (context, state) => _page(
             state: state,
-            child: BlocProvider(
-              create: (_) => user_di.sl<EditProfileCubit>()..start(),
-              child: EditProfileScreen(),
-            ),
+            child: BlocProvider(create: (_) => user_di.sl<EditProfileCubit>()..start(), child: EditProfileScreen()),
           ),
         ),
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
           path: brandsScreen,
+          name: brandsScreen,
           pageBuilder: (context, state) {
+            final String? goingTo = navTracker.toPath;
+            final String? goingFrom = navTracker.fromPath;
+
+            print(goingTo);
+            print(goingFrom);
             final partitionEntity = state.extra as PartitionEntity;
             return _page(
               state: state,
               child: BlocProvider(
-                create: (_) =>
-                    user_di.sl<BrandsCubit>()
-                      ..getBrands(partitionEntity: partitionEntity),
+                create: (_) => user_di.sl<BrandsCubit>()..getBrands(partitionEntity: partitionEntity),
                 child: UserBrandsScreen(partitionEntity: partitionEntity),
               ),
             );
@@ -417,17 +373,16 @@ class Routes {
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
           path: brandItemsScreen,
+          name: brandItemsScreen,
           pageBuilder: (context, state) {
             final entity = state.extra as ItemsScreenParametersEntity;
             final bool isGuestMode = AppConstants.user == null;
             final String? goingTo = navTracker.toPath;
-            final String? goingFrom = navTracker.fromPath;
 
             Offset slideInBeginOffset = const Offset(1, 0);
             Offset slideOutEndOffset = const Offset(-1, 0);
 
-            if (isGuestMode &&
-                (goingTo == registerScreen || goingFrom == registerScreen)) {
+            if (isGuestMode && (goingTo == registerScreen)) {
               slideInBeginOffset = Offset.zero;
               slideOutEndOffset = Offset.zero;
             }
@@ -437,11 +392,7 @@ class Routes {
               slideInBeginOffset: slideInBeginOffset,
               slideOutEndOffset: slideOutEndOffset,
               child: BlocProvider(
-                create: (_) => user_di.sl<BrandItemsCubit>()
-                  ..getCategories(
-                    partitionId: entity.partitionId,
-                    brandEntity: entity.brandEntity,
-                  ),
+                create: (_) => user_di.sl<BrandItemsCubit>()..getCategories(partitionId: entity.partitionId, brandEntity: entity.brandEntity),
                 child: BrandItemsScreen(itemsScreenParametersEntity: entity),
               ),
             );
@@ -450,12 +401,10 @@ class Routes {
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
           path: cartScreen,
+          name: cartScreen,
           pageBuilder: (context, state) => _page(
             state: state,
-            child: BlocProvider(
-              create: (_) => user_di.sl<CartCubit>()..start(),
-              child: CartScreen(),
-            ),
+            child: BlocProvider(create: (_) => user_di.sl<CartCubit>()..start(), child: CartScreen()),
           ),
         ),
       ],
@@ -465,38 +414,31 @@ class Routes {
   }
 }
 
-class NavTracker extends NavigatorObserver {
+class NavTracker {
   String? fromPath;
   String? toPath;
 
-  void _setPaths(String? from, String? to) {
-    fromPath = from;
-    toPath = to;
-  }
-
-  @override
-  void didPush(Route route, Route? previousRoute) {
-    _setPaths(previousRoute?.settings.name, route.settings.name);
-    super.didPush(route, previousRoute);
-  }
-
-  @override
-  void didPop(Route route, Route? previousRoute) {
-    _setPaths(route.settings.name, previousRoute?.settings.name);
-    super.didPop(route, previousRoute);
-  }
-
-  @override
-  void didReplace({Route? newRoute, Route? oldRoute}) {
-    _setPaths(oldRoute?.settings.name, newRoute?.settings.name);
-    super.didReplace(newRoute: newRoute, oldRoute: oldRoute);
-  }
-
-  @override
-  void didRemove(Route route, Route? previousRoute) {
-    _setPaths(route.settings.name, previousRoute?.settings.name);
-    super.didRemove(route, previousRoute);
+  void track(String nextPath) {
+    fromPath = toPath;
+    toPath = nextPath;
   }
 }
 
-final NavTracker navTracker = NavTracker();
+final navTracker = NavTracker();
+
+extension NavigationExtension on BuildContext {
+  void trackedGo(String path, {Object? extra}) {
+    navTracker.track(path);
+    GoRouter.of(this).go(path, extra: extra);
+  }
+
+  void trackedReplace(String path, {Object? extra}) {
+    navTracker.track(path);
+    GoRouter.of(this).replace(path, extra: extra);
+  }
+
+  Future<T?> trackedPush<T>(String path, {Object? extra}) {
+    navTracker.track(path);
+    return GoRouter.of(this).push<T>(path, extra: extra);
+  }
+}

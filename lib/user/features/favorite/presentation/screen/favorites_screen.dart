@@ -56,7 +56,7 @@ class FavoritesScreen extends StatelessWidget {
                   SharedButton(
                     text: "Join us",
                     func: () {
-                      navigationContext.push(
+                      navigationContext.trackedPush(
                         Routes.registerScreen,
                         extra: true,
                       );

@@ -6,8 +6,8 @@ import 'package:shopping/user/features/authentication/register/presentation/cont
 
 import '../../../../../../core/features/email_check_and_send_verification/presentation/email_form_field_with_verification_button/views/email_form_field_with_verification_button.dart';
 
-class SignupButton extends StatelessWidget {
-  const SignupButton({super.key});
+class SignupFieldAndButton extends StatelessWidget {
+  const SignupFieldAndButton({super.key});
 
   @override
   Widget build(BuildContext context) {
