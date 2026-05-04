@@ -287,14 +287,15 @@ class Routes {
         StatefulShellRoute.indexedStack(
           parentNavigatorKey: rootNavigatorKey,
           pageBuilder: (context, state, navigationShell) {
-            final bool? isGuestMode = state.extra as bool?;
+            final bool isGuestMode = AppConstants.user == null;
             final String? goingTo = navTracker.toPath;
-
+            final String? comingFrom = navTracker.fromPath;
 
             Offset slideInBeginOffset = const Offset(1, 0);
             Offset slideOutEndOffset = const Offset(-1, 0);
 
-            if (isGuestMode == true && (goingTo == registerScreen)) {
+
+            if (isGuestMode == true && (goingTo == registerScreen || comingFrom == registerScreen)) {
               slideInBeginOffset = Offset.zero;
               slideOutEndOffset = Offset.zero;
             }
@@ -304,7 +305,7 @@ class Routes {
               slideInBeginOffset: slideInBeginOffset,
               slideOutEndOffset: slideOutEndOffset,
               child: BlocProvider(
-                create: (_) => user_di.sl<HomeLayoutCubit>()..retry(isGuestMode: isGuestMode ?? false),
+                create: (_) => user_di.sl<HomeLayoutCubit>()..retry(isGuestMode: isGuestMode),
                 child: HomeLayout(navigationShell: navigationShell),
               ),
             );
