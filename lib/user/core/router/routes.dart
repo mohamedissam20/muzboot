@@ -289,10 +289,7 @@ class Routes {
           pageBuilder: (context, state, navigationShell) {
             final bool? isGuestMode = state.extra as bool?;
             final String? goingTo = navTracker.toPath;
-            final String? goingFrom = navTracker.fromPath;
 
-            print(goingTo);
-            print(goingFrom);
 
             Offset slideInBeginOffset = const Offset(1, 0);
             Offset slideOutEndOffset = const Offset(-1, 0);
@@ -355,11 +352,6 @@ class Routes {
           path: brandsScreen,
           name: brandsScreen,
           pageBuilder: (context, state) {
-            final String? goingTo = navTracker.toPath;
-            final String? goingFrom = navTracker.fromPath;
-
-            print(goingTo);
-            print(goingFrom);
             final partitionEntity = state.extra as PartitionEntity;
             return _page(
               state: state,
@@ -422,6 +414,13 @@ class NavTracker {
     fromPath = toPath;
     toPath = nextPath;
   }
+
+  void trackPop() {
+    final previous = fromPath;
+
+    fromPath = toPath;
+    toPath = previous;
+  }
 }
 
 final navTracker = NavTracker();
@@ -439,6 +438,9 @@ extension NavigationExtension on BuildContext {
 
   Future<T?> trackedPush<T>(String path, {Object? extra}) {
     navTracker.track(path);
-    return GoRouter.of(this).push<T>(path, extra: extra);
+    return GoRouter.of(this).push<T>(path, extra: extra).then((value) {
+      navTracker.trackPop();
+      return value;
+    });
   }
 }
