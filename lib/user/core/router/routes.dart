@@ -122,6 +122,8 @@ class Routes {
     final homeBranchKey = GlobalKey<NavigatorState>();
     final favBranchKey = GlobalKey<NavigatorState>();
 
+    navTracker.track(initialLoc);
+
     _cachedRouter = GoRouter(
       initialLocation: initialLoc,
       initialExtra: initialEx,
