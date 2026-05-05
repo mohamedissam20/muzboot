@@ -189,11 +189,14 @@ class Routes {
           name: registerScreen,
           pageBuilder: (context, state) {
             final bool? guestMode = state.extra as bool?;
+            final String? goingFrom = navTracker.fromPath;
 
             Offset slideInOffset = const Offset(1, 0);
 
             if (guestMode == true) {
               slideInOffset = const Offset(0, 1);
+            } else if (goingFrom == resetPasswordScreen) {
+              slideInOffset = const Offset(-1, 0);
             }
 
             return _page(
