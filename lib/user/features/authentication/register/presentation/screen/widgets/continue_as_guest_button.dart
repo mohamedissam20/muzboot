@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:go_router/go_router.dart';
 import 'package:shopping/user/features/authentication/register/presentation/controller/register_cubit.dart';
 import 'package:shopping/user/features/authentication/register/presentation/controller/register_states.dart';
 
@@ -28,18 +27,29 @@ class ContinueAsGuestButton extends StatelessWidget {
                         context.trackedGo(Routes.homeScreen);
                       },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: ColorManager.themeSameColor(context: context),
+                  backgroundColor: ColorManager.themeSameColor(
+                    context: context,
+                  ),
                   disabledBackgroundColor: ColorManager.grey(context: context),
-                  minimumSize: Size.fromHeight(AppConstants.formFieldsAndButtonsHeight),
+                  minimumSize: Size.fromHeight(
+                    AppConstants.formFieldsAndButtonsHeight,
+                  ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10.r),
-                    side: BorderSide(color: ColorManager.themeReverseColor(context: context), width: 1),
+                    side: BorderSide(
+                      color: ColorManager.themeReverseColor(context: context),
+                      width: 1,
+                    ),
                   ),
                   elevation: 3,
                 ),
                 child: Text(
                   "Continue as guest",
-                  style: TextStyles.font14Bold(context: context).copyWith(color: startLoading ? Colors.black : ColorManager.themeReverseColor(context: context)),
+                  style: TextStyles.font14Bold(context: context).copyWith(
+                    color: startLoading
+                        ? Colors.black
+                        : ColorManager.themeReverseColor(context: context),
+                  ),
                 ),
               ),
             ),

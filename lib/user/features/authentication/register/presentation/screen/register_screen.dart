@@ -27,7 +27,10 @@ class RegisterScreen extends StatelessWidget {
       listener: (BuildContext listenerContext, RegisterStates state) {
         if (state is NavigateToHomeScreen) {
           if (AppConstants.user != null) {
-            Routes.resetTo(Routes.homeScreen);
+            Routes.resetTo(
+              Routes.homeScreen,
+              fromPath: Routes.createAccountScreen,
+            );
           }
         }
       },
@@ -35,7 +38,10 @@ class RegisterScreen extends StatelessWidget {
         appBar: AppBar(
           leading: SizedBox.shrink(),
           title: const AppBarTitle(),
-          actions: cancelButtonIfGuestMode(isGuestMode: isGuestMode, navigationContext: navigationContext),
+          actions: cancelButtonIfGuestMode(
+            isGuestMode: isGuestMode,
+            navigationContext: navigationContext,
+          ),
         ),
         body: DefaultTabController(
           initialIndex: 0,
@@ -55,9 +61,12 @@ class RegisterScreen extends StatelessWidget {
                     builder: (context, selectedIndex) {
                       final List<Widget> tabSections = [
                         const SignInView(),
-                        SignUpView(isGuestMode: isGuestMode,),
+                        SignUpView(isGuestMode: isGuestMode),
                       ];
-                      return IndexedStack(index: selectedIndex, children: tabSections);
+                      return IndexedStack(
+                        index: selectedIndex,
+                        children: tabSections,
+                      );
                     },
                   ),
                 ],

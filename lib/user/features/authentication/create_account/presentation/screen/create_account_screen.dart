@@ -4,7 +4,6 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:go_router/go_router.dart';
 import 'package:shopping/user/core/components/back_screen.dart';
 import 'package:shopping/user/core/components/drop_down_menu.dart';
 import 'package:shopping/user/core/components/if_text_big_then_slide.dart';
@@ -41,7 +40,10 @@ class CreateAccountScreen extends StatelessWidget {
           (BuildContext listenerContext, CreateAccountStates state) async {
             if (state is SuccessCreation) {
               if (AppConstants.user != null) {
-                Routes.resetTo(Routes.paymentPinScreen);
+                Routes.resetTo(
+                  Routes.paymentPinScreen,
+                  fromPath: Routes.createAccountScreen,
+                );
               }
             }
           },
