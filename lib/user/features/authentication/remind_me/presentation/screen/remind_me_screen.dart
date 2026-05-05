@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:go_router/go_router.dart';
 import 'package:shopping/user/core/utils/color_manager.dart';
 import 'package:shopping/user/core/utils/text_styles.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
@@ -121,7 +120,9 @@ class RemindMeScreen extends StatelessWidget {
                                     key: AppConstants.cacheHelper.isLoggedIn,
                                     value: true,
                                   );
-                                  navigationContext.trackedGo(Routes.homeScreen);
+                                  navigationContext.trackedGo(
+                                    Routes.homeScreen,
+                                  );
                                 },
                                 child: Container(
                                   height: 80.h,
@@ -215,7 +216,11 @@ class RemindMeScreen extends StatelessWidget {
                                     likes: [],
                                   ),
                                 );
-                                navigationContext.trackedGo(Routes.registerScreen);
+                                // to make logout animation not working because it will make comeFrom != null
+                                navTracker.toPath = Routes.remindMeScreen;
+                                navigationContext.trackedGo(
+                                  Routes.registerScreen,
+                                );
                               },
                       ),
                     ],

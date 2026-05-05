@@ -48,8 +48,9 @@ import '../features/phone_check_and_send_verification/presentation/check_phone/s
 GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 
 class Routes {
-  static const String tempToHandleReturnFromSlideUpJoinUsAnimation =
-      "tempToHandleReturnFromSlideUpJoinUsAnimation";
+  static const String
+  specialCaseTempStringToHandleReturnFromSlideUpJoinUsAnimation =
+      "specialCaseTempStringToHandleReturnFromSlideUpJoinUsAnimation";
 
   static const Duration transitionDuration = Duration(seconds: 5);
   static const String splashScreen = "/splashScreen";
@@ -76,9 +77,7 @@ class Routes {
   static String nextInitialLocation = splashScreen;
   static Object? nextInitialExtra;
 
-  static void resetTo(String location, {Object? extra, String? fromPath}) {
-    // if fromPath is null, it means will not performe any navigation animation
-    navTracker.fromPath = fromPath;
+  static void resetTo(String location, {Object? extra}) {
     navTracker.toPath = location;
     nextInitialLocation = location;
     nextInitialExtra = extra;
@@ -87,6 +86,97 @@ class Routes {
 
   static int? _cachedSessionId;
   static GoRouter? _cachedRouter;
+
+  static bool _freezeRegisterBackgroundScreenWhileJoinUs({
+    required bool isGuestMode,
+    required String? comingFrom,
+    required String? goingTo,
+  }) {
+    final bool ifGuestMode = isGuestMode == true;
+
+    final List<String> authScreensWhichCanMoveFromItToRegisterScreen = [
+      splashScreen,
+      checkMailScreen,
+      createAccountScreen,
+      forgetPasswordScreen,
+      resetPasswordScreen,
+      remindMeScreen,
+    ];
+
+    final bool ifNotComingFromAuthScreens =
+        !authScreensWhichCanMoveFromItToRegisterScreen.contains(comingFrom);
+
+    final bool ifNotLogoutOperation = comingFrom != null;
+
+    final bool ifPressJoinUs =
+        goingTo == registerScreen ||
+        comingFrom ==
+            "$registerScreen${Routes.specialCaseTempStringToHandleReturnFromSlideUpJoinUsAnimation}";
+
+    // I want to make the register screen comes from the bottom and the behind screen becomes fixed thats why I did that bool
+    return ifGuestMode &&
+        ifNotComingFromAuthScreens &&
+        ifNotLogoutOperation &&
+        ifPressJoinUs;
+  }
+
+  static void _handleTheCaseWhenTheUserIsGuestAndPressJoinUsButton({
+    required bool isGuestMode,
+    required String? comingFrom,
+    required String? goingTo,
+    required Function(Offset?) slideInBeginOffset,
+    required Function(Offset?) slideOutEndOffset,
+  }) {
+    final bool freezeRegisterBackgroundScreenWhileJoinUs =
+        _freezeRegisterBackgroundScreenWhileJoinUs(
+          isGuestMode: isGuestMode,
+          comingFrom: comingFrom,
+          goingTo: goingTo,
+        );
+
+    if (freezeRegisterBackgroundScreenWhileJoinUs) {
+      slideInBeginOffset(Offset.zero);
+      slideOutEndOffset(Offset.zero);
+    }
+  }
+
+  static void _handleTheCaseWhenComeFromResetPasswordScreenToRegisterScreen({
+    required String? comingFrom,
+    required String? goingTo,
+    required Function(Offset?) slideInBeginOffset,
+    required Function(Offset?) slideOutEndOffset,
+  }) {
+    if (comingFrom == resetPasswordScreen && goingTo == registerScreen) {
+      slideInBeginOffset(const Offset(-1, 0));
+      slideOutEndOffset(const Offset(1, 0));
+    }
+  }
+
+  static void _handleSpecialAnimationsWhichDoseNotNeedExtraParams({
+    required String? goingTo,
+    required String? comingFrom,
+    required Function(Offset?) slideInBeginOffset,
+    required Function(Offset?) slideOutEndOffset,
+  }) {
+    final bool isGuestMode = AppConstants.user == null;
+
+    // handle the case when the user is guest and press join us button
+    _handleTheCaseWhenTheUserIsGuestAndPressJoinUsButton(
+      isGuestMode: isGuestMode,
+      comingFrom: comingFrom,
+      goingTo: goingTo,
+      slideInBeginOffset: slideInBeginOffset,
+      slideOutEndOffset: slideOutEndOffset,
+    );
+
+    // handle the case when come from reset password screen to register screen
+    _handleTheCaseWhenComeFromResetPasswordScreenToRegisterScreen(
+      comingFrom: comingFrom,
+      goingTo: goingTo,
+      slideInBeginOffset: slideInBeginOffset,
+      slideOutEndOffset: slideOutEndOffset,
+    );
+  }
 
   static CustomTransitionPage _page({
     required GoRouterState state,
@@ -101,10 +191,32 @@ class Routes {
       transitionDuration: transitionDuration,
       child: child,
       transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        final String? goingTo = navTracker.toPath;
+        final String? comingFrom = navTracker.fromPath;
+
+        if (slideInBeginOffset == null && slideOutEndOffset == null) {
+          _handleSpecialAnimationsWhichDoseNotNeedExtraParams(
+            comingFrom: comingFrom,
+            goingTo: goingTo,
+            slideInBeginOffset: (Offset? offset) {
+              slideInBeginOffset = offset;
+            },
+            slideOutEndOffset: (Offset? offset) {
+              slideOutEndOffset = offset;
+            },
+          );
+        }
+
+        final bool logout =
+            (comingFrom == null &&
+            (goingTo == registerScreen || goingTo == remindMeScreen));
+
         final slideOut =
             Tween<Offset>(
                   begin: Offset.zero,
-                  end: slideOutEndOffset ?? const Offset(-1, 0),
+                  end:
+                      slideOutEndOffset ??
+                      (logout ? Offset(1, 0) : const Offset(-1, 0)),
                 )
                 .chain(CurveTween(curve: Curves.easeInOut))
                 .animate(secondaryAnimation);
@@ -114,18 +226,17 @@ class Routes {
           child: child,
         );
 
-        if (navTracker.fromPath != null) {
-          final slideIn = Tween<Offset>(
-            begin: slideInBeginOffset ?? const Offset(1, 0),
-            end: Offset.zero,
-          ).chain(CurveTween(curve: Curves.easeInOut)).animate(animation);
+        final slideIn = Tween<Offset>(
+          begin:
+              slideInBeginOffset ??
+              (logout ? Offset(-1, 0) : const Offset(1, 0)),
+          end: Offset.zero,
+        ).chain(CurveTween(curve: Curves.easeInOut)).animate(animation);
 
-          animatedChild = SlideTransition(
-            position: slideIn,
-            child: animatedChild,
-          );
-        }
-
+        animatedChild = SlideTransition(
+          position: slideIn,
+          child: animatedChild,
+        );
         return animatedChild;
       },
     );
@@ -189,14 +300,11 @@ class Routes {
           name: registerScreen,
           pageBuilder: (context, state) {
             final bool? guestMode = state.extra as bool?;
-            final String? goingFrom = navTracker.fromPath;
 
-            Offset slideInOffset = const Offset(1, 0);
+            Offset? slideInOffset;
 
             if (guestMode == true) {
               slideInOffset = const Offset(0, 1);
-            } else if (goingFrom == resetPasswordScreen) {
-              slideInOffset = const Offset(-1, 0);
             }
 
             return _page(
@@ -317,13 +425,8 @@ class Routes {
           name: resetPasswordScreen,
           pageBuilder: (context, state) {
             final email = state.extra as String;
-            final slideOutEndOffset = navTracker.toPath == registerScreen
-                ? const Offset(0, -1)
-                : const Offset(1, 0);
-
             return _page(
               state: state,
-              slideOutEndOffset: slideOutEndOffset,
               child: BlocProvider(
                 create: (_) =>
                     user_di.sl<ResetPasswordCubit>()
@@ -337,24 +440,8 @@ class Routes {
           parentNavigatorKey: rootNavigatorKey,
           pageBuilder: (context, state, navigationShell) {
             final bool isGuestMode = AppConstants.user == null;
-            final String? goingTo = navTracker.toPath;
-            final String? comingFrom = navTracker.fromPath;
-
-            Offset slideInBeginOffset = const Offset(1, 0);
-            Offset slideOutEndOffset = const Offset(-1, 0);
-
-            if (isGuestMode == true &&
-                (goingTo == registerScreen ||
-                    comingFrom ==
-                        "$registerScreen${Routes.tempToHandleReturnFromSlideUpJoinUsAnimation}")) {
-              slideInBeginOffset = Offset.zero;
-              slideOutEndOffset = Offset.zero;
-            }
-
             return _page(
               state: state,
-              slideInBeginOffset: slideInBeginOffset,
-              slideOutEndOffset: slideOutEndOffset,
               child: BlocProvider(
                 create: (_) =>
                     user_di.sl<HomeLayoutCubit>()
@@ -435,25 +522,8 @@ class Routes {
           name: brandItemsScreen,
           pageBuilder: (context, state) {
             final entity = state.extra as ItemsScreenParametersEntity;
-            final bool isGuestMode = AppConstants.user == null;
-            final String? goingTo = navTracker.toPath;
-            final String? comingFrom = navTracker.fromPath;
-
-            Offset slideInBeginOffset = const Offset(1, 0);
-            Offset slideOutEndOffset = const Offset(-1, 0);
-
-            if (isGuestMode == true &&
-                (goingTo == registerScreen ||
-                    comingFrom ==
-                        "$registerScreen${Routes.tempToHandleReturnFromSlideUpJoinUsAnimation}")) {
-              slideInBeginOffset = Offset.zero;
-              slideOutEndOffset = Offset.zero;
-            }
-
             return _page(
               state: state,
-              slideInBeginOffset: slideInBeginOffset,
-              slideOutEndOffset: slideOutEndOffset,
               child: BlocProvider(
                 create: (_) => user_di.sl<BrandItemsCubit>()
                   ..getCategories(
@@ -496,9 +566,10 @@ class NavTracker {
   void trackPop() {
     String? previous = fromPath;
 
+    // to know if return to join us screen (from register suggestion)
     if (toPath == Routes.registerScreen) {
       toPath =
-          "${Routes.registerScreen}${Routes.tempToHandleReturnFromSlideUpJoinUsAnimation}";
+          "${Routes.registerScreen}${Routes.specialCaseTempStringToHandleReturnFromSlideUpJoinUsAnimation}";
     }
 
     fromPath = toPath;
