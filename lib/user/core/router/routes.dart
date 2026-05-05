@@ -53,6 +53,7 @@ class Routes {
       "specialCaseTempStringToHandleReturnFromSlideUpJoinUsAnimation";
 
   static const Duration transitionDuration = Duration(seconds: 5);
+
   static const String splashScreen = "/splashScreen";
   static const String onBoardingScreen = "/onBoardingScreen";
   static const String registerScreen = "/registerScreen";
@@ -207,6 +208,7 @@ class Routes {
           );
         }
 
+        // handle the case when user log out (Special case)
         final bool logout =
             (comingFrom == null &&
             (goingTo == registerScreen || goingTo == remindMeScreen));
