@@ -2,14 +2,14 @@ import 'package:conditional_builder_null_safety/conditional_builder_null_safety.
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:go_router/go_router.dart';
+import 'package:shopping/user/core/components/back_screen.dart';
+import 'package:shopping/user/core/features/email_check_and_send_verification/presentation/email_form_field_with_verification_button/views/email_form_field_with_verification_button.dart';
 import 'package:shopping/user/core/utils/color_manager.dart';
 import 'package:shopping/user/core/router/routes.dart';
+import 'package:shopping/user/core/utils/handle_back.dart';
 import 'package:shopping/user/features/authentication/widgets.dart';
 
-import '../../../../core/components/shared_button.dart';
 import '../../../../core/features/email_check_and_send_verification/presentation/check_email/screen/check_mail_screen.dart';
-import '../../../../core/text_form_fields/conditional_email_form_field/conditional_email_form_field.dart';
 import '../controller/forget_password_cubit.dart';
 import '../controller/forget_password_states.dart';
 
@@ -18,9 +18,6 @@ class ForgetPasswordScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext navigationContext) {
-    final ForgetPasswordCubit cubit = navigationContext
-        .read<ForgetPasswordCubit>();
-
     return BlocListener<ForgetPasswordCubit, ForgetPasswordStates>(
       listener: (BuildContext listenerContext, ForgetPasswordStates state) {
         if (state is SuccessfulState) {
@@ -36,20 +33,19 @@ class ForgetPasswordScreen extends StatelessWidget {
       child: BlocSelector<ForgetPasswordCubit, ForgetPasswordStates, bool>(
         selector: (ForgetPasswordStates state) => state.startLoading,
         builder: (BuildContext selectorContext, bool startLoading) {
-          return WillPopScope(
-            onWillPop: startLoading
-                ? () async => false
-                : () async {
-                    navigationContext.pop();
-                    return false;
-                  },
+          return BackScreen(
+            showBackDialog: true,
+            blockBackWhileLoading: startLoading,
             child: Scaffold(
               appBar: AppBar(
                 leading: IconButton(
                   onPressed: startLoading
                       ? null
-                      : () {
-                          navigationContext.pop();
+                      : () async {
+                          await handleBack(
+                            navigationContext: selectorContext,
+                            showBackDialog: true,
+                          );
                         },
                   padding: EdgeInsetsDirectional.zero,
                   icon: Icon(
@@ -92,22 +88,7 @@ class ForgetPasswordScreen extends StatelessWidget {
                                 "Enter the email associated with your account and we will send code verification to your email",
                           ),
                           SizedBox(height: 16.h),
-                          ConditionalEmailFormField(
-                            cubit: cubit.emailCubit,
-                            isEnabled: !startLoading,
-                            labelText: "Email",
-                            isEmailMustBeExists: true,
-                          ),
-                          SizedBox(height: 16.h),
-                          SharedButton(
-                            text: "send",
-                            func: startLoading
-                                ? null
-                                : () {
-                                    FocusScope.of(selectorContext).unfocus();
-                                    cubit.check();
-                                  },
-                          ),
+                          const ForgetPasswordFieldAndButton(),
                         ],
                       ),
                     ],
@@ -118,6 +99,26 @@ class ForgetPasswordScreen extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+
+class ForgetPasswordFieldAndButton extends StatelessWidget {
+  const ForgetPasswordFieldAndButton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final ForgetPasswordCubit cubit = context.read<ForgetPasswordCubit>();
+    return BlocSelector<ForgetPasswordCubit,ForgetPasswordStates,bool>(
+      selector: (ForgetPasswordStates state) => state.startLoading,
+      builder: (_, bool startLoading) {
+        return EmailFormFieldWithVerificationButton(
+            cubit: cubit.emailCubit,
+            isEmailMustBeExists: true,
+            isStartLoadingPage: startLoading,
+          );
+      }
     );
   }
 }

@@ -89,7 +89,7 @@ class EmailFormFieldWithVerificationButton extends StatelessWidget {
                                             state.emailVerificationStatus !=
                                                 EmailVerificationStatus
                                                     .verifying && !isStartLoadingPage,
-                                        isEmailMustBeExists: false,
+                                        isEmailMustBeExists: isEmailMustBeExists,
                                       ),
                                     ],
                                   ),
