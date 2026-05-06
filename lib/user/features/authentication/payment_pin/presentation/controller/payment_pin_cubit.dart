@@ -30,6 +30,11 @@ class PaymentPinCubit extends Cubit<PaymentPinStates> {
   }
 
   Future<void> createUserPinCaller({required String? pin}) async {
+    if (pin == null) {
+      emit(SuccessfulState(previousState: state));
+      return;
+    }
+
     emit(state.copyWith(startLoading: true));
 
     cancelToken = CancelToken();
