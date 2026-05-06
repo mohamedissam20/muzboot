@@ -132,6 +132,98 @@ Future<bool?> showAppDialog({
   );
 }
 
+Future<void> showAppJustOkDialog({
+  required BuildContext context,
+  required String title,
+  required String content,
+  String okText = "OK",
+  bool barrierDismissible = false,
+  DialogType type = DialogType.info,
+}) async {
+  return showDialog<void>(
+    context: context,
+    barrierDismissible: barrierDismissible,
+    builder: (BuildContext dialogContext) {
+      return Dialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24.r),
+        ),
+        elevation: 0,
+        backgroundColor: Colors.transparent,
+        child: Container(
+          padding: EdgeInsets.all(24.r),
+          decoration: BoxDecoration(
+            color: ColorManager.themeSameColor(context: dialogContext),
+            borderRadius: BorderRadius.circular(24.r),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.1),
+                blurRadius: 20,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: EdgeInsets.all(16.r),
+                decoration: BoxDecoration(
+                  color: _getDialogColor(
+                    type,
+                    dialogContext,
+                  ).withValues(alpha: 0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  _getDialogIcon(type),
+                  color: _getDialogColor(type, dialogContext),
+                  size: 32.r,
+                ),
+              ),
+              SizedBox(height: 20.h),
+              Text(
+                title,
+                style: TextStyles.font20Bold(context: dialogContext),
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: 12.h),
+              Text(
+                content,
+                style: TextStyles.font14Regular(
+                  context: dialogContext,
+                ).copyWith(color: ColorManager.grey(context: dialogContext)),
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: 24.h),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () => Navigator.pop(dialogContext),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: _getDialogColor(type, dialogContext),
+                    padding: EdgeInsets.symmetric(vertical: 12.h),
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12.r),
+                    ),
+                  ),
+                  child: Text(
+                    okText,
+                    style: TextStyles.font14Bold(
+                      context: dialogContext,
+                    ).copyWith(color: Colors.white),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
 Future<AppDialogAction?> showAppMultiActionDialog({
   required BuildContext context,
   required String title,
