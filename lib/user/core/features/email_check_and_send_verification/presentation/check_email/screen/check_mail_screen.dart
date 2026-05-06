@@ -1,18 +1,10 @@
-import 'package:conditional_builder_null_safety/conditional_builder_null_safety.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_otp_text_field/flutter_otp_text_field.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
-import 'package:shopping/user/core/components/back_screen.dart';
-import 'package:shopping/user/core/utils/color_manager.dart';
-import 'package:shopping/user/core/utils/text_styles.dart';
-import 'package:shopping/user/core/components/shared_button.dart';
-import 'package:shopping/user/features/authentication/widgets.dart';
+import 'package:shopping/user/core/components/verification_screen_body.dart';
 
-import '../../../../../utils/handle_back.dart';
 import '../../../../../router/routes.dart';
 import '../controller/check_email_cubit.dart';
 import '../controller/check_email_states.dart';
@@ -58,182 +50,37 @@ class CheckMailScreen extends StatelessWidget {
           navigationContext.pop();
         }
       },
-      child: BlocSelector<CheckMailCubit, CheckMailStates, bool>(
-        selector: (state) => state.startLoading,
-        builder: (BuildContext selectorContext, bool startLoading) {
-          return BackScreen(
-            showBackDialog: true,
-            blockBackWhileLoading: startLoading,
-            child: Scaffold(
-              appBar: AppBar(
-                leading: IconButton(
-                  onPressed: startLoading
-                      ? null
-                      : () async {
-                          await handleBack(
-                            showBackDialog: true,
-                            navigationContext: navigationContext,
-                          );
-                        },
-                  padding: EdgeInsetsDirectional.zero,
-                  icon: Icon(
-                    Icons.arrow_back_ios,
-                    size: 24.r,
-                    color: startLoading
-                        ? ColorManager.grey(context: selectorContext)
-                        : ColorManager.themeReverseColor(
-                            context: selectorContext,
-                          ),
-                  ),
-                ),
-                title: Text("Check Mail"),
-              ),
-              body: SingleChildScrollView(
-                child: Padding(
-                  padding: EdgeInsets.all(8.0.r),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      ConditionalBuilder(
-                        condition: startLoading,
-                        builder: (_) => const LinearProgressIndicator(),
-                        fallback: (_) => const SizedBox.shrink(),
-                      ),
-                      Column(
-                        children: [
-                          AuthenticationWidgets.logo(
-                            lottieName: 'emailVerificationLottie',
-                          ),
-                          AuthenticationWidgets.title(
-                            context: selectorContext,
-                            text: "Verify Email",
-                          ),
-                          AuthenticationWidgets.body(
-                            context: selectorContext,
-                            text:
-                                "We have sent code verification to ${emailParametersModel.email}",
-                          ),
-                          Row(
-                            children: [
-                              GestureDetector(
-                                onTap: startLoading
-                                    ? null
-                                    : () async {
-                                        await handleBack(
-                                          showBackDialog: true,
-                                          navigationContext: navigationContext,
-                                        );
-                                      },
-                                child: Text(
-                                  textAlign: TextAlign.start,
-                                  "Change Email ?",
-                                  style: TextStyles.font17Regular(
-                                    context: selectorContext,
-                                  ).copyWith(color: Colors.green),
-                                ),
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: 16.h),
-                          OtpTextField(
-                            clearText: cubit.clearText,
-                            enabled: !startLoading,
-                            numberOfFields: 6,
-                            borderColor: Colors.grey,
-                            disabledBorderColor: Colors.grey,
-                            enabledBorderColor: Colors.grey,
-                            focusedBorderColor: Colors.green,
-                            borderWidth: 1,
-                            fieldWidth: 46.r,
-                            fieldHeight: 50.r,
-                            borderRadius: BorderRadius.circular(10.r),
-                            textStyle: TextStyles.font14Regular(
-                              context: selectorContext,
-                            ),
-                            showFieldAsBox: true,
-                            inputFormatters: [
-                              // FilteringTextInputFormatter.digitsOnly,
-                            ],
-                            onCodeChanged: (value) {
-                              if (cubit.clearText) {
-                                cubit.clearText = false;
-                              }
-                              if (value.isEmpty) {
-                                cubit.myCode = null;
-                                cubit.enableOrDisableContinueButton(false);
-                              }
-                            },
-                            onSubmit: (code) {
-                              cubit.myCode = code;
-                              cubit.enableOrDisableContinueButton(true);
-                            },
-                          ),
-                          SizedBox(height: 16.h),
-                          Row(
-                            children: [
-                              Expanded(
-                                child:
-                                    BlocSelector<
-                                      CheckMailCubit,
-                                      CheckMailStates,
-                                      bool
-                                    >(
-                                      selector: (state) =>
-                                          state.activeContinueButton,
-                                      builder:
-                                          (
-                                            BuildContext continueButtonContext,
-                                            bool activeContinueButton,
-                                          ) {
-                                            return SharedButton(
-                                              text: "Continue",
-                                              func:
-                                                  startLoading ||
-                                                      !activeContinueButton
-                                                  ? null
-                                                  : () {
-                                                      cubit.submitCode(
-                                                        cubit.myCode!,
-                                                      );
-                                                    },
-                                            );
-                                          },
-                                    ),
-                              ),
-                              SizedBox(width: 8.w),
-                              Expanded(
-                                child:
-                                    BlocSelector<
-                                      CheckMailCubit,
-                                      CheckMailStates,
-                                      int
-                                    >(
-                                      selector: (state) => state.seconds,
-                                      builder:
-                                          (
-                                            BuildContext
-                                            resendCodeSelectorContext,
-                                            seconds,
-                                          ) {
-                                            return SharedButton(
-                                              text:
-                                                  "Resend code ${seconds != 0 ? "00:${seconds.toString().padLeft(2, '0')}" : ""}",
-                                              func: seconds != 0 || startLoading
-                                                  ? null
-                                                  : () {},
-                                            );
-                                          },
-                                    ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+      child: BlocSelector<CheckMailCubit, CheckMailStates,
+          ({bool startLoading, int seconds, bool activeContinueButton})>(
+        selector: (state) => (
+          startLoading: state.startLoading,
+          seconds: state.seconds,
+          activeContinueButton: state.activeContinueButton,
+        ),
+        builder: (context, data) {
+          return VerificationScreenBody(
+            navigationContext: navigationContext,
+            startLoading: data.startLoading,
+            seconds: data.seconds,
+            activeContinueButton: data.activeContinueButton,
+            clearText: cubit.clearText,
+            lottieName: 'emailVerificationLottie',
+            title: "Check Mail",
+            bodyText:
+                "We have sent code verification to ${emailParametersModel.email}",
+            changeText: "Change Email ?",
+            onCodeChanged: (value) {
+              if (cubit.clearText) cubit.clearText = false;
+              if (value.isEmpty) {
+                cubit.myCode = null;
+                cubit.enableOrDisableContinueButton(false);
+              }
+            },
+            onCodeComplete: (code) {
+              cubit.myCode = code;
+              cubit.enableOrDisableContinueButton(true);
+            },
+            onContinueTap: () => cubit.submitCode(cubit.myCode!),
           );
         },
       ),
