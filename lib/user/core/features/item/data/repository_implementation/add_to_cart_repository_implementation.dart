@@ -1,7 +1,6 @@
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/failures/bad_response/bad_response_failures.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_model.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_product_model.dart';
 import 'package:shopping/user/core/features/item/data/models/product_models/product_model.dart';
@@ -215,8 +214,8 @@ class AddToCartRepositoryImplementation
       },
     };
 
-    final Either<Failure, Response> response =
-        await remoteDataSourceAbstraction.increaseCartItemQuantity(
+    final Either<Failure, Response> response = await remoteDataSourceAbstraction
+        .increaseCartItemQuantity(
           cartId: cartId,
           data: data,
           userId: userId,
@@ -247,9 +246,7 @@ class AddToCartRepositoryImplementation
       itemFieldPath: itemFieldPath,
     );
 
-    return result.fold((Failure failure) => Left(failure), (
-      Response response,
-    ) {
+    return result.fold((Failure failure) => Left(failure), (Response response) {
       final List data = response.data as List;
 
       if (data.isEmpty) return Right(null);

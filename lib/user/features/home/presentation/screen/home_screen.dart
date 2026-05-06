@@ -7,7 +7,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:go_router/go_router.dart';
 import 'package:shopping/user/core/components/if_text_big_then_slide.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/features/item/presentation/offer/offer_builder/offer_builder.dart';
@@ -106,11 +105,12 @@ class HomeScreen extends StatelessWidget {
                       ),
                       fallback: (_) => IfTextBigThenSlide(
                         text: "No offers yet",
-                        textStyle: TextStyles.font20Regular(
-                          context: homeContext,
-                        ).copyWith(
-                          color: ColorManager.grey(context: homeContext),
-                        ),
+                        textStyle:
+                            TextStyles.font20Regular(
+                              context: homeContext,
+                            ).copyWith(
+                              color: ColorManager.grey(context: homeContext),
+                            ),
                         ifTextIsNotBig: TextPositionIfNotSliding.center,
                       ),
                     ),
@@ -130,111 +130,112 @@ class HomeScreen extends StatelessWidget {
                     height: 130.r + (20.r * 1.2.r) + 40.r,
                     child: ListView.builder(
                       scrollDirection: Axis.horizontal,
-                      itemBuilder: (BuildContext partitionContext, int index) =>
-                          Row(
-                            children: [
-                              SizedBox(width: 10.r),
-                              GestureDetector(
-                                onTap: () {
-                                  navigationContext.trackedPush(
-                                    Routes.brandsScreen,
-                                    extra: state.partitions[index],
-                                  );
-                                },
-                                child: Container(
-                                  height: 130.r + (20.r * 1.2.r) + 14.r,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(10.r),
-                                    gradient: LinearGradient(
-                                      begin: Alignment.topCenter,
-                                      end: Alignment.bottomCenter,
-                                      colors: [
-                                        Colors.white,
-                                        Colors.white,
-                                        ColorManager.appMainColorReverse(
-                                          context: partitionContext,
-                                        ),
-                                        ColorManager.appMainColorReverse(
-                                          context: partitionContext,
-                                        ),
-                                      ],
-                                      stops: [
-                                        0,
-                                        130.r / (130.r + (20.r * 1.2.r) + 14.r),
-                                        130.r / (130.r + (20.r * 1.2.r) + 14.r),
-                                        1,
-                                      ],
+                      itemBuilder: (BuildContext partitionContext, int index) => Row(
+                        children: [
+                          SizedBox(width: 10.r),
+                          GestureDetector(
+                            onTap: () {
+                              navigationContext.trackedPush(
+                                Routes.brandsScreen,
+                                extra: state.partitions[index],
+                              );
+                            },
+                            child: Container(
+                              height: 130.r + (20.r * 1.2.r) + 14.r,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(10.r),
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Colors.white,
+                                    Colors.white,
+                                    ColorManager.appMainColorReverse(
+                                      context: partitionContext,
                                     ),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: ColorManager.themeReverseColor(
-                                          context: partitionContext,
-                                        ).withValues(alpha: 0.1),
-                                        blurRadius: 6,
-                                        offset: const Offset(0, 3),
-                                      ),
-                                    ],
-                                  ),
-                                  clipBehavior: Clip.antiAliasWithSaveLayer,
-                                  child: Column(
-                                    children: [
-                                      SizedBox(
-                                        height: 130.r,
-                                        child: AspectRatio(
-                                          aspectRatio: 1,
-                                          child: CachedNetworkImage(
-                                            imageUrl: state
-                                                .partitions[index]
-                                                .partitionImage,
-                                            fit: BoxFit.cover,
-                                            placeholder: (context, url) => Center(
-                                              child: Platform.isIOS
-                                                  ? const CupertinoActivityIndicator()
-                                                  : const CircularProgressIndicator(),
-                                            ),
-                                            errorWidget:
-                                                (context, url, error) => Center(
-                                                  child: Icon(
-                                                    Icons.broken_image,
-                                                    size: 28.r,
-                                                    color: ColorManager.grey(
-                                                      context: homeContext,
-                                                    ),
-                                                  ),
-                                                ),
-                                          ),
-                                        ),
-                                      ),
-                                      SizedBox(height: 3.5.r),
-                                      Container(
-                                        padding: EdgeInsetsDirectional.only(
-                                          start: 7.r,
-                                          end: 7.r,
-                                        ),
-                                        child: Text(
-                                          state.partitions[index].partitionName,
-                                          textAlign: TextAlign.center,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyles.font20Regular(
-                                            context: homeContext,
-                                          ),
-                                          textDirection:
-                                              containsArabic(
-                                                state.partitions[index].partitionName,
-                                              )
-                                              ? TextDirection.rtl
-                                              : TextDirection.ltr,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
+                                    ColorManager.appMainColorReverse(
+                                      context: partitionContext,
+                                    ),
+                                  ],
+                                  stops: [
+                                    0,
+                                    130.r / (130.r + (20.r * 1.2.r) + 14.r),
+                                    130.r / (130.r + (20.r * 1.2.r) + 14.r),
+                                    1,
+                                  ],
                                 ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: ColorManager.themeReverseColor(
+                                      context: partitionContext,
+                                    ).withValues(alpha: 0.1),
+                                    blurRadius: 6,
+                                    offset: const Offset(0, 3),
+                                  ),
+                                ],
                               ),
-                              if (index == state.partitions.length - 1)
-                                SizedBox(width: 10.r),
-                            ],
+                              clipBehavior: Clip.antiAliasWithSaveLayer,
+                              child: Column(
+                                children: [
+                                  SizedBox(
+                                    height: 130.r,
+                                    child: AspectRatio(
+                                      aspectRatio: 1,
+                                      child: CachedNetworkImage(
+                                        imageUrl: state
+                                            .partitions[index]
+                                            .partitionImage,
+                                        fit: BoxFit.cover,
+                                        placeholder: (context, url) => Center(
+                                          child: Platform.isIOS
+                                              ? const CupertinoActivityIndicator()
+                                              : const CircularProgressIndicator(),
+                                        ),
+                                        errorWidget: (context, url, error) =>
+                                            Center(
+                                              child: Icon(
+                                                Icons.broken_image,
+                                                size: 28.r,
+                                                color: ColorManager.grey(
+                                                  context: homeContext,
+                                                ),
+                                              ),
+                                            ),
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(height: 3.5.r),
+                                  Container(
+                                    padding: EdgeInsetsDirectional.only(
+                                      start: 7.r,
+                                      end: 7.r,
+                                    ),
+                                    child: Text(
+                                      state.partitions[index].partitionName,
+                                      textAlign: TextAlign.center,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyles.font20Regular(
+                                        context: homeContext,
+                                      ),
+                                      textDirection:
+                                          containsArabic(
+                                            state
+                                                .partitions[index]
+                                                .partitionName,
+                                          )
+                                          ? TextDirection.rtl
+                                          : TextDirection.ltr,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
+                          if (index == state.partitions.length - 1)
+                            SizedBox(width: 10.r),
+                        ],
+                      ),
                       itemCount: state.partitions.length,
                     ),
                   ),
