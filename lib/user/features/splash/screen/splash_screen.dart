@@ -18,6 +18,7 @@ class SplashScreen extends StatelessWidget {
     return BlocListener<SplashCubit, SplashStates>(
       listener: (BuildContext listenerContext, SplashStates state) {
         if (state is NavigateTo) {
+          // to make logout animation not working because it will make comeFrom != null
           navTracker.toPath = Routes.splashScreen;
           navigationContext.trackedGo(state.route);
         }
