@@ -183,7 +183,6 @@ class Routes {
     required GoRouterState state,
     required Widget child,
     Offset? slideInBeginOffset,
-    Offset? slideOutEndOffset,
   }) {
     return CustomTransitionPage(
       name: state.matchedLocation,
@@ -192,10 +191,12 @@ class Routes {
       transitionDuration: transitionDuration,
       child: child,
       transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        Offset? slideOutEndOffset;
+
         final String? goingTo = navTracker.toPath;
         final String? comingFrom = navTracker.fromPath;
 
-        if (slideInBeginOffset == null && slideOutEndOffset == null) {
+        if (slideInBeginOffset == null) {
           _handleSpecialAnimationsWhichDoseNotNeedExtraParams(
             comingFrom: comingFrom,
             goingTo: goingTo,

@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import '../../../components/toast.dart';
 import '../../../utils/is_valid_phone.dart';
-import '../../../features/phone_check_and_send_verification/custom_country_picker/cubit/countries.dart';
+import '../../../features/phone_check_and_send_verification/presentation/custom_country_picker/cubit/countries.dart';
 import '../../../features/phone_check_and_send_verification/domain/use_cases/check_phone_existence_use_case.dart';
 import 'phone_form_field_states.dart';
 
@@ -227,7 +227,7 @@ class PhoneFormFieldCubit extends Cubit<PhoneFormFieldStates> {
     }
   }
 
-  void onChangePhoneButDoNotAffectsState(){
+  void onChangePhoneButDoNotAffectsState() {
     isExistsPhone = false;
     isValidPhoneLength = isValidPhone(
       value: controller.text.trim(),
@@ -239,16 +239,16 @@ class PhoneFormFieldCubit extends Cubit<PhoneFormFieldStates> {
       theLength: countriesAndLengths[state.countryCode] == null
           ? 10
           : countriesAndLengths[state
-          .countryCode]![countriesAndLengths[state.countryCode]!.length -
-          1],
+                .countryCode]![countriesAndLengths[state.countryCode]!.length -
+                1],
       minLength: countriesAndLengths[state.countryCode] == null
           ? 10
           : countriesAndLengths[state.countryCode]![0],
       maxLength: countriesAndLengths[state.countryCode] == null
           ? 10
           : countriesAndLengths[state
-          .countryCode]![countriesAndLengths[state.countryCode]!.length -
-          1],
+                .countryCode]![countriesAndLengths[state.countryCode]!.length -
+                1],
     );
     theCompletePhoneNumber = state.countryCode == 'EG'
         ? "${state.countryKey}${controller.text}".replaceFirst("0", "")
