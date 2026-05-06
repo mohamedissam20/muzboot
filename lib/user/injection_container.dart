@@ -855,7 +855,6 @@ Future<void> init() async {
           TokenFailedState(previousState: sl<AppCubit>().state),
         );
         sl<CacheHelper>().removeData(key: sl<CacheHelper>().remindMe);
-        sl<AppCubit>().logout();
       }, sl<SecureStorageHelper>()),
     ]);
     return dio;

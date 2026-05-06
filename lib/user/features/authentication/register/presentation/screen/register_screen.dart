@@ -27,7 +27,7 @@ class RegisterScreen extends StatelessWidget {
       listener: (BuildContext listenerContext, RegisterStates state) {
         if (state is NavigateToHomeScreen) {
           if (AppConstants.user != null) {
-            Routes.resetTo(Routes.homeScreen);
+            Routes.resetTo(Routes.homeScreen,comingFrom: Routes.registerScreen);
           }
         }
       },

@@ -40,7 +40,7 @@ class CreateAccountScreen extends StatelessWidget {
           (BuildContext listenerContext, CreateAccountStates state) async {
             if (state is SuccessCreation) {
               if (AppConstants.user != null) {
-                Routes.resetTo(Routes.paymentPinScreen);
+                Routes.resetTo(Routes.paymentPinScreen,comingFrom: Routes.createAccountScreen,);
               }
             }
           },

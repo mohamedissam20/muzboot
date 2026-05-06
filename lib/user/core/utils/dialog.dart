@@ -139,6 +139,7 @@ Future<void> showAppJustOkDialog({
   String okText = "OK",
   bool barrierDismissible = false,
   DialogType type = DialogType.info,
+  void Function()? onOk,
 }) async {
   return showDialog<void>(
     context: context,
@@ -199,7 +200,10 @@ Future<void> showAppJustOkDialog({
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: () => Navigator.pop(dialogContext),
+                  onPressed: () {
+                    Navigator.pop(dialogContext);
+                    onOk?.call();
+                  },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: _getDialogColor(type, dialogContext),
                     padding: EdgeInsets.symmetric(vertical: 12.h),

@@ -3,12 +3,12 @@ import 'dart:collection';
 
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:shopping/user/core/failures/bad_response/bad_response_failures.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/features/authentication/remind_me/data/models/refresh_token_result_model.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/secure_api_keys.dart';
 
-import '../../failures/network_failures/network_failures.dart';
 import '../../utils/app_constants.dart';
 import '../../failures/failure_mapper.dart';
 import '../local/secure_storage_helper.dart';
@@ -99,7 +99,7 @@ class ExpiredTokenInterceptor extends Interceptor {
       await result.fold(
         (failure) async {
           // Unauthorized => logout immediately`
-          if (failure is TokenExpiredFailure) {
+          if (failure is UserDisabledFailure || failure is UserNotFoundFailure) {
             showToast(text: 'Unauthorized', state: ToastStates.error);
             await secureStorageHelper.removeData(
               key: secureStorageHelper.refreshTokenEndPoint,

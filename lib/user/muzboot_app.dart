@@ -11,23 +11,20 @@ import 'core/router/routes.dart';
 class MuzbootApp extends StatelessWidget {
   const MuzbootApp({super.key});
 
-  void Function(BuildContext, AppStates) _listenerBuilder(
-    BuildContext context,
-    AppStates state,
-  ) {
-    return (context, state) {
-      if (state is TokenFailedState) {
-        final navContext = rootNavigatorKey.currentContext;
-        if (navContext == null) return;
-        showAppJustOkDialog(
-          context: navContext,
-          title: 'WARNING',
-          content: 'UnAuthorized token:\nlogout',
-          type: DialogType.warning,
-        );
-      }
-    };
+  void _listener(BuildContext context, AppStates state) {
+  if (state is TokenFailedState) {
+    final navContext = rootNavigatorKey.currentContext;
+    if (navContext == null) return;
+
+    showAppJustOkDialog(
+      context: navContext,
+      title: 'WARNING',
+      content: 'UnAuthorized token:\nlogout',
+      type: DialogType.warning,
+      onOk: () => AppConstants.appCubit.logout(),
+    );
   }
+}
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +49,7 @@ class MuzbootApp extends StatelessWidget {
                     routerConfig: Routes.createRouter(sessionId),
                     builder: (_, child) {
                       return BlocListener<AppCubit, AppStates>(
-                        listener: _listenerBuilder,
+                        listener: _listener,
                         child: child!,
                       );
                     },

@@ -78,7 +78,8 @@ class Routes {
   static String nextInitialLocation = splashScreen;
   static Object? nextInitialExtra;
 
-  static void resetTo(String location, {Object? extra}) {
+  static void resetTo(String location, {Object? extra,String? comingFrom}) {
+    navTracker.fromPath = comingFrom;
     navTracker.toPath = location;
     nextInitialLocation = location;
     nextInitialExtra = extra;
@@ -195,6 +196,9 @@ class Routes {
 
         final String? goingTo = navTracker.toPath;
         final String? comingFrom = navTracker.fromPath;
+
+        print("goingTo: $goingTo");
+        print("comingFrom: $comingFrom");
 
         if (slideInBeginOffset == null) {
           _handleSpecialAnimationsWhichDoseNotNeedExtraParams(
