@@ -14,5 +14,5 @@ void main() async {
 class UserApp extends StatelessWidget {
   const UserApp({super.key});
   @override
-  Widget build(_) => MuzbootApp();
+  Widget build(_) => const MuzbootApp();
 }
