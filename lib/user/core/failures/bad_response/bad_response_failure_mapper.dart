@@ -106,7 +106,7 @@ class BadResponseFailureMapper {
     // Supabase error format
     // {
     //   "statusCode": 400,
-    //   "error": "INVALID_LOGIN_CREDENTIALS",
+    //   "error": "invalid_login_credentials",
     //   "message": "Object not found"
     // }
     else if (data.containsKey('statusCode') && data.containsKey('error') && data.containsKey('message') && data['error'] is String) {
@@ -120,7 +120,7 @@ class BadResponseFailureMapper {
       // Backend error format
       // {
       //   "errorCode": 400,
-      //   "status": "Not_Found"
+      //   "status": "INVALID LOGIN CREDENTIALS"
       //   "message": "Object not found"
       // }
       if (data.containsKey('errorCode') && data.containsKey('message')) {
