@@ -47,6 +47,7 @@ class CheckMailScreen extends StatelessWidget {
             );
           }
         } else if (state is FailToSendEmail) {
+          print("i am fail to send email");
           navigationContext.pop();
         }
       },
@@ -81,6 +82,7 @@ class CheckMailScreen extends StatelessWidget {
               cubit.enableOrDisableContinueButton(true);
             },
             onContinueTap: () => cubit.submitCode(cubit.myCode!),
+            onResendTap: () => cubit.sendMessage(email: emailParametersModel.email),
           );
         },
       ),

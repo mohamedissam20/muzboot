@@ -53,6 +53,7 @@ class CheckPhoneScreen extends StatelessWidget {
               cubit.enableOrDisableContinueButton(true);
             },
             onContinueTap: () => cubit.submitCode(cubit.myCode!),
+            onResendTap: () => cubit.sendMessage(phone: phone),
           );
         },
       ),

@@ -52,7 +52,7 @@ class Routes {
   specialCaseTempStringToHandleReturnFromSlideUpJoinUsAnimation =
       "specialCaseTempStringToHandleReturnFromSlideUpJoinUsAnimation";
 
-  static const Duration transitionDuration = Duration(seconds: 5);
+  static const Duration transitionDuration = Duration(milliseconds: 300);
 
   static const String splashScreen = "/splashScreen";
   static const String onBoardingScreen = "/onBoardingScreen";

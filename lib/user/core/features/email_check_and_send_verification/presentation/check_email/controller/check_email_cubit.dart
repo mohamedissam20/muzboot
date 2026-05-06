@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shopping/user/core/utils/app_constants.dart';
 import '../../../../../components/toast.dart';
 import '../../../../../failures/failure.dart';
 import '../../../domain/use_cases/send_email_verification_use_case.dart';
@@ -42,6 +43,18 @@ class CheckMailCubit extends Cubit<CheckMailStates> {
   }
 
   Future<void> sendMessage({required String email}) async {
+
+    emit(state.copyWith(startLoading: true));
+
+    // Wait slightly to ensure BlocListener is fully mounted and can listen to this state change
+    await Future.delayed(const Duration(milliseconds: 100));
+
+    if (AppConstants.verifiedEmailTimes[email] != null &&
+        AppConstants.verifiedEmailTimes[email]! >= 5) {
+      showToast(text: "You have sent 5 verification codes to this email", state: ToastStates.error);
+      emit(FailToSendEmail(previousState: state));
+      return;
+    }
     cancelToken = CancelToken();
 
     final Either<Failure, String> result = await sendEmailVerificationUseCase
@@ -55,7 +68,8 @@ class CheckMailCubit extends Cubit<CheckMailStates> {
       (String smsC) {
         showToast(text: smsC, state: ToastStates.success);
         smsCode = smsC;
-        emit(state.copyWith(startLoading: false));
+        AppConstants.verifiedEmailTimes[email] = (AppConstants.verifiedEmailTimes[email] ?? 0) + 1;
+        emit(state.copyWith(startLoading: false,seconds: 30));
         startTimer();
       },
     );

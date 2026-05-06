@@ -22,6 +22,9 @@ class AppConstants {
   static List<String> verifiedPhones = [];
   static List<String> verifiedEmails = [];
 
+  static Map<String,int> verifiedEmailTimes = {};
+  static Map<String,int> verifiedPhoneTimes = {};
+
   static const String isOfferCheckToHelpLikesAndCartAndSearchAndTopRated =
       "is_offer";
 

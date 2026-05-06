@@ -87,7 +87,8 @@ class EmailFormFieldWithVerificationButton extends StatelessWidget {
                                         cubit: cubit.emailFormFieldCubit,
                                         isEnabled:
                                             state.emailVerificationStatus !=
-                                            EmailVerificationStatus.verifying,
+                                                EmailVerificationStatus
+                                                    .verifying && !isStartLoadingPage,
                                         isEmailMustBeExists: false,
                                       ),
                                     ],

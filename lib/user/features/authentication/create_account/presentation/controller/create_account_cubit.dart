@@ -29,7 +29,6 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
   bool performAnimation = true;
 
   CancelToken? cancelCreationToken;
-  CancelToken? cancelCheckingToken;
 
   NameFormFieldCubit firstNameCubit = user_di.sl<NameFormFieldCubit>();
   NameFormFieldCubit lastNameCubit = user_di.sl<NameFormFieldCubit>();
@@ -49,7 +48,6 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
 
   @override
   Future<void> close() {
-    cancelCheckingToken?.cancel();
     cancelCreationToken?.cancel();
     firstNameCubit.close();
     lastNameCubit.close();
@@ -69,6 +67,8 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
   String? selectedCity;
   bool cityShake = false;
 
+  bool phoneShake = false;
+
   LatLng? userLocation;
 
   void setImage({File? file}) {
@@ -80,13 +80,15 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
   ) {
     if (phoneState.phoneVerificationStatus ==
         PhoneVerificationStatus.verifying) {
-      emit(state.copyWith(startLoading: true));
+      emit(state.copyWith(startLoading: true,isValidPhone: true));
     } else if (phoneState.phoneVerificationStatus ==
         PhoneVerificationStatus.notVerified) {
       emit(state.copyWith(startLoading: false));
     } else if (phoneState.phoneVerificationStatus ==
         PhoneVerificationStatus.verified) {
-      emit(state.copyWith(startLoading: false));
+      emit(
+        state.copyWith(startLoading: false, isValidPhone: true),
+      );
     }
   }
 
@@ -98,6 +100,14 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
         countryShake = false;
       });
     }
+  }
+
+  void submitWithUnVerifiedPhone() {
+    phoneShake = true;
+    emit(state.copyWith(isValidPhone: false));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      phoneShake = false;
+    });
   }
 
   void selectCountry({required String country}) {
@@ -184,7 +194,7 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
             .state
             .phoneVerificationStatus !=
         PhoneVerificationStatus.verified) {
-      showToast(text: "you must verify phone", state: ToastStates.error);
+      submitWithUnVerifiedPhone();
       isAllFieldsValid = false;
     }
     if (selectedCountry == null) {

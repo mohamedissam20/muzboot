@@ -8,9 +8,10 @@ import '../controller/phone_form_field_with_verification_button_cubit.dart';
 import '../controller/phone_form_field_with_verification_button_states.dart';
 
 class PhoneFormFieldWithVerificationButton extends StatelessWidget {
+  final bool startLoading;
   final PhoneFormFieldWithVerificationButtonCubit cubit;
 
-  const PhoneFormFieldWithVerificationButton({super.key, required this.cubit});
+  const PhoneFormFieldWithVerificationButton({super.key, required this.cubit, required this.startLoading});
 
   @override
   Widget build(BuildContext navigatorContext) {
@@ -75,7 +76,7 @@ class PhoneFormFieldWithVerificationButton extends StatelessWidget {
                                         cubit: cubit.phoneFormFieldCubit,
                                         isEnabled:
                                             state.phoneVerificationStatus !=
-                                            PhoneVerificationStatus.verifying,
+                                            PhoneVerificationStatus.verifying && !startLoading,
                                       ),
                                     ],
                                   ),

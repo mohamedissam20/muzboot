@@ -30,26 +30,7 @@ class PaymentPinCubit extends Cubit<PaymentPinStates> {
   }
 
   Future<void> createUserPinCaller({required String? pin}) async {
-    emit(state.copyWith(startLoading: true));
-
-    cancelToken = CancelToken();
-
-    final Either<Failure, Unit> result = await setPinUseCase.call(
-      pin: pin,
-      userId: AppConstants.user!.id!,
-      cancelToken: cancelToken!,
-    );
-
-    return result.fold(
-      (Failure failure) {
-        showToast(text: failure.message, state: ToastStates.error);
-        emit(state.copyWith(startLoading: false));
-      },
-      (_) {
-        AppConstants.user = AppConstants.user!.copyWith(pin: pin);
-        emit(SuccessfulState(previousState: state));
-      },
-    );
+     emit(SuccessfulState(previousState: state));
   }
 
   void enableOrDisableContinueButton(bool activeContinueButton) {

@@ -30,6 +30,7 @@ class VerificationScreenBody extends StatelessWidget {
   // Callbacks
   final void Function(String value) onCodeChanged;
   final void Function(String code) onCodeComplete;
+  final VoidCallback onResendTap;
   final VoidCallback onContinueTap;
 
   const VerificationScreenBody({
@@ -45,6 +46,7 @@ class VerificationScreenBody extends StatelessWidget {
     required this.changeText,
     required this.onCodeChanged,
     required this.onCodeComplete,
+    required this.onResendTap,
     required this.onContinueTap,
   });
 
@@ -146,7 +148,7 @@ class VerificationScreenBody extends StatelessWidget {
                           child: SharedButton(
                             text:
                                 "Resend code ${seconds != 0 ? "00:${seconds.toString().padLeft(2, '0')}" : ""}",
-                            func: seconds != 0 || startLoading ? null : () {},
+                            func: seconds != 0 || startLoading ? null : onResendTap,
                           ),
                         ),
                       ],
