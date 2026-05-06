@@ -87,7 +87,7 @@ class SplashCubit extends Cubit<SplashStates> {
     if (refreshResult.isLeft()) {
       final failure = refreshResult.swap().getOrElse(() => throw Exception());
 
-      if (failure is UnauthenticatedFailure) {
+      if (failure is TokenExpiredFailure) {
         print("Unauthorized refresh token");
         emit(NavigateTo(previousState: state, route: Routes.registerScreen));
       } else {

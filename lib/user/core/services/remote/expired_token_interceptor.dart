@@ -99,7 +99,7 @@ class ExpiredTokenInterceptor extends Interceptor {
       await result.fold(
         (failure) async {
           // Unauthorized => logout immediately`
-          if (failure is UnauthenticatedFailure) {
+          if (failure is TokenExpiredFailure) {
             showToast(text: 'Unauthorized', state: ToastStates.error);
             await secureStorageHelper.removeData(
               key: secureStorageHelper.refreshTokenEndPoint,

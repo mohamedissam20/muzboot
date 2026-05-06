@@ -82,7 +82,7 @@ class RemindMeCubit extends Cubit<RemindMeStates> {
         () => throw Exception(),
       );
       showToast(text: failure.message, state: ToastStates.error);
-      if (failure is UnauthenticatedFailure) {
+      if (failure is TokenExpiredFailure) {
         return emit(FailureState(previousState: state));
       } else {
         this.failure = failure;

@@ -41,13 +41,13 @@ class BrandsCubit extends Cubit<BrandsStates> {
           cancelToken: getBrandsCancelToken!,
         );
 
-    return await getBrandsResult.fold(
+    return getBrandsResult.fold(
       (Failure failure) {
         return emit(
           state.copyWith(loadingState: FailureLoading(failure.message)),
         );
       },
-      (List<BrandEntity> brandsResult) async {
+      (List<BrandEntity> brandsResult) {
         brands = brandsResult;
         return emit(state.copyWith(loadingState: SuccessfulLoading()));
       },
