@@ -126,7 +126,6 @@ class Routes {
     required bool isGuestMode,
     required String? comingFrom,
     required String? goingTo,
-    required Function(Offset?) slideInBeginOffset,
     required Function(Offset?) slideOutEndOffset,
   }) {
     final bool freezeRegisterBackgroundScreenWhileJoinUs =
@@ -137,7 +136,6 @@ class Routes {
         );
 
     if (freezeRegisterBackgroundScreenWhileJoinUs) {
-      slideInBeginOffset(Offset.zero);
       slideOutEndOffset(Offset.zero);
     }
   }
@@ -167,7 +165,6 @@ class Routes {
       isGuestMode: isGuestMode,
       comingFrom: comingFrom,
       goingTo: goingTo,
-      slideInBeginOffset: slideInBeginOffset,
       slideOutEndOffset: slideOutEndOffset,
     );
 
@@ -197,21 +194,16 @@ class Routes {
         final String? goingTo = navTracker.toPath;
         final String? comingFrom = navTracker.fromPath;
 
-        print("goingTo: $goingTo");
-        print("comingFrom: $comingFrom");
-
-        if (slideInBeginOffset == null) {
-          _handleSpecialAnimationsWhichDoseNotNeedExtraParams(
-            comingFrom: comingFrom,
-            goingTo: goingTo,
-            slideInBeginOffset: (Offset? offset) {
-              slideInBeginOffset = offset;
-            },
-            slideOutEndOffset: (Offset? offset) {
-              slideOutEndOffset = offset;
-            },
-          );
-        }
+        _handleSpecialAnimationsWhichDoseNotNeedExtraParams(
+          comingFrom: comingFrom,
+          goingTo: goingTo,
+          slideInBeginOffset: (Offset? offset) {
+            slideInBeginOffset ??= offset;
+          },
+          slideOutEndOffset: (Offset? offset) {
+            slideOutEndOffset = offset;
+          },
+        );
 
         // handle the case when user log out (Special case)
         final bool logout =
