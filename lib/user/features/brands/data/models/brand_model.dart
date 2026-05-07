@@ -135,4 +135,27 @@ class BrandModel extends BrandEntity {
       ).toMap(),
     };
   }
+  
+
+  factory BrandModel.fromEntity(BrandEntity entity) {
+    return BrandModel(
+      brandId: entity.brandId,
+      brandName: entity.brandName,
+      brandImage: entity.brandImage,
+      brandCoverImage: entity.brandCoverImage,
+      brandDescription: entity.brandDescription,
+      brandPhone: entity.brandPhone,
+      brandCountryKey: entity.brandCountryKey,
+      brandCountryCode: entity.brandCountryCode,
+      brandEmail: entity.brandEmail,
+      brandLatLng: entity.brandLatLng,
+      brandWrittenLocation: entity.brandWrittenLocation,
+      brandDelivery: entity.brandDelivery,
+      isBrandVerified: entity.isBrandVerified,
+      brandOrdersRate: entity.brandOrdersRate,
+      brandRank: entity.brandRank,
+      isBrandOpen: entity.isBrandOpen,
+      brandPartition: entity.brandPartition,
+    );
+  }
 }

@@ -73,7 +73,7 @@ class UserBrandsScreen extends StatelessWidget {
                                 navigationContext.trackedPush(
                                   Routes.brandItemsScreen,
                                   extra: ItemsScreenParametersEntity(
-                                    partitionId: partitionEntity.partitionName,
+                                    partitionId: partitionEntity.partitionId,
                                     brandEntity: cubit.brands[index],
                                   ),
                                 );

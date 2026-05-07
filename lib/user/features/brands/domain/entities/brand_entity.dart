@@ -6,9 +6,9 @@ import 'package:shopping/user/features/home/domain/entities/partition_entity.dar
 import '../../../../../admin/features/set_delivery_zones/controller/set_delivery_zones_states.dart';
 
 class BrandDeliveryEntity extends Equatable {
-  final int deliveryTimeFrom;
-  final int deliveryTimeTo;
-  final double deliveryFee;
+  final num deliveryTimeFrom;
+  final num deliveryTimeTo;
+  final num deliveryFee;
   final List<DeliveryZone> deliveryZones;
 
   const BrandDeliveryEntity({

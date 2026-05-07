@@ -61,6 +61,16 @@ class CategoryModel extends CategoryEntity {
     };
   }
 
+  factory CategoryModel.fromEntity(CategoryEntity entity) {
+    return CategoryModel(
+      categoryId: entity.categoryId,
+      categoryName: entity.categoryName,
+      categoryImageURL: entity.categoryImageURL,
+      categoryPartition: entity.categoryPartition,
+      categoryBrand: entity.categoryBrand,
+    );
+  }
+
   CategoryEntity toEntity() {
     return CategoryEntity(
       categoryId: categoryId,

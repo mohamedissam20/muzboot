@@ -702,7 +702,7 @@ class CreateBrandScreen extends StatelessWidget {
                                         BlocSelector<
                                           CreateBrandCubit,
                                           CreateBrandStates,
-                                          ({int? from, bool ok})
+                                          ({num? from, bool ok})
                                         >(
                                           selector: (state) => (
                                             from: state.deliveryTimeFrom,
@@ -771,7 +771,7 @@ class CreateBrandScreen extends StatelessWidget {
                                         BlocSelector<
                                           CreateBrandCubit,
                                           CreateBrandStates,
-                                          ({int? to, bool ok})
+                                          ({num? to, bool ok})
                                         >(
                                           selector: (state) => (
                                             to: state.deliveryTimeTo,
@@ -1213,9 +1213,9 @@ class CreateBrandScreen extends StatelessWidget {
 
   void _showMinutePicker({
     required BuildContext context,
-    required void Function(int) onSelected,
+    required void Function(num) onSelected,
     required String title,
-    int? minValue,
+    num? minValue,
   }) {
     showModalBottomSheet(
       context: context,
@@ -1243,7 +1243,7 @@ class CreateBrandScreen extends StatelessWidget {
                   ),
                   itemCount: 24, // Up to 120 minutes (5 min increments)
                   itemBuilder: (context, index) {
-                    final int minutes = (index + 1) * 5;
+                    final num minutes = (index + 1) * 5;
                     final bool isEnabled =
                         minValue == null || minutes > minValue;
 

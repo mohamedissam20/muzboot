@@ -19,8 +19,8 @@ class CreateBrandStates extends Equatable {
   final bool deliveryZonesSuccessColor;
   final bool mainImageSuccessColor;
   final bool coverImageSuccessColor;
-  final int? deliveryTimeFrom;
-  final int? deliveryTimeTo;
+  final num? deliveryTimeFrom;
+  final num? deliveryTimeTo;
   final List<DeliveryZone> deliveryZones;
   final bool verifyPhoneButtonSuccessColor;
   final bool verifyEmailButtonSuccessColor;
@@ -97,8 +97,8 @@ class CreateBrandStates extends Equatable {
       deliveryZonesSuccessColor: deliveryZonesSuccessColor ?? this.deliveryZonesSuccessColor,
       mainImageSuccessColor: mainImageSuccessColor ?? this.mainImageSuccessColor,
       coverImageSuccessColor: coverImageSuccessColor ?? this.coverImageSuccessColor,
-      deliveryTimeFrom: deliveryTimeFrom == _unset ? this.deliveryTimeFrom : deliveryTimeFrom as int?,
-      deliveryTimeTo: deliveryTimeTo == _unset ? this.deliveryTimeTo : deliveryTimeTo as int?,
+      deliveryTimeFrom: deliveryTimeFrom == _unset ? this.deliveryTimeFrom : deliveryTimeFrom as num?,
+      deliveryTimeTo: deliveryTimeTo == _unset ? this.deliveryTimeTo : deliveryTimeTo as num?,
       deliveryZones: deliveryZones ?? this.deliveryZones,
       verifyPhoneButtonSuccessColor: verifyPhoneButtonSuccessColor ?? this.verifyPhoneButtonSuccessColor,
       verifyEmailButtonSuccessColor: verifyEmailButtonSuccessColor ?? this.verifyEmailButtonSuccessColor,

@@ -355,7 +355,7 @@ class BrandItemsRepositoryImplementation
               MapEntry(k.toString(), FirestoreMapper.fromFirestoreValue(v)),
         );
         return CategoryModel.fromJson(
-          normalMapValues[ProductModel.productCategoryEndPoint],
+          normalMapValues,
         );
       }).toList();
 

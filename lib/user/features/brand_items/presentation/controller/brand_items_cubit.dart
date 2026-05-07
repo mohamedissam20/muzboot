@@ -1,7 +1,13 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shopping/admin/injection_container.dart';
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
+import 'package:shopping/user/core/features/item/data/models/product_models/product_model.dart';
+import 'package:shopping/user/core/services/remote/dio_helper.dart';
+import 'package:shopping/user/core/services/remote/server_end_points.dart';
+import 'package:shopping/user/core/utils/firestore_mapper.dart';
+import 'package:shopping/user/features/brand_items/data/models/category_model.dart';
 import 'package:shopping/user/features/brand_items/domain/entities/category_entity.dart';
 import 'package:shopping/user/features/brand_items/domain/use_cases/get_brand_offers_use_case.dart';
 import 'package:shopping/user/features/brand_items/domain/use_cases/get_categories_use_case.dart';
@@ -11,7 +17,9 @@ import 'package:shopping/user/features/brand_items/domain/use_cases/load_more_ca
 import 'package:shopping/user/core/features/searched_products_and_offers/domain/use_cases/get_searched_products_and_offers_use_case.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_states.dart';
+import 'package:shopping/user/features/brands/data/models/brand_model.dart';
 import 'package:shopping/user/features/brands/domain/entities/brand_entity.dart';
+import 'package:shopping/user/features/home/data/models/partition_model.dart';
 import '../../../../core/utils/app_constants.dart';
 import '../../../../core/failures/failure.dart';
 import '../../../../core/features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
@@ -79,6 +87,67 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
     return state.copyWith(loadingState: FailureLoading(failure.message));
   }
 
+    Future<void> addProduct({required BrandEntity brandEntity,})async{
+    final BrandModel brandModel = BrandModel.fromEntity(brandEntity);
+    
+    final PartitionModel partitionModel = PartitionModel.fromEntity(brandModel.brandPartition);
+
+    final CategoryModel categoryModel = CategoryModel.fromEntity(
+      CategoryEntity(
+        categoryId: "123456",
+        categoryName: "messi",
+        categoryImageURL: "https://lqvuynmnfdlmgieuzrls.supabase.co/storage/v1/object/public/furniture-1a005.appspot.com/partitions_images/123123/brands_images/ijOgnVDu2pRbURTHBvDak3UfUVs2/categories_images/05soccer-messi-mediumSquareAt3X.jpg",
+        categoryPartition: partitionModel,
+        categoryBrand: brandModel,
+      ),
+    );
+
+    final List<String> productImages = [
+      "https://live.staticflickr.com/7354/10600521275_c1a8b57585_z.jpg",
+      "https://public.bnbstatic.com/image-proxy/rs_lg_webp/static/content/square/images/4f14f172f6614c8a95fa33058ea6df20.jpg"
+    ];
+
+    final String productId = FirestoreMapper.firestoreAutoId();
+    final Map<String, dynamic> baseFields = {
+      ProductModel.productIdEndPoint: FirestoreMapper.firestoreValue(productId),
+      ProductModel.productFullStarsEndPoint: FirestoreMapper.firestoreValue(0),
+      ProductModel.productHalfStarsEndPoint: FirestoreMapper.firestoreValue(0),
+      ProductModel.productEmptyStarsEndPoint: FirestoreMapper.firestoreValue(5),
+      ProductModel.productDescriptionEndPoint: FirestoreMapper.firestoreValue(
+        "PRODUCT1 DESCRIPTION",
+      ),
+      ProductModel.productNameEndPoint: FirestoreMapper.firestoreValue(
+        "PRODUCT1 NAME",
+      ),
+      ProductModel.productPriceEndPoint: FirestoreMapper.firestoreValue(12),
+      ProductModel.productSpecifiesEndPoint: FirestoreMapper.firestoreValue({
+        'specify1': ["option1", "option2", "option3"],
+        "specify2": ["option1", "option2", "option3"],
+      }),
+      ProductModel.productAdditionsEndPoint: FirestoreMapper.firestoreValue({
+        'addition1': 50,
+        'addition2': 100,
+        'addition3': 150,
+      }),
+      ProductModel.productMaxPiecesEndPoint: FirestoreMapper.firestoreValue(10),
+      ProductModel.productBrandEndPoint: FirestoreMapper.firestoreValue(brandModel.toMap()),
+      ProductModel.productPartitionEndPoint: FirestoreMapper.firestoreValue(partitionModel.toMap()),
+      ProductModel.productCategoryEndPoint: FirestoreMapper.firestoreValue(categoryModel.toMap()),
+      ProductModel.productImagesEndPoint: FirestoreMapper.firestoreValue(productImages),
+    };
+
+    final Map<String, dynamic> data = {"fields": baseFields};
+
+    await sl<DioHelper>().post(
+        url:
+             "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/123123/${ServerEndPoints.brandsCollection}/ijOgnVDu2pRbURTHBvDak3UfUVs2/${ServerEndPoints.categoriesCollection}/123456/${ServerEndPoints.productsCollection}",
+        queryParameters: {"documentId": productId},
+        data: data,
+        cancelToken: CancelToken(),
+        accessToken: UserAccessToken()
+      );
+  }
+
   Future<void> getCategories({
     required String partitionId,
     required BrandEntity brandEntity,
@@ -103,7 +172,7 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
 
     final gettingCategoriesResult = await getCategoriesUseCase.call(
       partitionId: partitionId,
-      brandId: brandEntity.brandName,
+      brandId: brandEntity.brandId!,
       cancelToken: getCategoriesCancelToken!,
     );
 
@@ -123,20 +192,21 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
 
       final categoryButtons = <String, LoadMoreButtonStatus>{};
       LoadMoreButtonStatus? offersLoadMoreButton;
-      await Future.wait([
-        getCategoriesProducts(
-          setFailure: (f) => failure ??= f,
-          categoriesResult: categoriesResult,
-          partitionId: partitionId,
-          brandId: brandEntity.brandName,
-          categoryButtons: categoryButtons,
-        ),
-        getBrandOffers(
-          setFailure: (f) => failure ??= f,
-          partitionId: partitionId,
-          brandId: brandEntity.brandName,
-        ).then((status) => offersLoadMoreButton = status),
-      ]);
+      
+      // await Future.wait([
+      //   getCategoriesProducts(
+      //     setFailure: (f) => failure ??= f,
+      //     categoriesResult: categoriesResult,
+      //     partitionId: partitionId,
+      //     brandId: brandEntity.brandId!,
+      //     categoryButtons: categoryButtons,
+      //   ),
+      //   getBrandOffers(
+      //     setFailure: (f) => failure ??= f,
+      //     partitionId: partitionId,
+      //     brandId: brandEntity.brandId!,
+      //   ).then((status) => offersLoadMoreButton = status),
+      // ]);
 
       if (failure != null) {
         return emit(failState(failure!));
@@ -149,7 +219,7 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
               state.selectedCategory ??
               (brandOffers.isEmpty
                   ? categories.isNotEmpty
-                        ? categories.first
+                        ? categories.first.categoryName
                         : null
                   : offersString),
           categoryLoadMoreButtonsStatus: categoryButtons,
@@ -337,8 +407,8 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
     return;
   }
 
-  void selectCategory(String categoryId) {
-    emit(state.copyWith(selectedCategory: categoryId));
+  void selectCategory(String categoryName) {
+    emit(state.copyWith(selectedCategory: categoryName));
   }
 
   void searchState() {

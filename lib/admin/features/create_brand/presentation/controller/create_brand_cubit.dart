@@ -131,7 +131,7 @@ class CreateBrandCubit extends Cubit<CreateBrandStates> {
     });
   }
 
-  void setDeliveryTimeFrom(int value) {
+  void setDeliveryTimeFrom(num value) {
     if (state.deliveryTimeTo != null && value > state.deliveryTimeTo!) {
       emit(
         state.copyWith(
@@ -151,7 +151,7 @@ class CreateBrandCubit extends Cubit<CreateBrandStates> {
     }
   }
 
-  void setDeliveryTimeTo(int value) {
+  void setDeliveryTimeTo(num value) {
     emit(
       state.copyWith(deliveryTimeTo: value, deliveryTimeToSuccessColor: true),
     );
