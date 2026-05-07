@@ -1,7 +1,10 @@
+import 'package:shopping/user/features/brand_items/data/models/category_model.dart';
+import 'package:shopping/user/features/brands/data/models/brand_model.dart';
+import 'package:shopping/user/features/home/data/models/partition_model.dart';
+
 import '../../../domain/entities/product_entities/product_entity.dart';
 
-class ProductModel extends ProductEntity{
-
+class ProductModel extends ProductEntity {
   static const String productIdEndPoint = 'product_id';
   static const String productFullStarsEndPoint = 'product_full_stars';
   static const String productHalfStarsEndPoint = 'product_half_stars';
@@ -35,26 +38,25 @@ class ProductModel extends ProductEntity{
   });
 
   factory ProductModel.fromJson(Map<String, dynamic> json) {
-
     return ProductModel(
       productId: json[productIdEndPoint],
       productFullStars: json[productFullStarsEndPoint],
       productHalfStars: json[productHalfStarsEndPoint],
       productEmptyStars: json[productEmptyStarsEndPoint],
       productDescription: json[productDescriptionEndPoint],
-      productImages: List<String>.from(json[productImagesEndPoint]).map((x) => x.toString()).toList(),
+      productImages: List<String>.from(
+        json[productImagesEndPoint],
+      ).map((x) => x.toString()).toList(),
       productName: json[productNameEndPoint],
       productPrice: json[productPriceEndPoint],
-      productPartition: json[productPartitionEndPoint],
-      productBrand: json[productBrandEndPoint],
-      productCategory: json[productCategoryEndPoint],
+      productPartition: PartitionModel.fromJson(json[productPartitionEndPoint]),
+      productBrand: BrandModel.fromJson(json[productBrandEndPoint]),
+      productCategory: CategoryModel.fromJson(json[productCategoryEndPoint]),
       productSpecifies: json[productSpecifiesEndPoint],
       productAdditions: json[productAdditionsEndPoint],
       productMaxPieces: json[productMaxPiecesEndPoint],
     );
   }
-
-
 
   Map<String, dynamic> toMap() {
     return {
@@ -75,4 +77,22 @@ class ProductModel extends ProductEntity{
     };
   }
 
+  factory ProductModel.fromEntity(ProductEntity entity) {
+    return ProductModel(
+      productId: entity.productId,
+      productFullStars: entity.productFullStars,
+      productHalfStars: entity.productHalfStars,
+      productEmptyStars: entity.productEmptyStars,
+      productDescription: entity.productDescription,
+      productImages: entity.productImages,
+      productName: entity.productName,
+      productPrice: entity.productPrice,
+      productPartition: entity.productPartition,
+      productBrand: entity.productBrand,
+      productCategory: entity.productCategory,
+      productSpecifies: entity.productSpecifies,
+      productAdditions: entity.productAdditions,
+      productMaxPieces: entity.productMaxPieces,
+    );
+  }
 }

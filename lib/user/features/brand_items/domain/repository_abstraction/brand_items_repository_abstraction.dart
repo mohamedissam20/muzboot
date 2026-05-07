@@ -23,10 +23,10 @@ abstract class BrandItemsRepositoryAbstraction {
     required CancelToken cancelToken,
   });
 
-  Future<Either<Failure, ProductListAndLoadMoreEntity>> getCategoryProducts({
+  Future<List<Either<Failure, Map<String,ProductListAndLoadMoreEntity>>>> getCategoryProducts({
     required String partitionId,
     required String brandId,
-    required String categoryId,
+    required List<String> categoriesIds,
     required CancelToken cancelToken,
   });
 

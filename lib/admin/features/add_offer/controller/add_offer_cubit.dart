@@ -120,13 +120,7 @@ class AddOfferCubit extends Cubit<AddOfferStates> {
 
       final categoryButtons = <String, LoadMoreButtonStatus>{};
       await Future.wait([
-        getCategoriesProducts(
-          setFailure: (f) => failure ??= f,
-          categoriesResult: categoriesResult,
-          partitionId: partitionId,
-          brandId: brandEntity.brandName,
-          categoryButtons: categoryButtons,
-        ),
+        
       ]);
 
       if (failure != null) {
@@ -144,45 +138,6 @@ class AddOfferCubit extends Cubit<AddOfferStates> {
     }
   }
 
-  Future<void> getCategoriesProducts({
-    required void Function(Failure) setFailure,
-    required List<CategoryEntity> categoriesResult,
-    required String partitionId,
-    required String brandId,
-    required Map<String, LoadMoreButtonStatus> categoryButtons,
-  }) async {
-    bool isThereAnyError = false;
-
-    await Future.wait(
-      categoriesResult.map((category) async {
-        if (isThereAnyError) return;
-
-        final CancelToken ct = CancelToken();
-        getCategoriesProductsCancelToken.add(ct);
-
-        final res = await getCategoryProductsUseCase.call(
-          partitionId: partitionId,
-          brandId: brandId,
-          categoryId: category.categoryId,
-          cancelToken: ct,
-        );
-
-        if (res.isLeft()) {
-          final failure = res.swap().getOrElse(() => throw Exception());
-          isThereAnyError = true;
-          setFailure(failure);
-          return;
-        } else {
-          final data = res.getOrElse(() => throw Exception());
-          categoriesProducts[category.categoryId] = data.products
-              .map((product) => product)
-              .toList();
-          categoryButtons[category.categoryId] = data.loadMoreButtonStatus;
-          return;
-        }
-      }),
-    );
-  }
 
   Future<void> loadMoreCategoryProducts({
     required String partitionId,

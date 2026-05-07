@@ -1,5 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:collection/collection.dart';
+import 'package:shopping/user/features/brand_items/domain/entities/category_entity.dart';
+import 'package:shopping/user/features/brands/domain/entities/brand_entity.dart';
+import 'package:shopping/user/features/home/domain/entities/partition_entity.dart';
 
 class ProductEntity extends Equatable{
   final String? productId;
@@ -10,9 +13,9 @@ class ProductEntity extends Equatable{
   final List<String>? productImages;
   final String productName;
   final num productPrice;
-  final String productPartition;
-  final String productBrand;
-  final String productCategory;
+  final PartitionEntity productPartition;
+  final BrandEntity productBrand;
+  final CategoryEntity productCategory;
   final Map<String,dynamic> productSpecifies;
   final Map<String,dynamic> productAdditions;
   final num? productMaxPieces;
@@ -44,9 +47,9 @@ class ProductEntity extends Equatable{
     List<String>? productImages,
     String? productName,
     num? productPrice,
-    String? productPartition,
-    String? productBrand,
-    String? productCategory,
+    PartitionEntity? productPartition,
+    BrandEntity? productBrand,
+    CategoryEntity? productCategory,
     Map<String, dynamic>? productSpecifies,
     Map<String, dynamic>? productAdditions,
     num? productMaxPieces,

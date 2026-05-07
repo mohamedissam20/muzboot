@@ -659,41 +659,41 @@ class AddProductCubit extends Cubit<AddProductStates> {
 
       emit(state.copyWith(submitting: true));
 
-      final ProductEntity tempProductEntity = ProductEntity(
-        productId: null,
-        productFullStars: 0,
-        productHalfStars: 0,
-        productEmptyStars: 0,
-        productDescription: descriptionController.text.trim().isNotEmpty
-            ? descriptionController.text.trim()
-            : null,
-        productImages: null,
-        productName: productName.controller.text.trim(),
-        productPrice: double.parse(price.controller.text.trim()),
-        productPartition: partitionId,
-        productBrand: brandId,
-        productCategory: categoryName.controller.text.trim(),
-        productSpecifies: sendingSpecifies,
-        productAdditions: sendingAdditions,
-        productMaxPieces: state.enableMaxPieces ? maxPieces : null,
-      );
+      // final ProductEntity tempProductEntity = ProductEntity(
+      //   productId: null,
+      //   productFullStars: 0,
+      //   productHalfStars: 0,
+      //   productEmptyStars: 0,
+      //   productDescription: descriptionController.text.trim().isNotEmpty
+      //       ? descriptionController.text.trim()
+      //       : null,
+      //   productImages: null,
+      //   productName: productName.controller.text.trim(),
+      //   productPrice: double.parse(price.controller.text.trim()),
+      //   productPartition: partitionId,
+      //   productBrand: brandId,
+      //   productCategory: categoryName.controller.text.trim(),
+      //   productSpecifies: sendingSpecifies,
+      //   productAdditions: sendingAdditions,
+      //   productMaxPieces: state.enableMaxPieces ? maxPieces : null,
+      // );
 
-      final Either<Failure, Unit> submitResult = await submitProductUseCase
-          .call(
-            productEntity: tempProductEntity,
-            images: state.croppedImages,
-            cancelToken: submitProductCancelToken!,
-          );
+      // final Either<Failure, Unit> submitResult = await submitProductUseCase
+      //     .call(
+      //       productEntity: tempProductEntity,
+      //       images: state.croppedImages,
+      //       cancelToken: submitProductCancelToken!,
+      //     );
 
-      submitResult.fold(
-        (Failure failure) {
-          showToast(text: failure.message, state: ToastStates.error);
-          emit(state.copyWith(submitting: false));
-        },
-        (_) {
-          emit(FinishSubmittingProduct(previousState: state));
-        },
-      );
+      // submitResult.fold(
+      //   (Failure failure) {
+      //     showToast(text: failure.message, state: ToastStates.error);
+      //     emit(state.copyWith(submitting: false));
+      //   },
+      //   (_) {
+      //     emit(FinishSubmittingProduct(previousState: state));
+      //   },
+      // );
     }
   }
 }

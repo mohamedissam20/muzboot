@@ -9,16 +9,16 @@ class GetCategoryProductsUseCase {
   final BrandItemsRepositoryAbstraction repositoryAbstraction;
   const GetCategoryProductsUseCase({required this.repositoryAbstraction});
 
-  Future<Either<Failure, ProductListAndLoadMoreEntity>> call({
+  Future<List<Either<Failure, Map<String,ProductListAndLoadMoreEntity>>>> call({
     required String partitionId,
     required String brandId,
-    required String categoryId,
+    required List<String> categoriesIds,
     required CancelToken cancelToken,
   }) {
     return repositoryAbstraction.getCategoryProducts(
       partitionId: partitionId,
       brandId: brandId,
-      categoryId: categoryId,
+      categoriesIds: categoriesIds,
       cancelToken: cancelToken,
     );
   }

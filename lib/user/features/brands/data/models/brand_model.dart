@@ -133,6 +133,7 @@ class BrandModel extends BrandEntity {
         partitionName: brandPartition.partitionName,
         partitionImage: brandPartition.partitionImage,
       ).toMap(),
+      brandCoverImageEndPoint: brandCoverImage,
     };
   }
   

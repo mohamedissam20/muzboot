@@ -244,11 +244,11 @@ class SubmitOfferCubit extends Cubit<SubmitOfferStates> {
               (offerProductWithRealValue) => OfferProductEntity(
                 productAddressHeadersEntity: ProductAddressHeadersEntity(
                   productPartition:
-                      offerProductWithRealValue.offerProduct.productPartition,
+                      offerProductWithRealValue.offerProduct.productPartition.partitionId,
                   productBrand:
-                      offerProductWithRealValue.offerProduct.productBrand,
+                      offerProductWithRealValue.offerProduct.productBrand.brandId!,
                   productCategory:
-                      offerProductWithRealValue.offerProduct.productCategory,
+                      offerProductWithRealValue.offerProduct.productCategory.categoryId,
                   productId: offerProductWithRealValue.offerProduct.productId!,
                 ),
                 offerProductOfferPieces:

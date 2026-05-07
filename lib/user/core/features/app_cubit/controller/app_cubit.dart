@@ -87,9 +87,9 @@ class AppCubit extends Cubit<AppStates>
           likes: List<AddressHeadersAbstractClass>.from(state.likes)
             ..add(
               ProductAddressHeadersEntity(
-                productPartition: item.productEntity.productPartition,
-                productBrand: item.productEntity.productBrand,
-                productCategory: item.productEntity.productCategory,
+                productPartition: item.productEntity.productPartition.partitionId,
+                productBrand: item.productEntity.productBrand.brandId!,
+                productCategory: item.productEntity.productCategory.categoryId,
                 productId: item.productEntity.productId!,
               ),
             ),
@@ -233,9 +233,9 @@ class AppCubit extends Cubit<AppStates>
             likes: List<AddressHeadersAbstractClass>.from(state.likes)
               ..add(
                 ProductAddressHeadersEntity(
-                  productPartition: item.productEntity.productPartition,
-                  productBrand: item.productEntity.productBrand,
-                  productCategory: item.productEntity.productCategory,
+                  productPartition: item.productEntity.productPartition.partitionId,
+                  productBrand: item.productEntity.productBrand.brandId!,
+                  productCategory: item.productEntity.productCategory.categoryId,
                   productId: item.productEntity.productId!,
                 ),
               ),

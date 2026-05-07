@@ -611,9 +611,9 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
 
         final productRes = await checkProductExistenceUseCase.call(
           productAddressHeaders: ProductAddressHeadersEntity(
-            productPartition: op.offerProduct.productPartition,
-            productBrand: op.offerProduct.productBrand,
-            productCategory: op.offerProduct.productCategory,
+            productPartition: op.offerProduct.productPartition.partitionId,
+            productBrand: op.offerProduct.productBrand.brandId!,
+            productCategory: op.offerProduct.productCategory.categoryId,
             productId: op.offerProduct.productId!,
           ),
           cancelToken: ct,
@@ -808,9 +808,9 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
             .map(
               (offerProduct) => OfferProductEntity(
                 productAddressHeadersEntity: ProductAddressHeadersEntity(
-                  productPartition: offerProduct.offerProduct.productPartition,
-                  productBrand: offerProduct.offerProduct.productBrand,
-                  productCategory: offerProduct.offerProduct.productCategory,
+                  productPartition: offerProduct.offerProduct.productPartition.partitionId,
+                  productBrand: offerProduct.offerProduct.productBrand.brandId!,
+                  productCategory: offerProduct.offerProduct.productCategory.categoryId,
                   productId: offerProduct.offerProduct.productId!,
                 ),
                 offerProductOfferPieces: offerProduct.offerProductOfferPieces,

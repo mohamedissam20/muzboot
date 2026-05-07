@@ -443,7 +443,7 @@ class BrandItemsScreen extends StatelessWidget {
                                                               cubit.selectCategory(
                                                                 cubit
                                                                     .categories[index]
-                                                                    .categoryName,
+                                                                    .categoryId,
                                                               );
                                                             },
                                                             child: Center(
@@ -456,7 +456,7 @@ class BrandItemsScreen extends StatelessWidget {
                                                                   color:
                                                                       selectedCategory ==
                                                                           cubit
-                                                                              .categories[index].categoryName
+                                                                              .categories[index].categoryId
                                                                       ? ColorManager.appMainColor(
                                                                           context:
                                                                               categoriesContext,
@@ -505,7 +505,7 @@ class BrandItemsScreen extends StatelessWidget {
                                                                         ).copyWith(
                                                                           color:
                                                                               selectedCategory ==
-                                                                                  cubit.categories[index].categoryName
+                                                                                  cubit.categories[index].categoryId
                                                                               ? ColorManager.themeSameColor(
                                                                                   context: categoriesContext,
                                                                                 )
@@ -514,7 +514,7 @@ class BrandItemsScreen extends StatelessWidget {
                                                                                 ),
                                                                           fontWeight:
                                                                               selectedCategory ==
-                                                                                  cubit.categories[index].categoryName
+                                                                                  cubit.categories[index].categoryId
                                                                               ? FontWeight.bold
                                                                               : FontWeight.normal,
                                                                         ),

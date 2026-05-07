@@ -176,9 +176,9 @@ class SelectProductCubit extends Cubit<SelectProductStates> {
     final Either<Failure, bool> checkProductExistence =
         await checkProductExistenceUseCase.call(
           productAddressHeaders: ProductAddressHeadersEntity(
-            productPartition: product.productEntity.productPartition,
-            productBrand: product.productEntity.productBrand,
-            productCategory: product.productEntity.productCategory,
+            productPartition: product.productEntity.productPartition.partitionId,
+            productBrand: product.productEntity.productBrand.brandId!,
+            productCategory: product.productEntity.productCategory.categoryId,
             productId: product.productEntity.productId!,
           ),
           cancelToken: checkProductExistenceCancelToken!,
@@ -317,9 +317,9 @@ class SelectProductCubit extends Cubit<SelectProductStates> {
       userId: AppConstants.user!.id!,
       cartProductEntity: CartProductEntity(
         productAddressHeaders: ProductAddressHeadersEntity(
-          productPartition: product.productEntity.productPartition,
-          productBrand: product.productEntity.productBrand,
-          productCategory: product.productEntity.productCategory,
+          productPartition: product.productEntity.productPartition.partitionId,
+          productBrand: product.productEntity.productBrand.brandId!,
+          productCategory: product.productEntity.productCategory.categoryId,
           productId: product.productEntity.productId!,
         ),
         productSpecifies: productSpecifies,
