@@ -8,6 +8,7 @@ import 'package:shopping/admin/core/routes.dart';
 import 'package:shopping/admin/features/create_brand/presentation/controller/create_brand_cubit.dart';
 import 'package:shopping/admin/features/create_brand/presentation/controller/create_brand_states.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
+import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/utils/dialog.dart';
 import 'package:shopping/user/features/home/domain/entities/partition_entity.dart';
 import 'package:shopping/user/core/text_form_fields/conditional_name/conditional_name_form_field.dart';
@@ -935,7 +936,7 @@ class CreateBrandScreen extends StatelessWidget {
                                                     : () async {
                                                         final result = await navigateContext.push(
                                                           Routes
-                                                              .setDeliveryZonesScreen,
+                                                              .splashScreen,
                                                           extra: {
                                                             'initialLocation':
                                                                 cubit

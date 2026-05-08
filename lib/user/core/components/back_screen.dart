@@ -4,6 +4,7 @@ import 'package:shopping/user/core/utils/handle_back.dart';
 class BackScreen extends StatelessWidget {
   final bool blockBackWhileLoading;
   final bool showBackDialog;
+  final Function()? specialBackFunction;
   final Widget child;
 
   const BackScreen({
@@ -11,6 +12,7 @@ class BackScreen extends StatelessWidget {
     required this.showBackDialog,
     required this.blockBackWhileLoading,
     required this.child,
+    this.specialBackFunction,
   });
 
   @override
@@ -21,6 +23,7 @@ class BackScreen extends StatelessWidget {
         if (didPop || blockBackWhileLoading) return;
         await handleBack(
           navigationContext: context,
+          specialBackFunction: specialBackFunction,
           showBackDialog: showBackDialog,
         );
       },

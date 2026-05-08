@@ -28,7 +28,6 @@ import 'package:shopping/user/features/home/domain/entities/partition_entity.dar
 import 'package:shopping/user/features/home/presentation/screen/home_screen.dart';
 import 'package:shopping/user/features/splash/controller/splash_cubit.dart';
 import 'package:shopping/user/features/splash/screen/splash_screen.dart';
-import '../../features/brand_items/domain/entities/items_screen_parameters_entity.dart';
 import '../../features/favorite/presentation/controller/favorite_cubit.dart';
 import '../../features/home/presentation/controller/home_cubit.dart';
 import '../../features/on_boarding/on_boarding_screen.dart';

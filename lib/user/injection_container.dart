@@ -23,9 +23,7 @@ import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/dio_pretty_logger.dart';
 import 'package:shopping/user/core/services/remote/firebase_helpers.dart';
 import 'package:shopping/user/features/brand_items/domain/repository_abstraction/brand_items_repository_abstraction.dart';
-import 'package:shopping/user/features/brand_items/domain/use_cases/get_brand_offers_use_case.dart';
-import 'package:shopping/user/features/brand_items/domain/use_cases/get_categories_use_case.dart';
-import 'package:shopping/user/features/brand_items/domain/use_cases/get_category_products_use_case.dart';
+import 'package:shopping/user/features/brand_items/domain/use_cases/get_brand_items_data_use_case.dart';
 import 'package:shopping/user/features/brand_items/domain/use_cases/load_more_brand_offers_use_case.dart';
 import 'package:shopping/user/features/brand_items/domain/use_cases/load_more_category_products_use_case.dart';
 import 'package:shopping/user/core/features/searched_products_and_offers/data/data_source/get_searched_products_and_offers_remote_data_source_abstraction.dart';
@@ -285,20 +283,8 @@ Future<void> init() async {
 
   /// BRAND METHODS
 
-  sl.registerLazySingleton<GetCategoriesUseCase>(
-    () => GetCategoriesUseCase(
-      repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>(),
-    ),
-  );
-
-  sl.registerLazySingleton<GetCategoryProductsUseCase>(
-    () => GetCategoryProductsUseCase(
-      repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>(),
-    ),
-  );
-
-  sl.registerLazySingleton<GetBrandOffersUseCase>(
-    () => GetBrandOffersUseCase(
+  sl.registerLazySingleton<GetBrandItemsDataUseCase>(
+    () => GetBrandItemsDataUseCase(
       repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>(),
     ),
   );
@@ -642,11 +628,9 @@ Future<void> init() async {
 
   sl.registerFactory<BrandItemsCubit>(
     () => BrandItemsCubit(
-      getCategoriesUseCase: sl<GetCategoriesUseCase>(),
-      getCategoryProductsUseCase: sl<GetCategoryProductsUseCase>(),
-      loadMoreCategoryProductsUseCase: sl<LoadMoreCategoryProductsUseCase>(),
-      getBrandOffersUseCase: sl<GetBrandOffersUseCase>(),
+      getBrandItemsDataUseCase: sl<GetBrandItemsDataUseCase>(),
       loadMoreBrandOffersUseCase: sl<LoadMoreBrandOffersUseCase>(),
+      loadMoreCategoryProductsUseCase: sl<LoadMoreCategoryProductsUseCase>(),
       getSearchedProductsAndOffersUseCase:
           sl<GetSearchedProductsAndOffersUseCase>(),
     ),

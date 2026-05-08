@@ -52,7 +52,7 @@ class SubmitOfferScreen extends StatelessWidget {
           cubit.timePicker(listenerContext, state.pickedDate);
         }
         if (state is FinishSubmitting) {
-          navigationContext.go(Routes.homeScreen);
+          // navigationContext.go(Routes.homeScreen);
         }
       },
       child: BlocSelector<SubmitOfferCubit, SubmitOfferStates, bool>(

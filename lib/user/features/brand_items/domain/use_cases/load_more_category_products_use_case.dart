@@ -9,7 +9,7 @@ class LoadMoreCategoryProductsUseCase {
   final BrandItemsRepositoryAbstraction repositoryAbstraction;
   const LoadMoreCategoryProductsUseCase({required this.repositoryAbstraction});
 
-  Future<Either<Failure, ProductListAndLoadMoreEntity>> call({
+  Future<Map<String, Either<Failure, ProductListAndLoadMoreEntity>>> call({
     required String partitionId,
     required String brandId,
     required String categoryId,

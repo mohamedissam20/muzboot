@@ -1,13 +1,13 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/features/brand_items/domain/entities/category_entity.dart';
+import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_cubit.dart';
 
 import '../entities/offer_list_and_load_more_entity.dart';
 import '../entities/product_list_and_load_more_entity.dart';
 
 abstract class BrandItemsRepositoryAbstraction {
-  Future<Either<Failure, ProductListAndLoadMoreEntity>>
+  Future<Map<String, Either<Failure, ProductListAndLoadMoreEntity>>>
   loadMoreCategoryProducts({
     required String partitionId,
     required String brandId,
@@ -23,20 +23,7 @@ abstract class BrandItemsRepositoryAbstraction {
     required CancelToken cancelToken,
   });
 
-  Future<List<Either<Failure, Map<String,ProductListAndLoadMoreEntity>>>> getCategoryProducts({
-    required String partitionId,
-    required String brandId,
-    required List<String> categoriesIds,
-    required CancelToken cancelToken,
-  });
-
-  Future<Either<Failure, List<CategoryEntity>>> getCategories({
-    required String partitionId,
-    required String brandId,
-    required CancelToken cancelToken,
-  });
-
-  Future<Either<Failure, OfferListAndLoadMoreEntity>> getBrandOffers({
+  Future<Either<Failure, BrandItemsData>> getBrandItemsData({
     required String partitionId,
     required String brandId,
     required CancelToken cancelToken,

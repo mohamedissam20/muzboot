@@ -16,9 +16,8 @@ import 'package:shopping/user/features/authentication/register/data/data_source/
 import 'package:shopping/user/features/authentication/register/data/repository_implementation/login_with_email_and_password_repo_implementation.dart';
 import 'package:shopping/user/features/authentication/register/domain/repository_abstraction/login_with_email_and_password_repo_abstraction.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/login_with_email_and_password_use_case.dart';
-import 'package:shopping/user/features/brand_items/domain/use_cases/get_brand_offers_use_case.dart';
-import 'package:shopping/user/features/brand_items/domain/use_cases/get_categories_use_case.dart';
-import 'package:shopping/user/features/brand_items/domain/use_cases/get_category_products_use_case.dart';
+
+import 'package:shopping/user/features/brand_items/domain/use_cases/get_brand_items_data_use_case.dart';
 import 'package:shopping/user/features/brand_items/domain/use_cases/load_more_brand_offers_use_case.dart';
 import 'package:shopping/user/features/brand_items/domain/use_cases/load_more_category_products_use_case.dart';
 import 'package:shopping/user/core/features/searched_products_and_offers/data/data_source/get_searched_products_and_offers_remote_data_source_abstraction.dart';
@@ -255,23 +254,23 @@ Future<void> init() async {
 
   /// BRAND METHODS
 
-  sl.registerLazySingleton<GetCategoriesUseCase>(
-    () => GetCategoriesUseCase(
-      repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>(),
-    ),
-  );
+  // sl.registerLazySingleton<GetCategoriesUseCase>(
+  //   () => GetCategoriesUseCase(
+  //     repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>(),
+  //   ),
+  // );
 
-  sl.registerLazySingleton<GetCategoryProductsUseCase>(
-    () => GetCategoryProductsUseCase(
-      repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>(),
-    ),
-  );
+  // sl.registerLazySingleton<GetCategoryProductsUseCase>(
+  //   () => GetCategoryProductsUseCase(
+  //     repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>(),
+  //   ),
+  // );
 
-  sl.registerLazySingleton<GetBrandOffersUseCase>(
-    () => GetBrandOffersUseCase(
-      repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>(),
-    ),
-  );
+  // sl.registerLazySingleton<GetBrandOffersUseCase>(
+  //   () => GetBrandOffersUseCase(
+  //     repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>(),
+  //   ),
+  // );
 
   sl.registerLazySingleton<LoadMoreCategoryProductsUseCase>(
     () => LoadMoreCategoryProductsUseCase(
@@ -401,12 +400,12 @@ Future<void> init() async {
   /// 0- Add Product
 
   // Bloc
-  sl.registerFactory<AddProductCubit>(
-    () => AddProductCubit(
-      getCategoriesUseCase: sl<GetCategoriesUseCase>(),
-      submitProductUseCase: sl<SubmitProductUseCase>(),
-    ),
-  );
+  // sl.registerFactory<AddProductCubit>(
+  //   () => AddProductCubit(
+  //     getCategoriesUseCase: sl<GetCategoriesUseCase>(),
+  //     submitProductUseCase: sl<SubmitProductUseCase>(),
+  //   ),
+  // );
 
   // UseCases
 
@@ -436,15 +435,15 @@ Future<void> init() async {
   /// 1- Add Offer
 
   // Bloc
-  sl.registerFactory<AddOfferCubit>(
-    () => AddOfferCubit(
-      getCategoriesUseCase: sl<GetCategoriesUseCase>(),
-      getCategoryProductsUseCase: sl<GetCategoryProductsUseCase>(),
-      loadMoreCategoryProductsUseCase: sl<LoadMoreCategoryProductsUseCase>(),
-      getSearchedProductsAndOffersUseCase:
-          sl<GetSearchedProductsAndOffersUseCase>(),
-    ),
-  );
+  // sl.registerFactory<AddOfferCubit>(
+  //   () => AddOfferCubit(
+  //     getCategoriesUseCase: sl<GetCategoriesUseCase>(),
+  //     getCategoryProductsUseCase: sl<GetCategoryProductsUseCase>(),
+  //     loadMoreCategoryProductsUseCase: sl<LoadMoreCategoryProductsUseCase>(),
+  //     getSearchedProductsAndOffersUseCase:
+  //         sl<GetSearchedProductsAndOffersUseCase>(),
+  //   ),
+  // );
 
   // UseCases
 

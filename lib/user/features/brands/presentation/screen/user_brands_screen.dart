@@ -9,13 +9,13 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shopping/user/core/components/if_text_big_then_slide.dart';
 import 'package:shopping/user/core/router/routes.dart';
+import 'package:shopping/user/features/brand_items/presentation/screen/brand_items_screen.dart';
 import 'package:shopping/user/features/brands/presentation/controller/brands_cubit.dart';
 import 'package:shopping/user/features/brands/presentation/controller/brands_states.dart';
 
 import '../../../../core/utils/color_manager.dart';
 import '../../../../core/utils/text_styles.dart';
 import '../../../../core/utils/app_constants.dart';
-import '../../../brand_items/domain/entities/items_screen_parameters_entity.dart';
 import '../../../../core/utils/contains_arabic.dart';
 import '../../../home/domain/entities/partition_entity.dart';
 

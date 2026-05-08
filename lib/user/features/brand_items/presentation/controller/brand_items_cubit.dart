@@ -10,14 +10,12 @@ import 'package:shopping/user/core/services/remote/server_end_points.dart';
 import 'package:shopping/user/core/utils/firestore_mapper.dart';
 import 'package:shopping/user/features/brand_items/data/models/category_model.dart';
 import 'package:shopping/user/features/brand_items/domain/entities/category_entity.dart';
+import 'package:shopping/user/features/brand_items/domain/entities/offer_list_and_load_more_entity.dart';
 import 'package:shopping/user/features/brand_items/domain/entities/product_list_and_load_more_entity.dart';
-import 'package:shopping/user/features/brand_items/domain/use_cases/get_brand_offers_use_case.dart';
-import 'package:shopping/user/features/brand_items/domain/use_cases/get_categories_use_case.dart';
-import 'package:shopping/user/features/brand_items/domain/use_cases/get_category_products_use_case.dart';
+import 'package:shopping/user/features/brand_items/domain/use_cases/get_brand_items_data_use_case.dart';
 import 'package:shopping/user/features/brand_items/domain/use_cases/load_more_brand_offers_use_case.dart';
 import 'package:shopping/user/features/brand_items/domain/use_cases/load_more_category_products_use_case.dart';
 import 'package:shopping/user/core/features/searched_products_and_offers/domain/use_cases/get_searched_products_and_offers_use_case.dart';
-import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_states.dart';
 import 'package:shopping/user/features/brands/data/models/brand_model.dart';
 import 'package:shopping/user/features/brands/domain/entities/brand_entity.dart';
@@ -26,39 +24,41 @@ import '../../../../core/utils/app_constants.dart';
 import '../../../../core/failures/failure.dart';
 import '../../../../core/features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
 
+class BrandItemsData {
+  final List<CategoryEntity> categories;
+  final Map<String, Either<Failure, ProductListAndLoadMoreEntity>>
+  categoriesProducts;
+  final Either<Failure, OfferListAndLoadMoreEntity> brandOffers;
+
+  BrandItemsData({
+    required this.categories,
+    required this.categoriesProducts,
+    required this.brandOffers,
+  });
+}
+
 class BrandItemsCubit extends Cubit<BrandItemsStates> {
-  final GetCategoriesUseCase getCategoriesUseCase;
-  final GetCategoryProductsUseCase getCategoryProductsUseCase;
+  final GetBrandItemsDataUseCase getBrandItemsDataUseCase;
   final LoadMoreCategoryProductsUseCase loadMoreCategoryProductsUseCase;
-  final GetBrandOffersUseCase getBrandOffersUseCase;
   final LoadMoreBrandOffersUseCase loadMoreBrandOffersUseCase;
   final GetSearchedProductsAndOffersUseCase getSearchedProductsAndOffersUseCase;
 
   BrandItemsCubit({
-    required this.getCategoriesUseCase,
-    required this.getCategoryProductsUseCase,
+    required this.getBrandItemsDataUseCase,
     required this.loadMoreCategoryProductsUseCase,
-    required this.getBrandOffersUseCase,
     required this.loadMoreBrandOffersUseCase,
     required this.getSearchedProductsAndOffersUseCase,
   }) : super(BrandItemsStates.initial());
 
-  CancelToken? getCategoriesCancelToken;
-  void cancelGetCategoriesToken() => getCategoriesCancelToken?.cancel();
-
-  CancelToken? getCategoriesProductsCancelToken;
-  void cancelGetCategoriesProductsToken() => getCategoriesProductsCancelToken?.cancel();
-
-  CancelToken? getBrandOffersCancelToken;
-  void cancelGetBrandOffersToken() => getBrandOffersCancelToken?.cancel();
-
+  CancelToken? getBrandItemsDataCancelToken;
   CancelToken? loadMoreBrandOffersCancelToken;
   CancelToken? loadMoreCategoryProductsCancelToken;
   CancelToken? getSearchedProductsAndOffersCancelToken;
 
   List<CategoryEntity> categories = [];
-  Map<String, List<ProductWithRealValues>> categoriesProducts = {};
-  List brandOffers = [];
+  Map<String, Either<Failure, ProductListAndLoadMoreEntity>>
+  categoriesProducts = {};
+  Either<Failure, OfferListAndLoadMoreEntity>? brandOffers;
 
   final String offersString = "Offers123456484a8s864sc";
 
@@ -72,9 +72,7 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
 
   @override
   Future<void> close() {
-    cancelGetCategoriesToken();
-    cancelGetCategoriesProductsToken();
-    cancelGetBrandOffersToken();
+    getBrandItemsDataCancelToken?.cancel();
     loadMoreBrandOffersCancelToken?.cancel();
     getSearchedProductsAndOffersCancelToken?.cancel();
     loadMoreCategoryProductsCancelToken?.cancel();
@@ -163,7 +161,7 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
   }) async {
     categories = [];
     categoriesProducts = {};
-    brandOffers = [];
+    brandOffers = null;
 
     emit(
       state.copyWith(
@@ -176,155 +174,75 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
       ),
     );
 
-    getCategoriesCancelToken?.cancel();
-    getCategoriesCancelToken = CancelToken();
+    getBrandItemsDataCancelToken?.cancel();
+    getBrandItemsDataCancelToken = CancelToken();
 
-    final gettingCategoriesResult = await getCategoriesUseCase.call(
-      partitionId: partitionId,
-      brandId: brandEntity.brandId!,
-      cancelToken: getCategoriesCancelToken!,
-    );
-
-    cancelGetCategoriesToken();
-
-    if (gettingCategoriesResult.isLeft()) {
-      final failure = gettingCategoriesResult.swap().getOrElse(
-        () => throw Exception(),
-      );
-      return emit(failState(failure));
-    } else {
-      final List<CategoryEntity> categoriesResult = gettingCategoriesResult
-          .getOrElse(() => throw Exception());
-      categories = categoriesResult;
-
-      final categoryButtons = <String, LoadMoreButtonStatus>{};
-      LoadMoreButtonStatus? offersLoadMoreButton;
-
-      getCategoriesProductsCancelToken?.cancel();
-      getCategoriesProductsCancelToken = CancelToken();
-
-      List<Either<Failure, Map<String,ProductListAndLoadMoreEntity>>> list = await getCategoryProductsUseCase.call(
+    final Either<Failure, BrandItemsData> brandItemsData =
+        await getBrandItemsDataUseCase.call(
           partitionId: partitionId,
           brandId: brandEntity.brandId!,
-          categoriesIds: categoriesResult.map((category) => category.categoryId).toList(),
-          cancelToken: getCategoriesProductsCancelToken!,
+          cancelToken: getBrandItemsDataCancelToken!,
         );
 
-      for(var data in list){
-        if(data.isLeft()){
-          final failure = data.swap().getOrElse(() => throw Exception());
-          return emit(failState(failure));
-        }else{
-          final Map<String,ProductListAndLoadMoreEntity> map = data.getOrElse(() => throw Exception());
-          map.forEach((key, value) {
-            categoriesProducts[key] = value.products;
-            categoryButtons[key] = value.loadMoreButtonStatus;
-          });
-        }
-      }
-
-      // await Future.wait([
-      //   getCategoriesProducts(
-      //     setFailure: (f) => failure ??= f,
-      //     categoriesResult: categoriesResult,
-      //     partitionId: partitionId,
-      //     brandId: brandEntity.brandId!,
-      //     categoryButtons: categoryButtons,
-      //   ),
-      //   // getBrandOffers(
-      //   //   setFailure: (f) => failure ??= f,
-      //   //   partitionId: partitionId,
-      //   //   brandId: brandEntity.brandId!,
-      //   // ).then((status) => offersLoadMoreButton = status),
-      // ]);
-
-      emit(
-        state.copyWith(
-          loadingState: SuccessfulLoading(),
-          selectedCategory:
-              state.selectedCategory ??
-              (brandOffers.isEmpty
-                  ? categories.isNotEmpty
-                        ? categories.first.categoryId
-                        : null
-                  : offersString),
-          categoryLoadMoreButtonsStatus: categoryButtons,
-          offersLoadMoreButtonStatus: offersLoadMoreButton,
-        ),
+    if (brandItemsData.isLeft()) {
+      return emit(
+        failState(brandItemsData.swap().getOrElse(() => throw Exception())),
       );
     }
-  }
 
-  // Future<void> getCategoriesProducts({
-  //   required void Function(Failure) setFailure,
-  //   required List<CategoryEntity> categoriesResult,
-  //   required String partitionId,
-  //   required String brandId,
-  //   required Map<String, LoadMoreButtonStatus> categoryButtons,
-  // }) async {
-  //   bool isThereAnyError = false;
-
-  //   await Future.wait(
-  //     categoriesResult.map((category) async {
-  //       if (isThereAnyError) return;
-
-  //       final CancelToken ct = CancelToken();
-  //       getCategoriesProductsCancelToken.add(ct);
-
-  //       final res = await getCategoryProductsUseCase.call(
-  //         partitionId: partitionId,
-  //         brandId: brandId,
-  //         categoryId: category.categoryId,
-  //         cancelToken: ct,
-  //       );
-
-  //       if (res.isLeft()) {
-  //         final failure = res.swap().getOrElse(() => throw Exception());
-  //         isThereAnyError = true;
-  //         setFailure(failure);
-  //         return;
-  //       } else {
-  //         final data = res.getOrElse(() => throw Exception());
-  //         for(var product in data.products){
-  //           print("************************");
-  //           print(product.productEntity);
-  //           print("************************");
-  //         }
-  //         categoriesProducts[category.categoryId] = data.products;
-  //         categoryButtons[category.categoryId] = data.loadMoreButtonStatus;
-  //         return;
-  //       }
-  //     }),
-  //   );
-  // }
-
-  Future<LoadMoreButtonStatus?> getBrandOffers({
-    required void Function(Failure) setFailure,
-    required String partitionId,
-    required String brandId,
-  }) async {
-    brandOffers = [];
-
-    getBrandOffersCancelToken?.cancel();
-    getBrandOffersCancelToken = CancelToken();
-
-    final res = await getBrandOffersUseCase.call(
-      partitionId: partitionId,
-      brandId: brandId,
-      cancelToken: getBrandOffersCancelToken!,
+    BrandItemsData brandItemsDataResult = brandItemsData.getOrElse(
+      () => throw Exception(),
     );
 
-    cancelGetBrandOffersToken();
+    categories = brandItemsDataResult.categories;
 
-    if (res.isLeft()) {
-      final failure = res.swap().getOrElse(() => throw Exception());
-      setFailure(failure);
-      return null;
+    Map<String, LoadMoreButtonStatus>? categoryLoadMoreButtonsStatus;
+    categoriesProducts = brandItemsDataResult.categoriesProducts;
+
+    categories.map((category) {
+      final String categoryId = category.categoryId;
+      final Either<Failure, ProductListAndLoadMoreEntity>
+      categoryProductsResult = categoriesProducts[categoryId]!;
+      if (categoryProductsResult.isLeft()) {
+        categoryLoadMoreButtonsStatus![categoryId] = HideButton();
+      } else {
+        final ProductListAndLoadMoreEntity productsResult =
+            categoryProductsResult.getOrElse(() => throw Exception());
+        categoryLoadMoreButtonsStatus![categoryId] =
+            productsResult.loadMoreButtonStatus;
+      }
+    });
+
+    String? selectCategory = state.selectedCategory;
+    LoadMoreButtonStatus? offersLoadMoreButtonStatus;
+
+    if (brandItemsDataResult.brandOffers.isLeft()) {
+      brandOffers = Left(
+        brandItemsDataResult.brandOffers.swap().getOrElse(
+          () => throw Exception(),
+        ),
+      );
+      selectCategory = categories.isNotEmpty
+          ? categories.first.categoryId
+          : null;
+      offersLoadMoreButtonStatus = HideButton();
+    } else {
+      final OfferListAndLoadMoreEntity offersResult = brandItemsDataResult
+          .brandOffers
+          .getOrElse(() => throw Exception());
+      brandOffers = Right(offersResult);
+      selectCategory = offersString;
+      offersLoadMoreButtonStatus = offersResult.loadMoreButtonStatus;
     }
 
-    final data = res.getOrElse(() => throw Exception());
-    brandOffers = data.offers;
-    return data.loadMoreButtonStatus;
+    emit(
+      state.copyWith(
+        loadingState: SuccessfulLoading(),
+        selectedCategory: selectCategory,
+        categoryLoadMoreButtonsStatus: categoryLoadMoreButtonsStatus,
+        offersLoadMoreButtonStatus: offersLoadMoreButtonStatus,
+      ),
+    );
   }
 
   Future<void> loadMoreCategoryProducts({
@@ -352,16 +270,19 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
           partitionId: partitionId,
           brandId: brandId,
           categoryId: categoryId,
-          categoryProductsListLength: categoriesProducts[categoryId]!.length,
+          categoryProductsListLength: categoriesProducts[categoryId]!
+              .getOrElse(() => throw Exception())
+              .products
+              .length,
           cancelToken: loadMoreCategoryProductsCancelToken!,
         );
 
     loadMoreCategoryProductsCancelToken?.cancel();
 
-    if (loadMoreCategoryProductsResult.isLeft()) {
-      final failure = loadMoreCategoryProductsResult.swap().getOrElse(
-        () => throw Exception(),
-      );
+    final resultEither = loadMoreCategoryProductsResult[categoryId]!;
+
+    if (resultEither.isLeft()) {
+      final failure = resultEither.swap().getOrElse(() => throw Exception());
       emit(
         state.copyWith(
           categoryLoadMoreButtonsStatus:
@@ -375,10 +296,11 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
       );
       return;
     } else {
-      final data = loadMoreCategoryProductsResult.getOrElse(
-        () => throw Exception(),
-      );
-      categoriesProducts[categoryId]!.addAll(data.products);
+      final data = resultEither.getOrElse(() => throw Exception());
+      categoriesProducts[categoryId]!
+          .getOrElse(() => throw Exception())
+          .products
+          .addAll(data.products);
       emit(
         state.copyWith(
           categoryLoadMoreButtonsStatus:
@@ -406,7 +328,10 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
     final loadMoreBrandOffersResult = await loadMoreBrandOffersUseCase.call(
       partitionId: partitionId,
       brandId: brandId,
-      brandOffersListLength: brandOffers.length,
+      brandOffersListLength: brandOffers!
+          .getOrElse(() => throw Exception())
+          .offers
+          .length,
       cancelToken: loadMoreBrandOffersCancelToken!,
     );
 
@@ -427,7 +352,10 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
     final offerListAndLoadMoreEntity = loadMoreBrandOffersResult.getOrElse(
       () => throw Exception(),
     );
-    brandOffers.addAll(offerListAndLoadMoreEntity.offers);
+    brandOffers!
+        .getOrElse(() => throw Exception())
+        .offers
+        .addAll(offerListAndLoadMoreEntity.offers);
 
     emit(
       state.copyWith(
