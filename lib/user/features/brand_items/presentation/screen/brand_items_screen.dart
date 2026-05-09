@@ -1,6 +1,6 @@
 import 'package:conditional_builder_null_safety/conditional_builder_null_safety.dart';
 import 'package:equatable/equatable.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide SearchBar;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shopping/user/core/components/back_screen.dart';
@@ -13,6 +13,7 @@ import 'package:shopping/user/features/brand_items/presentation/screen/widgets/c
 import 'package:shopping/user/features/brand_items/presentation/screen/widgets/catigories.dart';
 import 'package:shopping/user/features/brand_items/presentation/screen/widgets/message_builder.dart';
 import 'package:shopping/user/features/brand_items/presentation/screen/widgets/screen_title.dart';
+import 'package:shopping/user/features/brand_items/presentation/screen/widgets/search_bar.dart';
 import 'package:shopping/user/features/brand_items/presentation/screen/widgets/searched_items_list.dart';
 import 'package:shopping/user/features/brands/domain/entities/brand_entity.dart';
 
@@ -87,7 +88,7 @@ class BrandItemsScreen extends StatelessWidget {
                     );
                   },
                   child: SingleChildScrollView(
-                    physics: AlwaysScrollableScrollPhysics(),
+                    physics: const AlwaysScrollableScrollPhysics(),
                     child: Column(
                       children: [
                         const SearchBar(),

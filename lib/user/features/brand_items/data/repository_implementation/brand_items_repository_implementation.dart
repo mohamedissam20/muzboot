@@ -40,11 +40,10 @@ class BrandItemsRepositoryImplementation
     required CancelToken cancelToken,
   }) async {
     final Either<Failure, Response> result =
-        await brandItemsRemoteDataSourceAbstraction.loadMoreCategoryProducts(
+        await brandItemsRemoteDataSourceAbstraction.getCategoryProducts(
           partitionId: partitionId,
           brandId: brandId,
           categoryId: categoryId,
-          categoryProductsListLength: categoryProductsListLength,
           cancelToken: cancelToken,
         );
 
@@ -58,6 +57,13 @@ class BrandItemsRepositoryImplementation
 
     int remainingItems = products.length - categoryProductsListLength;
     int fetchCount = remainingItems >= 10 ? 10 : remainingItems;
+
+    print("--------------------------------------------------");
+    print("categoryProductsListLength: $categoryProductsListLength");
+    print("products.length: ${products.length}");
+    print("remainingItems: $remainingItems");
+    print("fetchCount: $fetchCount");
+    print("--------------------------------------------------");
 
     if (fetchCount == 0) {
       return {
@@ -110,10 +116,9 @@ class BrandItemsRepositoryImplementation
     required CancelToken cancelToken,
   }) async {
     final Either<Failure, Response> result =
-        await brandItemsRemoteDataSourceAbstraction.loadMoreBrandOffers(
+        await brandItemsRemoteDataSourceAbstraction.getBrandOffers(
           partitionId: partitionId,
           brandId: brandId,
-          brandOffersListLength: brandOffersListLength,
           cancelToken: cancelToken,
         );
 

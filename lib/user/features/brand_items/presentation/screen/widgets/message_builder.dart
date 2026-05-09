@@ -8,23 +8,20 @@ class MessageBuilder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Expanded(
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                message,
-                style: TextStyles.font24Regular(
-                  context: context,
-                ).copyWith(color: ColorManager.grey(context: context)),
-              ),
-            ],
+    return SizedBox(
+      height: MediaQuery.sizeOf(context).height * 0.6,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 32.0, horizontal: 16.0),
+          child: Text(
+            message,
+            textAlign: TextAlign.center,
+            style: TextStyles.font24Regular(
+              context: context,
+            ).copyWith(color: ColorManager.grey(context: context)),
           ),
         ),
-      ],
+      ),
     );
   }
 }

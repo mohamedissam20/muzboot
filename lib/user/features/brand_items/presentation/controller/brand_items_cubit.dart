@@ -113,10 +113,10 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
       ProductModel.productHalfStarsEndPoint: FirestoreMapper.firestoreValue(0),
       ProductModel.productEmptyStarsEndPoint: FirestoreMapper.firestoreValue(5),
       ProductModel.productDescriptionEndPoint: FirestoreMapper.firestoreValue(
-        "PRODUCT1 DESCRIPTION",
+        "PRODUCT10 DESCRIPTION",
       ),
       ProductModel.productNameEndPoint: FirestoreMapper.firestoreValue(
-        "PRODUCT1 NAME",
+        "PRODUCT10 NAME",
       ),
       ProductModel.productPriceEndPoint: FirestoreMapper.firestoreValue(12),
       ProductModel.productSpecifiesEndPoint: FirestoreMapper.firestoreValue({
@@ -196,22 +196,23 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
 
     categories = brandItemsDataResult.categories;
 
-    Map<String, LoadMoreButtonStatus>? categoryLoadMoreButtonsStatus;
+    Map<String, LoadMoreButtonStatus> categoryLoadMoreButtonsStatus = {};
     categoriesProducts = brandItemsDataResult.categoriesProducts;
 
-    categories.map((category) {
+    for (CategoryEntity category in categories) {
       final String categoryId = category.categoryId;
       final Either<Failure, ProductListAndLoadMoreEntity>
       categoryProductsResult = categoriesProducts[categoryId]!;
       if (categoryProductsResult.isLeft()) {
-        categoryLoadMoreButtonsStatus![categoryId] = HideButton();
+        categoryLoadMoreButtonsStatus.addAll({categoryId: HideButton()});
       } else {
         final ProductListAndLoadMoreEntity productsResult =
             categoryProductsResult.getOrElse(() => throw Exception());
-        categoryLoadMoreButtonsStatus![categoryId] =
-            productsResult.loadMoreButtonStatus;
+        categoryLoadMoreButtonsStatus.addAll({
+          categoryId: productsResult.loadMoreButtonStatus,
+        });
       }
-    });
+    }
 
     String? selectCategory = state.selectedCategory;
     LoadMoreButtonStatus? offersLoadMoreButtonStatus;
@@ -231,7 +232,9 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
           .brandOffers
           .getOrElse(() => throw Exception());
       brandOffers = Right(offersResult);
-      selectCategory = offersString;
+      selectCategory = offersResult.offers.isEmpty
+          ? categories.first.categoryId
+          : offersString;
       offersLoadMoreButtonStatus = offersResult.loadMoreButtonStatus;
     }
 

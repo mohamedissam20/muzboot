@@ -1,0 +1,143 @@
+import 'dart:io';
+
+import 'package:conditional_builder_null_safety/conditional_builder_null_safety.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
+import 'package:shopping/user/core/components/shared_button.dart';
+import 'package:shopping/user/core/features/item/presentation/offer/offer_builder/offer_builder.dart';
+import 'package:shopping/user/core/utils/app_constants.dart';
+import 'package:shopping/user/core/utils/color_manager.dart';
+import 'package:shopping/user/core/utils/text_styles.dart';
+import 'package:shopping/user/features/brand_items/domain/entities/offer_list_and_load_more_entity.dart';
+import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_cubit.dart';
+import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_states.dart';
+import 'package:shopping/user/features/brand_items/presentation/screen/brand_items_screen.dart';
+import 'package:shopping/user/features/brand_items/presentation/screen/widgets/message_builder.dart';
+
+class BrandOffersListAndLoadMoreButton extends StatelessWidget {
+  final ItemsScreenParametersEntity itemsScreenParametersEntity;
+  const BrandOffersListAndLoadMoreButton({
+    super.key,
+    required this.itemsScreenParametersEntity,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final BrandItemsCubit cubit = context.read<BrandItemsCubit>();
+    final OfferListAndLoadMoreEntity offerListAndLoadMoreButtonStatus = cubit
+        .brandOffers!
+        .getOrElse(() => throw Exception());
+
+    return ConditionalBuilder(
+      condition: offerListAndLoadMoreButtonStatus.offers.isEmpty,
+      builder: (_) => const MessageBuilder(message: "no offers yet"),
+      fallback: (_) =>
+          BlocSelector<BrandItemsCubit, BrandItemsStates, LoadMoreButtonStatus>(
+            selector: (BrandItemsStates state) =>
+                state.offersLoadMoreButtonStatus,
+            builder:
+                (
+                  BuildContext offersLoadMoreButtonBuilderContext,
+                  LoadMoreButtonStatus offersLoadMoreButtonStatus,
+                ) {
+                  return Column(
+                    children: [
+                      MasonryGridView.count(
+                        padding: EdgeInsets.zero,
+                        shrinkWrap: true,
+                        crossAxisCount: 2,
+                        mainAxisSpacing: 8.r,
+                        crossAxisSpacing: 11.w,
+                        itemBuilder:
+                            (BuildContext offerBuilderContext, int index) =>
+                                OfferBuilder(
+                                  offer: offerListAndLoadMoreButtonStatus
+                                      .offers[index],
+                                  isUserScreen: true,
+                                ),
+                        physics: NeverScrollableScrollPhysics(),
+                        itemCount:
+                            offerListAndLoadMoreButtonStatus.offers.length,
+                      ),
+                      LoadMoreBrandOffersButton(
+                        itemsScreenParametersEntity:
+                            itemsScreenParametersEntity,
+                        offersLoadMoreButtonStatus: offersLoadMoreButtonStatus,
+                      ),
+                    ],
+                  );
+                },
+          ),
+    );
+  }
+}
+
+class LoadMoreBrandOffersButton extends StatelessWidget {
+  final LoadMoreButtonStatus offersLoadMoreButtonStatus;
+  final ItemsScreenParametersEntity itemsScreenParametersEntity;
+  const LoadMoreBrandOffersButton({
+    super.key,
+    required this.offersLoadMoreButtonStatus,
+    required this.itemsScreenParametersEntity,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final BrandItemsCubit cubit = context.read<BrandItemsCubit>();
+    if (offersLoadMoreButtonStatus is LoadingButton) {
+      return Column(
+        children: [
+          SizedBox(height: 8.h),
+          Platform.isIOS
+              ? CupertinoActivityIndicator()
+              : CircularProgressIndicator(),
+        ],
+      );
+    } else if (offersLoadMoreButtonStatus is ShowButton) {
+      return Column(
+        children: [
+          SizedBox(height: 8.h),
+          SharedButton(
+            text: "Load more",
+            func: () async {
+              await cubit.loadMoreBrandOffers(
+                partitionId: itemsScreenParametersEntity.partitionId,
+                brandId: itemsScreenParametersEntity.brandEntity.brandId!,
+              );
+            },
+          ),
+        ],
+      );
+    } else if (offersLoadMoreButtonStatus is ErrorButton) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              (offersLoadMoreButtonStatus as ErrorButton).message,
+              style: TextStyles.font14Regular(context: context),
+              textAlign: TextAlign.center,
+            ),
+            GestureDetector(
+              onTap: () async {
+                await cubit.loadMoreBrandOffers(
+                  partitionId: itemsScreenParametersEntity.partitionId,
+                  brandId: itemsScreenParametersEntity.brandEntity.brandId!,
+                );
+              },
+              child: Icon(
+                Icons.refresh,
+                size: 20.r,
+                color: ColorManager.themeReverseColor(context: context),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    return SizedBox.shrink();
+  }
+}

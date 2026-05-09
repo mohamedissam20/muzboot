@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/user/core/text_form_fields/shared_field_components.dart';
-import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/utils/color_manager.dart';
 import 'package:shopping/user/core/utils/text_styles.dart';
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_cubit.dart';
@@ -55,14 +54,10 @@ class SearchBar extends StatelessWidget {
                     disabledBorder: SharedFieldComponents.disabledBorder(
                       context: context,
                     ),
-                    prefixIconConstraints: BoxConstraints(
-                      minHeight: AppConstants.formFieldsAndButtonsHeight,
-                      maxHeight: AppConstants.formFieldsAndButtonsHeight,
-                    ),
                     prefixIcon: Icon(
                       Icons.search,
                       color: ColorManager.grey(context: context),
-                      size: 16.r,
+                      size: 25.r,
                     ),
                     labelText: 'Search items...',
                     labelStyle: TextStyles.font14Regular(context: context),

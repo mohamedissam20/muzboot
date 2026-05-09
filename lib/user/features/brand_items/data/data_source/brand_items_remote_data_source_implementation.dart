@@ -18,37 +18,6 @@ class BrandItemsRemoteDataSourceImplementation
   });
 
   @override
-  Future<Either<Failure, Response>> loadMoreCategoryProducts({
-    required String partitionId,
-    required String brandId,
-    required String categoryId,
-    required int categoryProductsListLength,
-    required CancelToken cancelToken,
-  }) async {
-    return await dioHelper.get(
-      url:
-          "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/$partitionId/${ServerEndPoints.brandsCollection}/$brandId/${ServerEndPoints.categoriesCollection}/$categoryId/${ServerEndPoints.productsCollection}",
-      accessToken: UserAccessToken(),
-      cancelToken: cancelToken,
-    );
-  }
-
-  @override
-  Future<Either<Failure, Response>> loadMoreBrandOffers({
-    required String partitionId,
-    required String brandId,
-    required int brandOffersListLength,
-    required CancelToken cancelToken,
-  }) async {
-    return await dioHelper.get(
-      url:
-          "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/$partitionId/${ServerEndPoints.brandsCollection}/$brandId/${ServerEndPoints.offersCollection}",
-      accessToken: UserAccessToken(),
-      cancelToken: cancelToken,
-    );
-  }
-
-  @override
   Future<Either<Failure, Response>> getCategoryProducts({
     required String partitionId,
     required String brandId,
