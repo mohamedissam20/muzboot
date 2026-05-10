@@ -252,6 +252,7 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
     required String partitionId,
     required String brandId,
     required String categoryId,
+    required String nextPageToken,
   }) async {
     emit(
       state.copyWith(
@@ -268,17 +269,13 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
     loadMoreCategoryProductsCancelToken?.cancel();
     loadMoreCategoryProductsCancelToken = CancelToken();
 
-    final loadMoreCategoryProductsResult = await loadMoreCategoryProductsUseCase
-        .call(
-          partitionId: partitionId,
-          brandId: brandId,
-          categoryId: categoryId,
-          categoryProductsListLength: categoriesProducts[categoryId]!
-              .getOrElse(() => throw Exception())
-              .products
-              .length,
-          cancelToken: loadMoreCategoryProductsCancelToken!,
-        );
+    final loadMoreCategoryProductsResult = await loadMoreCategoryProductsUseCase.call(
+      partitionId: partitionId,
+      brandId: brandId,
+      categoryId: categoryId,
+      nextPageToken: nextPageToken,
+      cancelToken: loadMoreCategoryProductsCancelToken!,
+    );
 
     loadMoreCategoryProductsCancelToken?.cancel();
 
@@ -293,7 +290,7 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
                 state.categoryLoadMoreButtonsStatus,
               )..update(
                 categoryId,
-                (LoadMoreButtonStatus oldValue) => ErrorButton(failure.message),
+                (LoadMoreButtonStatus oldValue) => ErrorButton(failure.message,nextPageToken),
               ),
         ),
       );
@@ -322,6 +319,7 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
   Future<void> loadMoreBrandOffers({
     required String partitionId,
     required String brandId,
+    required String nextPageToken,
   }) async {
     emit(state.copyWith(offersLoadMoreButtonStatus: LoadingButton()));
 
@@ -331,10 +329,7 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
     final loadMoreBrandOffersResult = await loadMoreBrandOffersUseCase.call(
       partitionId: partitionId,
       brandId: brandId,
-      brandOffersListLength: brandOffers!
-          .getOrElse(() => throw Exception())
-          .offers
-          .length,
+      nextPageToken: nextPageToken,
       cancelToken: loadMoreBrandOffersCancelToken!,
     );
 
@@ -346,7 +341,7 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
       );
       emit(
         state.copyWith(
-          offersLoadMoreButtonStatus: ErrorButton(failure.message),
+          offersLoadMoreButtonStatus: ErrorButton(failure.message,nextPageToken),
         ),
       );
       return;

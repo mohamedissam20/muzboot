@@ -12,13 +12,13 @@ class LoadMoreBrandOffersUseCase {
   Future<Either<Failure, OfferListAndLoadMoreEntity>> call({
     required String partitionId,
     required String brandId,
-    required int brandOffersListLength,
+    required String nextPageToken,
     required CancelToken cancelToken,
   }) {
     return repositoryAbstraction.loadMoreBrandOffers(
       partitionId: partitionId,
       brandId: brandId,
-      brandOffersListLength: brandOffersListLength,
+      nextPageToken: nextPageToken,
       cancelToken: cancelToken,
     );
   }

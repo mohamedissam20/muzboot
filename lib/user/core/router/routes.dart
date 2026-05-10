@@ -96,6 +96,7 @@ class Routes {
     final bool ifGuestMode = isGuestMode == true;
 
     final List<String> authScreensWhichCanMoveFromItToRegisterScreen = [
+      onBoardingScreen,
       splashScreen,
       checkMailScreen,
       createAccountScreen,

@@ -13,14 +13,14 @@ class LoadMoreCategoryProductsUseCase {
     required String partitionId,
     required String brandId,
     required String categoryId,
-    required int categoryProductsListLength,
+    required String nextPageToken,
     required CancelToken cancelToken,
   }) {
     return repositoryAbstraction.loadMoreCategoryProducts(
       partitionId: partitionId,
       brandId: brandId,
       categoryId: categoryId,
-      categoryProductsListLength: categoryProductsListLength,
+      nextPageToken: nextPageToken,
       cancelToken: cancelToken,
     );
   }

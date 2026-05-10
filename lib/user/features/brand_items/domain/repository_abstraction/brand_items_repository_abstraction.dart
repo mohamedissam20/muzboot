@@ -12,14 +12,14 @@ abstract class BrandItemsRepositoryAbstraction {
     required String partitionId,
     required String brandId,
     required String categoryId,
-    required int categoryProductsListLength,
+    required String nextPageToken,
     required CancelToken cancelToken,
   });
 
   Future<Either<Failure, OfferListAndLoadMoreEntity>> loadMoreBrandOffers({
     required String partitionId,
     required String brandId,
-    required int brandOffersListLength,
+    required String nextPageToken,
     required CancelToken cancelToken,
   });
 

@@ -1,8 +1,6 @@
-import 'package:equatable/equatable.dart';
-
 import '../../../../core/utils/app_constants.dart';
 
-class OfferListAndLoadMoreEntity extends Equatable {
+class OfferListAndLoadMoreEntity{
   final List offers;
   final LoadMoreButtonStatus loadMoreButtonStatus;
 
@@ -10,7 +8,4 @@ class OfferListAndLoadMoreEntity extends Equatable {
     required this.offers,
     required this.loadMoreButtonStatus,
   });
-
-  @override
-  List<Object?> get props => [offers, loadMoreButtonStatus];
 }

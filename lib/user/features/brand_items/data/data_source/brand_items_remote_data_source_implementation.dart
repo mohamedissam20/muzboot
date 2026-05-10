@@ -6,57 +6,44 @@ import 'package:shopping/user/core/services/remote/server_end_points.dart';
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
 import 'package:shopping/user/features/brand_items/data/data_source/brand_items_remote_data_source_abstraction.dart';
 
-class BrandItemsRemoteDataSourceImplementation
-    extends BrandItemsRemoteDataSourceAbstraction {
+class BrandItemsRemoteDataSourceImplementation extends BrandItemsRemoteDataSourceAbstraction {
   final DioHelper dioHelper;
-  final SharedRepositoryImplementationMethods
-  sharedRepositoryImplementationMethods;
+  final SharedRepositoryImplementationMethods sharedRepositoryImplementationMethods;
 
-  BrandItemsRemoteDataSourceImplementation({
-    required this.dioHelper,
-    required this.sharedRepositoryImplementationMethods,
-  });
+  BrandItemsRemoteDataSourceImplementation({required this.dioHelper, required this.sharedRepositoryImplementationMethods});
 
   @override
-  Future<Either<Failure, Response>> getCategoryProducts({
-    required String partitionId,
-    required String brandId,
-    required String categoryId,
-    required CancelToken cancelToken,
-  }) async {
+  Future<Either<Failure, Response>> loadMoreCategoryProducts({required String partitionId, required String brandId, required String categoryId, required String nextPageToken, required CancelToken cancelToken}) async {
     return await dioHelper.get(
-      url:
-          "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/$partitionId/${ServerEndPoints.brandsCollection}/$brandId/${ServerEndPoints.categoriesCollection}/$categoryId/${ServerEndPoints.productsCollection}",
+      url: "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/$partitionId/${ServerEndPoints.brandsCollection}/$brandId/${ServerEndPoints.categoriesCollection}/$categoryId/${ServerEndPoints.productsCollection}",
+      queryParameters: {'pageSize': 10, 'pageToken': nextPageToken},
       accessToken: UserAccessToken(),
       cancelToken: cancelToken,
     );
   }
 
   @override
-  Future<Either<Failure, Response>> getBrandOffers({
-    required String partitionId,
-    required String brandId,
-    required CancelToken cancelToken,
-  }) async {
+  Future<Either<Failure, Response>> loadMoreBrandOffers({required String partitionId, required String brandId, required String nextPageToken, required CancelToken cancelToken}) async {
+    return await dioHelper.get(url: "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/$partitionId/${ServerEndPoints.brandsCollection}/$brandId/${ServerEndPoints.offersCollection}", queryParameters: {'pageSize': 10, 'pageToken': nextPageToken}, accessToken: UserAccessToken(), cancelToken: cancelToken);
+  }
+
+  @override
+  Future<Either<Failure, Response>> getCategoryProducts({required String partitionId, required String brandId, required String categoryId, required CancelToken cancelToken}) async {
     return await dioHelper.get(
-      url:
-          "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/$partitionId/${ServerEndPoints.brandsCollection}/$brandId/${ServerEndPoints.offersCollection}",
+      url: "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/$partitionId/${ServerEndPoints.brandsCollection}/$brandId/${ServerEndPoints.categoriesCollection}/$categoryId/${ServerEndPoints.productsCollection}",
+      queryParameters: {'pageSize': 10},
       accessToken: UserAccessToken(),
       cancelToken: cancelToken,
     );
   }
 
   @override
-  Future<Either<Failure, Response>> getCategories({
-    required String partitionId,
-    required String brandId,
-    required CancelToken cancelToken,
-  }) async {
-    return await dioHelper.get(
-      url:
-          "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/$partitionId/${ServerEndPoints.brandsCollection}/$brandId/${ServerEndPoints.categoriesCollection}",
-      accessToken: UserAccessToken(),
-      cancelToken: cancelToken,
-    );
+  Future<Either<Failure, Response>> getBrandOffers({required String partitionId, required String brandId, required CancelToken cancelToken}) async {
+    return await dioHelper.get(url: "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/$partitionId/${ServerEndPoints.brandsCollection}/$brandId/${ServerEndPoints.offersCollection}", queryParameters: {'pageSize': 10}, accessToken: UserAccessToken(), cancelToken: cancelToken);
+  }
+
+  @override
+  Future<Either<Failure, Response>> getCategories({required String partitionId, required String brandId, required CancelToken cancelToken}) async {
+    return await dioHelper.get(url: "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/$partitionId/${ServerEndPoints.brandsCollection}/$brandId/${ServerEndPoints.categoriesCollection}", accessToken: UserAccessToken(), cancelToken: cancelToken);
   }
 }

@@ -197,7 +197,9 @@ class FavoriteCubit extends Cubit<FavoriteStates> {
       emit(
         state.copyWith(
           loadingState: SuccessfulLoading(),
-          loadMoreButtonStatus: (show ?? false) ? ShowButton() : HideButton(),
+          loadMoreButtonStatus: (show ?? false) ? ShowButton(
+            nextPageToken: ''
+          ) : HideButton(),
         ),
       );
     } else {
@@ -240,7 +242,7 @@ class FavoriteCubit extends Cubit<FavoriteStates> {
 
   void _emitError(bool isLoadMore, String message) {
     if (isLoadMore) {
-      emit(state.copyWith(loadMoreButtonStatus: ErrorButton(message)));
+      emit(state.copyWith(loadMoreButtonStatus: ErrorButton(message,'')));
     } else {
       emit(state.copyWith(loadingState: FailureLoading(message)));
     }

@@ -100,6 +100,7 @@ class LoadMoreCategoryProductsButton extends StatelessWidget {
         ],
       );
     } else if (categoryLoadMoreButtonStatus is ShowButton) {
+      final String nextPageToken = (categoryLoadMoreButtonStatus as ShowButton).nextPageToken;
       return Column(
         children: [
           SizedBox(height: 8.h),
@@ -110,6 +111,7 @@ class LoadMoreCategoryProductsButton extends StatelessWidget {
                 partitionId: categoryEntity.categoryPartition.partitionId,
                 brandId: categoryEntity.categoryBrand.brandId!,
                 categoryId: categoryId,
+                nextPageToken: nextPageToken,
               );
             },
           ),
@@ -131,6 +133,7 @@ class LoadMoreCategoryProductsButton extends StatelessWidget {
                   partitionId: categoryEntity.categoryPartition.partitionId,
                   brandId: categoryEntity.categoryBrand.brandId!,
                   categoryId: categoryId,
+                  nextPageToken: (categoryLoadMoreButtonStatus as ErrorButton).nextPageToken,
                 );
               },
               child: Icon(

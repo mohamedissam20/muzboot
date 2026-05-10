@@ -97,6 +97,7 @@ class LoadMoreBrandOffersButton extends StatelessWidget {
         ],
       );
     } else if (offersLoadMoreButtonStatus is ShowButton) {
+      final String nextPageToken = (offersLoadMoreButtonStatus as ShowButton).nextPageToken;
       return Column(
         children: [
           SizedBox(height: 8.h),
@@ -106,6 +107,7 @@ class LoadMoreBrandOffersButton extends StatelessWidget {
               await cubit.loadMoreBrandOffers(
                 partitionId: itemsScreenParametersEntity.partitionId,
                 brandId: itemsScreenParametersEntity.brandEntity.brandId!,
+                nextPageToken: nextPageToken,
               );
             },
           ),
@@ -126,6 +128,7 @@ class LoadMoreBrandOffersButton extends StatelessWidget {
                 await cubit.loadMoreBrandOffers(
                   partitionId: itemsScreenParametersEntity.partitionId,
                   brandId: itemsScreenParametersEntity.brandEntity.brandId!,
+                  nextPageToken: (offersLoadMoreButtonStatus as ErrorButton).nextPageToken,
                 );
               },
               child: Icon(
