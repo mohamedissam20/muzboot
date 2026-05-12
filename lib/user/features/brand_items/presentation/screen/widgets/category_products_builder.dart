@@ -17,7 +17,7 @@ class CategoryProductsBuilder extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocSelector<BrandItemsCubit, BrandItemsStates, String>(
       selector: (BrandItemsStates state) => state.selectedCategory!,
-      builder: (_, selectedCategory)=> CategoryProductsListAndLoadMoreButton(
+      builder: (_, selectedCategory) => CategoryProductsListAndLoadMoreButton(
         categoryId: selectedCategory,
         itemsScreenParametersEntity: itemsScreenParametersEntity,
       ),

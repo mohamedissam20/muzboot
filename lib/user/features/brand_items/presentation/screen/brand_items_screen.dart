@@ -78,37 +78,30 @@ class BrandItemsScreen extends StatelessWidget {
               },
               child: ConditionalBuilder(
                 condition: cubit.categories.isNotEmpty,
-                builder: (_) => RefreshIndicator(
-                  onRefresh: () async {
-                    FocusScope.of(screenContext).unfocus();
-                    cubit.cancelSearchState();
-                    await cubit.getCategories(
-                      partitionId: itemsScreenParametersEntity.partitionId,
-                      brandEntity: itemsScreenParametersEntity.brandEntity,
-                    );
-                  },
-                  child: SingleChildScrollView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    child: Column(
-                      children: [
-                        const SearchBar(),
-                        ConditionalBuilder(
-                          condition: isSearchState,
-                          builder: (_) => const SearchedItemsList(),
-                          fallback: (_) => Column(
-                            children: [
-                              Categories(itemsScreenParametersEntity:
-                              itemsScreenParametersEntity,),
-                              CategoriesItemsAndOffersList(
+                builder: (_) => Column(
+                  children: [
+                    const SearchBar(),
+                    Expanded(
+                      child: ConditionalBuilder(
+                        condition: isSearchState,
+                        builder: (_) => const SearchedItemsList(),
+                        fallback: (_) => Column(
+                          children: [
+                            Categories(
+                              itemsScreenParametersEntity:
+                                  itemsScreenParametersEntity,
+                            ),
+                            Expanded(
+                              child: CategoriesItemsAndOffersList(
                                 itemsScreenParametersEntity:
                                     itemsScreenParametersEntity,
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
-                  ),
+                  ],
                 ),
                 fallback: (_) =>
                     const MessageBuilder(message: "No categories yet"),

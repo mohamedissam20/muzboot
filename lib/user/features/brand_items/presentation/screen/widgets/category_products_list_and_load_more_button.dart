@@ -25,57 +25,113 @@ class CategoryProductsListAndLoadMoreButton extends StatelessWidget {
   final String categoryId;
   final ItemsScreenParametersEntity itemsScreenParametersEntity;
 
-  const CategoryProductsListAndLoadMoreButton({super.key, required this.categoryId, required this.itemsScreenParametersEntity});
+  const CategoryProductsListAndLoadMoreButton({
+    super.key,
+    required this.categoryId,
+    required this.itemsScreenParametersEntity,
+  });
 
   @override
   Widget build(BuildContext context) {
     final BrandItemsCubit cubit = context.read<BrandItemsCubit>();
-    return BlocSelector<BrandItemsCubit, BrandItemsStates, LoadMoreButtonStatus?>(
-      selector: (BrandItemsStates state) => state.categoryLoadMoreButtonsStatus[categoryId],
-      builder: (BuildContext categoryLoadMoreContext, LoadMoreButtonStatus? loadMoreButtonStatus) {
-        return ConditionalBuilder(
-          condition: cubit.categoriesProducts.containsKey(categoryId),
-          builder: (_) {
-            final Either<Failure, ProductListAndLoadMoreEntity> categoryItemsListAndButtonStatusEither = cubit.categoriesProducts[categoryId]!;
+    return BlocSelector<
+      BrandItemsCubit,
+      BrandItemsStates,
+      LoadMoreButtonStatus?
+    >(
+      selector: (BrandItemsStates state) =>
+          state.categoryLoadMoreButtonsStatus[categoryId],
+      builder:
+          (
+            BuildContext categoryLoadMoreContext,
+            LoadMoreButtonStatus? loadMoreButtonStatus,
+          ) {
             return ConditionalBuilder(
-              condition: categoryItemsListAndButtonStatusEither.isLeft(),
-              builder: (_) => InitializingListFailure(
-                failure: categoryItemsListAndButtonStatusEither.swap().getOrElse(() => throw Exception()),
-                categoryId: categoryId,
-                itemsScreenParametersEntity: itemsScreenParametersEntity,
-              ),
-              fallback: (_) {
-                final ProductListAndLoadMoreEntity productListAndLoadMoreEntity = categoryItemsListAndButtonStatusEither.getOrElse(() => throw Exception());
+              condition: cubit.categoriesProducts.containsKey(categoryId),
+              builder: (_) {
+                final Either<Failure, ProductListAndLoadMoreEntity>
+                categoryItemsListAndButtonStatusEither =
+                    cubit.categoriesProducts[categoryId]!;
                 return ConditionalBuilder(
-                  condition: productListAndLoadMoreEntity.products.isNotEmpty,
-                  builder: (_)=> Column(
-                    children: [
-                      MasonryGridView.count(
-                        padding: EdgeInsets.zero,
-                        shrinkWrap: true,
-                        crossAxisCount: 2,
-                        mainAxisSpacing: 8.r,
-                        crossAxisSpacing: 11.w,
-                        itemBuilder: (BuildContext productBuilderContext, int index) => ProductBuilder(product: productListAndLoadMoreEntity.products[index], isUserScreen: true),
-                        physics: NeverScrollableScrollPhysics(),
-                        itemCount: productListAndLoadMoreEntity.products.length,
-                      ),
-                      LoadMoreCategoryProductsButton(categoryLoadMoreButtonStatus: loadMoreButtonStatus!, categoryId: categoryId),
-                    ],
-                  ),
-                  fallback: (_)=> SizedBox(
-                    height: MediaQuery.sizeOf(context).height * 0.6,
-                    child: Center(
-                      child: Text("no products in ${cubit.categories.firstWhere((element) => element.categoryId == categoryId).categoryName}", style: TextStyles.font24Regular(context: context)),
+                  condition: categoryItemsListAndButtonStatusEither.isLeft(),
+                  builder: (_) => SizedBox.expand(
+                    child: InitializingListFailure(
+                      failure: categoryItemsListAndButtonStatusEither
+                          .swap()
+                          .getOrElse(() => throw Exception()),
+                      categoryId: categoryId,
+                      itemsScreenParametersEntity:
+                          itemsScreenParametersEntity,
                     ),
                   ),
+                  fallback: (_) {
+                    final ProductListAndLoadMoreEntity
+                    productListAndLoadMoreEntity =
+                        categoryItemsListAndButtonStatusEither.getOrElse(
+                          () => throw Exception(),
+                        );
+                    return ConditionalBuilder(
+                      condition:
+                          productListAndLoadMoreEntity.products.isNotEmpty,
+                      builder: (_) => SizedBox.expand(
+                        child: RefreshIndicator(
+                          onRefresh: () async {
+                            final BrandItemsCubit c = context.read<BrandItemsCubit>();
+                            await c.getCategoryProductsOrBrandOffers(
+                              partitionId: itemsScreenParametersEntity.partitionId,
+                              brandId: itemsScreenParametersEntity.brandEntity.brandId!,
+                              categoryId: categoryId,
+                            );
+                          },
+                          child: SingleChildScrollView(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            child: Column(
+                              children: [
+                                MasonryGridView.count(
+                                  padding: EdgeInsets.zero,
+                                  shrinkWrap: true,
+                                  crossAxisCount: 2,
+                                  mainAxisSpacing: 8.r,
+                                  crossAxisSpacing: 11.w,
+                                  itemBuilder:
+                                      (
+                                        BuildContext productBuilderContext,
+                                        int index,
+                                      ) => ProductBuilder(
+                                        product: productListAndLoadMoreEntity
+                                            .products[index],
+                                        isUserScreen: true,
+                                      ),
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  itemCount:
+                                      productListAndLoadMoreEntity.products.length,
+                                ),
+                                LoadMoreCategoryProductsButton(
+                                  categoryLoadMoreButtonStatus: loadMoreButtonStatus!,
+                                  categoryId: categoryId,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      fallback: (_) => Center(
+                        child: Text(
+                          "no products in ${cubit.categories.firstWhere((element) => element.categoryId == categoryId).categoryName}",
+                          style: TextStyles.font24Regular(context: context),
+                        ),
+                      ),
+                    );
+                  },
                 );
               },
+              fallback: (_) => Center(
+                child: Platform.isIOS
+                    ? CupertinoActivityIndicator()
+                    : CircularProgressIndicator(),
+              ),
             );
           },
-          fallback: (_) => Center(child: Platform.isIOS ? CupertinoActivityIndicator() : CircularProgressIndicator()),
-        );
-      },
     );
   }
 }
@@ -84,28 +140,42 @@ class LoadMoreCategoryProductsButton extends StatelessWidget {
   final LoadMoreButtonStatus categoryLoadMoreButtonStatus;
   final String categoryId;
 
-  const LoadMoreCategoryProductsButton({super.key, required this.categoryId, required this.categoryLoadMoreButtonStatus});
+  const LoadMoreCategoryProductsButton({
+    super.key,
+    required this.categoryId,
+    required this.categoryLoadMoreButtonStatus,
+  });
 
   @override
   Widget build(BuildContext context) {
     final BrandItemsCubit cubit = context.read<BrandItemsCubit>();
-    final CategoryEntity categoryEntity = cubit.categories.firstWhere((element) => element.categoryId == categoryId);
+    final CategoryEntity categoryEntity = cubit.categories.firstWhere(
+      (element) => element.categoryId == categoryId,
+    );
     if (categoryLoadMoreButtonStatus is LoadingButton) {
       return Column(
         children: [
           SizedBox(height: 8.h),
-          Platform.isIOS ? CupertinoActivityIndicator() : CircularProgressIndicator(),
+          Platform.isIOS
+              ? CupertinoActivityIndicator()
+              : CircularProgressIndicator(),
         ],
       );
     } else if (categoryLoadMoreButtonStatus is ShowButton) {
-      final String nextPageToken = (categoryLoadMoreButtonStatus as ShowButton).nextPageToken;
+      final String nextPageToken =
+          (categoryLoadMoreButtonStatus as ShowButton).nextPageToken;
       return Column(
         children: [
           SizedBox(height: 8.h),
           SharedButton(
             text: "Load more",
             func: () async {
-              await cubit.loadMoreCategoryProducts(partitionId: categoryEntity.categoryPartition.partitionId, brandId: categoryEntity.categoryBrand.brandId!, categoryId: categoryId, nextPageToken: nextPageToken);
+              await cubit.loadMoreCategoryProducts(
+                partitionId: categoryEntity.categoryPartition.partitionId,
+                brandId: categoryEntity.categoryBrand.brandId!,
+                categoryId: categoryId,
+                nextPageToken: nextPageToken,
+              );
             },
           ),
         ],
@@ -122,7 +192,13 @@ class LoadMoreCategoryProductsButton extends StatelessWidget {
             ),
             GestureDetector(
               onTap: () async {
-                await cubit.loadMoreCategoryProducts(partitionId: categoryEntity.categoryPartition.partitionId, brandId: categoryEntity.categoryBrand.brandId!, categoryId: categoryId, nextPageToken: (categoryLoadMoreButtonStatus as ErrorButton).nextPageToken!);
+                await cubit.loadMoreCategoryProducts(
+                  partitionId: categoryEntity.categoryPartition.partitionId,
+                  brandId: categoryEntity.categoryBrand.brandId!,
+                  categoryId: categoryId,
+                  nextPageToken: (categoryLoadMoreButtonStatus as ErrorButton)
+                      .nextPageToken!,
+                );
               },
               child: Icon(
                 Icons.refresh,

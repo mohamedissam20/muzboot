@@ -31,55 +31,100 @@ class BrandOffersListAndLoadMoreButton extends StatelessWidget {
       condition: cubit.brandOffers != null,
       builder: (_) => ConditionalBuilder(
         condition: cubit.brandOffers!.isLeft(),
-        builder: (_){
-          final Failure failure = cubit.brandOffers!.swap().getOrElse(() => throw Exception());
-          return InitializingListFailure(
-            failure: failure,
-            categoryId: cubit.offersString,
-            itemsScreenParametersEntity: itemsScreenParametersEntity,
+        builder: (_) {
+          final Failure failure = cubit.brandOffers!.swap().getOrElse(
+            () => throw Exception(),
+          );
+          return SizedBox.expand(
+            child: InitializingListFailure(
+              failure: failure,
+              categoryId: cubit.offersString,
+              itemsScreenParametersEntity: itemsScreenParametersEntity,
+            ),
           );
         },
-        fallback: (_){
-          final List<dynamic> offers = cubit
-              .brandOffers!
-              .getOrElse(() => throw Exception()).offers;
-          return BlocSelector<BrandItemsCubit, BrandItemsStates, LoadMoreButtonStatus>(
-            selector: (BrandItemsStates state) =>
-            state.offersLoadMoreButtonStatus,
-            builder:
-                (
-                BuildContext offersLoadMoreButtonBuilderContext,
-                LoadMoreButtonStatus offersLoadMoreButtonStatus,
-                ) {
-              return Column(
-                children: [
-                  MasonryGridView.count(
-                    padding: EdgeInsets.zero,
-                    shrinkWrap: true,
-                    crossAxisCount: 2,
-                    mainAxisSpacing: 8.r,
-                    crossAxisSpacing: 11.w,
-                    itemBuilder:
-                        (BuildContext offerBuilderContext, int index) =>
-                        OfferBuilder(
-                          offer: offers[index],
-                          isUserScreen: true,
+        fallback: (_) {
+          final List<dynamic> offers = cubit.brandOffers!
+              .getOrElse(() => throw Exception())
+              .offers;
+          return ConditionalBuilder(
+            condition: offers.isEmpty,
+            builder: (_) => Center(
+              child: Text(
+                "no offers yet",
+                style: TextStyles.font24Regular(context: context),
+              ),
+            ),
+            fallback: (_) {
+              return BlocSelector<
+                BrandItemsCubit,
+                BrandItemsStates,
+                LoadMoreButtonStatus
+              >(
+                selector: (BrandItemsStates state) =>
+                    state.offersLoadMoreButtonStatus,
+                builder:
+                    (
+                      BuildContext offersLoadMoreButtonBuilderContext,
+                      LoadMoreButtonStatus offersLoadMoreButtonStatus,
+                    ) {
+                      return SizedBox.expand(
+                        child: RefreshIndicator(
+                          onRefresh: () async {
+                            final BrandItemsCubit c = context
+                                .read<BrandItemsCubit>();
+                            await c.getCategoryProductsOrBrandOffers(
+                              partitionId:
+                                  itemsScreenParametersEntity.partitionId,
+                              brandId: itemsScreenParametersEntity
+                                  .brandEntity
+                                  .brandId!,
+                              categoryId: c.offersString,
+                            );
+                          },
+                          child: SingleChildScrollView(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            child: Column(
+                              children: [
+                                MasonryGridView.count(
+                                  padding: EdgeInsets.zero,
+                                  shrinkWrap: true,
+                                  crossAxisCount: 2,
+                                  mainAxisSpacing: 8.r,
+                                  crossAxisSpacing: 11.w,
+                                  itemBuilder:
+                                      (
+                                        BuildContext offerBuilderContext,
+                                        int index,
+                                      ) => OfferBuilder(
+                                        offer: offers[index],
+                                        isUserScreen: true,
+                                      ),
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  itemCount: offers.length,
+                                ),
+                                LoadMoreBrandOffersButton(
+                                  itemsScreenParametersEntity:
+                                      itemsScreenParametersEntity,
+                                  offersLoadMoreButtonStatus:
+                                      offersLoadMoreButtonStatus,
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
-                    physics: NeverScrollableScrollPhysics(),
-                    itemCount: offers.length,
-                  ),
-                  LoadMoreBrandOffersButton(
-                    itemsScreenParametersEntity:
-                    itemsScreenParametersEntity,
-                    offersLoadMoreButtonStatus: offersLoadMoreButtonStatus,
-                  ),
-                ],
+                      );
+                    },
               );
             },
           );
         },
       ),
-      fallback: (_) => Center(child: Platform.isIOS ? CupertinoActivityIndicator() : CircularProgressIndicator()),
+      fallback: (_) => Center(
+        child: Platform.isIOS
+            ? CupertinoActivityIndicator()
+            : CircularProgressIndicator(),
+      ),
     );
   }
 }
@@ -106,7 +151,8 @@ class LoadMoreBrandOffersButton extends StatelessWidget {
         ],
       );
     } else if (offersLoadMoreButtonStatus is ShowButton) {
-      final String nextPageToken = (offersLoadMoreButtonStatus as ShowButton).nextPageToken;
+      final String nextPageToken =
+          (offersLoadMoreButtonStatus as ShowButton).nextPageToken;
       return Column(
         children: [
           SizedBox(height: 8.h),
@@ -137,7 +183,8 @@ class LoadMoreBrandOffersButton extends StatelessWidget {
                 await cubit.loadMoreBrandOffers(
                   partitionId: itemsScreenParametersEntity.partitionId,
                   brandId: itemsScreenParametersEntity.brandEntity.brandId!,
-                  nextPageToken: (offersLoadMoreButtonStatus as ErrorButton).nextPageToken!,
+                  nextPageToken: (offersLoadMoreButtonStatus as ErrorButton)
+                      .nextPageToken!,
                 );
               },
               child: Icon(

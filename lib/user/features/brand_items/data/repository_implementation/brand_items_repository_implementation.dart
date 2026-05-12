@@ -25,19 +25,19 @@ class BrandItemsRepositoryImplementation extends BrandItemsRepositoryAbstraction
   BrandItemsRepositoryImplementation({required this.brandItemsRemoteDataSourceAbstraction, required this.sharedRepositoryImplementationMethods});
 
   @override
-  Future<Map<String, Either<Failure, ProductListAndLoadMoreEntity>>> loadMoreCategoryProducts({required String partitionId, required String brandId, required String categoryId, required String nextPageToken, required CancelToken cancelToken}) async {
+  Future<Either<Failure, ProductListAndLoadMoreEntity>> loadMoreCategoryProducts({required String partitionId, required String brandId, required String categoryId, required String nextPageToken, required CancelToken cancelToken}) async {
     final Either<Failure, Response> result = await brandItemsRemoteDataSourceAbstraction.loadMoreCategoryProducts(partitionId: partitionId, brandId: brandId, categoryId: categoryId, nextPageToken: nextPageToken, cancelToken: cancelToken);
 
     if (result.isLeft()) {
       final Failure failure = result.swap().getOrElse(() => throw Exception());
-      return {categoryId: Left(failure)};
+      return Left(failure);
     }
 
     final Response response = result.getOrElse(() => throw Exception());
     List products = response.data["documents"] ?? [];
 
     if (products.isEmpty) {
-      return {categoryId: Right(ProductListAndLoadMoreEntity(products: [], loadMoreButtonStatus: HideButton()))};
+      return Right(ProductListAndLoadMoreEntity(products: [], loadMoreButtonStatus: HideButton()));
     }
 
     List<ProductWithRealValues> finalProducts = [];
@@ -49,7 +49,7 @@ class BrandItemsRepositoryImplementation extends BrandItemsRepositoryAbstraction
 
     final LoadMoreButtonStatus loadMoreButtonStatus = response.data["nextPageToken"] != null ? ShowButton(nextPageToken: response.data["nextPageToken"]) : HideButton();
 
-    return {categoryId: Right(ProductListAndLoadMoreEntity(products: finalProducts, loadMoreButtonStatus: loadMoreButtonStatus))};
+    return Right(ProductListAndLoadMoreEntity(products: finalProducts, loadMoreButtonStatus: loadMoreButtonStatus));
   }
 
   @override
