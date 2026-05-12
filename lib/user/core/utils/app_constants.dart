@@ -165,8 +165,8 @@ class LoadingButton extends LoadMoreButtonStatus {}
 
 class ErrorButton extends LoadMoreButtonStatus {
   final String message;
-  final String nextPageToken;
-  const ErrorButton(this.message,this.nextPageToken);
+  final String? nextPageToken;
+  const ErrorButton(this.message,[this.nextPageToken]);
 
   @override
   List<Object?> get props => [];

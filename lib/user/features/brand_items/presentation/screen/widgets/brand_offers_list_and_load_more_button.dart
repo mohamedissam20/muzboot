@@ -7,15 +7,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/features/item/presentation/offer/offer_builder/offer_builder.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/utils/color_manager.dart';
 import 'package:shopping/user/core/utils/text_styles.dart';
-import 'package:shopping/user/features/brand_items/domain/entities/offer_list_and_load_more_entity.dart';
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_cubit.dart';
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_states.dart';
 import 'package:shopping/user/features/brand_items/presentation/screen/brand_items_screen.dart';
-import 'package:shopping/user/features/brand_items/presentation/screen/widgets/message_builder.dart';
+import 'package:shopping/user/features/brand_items/presentation/screen/widgets/initializing_list_failure.dart';
 
 class BrandOffersListAndLoadMoreButton extends StatelessWidget {
   final ItemsScreenParametersEntity itemsScreenParametersEntity;
@@ -27,50 +27,59 @@ class BrandOffersListAndLoadMoreButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final BrandItemsCubit cubit = context.read<BrandItemsCubit>();
-    final OfferListAndLoadMoreEntity offerListAndLoadMoreButtonStatus = cubit
-        .brandOffers!
-        .getOrElse(() => throw Exception());
-
     return ConditionalBuilder(
-      condition: offerListAndLoadMoreButtonStatus.offers.isEmpty,
-      builder: (_) => const MessageBuilder(message: "no offers yet"),
-      fallback: (_) =>
-          BlocSelector<BrandItemsCubit, BrandItemsStates, LoadMoreButtonStatus>(
+      condition: cubit.brandOffers != null,
+      builder: (_) => ConditionalBuilder(
+        condition: cubit.brandOffers!.isLeft(),
+        builder: (_){
+          final Failure failure = cubit.brandOffers!.swap().getOrElse(() => throw Exception());
+          return InitializingListFailure(
+            failure: failure,
+            categoryId: cubit.offersString,
+            itemsScreenParametersEntity: itemsScreenParametersEntity,
+          );
+        },
+        fallback: (_){
+          final List<dynamic> offers = cubit
+              .brandOffers!
+              .getOrElse(() => throw Exception()).offers;
+          return BlocSelector<BrandItemsCubit, BrandItemsStates, LoadMoreButtonStatus>(
             selector: (BrandItemsStates state) =>
-                state.offersLoadMoreButtonStatus,
+            state.offersLoadMoreButtonStatus,
             builder:
                 (
-                  BuildContext offersLoadMoreButtonBuilderContext,
-                  LoadMoreButtonStatus offersLoadMoreButtonStatus,
+                BuildContext offersLoadMoreButtonBuilderContext,
+                LoadMoreButtonStatus offersLoadMoreButtonStatus,
                 ) {
-                  return Column(
-                    children: [
-                      MasonryGridView.count(
-                        padding: EdgeInsets.zero,
-                        shrinkWrap: true,
-                        crossAxisCount: 2,
-                        mainAxisSpacing: 8.r,
-                        crossAxisSpacing: 11.w,
-                        itemBuilder:
-                            (BuildContext offerBuilderContext, int index) =>
-                                OfferBuilder(
-                                  offer: offerListAndLoadMoreButtonStatus
-                                      .offers[index],
-                                  isUserScreen: true,
-                                ),
-                        physics: NeverScrollableScrollPhysics(),
-                        itemCount:
-                            offerListAndLoadMoreButtonStatus.offers.length,
-                      ),
-                      LoadMoreBrandOffersButton(
-                        itemsScreenParametersEntity:
-                            itemsScreenParametersEntity,
-                        offersLoadMoreButtonStatus: offersLoadMoreButtonStatus,
-                      ),
-                    ],
-                  );
-                },
-          ),
+              return Column(
+                children: [
+                  MasonryGridView.count(
+                    padding: EdgeInsets.zero,
+                    shrinkWrap: true,
+                    crossAxisCount: 2,
+                    mainAxisSpacing: 8.r,
+                    crossAxisSpacing: 11.w,
+                    itemBuilder:
+                        (BuildContext offerBuilderContext, int index) =>
+                        OfferBuilder(
+                          offer: offers[index],
+                          isUserScreen: true,
+                        ),
+                    physics: NeverScrollableScrollPhysics(),
+                    itemCount: offers.length,
+                  ),
+                  LoadMoreBrandOffersButton(
+                    itemsScreenParametersEntity:
+                    itemsScreenParametersEntity,
+                    offersLoadMoreButtonStatus: offersLoadMoreButtonStatus,
+                  ),
+                ],
+              );
+            },
+          );
+        },
+      ),
+      fallback: (_) => Center(child: Platform.isIOS ? CupertinoActivityIndicator() : CircularProgressIndicator()),
     );
   }
 }
@@ -128,7 +137,7 @@ class LoadMoreBrandOffersButton extends StatelessWidget {
                 await cubit.loadMoreBrandOffers(
                   partitionId: itemsScreenParametersEntity.partitionId,
                   brandId: itemsScreenParametersEntity.brandEntity.brandId!,
-                  nextPageToken: (offersLoadMoreButtonStatus as ErrorButton).nextPageToken,
+                  nextPageToken: (offersLoadMoreButtonStatus as ErrorButton).nextPageToken!,
                 );
               },
               child: Icon(

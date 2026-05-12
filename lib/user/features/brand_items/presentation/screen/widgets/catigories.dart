@@ -6,8 +6,11 @@ import 'package:shopping/user/core/utils/text_styles.dart';
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_cubit.dart';
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_states.dart';
 
+import '../brand_items_screen.dart';
+
 class Categories extends StatelessWidget {
-  const Categories({super.key});
+  final ItemsScreenParametersEntity itemsScreenParametersEntity;
+  const Categories({super.key, required this.itemsScreenParametersEntity});
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +27,11 @@ class Categories extends StatelessWidget {
                   SizedBox(width: 8.r),
                   GestureDetector(
                     onTap: () {
-                      cubit.selectCategory(cubit.offersString);
+                      cubit.selectCategory(
+                        partitionId: itemsScreenParametersEntity.partitionId,
+                        brandId: itemsScreenParametersEntity.brandEntity.brandId!,
+                        categoryId: cubit.offersString,
+                      );
                     },
                     child: BlocSelector<BrandItemsCubit, BrandItemsStates, bool>(
                       selector: (BrandItemsStates state) =>
@@ -101,7 +108,9 @@ class Categories extends StatelessWidget {
                                 return GestureDetector(
                                   onTap: () {
                                     cubit.selectCategory(
-                                      cubit.categories[index].categoryId,
+                                      partitionId: itemsScreenParametersEntity.partitionId,
+                                      brandId: itemsScreenParametersEntity.brandEntity.brandId!,
+                                      categoryId: cubit.categories[index].categoryId,
                                     );
                                   },
                                   child: Center(

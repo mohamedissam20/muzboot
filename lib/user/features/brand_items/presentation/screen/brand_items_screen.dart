@@ -97,7 +97,8 @@ class BrandItemsScreen extends StatelessWidget {
                           builder: (_) => const SearchedItemsList(),
                           fallback: (_) => Column(
                             children: [
-                              const Categories(),
+                              Categories(itemsScreenParametersEntity:
+                              itemsScreenParametersEntity,),
                               CategoriesItemsAndOffersList(
                                 itemsScreenParametersEntity:
                                     itemsScreenParametersEntity,

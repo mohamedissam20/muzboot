@@ -6,8 +6,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_cubit.dart';
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_states.dart';
 import 'package:shopping/user/features/brand_items/presentation/screen/brand_items_screen.dart';
-import 'package:shopping/user/features/brand_items/presentation/screen/widgets/brand_offers_builder.dart';
 import 'package:shopping/user/features/brand_items/presentation/screen/widgets/category_products_builder.dart';
+
+import 'brand_offers_list_and_load_more_button.dart';
 
 class CategoriesItemsAndOffersList extends StatelessWidget {
   final ItemsScreenParametersEntity itemsScreenParametersEntity;
@@ -30,8 +31,10 @@ class CategoriesItemsAndOffersList extends StatelessWidget {
             ) {
               return ConditionalBuilder(
                 condition: selectedCategory != cubit.offersString,
-                builder: (_) => const CategoryProductsBuilder(),
-                fallback: (_) => BrandOffersBuilder(
+                builder: (_) => CategoryProductsBuilder(
+                  itemsScreenParametersEntity: itemsScreenParametersEntity,
+                ),
+                fallback: (_) => BrandOffersListAndLoadMoreButton(
                   itemsScreenParametersEntity: itemsScreenParametersEntity,
                 ),
               );

@@ -150,6 +150,8 @@ import 'core/features/phone_check_and_send_verification/presentation/phone_form_
 import 'features/brand_items/data/data_source/brand_items_remote_data_source_abstraction.dart';
 import 'features/brand_items/data/data_source/brand_items_remote_data_source_implementation.dart';
 import 'features/brand_items/data/repository_implementation/brand_items_repository_implementation.dart';
+import 'features/brand_items/domain/use_cases/get_brand_offers_use_case.dart';
+import 'features/brand_items/domain/use_cases/get_category_products_use_case.dart';
 
 final GetIt sl = GetIt.instance;
 
@@ -628,6 +630,8 @@ Future<void> init() async {
 
   sl.registerFactory<BrandItemsCubit>(
     () => BrandItemsCubit(
+      getBrandOffersUseCase: sl<GetBrandOffersUseCase>(),
+      getCategoryProductsUseCase: sl<GetCategoryProductsUseCase>(),
       getBrandItemsDataUseCase: sl<GetBrandItemsDataUseCase>(),
       loadMoreBrandOffersUseCase: sl<LoadMoreBrandOffersUseCase>(),
       loadMoreCategoryProductsUseCase: sl<LoadMoreCategoryProductsUseCase>(),
@@ -641,6 +645,19 @@ Future<void> init() async {
   );
 
   // UseCases
+
+  sl.registerLazySingleton<GetBrandOffersUseCase>(
+        () => GetBrandOffersUseCase(
+      repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>(),
+    ),
+  );
+
+  sl.registerLazySingleton<GetCategoryProductsUseCase>(
+    () => GetCategoryProductsUseCase(
+      repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>(),
+    ),
+  );
+
   sl.registerLazySingleton<GetBrandsUseCase>(
     () => GetBrandsUseCase(
       repositoryAbstraction: sl<BrandsRepositoryAbstraction>(),
