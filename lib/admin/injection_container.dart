@@ -17,7 +17,7 @@ import 'package:shopping/user/features/authentication/register/data/repository_i
 import 'package:shopping/user/features/authentication/register/domain/repository_abstraction/login_with_email_and_password_repo_abstraction.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/login_with_email_and_password_use_case.dart';
 
-import 'package:shopping/user/features/brand_items/domain/use_cases/get_brand_items_data_use_case.dart';
+import 'package:shopping/user/features/brand_items/domain/use_cases/get_category_use_case.dart';
 import 'package:shopping/user/features/brand_items/domain/use_cases/load_more_brand_offers_use_case.dart';
 import 'package:shopping/user/features/brand_items/domain/use_cases/load_more_category_products_use_case.dart';
 import 'package:shopping/user/core/features/searched_products_and_offers/data/data_source/get_searched_products_and_offers_remote_data_source_abstraction.dart';

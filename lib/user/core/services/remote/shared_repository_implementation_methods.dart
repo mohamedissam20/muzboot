@@ -125,17 +125,23 @@ class SharedRepositoryImplementationMethods {
         );
 
         final List<FetchOfferProductFailure> failedProducts = realProducts
+            .where((e) => e.isLeft())
+            .map((e) => e.swap().getOrElse(() => throw Exception()))
             .whereType<FetchOfferProductFailure>()
             .toList();
 
         if (failedProducts.isNotEmpty) {
           return Left(
-            FetchOfferFailure(failedFetchOfferProductFailures: failedProducts),
+            FetchOfferFailure(
+              failedFetchOfferProductFailures: failedProducts,
+              offerEntity: offer,
+            ),
           );
         }
 
         final List<OfferProductWithRealProductsValues> cleanedProducts =
             realProducts
+                .where((e) => e.isRight())
                 .map((element) => element.getOrElse(() => throw Exception()))
                 .toList();
 

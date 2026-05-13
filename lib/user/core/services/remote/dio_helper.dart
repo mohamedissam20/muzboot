@@ -67,6 +67,31 @@ class DioHelper {
     return _request<T>(() => dio.delete<T>(url, options: _mergeOptions(options, accessToken), cancelToken: cancelToken));
   }
 
+  /// Fires multiple requests **in parallel** and returns either
+  /// the first [Failure] encountered or a list of all [Response]s
+  /// in the same order as [requests].
+  ///
+  /// Example:
+  /// ```dart
+  /// final result = await dioHelper.parallel([
+  ///   dioHelper.get(url: '...', accessToken: UserAccessToken()),
+  ///   dioHelper.post(url: '...', accessToken: UserAccessToken()),
+  /// ]);
+  /// ```
+  Future<Either<Failure, List<Response<T>>>> parallel<T>(
+    List<Future<Either<Failure, Response<T>>>> requests,
+  ) async {
+    final List<Either<Failure, Response<T>>> results = await Future.wait(requests);
+
+    for (final result in results) {
+      if (result.isLeft()) {
+        return Left(result.swap().getOrElse(() => throw Exception()));
+      }
+    }
+
+    return Right(results.map((r) => r.getOrElse(() => throw Exception())).toList());
+  }
+
   Future<Either<Failure, Response<T>>> _request<T>(Future<Response<T>> Function() requestCallable) async {
     try {
       final response = await requestCallable();

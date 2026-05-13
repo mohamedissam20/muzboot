@@ -4,7 +4,11 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/admin/injection_container.dart';
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
+import 'package:shopping/user/core/features/item/data/models/offers_models/offer_model.dart';
+import 'package:shopping/user/core/features/item/data/models/offers_models/offer_product_model.dart';
+import 'package:shopping/user/core/features/item/data/models/product_models/product_address_headers_model.dart';
 import 'package:shopping/user/core/features/item/data/models/product_models/product_model.dart';
+import 'package:shopping/user/core/features/item/domain/entities/offer_entities/product_address_headers_entity.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
 import 'package:shopping/user/core/utils/firestore_mapper.dart';
@@ -12,7 +16,7 @@ import 'package:shopping/user/features/brand_items/data/models/category_model.da
 import 'package:shopping/user/features/brand_items/domain/entities/category_entity.dart';
 import 'package:shopping/user/features/brand_items/domain/entities/offer_list_and_load_more_entity.dart';
 import 'package:shopping/user/features/brand_items/domain/entities/product_list_and_load_more_entity.dart';
-import 'package:shopping/user/features/brand_items/domain/use_cases/get_brand_items_data_use_case.dart';
+import 'package:shopping/user/features/brand_items/domain/use_cases/get_category_use_case.dart';
 import 'package:shopping/user/features/brand_items/domain/use_cases/get_brand_offers_use_case.dart';
 import 'package:shopping/user/features/brand_items/domain/use_cases/get_category_products_use_case.dart';
 import 'package:shopping/user/features/brand_items/domain/use_cases/load_more_brand_offers_use_case.dart';
@@ -40,7 +44,7 @@ class BrandItemsData {
 }
 
 class BrandItemsCubit extends Cubit<BrandItemsStates> {
-  final GetBrandItemsDataUseCase getBrandItemsDataUseCase;
+  final GetCategoryUseCase getCategoryUseCase;
   final LoadMoreCategoryProductsUseCase loadMoreCategoryProductsUseCase;
   final LoadMoreBrandOffersUseCase loadMoreBrandOffersUseCase;
   final GetSearchedProductsAndOffersUseCase getSearchedProductsAndOffersUseCase;
@@ -48,7 +52,7 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
   final GetBrandOffersUseCase getBrandOffersUseCase;
 
   BrandItemsCubit({
-    required this.getBrandItemsDataUseCase,
+    required this.getCategoryUseCase,
     required this.loadMoreCategoryProductsUseCase,
     required this.loadMoreBrandOffersUseCase,
     required this.getSearchedProductsAndOffersUseCase,
@@ -56,7 +60,7 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
     required this.getBrandOffersUseCase,
   }) : super(BrandItemsStates.initial());
 
-  CancelToken? getBrandItemsDataCancelToken;
+  CancelToken? getCategoryCancelToken;
   CancelToken? loadMoreBrandOffersCancelToken;
   Map<String, CancelToken?> loadMoreCategoryProductsCancelToken = {};
   CancelToken? getSearchedProductsAndOffersCancelToken;
@@ -80,7 +84,7 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
 
   @override
   Future<void> close() {
-    getBrandItemsDataCancelToken?.cancel();
+    getCategoryCancelToken?.cancel();
     loadMoreBrandOffersCancelToken?.cancel();
     getSearchedProductsAndOffersCancelToken?.cancel();
     loadMoreCategoryProductsCancelToken.forEach(
@@ -91,8 +95,107 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
     return super.close();
   }
 
-  BrandItemsStates failState(Failure failure) {
-    return state.copyWith(loadingState: FailureLoading(failure.message));
+  Future<void> addOffer({required BrandEntity brandEntity}) async {
+    final BrandModel brandModel = BrandModel.fromEntity(brandEntity);
+
+    final PartitionModel partitionModel = PartitionModel.fromEntity(
+      brandModel.brandPartition,
+    );
+
+    final CategoryModel categoryModel = CategoryModel.fromEntity(
+      CategoryEntity(
+        categoryId: "123456",
+        categoryName: "messi",
+        categoryImageURL:
+            "https://lqvuynmnfdlmgieuzrls.supabase.co/storage/v1/object/public/furniture-1a005.appspot.com/partitions_images/123123/brands_images/ijOgnVDu2pRbURTHBvDak3UfUVs2/categories_images/05soccer-messi-mediumSquareAt3X.jpg",
+        categoryPartition: partitionModel,
+        categoryBrand: brandModel,
+      ),
+    );
+
+    final String offerId = FirestoreMapper.firestoreAutoId();
+
+    OfferProductModel getOfferProductModel(String offerProductId) {
+      return OfferProductModel(
+        productAddressHeadersEntity: ProductAddressHeadersEntity(
+          productPartition: partitionModel.partitionId,
+          productBrand: brandModel.brandId!,
+          productCategory: categoryModel.categoryId,
+          productId: offerProductId,
+        ),
+        offerProductOfferPieces: 2,
+        productSpecifies: {
+          'specify1': ["option1", "option2", "option3"],
+          "specify2": ["option1", "option2", "option3"],
+        },
+        productAdditions: {'addition1': 50, 'addition2': 100, 'addition3': 150},
+      );
+    }
+
+    final List<OfferProductModel> offerProducts = [
+      getOfferProductModel("3h5sKoEmoSrVZYPTA4wu"),
+      getOfferProductModel("5JBjWsqbJ7eUQbbHlCaR"),
+      getOfferProductModel("6LwmRWGruOW80yj2vn2v"),
+      getOfferProductModel("7Jn2hTdduGOytO1p9yDQ"),
+    ];
+
+    final List<Map<String, dynamic>> offerProductsFields = [];
+
+    for (final offerProduct in offerProducts) {
+      offerProductsFields.add({
+        OfferProductModel.offerProductEndPoint: ProductAddressHeadersModel(
+          productPartition:
+              offerProduct.productAddressHeadersEntity.productPartition,
+          productBrand: offerProduct.productAddressHeadersEntity.productBrand,
+          productCategory:
+              offerProduct.productAddressHeadersEntity.productCategory,
+          productId: offerProduct.productAddressHeadersEntity.productId,
+        ).toMap(),
+
+        OfferProductModel.offerProductOfferPiecesEndPoint:
+            offerProduct.offerProductOfferPieces,
+
+        ProductModel.productSpecifiesEndPoint: offerProduct.productSpecifies,
+
+        ProductModel.productAdditionsEndPoint: offerProduct.productAdditions,
+      });
+    }
+
+    final Map<String, dynamic> baseFields = {
+      OfferModel.offerIdEndPoint: FirestoreMapper.firestoreValue(offerId),
+      OfferModel.offerProductsEndPoint: FirestoreMapper.firestoreValue(
+        offerProductsFields,
+      ),
+      OfferModel.offerNameEndPoint: FirestoreMapper.firestoreValue('OFFER 1'),
+      OfferModel.offerDescriptionEndPoint: FirestoreMapper.firestoreValue(
+        'DESCRIPTION OF THE OFFER 1',
+      ),
+      OfferModel.offerNewPriceEndPoint: FirestoreMapper.firestoreValue(6),
+      OfferModel.offerExpirationDateEndPoint: FirestoreMapper.firestoreValue(
+        DateTime.now().add(const Duration(days: 4)),
+      ),
+      OfferModel.offerMaxPiecesEndPoint: FirestoreMapper.firestoreValue(10),
+      OfferModel.offerPartitionEndPoint: FirestoreMapper.firestoreValue(
+        partitionModel.partitionId,
+      ),
+      OfferModel.offerBrandEndPoint: FirestoreMapper.firestoreValue(
+        brandModel.brandId!,
+      ),
+      OfferModel.offerFullStarsEndPoint: FirestoreMapper.firestoreValue(0),
+      OfferModel.offerHalfStarsEndPoint: FirestoreMapper.firestoreValue(0),
+      OfferModel.offerEmptyStarsEndPoint: FirestoreMapper.firestoreValue(5),
+    };
+
+    final Map<String, dynamic> data = {"fields": baseFields};
+
+    await sl<DioHelper>().post(
+      url:
+          "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/${partitionModel.partitionId}/${ServerEndPoints.brandsCollection}/${brandModel.brandId}/${ServerEndPoints.offersCollection}",
+      queryParameters: {"documentId": offerId},
+      data: data,
+      cancelToken: CancelToken(),
+      accessToken: UserAccessToken(),
+    );
   }
 
   Future<void> addProduct({required BrandEntity brandEntity}) async {
@@ -172,102 +275,50 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
     required BrandEntity brandEntity,
   }) async {
     categories = [];
-    categoriesProducts = {};
-    brandOffers = null;
 
-    emit(
-      state.copyWith(
-        searchedItems: null,
-        searchWord: null,
-        loadingState: Loading(),
-        categoryLoadMoreButtonsStatus: {},
-        isSearchState: false,
-        offersLoadMoreButtonStatus: HideButton(),
-      ),
-    );
+    emit(BrandItemsStates.initial());
 
-    if (getBrandItemsDataCancelToken != null) {
-        if (!getBrandItemsDataCancelToken!.isCancelled) {
-          return;
-        } else {
-          getBrandItemsDataCancelToken = CancelToken();
-        }
+    if (getCategoryCancelToken != null) {
+      if (!getCategoryCancelToken!.isCancelled) {
+        return;
       } else {
-        getBrandItemsDataCancelToken = CancelToken();
+        getCategoryCancelToken = CancelToken();
       }
+    } else {
+      getCategoryCancelToken = CancelToken();
+    }
 
-    final Either<Failure, BrandItemsData> brandItemsData =
-        await getBrandItemsDataUseCase.call(
+    final Either<Failure, List<CategoryEntity>> categoriesResult =
+        await getCategoryUseCase.call(
           partitionId: partitionId,
           brandId: brandEntity.brandId!,
-          cancelToken: getBrandItemsDataCancelToken!,
+          cancelToken: getCategoryCancelToken!,
         );
 
-    if (brandItemsData.isLeft()) {
-      return emit(
-        failState(brandItemsData.swap().getOrElse(() => throw Exception())),
-      );
-    }
+    getCategoryCancelToken?.cancel();
 
-    BrandItemsData brandItemsDataResult = brandItemsData.getOrElse(
-      () => throw Exception(),
-    );
-
-    categories = brandItemsDataResult.categories;
-
-    Map<String, LoadMoreButtonStatus> categoryLoadMoreButtonsStatus = {};
-
-    final String categoryId =
-        brandItemsDataResult.categoriesProducts.keys.first;
-    final Either<Failure, ProductListAndLoadMoreEntity> categoryProductsResult =
-        brandItemsDataResult.categoriesProducts[categoryId]!;
-
-    if (categoryProductsResult.isLeft()) {
-      final Failure failure = categoryProductsResult.swap().getOrElse(
+    if (categoriesResult.isLeft()) {
+      final Failure failure = categoriesResult.swap().getOrElse(
         () => throw Exception(),
       );
-      categoriesProducts.addAll({categoryId: Left(failure)});
-      categoryLoadMoreButtonsStatus.addAll({categoryId: HideButton()});
-    } else {
-      final ProductListAndLoadMoreEntity productsResult = categoryProductsResult
-          .getOrElse(() => throw Exception());
-      categoriesProducts.addAll({categoryId: Right(productsResult)});
-      categoryLoadMoreButtonsStatus.addAll({
-        categoryId: productsResult.loadMoreButtonStatus,
-      });
-    }
-
-    String? selectCategory = state.selectedCategory;
-    LoadMoreButtonStatus? offersLoadMoreButtonStatus;
-
-    if (brandItemsDataResult.brandOffers.isLeft()) {
-      brandOffers = Left(
-        brandItemsDataResult.brandOffers.swap().getOrElse(
-          () => throw Exception(),
-        ),
+      return emit(
+        state.copyWith(loadingState: FailureLoading(failure.message)),
       );
-      selectCategory = categories.isNotEmpty
-          ? categories.first.categoryId
-          : null;
-      offersLoadMoreButtonStatus = HideButton();
-    } else {
-      final OfferListAndLoadMoreEntity offersResult = brandItemsDataResult
-          .brandOffers
-          .getOrElse(() => throw Exception());
-      brandOffers = Right(offersResult);
-      selectCategory = offersResult.offers.isEmpty
-          ? categories.first.categoryId
-          : offersString;
-      offersLoadMoreButtonStatus = offersResult.loadMoreButtonStatus;
     }
+
+    categories = categoriesResult.getOrElse(() => throw Exception());
 
     emit(
       state.copyWith(
         loadingState: SuccessfulLoading(),
-        selectedCategory: selectCategory,
-        categoryLoadMoreButtonsStatus: categoryLoadMoreButtonsStatus,
-        offersLoadMoreButtonStatus: offersLoadMoreButtonStatus,
+        selectedCategory: offersString,
       ),
+    );
+
+    getCategoryProductsOrBrandOffers(
+      partitionId: partitionId,
+      brandId: brandEntity.brandId!,
+      categoryId: offersString,
     );
   }
 

@@ -23,7 +23,7 @@ import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/dio_pretty_logger.dart';
 import 'package:shopping/user/core/services/remote/firebase_helpers.dart';
 import 'package:shopping/user/features/brand_items/domain/repository_abstraction/brand_items_repository_abstraction.dart';
-import 'package:shopping/user/features/brand_items/domain/use_cases/get_brand_items_data_use_case.dart';
+import 'package:shopping/user/features/brand_items/domain/use_cases/get_category_use_case.dart';
 import 'package:shopping/user/features/brand_items/domain/use_cases/load_more_brand_offers_use_case.dart';
 import 'package:shopping/user/features/brand_items/domain/use_cases/load_more_category_products_use_case.dart';
 import 'package:shopping/user/core/features/searched_products_and_offers/data/data_source/get_searched_products_and_offers_remote_data_source_abstraction.dart';
@@ -285,8 +285,8 @@ Future<void> init() async {
 
   /// BRAND METHODS
 
-  sl.registerLazySingleton<GetBrandItemsDataUseCase>(
-    () => GetBrandItemsDataUseCase(
+  sl.registerLazySingleton<GetCategoryUseCase>(
+    () => GetCategoryUseCase(
       repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>(),
     ),
   );
@@ -632,7 +632,7 @@ Future<void> init() async {
     () => BrandItemsCubit(
       getBrandOffersUseCase: sl<GetBrandOffersUseCase>(),
       getCategoryProductsUseCase: sl<GetCategoryProductsUseCase>(),
-      getBrandItemsDataUseCase: sl<GetBrandItemsDataUseCase>(),
+      getCategoryUseCase: sl<GetCategoryUseCase>(),
       loadMoreBrandOffersUseCase: sl<LoadMoreBrandOffersUseCase>(),
       loadMoreCategoryProductsUseCase: sl<LoadMoreCategoryProductsUseCase>(),
       getSearchedProductsAndOffersUseCase:

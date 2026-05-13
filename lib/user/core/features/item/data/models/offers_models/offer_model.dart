@@ -2,8 +2,7 @@ import 'package:shopping/user/core/features/item/domain/entities/offer_entities/
 import '../product_models/product_address_headers_model.dart';
 import 'offer_product_model.dart';
 
-class OfferModel extends OfferEntity{
-
+class OfferModel extends OfferEntity {
   static const String offerIdEndPoint = "offer_id";
   static const String offerProductsEndPoint = "offer_products";
   static const String offerNameEndPoint = "offer_name";
@@ -35,7 +34,9 @@ class OfferModel extends OfferEntity{
   factory OfferModel.fromJson(Map<String, dynamic> json) {
     return OfferModel(
       offerId: json[offerIdEndPoint],
-      offerProducts: List<Map<String,dynamic>>.from(json[offerProductsEndPoint]).map((x) => OfferProductModel.fromJson(x)).toList(),
+      offerProducts: List<Map<String, dynamic>>.from(
+        json[offerProductsEndPoint],
+      ).map((x) => OfferProductModel.fromJson(x)).toList(),
       offerName: json[offerNameEndPoint],
       offerDescription: json[offerDescriptionEndPoint],
       offerNewPrice: json[offerNewPriceEndPoint],
@@ -51,30 +52,32 @@ class OfferModel extends OfferEntity{
 
   Map<String, dynamic> toMap() {
     return {
-      offerIdEndPoint : offerId,
-      offerProductsEndPoint : offerProducts.map((e){
+      offerIdEndPoint: offerId,
+      offerProductsEndPoint: offerProducts.map((e) {
         return OfferProductModel(
           productAddressHeadersEntity: ProductAddressHeadersModel(
             productPartition: e.productAddressHeadersEntity.productPartition,
             productBrand: e.productAddressHeadersEntity.productBrand,
             productCategory: e.productAddressHeadersEntity.productCategory,
             productId: e.productAddressHeadersEntity.productId,
-        ),
+          ),
           offerProductOfferPieces: e.offerProductOfferPieces,
           productSpecifies: e.productSpecifies,
           productAdditions: e.productAdditions,
         ).toMap();
       }).toList(),
-      offerNameEndPoint : offerName,
-      offerDescriptionEndPoint : offerDescription,
-      offerNewPriceEndPoint : offerNewPrice,
-      offerExpirationDateEndPoint: offerExpirationDate?.toUtc().toIso8601String(),
-      offerMaxPiecesEndPoint : offerMaxPieces,
-      offerPartitionEndPoint : offerPartition,
-      offerBrandEndPoint : offerBrand,
-      offerFullStarsEndPoint : offerFullStars,
-      offerHalfStarsEndPoint : offerHalfStars,
-      offerEmptyStarsEndPoint : offerEmptyStars,
+      offerNameEndPoint: offerName,
+      offerDescriptionEndPoint: offerDescription,
+      offerNewPriceEndPoint: offerNewPrice,
+      offerExpirationDateEndPoint: offerExpirationDate
+          ?.toUtc()
+          .toIso8601String(),
+      offerMaxPiecesEndPoint: offerMaxPieces,
+      offerPartitionEndPoint: offerPartition,
+      offerBrandEndPoint: offerBrand,
+      offerFullStarsEndPoint: offerFullStars,
+      offerHalfStarsEndPoint: offerHalfStars,
+      offerEmptyStarsEndPoint: offerEmptyStars,
     };
   }
 }

@@ -45,7 +45,7 @@ class FirebaseSharedHelper {
   }) async {
     return await dioHelper.get(
       url:
-          "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/$partition/$brand/${ServerEndPoints.productsCollection}/$category/${ServerEndPoints.productsCollection}/$productId",
+          "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/$partition/${ServerEndPoints.brandsCollection}/$brand/${ServerEndPoints.categoriesCollection}/$category/${ServerEndPoints.productsCollection}/$productId",
       accessToken: UserAccessToken(),
       cancelToken: cancelToken,
     );
@@ -59,7 +59,7 @@ class FirebaseSharedHelper {
   }) async {
     return await dioHelper.get(
       url:
-          "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/$partition/$brand/${ServerEndPoints.offersCollection}/$offerId",
+          "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/$partition/${ServerEndPoints.brandsCollection}/$brand/${ServerEndPoints.offersCollection}/$offerId",
       accessToken: UserAccessToken(),
       cancelToken: cancelToken,
     );

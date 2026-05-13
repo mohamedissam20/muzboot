@@ -1,20 +1,20 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_cubit.dart';
+import 'package:shopping/user/features/brand_items/domain/entities/category_entity.dart';
 
 import '../repository_abstraction/brand_items_repository_abstraction.dart';
 
-class GetBrandItemsDataUseCase {
+class GetCategoryUseCase {
   final BrandItemsRepositoryAbstraction repositoryAbstraction;
-  const GetBrandItemsDataUseCase({required this.repositoryAbstraction});
+  const GetCategoryUseCase({required this.repositoryAbstraction});
 
-  Future<Either<Failure, BrandItemsData>> call({
+  Future<Either<Failure, List<CategoryEntity>>> call({
     required String partitionId,
     required String brandId,
     required CancelToken cancelToken,
   }) {
-    return repositoryAbstraction.getBrandItemsData(
+    return repositoryAbstraction.getCategories(
       partitionId: partitionId,
       brandId: brandId,
       cancelToken: cancelToken,

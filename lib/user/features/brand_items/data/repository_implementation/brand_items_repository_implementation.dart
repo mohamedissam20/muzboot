@@ -12,21 +12,40 @@ import 'package:shopping/user/core/utils/firestore_mapper.dart';
 import 'package:shopping/user/features/brand_items/data/models/category_model.dart';
 import 'package:shopping/user/features/brand_items/domain/entities/category_entity.dart';
 import 'package:shopping/user/features/brand_items/domain/repository_abstraction/brand_items_repository_abstraction.dart';
-import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_cubit.dart';
 
 import '../../domain/entities/offer_list_and_load_more_entity.dart';
 import '../../domain/entities/product_list_and_load_more_entity.dart';
 import '../data_source/brand_items_remote_data_source_abstraction.dart';
 
-class BrandItemsRepositoryImplementation extends BrandItemsRepositoryAbstraction {
-  final BrandItemsRemoteDataSourceAbstraction brandItemsRemoteDataSourceAbstraction;
-  final SharedRepositoryImplementationMethods sharedRepositoryImplementationMethods;
+class BrandItemsRepositoryImplementation
+    extends BrandItemsRepositoryAbstraction {
+  final BrandItemsRemoteDataSourceAbstraction
+  brandItemsRemoteDataSourceAbstraction;
+  final SharedRepositoryImplementationMethods
+  sharedRepositoryImplementationMethods;
 
-  BrandItemsRepositoryImplementation({required this.brandItemsRemoteDataSourceAbstraction, required this.sharedRepositoryImplementationMethods});
+  BrandItemsRepositoryImplementation({
+    required this.brandItemsRemoteDataSourceAbstraction,
+    required this.sharedRepositoryImplementationMethods,
+  });
 
   @override
-  Future<Either<Failure, ProductListAndLoadMoreEntity>> loadMoreCategoryProducts({required String partitionId, required String brandId, required String categoryId, required String nextPageToken, required CancelToken cancelToken}) async {
-    final Either<Failure, Response> result = await brandItemsRemoteDataSourceAbstraction.loadMoreCategoryProducts(partitionId: partitionId, brandId: brandId, categoryId: categoryId, nextPageToken: nextPageToken, cancelToken: cancelToken);
+  Future<Either<Failure, ProductListAndLoadMoreEntity>>
+  loadMoreCategoryProducts({
+    required String partitionId,
+    required String brandId,
+    required String categoryId,
+    required String nextPageToken,
+    required CancelToken cancelToken,
+  }) async {
+    final Either<Failure, Response> result =
+        await brandItemsRemoteDataSourceAbstraction.loadMoreCategoryProducts(
+          partitionId: partitionId,
+          brandId: brandId,
+          categoryId: categoryId,
+          nextPageToken: nextPageToken,
+          cancelToken: cancelToken,
+        );
 
     if (result.isLeft()) {
       final Failure failure = result.swap().getOrElse(() => throw Exception());
@@ -37,24 +56,55 @@ class BrandItemsRepositoryImplementation extends BrandItemsRepositoryAbstraction
     List products = response.data["documents"] ?? [];
 
     if (products.isEmpty) {
-      return Right(ProductListAndLoadMoreEntity(products: [], loadMoreButtonStatus: HideButton()));
+      return Right(
+        ProductListAndLoadMoreEntity(
+          products: [],
+          loadMoreButtonStatus: HideButton(),
+        ),
+      );
     }
 
     List<ProductWithRealValues> finalProducts = [];
     for (var product in products) {
       final Map<String, dynamic> docFields = product['fields'];
-      final Map<String, dynamic> normalMapValues = docFields.map((String k, dynamic v) => MapEntry(k.toString(), FirestoreMapper.fromFirestoreValue(v)));
-      finalProducts.add(ProductWithRealValues(productEntity: ProductModel.fromJson(normalMapValues)));
+      final Map<String, dynamic> normalMapValues = docFields.map(
+        (String k, dynamic v) =>
+            MapEntry(k.toString(), FirestoreMapper.fromFirestoreValue(v)),
+      );
+      finalProducts.add(
+        ProductWithRealValues(
+          productEntity: ProductModel.fromJson(normalMapValues),
+        ),
+      );
     }
 
-    final LoadMoreButtonStatus loadMoreButtonStatus = response.data["nextPageToken"] != null ? ShowButton(nextPageToken: response.data["nextPageToken"]) : HideButton();
+    final LoadMoreButtonStatus loadMoreButtonStatus =
+        response.data["nextPageToken"] != null
+        ? ShowButton(nextPageToken: response.data["nextPageToken"])
+        : HideButton();
 
-    return Right(ProductListAndLoadMoreEntity(products: finalProducts, loadMoreButtonStatus: loadMoreButtonStatus));
+    return Right(
+      ProductListAndLoadMoreEntity(
+        products: finalProducts,
+        loadMoreButtonStatus: loadMoreButtonStatus,
+      ),
+    );
   }
 
   @override
-  Future<Either<Failure, OfferListAndLoadMoreEntity>> loadMoreBrandOffers({required String partitionId, required String brandId, required String nextPageToken, required CancelToken cancelToken}) async {
-    final Either<Failure, Response> result = await brandItemsRemoteDataSourceAbstraction.loadMoreBrandOffers(partitionId: partitionId, brandId: brandId, nextPageToken: nextPageToken, cancelToken: cancelToken);
+  Future<Either<Failure, OfferListAndLoadMoreEntity>> loadMoreBrandOffers({
+    required String partitionId,
+    required String brandId,
+    required String nextPageToken,
+    required CancelToken cancelToken,
+  }) async {
+    final Either<Failure, Response> result =
+        await brandItemsRemoteDataSourceAbstraction.loadMoreBrandOffers(
+          partitionId: partitionId,
+          brandId: brandId,
+          nextPageToken: nextPageToken,
+          cancelToken: cancelToken,
+        );
 
     if (result.isLeft()) {
       final Failure failure = result.swap().getOrElse(() => throw Exception());
@@ -65,28 +115,46 @@ class BrandItemsRepositoryImplementation extends BrandItemsRepositoryAbstraction
     List documents = response.data["documents"] ?? [];
 
     if (documents.isEmpty) {
-      return Right(OfferListAndLoadMoreEntity(offers: [], loadMoreButtonStatus: HideButton()));
+      return Right(
+        OfferListAndLoadMoreEntity(
+          offers: [],
+          loadMoreButtonStatus: HideButton(),
+        ),
+      );
     }
 
-    final List<Either<Failure, OfferWithRealProductsValues>> offersResult = await Future.wait(
-      documents.map((doc) async {
-        final Map<String, dynamic> docFields = doc['fields'];
-        final Map<String, dynamic> normalMapValues = docFields.map((String k, v) => MapEntry(k.toString(), FirestoreMapper.fromFirestoreValue(v)));
-        final offer = OfferModel.fromJson(normalMapValues);
+    final List<Either<Failure, OfferWithRealProductsValues>> offersResult =
+        await Future.wait(
+          documents.map((doc) async {
+            final Map<String, dynamic> docFields = doc['fields'];
+            final Map<String, dynamic> normalMapValues = docFields.map(
+              (String k, v) =>
+                  MapEntry(k.toString(), FirestoreMapper.fromFirestoreValue(v)),
+            );
+            final offer = OfferModel.fromJson(normalMapValues);
 
-        return await sharedRepositoryImplementationMethods.fetchOffer(partition: offer.offerPartition, brand: offer.offerBrand, offerId: offer.offerId!, cancelToken: cancelToken);
-      }).toList(),
-    );
+            return await sharedRepositoryImplementationMethods.fetchOffer(
+              partition: offer.offerPartition,
+              brand: offer.offerBrand,
+              offerId: offer.offerId!,
+              cancelToken: cancelToken,
+            );
+          }).toList(),
+        );
 
     final List<OfferWithRealProductsValues> offerItems = [];
     final List<FetchOfferFailure> offerFailures = [];
 
     for (final element in offersResult) {
       if (element.isRight()) {
-        final OfferWithRealProductsValues offerItem = element.getOrElse(() => throw Exception());
+        final OfferWithRealProductsValues offerItem = element.getOrElse(
+          () => throw Exception(),
+        );
         offerItems.add(offerItem);
       } else if (element.isLeft()) {
-        final Failure failure = element.swap().getOrElse(() => throw Exception());
+        final Failure failure = element.swap().getOrElse(
+          () => throw Exception(),
+        );
         if (failure is FetchOfferFailure) {
           offerFailures.add(failure);
         } else {
@@ -96,14 +164,33 @@ class BrandItemsRepositoryImplementation extends BrandItemsRepositoryAbstraction
     }
 
     final List all = [...offerItems, ...offerFailures];
-    final LoadMoreButtonStatus loadMoreButtonStatus = response.data["nextPageToken"] != null ? ShowButton(nextPageToken: response.data["nextPageToken"]) : HideButton();
+    final LoadMoreButtonStatus loadMoreButtonStatus =
+        response.data["nextPageToken"] != null
+        ? ShowButton(nextPageToken: response.data["nextPageToken"])
+        : HideButton();
 
-    return Right(OfferListAndLoadMoreEntity(offers: all, loadMoreButtonStatus: loadMoreButtonStatus));
+    return Right(
+      OfferListAndLoadMoreEntity(
+        offers: all,
+        loadMoreButtonStatus: loadMoreButtonStatus,
+      ),
+    );
   }
 
   @override
-  Future<Either<Failure, ProductListAndLoadMoreEntity>> getCategoryProducts({required String partitionId, required String brandId, required String categoryId, required CancelToken cancelToken}) async {
-    final Either<Failure, Response> result = await brandItemsRemoteDataSourceAbstraction.getCategoryProducts(partitionId: partitionId, brandId: brandId, categoryId: categoryId, cancelToken: cancelToken);
+  Future<Either<Failure, ProductListAndLoadMoreEntity>> getCategoryProducts({
+    required String partitionId,
+    required String brandId,
+    required String categoryId,
+    required CancelToken cancelToken,
+  }) async {
+    final Either<Failure, Response> result =
+        await brandItemsRemoteDataSourceAbstraction.getCategoryProducts(
+          partitionId: partitionId,
+          brandId: brandId,
+          categoryId: categoryId,
+          cancelToken: cancelToken,
+        );
 
     if (result.isLeft()) {
       final Failure failure = result.swap().getOrElse(() => throw Exception());
@@ -115,32 +202,57 @@ class BrandItemsRepositoryImplementation extends BrandItemsRepositoryAbstraction
 
     final List products = response.data["documents"] ?? [];
 
-    final int fetchCount = products.length >= 10 ? 10 : products.length;
-
-    if (fetchCount == 0) {
-      return Right(ProductListAndLoadMoreEntity(products: [], loadMoreButtonStatus: HideButton()));
+    if (products.isEmpty) {
+      return Right(
+        ProductListAndLoadMoreEntity(
+          products: [],
+          loadMoreButtonStatus: HideButton(),
+        ),
+      );
     }
 
     final List<ProductWithRealValues> finalProducts = [];
 
-    for (int i = 0; i < fetchCount; i++) {
-      final product = products[i];
-
+    for (final product in products) {
       final Map<String, dynamic> docFields = product['fields'];
 
-      final Map<String, dynamic> normalMapValues = docFields.map((String k, dynamic v) => MapEntry(k.toString(), FirestoreMapper.fromFirestoreValue(v)));
+      final Map<String, dynamic> normalMapValues = docFields.map(
+        (String k, dynamic v) =>
+            MapEntry(k.toString(), FirestoreMapper.fromFirestoreValue(v)),
+      );
 
-      finalProducts.add(ProductWithRealValues(productEntity: ProductModel.fromJson(normalMapValues)));
+      finalProducts.add(
+        ProductWithRealValues(
+          productEntity: ProductModel.fromJson(normalMapValues),
+        ),
+      );
     }
 
-    final LoadMoreButtonStatus loadMoreButtonStatus = response.data["nextPageToken"] != null ? ShowButton(nextPageToken: response.data["nextPageToken"]) : HideButton();
+    final LoadMoreButtonStatus loadMoreButtonStatus =
+        response.data["nextPageToken"] != null
+        ? ShowButton(nextPageToken: response.data["nextPageToken"])
+        : HideButton();
 
-    return Right(ProductListAndLoadMoreEntity(products: finalProducts, loadMoreButtonStatus: loadMoreButtonStatus));
+    return Right(
+      ProductListAndLoadMoreEntity(
+        products: finalProducts,
+        loadMoreButtonStatus: loadMoreButtonStatus,
+      ),
+    );
   }
 
   @override
-  Future<Either<Failure, OfferListAndLoadMoreEntity>> getBrandOffers({required String partitionId, required String brandId, required CancelToken cancelToken}) async {
-    final Either<Failure, Response> result = await brandItemsRemoteDataSourceAbstraction.getBrandOffers(partitionId: partitionId, brandId: brandId, cancelToken: cancelToken);
+  Future<Either<Failure, OfferListAndLoadMoreEntity>> getBrandOffers({
+    required String partitionId,
+    required String brandId,
+    required CancelToken cancelToken,
+  }) async {
+    final Either<Failure, Response> result =
+        await brandItemsRemoteDataSourceAbstraction.getBrandOffers(
+          partitionId: partitionId,
+          brandId: brandId,
+          cancelToken: cancelToken,
+        );
 
     if (result.isLeft()) {
       final Failure failure = result.swap().getOrElse(() => throw Exception());
@@ -149,34 +261,48 @@ class BrandItemsRepositoryImplementation extends BrandItemsRepositoryAbstraction
 
     final Response response = result.getOrElse(() => throw Exception());
     List documents = response.data["documents"] ?? [];
-    int fetchCount = documents.length >= 10 ? 10 : documents.length;
 
-    if (fetchCount == 0) {
-      return Right(OfferListAndLoadMoreEntity(offers: [], loadMoreButtonStatus: HideButton()));
+    if (documents.isEmpty) {
+      return Right(
+        OfferListAndLoadMoreEntity(
+          offers: [],
+          loadMoreButtonStatus: HideButton(),
+        ),
+      );
     }
 
-    final int startValueIndex = 0;
-    final int endValueIndex = fetchCount;
+    final List<Either<Failure, OfferWithRealProductsValues>> offersResult =
+        await Future.wait(
+          documents.map((doc) async {
+            final Map<String, dynamic> docFields = doc['fields'];
+            final Map<String, dynamic> normalMapValues = docFields.map(
+              (String k, v) =>
+                  MapEntry(k.toString(), FirestoreMapper.fromFirestoreValue(v)),
+            );
+            final offer = OfferModel.fromJson(normalMapValues);
 
-    final List<Either<Failure, OfferWithRealProductsValues>> offersResult = await Future.wait(
-      documents.sublist(startValueIndex, endValueIndex).map((doc) async {
-        final Map<String, dynamic> docFields = doc['fields'];
-        final Map<String, dynamic> normalMapValues = docFields.map((String k, v) => MapEntry(k.toString(), FirestoreMapper.fromFirestoreValue(v)));
-        final offer = OfferModel.fromJson(normalMapValues);
-
-        return await sharedRepositoryImplementationMethods.fetchOffer(partition: offer.offerPartition, brand: offer.offerBrand, offerId: offer.offerId!, cancelToken: cancelToken);
-      }).toList(),
-    );
+            return await sharedRepositoryImplementationMethods.fetchOffer(
+              partition: offer.offerPartition,
+              brand: offer.offerBrand,
+              offerId: offer.offerId!,
+              cancelToken: cancelToken,
+            );
+          }).toList(),
+        );
 
     final List<OfferWithRealProductsValues> offerItems = [];
     final List<FetchOfferFailure> offerFailures = [];
 
     for (final element in offersResult) {
       if (element.isRight()) {
-        final OfferWithRealProductsValues offerItem = element.getOrElse(() => throw Exception());
+        final OfferWithRealProductsValues offerItem = element.getOrElse(
+          () => throw Exception(),
+        );
         offerItems.add(offerItem);
       } else if (element.isLeft()) {
-        final Failure failure = element.swap().getOrElse(() => throw Exception());
+        final Failure failure = element.swap().getOrElse(
+          () => throw Exception(),
+        );
         if (failure is FetchOfferFailure) {
           offerFailures.add(failure);
         } else {
@@ -187,44 +313,44 @@ class BrandItemsRepositoryImplementation extends BrandItemsRepositoryAbstraction
 
     final List all = [...offerItems, ...offerFailures];
 
-    final LoadMoreButtonStatus loadMoreButtonStatus = response.data["nextPageToken"] != null ? ShowButton(nextPageToken: response.data["nextPageToken"]) : HideButton();
+    final LoadMoreButtonStatus loadMoreButtonStatus =
+        response.data["nextPageToken"] != null
+        ? ShowButton(nextPageToken: response.data["nextPageToken"])
+        : HideButton();
 
-    return Right(OfferListAndLoadMoreEntity(offers: all, loadMoreButtonStatus: loadMoreButtonStatus));
+    return Right(
+      OfferListAndLoadMoreEntity(
+        offers: all,
+        loadMoreButtonStatus: loadMoreButtonStatus,
+      ),
+    );
   }
 
-  Future<Either<Failure, List<CategoryEntity>>> getCategories({required String partitionId, required String brandId, required CancelToken cancelToken}) async {
-    final Either<Failure, Response> result = await brandItemsRemoteDataSourceAbstraction.getCategories(partitionId: partitionId, brandId: brandId, cancelToken: cancelToken);
+  @override
+  Future<Either<Failure, List<CategoryEntity>>> getCategories({
+    required String partitionId,
+    required String brandId,
+    required CancelToken cancelToken,
+  }) async {
+    final Either<Failure, Response> result =
+        await brandItemsRemoteDataSourceAbstraction.getCategories(
+          partitionId: partitionId,
+          brandId: brandId,
+          cancelToken: cancelToken,
+        );
 
     return result.fold((Failure failure) => Left(failure), (Response response) {
       List categories = response.data["documents"] ?? [];
       List<CategoryModel> finalCategories = categories.map((category) {
         final Map<String, dynamic> docFields = category['fields'];
-        final Map<String, dynamic> normalMapValues = docFields.map((String k, v) => MapEntry(k.toString(), FirestoreMapper.fromFirestoreValue(v)));
+        final Map<String, dynamic> normalMapValues = docFields.map(
+          (String k, v) =>
+              MapEntry(k.toString(), FirestoreMapper.fromFirestoreValue(v)),
+        );
         return CategoryModel.fromJson(normalMapValues);
       }).toList();
 
       return Right(finalCategories.map((model) => model.toEntity()).toList());
     });
-  }
-
-  @override
-  Future<Either<Failure, BrandItemsData>> getBrandItemsData({required String partitionId, required String brandId, required CancelToken cancelToken}) async {
-    final Either<Failure, List<CategoryEntity>> categoriesResult = await getCategories(partitionId: partitionId, brandId: brandId, cancelToken: cancelToken);
-
-    if (categoriesResult.isLeft()) {
-      return Left(categoriesResult.swap().getOrElse(() => throw Exception()));
-    }
-
-    final List<CategoryEntity> categories = categoriesResult.getOrElse(() => throw Exception());
-
-    final List<dynamic> results = await Future.wait([getCategoryProducts(partitionId: partitionId, brandId: brandId, categoryId: categories.first.categoryId, cancelToken: cancelToken), getBrandOffers(partitionId: partitionId, brandId: brandId, cancelToken: cancelToken)]);
-
-    final Either<Failure, ProductListAndLoadMoreEntity> categoriesProductsResult = results[0];
-
-    final Either<Failure, OfferListAndLoadMoreEntity> brandOffersResult = results[1];
-
-    final BrandItemsData brandItemsData = BrandItemsData(categories: categories, categoriesProducts: {categories.first.categoryId : categoriesProductsResult}, brandOffers: brandOffersResult);
-
-    return Right(brandItemsData);
   }
 }
