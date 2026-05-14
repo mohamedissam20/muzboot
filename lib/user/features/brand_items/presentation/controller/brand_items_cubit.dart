@@ -3,7 +3,6 @@ import 'package:dio/dio.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/admin/injection_container.dart';
-import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_model.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_product_model.dart';
 import 'package:shopping/user/core/features/item/data/models/product_models/product_address_headers_model.dart';
@@ -21,14 +20,12 @@ import 'package:shopping/user/features/brand_items/domain/use_cases/get_brand_of
 import 'package:shopping/user/features/brand_items/domain/use_cases/get_category_products_use_case.dart';
 import 'package:shopping/user/features/brand_items/domain/use_cases/load_more_brand_offers_use_case.dart';
 import 'package:shopping/user/features/brand_items/domain/use_cases/load_more_category_products_use_case.dart';
-import 'package:shopping/user/core/features/searched_products_and_offers/domain/use_cases/get_searched_products_and_offers_use_case.dart';
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_states.dart';
 import 'package:shopping/user/features/brands/data/models/brand_model.dart';
 import 'package:shopping/user/features/brands/domain/entities/brand_entity.dart';
 import 'package:shopping/user/features/home/data/models/partition_model.dart';
 import '../../../../core/utils/app_constants.dart';
 import '../../../../core/failures/failure.dart';
-import '../../../../core/features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
 
 class BrandItemsData {
   final List<CategoryEntity> categories;
@@ -47,7 +44,6 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
   final GetCategoryUseCase getCategoryUseCase;
   final LoadMoreCategoryProductsUseCase loadMoreCategoryProductsUseCase;
   final LoadMoreBrandOffersUseCase loadMoreBrandOffersUseCase;
-  final GetSearchedProductsAndOffersUseCase getSearchedProductsAndOffersUseCase;
   final GetCategoryProductsUseCase getCategoryProductsUseCase;
   final GetBrandOffersUseCase getBrandOffersUseCase;
 
@@ -55,7 +51,6 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
     required this.getCategoryUseCase,
     required this.loadMoreCategoryProductsUseCase,
     required this.loadMoreBrandOffersUseCase,
-    required this.getSearchedProductsAndOffersUseCase,
     required this.getCategoryProductsUseCase,
     required this.getBrandOffersUseCase,
   }) : super(BrandItemsStates.initial());
@@ -63,7 +58,6 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
   CancelToken? getCategoryCancelToken;
   CancelToken? loadMoreBrandOffersCancelToken;
   Map<String, CancelToken?> loadMoreCategoryProductsCancelToken = {};
-  CancelToken? getSearchedProductsAndOffersCancelToken;
   Map<String, CancelToken?> getCategoriesProductsCancelTokens = {};
   CancelToken? getBrandOffersCancelToken;
 
@@ -74,7 +68,6 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
 
   final String offersString = "Offers123456484a8s864sc";
 
-  TextEditingController controller = TextEditingController();
 
   @override
   void emit(BrandItemsStates state) {
@@ -86,7 +79,6 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
   Future<void> close() {
     getCategoryCancelToken?.cancel();
     loadMoreBrandOffersCancelToken?.cancel();
-    getSearchedProductsAndOffersCancelToken?.cancel();
     loadMoreCategoryProductsCancelToken.forEach(
       (key, value) => value?.cancel(),
     );
@@ -591,82 +583,15 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
 
   void searchState() {
     if (!state.isSearchState) {
-      emit(
-        state.copyWith(
-          isSearchState: true,
-          loadingSearchState: SuccessfulLoading(),
-          searchWord: 'search by name',
-          searchedItems: List<RealValuesAbstractClass>.of([]),
-        ),
-      );
+      emit(state.copyWith(isSearchState: true));
     }
   }
 
   void cancelSearchState() {
     FocusManager.instance.primaryFocus!.unfocus();
-    controller.clear();
     emit(
       state.copyWith(
         isSearchState: false,
-        loadingSearchState: SuccessfulLoading(),
-        searchWord: null,
-        searchedItems: null,
-      ),
-    );
-  }
-
-  Future<void> searchHandle({required String text}) async {
-    getSearchedProductsAndOffersCancelToken?.cancel();
-    getSearchedProductsAndOffersCancelToken = CancelToken();
-
-    if (text.trim().isEmpty) {
-      if (getSearchedProductsAndOffersCancelToken!.isCancelled) return;
-      emit(
-        state.copyWith(
-          loadingSearchState: SuccessfulLoading(),
-          searchWord: 'search by name',
-          searchedItems: List<RealValuesAbstractClass>.of([]),
-        ),
-      );
-      return;
-    }
-
-    emit(
-      state.copyWith(
-        loadingSearchState: Loading(),
-        searchWord: null,
-        searchedItems: null,
-      ),
-    );
-
-    final result = await getSearchedProductsAndOffersUseCase.call(
-      searchText: text,
-      cancelToken: getSearchedProductsAndOffersCancelToken!,
-    );
-
-    getSearchedProductsAndOffersCancelToken?.cancel();
-
-    if (result.isLeft()) {
-      final failure = result.swap().getOrElse(() => throw Exception());
-      if (failure is! CancelledRequestFailure) {
-        emit(
-          state.copyWith(
-            loadingSearchState: FailureLoading(failure.message),
-            searchedItems: null,
-            searchWord: null,
-          ),
-        );
-      }
-      return;
-    }
-
-    final productsAndOffers = result.getOrElse(() => throw Exception());
-
-    emit(
-      state.copyWith(
-        loadingSearchState: SuccessfulLoading(),
-        searchWord: "No results found",
-        searchedItems: productsAndOffers,
       ),
     );
   }

@@ -8,21 +8,15 @@ class BrandItemsStates extends Equatable {
   final Map<String, LoadMoreButtonStatus> categoryLoadMoreButtonsStatus;
   final bool isSearchState;
   final LoadingState loadingState;
-  final LoadingState loadingSearchState;
   final String? selectedCategory;
   final LoadMoreButtonStatus offersLoadMoreButtonStatus;
-  final List<dynamic>? searchedItems;
-  final String? searchWord;
 
   const BrandItemsStates({
     required this.categoryLoadMoreButtonsStatus,
     required this.isSearchState,
     required this.loadingState,
-    required this.loadingSearchState,
     required this.selectedCategory,
     required this.offersLoadMoreButtonStatus,
-    required this.searchedItems,
-    required this.searchWord,
   });
 
   factory BrandItemsStates.initial() {
@@ -30,11 +24,8 @@ class BrandItemsStates extends Equatable {
       categoryLoadMoreButtonsStatus: {},
       isSearchState: false,
       loadingState: Loading(),
-      loadingSearchState: SuccessfulLoading(),
       selectedCategory: null,
       offersLoadMoreButtonStatus: HideButton(),
-      searchedItems: null,
-      searchWord: null,
     );
   }
 
@@ -42,29 +33,19 @@ class BrandItemsStates extends Equatable {
     Map<String, LoadMoreButtonStatus>? categoryLoadMoreButtonsStatus,
     bool? isSearchState,
     LoadingState? loadingState,
-    LoadingState? loadingSearchState,
     Object? selectedCategory = _unset,
     LoadMoreButtonStatus? offersLoadMoreButtonStatus,
-    Object? searchedItems = _unset,
-    Object? searchWord = _unset,
   }) {
     return BrandItemsStates(
       categoryLoadMoreButtonsStatus:
           categoryLoadMoreButtonsStatus ?? this.categoryLoadMoreButtonsStatus,
       isSearchState: isSearchState ?? this.isSearchState,
       loadingState: loadingState ?? this.loadingState,
-      loadingSearchState: loadingSearchState ?? this.loadingSearchState,
       selectedCategory: selectedCategory == _unset
           ? this.selectedCategory
           : selectedCategory as String?,
       offersLoadMoreButtonStatus:
           offersLoadMoreButtonStatus ?? this.offersLoadMoreButtonStatus,
-      searchedItems: searchedItems == _unset
-          ? this.searchedItems
-          : searchedItems as List<dynamic>?,
-      searchWord: searchWord == _unset
-          ? this.searchWord
-          : searchWord as String?,
     );
   }
 
@@ -73,10 +54,7 @@ class BrandItemsStates extends Equatable {
     categoryLoadMoreButtonsStatus,
     isSearchState,
     loadingState,
-    loadingSearchState,
     selectedCategory,
     offersLoadMoreButtonStatus,
-    searchedItems,
-    searchWord,
   ];
 }

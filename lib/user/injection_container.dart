@@ -11,6 +11,7 @@ import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/features/item/data/data_source/add_to_cart_remote_data_source_abstraction.dart';
 import 'package:shopping/user/core/features/item/data/data_source/add_to_cart_remote_data_source_implementation.dart';
 import 'package:shopping/user/core/features/item/data/repository_implementation/add_to_cart_repository_implementation.dart';
+import 'package:shopping/user/core/features/searched_products_and_offers/presentation/controller/search_products_and_offers_cubit.dart';
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
 import 'package:shopping/user/features/authentication/register/data/data_source/login_with_email_and_password_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/authentication/register/data/data_source/login_with_email_and_password_remote_data_source_implementation.dart';
@@ -324,6 +325,13 @@ Future<void> init() async {
   );
 
   /// GET SEARCHED PRODUCTS ADN OFFERS
+  
+  // cubit
+  sl.registerFactory<SearchProductsAndOffersCubit>(
+    () => SearchProductsAndOffersCubit(
+      getSearchedProductsAndOffersUseCase: sl<GetSearchedProductsAndOffersUseCase>(),
+    ),
+  );
 
   sl.registerLazySingleton<GetSearchedProductsAndOffersUseCase>(
     () => GetSearchedProductsAndOffersUseCase(
@@ -650,8 +658,6 @@ Future<void> init() async {
       getCategoryUseCase: sl<GetCategoryUseCase>(),
       loadMoreBrandOffersUseCase: sl<LoadMoreBrandOffersUseCase>(),
       loadMoreCategoryProductsUseCase: sl<LoadMoreCategoryProductsUseCase>(),
-      getSearchedProductsAndOffersUseCase:
-          sl<GetSearchedProductsAndOffersUseCase>(),
     ),
   );
 
