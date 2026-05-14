@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 import 'package:shopping/user/core/components/back_screen.dart';
 import 'package:shopping/user/core/components/after_loading_custom_widget.dart';
 import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
-import 'package:shopping/user/core/features/searched_products_and_offers/presentation/controller/search_products_and_offers_cubit.dart';
 import 'package:shopping/user/core/features/searched_products_and_offers/presentation/views/search_product_and_offers_view.dart';
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_cubit.dart';
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_states.dart';
@@ -18,7 +17,6 @@ import 'package:shopping/user/features/brand_items/presentation/screen/widgets/m
 import 'package:shopping/user/features/brand_items/presentation/screen/widgets/screen_title.dart';
 import 'package:shopping/user/core/features/searched_products_and_offers/presentation/views/widgets/just_search_bar_text_form_field_ui.dart';
 import 'package:shopping/user/features/brands/domain/entities/brand_entity.dart';
-import 'package:shopping/user/injection_container.dart' as di;
 
 class SearchModel extends Equatable {
   final String? searchWord;
@@ -86,13 +84,10 @@ class BrandItemsScreen extends StatelessWidget {
                     Expanded(
                       child: ConditionalBuilder(
                         condition: isSearchState,
-                        builder: (_) => BlocProvider(
-                          create: (context) => di.sl<SearchProductsAndOffersCubit>(),
-                          child: SearchProductAndOffersView(
-                            onCancelPressed: () {
-                              cubit.cancelSearchState();
-                            },
-                          ),
+                        builder: (_) => SearchProductAndOffersView(
+                          onCancelPressed: () {
+                            cubit.cancelSearchState();
+                          },
                         ),
                         fallback: (_) => Column(
                           children: [
@@ -103,7 +98,9 @@ class BrandItemsScreen extends StatelessWidget {
                                 end: 8.r,
                                 top: 8.r,
                               ),
-                              child: const JustSearchBarTextFormFieldUI(),
+                              child: JustSearchBarTextFormFieldUI(
+                                setSearchState: cubit.searchState,
+                              ),
                             ),
                             Categories(
                               itemsScreenParametersEntity:

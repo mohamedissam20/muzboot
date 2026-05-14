@@ -1,17 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/user/core/text_form_fields/shared_field_components.dart';
 import 'package:shopping/user/core/utils/color_manager.dart';
 import 'package:shopping/user/core/utils/text_styles.dart';
-import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_cubit.dart';
 
 class JustSearchBarTextFormFieldUI extends StatelessWidget {
-  const JustSearchBarTextFormFieldUI({super.key});
+  final void Function() setSearchState;
+  const JustSearchBarTextFormFieldUI({super.key, required this.setSearchState});
 
   @override
   Widget build(BuildContext context) {
-    final BrandItemsCubit cubit = context.read<BrandItemsCubit>();
     final InputBorder fixedBorder = SharedFieldComponents.enableBorder(
       context: context,
       isValidField: true,
@@ -22,9 +20,7 @@ class JustSearchBarTextFormFieldUI extends StatelessWidget {
       style: TextStyles.font14Regular(context: context),
       cursorColor: ColorManager.appMainColor(context: context),
       keyboardType: TextInputType.text,
-      onTap: () {
-        cubit.searchState();
-      },
+      onTap: setSearchState,
       autofocus: false,
       decoration: InputDecoration(
         isDense: true,
