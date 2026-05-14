@@ -1,4 +1,6 @@
 import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
+import 'package:shopping/user/features/brands/domain/entities/brand_entity.dart';
+import 'package:shopping/user/features/home/domain/entities/partition_entity.dart';
 import 'offer_product_with_real_products_values.dart';
 
 class OfferWithRealProductsValues extends RealValuesAbstractClass{
@@ -9,8 +11,8 @@ class OfferWithRealProductsValues extends RealValuesAbstractClass{
   final num offerNewPrice;
   final DateTime? offerExpirationDate;
   final num? offerMaxPieces;
-  final String offerPartition;
-  final String offerBrand;
+  final PartitionEntity offerPartition;
+  final BrandEntity offerBrand;
   final num offerFullStars;
   final num offerHalfStars;
   final num offerEmptyStars;

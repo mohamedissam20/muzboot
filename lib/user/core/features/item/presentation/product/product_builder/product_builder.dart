@@ -5,11 +5,11 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:shopping/user/core/app_cubit/app_cubit.dart';
+import 'package:shopping/user/core/app_cubit/app_states.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/utils/color_manager.dart';
 import 'package:shopping/user/core/utils/text_styles.dart';
-import 'package:shopping/user/core/features/app_cubit/controller/app_cubit.dart';
-import 'package:shopping/user/core/features/app_cubit/controller/app_states.dart';
 import 'package:shopping/user/core/components/if_text_big_then_slide.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_address_headers_entity.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/product_address_headers_entity.dart';
@@ -17,8 +17,9 @@ import 'package:shopping/user/core/features/item/domain/entities/product_entitie
 
 import '../../../../../utils/contains_arabic.dart';
 import '../../../../../router/routes.dart';
+import '../select_product_builder/view/product_bottom_sheet.dart';
 
-class ProductBuilder extends StatelessWidget {
+class ProductBuilder extends StatelessWidget with ProductBottomSheetMixin {
   static double productWidth = 176.w;
 
   final ProductWithRealValues product;
@@ -41,14 +42,7 @@ class ProductBuilder extends StatelessWidget {
 
     return GestureDetector(
       onTap: () {
-        if (!isUserScreen) {
-          addOfferSelectFunction != null ? addOfferSelectFunction!() : null;
-        } else {
-          cubit!.selectProduct(
-            pageContext: navigationContext,
-            product: product,
-          );
-        }
+        selectProduct(pageContext: navigationContext, product: product);
       },
       child: Container(
         width: productWidth,

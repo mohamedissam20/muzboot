@@ -176,10 +176,10 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
       ),
       OfferModel.offerMaxPiecesEndPoint: FirestoreMapper.firestoreValue(10),
       OfferModel.offerPartitionEndPoint: FirestoreMapper.firestoreValue(
-        partitionModel.partitionId,
+        partitionModel.toMap(),
       ),
       OfferModel.offerBrandEndPoint: FirestoreMapper.firestoreValue(
-        brandModel.brandId!,
+        brandModel.toMap(),
       ),
       OfferModel.offerFullStarsEndPoint: FirestoreMapper.firestoreValue(0),
       OfferModel.offerHalfStarsEndPoint: FirestoreMapper.firestoreValue(0),

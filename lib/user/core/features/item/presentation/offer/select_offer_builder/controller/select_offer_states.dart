@@ -14,9 +14,9 @@ class SelectOfferStates extends Equatable {
   final CurrentTap currentTap;
   final Map<String, int> offerProductPiecesCounter;
   final Map<String, Map<String, Map<String, String>>> selectedSpecifies;
-  final Map<String, Map<String, Map<String, double>>> selectedAdditions;
-  final double oldPrice;
-  final double newPrice;
+  final Map<String, Map<String, Map<String, num>>> selectedAdditions;
+  final num oldPrice;
+  final num newPrice;
   final int counter;
   final bool isReviewsLoading;
   final bool isReviewsOpened;
@@ -66,9 +66,9 @@ class SelectOfferStates extends Equatable {
     CurrentTap? currentTap,
     Map<String, int>? offerProductPiecesCounter,
     Map<String, Map<String, Map<String, String>>>? selectedSpecifies,
-    Map<String, Map<String, Map<String, double>>>? selectedAdditions,
-    double? oldPrice,
-    double? newPrice,
+    Map<String, Map<String, Map<String, num>>>? selectedAdditions,
+    num? oldPrice,
+    num? newPrice,
     int? counter,
     bool? isReviewsLoading,
     bool? isReviewsOpened,

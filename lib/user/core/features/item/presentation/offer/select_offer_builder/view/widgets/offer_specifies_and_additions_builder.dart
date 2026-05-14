@@ -469,7 +469,7 @@ class OfferSpecifiesModel extends Equatable {
 }
 
 class OfferAdditionsModel extends Equatable {
-  final Map<String, Map<String, Map<String, double>>> selectedAdditions;
+  final Map<String, Map<String, Map<String, num>>> selectedAdditions;
   final int offerProductPiecesCounter;
   final bool startLoading;
 

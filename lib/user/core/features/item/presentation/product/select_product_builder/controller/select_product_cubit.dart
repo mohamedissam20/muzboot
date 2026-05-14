@@ -58,7 +58,7 @@ class SelectProductCubit extends Cubit<SelectProductStates> {
     return super.close();
   }
 
-  void start(double productPrice) {
+  void start(num productPrice) {
     emit(state.copyWith(productPrice: productPrice));
   }
 
@@ -75,7 +75,7 @@ class SelectProductCubit extends Cubit<SelectProductStates> {
     emit(state.copyWith(selectedSpecifies: temp));
   }
 
-  void selectAndUnselectAddition(String addition, double additionCost) {
+  void selectAndUnselectAddition(String addition, num additionCost) {
     if (state.selectedAdditions.contains(addition)) {
       emit(
         state.copyWith(
@@ -96,7 +96,7 @@ class SelectProductCubit extends Cubit<SelectProductStates> {
   }
 
   void decreaseCounter(ProductWithRealValues product) {
-    double totalSelectedAdditionsPrice = state.selectedAdditions.fold(
+    num totalSelectedAdditionsPrice = state.selectedAdditions.fold(
       0,
       (theSum, addition) =>
           theSum + product.productEntity.productAdditions[addition],
@@ -113,7 +113,7 @@ class SelectProductCubit extends Cubit<SelectProductStates> {
   }
 
   void increaseCounter(ProductWithRealValues product) {
-    double totalSelectedAdditionsPrice = state.selectedAdditions.fold(
+    num totalSelectedAdditionsPrice = state.selectedAdditions.fold(
       0,
       (theSum, addition) =>
           theSum + product.productEntity.productAdditions[addition],

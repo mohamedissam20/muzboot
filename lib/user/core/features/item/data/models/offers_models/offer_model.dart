@@ -1,4 +1,6 @@
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_entity.dart';
+import 'package:shopping/user/features/brands/data/models/brand_model.dart';
+import 'package:shopping/user/features/home/data/models/partition_model.dart';
 import '../product_models/product_address_headers_model.dart';
 import 'offer_product_model.dart';
 
@@ -42,8 +44,8 @@ class OfferModel extends OfferEntity {
       offerNewPrice: json[offerNewPriceEndPoint],
       offerExpirationDate: json[offerExpirationDateEndPoint],
       offerMaxPieces: json[offerMaxPiecesEndPoint],
-      offerPartition: json[offerPartitionEndPoint],
-      offerBrand: json[offerBrandEndPoint],
+      offerPartition: PartitionModel.fromJson(json[offerPartitionEndPoint]),
+      offerBrand: BrandModel.fromJson(json[offerBrandEndPoint]),
       offerFullStars: json[offerFullStarsEndPoint],
       offerHalfStars: json[offerHalfStarsEndPoint],
       offerEmptyStars: json[offerEmptyStarsEndPoint],
@@ -73,8 +75,8 @@ class OfferModel extends OfferEntity {
           ?.toUtc()
           .toIso8601String(),
       offerMaxPiecesEndPoint: offerMaxPieces,
-      offerPartitionEndPoint: offerPartition,
-      offerBrandEndPoint: offerBrand,
+      offerPartitionEndPoint: PartitionModel.fromEntity(offerPartition).toMap(),
+      offerBrandEndPoint: BrandModel.fromEntity(offerBrand).toMap(),
       offerFullStarsEndPoint: offerFullStars,
       offerHalfStarsEndPoint: offerHalfStars,
       offerEmptyStarsEndPoint: offerEmptyStars,

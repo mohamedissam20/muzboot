@@ -1,5 +1,4 @@
 import 'package:equatable/equatable.dart';
-import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
 
 import '../../../../core/utils/app_constants.dart';
 
@@ -12,7 +11,7 @@ class BrandItemsStates extends Equatable {
   final LoadingState loadingSearchState;
   final String? selectedCategory;
   final LoadMoreButtonStatus offersLoadMoreButtonStatus;
-  final List<RealValuesAbstractClass>? searchedItems;
+  final List<dynamic>? searchedItems;
   final String? searchWord;
 
   const BrandItemsStates({
@@ -62,7 +61,7 @@ class BrandItemsStates extends Equatable {
           offersLoadMoreButtonStatus ?? this.offersLoadMoreButtonStatus,
       searchedItems: searchedItems == _unset
           ? this.searchedItems
-          : searchedItems as List<RealValuesAbstractClass>?,
+          : searchedItems as List<dynamic>?,
       searchWord: searchWord == _unset
           ? this.searchWord
           : searchWord as String?,

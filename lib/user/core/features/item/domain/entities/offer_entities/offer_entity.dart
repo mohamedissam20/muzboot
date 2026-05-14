@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_product_entity.dart';
+import 'package:shopping/user/features/brands/domain/entities/brand_entity.dart';
+import 'package:shopping/user/features/home/domain/entities/partition_entity.dart';
 
 
 class OfferEntity extends Equatable{
@@ -10,8 +12,8 @@ class OfferEntity extends Equatable{
   final num offerNewPrice;
   final DateTime? offerExpirationDate;
   final num? offerMaxPieces;
-  final String offerPartition;
-  final String offerBrand;
+  final PartitionEntity offerPartition;
+  final BrandEntity offerBrand;
   final num offerFullStars;
   final num offerHalfStars;
   final num offerEmptyStars;

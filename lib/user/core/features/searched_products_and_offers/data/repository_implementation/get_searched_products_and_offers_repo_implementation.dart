@@ -95,8 +95,8 @@ class GetSearchedProductsAndOffersRepoImplementation
         await Future.wait(
           offersList.map((offer) async {
             return await sharedRepositoryImplementationMethods.fetchOffer(
-              partition: offer.offerPartition,
-              brand: offer.offerBrand,
+              partition: offer.offerPartition.partitionId,
+              brand: offer.offerBrand.brandId!,
               offerId: offer.offerId!,
               cancelToken: cancelToken,
             );

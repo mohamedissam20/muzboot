@@ -18,8 +18,8 @@ import '../../../../../../components/shared_button.dart';
 import '../../../../domain/entities/product_entities/product_with_real_values.dart';
 import '../../../../../../text_form_fields/notes_or_description_text_field.dart';
 import '../../../../../../utils/contains_arabic.dart';
-import '../../../../../app_cubit/controller/app_cubit.dart';
-import '../../../../../app_cubit/controller/app_states.dart';
+import '../../../../../../app_cubit/app_cubit.dart';
+import '../../../../../../app_cubit/app_states.dart';
 import '../../../../domain/entities/review/reviews_entity.dart';
 import '../../../widgets/image_arrows.dart';
 import '../controller/select_product_cubit.dart';
@@ -775,7 +775,7 @@ mixin ProductBottomSheetMixin {
                                   BlocSelector<
                                     SelectProductCubit,
                                     SelectProductStates,
-                                    double
+                                    num
                                   >(
                                     selector: (state) => state.productPrice,
                                     builder: (context, productPrice) {

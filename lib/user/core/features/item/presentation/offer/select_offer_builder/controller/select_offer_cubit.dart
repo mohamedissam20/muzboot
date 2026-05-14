@@ -186,7 +186,7 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
     OfferWithRealProductsValues offer,
     int counter,
   ) {
-    double allAdditionsTemp = 0;
+    num allAdditionsTemp = 0;
     for (OfferProductWithRealProductsValues product in offer.offerProducts) {
       for (String addition
           in product.offerProduct.productAdditions.keys.toList()) {
@@ -223,7 +223,7 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
       }
     }
 
-    double theOldPrice = 0;
+    num theOldPrice = 0;
     for (OfferProductWithRealProductsValues offerProduct
         in offer.offerProducts) {
       theOldPrice +=
@@ -347,13 +347,13 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
     );
   }
 
-  Map<String, Map<String, Map<String, double>>> deepCopyAdditions(
-    Map<String, Map<String, Map<String, double>>> original,
+  Map<String, Map<String, Map<String, num>>> deepCopyAdditions(
+    Map<String, Map<String, Map<String, num>>> original,
   ) {
     return original.map(
       (k, v) => MapEntry(
         k,
-        v.map((k2, v2) => MapEntry(k2, Map<String, double>.from(v2))),
+        v.map((k2, v2) => MapEntry(k2, Map<String, num>.from(v2))),
       ),
     );
   }
@@ -364,7 +364,7 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
     required int additionIndex,
     required OfferWithRealProductsValues offer,
   }) {
-    Map<String, Map<String, Map<String, double>>> temp = deepCopyAdditions(
+    Map<String, Map<String, Map<String, num>>> temp = deepCopyAdditions(
       state.selectedAdditions,
     );
 
@@ -431,7 +431,7 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
 
     emit(
       state.copyWith(
-        selectedAdditions: Map<String, Map<String, Map<String, double>>>.of(
+        selectedAdditions: Map<String, Map<String, Map<String, num>>>.of(
           temp,
         ),
       ),
@@ -449,7 +449,7 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
     required OfferProductWithRealProductsValues selectedOfferProduct,
     required int productNumberOfPieces,
     required int additionIndex,
-    required Map<String, Map<String, Map<String, double>>> temp,
+    required Map<String, Map<String, Map<String, num>>> temp,
   }) {
     temp[selectedOfferProduct
             .offerProduct
@@ -476,10 +476,10 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
     required OfferProductWithRealProductsValues selectedOfferProduct,
     required int productNumberOfPieces,
     required int additionIndex,
-    required Map<String, Map<String, Map<String, double>>> temp,
+    required Map<String, Map<String, Map<String, num>>> temp,
   }) {
-    Map<String, Map<String, double>> selectedAdditionsTemp = {};
-    Map<String, double> selectedAdditionsOptionsTemp = {};
+    Map<String, Map<String, num>> selectedAdditionsTemp = {};
+    Map<String, num> selectedAdditionsOptionsTemp = {};
 
     if (temp.keys.toList().contains(
       selectedOfferProduct.offerProduct.productName,
@@ -574,8 +574,8 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
     final Either<Failure, bool> checkOfferExistence =
         await checkOfferExistenceUseCase.call(
           offerAddressHeaders: OfferAddressHeadersEntity(
-            offerPartition: offer.offerPartition,
-            offerBrand: offer.offerBrand,
+            offerPartition: offer.offerPartition.partitionId,
+            offerBrand: offer.offerBrand.brandId!,
             offerId: offer.offerId,
           ),
           cancelToken: checkOfferExistenceCancelToken!,
@@ -800,8 +800,8 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
       userId: AppConstants.user!.id!,
       cartOfferEntity: CartOfferEntity(
         offerAddressHeaders: OfferAddressHeadersEntity(
-          offerPartition: offer.offerPartition,
-          offerBrand: offer.offerBrand,
+          offerPartition: offer.offerPartition.partitionId,
+          offerBrand: offer.offerBrand.brandId!,
           offerId: offer.offerId,
         ),
         offerProducts: offer.offerProducts
@@ -874,8 +874,8 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
 }
 
 class OfferPrices extends Equatable {
-  final double oldPrice;
-  final double newPrice;
+  final num oldPrice;
+  final num newPrice;
 
   const OfferPrices({required this.oldPrice, required this.newPrice});
 

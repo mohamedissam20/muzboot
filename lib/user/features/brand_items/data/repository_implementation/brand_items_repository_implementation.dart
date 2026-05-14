@@ -134,8 +134,8 @@ class BrandItemsRepositoryImplementation
             final offer = OfferModel.fromJson(normalMapValues);
 
             return await sharedRepositoryImplementationMethods.fetchOffer(
-              partition: offer.offerPartition,
-              brand: offer.offerBrand,
+              partition: offer.offerPartition.partitionId,
+              brand: offer.offerBrand.brandId!,
               offerId: offer.offerId!,
               cancelToken: cancelToken,
             );
@@ -282,8 +282,8 @@ class BrandItemsRepositoryImplementation
             final offer = OfferModel.fromJson(normalMapValues);
 
             return await sharedRepositoryImplementationMethods.fetchOffer(
-              partition: offer.offerPartition,
-              brand: offer.offerBrand,
+              partition: offer.offerPartition.partitionId,
+              brand: offer.offerBrand.brandId!,
               offerId: offer.offerId!,
               cancelToken: cancelToken,
             );

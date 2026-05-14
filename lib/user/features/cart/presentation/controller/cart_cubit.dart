@@ -113,7 +113,11 @@ class CartCubit extends Cubit<CartStates> {
                   itemId,
       );
       temp = Map<String, bool>.of(state.isDeletingItemsMap)..remove(itemId);
-      start();
+      emit(
+        state.copyWith(
+          isDeletingItemsMap: temp,
+        ),
+      );
     }
   }
 }

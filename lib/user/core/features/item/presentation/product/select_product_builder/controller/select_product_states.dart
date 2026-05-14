@@ -7,7 +7,7 @@ class SelectProductStates extends Equatable {
   final int selectedImage;
   final Map<String, int> selectedSpecifies;
   final List<String> selectedAdditions;
-  final double productPrice;
+  final num productPrice;
   final int counter;
   final bool isReviewsLoading;
   final bool isReviewsOpened;
@@ -44,7 +44,7 @@ class SelectProductStates extends Equatable {
     int? selectedImage,
     Map<String, int>? selectedSpecifies,
     List<String>? selectedAdditions,
-    double? productPrice,
+    num? productPrice,
     int? counter,
     bool? isReviewsLoading,
     bool? isReviewsOpened,

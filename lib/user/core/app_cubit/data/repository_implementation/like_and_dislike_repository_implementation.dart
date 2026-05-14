@@ -1,7 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/features/app_cubit/data/data_source/like_and_dislike_remote_data_source_abstraction.dart';
-import 'package:shopping/user/core/features/app_cubit/domain/repository_abstraction/like_and_dislike_repository_abstraction.dart';
+import 'package:shopping/user/core/app_cubit/data/data_source/like_and_dislike_remote_data_source_abstraction.dart';
+import 'package:shopping/user/core/app_cubit/domain/repository_abstraction/like_and_dislike_repository_abstraction.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_model.dart';
 import 'package:shopping/user/core/features/item/data/models/product_models/product_model.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_with_real_products_values.dart';
@@ -9,8 +9,8 @@ import 'package:shopping/user/core/features/item/domain/entities/product_entitie
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/utils/firestore_mapper.dart';
 
-import '../../../../failures/failure.dart';
-import '../../../item/domain/entities/abstract_classes/real_values_abstract_class.dart';
+import '../../../failures/failure.dart';
+import '../../../features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
 
 class LikeAndDislikeRepositoryImplementation
     implements LikeAndDislikeRepositoryAbstraction {

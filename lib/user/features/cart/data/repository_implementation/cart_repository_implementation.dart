@@ -6,7 +6,6 @@ import 'package:shopping/user/core/features/item/data/models/offers_models/cart_
 import 'package:shopping/user/core/features/item/data/models/product_models/cart_product_model.dart';
 import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/cart_item.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/cart_offer_entity.dart';
-import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_with_real_products_values.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/cart_product_entity.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
@@ -120,18 +119,18 @@ class CartRepositoryImplementation implements CartRepositoryAbstraction {
           }),
         );
 
-        final List<ProductWithRealValues> finalProducts = [];
+        final List<CartProductWithRealValues> finalProducts = [];
         final List<FetchProductFailure> finalProductFailures = [];
-        final List<OfferWithRealProductsValues> finalOffers = [];
+        final List<CartOfferWithRealProductValues> finalOffers = [];
         final List<FetchOfferFailure> finalOfferFailures = [];
 
         for (final element in hydratedItems) {
           if (element.isRight()) {
             final res = element.getOrElse(() => throw Exception());
             if (res is CartProductWithRealValues) {
-              finalProducts.add(res as ProductWithRealValues);
-            } else if (res is OfferWithRealProductsValues) {
-              finalOffers.add(res as OfferWithRealProductsValues);
+              finalProducts.add(res);
+            } else if (res is CartOfferWithRealProductValues) {
+              finalOffers.add(res);
             }
           } else {
             final failure = element.swap().getOrElse(() => throw Exception());

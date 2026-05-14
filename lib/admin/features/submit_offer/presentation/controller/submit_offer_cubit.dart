@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/admin/features/submit_offer/presentation/controller/submit_offer_states.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/product_address_headers_entity.dart';
@@ -9,6 +10,8 @@ import 'package:shopping/user/core/features/item/domain/entities/offer_entities/
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_product_entity.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_product_with_real_products_values.dart';
 import 'package:shopping/user/core/failures/failure.dart';
+import 'package:shopping/user/features/brands/domain/entities/brand_entity.dart';
+import 'package:shopping/user/features/home/domain/entities/partition_entity.dart';
 import '../../../../../user/core/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';
 import '../../../../../user/core/text_form_fields/price/cubit/price_form_field_cubit.dart';
 import '../../../../../user/core/components/toast.dart';
@@ -269,8 +272,31 @@ class SubmitOfferCubit extends Cubit<SubmitOfferStates> {
             ? null
             : state.expirationDate,
         offerMaxPieces: state.enableMaxPieces ? maxPieces : null,
-        offerPartition: partitionId,
-        offerBrand: brandId,
+        offerPartition: PartitionEntity(partitionId: partitionId, partitionName: "", partitionImage: "",), 
+        offerBrand: BrandEntity(
+          brandId: brandId,
+          brandName: 'brandName',
+          brandImage: 'brandImage',
+          brandCoverImage: 'brandCoverImage',
+          brandDescription: 'brandDescription',
+          brandPhone: 'brandPhone',
+          brandCountryKey: 'brandCountryKey',
+          brandCountryCode: 'brandCountryCode',
+          brandEmail: 'brandEmail',
+          brandLatLng: LatLng(0,0),
+          brandWrittenLocation: "brandWrittenLocation",
+          brandDelivery: BrandDeliveryEntity(
+            deliveryTimeFrom: 0,
+            deliveryTimeTo: 0,
+            deliveryFee: 0,
+            deliveryZones: []
+          ),
+          isBrandVerified: false,
+          brandOrdersRate: 0,
+          brandRank: 0,
+          brandPartition: PartitionEntity(partitionId: "", partitionName: "", partitionImage: "",),
+          isBrandOpen: false
+        ), 
         offerFullStars: 0,
         offerHalfStars: 0,
         offerEmptyStars: 5,

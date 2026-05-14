@@ -8,8 +8,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/user/core/utils/text_styles.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_product_with_real_products_values.dart';
-import 'package:shopping/user/core/features/app_cubit/controller/app_cubit.dart';
-import 'package:shopping/user/core/features/app_cubit/controller/app_states.dart';
+import 'package:shopping/user/core/app_cubit/app_cubit.dart';
+import 'package:shopping/user/core/app_cubit/app_states.dart';
 import 'package:shopping/user/core/components/if_text_big_then_slide.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_with_real_products_values.dart';
 
@@ -19,8 +19,9 @@ import '../../../../../utils/contains_arabic.dart';
 import '../../../domain/entities/offer_entities/offer_address_headers_entity.dart';
 import '../../../domain/entities/offer_entities/product_address_headers_entity.dart';
 import '../../../../../router/routes.dart';
+import '../select_offer_builder/view/offer_bottom_sheet.dart';
 
-class OfferBuilder extends StatelessWidget {
+class OfferBuilder extends StatelessWidget with OfferBottomSheetMixin {
   static double offerWidth = 176.w;
   static double theOldPrice = 0;
 
@@ -50,7 +51,7 @@ class OfferBuilder extends StatelessWidget {
     return GestureDetector(
       onTap: () {
         if (isUserScreen) {
-          cubit!.selectedOffer(pageContext: navigationContext, offer: offer);
+          selectedOffer(pageContext: navigationContext, offer: offer);
         }
       },
       child: Container(

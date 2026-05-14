@@ -5,7 +5,12 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shopping/user/core/app_cubit/app_cubit.dart';
+import 'package:shopping/user/core/app_cubit/app_states.dart';
 import 'package:shopping/user/core/failures/failure.dart';
+import 'package:shopping/user/core/features/item/data/data_source/add_to_cart_remote_data_source_abstraction.dart';
+import 'package:shopping/user/core/features/item/data/data_source/add_to_cart_remote_data_source_implementation.dart';
+import 'package:shopping/user/core/features/item/data/repository_implementation/add_to_cart_repository_implementation.dart';
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
 import 'package:shopping/user/features/authentication/register/data/data_source/login_with_email_and_password_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/authentication/register/data/data_source/login_with_email_and_password_remote_data_source_implementation.dart';
@@ -50,14 +55,12 @@ import 'package:shopping/user/core/text_form_fields/email/cubit/email_form_field
 import 'package:shopping/user/core/text_form_fields/location_form_field/cubit/location_form_field_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/name/cubit/name_form_field_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/password/cubit/password_form_field_cubit.dart';
-import 'package:shopping/user/core/features/app_cubit/data/data_source/like_and_dislike_remote_data_source_abstraction.dart';
-import 'package:shopping/user/core/features/app_cubit/data/data_source/like_and_dislike_remote_data_source_implementation.dart';
-import 'package:shopping/user/core/features/app_cubit/data/repository_implementation/like_and_dislike_repository_implementation.dart';
-import 'package:shopping/user/core/features/app_cubit/domain/repository_abstraction/like_and_dislike_repository_abstraction.dart';
-import 'package:shopping/user/core/features/app_cubit/domain/use_cases/like_use_case.dart';
-import 'package:shopping/user/core/features/app_cubit/domain/use_cases/unlike_use_case.dart';
-import 'package:shopping/user/core/features/app_cubit/controller/app_cubit.dart';
-import 'package:shopping/user/core/features/app_cubit/controller/app_states.dart';
+import 'package:shopping/user/core/app_cubit/data/data_source/like_and_dislike_remote_data_source_abstraction.dart';
+import 'package:shopping/user/core/app_cubit/data/data_source/like_and_dislike_remote_data_source_implementation.dart';
+import 'package:shopping/user/core/app_cubit/data/repository_implementation/like_and_dislike_repository_implementation.dart';
+import 'package:shopping/user/core/app_cubit/domain/repository_abstraction/like_and_dislike_repository_abstraction.dart';
+import 'package:shopping/user/core/app_cubit/domain/use_cases/like_use_case.dart';
+import 'package:shopping/user/core/app_cubit/domain/use_cases/unlike_use_case.dart';
 import 'package:shopping/user/features/authentication/create_account/data/data_source/create_account_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/authentication/create_account/data/data_source/create_account_remote_data_source_implementation.dart';
 import 'package:shopping/user/features/authentication/create_account/data/repository_implementation/create_account_repo_implementation.dart';
@@ -510,6 +513,18 @@ Future<void> init() async {
       repositoryAbstraction: sl<AddToCartRepositoryAbstraction>(),
     ),
   );
+
+  sl.registerLazySingleton<AddToCartRepositoryAbstraction>(
+    () => AddToCartRepositoryImplementation(
+      remoteDataSourceAbstraction: sl<AddToCartRemoteDataSourceAbstraction>(),
+    ),
+  );
+
+  sl.registerLazySingleton<AddToCartRemoteDataSourceAbstraction>(
+    () => AddToCartRemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
+  );
+
+  
 
   // 1- Splash
   sl.registerFactory<SplashCubit>(

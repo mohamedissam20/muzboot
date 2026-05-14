@@ -83,49 +83,19 @@ class AddToCartRemoteDataSourceImplementation
   }) async {
     return await dioHelper.post(
       url:
-          "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents:runQuery",
+          "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId:runQuery",
       cancelToken: cancelToken,
       accessToken: UserAccessToken(),
       data: {
         "structuredQuery": {
           "from": [
-            {
-              "collectionId": ServerEndPoints.cartCollection,
-              "allDescendants": true,
-            },
+            {"collectionId": ServerEndPoints.cartCollection},
           ],
           "where": {
-            "compositeFilter": {
-              "op": "AND",
-              "filters": [
-                {
-                  "fieldFilter": {
-                    "field": {"fieldPath": itemFieldPath},
-                    "op": "EQUAL",
-                    "value": {"stringValue": itemId},
-                  },
-                },
-                {
-                  "fieldFilter": {
-                    "field": {"fieldPath": "__name__"},
-                    "op": "GREATER_THAN_OR_EQUAL",
-                    "value": {
-                      "referenceValue":
-                          "projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId/${ServerEndPoints.cartCollection}/",
-                    },
-                  },
-                },
-                {
-                  "fieldFilter": {
-                    "field": {"fieldPath": "__name__"},
-                    "op": "LESS_THAN",
-                    "value": {
-                      "referenceValue":
-                          "projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId/${ServerEndPoints.cartCollection}/\uf8ff",
-                    },
-                  },
-                },
-              ],
+            "fieldFilter": {
+              "field": {"fieldPath": itemFieldPath},
+              "op": "EQUAL",
+              "value": {"stringValue": itemId},
             },
           },
           "limit": 1,

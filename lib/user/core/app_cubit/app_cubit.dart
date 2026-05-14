@@ -2,25 +2,21 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
-import 'package:shopping/user/core/features/app_cubit/domain/use_cases/like_use_case.dart';
-import 'package:shopping/user/core/features/app_cubit/domain/use_cases/unlike_use_case.dart';
-import 'package:shopping/user/core/features/item/presentation/offer/select_offer_builder/view/offer_bottom_sheet.dart';
-
+import 'package:shopping/user/core/app_cubit/domain/use_cases/like_use_case.dart';
+import 'package:shopping/user/core/app_cubit/domain/use_cases/unlike_use_case.dart';
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_with_real_products_values.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
 import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
-import 'package:shopping/user/core/features/item/presentation/product/select_product_builder/view/product_bottom_sheet.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
-import '../../../failures/failure.dart';
-import '../../item/domain/entities/abstract_classes/address_headers_abstract_class.dart';
-import '../../item/domain/entities/offer_entities/offer_address_headers_entity.dart';
-import '../../item/domain/entities/offer_entities/product_address_headers_entity.dart';
-import '../../../router/routes.dart';
+import '../failures/failure.dart';
+import '../features/item/domain/entities/abstract_classes/address_headers_abstract_class.dart';
+import '../features/item/domain/entities/offer_entities/offer_address_headers_entity.dart';
+import '../features/item/domain/entities/offer_entities/product_address_headers_entity.dart';
+import '../router/routes.dart';
 import 'app_states.dart';
 
-class AppCubit extends Cubit<AppStates>
-    with OfferBottomSheetMixin, ProductBottomSheetMixin {
+class AppCubit extends Cubit<AppStates> {
   final LikeUseCase likeUseCase;
   final UnlikeUseCase unlikeUseCase;
 
@@ -87,7 +83,8 @@ class AppCubit extends Cubit<AppStates>
           likes: List<AddressHeadersAbstractClass>.from(state.likes)
             ..add(
               ProductAddressHeadersEntity(
-                productPartition: item.productEntity.productPartition.partitionId,
+                productPartition:
+                    item.productEntity.productPartition.partitionId,
                 productBrand: item.productEntity.productBrand.brandId!,
                 productCategory: item.productEntity.productCategory.categoryId,
                 productId: item.productEntity.productId!,
@@ -103,8 +100,8 @@ class AppCubit extends Cubit<AppStates>
           likes: List<AddressHeadersAbstractClass>.from(state.likes)
             ..add(
               OfferAddressHeadersEntity(
-                offerPartition: item.offerPartition,
-                offerBrand: item.offerBrand,
+                offerPartition: item.offerPartition.partitionId,
+                offerBrand: item.offerBrand.brandId!,
                 offerId: item.offerId,
               ),
             ),
@@ -144,8 +141,7 @@ class AppCubit extends Cubit<AppStates>
                 ),
             ),
           );
-        }
-        else if (item is OfferWithRealProductsValues) {
+        } else if (item is OfferWithRealProductsValues) {
           emit(
             state.copyWith(
               likes: List<AddressHeadersAbstractClass>.from(state.likes)
@@ -233,9 +229,11 @@ class AppCubit extends Cubit<AppStates>
             likes: List<AddressHeadersAbstractClass>.from(state.likes)
               ..add(
                 ProductAddressHeadersEntity(
-                  productPartition: item.productEntity.productPartition.partitionId,
+                  productPartition:
+                      item.productEntity.productPartition.partitionId,
                   productBrand: item.productEntity.productBrand.brandId!,
-                  productCategory: item.productEntity.productCategory.categoryId,
+                  productCategory:
+                      item.productEntity.productCategory.categoryId,
                   productId: item.productEntity.productId!,
                 ),
               ),
@@ -249,8 +247,8 @@ class AppCubit extends Cubit<AppStates>
             likes: List<AddressHeadersAbstractClass>.from(state.likes)
               ..add(
                 OfferAddressHeadersEntity(
-                  offerPartition: item.offerPartition,
-                  offerBrand: item.offerBrand,
+                  offerPartition: item.offerPartition.partitionId,
+                  offerBrand: item.offerBrand.brandId!,
                   offerId: item.offerId,
                 ),
               ),

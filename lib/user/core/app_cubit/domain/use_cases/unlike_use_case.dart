@@ -1,8 +1,8 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 
-import '../../../../failures/failure.dart';
-import '../../../item/domain/entities/abstract_classes/real_values_abstract_class.dart';
+import '../../../failures/failure.dart';
+import '../../../features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
 import '../repository_abstraction/like_and_dislike_repository_abstraction.dart';
 
 class UnlikeUseCase {
