@@ -105,7 +105,10 @@ class BadResponseFailureMapper {
     'USER_SUSPENDED',
     'USER_BLOCKED',
     'USER_BANNED',
-    RegExp(r'account.*(disabled|suspended|blocked|banned)', caseSensitive: false),
+    RegExp(
+      r'account.*(disabled|suspended|blocked|banned)',
+      caseSensitive: false,
+    ),
     RegExp(r'user.*(disabled|suspended|blocked|banned)', caseSensitive: false),
   ];
 
@@ -126,7 +129,10 @@ class BadResponseFailureMapper {
     'USER_DOES_NOT_EXIST',
     'NO_ACCOUNT_FOUND',
     'user_not_found',
-    RegExp(r'user.*(not found|does not exist|no account)', caseSensitive: false),
+    RegExp(
+      r'user.*(not found|does not exist|no account)',
+      caseSensitive: false,
+    ),
     RegExp(r'no.*(user|account).*(found|exists)', caseSensitive: false),
     RegExp(r'email.*(not found|not registered)', caseSensitive: false),
   ];
@@ -194,7 +200,10 @@ class BadResponseFailureMapper {
     'METHOD-NOT-ALLOWED',
     'ACTION_NOT_ALLOWED',
     'FEATURE_DISABLED',
-    RegExp(r'operation.*(not allowed|forbidden|disabled)', caseSensitive: false),
+    RegExp(
+      r'operation.*(not allowed|forbidden|disabled)',
+      caseSensitive: false,
+    ),
     RegExp(r'(method|action).*(not allowed|forbidden)', caseSensitive: false),
   ];
 
@@ -245,7 +254,10 @@ class BadResponseFailureMapper {
     '404',
     'PGRST116',
     RegExp(r'^Document ".*" not found\.$'),
-    RegExp(r'(resource|entity|record|document|item|object|row).*(not found|does not exist)', caseSensitive: false),
+    RegExp(
+      r'(resource|entity|record|document|item|object|row).*(not found|does not exist)',
+      caseSensitive: false,
+    ),
     RegExp(r'no rows (returned|found)', caseSensitive: false),
     RegExp(r'could not find', caseSensitive: false),
     RegExp(r'does not exist', caseSensitive: false),
@@ -275,7 +287,10 @@ class BadResponseFailureMapper {
     RegExp(r'already.*(exists|registered|taken)', caseSensitive: false),
     RegExp(r'duplicate.*(entry|key|value|record)', caseSensitive: false),
     RegExp(r'unique.*constraint', caseSensitive: false),
-    RegExp(r'(resource|record|entity).*(already|conflict|duplicate)', caseSensitive: false),
+    RegExp(
+      r'(resource|record|entity).*(already|conflict|duplicate)',
+      caseSensitive: false,
+    ),
   ];
 
   static bool isAlreadyExists(String message) =>
@@ -316,7 +331,10 @@ class BadResponseFailureMapper {
     'BLOB_NOT_FOUND',
     'ASSET_NOT_FOUND',
     'STORAGE_FILE_NOT_FOUND',
-    RegExp(r'(file|object|blob|asset|storage).*(not found|does not exist|missing)', caseSensitive: false),
+    RegExp(
+      r'(file|object|blob|asset|storage).*(not found|does not exist|missing)',
+      caseSensitive: false,
+    ),
     RegExp(r'no such (object|file|blob)', caseSensitive: false),
   ];
 
@@ -336,8 +354,14 @@ class BadResponseFailureMapper {
     'UNAUTHORIZED_ACCESS',
     'unauthorized',
     'STORAGE_FORBIDDEN',
-    RegExp(r'storage.*(unauthorized|forbidden|access denied)', caseSensitive: false),
-    RegExp(r'(unauthorized|not authorized).*(storage|file|upload|download)', caseSensitive: false),
+    RegExp(
+      r'storage.*(unauthorized|forbidden|access denied)',
+      caseSensitive: false,
+    ),
+    RegExp(
+      r'(unauthorized|not authorized).*(storage|file|upload|download)',
+      caseSensitive: false,
+    ),
   ];
 
   static bool isStorageUnauthorized(String message) =>
@@ -356,7 +380,10 @@ class BadResponseFailureMapper {
     'STORAGE_LIMIT_EXCEEDED',
     'DISK_QUOTA_EXCEEDED',
     'STORAGE_FULL',
-    RegExp(r'(storage|disk).*(quota|limit).*(exceeded|full)', caseSensitive: false),
+    RegExp(
+      r'(storage|disk).*(quota|limit).*(exceeded|full)',
+      caseSensitive: false,
+    ),
     RegExp(r'quota.*(exceeded|over|limit)', caseSensitive: false),
     RegExp(r'storage.*(full|capacity|out of space)', caseSensitive: false),
   ];
@@ -377,7 +404,10 @@ class BadResponseFailureMapper {
     'MAX_RETRIES_EXCEEDED',
     'UPLOAD_RETRY_LIMIT',
     RegExp(r'retry.*(limit|exceeded|max)', caseSensitive: false),
-    RegExp(r'(upload|download).*(failed|retry|attempt).*(limit|exceeded|max)', caseSensitive: false),
+    RegExp(
+      r'(upload|download).*(failed|retry|attempt).*(limit|exceeded|max)',
+      caseSensitive: false,
+    ),
     RegExp(r'too many.*(retries|retry attempts)', caseSensitive: false),
   ];
 
@@ -396,8 +426,14 @@ class BadResponseFailureMapper {
     'ENDPOINT-NOT-FOUND',
     'FUNCTION_MISSING',
     'CLOUD_FUNCTION_NOT_FOUND',
-    RegExp(r'function.*(not found|missing|does not exist)', caseSensitive: false),
-    RegExp(r'endpoint.*(not found|missing|does not exist)', caseSensitive: false),
+    RegExp(
+      r'function.*(not found|missing|does not exist)',
+      caseSensitive: false,
+    ),
+    RegExp(
+      r'endpoint.*(not found|missing|does not exist)',
+      caseSensitive: false,
+    ),
   ];
 
   static bool isFunctionNotFound(String message) =>
@@ -416,7 +452,10 @@ class BadResponseFailureMapper {
     'functions/internal',
     'INTERNAL_SERVER_ERROR',
     'CLOUD_FUNCTION_ERROR',
-    RegExp(r'function.*(internal|error|failed|exception)', caseSensitive: false),
+    RegExp(
+      r'function.*(internal|error|failed|exception)',
+      caseSensitive: false,
+    ),
     RegExp(r'internal.*(error|server|function)', caseSensitive: false),
   ];
 
@@ -470,13 +509,29 @@ class BadResponseFailureMapper {
     'ENOTFOUND',
     'ENETUNREACH',
     RegExp(r'network.*(error|failure|unavailable)', caseSensitive: false),
-    RegExp(r'connection.*(error|failed|refused|timeout|reset)', caseSensitive: false),
+    RegExp(
+      r'connection.*(error|failed|refused|timeout|reset)',
+      caseSensitive: false,
+    ),
     RegExp(r'(no|lost).*(internet|network|connection)', caseSensitive: false),
   ];
 
   static bool isNetworkError(String message) =>
       _matches(_networkPatterns, message);
 
+  static final List<Pattern> _invalidArgumentPatterns = [
+    'INVALID_ARGUMENT',
+    'INVALID-ARGUMENT',
+    'BAD_REQUEST',
+    'BAD-REQUEST',
+    RegExp(r'lacks a collection id', caseSensitive: false),
+    RegExp(r'document parent name', caseSensitive: false),
+    RegExp(r'invalid.*path', caseSensitive: false),
+    RegExp(r'invalid.*argument', caseSensitive: false),
+  ];
+
+  static bool isInvalidArgument(String message) =>
+      _matches(_invalidArgumentPatterns, message);
   // ── Main Mapper ───────────────────────────────────────────────────────
 
   static Failure fromBadResponseFailure(DioException e, [StackTrace? st]) {
@@ -522,6 +577,8 @@ class BadResponseFailureMapper {
       return UnauthenticatedFailure(rawError: e, stackTrace: st);
     } else if (isNetworkError(message)) {
       return NetworkFailure(rawError: e, stackTrace: st);
+    } else if (isInvalidArgument(message)) {
+      return InvalidArgumentFailure(rawError: e, stackTrace: st);
     } else {
       return BadRequestFailure(rawError: e, stackTrace: st);
     }

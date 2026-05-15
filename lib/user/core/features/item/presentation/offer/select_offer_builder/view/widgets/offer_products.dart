@@ -56,6 +56,7 @@ class OfferProducts extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         OfferProductsAndTheirLengthText(
           offerProductsLength: offer.offerProducts.length,
@@ -189,12 +190,12 @@ class OfferProductWhichIfTapedThenShowOfferProductSpecifiesAndAdditionsToSelect
                                 ),
                                 decoration: BoxDecoration(
                                   color: isProductOpen
-                                      ? (ColorManager.appMainColorReverse(
+                                      ? ColorManager.appMainColor(
                                           context: context,
-                                        ))
-                                      : ColorManager.appMainColor(
+                                        )
+                                      : (ColorManager.appMainColorReverse(
                                           context: context,
-                                        ),
+                                        )),
                                   borderRadius: BorderRadius.circular(12.r),
                                   boxShadow: [
                                     BoxShadow(
@@ -236,7 +237,7 @@ class OfferProductWhichIfTapedThenShowOfferProductSpecifiesAndAdditionsToSelect
                                               ? ColorManager.themeSameColor(
                                                   context: context,
                                                 )
-                                              : ColorManager.appMainColorReverse(
+                                              : ColorManager.themeReverseColor(
                                                   context: context,
                                                 ),
                                         ),

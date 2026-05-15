@@ -35,16 +35,16 @@ class LikeAndDislikeRepositoryImplementation
       data = {
         "fields": {
           ProductModel.productPartitionEndPoint: FirestoreMapper.firestoreValue(
-            item.productEntity.productPartition,
+            item.productEntity.productPartition.partitionId,
           ),
           ProductModel.productBrandEndPoint: FirestoreMapper.firestoreValue(
-            item.productEntity.productBrand,
+            item.productEntity.productBrand.brandId,
           ),
           ProductModel.productIdEndPoint: FirestoreMapper.firestoreValue(
             item.productEntity.productId,
           ),
           ProductModel.productCategoryEndPoint: FirestoreMapper.firestoreValue(
-            item.productEntity.productCategory,
+            item.productEntity.productCategory.categoryId,
           ),
           AppConstants.isOfferCheckToHelpLikesAndCartAndSearchAndTopRated:
               FirestoreMapper.firestoreValue(false),
@@ -55,10 +55,10 @@ class LikeAndDislikeRepositoryImplementation
       data = {
         "fields": {
           OfferModel.offerPartitionEndPoint: FirestoreMapper.firestoreValue(
-            item.offerPartition,
+            item.offerPartition.partitionId,
           ),
           OfferModel.offerBrandEndPoint: FirestoreMapper.firestoreValue(
-            item.offerBrand,
+            item.offerBrand.brandId,
           ),
           OfferModel.offerIdEndPoint: FirestoreMapper.firestoreValue(
             item.offerId,

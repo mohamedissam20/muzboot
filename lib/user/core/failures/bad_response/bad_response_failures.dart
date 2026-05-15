@@ -34,6 +34,14 @@ class InvalidCredentialFailure extends BadResponseFailure {
   });
 }
 
+class InvalidArgumentFailure extends BadResponseFailure {
+  const InvalidArgumentFailure({
+    super.message = 'Invalid argument',
+    required super.rawError,
+    required super.stackTrace
+  });
+}
+
 class UserDisabledFailure extends BadResponseFailure {
   const UserDisabledFailure({
     super.message = 'This account has been disabled',

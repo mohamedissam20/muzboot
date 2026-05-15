@@ -23,7 +23,6 @@ import '../select_offer_builder/view/offer_bottom_sheet.dart';
 
 class OfferBuilder extends StatelessWidget with OfferBottomSheetMixin {
   static double offerWidth = 176.w;
-  static double theOldPrice = 0;
 
   final OfferWithRealProductsValues offer;
   final bool isUserScreen;
@@ -40,6 +39,8 @@ class OfferBuilder extends StatelessWidget with OfferBottomSheetMixin {
     if (isUserScreen) {
       cubit = navigationContext.read<AppCubit>();
     }
+
+    double theOldPrice = 0;
 
     for (OfferProductWithRealProductsValues offerProduct
         in offer.offerProducts) {

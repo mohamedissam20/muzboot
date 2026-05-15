@@ -283,6 +283,8 @@ class NotFoundFailure extends NetworkFailure {
   });
 }
 
+
+
 class ConflictFailure extends NetworkFailure {
   const ConflictFailure({
     super.message = 'Resource already exists',

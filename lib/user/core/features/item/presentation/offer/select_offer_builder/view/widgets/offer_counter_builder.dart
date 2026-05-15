@@ -32,7 +32,7 @@ class OfferCounterBuilder extends StatelessWidget {
         return Container(
           padding: EdgeInsets.symmetric(horizontal: 10.r, vertical: 8.r),
           decoration: BoxDecoration(
-            color: ColorManager.appMainColor(context: context),
+            color: ColorManager.appMainColorReverse(context: context),
             borderRadius: BorderRadius.circular(30.r),
             boxShadow: [
               BoxShadow(
@@ -54,7 +54,7 @@ class OfferCounterBuilder extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: canDecrease
-                        ? ColorManager.appMainColorReverse(context: context)
+                        ? ColorManager.appMainColor(context: context)
                         : ColorManager.grey(context: context),
                   ),
                   child: Icon(
@@ -81,7 +81,7 @@ class OfferCounterBuilder extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: canIncrease
-                        ? ColorManager.appMainColorReverse(context: context)
+                        ? ColorManager.appMainColor(context: context)
                         : ColorManager.grey(context: context),
                   ),
                   child: Icon(

@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shopping/user/core/failures/bad_response/bad_response_failures.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/address_headers_abstract_class.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
@@ -147,6 +148,12 @@ class FavoriteCubit extends Cubit<FavoriteStates> {
           final productItem = likedItem as ProductAddressHeadersEntity;
           getProductCancelToken?.cancel();
           getProductCancelToken = CancelToken();
+
+          print(productItem.productPartition);
+          print(productItem.productBrand);
+          print(productItem.productCategory);
+          print(productItem.productId);
+
           final result = await sharedMethods.fetchProduct(
             partition: productItem.productPartition,
             brand: productItem.productBrand,
@@ -220,7 +227,7 @@ class FavoriteCubit extends Cubit<FavoriteStates> {
     required void Function() onFakeLike,
     required void Function(Failure) onAnyFailure,
   }) async {
-    if (failure is NotFoundFailure) {
+    if (failure is NotFoundFailure || failure is InvalidArgumentFailure) {
       deleteFakeLikeCancelToken?.cancel();
       deleteFakeLikeCancelToken = CancelToken();
 
