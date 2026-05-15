@@ -6,8 +6,27 @@ import 'package:shopping/user/core/text_form_fields/shared_field_components.dart
 import 'package:shopping/user/core/utils/color_manager.dart';
 import 'package:shopping/user/core/utils/text_styles.dart';
 
-class SearchBarTextFormField extends StatelessWidget {
+class SearchBarTextFormField extends StatefulWidget {
   const SearchBarTextFormField({super.key});
+
+  @override
+  State<SearchBarTextFormField> createState() => _SearchBarTextFormFieldState();
+}
+
+class _SearchBarTextFormFieldState extends State<SearchBarTextFormField> {
+  final FocusNode _focusNode = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    if (mounted) _focusNode.requestFocus();
+  }
+
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +41,7 @@ class SearchBarTextFormField extends StatelessWidget {
         cubit.searchHandle(text: value.trim());
       },
       controller: cubit.controller,
-      autofocus: true,
+      focusNode: _focusNode,
       decoration: InputDecoration(
         isDense: true,
         filled: true,
