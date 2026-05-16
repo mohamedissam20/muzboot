@@ -21,21 +21,60 @@ class ItemsLists extends StatelessWidget {
       onCancelPressed: () {
         cubit.cancelSearchState();
       },
-      child: Column(
-        children: [
-          Padding(
-            padding: EdgeInsetsDirectional.only(start: 8.r, end: 8.r, top: 8.r),
-            child: JustSearchBarTextFormFieldUI(
-              setSearchState: cubit.searchState,
-            ),
-          ),
-          Categories(itemsScreenParametersEntity: itemsScreenParametersEntity),
-          Expanded(
-            child: CategoriesItemsAndOffersList(
+      child: RefreshIndicator(
+        displacement: 0,
+        edgeOffset: 115.h,
+        onRefresh: () async {
+          String activeCategoryId = cubit.state.selectedCategory ?? "";
+          if (activeCategoryId.isNotEmpty) {
+            // Fire and forget: Do not await so the spinner hides instantly!
+            cubit.getCategoryProductsOrBrandOffers(
+              partitionId: itemsScreenParametersEntity.partitionId,
+              brandId: itemsScreenParametersEntity.brandEntity.brandId!,
+              categoryId: activeCategoryId,
+            );
+          }
+          return Future.value();
+        },
+        child: Stack(
+          children: [
+            CategoriesItemsAndOffersList(
               itemsScreenParametersEntity: itemsScreenParametersEntity,
             ),
-          ),
-        ],
+            BlocSelector<BrandItemsCubit, BrandItemsStates, double>(
+              selector: (BrandItemsStates state) => state.topBarOffset,
+              builder: (BuildContext context, double topBarOffset) {
+                return Positioned(
+                  top: topBarOffset,
+                  left: 0,
+                  right: 0,
+                  child: Container(
+                    color: Theme.of(context).scaffoldBackgroundColor,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Padding(
+                          padding: EdgeInsetsDirectional.only(
+                            start: 8.r,
+                            end: 8.r,
+                            top: 8.r,
+                          ),
+                          child: JustSearchBarTextFormFieldUI(
+                            setSearchState: cubit.searchState,
+                          ),
+                        ),
+                        Categories(
+                          itemsScreenParametersEntity:
+                              itemsScreenParametersEntity,
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
       ),
     );
   }

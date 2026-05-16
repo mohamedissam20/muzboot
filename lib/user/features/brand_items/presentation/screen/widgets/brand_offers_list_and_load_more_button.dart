@@ -68,70 +68,57 @@ class BrandOffersListAndLoadMoreButton extends StatelessWidget {
                       ),
                     ),
                     fallback: (_) => SizedBox.expand(
-                      child: RefreshIndicator(
-                        onRefresh: () async {
-                          final BrandItemsCubit c = context
-                              .read<BrandItemsCubit>();
-                          await c.getCategoryProductsOrBrandOffers(
-                            partitionId:
-                                itemsScreenParametersEntity.partitionId,
-                            brandId: itemsScreenParametersEntity
-                                .brandEntity
-                                .brandId!,
-                            categoryId: c.offersString,
-                          );
-                        },
-                        child: SingleChildScrollView(
-                          controller: cubit.categoryScrollControllers[cubit.offersString],
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          child: Column(
-                            children: [
-                              MasonryGridView.count(
-                                padding: EdgeInsets.zero,
-                                shrinkWrap: true,
-                                crossAxisCount: 2,
-                                mainAxisSpacing: 8.r,
-                                crossAxisSpacing: 11.w,
-                                itemBuilder:
-                                    (
-                                      BuildContext offerBuilderContext,
-                                      int index,
-                                    ) {
-                                      if (offers[index] is FetchOfferFailure) {
-                                        FetchOfferFailure fetchOfferFailure =
-                                            offers[index];
-                                        return Container(
-                                          width: 30,
-                                          height: 50,
-                                          color: Colors.green,
-                                          child: Center(
-                                            child: Text(
-                                              "${fetchOfferFailure.offerEntity.offerName} is currently unavailable",
-                                              textAlign: TextAlign.center,
-                                              style: TextStyles.font16Regular(
-                                                context: context,
-                                              ),
+                      child: SingleChildScrollView(
+                        controller: cubit.categoryScrollControllers[cubit.offersString],
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        child: Column(
+                          children: [
+                            SizedBox(height: 115.h),
+                            MasonryGridView.count(
+                              padding: EdgeInsets.zero,
+                              shrinkWrap: true,
+                              crossAxisCount: 2,
+                              mainAxisSpacing: 8.r,
+                              crossAxisSpacing: 11.w,
+                              itemBuilder:
+                                  (
+                                    BuildContext offerBuilderContext,
+                                    int index,
+                                  ) {
+                                    if (offers[index] is FetchOfferFailure) {
+                                      FetchOfferFailure fetchOfferFailure =
+                                          offers[index];
+                                      return Container(
+                                        width: 30,
+                                        height: 50,
+                                        color: Colors.green,
+                                        child: Center(
+                                          child: Text(
+                                            "${fetchOfferFailure.offerEntity.offerName} is currently unavailable",
+                                            textAlign: TextAlign.center,
+                                            style: TextStyles.font16Regular(
+                                              context: context,
                                             ),
                                           ),
-                                        );
-                                      } else {
-                                        return OfferBuilder(
-                                          offer: offers[index],
-                                          isUserScreen: true,
-                                        );
-                                      }
-                                    },
-                                physics: const NeverScrollableScrollPhysics(),
-                                itemCount: offers.length,
-                              ),
-                              LoadMoreBrandOffersButton(
-                                itemsScreenParametersEntity:
-                                    itemsScreenParametersEntity,
-                                offersLoadMoreButtonStatus:
-                                    offersLoadMoreButtonStatus,
-                              ),
-                            ],
-                          ),
+                                        ),
+                                      );
+                                    } else {
+                                      return OfferBuilder(
+                                        offer: offers[index],
+                                        isUserScreen: true,
+                                      );
+                                    }
+                                  },
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemCount: offers.length,
+                            ),
+                            LoadMoreBrandOffersButton(
+                              itemsScreenParametersEntity:
+                                  itemsScreenParametersEntity,
+                              offersLoadMoreButtonStatus:
+                                  offersLoadMoreButtonStatus,
+                            ),
+                          ],
                         ),
                       ),
                     ),

@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/admin/injection_container.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_model.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_product_model.dart';
@@ -459,6 +460,8 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
     required String categoryId,
   }) async {
     emit(state.copyWith(selectedCategory: categoryId));
+    syncTopBarOffset(categoryId);
+    
     if (categoryId == offersString) {
       if (brandOffers == null ||
           (brandOffers != null && brandOffers!.isLeft())) {
@@ -610,16 +613,53 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
     FocusManager.instance.primaryFocus!.unfocus();
     emit(state.copyWith(isSearchState: false));
   }
+
+  void updateTopBarOffset(double delta) {
+    double newOffset = state.topBarOffset - delta;
+    double max = 115.h; // approximate height of the top bar
+    if (newOffset > 0.0) newOffset = 0.0;
+    if (newOffset < -max) newOffset = -max;
+    
+    if (newOffset != state.topBarOffset) {
+      emit(state.copyWith(topBarOffset: newOffset));
+    }
+  }
+
+  void syncTopBarOffset(String categoryId) {
+    double newTabOffset = categoryScrollOffsets[categoryId] ?? 0.0;
+    double currentTopBar = state.topBarOffset;
+    
+    // The top bar must be at least at -newTabOffset so we don't see the dummy space.
+    double minRequiredOffset = -newTabOffset;
+    
+    if (currentTopBar < minRequiredOffset) {
+      // Top bar is too high up, bring it down just enough to cover the dummy space
+      emit(state.copyWith(topBarOffset: minRequiredOffset > 0.0 ? 0.0 : minRequiredOffset));
+    }
+  }
 }
 
 class PersistingScrollController extends ScrollController {
   final String categoryId;
   final BrandItemsCubit cubit;
+  double _lastOffset = 0.0;
 
-  PersistingScrollController({required this.categoryId, required this.cubit}) {
+  PersistingScrollController({
+    required this.categoryId,
+    required this.cubit,
+  }) {
+    _lastOffset = cubit.categoryScrollOffsets[categoryId] ?? 0.0;
+    
     addListener(() {
       if (hasClients) {
         cubit.categoryScrollOffsets[categoryId] = offset;
+        
+        double delta = offset - _lastOffset;
+        _lastOffset = offset;
+        
+        if (cubit.state.selectedCategory == categoryId) {
+          cubit.updateTopBarOffset(delta);
+        }
       }
     });
   }

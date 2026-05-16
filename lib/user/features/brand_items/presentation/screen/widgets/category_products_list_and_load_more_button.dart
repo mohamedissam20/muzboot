@@ -73,50 +73,37 @@ class CategoryProductsListAndLoadMoreButton extends StatelessWidget {
                       condition:
                           productListAndLoadMoreEntity.products.isNotEmpty,
                       builder: (_) => SizedBox.expand(
-                        child: RefreshIndicator(
-                          onRefresh: () async {
-                            final BrandItemsCubit c = context
-                                .read<BrandItemsCubit>();
-                            await c.getCategoryProductsOrBrandOffers(
-                              partitionId:
-                                  itemsScreenParametersEntity.partitionId,
-                              brandId: itemsScreenParametersEntity
-                                  .brandEntity
-                                  .brandId!,
-                              categoryId: categoryId,
-                            );
-                          },
-                          child: SingleChildScrollView(
-                            controller: cubit.categoryScrollControllers[categoryId],
-                            child: Column(
-                              children: [
-                                MasonryGridView.count(
-                                  padding: EdgeInsets.zero,
-                                  shrinkWrap: true,
-                                  crossAxisCount: 2,
-                                  mainAxisSpacing: 8.r,
-                                  crossAxisSpacing: 11.w,
-                                  itemBuilder:
-                                      (
-                                        BuildContext productBuilderContext,
-                                        int index,
-                                      ) => ProductBuilder(
-                                        product: productListAndLoadMoreEntity
-                                            .products[index],
-                                        isUserScreen: true,
-                                      ),
-                                  physics: const NeverScrollableScrollPhysics(),
-                                  itemCount: productListAndLoadMoreEntity
-                                      .products
-                                      .length,
-                                ),
-                                LoadMoreCategoryProductsButton(
-                                  categoryLoadMoreButtonStatus:
-                                      loadMoreButtonStatus!,
-                                  categoryId: categoryId,
-                                ),
-                              ],
-                            ),
+                        child: SingleChildScrollView(
+                          controller: cubit.categoryScrollControllers[categoryId],
+                          child: Column(
+                            children: [
+                              SizedBox(height: 115.h),
+                              MasonryGridView.count(
+                                padding: EdgeInsets.zero,
+                                shrinkWrap: true,
+                                crossAxisCount: 2,
+                                mainAxisSpacing: 8.r,
+                                crossAxisSpacing: 11.w,
+                                itemBuilder:
+                                    (
+                                      BuildContext productBuilderContext,
+                                      int index,
+                                    ) => ProductBuilder(
+                                      product: productListAndLoadMoreEntity
+                                          .products[index],
+                                      isUserScreen: true,
+                                    ),
+                                physics: const NeverScrollableScrollPhysics(),
+                                itemCount: productListAndLoadMoreEntity
+                                    .products
+                                    .length,
+                              ),
+                              LoadMoreCategoryProductsButton(
+                                categoryLoadMoreButtonStatus:
+                                    loadMoreButtonStatus!,
+                                categoryId: categoryId,
+                              ),
+                            ],
                           ),
                         ),
                       ),

@@ -10,6 +10,7 @@ class BrandItemsStates extends Equatable {
   final LoadingState loadingState;
   final String? selectedCategory;
   final LoadMoreButtonStatus offersLoadMoreButtonStatus;
+  final double topBarOffset;
 
   const BrandItemsStates({
     required this.categoryLoadMoreButtonsStatus,
@@ -17,6 +18,7 @@ class BrandItemsStates extends Equatable {
     required this.loadingState,
     required this.selectedCategory,
     required this.offersLoadMoreButtonStatus,
+    required this.topBarOffset,
   });
 
   factory BrandItemsStates.initial() {
@@ -26,6 +28,7 @@ class BrandItemsStates extends Equatable {
       loadingState: Loading(),
       selectedCategory: null,
       offersLoadMoreButtonStatus: HideButton(),
+      topBarOffset: 0.0,
     );
   }
 
@@ -35,6 +38,7 @@ class BrandItemsStates extends Equatable {
     LoadingState? loadingState,
     Object? selectedCategory = _unset,
     LoadMoreButtonStatus? offersLoadMoreButtonStatus,
+    double? topBarOffset,
   }) {
     return BrandItemsStates(
       categoryLoadMoreButtonsStatus:
@@ -46,6 +50,7 @@ class BrandItemsStates extends Equatable {
           : selectedCategory as String?,
       offersLoadMoreButtonStatus:
           offersLoadMoreButtonStatus ?? this.offersLoadMoreButtonStatus,
+      topBarOffset: topBarOffset ?? this.topBarOffset,
     );
   }
 
@@ -56,5 +61,6 @@ class BrandItemsStates extends Equatable {
     loadingState,
     selectedCategory,
     offersLoadMoreButtonStatus,
+    topBarOffset,
   ];
 }
