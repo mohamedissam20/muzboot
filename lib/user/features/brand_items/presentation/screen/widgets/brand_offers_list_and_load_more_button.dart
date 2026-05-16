@@ -82,6 +82,7 @@ class BrandOffersListAndLoadMoreButton extends StatelessWidget {
                           );
                         },
                         child: SingleChildScrollView(
+                          controller: cubit.categoryScrollControllers[cubit.offersString],
                           physics: const AlwaysScrollableScrollPhysics(),
                           child: Column(
                             children: [

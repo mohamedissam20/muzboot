@@ -60,8 +60,7 @@ class CategoryProductsListAndLoadMoreButton extends StatelessWidget {
                           .swap()
                           .getOrElse(() => throw Exception()),
                       categoryId: categoryId,
-                      itemsScreenParametersEntity:
-                          itemsScreenParametersEntity,
+                      itemsScreenParametersEntity: itemsScreenParametersEntity,
                     ),
                   ),
                   fallback: (_) {
@@ -76,15 +75,19 @@ class CategoryProductsListAndLoadMoreButton extends StatelessWidget {
                       builder: (_) => SizedBox.expand(
                         child: RefreshIndicator(
                           onRefresh: () async {
-                            final BrandItemsCubit c = context.read<BrandItemsCubit>();
+                            final BrandItemsCubit c = context
+                                .read<BrandItemsCubit>();
                             await c.getCategoryProductsOrBrandOffers(
-                              partitionId: itemsScreenParametersEntity.partitionId,
-                              brandId: itemsScreenParametersEntity.brandEntity.brandId!,
+                              partitionId:
+                                  itemsScreenParametersEntity.partitionId,
+                              brandId: itemsScreenParametersEntity
+                                  .brandEntity
+                                  .brandId!,
                               categoryId: categoryId,
                             );
                           },
                           child: SingleChildScrollView(
-                            physics: const AlwaysScrollableScrollPhysics(),
+                            controller: cubit.categoryScrollControllers[categoryId],
                             child: Column(
                               children: [
                                 MasonryGridView.count(
@@ -103,11 +106,13 @@ class CategoryProductsListAndLoadMoreButton extends StatelessWidget {
                                         isUserScreen: true,
                                       ),
                                   physics: const NeverScrollableScrollPhysics(),
-                                  itemCount:
-                                      productListAndLoadMoreEntity.products.length,
+                                  itemCount: productListAndLoadMoreEntity
+                                      .products
+                                      .length,
                                 ),
                                 LoadMoreCategoryProductsButton(
-                                  categoryLoadMoreButtonStatus: loadMoreButtonStatus!,
+                                  categoryLoadMoreButtonStatus:
+                                      loadMoreButtonStatus!,
                                   categoryId: categoryId,
                                 ),
                               ],

@@ -64,10 +64,11 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
   List<CategoryEntity> categories = [];
   Map<String, Either<Failure, ProductListAndLoadMoreEntity>>
   categoriesProducts = {};
+  Map<String, ScrollController> categoryScrollControllers = {};
+  Map<String, double> categoryScrollOffsets = {};
   Either<Failure, OfferListAndLoadMoreEntity>? brandOffers;
 
   final String offersString = "Offers123456484a8s864sc";
-
 
   @override
   void emit(BrandItemsStates state) {
@@ -84,6 +85,9 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
     );
     getCategoriesProductsCancelTokens.forEach((key, value) => value?.cancel());
     getBrandOffersCancelToken?.cancel();
+    for (final controller in categoryScrollControllers.values) {
+      controller.dispose();
+    }
     return super.close();
   }
 
@@ -376,6 +380,7 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
           .getOrElse(() => throw Exception())
           .products
           .addAll(data.products);
+
       emit(
         state.copyWith(
           categoryLoadMoreButtonsStatus:
@@ -493,6 +498,9 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
       }
 
       categoriesProducts.remove(categoryId);
+      categoryScrollControllers[categoryId]?.dispose();
+      categoryScrollControllers.remove(categoryId);
+      categoryScrollOffsets.remove(categoryId);
       emit(
         state.copyWith(
           categoryLoadMoreButtonsStatus: Map<String, LoadMoreButtonStatus>.of(
@@ -531,6 +539,10 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
           () => throw Exception(),
         );
         categoriesProducts.addAll({categoryId: Right(data)});
+        categoryScrollControllers[categoryId] = PersistingScrollController(
+          categoryId: categoryId,
+          cubit: this,
+        );
         emit(
           state.copyWith(
             categoryLoadMoreButtonsStatus:
@@ -555,6 +567,9 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
       }
 
       brandOffers = null;
+      categoryScrollControllers[offersString]?.dispose();
+      categoryScrollControllers.remove(offersString);
+      categoryScrollOffsets.remove(offersString);
       emit(state.copyWith(offersLoadMoreButtonStatus: LoadingButton()));
 
       final Either<Failure, OfferListAndLoadMoreEntity> getBrandOffersResult =
@@ -574,6 +589,10 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
       } else {
         final data = getBrandOffersResult.getOrElse(() => throw Exception());
         brandOffers = Right(data);
+        categoryScrollControllers[offersString] = PersistingScrollController(
+          categoryId: offersString,
+          cubit: this,
+        );
         emit(
           state.copyWith(offersLoadMoreButtonStatus: data.loadMoreButtonStatus),
         );
@@ -589,10 +608,23 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
 
   void cancelSearchState() {
     FocusManager.instance.primaryFocus!.unfocus();
-    emit(
-      state.copyWith(
-        isSearchState: false,
-      ),
-    );
+    emit(state.copyWith(isSearchState: false));
   }
+}
+
+class PersistingScrollController extends ScrollController {
+  final String categoryId;
+  final BrandItemsCubit cubit;
+
+  PersistingScrollController({required this.categoryId, required this.cubit}) {
+    addListener(() {
+      if (hasClients) {
+        cubit.categoryScrollOffsets[categoryId] = offset;
+      }
+    });
+  }
+
+  @override
+  double get initialScrollOffset =>
+      cubit.categoryScrollOffsets[categoryId] ?? 0.0;
 }

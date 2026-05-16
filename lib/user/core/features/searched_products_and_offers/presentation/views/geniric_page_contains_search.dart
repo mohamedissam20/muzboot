@@ -33,12 +33,10 @@ class GeniricPageContainsSearch<C extends StateStreamable<S>, S>
     return BlocSelector<C, S, bool>(
       selector: selector,
       builder: (BuildContext context, bool isSearchState) {
-        return SizedBox.expand(
-          child: SearchToggableView(
-            onCancelPressed: onCancelPressed,
-            isSearchState: isSearchState,
-            child: child,
-          ),
+        return SearchToggableView(
+          onCancelPressed: onCancelPressed,
+          isSearchState: isSearchState,
+          child: child,
         );
       },
     );
