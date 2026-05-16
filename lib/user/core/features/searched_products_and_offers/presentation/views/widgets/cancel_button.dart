@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/user/core/features/searched_products_and_offers/presentation/controller/search_products_and_offers_cubit.dart';
-import 'package:shopping/user/core/features/searched_products_and_offers/presentation/controller/search_products_and_offers_states.dart';
 import 'package:shopping/user/core/utils/text_styles.dart';
 
 class CancelButton extends StatelessWidget {
@@ -15,15 +14,11 @@ class CancelButton extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.all(8.0.r),
       child: GestureDetector(
-        onTap: (){
-          cubit.controller.clear();
-          cubit.emit(SearchProductsAndOffersStates.initial());
+        onTap: () {
+          cubit.cleanData();
           onCancelPressed();
         },
-        child: Text(
-          'Cancel',
-          style: TextStyles.font15Regular(context: context),
-        ),
+        child: Text('Cancel', style: TextStyles.font15Regular(context: context)),
       ),
     );
   }

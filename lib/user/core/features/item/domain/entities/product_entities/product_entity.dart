@@ -10,7 +10,7 @@ class ProductEntity extends Equatable{
   final num productHalfStars;
   final num productEmptyStars;
   final String? productDescription;
-  final List<String>? productImages;
+  final List<String> productImages;
   final String productName;
   final num productPrice;
   final PartitionEntity productPartition;

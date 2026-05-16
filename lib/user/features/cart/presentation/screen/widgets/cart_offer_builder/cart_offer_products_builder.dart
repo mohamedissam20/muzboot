@@ -59,7 +59,7 @@ class OfferProductsList extends StatelessWidget {
                         child: Stack(
                           children: [
                             CachedNetworkImage(
-                              imageUrl: product.offerProduct.productImages![0],
+                              imageUrl: product.offerProduct.productImages[0],
                               width: double.infinity,
                               fit: BoxFit.cover,
                               placeholder: (_, __) => const Center(

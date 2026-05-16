@@ -78,7 +78,7 @@ class CartProductBuilder extends StatelessWidget {
                     imageUrl: cartProduct
                         .productWithRealValues
                         .productEntity
-                        .productImages![0],
+                        .productImages[0],
                     fit: BoxFit.cover,
                     placeholder: (context, url) => Center(
                       child: Platform.isIOS

@@ -88,7 +88,7 @@ class OfferBuilder extends StatelessWidget with OfferBottomSheetMixin {
                             imageUrl: offer
                                 .offerProducts[0]
                                 .offerProduct
-                                .productImages![0],
+                                .productImages[0],
                             fit: BoxFit.cover,
                             placeholder: (_, url) => Center(
                               child: Platform.isIOS
@@ -120,7 +120,7 @@ class OfferBuilder extends StatelessWidget with OfferBottomSheetMixin {
                                     imageUrl: offer
                                         .offerProducts[0]
                                         .offerProduct
-                                        .productImages![0],
+                                        .productImages[0],
                                     fit: BoxFit.cover,
                                     placeholder: (_, url) => Center(
                                       child: Platform.isIOS
@@ -150,7 +150,7 @@ class OfferBuilder extends StatelessWidget with OfferBottomSheetMixin {
                                     imageUrl: offer
                                         .offerProducts[1]
                                         .offerProduct
-                                        .productImages![0],
+                                        .productImages[0],
                                     fit: BoxFit.cover,
                                     placeholder: (_, url) => Center(
                                       child: Platform.isIOS
@@ -188,7 +188,7 @@ class OfferBuilder extends StatelessWidget with OfferBottomSheetMixin {
                                             imageUrl: offer
                                                 .offerProducts[0]
                                                 .offerProduct
-                                                .productImages![0],
+                                                .productImages[0],
                                             fit: BoxFit.cover,
                                             placeholder: (_, url) => Center(
                                               child: Platform.isIOS
@@ -220,7 +220,7 @@ class OfferBuilder extends StatelessWidget with OfferBottomSheetMixin {
                                             imageUrl: offer
                                                 .offerProducts[1]
                                                 .offerProduct
-                                                .productImages![0],
+                                                .productImages[0],
                                             fit: BoxFit.cover,
                                             placeholder: (_, url) => Center(
                                               child: Platform.isIOS
@@ -258,7 +258,7 @@ class OfferBuilder extends StatelessWidget with OfferBottomSheetMixin {
                                             imageUrl: offer
                                                 .offerProducts[2]
                                                 .offerProduct
-                                                .productImages![0],
+                                                .productImages[0],
                                             fit: BoxFit.cover,
                                             placeholder: (_, url) => Center(
                                               child: Platform.isIOS
@@ -311,7 +311,7 @@ class OfferBuilder extends StatelessWidget with OfferBottomSheetMixin {
                                               imageUrl: offer
                                                   .offerProducts[0]
                                                   .offerProduct
-                                                  .productImages![0],
+                                                  .productImages[0],
                                               fit: BoxFit.cover,
                                               placeholder: (_, url) => Center(
                                                 child: Platform.isIOS
@@ -343,7 +343,7 @@ class OfferBuilder extends StatelessWidget with OfferBottomSheetMixin {
                                               imageUrl: offer
                                                   .offerProducts[1]
                                                   .offerProduct
-                                                  .productImages![0],
+                                                  .productImages[0],
                                               fit: BoxFit.cover,
                                               placeholder: (_, url) => Center(
                                                 child: Platform.isIOS
@@ -381,7 +381,7 @@ class OfferBuilder extends StatelessWidget with OfferBottomSheetMixin {
                                               imageUrl: offer
                                                   .offerProducts[2]
                                                   .offerProduct
-                                                  .productImages![0],
+                                                  .productImages[0],
                                               fit: BoxFit.cover,
                                               placeholder: (_, url) => Center(
                                                 child: Platform.isIOS
@@ -413,7 +413,7 @@ class OfferBuilder extends StatelessWidget with OfferBottomSheetMixin {
                                               imageUrl: offer
                                                   .offerProducts[3]
                                                   .offerProduct
-                                                  .productImages![0],
+                                                  .productImages[0],
                                               fit: BoxFit.cover,
                                               placeholder: (_, url) => Center(
                                                 child: Platform.isIOS
@@ -454,7 +454,7 @@ class OfferBuilder extends StatelessWidget with OfferBottomSheetMixin {
                                               imageUrl: offer
                                                   .offerProducts[0]
                                                   .offerProduct
-                                                  .productImages![0],
+                                                  .productImages[0],
                                               fit: BoxFit.cover,
                                               placeholder: (_, url) => Center(
                                                 child: Platform.isIOS
@@ -486,7 +486,7 @@ class OfferBuilder extends StatelessWidget with OfferBottomSheetMixin {
                                               imageUrl: offer
                                                   .offerProducts[1]
                                                   .offerProduct
-                                                  .productImages![0],
+                                                  .productImages[0],
                                               fit: BoxFit.cover,
                                               placeholder: (_, url) => Center(
                                                 child: Platform.isIOS
@@ -524,7 +524,7 @@ class OfferBuilder extends StatelessWidget with OfferBottomSheetMixin {
                                               imageUrl: offer
                                                   .offerProducts[2]
                                                   .offerProduct
-                                                  .productImages![0],
+                                                  .productImages[0],
                                               fit: BoxFit.cover,
                                               placeholder: (_, url) => Center(
                                                 child: Platform.isIOS
@@ -559,7 +559,7 @@ class OfferBuilder extends StatelessWidget with OfferBottomSheetMixin {
                                                   imageUrl: offer
                                                       .offerProducts[3]
                                                       .offerProduct
-                                                      .productImages![0],
+                                                      .productImages[0],
                                                   fit: BoxFit.cover,
                                                   placeholder: (_, url) => Center(
                                                     child: Platform.isIOS

@@ -69,7 +69,7 @@ class ProductBuilder extends StatelessWidget with ProductBottomSheetMixin {
                 AspectRatio(
                   aspectRatio: 1,
                   child: CachedNetworkImage(
-                    imageUrl: product.productEntity.productImages![0],
+                    imageUrl: product.productEntity.productImages[0],
                     fit: BoxFit.cover,
                     placeholder: (context, url) => Center(
                       child: Platform.isIOS

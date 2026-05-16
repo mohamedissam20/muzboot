@@ -35,7 +35,6 @@ class SelectProductCubit extends Cubit<SelectProductStates> {
     return BlocProvider.of(context);
   }
 
-  PageController pageController = PageController();
   TextEditingController notesController = TextEditingController();
 
   CancelToken? addProductToCartCancelToken;
@@ -60,10 +59,6 @@ class SelectProductCubit extends Cubit<SelectProductStates> {
 
   void start(num productPrice) {
     emit(state.copyWith(productPrice: productPrice));
-  }
-
-  void selectImage(int selectedImageIndex) {
-    emit(state.copyWith(selectedImage: selectedImageIndex));
   }
 
   void selectSpecifyOption({

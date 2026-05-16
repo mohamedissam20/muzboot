@@ -30,6 +30,12 @@ class SearchProductsAndOffersCubit
     return super.close();
   }
 
+  void cleanData() {
+    getSearchedProductsAndOffersCancelToken?.cancel();
+    controller.clear();
+    emit(SearchProductsAndOffersStates.initial());
+  }
+
   Future<void> searchHandle({required String text}) async {
     getSearchedProductsAndOffersCancelToken?.cancel();
     getSearchedProductsAndOffersCancelToken = CancelToken();

@@ -45,7 +45,6 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
   }
 
   List<String> images = [];
-  PageController pageController = PageController();
   TextEditingController notesController = TextEditingController();
 
   CancelToken? addOfferToCartCancelToken;
@@ -85,7 +84,7 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
     List<String> checkedProductsTemp = [];
 
     for (int i = 0; i < offer.offerProducts.length; i++) {
-      images.add(offer.offerProducts[i].offerProduct.productImages![0]);
+      images.add(offer.offerProducts[i].offerProduct.productImages[0]);
 
       if (offer.offerProducts[i].offerProduct.productSpecifies.isEmpty ||
           (state.selectedSpecifies.isNotEmpty &&
@@ -166,8 +165,15 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
     );
   }
 
-  void selectImage(int selectedImageIndex) {
-    emit(state.copyWith(selectedImage: selectedImageIndex));
+  double getOfferOldPrice({required OfferWithRealProductsValues offer}) {
+    double theOldPrice = 0;
+    for (OfferProductWithRealProductsValues offerProduct
+        in offer.offerProducts) {
+      theOldPrice +=
+          (offerProduct.offerProduct.productPrice +
+          offerProduct.offerProductOfferPieces);
+    }
+    return theOldPrice;
   }
 
   void handleOpedSpecificsAndAdditions(int productIndex) {
@@ -431,9 +437,7 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
 
     emit(
       state.copyWith(
-        selectedAdditions: Map<String, Map<String, Map<String, num>>>.of(
-          temp,
-        ),
+        selectedAdditions: Map<String, Map<String, Map<String, num>>>.of(temp),
       ),
     );
 
@@ -808,9 +812,11 @@ class SelectOfferCubit extends Cubit<SelectOfferStates> {
             .map(
               (offerProduct) => OfferProductEntity(
                 productAddressHeadersEntity: ProductAddressHeadersEntity(
-                  productPartition: offerProduct.offerProduct.productPartition.partitionId,
+                  productPartition:
+                      offerProduct.offerProduct.productPartition.partitionId,
                   productBrand: offerProduct.offerProduct.productBrand.brandId!,
-                  productCategory: offerProduct.offerProduct.productCategory.categoryId,
+                  productCategory:
+                      offerProduct.offerProduct.productCategory.categoryId,
                   productId: offerProduct.offerProduct.productId!,
                 ),
                 offerProductOfferPieces: offerProduct.offerProductOfferPieces,

@@ -1,14 +1,89 @@
+import 'dart:io';
+
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:conditional_builder_null_safety/conditional_builder_null_safety.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:shopping/user/core/features/item/presentation/widgets/images_builder/controller/images_builder_cubit.dart';
 import 'dart:async';
 
 import 'package:shopping/user/core/utils/color_manager.dart';
+import 'package:shopping/user/injection_container.dart' as di;
 
-class ProductImageNavigator extends StatefulWidget {
+class ImagesBuilder extends StatelessWidget {
+  final List<String> images;
+  const ImagesBuilder({super.key, required this.images});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (context) => di.sl<ImagesBuilderCubit>(),
+      child: ImagesBuilderChild(images: images),
+    );
+  }
+}
+
+class ImagesBuilderChild extends StatelessWidget {
+  final List<String> images;
+
+  const ImagesBuilderChild({super.key, required this.images});
+
+  @override
+  Widget build(BuildContext context) {
+    final ImagesBuilderCubit cubit = BlocProvider.of<ImagesBuilderCubit>(
+      context,
+    );
+    return SizedBox(
+      height: MediaQuery.sizeOf(context).height * 0.8 * .6,
+      width: MediaQuery.sizeOf(context).height * 0.8 * .6,
+      child: Stack(
+        children: [
+          PageView.builder(
+            controller: cubit.pageController,
+            onPageChanged: (pageIndex) {
+              cubit.selectImage(pageIndex);
+            },
+            itemBuilder: (context, index) => CachedNetworkImage(
+              imageUrl: images[index],
+              fit: BoxFit.cover,
+              placeholder: (context, url) => Center(
+                child: Platform.isIOS
+                    ? CupertinoActivityIndicator()
+                    : CircularProgressIndicator(),
+              ),
+              errorWidget: (context, url, error) => Center(
+                child: Icon(
+                  Icons.broken_image,
+                  size: 25.r,
+                  color: ColorManager.grey(context: context),
+                ),
+              ),
+            ),
+            itemCount: images.length,
+          ),
+          ConditionalBuilder(
+            condition: images.length > 1,
+            builder: (BuildContext con) => ImageNavigator(
+              controller: cubit.pageController,
+              totalImages: images.length,
+              onImageSelected: cubit.selectImage,
+            ),
+            fallback: (_) => SizedBox.shrink(),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class ImageNavigator extends StatefulWidget {
   final PageController controller;
   final int totalImages;
   final Function(int) onImageSelected;
 
-  const ProductImageNavigator({
+  const ImageNavigator({
     super.key,
     required this.controller,
     required this.totalImages,
@@ -16,10 +91,10 @@ class ProductImageNavigator extends StatefulWidget {
   });
 
   @override
-  State<ProductImageNavigator> createState() => _ProductImageNavigatorState();
+  State<ImageNavigator> createState() => _ImageNavigatorState();
 }
 
-class _ProductImageNavigatorState extends State<ProductImageNavigator> {
+class _ImageNavigatorState extends State<ImageNavigator> {
   int selectedImage = 0;
   bool showArrows = true;
   Timer? hideTimer;

@@ -4,7 +4,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_with_real_products_values.dart';
 import 'package:shopping/user/core/features/item/presentation/offer/select_offer_builder/controller/select_offer_cubit.dart';
 import 'package:shopping/user/core/features/item/presentation/offer/select_offer_builder/controller/select_offer_states.dart';
-import 'package:shopping/user/core/features/item/presentation/offer/select_offer_builder/view/constants/offer_bottom_sheet_variables.dart';
 import 'package:shopping/user/core/utils/color_manager.dart';
 import 'package:shopping/user/core/utils/text_styles.dart';
 
@@ -14,9 +13,8 @@ class OfferPrice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double theOldPrice = OfferBottomSheetVariables.getOfferOldPrice(
-      offer: offer,
-    );
+    final SelectOfferCubit cubit = context.read<SelectOfferCubit>();
+    final double theOldPrice = cubit.getOfferOldPrice(offer: offer);
     return Container(
       padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 12.w),
       decoration: BoxDecoration(
