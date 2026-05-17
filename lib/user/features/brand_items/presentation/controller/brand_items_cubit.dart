@@ -2,7 +2,6 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/admin/injection_container.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_model.dart';
 import 'package:shopping/user/core/features/item/data/models/offers_models/offer_product_model.dart';
@@ -27,6 +26,7 @@ import 'package:shopping/user/features/brands/domain/entities/brand_entity.dart'
 import 'package:shopping/user/features/home/data/models/partition_model.dart';
 import '../../../../core/utils/app_constants.dart';
 import '../../../../core/failures/failure.dart';
+import '../screen/brand_item_constants.dart';
 
 class BrandItemsData {
   final List<CategoryEntity> categories;
@@ -616,7 +616,7 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
 
   void updateTopBarOffset(double delta) {
     double newOffset = state.topBarOffset - delta;
-    double max = 115.h; // approximate height of the top bar
+    double max = BrandItemConstants.floatingHeight; // approximate height of the top bar
     if (newOffset > 0.0) newOffset = 0.0;
     if (newOffset < -max) newOffset = -max;
     

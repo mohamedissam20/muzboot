@@ -16,38 +16,11 @@ import 'package:shopping/user/core/features/searched_products_and_offers/present
 import 'package:shopping/user/core/utils/color_manager.dart';
 import 'package:shopping/user/core/utils/text_styles.dart';
 
-class GeniricPageContainsSearch<C extends StateStreamable<S>, S>
-    extends StatelessWidget {
-  final bool Function(S state) selector;
-  final VoidCallback onCancelPressed;
-  final Widget child;
-  const GeniricPageContainsSearch({
-    super.key,
-    required this.selector,
-    required this.onCancelPressed,
-    required this.child,
-  });
-
-  @override
-  Widget build(BuildContext navigationContext) {
-    return BlocSelector<C, S, bool>(
-      selector: selector,
-      builder: (BuildContext context, bool isSearchState) {
-        return SearchToggableView(
-          onCancelPressed: onCancelPressed,
-          isSearchState: isSearchState,
-          child: child,
-        );
-      },
-    );
-  }
-}
-
-class SearchToggableView extends StatelessWidget {
+class SearchToggleableView extends StatelessWidget {
   final VoidCallback onCancelPressed;
   final bool isSearchState;
   final Widget child;
-  const SearchToggableView({
+  const SearchToggleableView({
     super.key,
     required this.onCancelPressed,
     required this.isSearchState,

@@ -19,6 +19,7 @@ import 'package:shopping/user/features/brand_items/presentation/controller/brand
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_states.dart';
 import 'package:shopping/user/features/brand_items/presentation/screen/widgets/initializing_list_failure.dart';
 
+import '../brand_item_constants.dart';
 import '../brand_items_screen.dart';
 
 class CategoryProductsListAndLoadMoreButton extends StatelessWidget {
@@ -77,7 +78,7 @@ class CategoryProductsListAndLoadMoreButton extends StatelessWidget {
                           controller: cubit.categoryScrollControllers[categoryId],
                           child: Column(
                             children: [
-                              SizedBox(height: 115.h),
+                              SizedBox(height: BrandItemConstants.floatingHeight),
                               MasonryGridView.count(
                                 padding: EdgeInsets.zero,
                                 shrinkWrap: true,

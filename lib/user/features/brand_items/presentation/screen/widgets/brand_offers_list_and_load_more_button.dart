@@ -18,6 +18,8 @@ import 'package:shopping/user/features/brand_items/presentation/controller/brand
 import 'package:shopping/user/features/brand_items/presentation/screen/brand_items_screen.dart';
 import 'package:shopping/user/features/brand_items/presentation/screen/widgets/initializing_list_failure.dart';
 
+import '../brand_item_constants.dart';
+
 class BrandOffersListAndLoadMoreButton extends StatelessWidget {
   final ItemsScreenParametersEntity itemsScreenParametersEntity;
   const BrandOffersListAndLoadMoreButton({
@@ -73,7 +75,7 @@ class BrandOffersListAndLoadMoreButton extends StatelessWidget {
                         physics: const AlwaysScrollableScrollPhysics(),
                         child: Column(
                           children: [
-                            SizedBox(height: 115.h),
+                            SizedBox(height: BrandItemConstants.floatingHeight),
                             MasonryGridView.count(
                               padding: EdgeInsets.zero,
                               shrinkWrap: true,
