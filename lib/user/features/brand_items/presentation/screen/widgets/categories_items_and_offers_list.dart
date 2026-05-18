@@ -21,7 +21,7 @@ class CategoriesItemsAndOffersList extends StatelessWidget {
   Widget build(BuildContext context) {
     final BrandItemsCubit cubit = context.read<BrandItemsCubit>();
     return Padding(
-      padding: EdgeInsetsDirectional.only(start: 11.w, end: 11.w, bottom: 8.r),
+      padding: EdgeInsetsDirectional.only(start: 11.w, end: 11.w),
       child: BlocSelector<BrandItemsCubit, BrandItemsStates, String>(
         selector: (BrandItemsStates state) => state.selectedCategory!,
         builder:
