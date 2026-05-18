@@ -388,11 +388,7 @@ Future<void> init() async {
   //   () => GoogleMapsHelper(dio: sl<Dio>()),
   // );
   sl.registerLazySingleton<LocationHelper>(
-    () => LocationHelper(
-      getCurrentPosition: () =>
-          Geolocator.getCurrentPosition().timeout(const Duration(seconds: 25)),
-      isLocationServiceEnabled: Geolocator.isLocationServiceEnabled,
-    ),
+    () => LocationHelper(),
   );
 
   /// Features

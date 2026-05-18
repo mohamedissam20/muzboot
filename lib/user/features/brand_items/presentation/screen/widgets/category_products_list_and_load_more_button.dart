@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:conditional_builder_null_safety/conditional_builder_null_safety.dart';
+import 'package:custom_refresh_indicator/custom_refresh_indicator.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -18,8 +19,8 @@ import 'package:shopping/user/features/brand_items/domain/entities/product_list_
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_cubit.dart';
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_states.dart';
 import 'package:shopping/user/features/brand_items/presentation/screen/widgets/initializing_list_failure.dart';
+import 'package:shopping/user/features/brand_items/presentation/screen/widgets/refresh_indicator.dart';
 
-import '../brand_item_constants.dart';
 import '../brand_items_screen.dart';
 
 class CategoryProductsListAndLoadMoreButton extends StatelessWidget {
@@ -70,15 +71,27 @@ class CategoryProductsListAndLoadMoreButton extends StatelessWidget {
                         categoryItemsListAndButtonStatusEither.getOrElse(
                           () => throw Exception(),
                         );
-                    return ConditionalBuilder(
-                      condition:
-                          productListAndLoadMoreEntity.products.isNotEmpty,
-                      builder: (_) => SizedBox.expand(
-                        child: SingleChildScrollView(
+                    return CustomMaterialIndicator(
+                      elevation: 0,
+                      displacement: 0,
+                      backgroundColor: Colors.transparent,
+                      edgeOffset: cubit.floatingHeaderHeight,
+                      indicatorBuilder: refreshIndicatorBuilder(),
+                      onRefresh: ()async{
+                        cubit.getCategoryProductsOrBrandOffers(
+                          partitionId: itemsScreenParametersEntity.partitionId,
+                          brandId: itemsScreenParametersEntity.brandEntity.brandId!,
+                          categoryId: categoryId,
+                        );
+                      },
+                      child: ConditionalBuilder(
+                        condition: productListAndLoadMoreEntity.products.isNotEmpty,
+                        builder: (_) => SingleChildScrollView(
                           controller: cubit.categoryScrollControllers[categoryId],
+                          physics: const AlwaysScrollableScrollPhysics(),
                           child: Column(
                             children: [
-                              SizedBox(height: BrandItemConstants.floatingHeight),
+                              SizedBox(height: cubit.floatingHeaderHeight),
                               MasonryGridView.count(
                                 padding: EdgeInsets.zero,
                                 shrinkWrap: true,
@@ -104,14 +117,27 @@ class CategoryProductsListAndLoadMoreButton extends StatelessWidget {
                                     loadMoreButtonStatus!,
                                 categoryId: categoryId,
                               ),
+                              SizedBox(height: 8.h),
                             ],
                           ),
                         ),
-                      ),
-                      fallback: (_) => Center(
-                        child: Text(
-                          "no products in ${cubit.categories.firstWhere((element) => element.categoryId == categoryId).categoryName}",
-                          style: TextStyles.font24Regular(context: context),
+                        fallback: (_) => LayoutBuilder(
+                          builder: (context, constraints) {
+                            return SingleChildScrollView(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  minHeight: constraints.maxHeight,
+                                ),
+                                child: Center(
+                                  child: Text(
+                                    "no products in ${cubit.categories.firstWhere((element) => element.categoryId == categoryId).categoryName}",
+                                    style: TextStyles.font24Regular(context: context),
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
                         ),
                       ),
                     );

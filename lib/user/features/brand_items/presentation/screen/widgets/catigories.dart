@@ -16,7 +16,7 @@ class Categories extends StatelessWidget {
   Widget build(BuildContext context) {
     final BrandItemsCubit cubit = context.read<BrandItemsCubit>();
     return SizedBox(
-      height: 66.r,
+      height: 66.h,
       child: Row(
         children: [
           Expanded(

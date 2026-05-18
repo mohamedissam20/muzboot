@@ -43,141 +43,153 @@ class PermissionHandlerService {
   ///  LOCATION PERMISSION (Geolocator) HANDLING
   /// ------------------------------------------------------------
   Future<Either<Failure, Unit>> _handleLocationPermission() async {
-    final ph.Permission permission = ph.Permission.locationWhenInUse;
+    try {
+      final ph.Permission permission = ph.Permission.locationWhenInUse;
 
-    ph.PermissionStatus status = await permission.status;
-    final bool rationale = await permission.shouldShowRequestRationale;
+      ph.PermissionStatus status = await permission.status;
+      final bool rationale = await permission.shouldShowRequestRationale;
 
-    // Permanently denied
-    if (status.isPermanentlyDenied) {
-      throw const LocationPermissionPermanentlyDeniedException();
-    }
+      // Permanently denied
+      if (status.isPermanentlyDenied) {
+        throw const LocationPermissionPermanentlyDeniedException();
+      }
 
-    // Ask every time (denied but cannot show rationale and not permanently denied)
-    if (status.isDenied && !rationale) {
-      final newStatus = await permission.request();
+      // Ask every time (denied but cannot show rationale and not permanently denied)
+      if (status.isDenied && !rationale) {
+        final newStatus = await permission.request();
 
-      if (!newStatus.isGranted) {
+        if (!newStatus.isGranted) {
+          throw const LocationPermissionException();
+        }
+
+        return const Right(unit);
+      }
+
+      // Rationale (user needs explanation)
+      if (rationale) {
         throw const LocationPermissionException();
       }
 
+      // Normal first-time request
+      if (!status.isGranted) {
+        final req = await permission.request();
+
+        if (!req.isGranted) {
+          throw const LocationPermissionException();
+        }
+      }
+
+      // Granted
       return const Right(unit);
+    } catch (e, st) {
+      return Left(FailureMapper.fromObject(e, st));
     }
-
-    // Rationale (user needs explanation)
-    if (rationale) {
-      throw const LocationPermissionException();
-    }
-
-    // Normal first-time request
-    if (!status.isGranted) {
-      final req = await permission.request();
-
-      if (!req.isGranted) {
-        throw const LocationPermissionException();
-      }
-    }
-
-    // Granted
-    return const Right(unit);
   }
 
   /// ------------------------------------------------------------
   ///  CAMERA PERMISSION HANDLING
   /// ------------------------------------------------------------
   Future<Either<Failure, Unit>> _handleCameraPermission() async {
-    final ph.Permission permission = ph.Permission.camera;
+    try {
+      final ph.Permission permission = ph.Permission.camera;
 
-    ph.PermissionStatus status = await permission.status;
-    final bool rationale = await permission.shouldShowRequestRationale;
+      ph.PermissionStatus status = await permission.status;
+      final bool rationale = await permission.shouldShowRequestRationale;
 
-    // Permanently denied
-    if (status.isPermanentlyDenied) {
-      throw const CameraPermissionPermanentlyDeniedException();
-    }
+      // Permanently denied
+      if (status.isPermanentlyDenied) {
+        throw const CameraPermissionPermanentlyDeniedException();
+      }
 
-    // --- Detect Ask Every Time ---
-    if (status.isDenied && !rationale && !status.isPermanentlyDenied) {
-      final newStatus = await permission.request();
+      // --- Detect Ask Every Time ---
+      if (status.isDenied && !rationale && !status.isPermanentlyDenied) {
+        final newStatus = await permission.request();
 
-      if (!newStatus.isGranted) {
+        if (!newStatus.isGranted) {
+          throw const CameraPermissionException();
+        }
+
+        return const Right(unit);
+      }
+
+      // Rationale (should show explanation)
+      if (rationale) {
         throw const CameraPermissionException();
+      }
+
+      // Normal first-time request
+      if (!status.isGranted) {
+        final req = await permission.request();
+
+        if (!req.isGranted) {
+          throw const CameraPermissionException();
+        }
       }
 
       return const Right(unit);
+    } catch (e, st) {
+      return Left(FailureMapper.fromObject(e, st));
     }
-
-    // Rationale (should show explanation)
-    if (rationale) {
-      throw const CameraPermissionException();
-    }
-
-    // Normal first-time request
-    if (!status.isGranted) {
-      final req = await permission.request();
-
-      if (!req.isGranted) {
-        throw const CameraPermissionException();
-      }
-    }
-
-    return const Right(unit);
   }
 
   /// ------------------------------------------------------------
   ///  GALLERY / PHOTOS PERMISSION HANDLING
   /// ------------------------------------------------------------
   Future<Either<Failure, Unit>> _handleGalleryPermission() async {
-    ph.Permission permission;
+    try {
+      ph.Permission permission;
 
-    if (Platform.isAndroid) {
-      final sdk = (await DeviceInfoPlugin().androidInfo).version.sdkInt;
+      if (Platform.isAndroid) {
+        final sdk = (await DeviceInfoPlugin().androidInfo).version.sdkInt;
 
-      permission =
-      sdk >= 33 ? ph.Permission.photos : ph.Permission.storage;
-    } else {
-      permission = ph.Permission.photos;
-    }
+        permission =
+        sdk >= 33 ? ph.Permission.photos : ph.Permission.storage;
+      } else {
+        permission = ph.Permission.photos;
+      }
 
-    ph.PermissionStatus status = await permission.status;
-    final bool rationale = await permission.shouldShowRequestRationale;
+      ph.PermissionStatus status = await permission.status;
+      final bool rationale = await permission.shouldShowRequestRationale;
 
-    if (Platform.isIOS && status == ph.PermissionStatus.limited) {
-      return const Right(unit);
-    }
+      if (Platform.isIOS && status == ph.PermissionStatus.limited) {
+        return const Right(unit);
+      }
 
-    // Permanently denied
-    if (status.isPermanentlyDenied) {
-      throw const GalleryPermissionPermanentlyDeniedException();
-    }
+      // Permanently denied
+      if (status.isPermanentlyDenied) {
+        throw const GalleryPermissionPermanentlyDeniedException();
+      }
 
-    // --- Detect Ask Every Time ---
-    if (status.isDenied && !rationale && !status.isPermanentlyDenied) {
-      final newStatus = await permission.request();
+      // --- Detect Ask Every Time ---
+      if (status.isDenied && !rationale && !status.isPermanentlyDenied) {
+        final newStatus = await permission.request();
 
-      if (!newStatus.isGranted &&
-          newStatus != ph.PermissionStatus.limited) {
+        if (!newStatus.isGranted &&
+            newStatus != ph.PermissionStatus.limited) {
+          throw const GalleryPermissionException();
+        }
+
+        return const Right(unit);
+      }
+
+      // Rationale
+      if (rationale) {
         throw const GalleryPermissionException();
       }
 
-      return const Right(unit);
-    }
+      // Normal first-time request
+      if (!status.isGranted) {
+        final req = await permission.request();
 
-    // Rationale
-    if (rationale) {
-      throw const GalleryPermissionException();
-    }
-
-    // Normal first-time request
-    if (!status.isGranted) {
-      final req = await permission.request();
-
-      if (!req.isGranted &&
-          req != ph.PermissionStatus.limited) {
-        throw const GalleryPermissionException();
+        if (!req.isGranted &&
+            req != ph.PermissionStatus.limited) {
+          throw const GalleryPermissionException();
+        }
       }
-    }
 
-    return const Right(unit);
+      return const Right(unit);
+    } catch (e, st) {
+      return Left(FailureMapper.fromObject(e, st));
+    }
   }
 }

@@ -10,37 +10,37 @@ class JustSearchBarTextFormFieldUI extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final InputBorder fixedBorder = SharedFieldComponents.enableBorder(
-      context: context,
-      isValidField: true,
-    );
-    return TextFormField(
-      textAlignVertical: TextAlignVertical.center,
-      enabled: true,
-      style: TextStyles.font14Regular(context: context),
-      cursorColor: ColorManager.appMainColor(context: context),
-      keyboardType: TextInputType.text,
+    return GestureDetector(
       onTap: setSearchState,
-      autofocus: false,
-      decoration: InputDecoration(
-        isDense: true,
-        filled: true,
-        isCollapsed: true,
-        fillColor: SharedFieldComponents.formFieldFillColor(
-          isEnabled: true,
-          context: context,
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
+        decoration: BoxDecoration(
+          color: SharedFieldComponents.formFieldFillColor(
+            isEnabled: true,
+            context: context,
+          ),
+          border: Border.all(
+            color: ColorManager.grey(context: context),
+            width: 1,
+          ),
+          borderRadius: SharedFieldComponents.borderRadius,
         ),
-        enabledBorder: fixedBorder,
-        focusedBorder: fixedBorder,
-        border: fixedBorder,
-        disabledBorder: fixedBorder,
-        prefixIcon: Icon(
-          Icons.search,
-          color: ColorManager.grey(context: context),
-          size: 25.r,
+        child: Row(
+          children: [
+            Icon(
+              Icons.search,
+              color: ColorManager.grey(context: context),
+              size: 25.r,
+            ),
+            SizedBox(width: 8.w),
+            Expanded(
+              child: Text(
+                'Search items...',
+                style: TextStyles.font14Regular(context: context),
+              ),
+            ),
+          ],
         ),
-        labelText: 'Search items...',
-        labelStyle: TextStyles.font14Regular(context: context),
       ),
     );
   }

@@ -26,7 +26,6 @@ import 'package:shopping/user/features/brands/domain/entities/brand_entity.dart'
 import 'package:shopping/user/features/home/data/models/partition_model.dart';
 import '../../../../core/utils/app_constants.dart';
 import '../../../../core/failures/failure.dart';
-import '../screen/brand_item_constants.dart';
 
 class BrandItemsData {
   final List<CategoryEntity> categories;
@@ -68,6 +67,8 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
   Map<String, ScrollController> categoryScrollControllers = {};
   Map<String, double> categoryScrollOffsets = {};
   Either<Failure, OfferListAndLoadMoreEntity>? brandOffers;
+
+  double floatingHeaderHeight = 0.0; // Will be set dynamically
 
   final String offersString = "Offers123456484a8s864sc";
 
@@ -614,9 +615,13 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
     emit(state.copyWith(isSearchState: false));
   }
 
+  void updateFloatingHeaderHeight(double height) {
+    floatingHeaderHeight = height;
+  }
+
   void updateTopBarOffset(double delta) {
     double newOffset = state.topBarOffset - delta;
-    double max = BrandItemConstants.floatingHeight; // approximate height of the top bar
+    double max = floatingHeaderHeight;
     if (newOffset > 0.0) newOffset = 0.0;
     if (newOffset < -max) newOffset = -max;
     

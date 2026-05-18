@@ -29,11 +29,11 @@ class SharedFieldComponents {
     required bool isValidField,
   }) {
     return OutlineInputBorder(
-      borderRadius: BorderRadius.circular(16.r),
+      borderRadius: borderRadius,
       borderSide: BorderSide(
         color: isValidField
-            ? ColorManager.themeReverseColor(context: context).withOpacity(0.1)
-            : ColorManager.error(context: context).withOpacity(0.5),
+            ? ColorManager.themeReverseColor(context: context).withValues(alpha: 0.1)
+            : ColorManager.error(context: context).withValues(alpha: 0.5),
         width: 1,
       ),
     );
@@ -44,7 +44,7 @@ class SharedFieldComponents {
     required bool isValidField,
   }) {
     return OutlineInputBorder(
-      borderRadius: BorderRadius.circular(16.r),
+      borderRadius: borderRadius,
       borderSide: BorderSide(
         color: isValidField
             ? ColorManager.appMainColor(context: context)
@@ -55,27 +55,29 @@ class SharedFieldComponents {
   }
 
   static InputBorder border() {
-    return OutlineInputBorder(borderRadius: BorderRadius.circular(16.r));
+    return OutlineInputBorder(borderRadius: borderRadius);
   }
 
   static InputBorder disabledBorder({required BuildContext context}) {
     return OutlineInputBorder(
-      borderRadius: BorderRadius.circular(16.r),
+      borderRadius: borderRadius,
       borderSide: BorderSide(
         color: ColorManager.themeReverseColor(
           context: context,
-        ).withOpacity(0.05),
+        ).withValues(alpha: 0.05),
       ),
     );
   }
+
+  static BorderRadius borderRadius = BorderRadius.circular(16.r);
 
   static Color formFieldFillColor({
     required bool isEnabled,
     required BuildContext context,
   }) {
     return isEnabled
-        ? ColorManager.appMainColorReverse(context: context).withOpacity(0.4)
-        : ColorManager.grey(context: context).withOpacity(0.1);
+        ? ColorManager.appMainColorReverse(context: context).withValues(alpha: 0.4)
+        : ColorManager.grey(context: context).withValues(alpha: 0.1);
   }
 
   static InputDecoration decoration({
@@ -136,7 +138,7 @@ class SharedFieldComponents {
       labelText: labelText,
       labelStyle: TextStyles.font14Regular(context: context).copyWith(
         color: isValidField
-            ? ColorManager.themeReverseColor(context: context).withOpacity(0.6)
+            ? ColorManager.themeReverseColor(context: context).withValues(alpha: 0.6)
             : ColorManager.error(context: context),
       ),
       hintText: hintText,
@@ -145,7 +147,7 @@ class SharedFieldComponents {
           TextStyles.font14Regular(context: context).copyWith(
             color: ColorManager.themeReverseColor(
               context: context,
-            ).withOpacity(0.4),
+            ).withValues(alpha: 0.4),
           ),
       suffix: suffix,
       counter: counter,

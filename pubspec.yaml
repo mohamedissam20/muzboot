@@ -72,6 +72,7 @@ dependencies:
   mime: ^2.0.0
   collection: ^1.19.1
   pretty_dio_logger: ^1.4.0
+  custom_refresh_indicator: ^4.0.1
 
   bloc: any
 dev_dependencies:

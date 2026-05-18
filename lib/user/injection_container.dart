@@ -411,11 +411,7 @@ Future<void> init() async {
   );
 
   sl.registerLazySingleton<LocationHelper>(
-    () => LocationHelper(
-      getCurrentPosition: () =>
-          Geolocator.getCurrentPosition().timeout(const Duration(seconds: 25)),
-      isLocationServiceEnabled: Geolocator.isLocationServiceEnabled,
-    ),
+    () => LocationHelper(),
   );
 
   /// 0- App cubit
@@ -875,7 +871,7 @@ Future<void> init() async {
       ),
     );
     dio.interceptors.addAll([
-      DioPrettyLogger.interceptor,
+      // DioPrettyLogger.interceptor,
       ContentTypeInterceptor(),
       ExpiredTokenInterceptor(dio, () {
         sl<AppCubit>().emit(

@@ -2,6 +2,7 @@ import 'package:conditional_builder_null_safety/conditional_builder_null_safety.
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:permission_handler/permission_handler.dart' as app_settings;
@@ -64,7 +65,7 @@ class MapScreen extends StatelessWidget {
             listenerContext,
           );
           if (enableLocation == true) {
-            await app_settings.openAppSettings();
+            await Geolocator.openLocationSettings();
           }
         } else if (state is ShowPermissionDeniedDialog) {
           final bool? permissionDenied = await permissionDeniedDialog(
