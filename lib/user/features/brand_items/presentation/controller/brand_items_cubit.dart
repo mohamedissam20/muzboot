@@ -64,8 +64,7 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
   List<CategoryEntity> categories = [];
   Map<String, Either<Failure, ProductListAndLoadMoreEntity>>
   categoriesProducts = {};
-  Map<String, ScrollController> categoryScrollControllers = {};
-  Map<String, double> categoryScrollOffsets = {};
+  Map<String, CustomScrollController> categoryScrollControllers = {};
   Either<Failure, OfferListAndLoadMoreEntity>? brandOffers;
 
   double floatingHeaderHeight = 0.0; // Will be set dynamically
@@ -461,7 +460,7 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
     required String categoryId,
   }) async {
     emit(state.copyWith(selectedCategory: categoryId));
-    syncTopBarOffset(categoryId);
+    syncTopBarOffset(categoryScrollControllers[categoryId]);
     
     if (categoryId == offersString) {
       if (brandOffers == null ||
@@ -504,7 +503,6 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
       categoriesProducts.remove(categoryId);
       categoryScrollControllers[categoryId]?.dispose();
       categoryScrollControllers.remove(categoryId);
-      categoryScrollOffsets.remove(categoryId);
       emit(
         state.copyWith(
           categoryLoadMoreButtonsStatus: Map<String, LoadMoreButtonStatus>.of(
@@ -543,9 +541,8 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
           () => throw Exception(),
         );
         categoriesProducts.addAll({categoryId: Right(data)});
-        categoryScrollControllers[categoryId] = PersistingScrollController(
-          categoryId: categoryId,
-          cubit: this,
+        categoryScrollControllers[categoryId] = CustomScrollController(
+          updateTopBarOffset: (double delta)=> updateTopBarOffset(delta)
         );
         emit(
           state.copyWith(
@@ -573,7 +570,6 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
       brandOffers = null;
       categoryScrollControllers[offersString]?.dispose();
       categoryScrollControllers.remove(offersString);
-      categoryScrollOffsets.remove(offersString);
       emit(state.copyWith(offersLoadMoreButtonStatus: LoadingButton()));
 
       final Either<Failure, OfferListAndLoadMoreEntity> getBrandOffersResult =
@@ -593,10 +589,7 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
       } else {
         final data = getBrandOffersResult.getOrElse(() => throw Exception());
         brandOffers = Right(data);
-        categoryScrollControllers[offersString] = PersistingScrollController(
-          categoryId: offersString,
-          cubit: this,
-        );
+        categoryScrollControllers[offersString] = CustomScrollController(updateTopBarOffset: (double delta)=> updateTopBarOffset(delta));
         emit(
           state.copyWith(offersLoadMoreButtonStatus: data.loadMoreButtonStatus),
         );
@@ -630,8 +623,8 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
     }
   }
 
-  void syncTopBarOffset(String categoryId) {
-    double newTabOffset = categoryScrollOffsets[categoryId] ?? 0.0;
+  void syncTopBarOffset(CustomScrollController? persistingScrollController) {
+    double newTabOffset = persistingScrollController?.scrollControllerOffset ?? 0.0;
     double currentTopBar = state.topBarOffset;
     
     // The top bar must be at least at -newTabOffset so we don't see the dummy space.
@@ -641,35 +634,28 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
       // Top bar is too high up, bring it down just enough to cover the dummy space
       emit(state.copyWith(topBarOffset: minRequiredOffset > 0.0 ? 0.0 : minRequiredOffset));
     }
-  }
-}
-
-class PersistingScrollController extends ScrollController {
-  final String categoryId;
-  final BrandItemsCubit cubit;
-  double _lastOffset = 0.0;
-
-  PersistingScrollController({
-    required this.categoryId,
-    required this.cubit,
-  }) {
-    _lastOffset = cubit.categoryScrollOffsets[categoryId] ?? 0.0;
-    
-    addListener(() {
-      if (hasClients) {
-        cubit.categoryScrollOffsets[categoryId] = offset;
-        
-        double delta = offset - _lastOffset;
-        _lastOffset = offset;
-        
-        if (cubit.state.selectedCategory == categoryId) {
-          cubit.updateTopBarOffset(delta);
-        }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (persistingScrollController != null && persistingScrollController.hasClients) {
+        persistingScrollController.jumpTo(persistingScrollController.scrollControllerOffset);
       }
     });
   }
+}
 
-  @override
-  double get initialScrollOffset =>
-      cubit.categoryScrollOffsets[categoryId] ?? 0.0;
+class CustomScrollController extends ScrollController {
+  void Function(double) updateTopBarOffset;
+  double scrollControllerOffset;
+
+  CustomScrollController({
+    required this.updateTopBarOffset,
+    this.scrollControllerOffset = 0.0,
+  }) {
+    addListener(() {
+      if (hasClients) {
+        double delta = offset - scrollControllerOffset;
+        updateTopBarOffset(delta);
+        scrollControllerOffset = offset;
+      }
+    });
+  }
 }
