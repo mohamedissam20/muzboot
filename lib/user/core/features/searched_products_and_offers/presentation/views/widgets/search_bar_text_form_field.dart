@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/user/core/features/searched_products_and_offers/presentation/controller/search_products_and_offers_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/shared_field_components.dart';
+import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/utils/color_manager.dart';
 import 'package:shopping/user/core/utils/text_styles.dart';
 
@@ -59,7 +60,12 @@ class _SearchBarTextFormFieldState extends State<SearchBarTextFormField> {
           isValidField: true,
         ),
         border: SharedFieldComponents.border(),
+        contentPadding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
         disabledBorder: SharedFieldComponents.disabledBorder(context: context),
+        prefixIconConstraints: BoxConstraints(
+          minHeight: AppConstants.formFieldsAndButtonsHeight,
+          minWidth: AppConstants.formFieldsAndButtonsHeight,
+        ),
         prefixIcon: Icon(
           Icons.search,
           color: ColorManager.grey(context: context),
