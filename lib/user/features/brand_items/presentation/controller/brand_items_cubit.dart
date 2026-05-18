@@ -605,6 +605,7 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
 
   void cancelSearchState() {
     FocusManager.instance.primaryFocus!.unfocus();
+    syncTopBarOffset(categoryScrollControllers[state.selectedCategory]);
     emit(state.copyWith(isSearchState: false));
   }
 
