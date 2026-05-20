@@ -144,7 +144,7 @@ class HomeLayout extends StatelessWidget {
                                             if (result != null &&
                                                 result
                                                     is HomeLayoutValuesModel) {
-                                              cubit.setNameAndImage(
+                                              AppConstants.appCubit.setNameAndImage(
                                                 firstname: result.firstname,
                                                 lastname: result.lastname,
                                                 image: result.image,
@@ -182,11 +182,11 @@ class HomeLayout extends StatelessWidget {
                                   Column(
                                     children: [
                                       BlocSelector<
-                                        HomeLayoutCubit,
-                                        HomeLayoutStates,
+                                        AppCubit,
+                                        AppStates,
                                         String?
                                       >(
-                                        selector: (HomeLayoutStates state) =>
+                                        selector: (AppStates state) =>
                                             state.image,
                                         builder:
                                             (
@@ -247,14 +247,14 @@ class HomeLayout extends StatelessWidget {
                                             },
                                       ),
                                       BlocSelector<
-                                        HomeLayoutCubit,
-                                        HomeLayoutStates,
+                                        AppCubit,
+                                        AppStates ,
                                         GettingUserFullName
                                       >(
-                                        selector: (HomeLayoutStates state) =>
+                                        selector: (AppStates state) =>
                                             GettingUserFullName(
-                                              firstname: state.firstname,
-                                              lastname: state.lastname,
+                                              firstname: state.firstName,
+                                              lastname: state.lastName,
                                             ),
                                         builder:
                                             (
@@ -371,7 +371,7 @@ class HomeLayout extends StatelessWidget {
                                               if (result != null &&
                                                   result
                                                       is ChosenLocationLatLngAndTextEntity) {
-                                                cubit.setUserLocation(
+                                                AppConstants.appCubit.setUserLocation(
                                                   latLng: result.latLngLocation,
                                                   writtenLocation:
                                                       result.textLocation,
@@ -543,12 +543,12 @@ class HomeLayout extends StatelessWidget {
                                       Expanded(
                                         child:
                                             BlocSelector<
-                                              HomeLayoutCubit,
-                                              HomeLayoutStates,
+                                              AppCubit,
+                                              AppStates,
                                               String?
                                             >(
                                               selector:
-                                                  (HomeLayoutStates state) =>
+                                                  (AppStates state) =>
                                                       state.writtenLocation,
                                               builder:
                                                   (

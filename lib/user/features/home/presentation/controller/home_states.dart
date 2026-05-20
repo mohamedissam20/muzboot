@@ -1,38 +1,28 @@
 import 'package:equatable/equatable.dart';
+import 'package:shopping/user/core/utils/app_constants.dart';
 
-import '../../domain/entities/partition_entity.dart';
+class HomeStates extends Equatable {
 
-sealed class HomeStates extends Equatable {
-  const HomeStates();
+  final LoadingState loadingState;
+  final bool isSearchState;
 
-  @override
-  List<Object?> get props => <Object?>[];
-}
-
-class HomeLoading extends HomeStates {
-  const HomeLoading();
-}
-
-class HomeLoaded extends HomeStates {
-  final List banners;
-  final List<PartitionEntity> partitions;
-  final List topRated;
-
-  const HomeLoaded({
-    required this.banners,
-    required this.partitions,
-    required this.topRated,
+  const HomeStates({
+    required this.loadingState,
+    required this.isSearchState,
   });
 
+  factory HomeStates.initial() => HomeStates(loadingState: Loading(), isSearchState: false);
+
+  HomeStates copyWith({
+    LoadingState? loadingState,
+    bool? isSearchState,
+  }) {
+    return HomeStates(
+      loadingState: loadingState ?? this.loadingState,
+      isSearchState: isSearchState ?? this.isSearchState,
+    );
+  }
+
   @override
-  List<Object?> get props => <Object?>[banners, partitions, topRated];
-}
-
-class HomeError extends HomeStates {
-  final String message;
-
-  const HomeError(this.message);
-
-  @override
-  List<Object?> get props => <Object?>[message];
+  List<Object?> get props => <Object?>[loadingState, isSearchState];
 }

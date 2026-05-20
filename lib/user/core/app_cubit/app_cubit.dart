@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
 import 'package:shopping/user/core/app_cubit/domain/use_cases/like_use_case.dart';
 import 'package:shopping/user/core/app_cubit/domain/use_cases/unlike_use_case.dart';
@@ -306,6 +307,26 @@ class AppCubit extends Cubit<AppStates> {
     });
     emit(state.copyWith(likedItems: likedItems));
   }
+
+  void setUserLocation({
+    required String writtenLocation,
+    required LatLng latLng,
+  }) {
+    AppConstants.user = AppConstants.user!.copyWith(
+      writtenLocation: writtenLocation,
+      lat: latLng.latitude,
+      lng: latLng.longitude,
+    );
+    emit(state.copyWith(writtenLocation: writtenLocation));
+  }
+
+  void setNameAndImage({
+    required String firstname,
+    required String lastname,
+    required String? image,
+  }) => emit(
+    state.copyWith(firstName: firstname, lastName: lastname, image: image),
+  );
 
   Future<void> logout() async {
     AppConstants.user = null;

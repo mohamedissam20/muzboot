@@ -172,7 +172,7 @@ class ErrorButton extends LoadMoreButtonStatus {
   List<Object?> get props => [];
 }
 
-abstract class LoadingState extends Equatable {
+sealed class LoadingState extends Equatable {
   const LoadingState();
 
   @override

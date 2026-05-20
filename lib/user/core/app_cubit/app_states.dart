@@ -1,20 +1,30 @@
 import 'package:equatable/equatable.dart';
 
-import '../utils/app_constants.dart';
 import '../features/item/domain/entities/abstract_classes/address_headers_abstract_class.dart';
 import '../features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
+import '../utils/app_constants.dart';
 
 class AppStates extends Equatable {
+  static const _unset = Object();
   final bool isDarkTheme;
   final bool isPhoneWidth;
   final List<AddressHeadersAbstractClass> likes;
   final List<RealValuesAbstractClass> likedItems;
+
+  final String? image;
+  final String? firstName;
+  final String? lastName;
+  final String? writtenLocation;
 
   const AppStates({
     required this.isDarkTheme,
     required this.isPhoneWidth,
     required this.likes,
     required this.likedItems,
+    required this.image,
+    required this.firstName,
+    required this.lastName,
+    required this.writtenLocation,
   });
 
   factory AppStates.initial({
@@ -27,6 +37,10 @@ class AppStates extends Equatable {
       isPhoneWidth: isPhoneWidth,
       likes: [],
       likedItems: [],
+      image: null,
+      firstName: null,
+      lastName: null,
+      writtenLocation: null,
     );
   }
 
@@ -35,17 +49,25 @@ class AppStates extends Equatable {
     bool? isPhoneWidth,
     List<AddressHeadersAbstractClass>? likes,
     List<RealValuesAbstractClass>? likedItems,
+    Object? image = _unset,
+    String? firstName,
+    String? lastName,
+    String? writtenLocation,
   }) {
     return AppStates(
       isDarkTheme: isDarkTheme ?? this.isDarkTheme,
       isPhoneWidth: isPhoneWidth ?? this.isPhoneWidth,
       likes: likes ?? this.likes,
       likedItems: likedItems ?? this.likedItems,
+      image: image == _unset ? this.image : image as String?,
+      firstName: firstName ?? this.firstName,
+      lastName: lastName ?? this.lastName,
+      writtenLocation: writtenLocation ?? this.writtenLocation,
     );
   }
 
   @override
-  List<Object?> get props => [isDarkTheme, isPhoneWidth, likes, likedItems];
+  List<Object?> get props => [isDarkTheme, isPhoneWidth, likes, likedItems, image, firstName, lastName, writtenLocation];
 }
 
 class TokenFailedState extends AppStates {
@@ -55,5 +77,9 @@ class TokenFailedState extends AppStates {
         isPhoneWidth: previousState.isPhoneWidth,
         likes: previousState.likes,
         likedItems: previousState.likedItems,
+        image: previousState.image,
+        firstName: previousState.firstName,
+        lastName: previousState.lastName,
+        writtenLocation: previousState.writtenLocation,
       );
 }

@@ -1,7 +1,9 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/core/failures/failure.dart';
+import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/home/domain/entities/partition_entity.dart';
 import 'package:shopping/user/features/home/domain/use_cases/get_banners_use_case.dart';
 import 'package:shopping/user/features/home/domain/use_cases/get_partitions_use_case.dart';
@@ -18,7 +20,9 @@ class HomeCubit extends Cubit<HomeStates> {
     required this.getBannersUseCase,
     required this.getPartitionsUseCase,
     required this.getTopRatedUseCase,
-  }) : super(const HomeLoading());
+  }) : super(HomeStates.initial()){
+    scrollController.addListener(_scrollListener);
+  }
 
   CancelToken? getBannersCancelToken;
   void cancelGetBrandsToken() => getBannersCancelToken?.cancel();
@@ -35,16 +39,39 @@ class HomeCubit extends Cubit<HomeStates> {
     super.emit(state);
   }
 
+  List banners = [];
+  List<PartitionEntity> partitions = [];
+  List topRated = [];
+
+  ScrollController scrollController = ScrollController();
+
   @override
   Future<void> close() {
     cancelGetBrandsToken();
     cancelGetPartitionsToken();
     cancelGetTopRatedToken();
+    scrollController.dispose();
     return super.close();
   }
 
+  // void _scrollListener() {
+  //   if (scrollController.offset >= scrollController.position.maxScrollExtent &&
+  //       !scrollController.position.outOfRange) {
+  //     emit(state.copyWith(isAtBottom: true));
+  //   } else {
+  //     emit(state.copyWith(isAtBottom: false));
+  //   }
+  // }
+
+  double lastOffset = 0;
+  void _scrollListener() {
+    if(scrollController.hasClients){
+      lastOffset = scrollController.offset;
+    }
+  }
+
   Future<void> getHomeScreenData() async {
-    emit(const HomeLoading());
+    emit(state.copyWith(loadingState: Loading()));
 
     final List<dynamic> results = await Future.wait<dynamic>([
       _loadBanners(),
@@ -60,9 +87,9 @@ class HomeCubit extends Cubit<HomeStates> {
         results[2] as Either<Failure, List>;
 
     Failure? firstError;
-    List banners = [];
-    List<PartitionEntity> partitions = <PartitionEntity>[];
-    List topRated = [];
+    banners = [];
+    partitions = <PartitionEntity>[];
+    topRated = [];
 
     bannersResult.fold(
       (error) => firstError ??= error,
@@ -78,13 +105,11 @@ class HomeCubit extends Cubit<HomeStates> {
     );
 
     if (firstError != null) {
-      emit(HomeError(firstError!.message));
+      emit(state.copyWith(loadingState: FailureLoading(firstError!.message)));
       return;
     }
 
-    emit(
-      HomeLoaded(banners: banners, partitions: partitions, topRated: topRated),
-    );
+    emit(state.copyWith(loadingState: SuccessfulLoading()));
   }
 
   Future<Either<Failure, List>> _loadBanners() async {
@@ -121,5 +146,21 @@ class HomeCubit extends Cubit<HomeStates> {
 
     cancelGetTopRatedToken();
     return result;
+  }
+
+  void searchState() {
+    if (!state.isSearchState) {
+      emit(state.copyWith(isSearchState: true));
+    }
+  }
+
+  void cancelSearchState() {
+    FocusManager.instance.primaryFocus!.unfocus();
+    emit(state.copyWith(isSearchState: false));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (scrollController.hasClients) {
+        scrollController.jumpTo(lastOffset);
+      }
+    });
   }
 }

@@ -2,7 +2,6 @@ import 'package:dio/dio.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/user/features/authentication/remind_me/domain/use_cases/refresh_token_use_case.dart';
 import 'package:shopping/user/features/home_layout/controller/home_layout_states.dart';
 
@@ -47,10 +46,24 @@ class HomeLayoutCubit extends Cubit<HomeLayoutStates> {
 
   Future<void> retry({required bool isGuestMode}) async {
     if (AppConstants.user != null) {
+      AppConstants.appCubit.emit(
+        AppConstants.appCubit.state.copyWith(
+          image: AppConstants.user!.image,
+          firstName: AppConstants.user!.firstname,
+          lastName: AppConstants.user!.lastname,
+          writtenLocation: AppConstants.user!.writtenLocation,
+        ),
+      );
       return;
     }
 
-    if (isGuestMode) {
+    final isLoggedInResult = AppConstants.cacheHelper.getData(
+      key: AppConstants.cacheHelper.isLoggedIn,
+    );
+
+    final bool isLoggedIn = isLoggedInResult.fold((_) => false, (_) => true);
+
+    if (isGuestMode && !isLoggedIn) {
       guestMode = true;
       emit(state.copyWith(loadingState: SuccessfulLoading()));
       return;
@@ -120,39 +133,17 @@ class HomeLayoutCubit extends Cubit<HomeLayoutStates> {
 
     final likes = getLikesResult.getOrElse(() => []);
     AppConstants.appCubit.emit(
-      AppConstants.appCubit.state.copyWith(likes: likes),
-    );
-
-    emit(
-      state.copyWith(
-        image: userEntity.image,
-        firstname: userEntity.firstname,
-        lastname: userEntity.lastname,
-        writtenLocation: userEntity.writtenLocation,
-        loadingState: SuccessfulLoading(),
+      AppConstants.appCubit.state.copyWith(
+        likes: likes,
+        image: AppConstants.user!.image,
+        firstName: AppConstants.user!.firstname,
+        lastName: AppConstants.user!.lastname,
+        writtenLocation: AppConstants.user!.writtenLocation,
       ),
     );
-  }
 
-  void setUserLocation({
-    required String writtenLocation,
-    required LatLng latLng,
-  }) {
-    AppConstants.user = AppConstants.user!.copyWith(
-      writtenLocation: writtenLocation,
-      lat: latLng.latitude,
-      lng: latLng.longitude,
-    );
-    emit(state.copyWith(writtenLocation: writtenLocation));
+    emit(state.copyWith(loadingState: SuccessfulLoading()));
   }
-
-  void setNameAndImage({
-    required String firstname,
-    required String lastname,
-    required String? image,
-  }) => emit(
-    state.copyWith(firstname: firstname, lastname: lastname, image: image),
-  );
 }
 
 class DrawerTapsModel extends Equatable {
