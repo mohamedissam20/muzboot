@@ -459,7 +459,7 @@ class CustomClipPath extends CustomClipper<Path> {
 
     void moveWithoutDrawing({required Point<double> point}) =>
         path.moveTo(point.x, point.y);
-        
+
     void closePath() => path.close;
 
     moveWithoutDrawing(point: Point(0, 0.2 * h));
@@ -487,6 +487,16 @@ class CustomClipPath extends CustomClipper<Path> {
       curveEndPoint: Point(0, 0.2 * h),
       pointWhichCurveWillBeShiftedTo: Point(0.25 * w, 0),
     );
+
+    moveWithoutDrawing(point: Point(0, 0.9555 * h));
+
+    line(lineEndPoint: Point(0, h));
+
+    line(lineEndPoint: Point(w, 0.0445 * h));
+
+    line(lineEndPoint: Point(w, 0));
+
+    line(lineEndPoint: Point(0, 0.9555 * h));
 
     return path;
   }
