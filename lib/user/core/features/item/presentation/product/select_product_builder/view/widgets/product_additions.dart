@@ -112,7 +112,7 @@ class ProductAdditions extends StatelessWidget {
                                     ),
                                     SizedBox(height: 4.r),
                                     Text(
-                                      "EGP",
+                                      "${price.toStringAsFixed(1)} EGP",
                                       style:
                                           TextStyles.font14Regular(
                                             context: context,

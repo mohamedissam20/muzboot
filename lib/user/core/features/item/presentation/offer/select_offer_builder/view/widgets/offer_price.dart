@@ -54,20 +54,27 @@ class OfferPrice extends StatelessWidget {
               ),
             ],
           ),
-          Container(
-            padding: EdgeInsets.symmetric(vertical: 4.h, horizontal: 8.w),
-            decoration: BoxDecoration(
-              color: Colors.redAccent,
-              borderRadius: BorderRadius.circular(8.r),
-            ),
-            child: Text(
-              "-${((theOldPrice - offer.offerNewPrice) / theOldPrice * 100).toStringAsFixed(1)}%",
-              style: TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-                fontSize: 14.r,
-              ),
-            ),
+          BlocSelector<SelectOfferCubit, SelectOfferStates, (num, num)>(
+            selector: (state) => (state.oldPrice, state.newPrice),
+            builder: (BuildContext con, (num oldPrice, num newPrice) tuple) {
+              final oldPrice = tuple.$1;
+              final newPrice = tuple.$2;
+              return Container(
+                padding: EdgeInsets.symmetric(vertical: 4.h, horizontal: 8.w),
+                decoration: BoxDecoration(
+                  color: Colors.redAccent,
+                  borderRadius: BorderRadius.circular(8.r),
+                ),
+                child: Text(
+                  "-${((oldPrice - newPrice) / oldPrice * 100).toStringAsFixed(1)}%",
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14.r,
+                  ),
+                ),
+              );
+            },
           ),
         ],
       ),

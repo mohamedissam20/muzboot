@@ -53,6 +53,9 @@ class CartOfferBuilder extends StatelessWidget {
           (offerProduct.offerProduct.productPrice +
           offerProduct.offerProductOfferPieces);
     }
+
+    oldPrice = (oldPrice + offerAdditionsTotalPrice) * offerQuantity;
+
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -65,8 +68,7 @@ class CartOfferBuilder extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAliasWithSaveLayer,
       child: Banner(
-        message:
-            "${((oldPrice - newPrice) / oldPrice * 100).toStringAsFixed(0)}%",
+        message:"-${((oldPrice - newPrice) / oldPrice * 100).toStringAsFixed(1)}%",
         location: BannerLocation.topStart,
         color: Colors.red,
         child: Column(
