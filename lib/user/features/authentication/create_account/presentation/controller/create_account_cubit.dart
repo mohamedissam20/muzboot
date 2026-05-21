@@ -274,7 +274,9 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
           AppConstants.user = AppConstants.user!.copyWith(
             id: loginOrSignUpResultEntity.createdId,
           );
-
+          AppConstants.user = AppConstants.user!.copyWith(
+            image: loginOrSignUpResultEntity.imageUrl,
+          );
           emit(SuccessCreation(previousState: state));
         },
       );

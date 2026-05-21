@@ -9,6 +9,7 @@ class LoginOrSignUpResultModel extends LoginOrSignUpResultEntity {
     required super.accessToken,
     required super.refreshToken,
     required super.createdId,
+    super.imageUrl,
   });
 
   factory LoginOrSignUpResultModel.fromJson(Map<String, dynamic> json) {

@@ -97,8 +97,13 @@ class CreateAccountRepoImplementation implements CreateAccountRepoAbstraction {
             cancelToken: cancelToken,
           );
 
-          final LoginOrSignUpResultEntity loginOrSignUpResultEntity = loginModel
-              .toEntity();
+          final LoginOrSignUpResultEntity loginOrSignUpResultEntity =
+              LoginOrSignUpResultEntity(
+                accessToken: loginModel.accessToken,
+                refreshToken: loginModel.refreshToken,
+                createdId: loginModel.createdId,
+                imageUrl: imageUrl,
+              );
 
           return Right(loginOrSignUpResultEntity);
         });

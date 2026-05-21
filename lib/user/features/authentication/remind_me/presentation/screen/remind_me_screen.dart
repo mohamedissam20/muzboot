@@ -214,6 +214,10 @@ class RemindMeScreen extends StatelessWidget {
                                 AppConstants.appCubit.emit(
                                   AppConstants.appCubit.state.copyWith(
                                     likes: [],
+                                    image: null,
+                                    firstName: null,
+                                    lastName: null,
+                                    writtenLocation: null,
                                   ),
                                 );
                                 // to make logout animation not working because it will make comeFrom != null
