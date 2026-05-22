@@ -13,8 +13,8 @@ class OfferPrice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final SelectOfferCubit cubit = context.read<SelectOfferCubit>();
-    final double theOldPrice = cubit.getOfferOldPrice(offer: offer);
+    // final SelectOfferCubit cubit = context.read<SelectOfferCubit>();
+    // final double theOldPrice = cubit.getOfferOldPrice(offer: offer);
     return Container(
       padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 12.w),
       decoration: BoxDecoration(
