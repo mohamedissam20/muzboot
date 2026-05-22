@@ -460,7 +460,7 @@ class CustomClipPath extends CustomClipper<Path> {
     void moveWithoutDrawing({required Point<double> point}) =>
         path.moveTo(point.x, point.y);
 
-    void closePath() => path.close;
+    // void closePath() => path.close;
 
     moveWithoutDrawing(point: Point(0, 0.2 * h));
 

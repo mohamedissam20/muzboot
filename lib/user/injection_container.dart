@@ -870,7 +870,7 @@ Future<void> init() async {
       ),
     );
     dio.interceptors.addAll([
-      // DioPrettyLogger.interceptor,
+      DioPrettyLogger.interceptor,
       ContentTypeInterceptor(),
       ExpiredTokenInterceptor(dio, () {
         sl<AppCubit>().emit(
