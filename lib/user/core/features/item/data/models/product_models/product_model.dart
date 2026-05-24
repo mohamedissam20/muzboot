@@ -52,10 +52,38 @@ class ProductModel extends ProductEntity {
       productPartition: PartitionModel.fromJson(json[productPartitionEndPoint]),
       productBrand: BrandModel.fromJson(json[productBrandEndPoint]),
       productCategory: CategoryModel.fromJson(json[productCategoryEndPoint]),
-      productSpecifies: json[productSpecifiesEndPoint],
-      productAdditions: json[productAdditionsEndPoint],
+      productSpecifies: parseProductSpecifies(json[productSpecifiesEndPoint]),
+      productAdditions: parseProductAdditions(json[productAdditionsEndPoint]),
       productMaxPieces: json[productMaxPiecesEndPoint],
     );
+  }
+
+  static Map<String, List<String>> parseProductSpecifies(dynamic data) {
+    if (data == null) return {};
+
+    final Map<String, dynamic> map = Map<String, dynamic>.from(data as Map);
+    return map.map((key, value) {
+      List<String> listValue = [];
+      if (value is List) {
+        listValue = value.map((item) => item.toString()).toList();
+      }
+      return MapEntry(key, listValue);
+    });
+  }
+
+  static Map<String, num> parseProductAdditions(dynamic data) {
+    if (data == null) return {};
+
+    final Map<String, dynamic> map = Map<String, dynamic>.from(data as Map);
+    return map.map((key, value) {
+      num numValue = 0;
+      if (value is num) {
+        numValue = value;
+      } else if (value is String) {
+        numValue = num.tryParse(value) ?? 0;
+      }
+      return MapEntry(key, numValue);
+    });
   }
 
   Map<String, dynamic> toMap() {
