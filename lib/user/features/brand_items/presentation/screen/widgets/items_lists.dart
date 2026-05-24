@@ -44,7 +44,7 @@ class ItemsLists extends StatelessWidget {
                           padding: EdgeInsetsDirectional.only(
                             start: 8.r,
                             end: 8.r,
-                            top: 8.r,
+                            // top: 8.r,
                           ),
                           child: JustSearchBarTextFormFieldUI(
                             setSearchState: cubit.searchState,
