@@ -25,8 +25,10 @@ class ItemsLists extends StatelessWidget {
           isSearchState: isSearchState,
           child: Stack(
             children: [
-              CategoriesItemsAndOffersList(
-                itemsScreenParametersEntity: itemsScreenParametersEntity,
+              SizedBox.expand(
+                child: CategoriesItemsAndOffersList(
+                  itemsScreenParametersEntity: itemsScreenParametersEntity,
+                ),
               ),
               BlocSelector<BrandItemsCubit, BrandItemsStates, double>(
                 selector: (BrandItemsStates state) => state.topBarOffset,

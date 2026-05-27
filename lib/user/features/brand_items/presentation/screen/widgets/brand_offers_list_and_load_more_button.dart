@@ -49,12 +49,10 @@ class BrandOffersListAndLoadMoreButton extends StatelessWidget {
                   final Failure failure = cubit.brandOffers!.swap().getOrElse(
                     () => throw Exception(),
                   );
-                  return SizedBox.expand(
-                    child: InitializingListFailure(
-                      failure: failure,
-                      categoryId: cubit.offersString,
-                      itemsScreenParametersEntity: itemsScreenParametersEntity,
-                    ),
+                  return InitializingListFailure(
+                    failure: failure,
+                    categoryId: cubit.offersString,
+                    itemsScreenParametersEntity: itemsScreenParametersEntity,
                   );
                 },
                 fallback: (_) {

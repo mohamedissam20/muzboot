@@ -56,14 +56,12 @@ class CategoryProductsListAndLoadMoreButton extends StatelessWidget {
                     cubit.categoriesProducts[categoryId]!;
                 return ConditionalBuilder(
                   condition: categoryItemsListAndButtonStatusEither.isLeft(),
-                  builder: (_) => SizedBox.expand(
-                    child: InitializingListFailure(
-                      failure: categoryItemsListAndButtonStatusEither
-                          .swap()
-                          .getOrElse(() => throw Exception()),
-                      categoryId: categoryId,
-                      itemsScreenParametersEntity: itemsScreenParametersEntity,
-                    ),
+                  builder: (_) => InitializingListFailure(
+                    failure: categoryItemsListAndButtonStatusEither
+                        .swap()
+                        .getOrElse(() => throw Exception()),
+                    categoryId: categoryId,
+                    itemsScreenParametersEntity: itemsScreenParametersEntity,
                   ),
                   fallback: (_) {
                     final ProductListAndLoadMoreEntity
