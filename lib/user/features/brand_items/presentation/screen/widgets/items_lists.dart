@@ -20,7 +20,7 @@ class ItemsLists extends StatelessWidget {
     return BlocSelector<BrandItemsCubit, BrandItemsStates,bool>(
       selector: (BrandItemsStates state) => state.isSearchState,
       builder: (BuildContext context, bool isSearchState) {
-        return SearchToggleableView(
+        return SearchProductAndOffersBuilder(
           onCancelPressed: cubit.cancelSearchState,
           isSearchState: isSearchState,
           child: Stack(

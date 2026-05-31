@@ -72,7 +72,7 @@ class HomeScreen extends StatelessWidget with OfferBottomSheetMixin {
               child: BlocSelector<HomeCubit, HomeStates, bool>(
                 selector: (HomeStates state) => state.isSearchState,
                 builder: (context, isSearchState) {
-                  return SearchToggleableView(
+                  return SearchProductAndOffersBuilder(
                     onCancelPressed: cubit.cancelSearchState,
                     isSearchState: isSearchState,
                     child: SingleChildScrollView(
