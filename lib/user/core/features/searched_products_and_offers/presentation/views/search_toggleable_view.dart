@@ -35,7 +35,7 @@ class SearchProductAndOffersBuilder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnimatedSwitcher(
-      duration: const Duration(seconds: 3),
+      duration: const Duration(milliseconds: 300),
       transitionBuilder: customBuilder(),
       child: isSearchState
           ? BlocProvider(
