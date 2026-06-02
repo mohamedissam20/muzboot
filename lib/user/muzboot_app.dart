@@ -4,8 +4,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'core/utils/app_theme.dart';
 import 'core/utils/dialog.dart';
-import 'core/app_cubit/app_cubit.dart';
-import 'core/app_cubit/app_states.dart';
+import 'core/app_cubit/controller/app_cubit.dart';
+import 'core/app_cubit/controller/app_states.dart';
 import 'core/router/routes.dart';
 
 class MuzbootApp extends StatelessWidget {

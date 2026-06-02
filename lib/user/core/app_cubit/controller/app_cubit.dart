@@ -10,14 +10,15 @@ import 'package:shopping/user/core/features/item/domain/entities/offer_entities/
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
 import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
-import '../failures/failure.dart';
-import '../features/item/domain/entities/abstract_classes/address_headers_abstract_class.dart';
-import '../features/item/domain/entities/offer_entities/offer_address_headers_entity.dart';
-import '../features/item/domain/entities/offer_entities/product_address_headers_entity.dart';
-import '../router/routes.dart';
+import '../../failures/failure.dart';
+import '../../features/item/domain/entities/abstract_classes/address_headers_abstract_class.dart';
+import '../../features/item/domain/entities/offer_entities/offer_address_headers_entity.dart';
+import '../../features/item/domain/entities/offer_entities/product_address_headers_entity.dart';
+import '../../router/routes.dart';
 import 'app_states.dart';
+part 'controller_methods/brightness_toggle.dart';
 
-class AppCubit extends Cubit<AppStates> {
+class AppCubit extends Cubit<AppStates>{
   final LikeUseCase likeUseCase;
   final UnlikeUseCase unlikeUseCase;
 
@@ -44,36 +45,6 @@ class AppCubit extends Cubit<AppStates> {
 
   CancelToken? likeCancelToken;
   CancelToken? unlikeCancelToken;
-
-  void darken() async {
-    final Either<Failure, Unit> darkenResult = await AppConstants.cacheHelper
-        .saveData(key: 'dark', value: true);
-
-    return darkenResult.fold(
-      (Failure failure) {
-        showToast(text: failure.message, state: ToastStates.error);
-        return emit(state.copyWith(isDarkTheme: false));
-      },
-      (_) {
-        return emit(state.copyWith(isDarkTheme: true));
-      },
-    );
-  }
-
-  void lighten() async {
-    final Either<Failure, Unit> lightenResult = await AppConstants.cacheHelper
-        .saveData(key: 'dark', value: false);
-
-    return lightenResult.fold(
-      (Failure failure) {
-        showToast(text: failure.message, state: ToastStates.error);
-        return emit(state.copyWith(isDarkTheme: true));
-      },
-      (_) {
-        return emit(state.copyWith(isDarkTheme: false));
-      },
-    );
-  }
 
   Future<void> like({required RealValuesAbstractClass item}) async {
     likeCancelToken = CancelToken();
