@@ -1,9 +1,6 @@
-import 'package:conditional_builder_null_safety/conditional_builder_null_safety.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:lottie/lottie.dart';
-import 'package:shopping/user/core/components/custom_slide_fade_in_animation.dart';
+import 'package:video_player/video_player.dart';
 import 'package:shopping/user/features/splash/controller/splash_cubit.dart';
 
 import '../../../core/router/routes.dart';
@@ -14,8 +11,6 @@ class SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext navigationContext) {
-    final SplashCubit cubit = navigationContext.read<SplashCubit>();
-
     return BlocListener<SplashCubit, SplashStates>(
       listener: (BuildContext listenerContext, SplashStates state) {
         if (state is NavigateTo) {
@@ -24,51 +19,119 @@ class SplashScreen extends StatelessWidget {
           navigationContext.trackedGo(state.route);
         }
       },
-      child: Scaffold(
-        appBar: AppBar(toolbarHeight: 0, backgroundColor: Colors.transparent),
-        body: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 32.w),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              CustomSlideFadeInAnimation(
-                animationDelay: Duration(milliseconds: 0 * 100),
-                slideAxis: SlideAxis.x,
-                slideFromOffset: 0,
-                animate: cubit.performTheAnimation,
-                onComplete: (_) {
-                  cubit.performTheAnimation = false;
-                },
-                child: Lottie.asset(
-                  'assets/lotties/splash_lottie.json',
-                  fit: BoxFit.cover,
-                ),
-              ),
-
-              SizedBox(height: 10.h),
-              BlocSelector<SplashCubit, SplashStates, bool>(
-                selector: (SplashStates state) => state.startIndicator,
-                builder: (BuildContext _, bool startIndicator) {
-                  return ConditionalBuilder(
-                    condition: startIndicator,
-                    builder: (_) => CustomSlideFadeInAnimation(
-                      animationDelay: Duration(milliseconds: 0 * 100),
-                      slideAxis: SlideAxis.y,
-                      slideFromOffset: 0.8,
-                      animate: cubit.performTheAnimation,
-                      onComplete: (_) {
-                        cubit.performTheAnimation = false;
-                      },
-                      child: LinearProgressIndicator(),
-                    ),
-                    fallback: (_) => SizedBox.shrink(),
-                  );
-                },
-              ),
-            ],
-          ),
+      child: SafeArea(
+        child: BlocSelector<SplashCubit, SplashStates, bool>(
+          selector: (SplashStates state) => state.startIndicator,
+          builder: (BuildContext _, bool startIndicator) {
+            return VideoPlayerWidget(
+              videoPath: 'assets/videos/splash.mp4',
+              autoPlay: startIndicator,
+              isAsset: true,
+            );
+          },
         ),
       ),
+    );
+  }
+}
+
+class VideoPlayerWidget extends StatefulWidget {
+  final String videoPath;
+  final bool autoPlay;
+  final bool isAsset;
+
+  const VideoPlayerWidget({
+    required this.videoPath,
+    this.autoPlay = false,
+    this.isAsset = false,
+    super.key,
+  });
+
+  @override
+  State<VideoPlayerWidget> createState() => _VideoPlayerWidgetState();
+}
+
+class _VideoPlayerWidgetState extends State<VideoPlayerWidget> {
+  late VideoPlayerController _controller;
+  late Future<void> _initializeVideoPlayerFuture;
+
+  void _initializeController() {
+    if (widget.isAsset) {
+      _controller = VideoPlayerController.asset(widget.videoPath);
+    } else {
+      _controller = VideoPlayerController.networkUrl(Uri.parse(widget.videoPath));
+    }
+
+    _initializeVideoPlayerFuture = _controller.initialize().then((_) {
+      if (!mounted) return;
+
+      if (widget.autoPlay) {
+        _controller.play();
+      }
+
+      setState(() {});
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _initializeController();
+  }
+
+  @override
+  void didUpdateWidget(covariant VideoPlayerWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.videoPath != widget.videoPath || oldWidget.isAsset != widget.isAsset) {
+      _controller.dispose();
+      _initializeController();
+
+      if (mounted) {
+        setState(() {});
+      }
+
+      return;
+    }
+
+    if (oldWidget.autoPlay != widget.autoPlay) {
+      if (widget.autoPlay) {
+        _controller.play();
+      } else {
+        _controller.pause();
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<void>(
+      future: _initializeVideoPlayerFuture,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return const Center(
+            child: Text('خطأ في تحميل الفيديو'),
+          );
+        }
+
+        if (snapshot.connectionState != ConnectionState.done ||
+            !_controller.value.isInitialized) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            VideoPlayer(_controller),
+          ],
+        );
+      },
     );
   }
 }

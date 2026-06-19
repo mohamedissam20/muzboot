@@ -38,8 +38,14 @@ class SplashCubit extends Cubit<SplashStates> {
     return super.close();
   }
 
+  Future<void> startTheVideo()async{
+    /// 4️⃣ Start indicator
+    print("ssssssssssssssssssssssssssssssssssssssssssss");
+    emit(state.copyWith(startIndicator: true));
+    await Future.delayed(const Duration(seconds: 1));
+  }
+
   Future<void> gettingData() async {
-    await Future.delayed(const Duration(seconds: 3));
 
     /// 1️⃣ Check onboarding skip
     final onBoardingResult = AppConstants.cacheHelper.getData(
@@ -76,17 +82,14 @@ class SplashCubit extends Cubit<SplashStates> {
     refreshTokenCancelToken?.cancel();
     refreshTokenCancelToken = CancelToken();
 
-    /// 4️⃣ Start indicator
-    emit(state.copyWith(startIndicator: true));
-
     final refreshResult = await refreshTokenUseCase.call(
       refreshToken: refreshToken,
       cancelToken: refreshTokenCancelToken!,
     );
 
     if (refreshResult.isLeft()) {
+      await startTheVideo();
       final failure = refreshResult.swap().getOrElse(() => throw Exception());
-
       if (failure is UserDisabledFailure || failure is UserNotFoundFailure) {
         print("Unauthorized refresh token");
         emit(NavigateTo(previousState: state, route: Routes.registerScreen));
@@ -119,6 +122,7 @@ class SplashCubit extends Cubit<SplashStates> {
     );
 
     if (getUserResult.isLeft()) {
+      await startTheVideo();
       final failure = getUserResult.swap().getOrElse(() => throw Exception());
       print("failed to get user ${failure.message}");
       if (isLoggedIn) {
@@ -146,6 +150,7 @@ class SplashCubit extends Cubit<SplashStates> {
     );
 
     if (getLikesResult.isLeft()) {
+      await startTheVideo();
       final failure = getLikesResult.swap().getOrElse(() => throw Exception());
       print("failed to get likes ${failure.message}");
       if (isLoggedIn) {
@@ -156,13 +161,14 @@ class SplashCubit extends Cubit<SplashStates> {
       return;
     }
 
+    await startTheVideo();
+
     final likes = getLikesResult.getOrElse(() => []);
     AppConstants.appCubit.emit(
       AppConstants.appCubit.state.copyWith(likes: likes),
     );
 
     /// 8️⃣ Navigate Home
-
     if (isLoggedIn) {
       emit(NavigateTo(previousState: state, route: Routes.homeScreen));
     } else {
