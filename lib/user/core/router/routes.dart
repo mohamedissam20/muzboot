@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/authentication/create_account/presentation/controller/create_account_cubit.dart';
@@ -193,6 +195,21 @@ class Routes {
 
         final String? goingTo = navTracker.toPath;
         final String? comingFrom = navTracker.fromPath;
+
+        if(comingFrom == splashScreen){
+          return AnimatedBuilder(
+            animation: animation,
+            child: child,
+            builder: (context, child) {
+              return ClipPath(
+                clipper: CircularRevealClipper(
+                  revealPercent: animation.value,
+                ),
+                child: child,
+              );
+            },
+          );
+        }
 
         _handleSpecialAnimationsWhichDoseNotNeedExtraParams(
           comingFrom: comingFrom,
@@ -595,5 +612,31 @@ extension NavigationExtension on BuildContext {
       navTracker.trackPop();
       return value;
     });
+  }
+}
+class CircularRevealClipper extends CustomClipper<Path> {
+  final double revealPercent;
+
+  CircularRevealClipper({required this.revealPercent});
+
+  @override
+  Path getClip(Size size) {
+    final center = Offset(size.width / 2, size.height / 2); // 👈 المنتصف
+
+    final maxRadius = sqrt(
+      size.width * size.width + size.height * size.height,
+    );
+
+    final radius = maxRadius * revealPercent;
+
+    return Path()
+      ..addOval(
+        Rect.fromCircle(center: center, radius: radius),
+      );
+  }
+
+  @override
+  bool shouldReclip(CircularRevealClipper oldClipper) {
+    return oldClipper.revealPercent != revealPercent;
   }
 }

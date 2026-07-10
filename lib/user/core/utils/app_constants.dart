@@ -5,6 +5,7 @@ import 'package:shopping/user/core/features/user_data/domain/emtities/user_entit
 import 'package:shopping/user/core/services/local/cache_helper.dart';
 import 'package:shopping/user/core/services/local/secure_storage_helper.dart';
 import 'package:shopping/user/injection_container.dart' as user_di;
+import 'package:video_player/video_player.dart';
 
 import '../../features/cart/domain/entities/cart_item_with_real_values.dart';
 import '../features/item/domain/entities/offer_entities/offer_with_real_products_values.dart';
@@ -138,6 +139,15 @@ class AppConstants {
             }();
     }
     return "";
+  }
+
+  static late VideoPlayerController splashVideoController;
+  static late Future<void> splashVideoInitializationFuture;
+
+  static Future<void> initializeGlobalVideoController() async {
+    splashVideoController = VideoPlayerController.asset('assets/videos/splash.mp4');
+    splashVideoInitializationFuture = splashVideoController.initialize();
+    await splashVideoInitializationFuture;
   }
 
   static CacheHelper cacheHelper = user_di.sl<CacheHelper>();

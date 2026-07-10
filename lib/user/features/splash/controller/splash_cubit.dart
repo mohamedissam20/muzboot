@@ -24,6 +24,7 @@ class SplashCubit extends Cubit<SplashStates> {
   CancelToken? getUserCancelToken;
   CancelToken? getLikesCancelToken;
 
+
   @override
   void emit(SplashStates state) {
     if (isClosed) return;
@@ -39,20 +40,20 @@ class SplashCubit extends Cubit<SplashStates> {
   }
 
   Future<void> startTheVideo()async{
-    /// 4️⃣ Start indicator
-    print("ssssssssssssssssssssssssssssssssssssssssssss");
     emit(state.copyWith(startIndicator: true));
-    await Future.delayed(const Duration(seconds: 1));
+    final int milliseconds = AppConstants.splashVideoController.value.duration.inMilliseconds;
+    await Future.delayed(Duration(milliseconds: milliseconds));
   }
 
   Future<void> gettingData() async {
-
+    await Future.delayed(const Duration(seconds: 2));
     /// 1️⃣ Check onboarding skip
     final onBoardingResult = AppConstants.cacheHelper.getData(
       key: AppConstants.cacheHelper.onBoardingSkipKey,
     );
 
     if (onBoardingResult.isLeft()) {
+      await startTheVideo();
       print("fail to get onBoardingSkipKey");
       emit(NavigateTo(previousState: state, route: Routes.onBoardingScreen));
       return;
@@ -64,6 +65,7 @@ class SplashCubit extends Cubit<SplashStates> {
     );
 
     if (refreshTokenResult.isLeft()) {
+      await startTheVideo();
       print("fail to get refresh token");
       emit(NavigateTo(previousState: state, route: Routes.registerScreen));
       return;
