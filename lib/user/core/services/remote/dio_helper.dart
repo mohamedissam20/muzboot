@@ -3,6 +3,11 @@ import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure_mapper.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/failures/failure.dart';
+import 'package:shopping/user/core/services/remote/sse_service/sse_parser.dart';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+part 'sse_service/sse_streaming_method.dart';
 
 /// A robust wrapper around [Dio] that centralizes error handling,
 /// token injection, and response mapping across the entire application.
