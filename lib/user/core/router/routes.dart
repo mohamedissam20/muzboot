@@ -23,6 +23,8 @@ import 'package:shopping/user/features/brands/presentation/controller/brands_cub
 import 'package:shopping/user/features/brands/presentation/screen/user_brands_screen.dart';
 import 'package:shopping/user/features/cart/presentation/controller/cart_cubit.dart';
 import 'package:shopping/user/features/cart/presentation/screen/cart_screen.dart';
+import 'package:shopping/user/features/chat/presentation/controller/chat_cubit.dart';
+import 'package:shopping/user/features/chat/presentation/views/chat_screen.dart';
 import 'package:shopping/user/features/edit_profile/presentation/controller/edit_profile_cubit.dart';
 import 'package:shopping/user/features/edit_profile/presentation/screen/edit_profile_screen.dart';
 import 'package:shopping/user/features/favorite/presentation/screen/favorites_screen.dart';
@@ -73,10 +75,11 @@ class Routes {
   static const String brandItemsScreen = "/brandItemsScreen";
   static const String remindMeScreen = "/remindMeScreen";
   static const String cartScreen = "/cartScreen";
+  static const String chatScreen = "/chatScreen";
 
   static final ValueNotifier<int> session = ValueNotifier<int>(0);
 
-  static String nextInitialLocation = splashScreen;
+  static String nextInitialLocation = /*splashScreen*/ chatScreen;
   static Object? nextInitialExtra;
 
   static void resetTo(String location, {Object? extra,String? comingFrom}) {
@@ -560,6 +563,18 @@ class Routes {
             child: BlocProvider(
               create: (_) => user_di.sl<CartCubit>()..start(),
               child: CartScreen(),
+            ),
+          ),
+        ),
+        GoRoute(
+          parentNavigatorKey: rootNavigatorKey,
+          path: chatScreen,
+          name: chatScreen,
+          pageBuilder: (context, state) => _page(
+            state: state,
+            child: BlocProvider(
+              create: (_) => user_di.sl<ChatCubit>(),
+              child: ChatScreen(),
             ),
           ),
         ),

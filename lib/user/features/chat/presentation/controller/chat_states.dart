@@ -1,28 +1,28 @@
 import 'package:equatable/equatable.dart';
 
 class ChatStates extends Equatable {
-  final int newState;
+  final bool trz;
 
   const ChatStates({
-    required this.newState,
+    required this.trz,
   });
 
   factory ChatStates.initial(){
     return const ChatStates(
-      newState: 0,
+      trz: true,
     );
   }
 
   ChatStates copyWith({
-    int? newState,
+    bool? trz,
   }) {
     return ChatStates(
-      newState: newState ?? this.newState,
+      trz: trz ?? this.trz,
     );
   }
 
   @override
   List<Object?> get props => [
-    newState,
+    trz,
   ];
 }

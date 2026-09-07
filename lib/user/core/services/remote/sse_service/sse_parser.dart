@@ -2,7 +2,14 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:shopping/user/core/services/remote/sse_service/sse_model.dart';
+class SseEventModel {
+  final String event;
+  final String data;
+  final String? id;
+  final Duration? retry;
+
+  const SseEventModel({required this.event, required this.data, this.id, this.retry});
+}
 
 abstract final class SseParser {
   static Stream<SseEventModel> parse(Stream<Uint8List> stream) {

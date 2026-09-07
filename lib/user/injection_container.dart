@@ -92,6 +92,7 @@ import 'package:shopping/user/features/cart/domain/repository_abstraction/cart_r
 import 'package:shopping/user/features/cart/domain/use_cases/get_cart_items_use_case.dart';
 import 'package:shopping/user/features/cart/domain/use_cases/remove_item_from_cart_use_case.dart';
 import 'package:shopping/user/features/cart/presentation/controller/cart_cubit.dart';
+import 'package:shopping/user/features/chat/data/data_sources/chat_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/edit_profile/data/data_source/edit_profile_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/edit_profile/data/data_source/edit_profile_remote_data_source_implementation.dart';
 import 'package:shopping/user/features/edit_profile/data/repository_implementation/edit_profile_repository_implementation.dart';
@@ -156,6 +157,12 @@ import 'features/brand_items/data/data_source/brand_items_remote_data_source_imp
 import 'features/brand_items/data/repository_implementation/brand_items_repository_implementation.dart';
 import 'features/brand_items/domain/use_cases/get_brand_offers_use_case.dart';
 import 'features/brand_items/domain/use_cases/get_category_products_use_case.dart';
+import 'features/chat/data/data_sources/chat_remote_data_source_implementation.dart';
+import 'features/chat/data/repository_implementation/chat_repository_implementation.dart';
+import 'features/chat/domain/repository_abstraction/chat_repository_abstraction.dart';
+import 'features/chat/domain/use_cases/listen_use_case.dart';
+import 'features/chat/domain/use_cases/switch_method_use_case.dart';
+import 'features/chat/presentation/controller/chat_cubit.dart';
 
 final GetIt sl = GetIt.instance;
 
@@ -845,6 +852,32 @@ Future<void> init() async {
       getLikesUseCase: sl<GetLikesUseCase>(),
     ),
   );
+
+  /// Chat
+
+  sl.registerFactory<ChatCubit>(
+    () => ChatCubit(
+      switchMethodUseCase: sl<SwitchMethodUseCase>(),
+      listenUseCase: sl<ListenUseCase>()
+    ),
+  );
+
+  sl.registerLazySingleton<SwitchMethodUseCase>(()=> SwitchMethodUseCase(
+    repositoryAbstraction: sl<ChatRepositoryAbstraction>(),
+  ));
+
+  sl.registerLazySingleton<ListenUseCase>(()=> ListenUseCase(
+    repositoryAbstraction: sl<ChatRepositoryAbstraction>(),
+  ));
+
+
+  sl.registerLazySingleton<ChatRepositoryAbstraction>(()=> ChatRepositoryImplementation(
+    remoteDataSource: sl<ChatRemoteDataSourceAbstraction>(),
+  ));
+
+  sl.registerLazySingleton<ChatRemoteDataSourceAbstraction>(()=> ChatRemoteDataSourceImplementation(
+    dioHelper: sl<DioHelper>(),
+  ));
 
   /// Core
 

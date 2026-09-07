@@ -12,11 +12,21 @@ class ChatRemoteDataSourceImplementation implements ChatRemoteDataSourceAbstract
   ChatRemoteDataSourceImplementation({required this.dioHelper});
 
   @override
-  Future<Either<Failure, Response>> listen() async {
-    return await dioHelper.stream(
-      url: "https://furniture-1a005-default-rtdb.firebaseio.com/",
+  Future<Either<Failure, Response<ResponseBody>>> listen(){
+    return dioHelper.stream(
+      url: "https://furniture-1a005-default-rtdb.firebaseio.com/.json",
       accessToken: NoAccessToken(),
       options: Options(headers: {HttpHeaders.acceptHeader: "text/event-stream"}),
     );
   }
+
+  @override
+  Future<Either<Failure, Response>> switchMethod({required Map<String,dynamic> data}) {
+    return dioHelper.patch(
+      url: "https://furniture-1a005-default-rtdb.firebaseio.com/.json",
+      accessToken: NoAccessToken(),
+      data: data,
+    );
+  }
+
 }
