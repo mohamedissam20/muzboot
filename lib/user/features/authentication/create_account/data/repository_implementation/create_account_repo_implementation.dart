@@ -8,7 +8,7 @@ import 'package:shopping/user/core/services/remote/shared_repository_implementat
 import 'package:shopping/user/core/utils/firestore_mapper.dart';
 import 'package:shopping/user/features/authentication/register/data/models/login_or_sign_up_result_model.dart';
 import 'package:shopping/user/features/authentication/register/domain/entities/login_or_sign_up_result_entity.dart';
-import 'package:shopping/user/core/features/user_data/domain/emtities/user_entity.dart';
+import 'package:shopping/user/core/features/user_data/domain/entities/user_entity.dart';
 import 'package:shopping/user/core/features/user_data/data/models/user_model.dart';
 import 'package:shopping/user/features/authentication/create_account/domain/repository_abstraction/create_account_repo_abstraction.dart';
 

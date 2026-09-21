@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/user/core/components/if_text_big_then_slide.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
-import 'package:shopping/user/core/features/google_maps/domain/entities/chosen_location_latlng_adn_text_entity.dart';
+import 'package:shopping/user/features/google_maps/domain/entities/chosen_location_latlng_adn_text_entity.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/text_form_fields/location_form_field/location_form_field.dart';
 import 'package:shopping/user/core/text_form_fields/shake.dart';

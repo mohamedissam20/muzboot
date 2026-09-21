@@ -7,7 +7,7 @@ import 'package:shopping/user/core/features/item/data/models/offers_models/offer
 import 'package:shopping/user/core/features/item/domain/entities/offer_entities/product_address_headers_entity.dart';
 import 'package:shopping/user/core/features/item/data/models/product_models/product_address_headers_model.dart';
 import 'package:shopping/user/core/features/user_data/data/models/user_model.dart';
-import 'package:shopping/user/core/features/user_data/domain/emtities/user_entity.dart';
+import 'package:shopping/user/core/features/user_data/domain/entities/user_entity.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/utils/firestore_mapper.dart';
 

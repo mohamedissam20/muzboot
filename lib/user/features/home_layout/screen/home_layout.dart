@@ -18,7 +18,7 @@ import 'package:shopping/user/features/edit_profile/presentation/screen/edit_pro
 import '../../../core/utils/text_styles.dart';
 import '../../../core/utils/app_constants.dart';
 import '../../../core/components/loading_dialog.dart';
-import '../../../core/features/google_maps/domain/entities/chosen_location_latlng_adn_text_entity.dart';
+import '../../google_maps/domain/entities/chosen_location_latlng_adn_text_entity.dart';
 import '../../../core/components/if_text_big_then_slide.dart';
 import '../controller/home_layout_cubit.dart';
 import '../controller/home_layout_states.dart';

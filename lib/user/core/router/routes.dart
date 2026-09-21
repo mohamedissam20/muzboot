@@ -13,8 +13,8 @@ import 'package:shopping/user/features/authentication/register/presentation/scre
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
-import 'package:shopping/user/features/authentication/remind_me/presentation/controller/remind_me_cubit.dart';
-import 'package:shopping/user/features/authentication/remind_me/presentation/screen/remind_me_screen.dart';
+import 'package:shopping/user/features/authentication/remind_me/controller/remind_me_cubit.dart';
+import 'package:shopping/user/features/authentication/remind_me/screen/remind_me_screen.dart';
 import 'package:shopping/user/features/authentication/reset_password/controller/reset_password_cubit.dart';
 import 'package:shopping/user/features/authentication/reset_password/screen/reset_password_screen.dart';
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_cubit.dart';
@@ -30,8 +30,8 @@ import 'package:shopping/user/features/edit_profile/presentation/screen/edit_pro
 import 'package:shopping/user/features/favorite/presentation/screen/favorites_screen.dart';
 import 'package:shopping/user/features/home/domain/entities/partition_entity.dart';
 import 'package:shopping/user/features/home/presentation/screen/home_screen.dart';
-import 'package:shopping/user/features/splash/controller/splash_cubit.dart';
-import 'package:shopping/user/features/splash/screen/splash_screen.dart';
+import 'package:shopping/user/features/authentication/splash/controller/splash_cubit.dart';
+import 'package:shopping/user/features/authentication/splash/screen/splash_screen.dart';
 import '../../features/favorite/presentation/controller/favorite_cubit.dart';
 import '../../features/home/presentation/controller/home_cubit.dart';
 import '../../features/on_boarding/on_boarding_screen.dart';
@@ -41,10 +41,10 @@ import '../../features/home_layout/controller/home_layout_cubit.dart';
 import '../../features/home_layout/screen/home_layout.dart';
 import '../features/email_check_and_send_verification/presentation/check_email/controller/check_email_cubit.dart';
 import '../features/email_check_and_send_verification/presentation/check_email/screen/check_mail_screen.dart';
-import '../features/google_maps/presentation/map/controller/google_maps_cubit.dart';
-import '../features/google_maps/presentation/map/screen/map_screen.dart';
-import '../features/google_maps/presentation/search/controller/search_location_cubit.dart';
-import '../features/google_maps/presentation/search/screen/search_location_screen.dart';
+import '../../features/google_maps/presentation/map/controller/google_maps_cubit.dart';
+import '../../features/google_maps/presentation/map/screen/map_screen.dart';
+import '../../features/google_maps/presentation/search/controller/search_location_cubit.dart';
+import '../../features/google_maps/presentation/search/screen/search_location_screen.dart';
 import '../features/phone_check_and_send_verification/presentation/check_phone/controller/check_phone_cubit.dart';
 import '../features/phone_check_and_send_verification/presentation/check_phone/screen/check_phone_screen.dart';
 

@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/user/features/authentication/remind_me/domain/use_cases/refresh_token_use_case.dart';
+import 'package:shopping/user/core/features/refresh_token/domain/use_case/refresh_token_use_case.dart';
 import 'package:shopping/user/features/home_layout/controller/home_layout_states.dart';
 
 import '../../../core/utils/app_constants.dart';

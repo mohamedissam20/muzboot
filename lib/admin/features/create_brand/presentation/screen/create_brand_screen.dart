@@ -24,7 +24,7 @@ import '../../../../../user/core/utils/color_manager.dart';
 import '../../../../../user/core/text_form_fields/shared_field_components.dart';
 import '../../../../../user/core/utils/pick_image.dart';
 import '../../../../../user/core/text_form_fields/conditional_email_form_field/conditional_email_form_field.dart';
-import '../../../../../user/core/features/google_maps/domain/entities/chosen_location_latlng_adn_text_entity.dart';
+// import '../../../../../user/core/features/google_maps/domain/entities/chosen_location_latlng_adn_text_entity.dart';
 import '../../../../../user/core/text_form_fields/phone_form_field/phone_form_field.dart';
 import '../../../set_delivery_zones/controller/set_delivery_zones_states.dart';
 
@@ -610,7 +610,8 @@ class CreateBrandScreen extends StatelessWidget {
                                                                   func:
                                                                       submitting
                                                                       ? null
-                                                                      : () async {
+                                                                      : () async {/*
+
                                                                           final result = await navigateContext.push(
                                                                             Routes.mapScreen,
                                                                             extra: {
@@ -631,7 +632,7 @@ class CreateBrandScreen extends StatelessWidget {
                                                                               selectedTextLocation: setModel.textLocation,
                                                                             );
                                                                           }
-                                                                        },
+                                                                        */},
                                                                 ),
                                                               ),
                                                             ],

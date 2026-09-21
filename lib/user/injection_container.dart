@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shopping/user/core/app_cubit/controller/app_cubit.dart';
 import 'package:shopping/user/core/app_cubit/controller/app_states.dart';
 import 'package:shopping/user/core/failures/failure.dart';
+import 'package:shopping/user/core/features/refresh_token/domain/repository_abstraction/check_and_get_user_data_repository_abstraction.dart';
 import 'package:shopping/user/core/features/item/data/data_source/add_to_cart_remote_data_source_abstraction.dart';
 import 'package:shopping/user/core/features/item/data/data_source/add_to_cart_remote_data_source_implementation.dart';
 import 'package:shopping/user/core/features/item/data/repository_implementation/add_to_cart_repository_implementation.dart';
@@ -19,11 +20,7 @@ import 'package:shopping/user/features/authentication/register/data/repository_i
 import 'package:shopping/user/features/authentication/register/domain/repository_abstraction/login_with_email_and_password_repo_abstraction.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/login_with_email_and_password_use_case.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/login_without_document_use_case.dart';
-import 'package:shopping/user/features/authentication/remind_me/data/data_source/refresh_token_remote_data_source_abstraction.dart';
-import 'package:shopping/user/features/authentication/remind_me/data/data_source/refresh_token_remote_data_source_implementation.dart';
-import 'package:shopping/user/features/authentication/remind_me/data/repository_implementation/refresh_token_repo_implementation.dart';
-import 'package:shopping/user/features/authentication/remind_me/domain/repository_abstraction/refresh_token_repo_abstraction.dart';
-import 'package:shopping/user/features/authentication/remind_me/domain/use_cases/refresh_token_use_case.dart';
+import 'package:shopping/user/core/features/refresh_token/domain/use_case/refresh_token_use_case.dart';
 import 'package:shopping/user/core/services/remote/content_type_interceptor.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/dio_pretty_logger.dart';
@@ -76,7 +73,7 @@ import 'package:shopping/user/features/authentication/payment_pin/domain/reposit
 import 'package:shopping/user/features/authentication/payment_pin/domain/use_cases/set_pin_use_case.dart';
 import 'package:shopping/user/features/authentication/payment_pin/presentation/controller/payment_pin_cubit.dart';
 import 'package:shopping/user/features/authentication/register/presentation/controller/register_cubit.dart';
-import 'package:shopping/user/features/authentication/remind_me/presentation/controller/remind_me_cubit.dart';
+import 'package:shopping/user/features/authentication/remind_me/controller/remind_me_cubit.dart';
 import 'package:shopping/user/features/authentication/reset_password/controller/reset_password_cubit.dart';
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_cubit.dart';
 import 'package:shopping/user/features/brands/data/data_source/brands_remote_data_source_abstraction.dart';
@@ -114,8 +111,11 @@ import 'package:shopping/user/features/home/domain/use_cases/get_partitions_use_
 import 'package:shopping/user/features/home/domain/use_cases/get_top_rated_use_case.dart';
 import 'package:shopping/user/features/home/presentation/controller/home_cubit.dart';
 import 'package:shopping/user/features/home_layout/controller/home_layout_cubit.dart';
-import 'package:shopping/user/features/splash/controller/splash_cubit.dart';
+import 'package:shopping/user/features/authentication/splash/controller/splash_cubit.dart';
 
+import 'core/features/refresh_token/data/data_source/refresh_token_remote_data_source_abstraction.dart';
+import 'core/features/refresh_token/data/data_source/refresh_token_remote_data_source_implementation.dart';
+import 'core/features/refresh_token/data/repository_implementation/check_and_get_user_data_repository_implementation.dart';
 import 'core/features/email_check_and_send_verification/data/data_source/email_check_and_send_verification_remote_data_source_abstraction.dart';
 import 'core/features/email_check_and_send_verification/data/data_source/email_check_and_send_verification_remote_data_source_implementation.dart';
 import 'core/features/email_check_and_send_verification/data/repository_implementation/email_check_and_send_verification_repository_implementation.dart';
@@ -124,25 +124,22 @@ import 'core/features/email_check_and_send_verification/domain/use_cases/check_e
 import 'core/features/email_check_and_send_verification/domain/use_cases/send_email_verification_use_case.dart';
 import 'core/features/email_check_and_send_verification/domain/use_cases/send_reset_password_email_use_case.dart';
 import 'core/features/email_check_and_send_verification/presentation/check_email/controller/check_email_cubit.dart';
+import 'core/features/user_data/domain/repository_abstraction/get_user_data_repository_abstraction.dart';
 import 'core/text_form_fields/conditional_email_form_field/controller/conditional_email_form_field_cubit.dart';
 import 'core/features/email_check_and_send_verification/presentation/email_form_field_with_verification_button/controller/email_form_field_with_verification_button_cubit.dart';
-import 'core/features/user_data/data/data_source/get_user_data_remote_data_source_abstraction.dart';
-import 'core/features/user_data/data/data_source/get_user_data_remote_data_source_implementation.dart';
-import 'core/features/user_data/data/repository_implementation/get_user_data_repository_implementation.dart';
-import 'core/features/user_data/domain/repository_abstraction/get_user_data_repository_abstraction.dart';
 import 'core/features/user_data/domain/use_cases/get_likes_use_case.dart';
 import 'core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
-import 'core/features/google_maps/data/data_source/google_maps_remote_data_source_abstraction.dart';
-import 'core/features/google_maps/data/data_source/google_maps_remote_data_source_implementation.dart';
-import 'core/features/google_maps/data/repository_implementation/google_maps_repo_implementation.dart';
-import 'core/features/google_maps/domain/repository_abstraction/google_maps_repo_abstraction.dart';
-import 'core/features/google_maps/domain/use_cases/get_place_name_use_case.dart';
-import 'core/features/google_maps/domain/use_cases/get_searched_places_use_case.dart';
-import 'core/features/google_maps/domain/use_cases/get_user_current_position_use_case.dart';
-import 'core/features/google_maps/domain/use_cases/set_user_location_use_case.dart';
+import 'features/google_maps/data/data_source/google_maps_remote_data_source_abstraction.dart';
+import 'features/google_maps/data/data_source/google_maps_remote_data_source_implementation.dart';
+import 'features/google_maps/data/repository_implementation/google_maps_repo_implementation.dart';
+import 'features/google_maps/domain/repository_abstraction/google_maps_repo_abstraction.dart';
+import 'features/google_maps/domain/use_cases/get_place_name_use_case.dart';
+import 'features/google_maps/domain/use_cases/get_searched_places_use_case.dart';
+import 'features/google_maps/domain/use_cases/get_user_current_position_use_case.dart';
+import 'features/google_maps/domain/use_cases/set_user_location_use_case.dart';
 import 'core/services/local/location_helper.dart';
-import 'core/features/google_maps/presentation/map/controller/google_maps_cubit.dart';
-import 'core/features/google_maps/presentation/search/controller/search_location_cubit.dart';
+import 'features/google_maps/presentation/map/controller/google_maps_cubit.dart';
+import 'features/google_maps/presentation/search/controller/search_location_cubit.dart';
 import 'core/features/phone_check_and_send_verification/data/data_source/phone_check_and_send_verification_remote_data_source_abstraction.dart';
 import 'core/features/phone_check_and_send_verification/data/data_source/phone_check_and_send_verification_remote_data_source_implementation.dart';
 import 'core/features/phone_check_and_send_verification/data/repository_implementation/phone_check_and_send_verification_repository_implementation.dart';
@@ -239,25 +236,6 @@ Future<void> init() async {
     () => LoginWithEmailAndPasswordRemoteDataSourceImplementation(
       dioHelper: sl<DioHelper>(),
     ),
-  );
-
-  /// 3-Refresh Token
-
-  sl.registerLazySingleton<RefreshTokenUseCase>(
-    () =>
-        RefreshTokenUseCase(repoAbstraction: sl<RefreshTokenRepoAbstraction>()),
-  );
-
-  sl.registerLazySingleton<RefreshTokenRepoAbstraction>(
-    () => RefreshTokenRepoImplementation(
-      remoteDataSourceAbstraction:
-          sl<RefreshTokenRemoteDataSourceAbstraction>(),
-    ),
-  );
-
-  sl.registerLazySingleton<RefreshTokenRemoteDataSourceAbstraction>(
-    () =>
-        RefreshTokenRemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
   );
 
   /// 4-Phone Check And Send Verification
@@ -560,17 +538,21 @@ Future<void> init() async {
       repoAbstraction: sl<GetUserDataRepositoryAbstraction>(),
     ),
   );
+  sl.registerLazySingleton<RefreshTokenUseCase>(
+        () =>
+        RefreshTokenUseCase(repoAbstraction: sl<RefreshTokenDataRepositoryAbstraction>()),
+  );
 
   // Repository
-  sl.registerLazySingleton<GetUserDataRepositoryAbstraction>(
-    () => GetUserDataRepositoryImplementation(
-      remoteDataSourceAbstraction: sl<GetUserDataRemoteDataSourceAbstraction>(),
+  sl.registerLazySingleton<RefreshTokenDataRepositoryAbstraction>(
+    () => RefreshTokenDataRepositoryImplementation(
+      remoteDataSourceAbstraction: sl<RefreshTokenDataRemoteDataSourceAbstraction>(),
     ),
   );
 
   // DataSources
-  sl.registerLazySingleton<GetUserDataRemoteDataSourceAbstraction>(
-    () => GetUserDataRemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
+  sl.registerLazySingleton<RefreshTokenDataRemoteDataSourceAbstraction>(
+    () => RefreshTokenDataRemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
   );
 
   // 2- register cubit

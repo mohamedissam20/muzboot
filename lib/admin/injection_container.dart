@@ -31,10 +31,7 @@ import 'package:shopping/user/core/text_form_fields/conditional_name/cubit/condi
 import 'package:shopping/user/core/text_form_fields/email/cubit/email_form_field_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/location_form_field/cubit/location_form_field_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/password/cubit/password_form_field_cubit.dart';
-import 'package:shopping/user/features/authentication/remind_me/data/data_source/refresh_token_remote_data_source_abstraction.dart';
-import 'package:shopping/user/features/authentication/remind_me/data/repository_implementation/refresh_token_repo_implementation.dart';
-import 'package:shopping/user/features/authentication/remind_me/domain/repository_abstraction/refresh_token_repo_abstraction.dart';
-import 'package:shopping/user/features/authentication/remind_me/domain/use_cases/refresh_token_use_case.dart';
+// import 'package:shopping/user/core/features/user_data/domain/use_cases/refresh_token_use_case.dart';
 import '../user/core/services/local/cache_helper.dart';
 import '../user/core/services/local/get_images_helper.dart';
 import '../user/core/components/loading_dialog.dart';
@@ -50,16 +47,16 @@ import '../user/core/features/email_check_and_send_verification/domain/use_cases
 import '../user/core/features/email_check_and_send_verification/domain/use_cases/send_reset_password_email_use_case.dart';
 import '../user/core/features/email_check_and_send_verification/presentation/check_email/controller/check_email_cubit.dart';
 import '../user/core/text_form_fields/conditional_email_form_field/controller/conditional_email_form_field_cubit.dart';
-import '../user/core/features/google_maps/data/data_source/google_maps_remote_data_source_abstraction.dart';
-import '../user/core/features/google_maps/data/repository_implementation/google_maps_repo_implementation.dart';
-import '../user/core/features/google_maps/domain/repository_abstraction/google_maps_repo_abstraction.dart';
-import '../user/core/features/google_maps/domain/use_cases/get_place_name_use_case.dart';
-import '../user/core/features/google_maps/domain/use_cases/get_searched_places_use_case.dart';
-import '../user/core/features/google_maps/domain/use_cases/get_user_current_position_use_case.dart';
-import '../user/core/features/google_maps/domain/use_cases/set_user_location_use_case.dart';
+import '../user/features/google_maps/data/data_source/google_maps_remote_data_source_abstraction.dart';
+import '../user/features/google_maps/data/repository_implementation/google_maps_repo_implementation.dart';
+import '../user/features/google_maps/domain/repository_abstraction/google_maps_repo_abstraction.dart';
+import '../user/features/google_maps/domain/use_cases/get_place_name_use_case.dart';
+import '../user/features/google_maps/domain/use_cases/get_searched_places_use_case.dart';
+import '../user/features/google_maps/domain/use_cases/get_user_current_position_use_case.dart';
+import '../user/features/google_maps/domain/use_cases/set_user_location_use_case.dart';
 import '../user/core/services/local/location_helper.dart';
-import '../user/core/features/google_maps/presentation/map/controller/google_maps_cubit.dart';
-import '../user/core/features/google_maps/presentation/search/controller/search_location_cubit.dart';
+import '../user/features/google_maps/presentation/map/controller/google_maps_cubit.dart';
+import '../user/features/google_maps/presentation/search/controller/search_location_cubit.dart';
 import '../user/core/features/phone_check_and_send_verification/data/data_source/phone_check_and_send_verification_remote_data_source_abstraction.dart';
 import '../user/core/features/phone_check_and_send_verification/data/repository_implementation/phone_check_and_send_verification_repository_implementation.dart';
 import '../user/core/features/phone_check_and_send_verification/domain/repository_abstraction/phone_check_and_send_verification_repository_abstraction.dart';
@@ -161,18 +158,18 @@ Future<void> init() async {
   // sl.registerLazySingleton<LoginHelper>(() => LoginHelper(dio: sl<Dio>()));
 
   /// 3-Refresh Token
-
-  sl.registerLazySingleton<RefreshTokenUseCase>(
-    () =>
-        RefreshTokenUseCase(repoAbstraction: sl<RefreshTokenRepoAbstraction>()),
-  );
-
-  sl.registerLazySingleton<RefreshTokenRepoAbstraction>(
-    () => RefreshTokenRepoImplementation(
-      remoteDataSourceAbstraction:
-          sl<RefreshTokenRemoteDataSourceAbstraction>(),
-    ),
-  );
+  //
+  // sl.registerLazySingleton<RefreshTokenUseCase>(
+  //   () =>
+  //       RefreshTokenUseCase(repoAbstraction: sl<RefreshTokenRepoAbstraction>()),
+  // );
+  //
+  // sl.registerLazySingleton<RefreshTokenRepoAbstraction>(
+  //   () => RefreshTokenRepoImplementation(
+  //     remoteDataSourceAbstraction:
+  //         sl<RefreshTokenRemoteDataSourceAbstraction>(),
+  //   ),
+  // );
 
   // sl.registerLazySingleton<RefreshTokenRemoteDataSourceAbstraction>(
   //   () => RefreshTokenRemoteDataSourceImplementation(

@@ -1,4 +1,4 @@
-import 'package:shopping/user/core/features/user_data/domain/emtities/user_entity.dart';
+import 'package:shopping/user/core/features/user_data/domain/entities/user_entity.dart';
 
 class UserModel extends UserEntity {
   static const String firstnameEndPoint = "user_firstname";

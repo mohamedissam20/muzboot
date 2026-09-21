@@ -5,7 +5,7 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/bad_response/bad_response_failures.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/features/authentication/remind_me/data/models/refresh_token_result_model.dart';
+import 'package:shopping/user/core/features/refresh_token/data/model/refresh_token_result_model.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/secure_api_keys.dart';
 
