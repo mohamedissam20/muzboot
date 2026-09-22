@@ -13,8 +13,8 @@ import 'package:shopping/user/features/edit_profile/presentation/screen/edit_pro
 import 'package:shopping/user/injection_container.dart' as user_di;
 import '../../../../core/utils/app_constants.dart';
 import '../../../../core/components/toast.dart';
-import '../../../../core/features/phone_check_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_cubit.dart';
-import '../../../../core/features/phone_check_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_states.dart';
+import '../../../check_phone_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_cubit.dart';
+import '../../../check_phone_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_states.dart';
 
 class EditProfileCubit extends Cubit<EditProfileStates> {
   final SubmitEditUseCase submitEditUseCase;

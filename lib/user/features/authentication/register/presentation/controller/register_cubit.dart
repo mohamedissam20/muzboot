@@ -10,8 +10,8 @@ import 'package:shopping/user/features/authentication/register/presentation/cont
 import '../../../../../core/failures/network_failures/network_failures.dart';
 import '../../../../../core/utils/app_constants.dart';
 import '../../domain/use_cases/login_with_email_and_password_use_case.dart';
-import '../../../../../core/features/email_check_and_send_verification/presentation/email_form_field_with_verification_button/controller/email_form_field_with_verification_button_cubit.dart';
-import '../../../../../core/features/email_check_and_send_verification/presentation/email_form_field_with_verification_button/controller/email_form_field_with_verification_button_states.dart';
+import '../../../check_email_and_send_verification/presentation/email_form_field_with_verification_button/controller/email_form_field_with_verification_button_cubit.dart';
+import '../../../check_email_and_send_verification/presentation/email_form_field_with_verification_button/controller/email_form_field_with_verification_button_states.dart';
 import '../../../../../core/features/item/domain/entities/abstract_classes/address_headers_abstract_class.dart';
 import '../../../../../core/features/user_data/domain/entities/user_entity.dart';
 import '../../../../../core/text_form_fields/email/cubit/email_form_field_cubit.dart';

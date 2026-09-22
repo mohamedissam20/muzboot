@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import '../../../components/toast.dart';
-import '../../../features/email_check_and_send_verification/domain/use_cases/check_email_existence_use_case.dart';
+import '../../../../features/authentication/check_email_and_send_verification/domain/use_cases/check_email_existence_use_case.dart';
 import 'conditional_email_form_field_states.dart';
 
 class ConditionalEmailFormFieldCubit

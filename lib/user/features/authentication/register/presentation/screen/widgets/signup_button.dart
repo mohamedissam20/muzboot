@@ -4,7 +4,7 @@ import 'package:shopping/user/core/components/start_slide_fade_animation_compone
 import 'package:shopping/user/features/authentication/register/presentation/controller/register_cubit.dart';
 import 'package:shopping/user/features/authentication/register/presentation/controller/register_states.dart';
 
-import '../../../../../../core/features/email_check_and_send_verification/presentation/email_form_field_with_verification_button/views/email_form_field_with_verification_button.dart';
+import '../../../../check_email_and_send_verification/presentation/email_form_field_with_verification_button/views/email_form_field_with_verification_button.dart';
 
 class SignupFieldAndButton extends StatelessWidget {
   const SignupFieldAndButton({super.key});

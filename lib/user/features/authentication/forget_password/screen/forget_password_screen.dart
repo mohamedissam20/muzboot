@@ -3,13 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/user/core/components/back_screen.dart';
-import 'package:shopping/user/core/features/email_check_and_send_verification/presentation/email_form_field_with_verification_button/views/email_form_field_with_verification_button.dart';
+import 'package:shopping/user/features/authentication/check_email_and_send_verification/presentation/email_form_field_with_verification_button/views/email_form_field_with_verification_button.dart';
 import 'package:shopping/user/core/utils/color_manager.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/utils/handle_back.dart';
 import 'package:shopping/user/features/authentication/widgets.dart';
 
-import '../../../../core/features/email_check_and_send_verification/presentation/check_email/screen/check_mail_screen.dart';
+import '../../check_email_and_send_verification/presentation/check_email/screen/check_mail_screen.dart';
 import '../controller/forget_password_cubit.dart';
 import '../controller/forget_password_states.dart';
 

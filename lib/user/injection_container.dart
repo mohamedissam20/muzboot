@@ -13,6 +13,7 @@ import 'package:shopping/user/core/features/item/data/data_source/add_to_cart_re
 import 'package:shopping/user/core/features/item/data/repository_implementation/add_to_cart_repository_implementation.dart';
 import 'package:shopping/user/core/features/item/presentation/widgets/images_builder/controller/images_builder_cubit.dart';
 import 'package:shopping/user/core/features/searched_products_and_offers/presentation/controller/search_products_and_offers_cubit.dart';
+import 'package:shopping/user/core/features/user_data/data/repository_implementation/get_user_data_repository_implementation.dart';
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
 import 'package:shopping/user/features/authentication/register/data/data_source/login_with_email_and_password_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/authentication/register/data/data_source/login_with_email_and_password_remote_data_source_implementation.dart';
@@ -116,17 +117,19 @@ import 'package:shopping/user/features/authentication/splash/controller/splash_c
 import 'core/features/refresh_token/data/data_source/refresh_token_remote_data_source_abstraction.dart';
 import 'core/features/refresh_token/data/data_source/refresh_token_remote_data_source_implementation.dart';
 import 'core/features/refresh_token/data/repository_implementation/check_and_get_user_data_repository_implementation.dart';
-import 'core/features/email_check_and_send_verification/data/data_source/email_check_and_send_verification_remote_data_source_abstraction.dart';
-import 'core/features/email_check_and_send_verification/data/data_source/email_check_and_send_verification_remote_data_source_implementation.dart';
-import 'core/features/email_check_and_send_verification/data/repository_implementation/email_check_and_send_verification_repository_implementation.dart';
-import 'core/features/email_check_and_send_verification/domain/repository_abstraction/email_check_and_send_verification_repository_abstraction.dart';
-import 'core/features/email_check_and_send_verification/domain/use_cases/check_email_existence_use_case.dart';
-import 'core/features/email_check_and_send_verification/domain/use_cases/send_email_verification_use_case.dart';
-import 'core/features/email_check_and_send_verification/domain/use_cases/send_reset_password_email_use_case.dart';
-import 'core/features/email_check_and_send_verification/presentation/check_email/controller/check_email_cubit.dart';
+import 'core/features/user_data/data/data_source/get_user_data_remote_data_source_abstraction.dart';
+import 'core/features/user_data/data/data_source/get_user_data_remote_data_source_implementation.dart';
+import 'features/authentication/check_email_and_send_verification/data/data_source/email_check_and_send_verification_remote_data_source_abstraction.dart';
+import 'features/authentication/check_email_and_send_verification/data/data_source/email_check_and_send_verification_remote_data_source_implementation.dart';
+import 'features/authentication/check_email_and_send_verification/data/repository_implementation/email_check_and_send_verification_repository_implementation.dart';
+import 'features/authentication/check_email_and_send_verification/domain/repository_abstraction/email_check_and_send_verification_repository_abstraction.dart';
+import 'features/authentication/check_email_and_send_verification/domain/use_cases/check_email_existence_use_case.dart';
+import 'features/authentication/check_email_and_send_verification/domain/use_cases/send_email_verification_use_case.dart';
+import 'features/authentication/check_email_and_send_verification/domain/use_cases/send_reset_password_email_use_case.dart';
+import 'features/authentication/check_email_and_send_verification/presentation/check_email/controller/check_email_cubit.dart';
 import 'core/features/user_data/domain/repository_abstraction/get_user_data_repository_abstraction.dart';
 import 'core/text_form_fields/conditional_email_form_field/controller/conditional_email_form_field_cubit.dart';
-import 'core/features/email_check_and_send_verification/presentation/email_form_field_with_verification_button/controller/email_form_field_with_verification_button_cubit.dart';
+import 'features/authentication/check_email_and_send_verification/presentation/email_form_field_with_verification_button/controller/email_form_field_with_verification_button_cubit.dart';
 import 'core/features/user_data/domain/use_cases/get_likes_use_case.dart';
 import 'core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
 import 'features/google_maps/data/data_source/google_maps_remote_data_source_abstraction.dart';
@@ -140,15 +143,15 @@ import 'features/google_maps/domain/use_cases/set_user_location_use_case.dart';
 import 'core/services/local/location_helper.dart';
 import 'features/google_maps/presentation/map/controller/google_maps_cubit.dart';
 import 'features/google_maps/presentation/search/controller/search_location_cubit.dart';
-import 'core/features/phone_check_and_send_verification/data/data_source/phone_check_and_send_verification_remote_data_source_abstraction.dart';
-import 'core/features/phone_check_and_send_verification/data/data_source/phone_check_and_send_verification_remote_data_source_implementation.dart';
-import 'core/features/phone_check_and_send_verification/data/repository_implementation/phone_check_and_send_verification_repository_implementation.dart';
-import 'core/features/phone_check_and_send_verification/domain/repository_abstraction/phone_check_and_send_verification_repository_abstraction.dart';
-import 'core/features/phone_check_and_send_verification/domain/use_cases/check_phone_existence_use_case.dart';
-import 'core/features/phone_check_and_send_verification/domain/use_cases/send_phone_verification_use_case.dart';
-import 'core/features/phone_check_and_send_verification/presentation/check_phone/controller/check_phone_cubit.dart';
+import 'features/check_phone_and_send_verification/data/data_source/phone_check_and_send_verification_remote_data_source_abstraction.dart';
+import 'features/check_phone_and_send_verification/data/data_source/phone_check_and_send_verification_remote_data_source_implementation.dart';
+import 'features/check_phone_and_send_verification/data/repository_implementation/phone_check_and_send_verification_repository_implementation.dart';
+import 'features/check_phone_and_send_verification/domain/repository_abstraction/phone_check_and_send_verification_repository_abstraction.dart';
+import 'features/check_phone_and_send_verification/domain/use_cases/check_phone_existence_use_case.dart';
+import 'features/check_phone_and_send_verification/domain/use_cases/send_phone_verification_use_case.dart';
+import 'features/check_phone_and_send_verification/presentation/check_phone/controller/check_phone_cubit.dart';
 import 'core/text_form_fields/phone_form_field/cubit/phone_form_field_cubit.dart';
-import 'core/features/phone_check_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_cubit.dart';
+import 'features/check_phone_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_cubit.dart';
 import 'features/brand_items/data/data_source/brand_items_remote_data_source_abstraction.dart';
 import 'features/brand_items/data/data_source/brand_items_remote_data_source_implementation.dart';
 import 'features/brand_items/data/repository_implementation/brand_items_repository_implementation.dart';
@@ -544,6 +547,11 @@ Future<void> init() async {
   );
 
   // Repository
+  sl.registerLazySingleton<GetUserDataRepositoryAbstraction>(
+        ()=> GetUserDataRepositoryImplementation(
+          remoteDataSourceAbstraction: sl<GetUserDataRemoteDataSourceAbstraction>(),
+        ),
+  );
   sl.registerLazySingleton<RefreshTokenDataRepositoryAbstraction>(
     () => RefreshTokenDataRepositoryImplementation(
       remoteDataSourceAbstraction: sl<RefreshTokenDataRemoteDataSourceAbstraction>(),
@@ -551,6 +559,9 @@ Future<void> init() async {
   );
 
   // DataSources
+  sl.registerLazySingleton<GetUserDataRemoteDataSourceAbstraction>(
+    () => GetUserDataRemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
+  );
   sl.registerLazySingleton<RefreshTokenDataRemoteDataSourceAbstraction>(
     () => RefreshTokenDataRemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
   );

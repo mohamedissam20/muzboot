@@ -39,14 +39,14 @@ import 'package:shopping/user/injection_container.dart' as user_di;
 
 import '../../features/home_layout/controller/home_layout_cubit.dart';
 import '../../features/home_layout/screen/home_layout.dart';
-import '../features/email_check_and_send_verification/presentation/check_email/controller/check_email_cubit.dart';
-import '../features/email_check_and_send_verification/presentation/check_email/screen/check_mail_screen.dart';
+import '../../features/authentication/check_email_and_send_verification/presentation/check_email/controller/check_email_cubit.dart';
+import '../../features/authentication/check_email_and_send_verification/presentation/check_email/screen/check_mail_screen.dart';
 import '../../features/google_maps/presentation/map/controller/google_maps_cubit.dart';
 import '../../features/google_maps/presentation/map/screen/map_screen.dart';
 import '../../features/google_maps/presentation/search/controller/search_location_cubit.dart';
 import '../../features/google_maps/presentation/search/screen/search_location_screen.dart';
-import '../features/phone_check_and_send_verification/presentation/check_phone/controller/check_phone_cubit.dart';
-import '../features/phone_check_and_send_verification/presentation/check_phone/screen/check_phone_screen.dart';
+import '../../features/check_phone_and_send_verification/presentation/check_phone/controller/check_phone_cubit.dart';
+import '../../features/check_phone_and_send_verification/presentation/check_phone/screen/check_phone_screen.dart';
 
 GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -79,7 +79,7 @@ class Routes {
 
   static final ValueNotifier<int> session = ValueNotifier<int>(0);
 
-  static String nextInitialLocation = /*splashScreen*/ chatScreen;
+  static String nextInitialLocation = splashScreen;
   static Object? nextInitialExtra;
 
   static void resetTo(String location, {Object? extra,String? comingFrom}) {

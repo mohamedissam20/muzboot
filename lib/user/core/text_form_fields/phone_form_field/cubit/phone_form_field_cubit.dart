@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import '../../../components/toast.dart';
 import '../../../utils/is_valid_phone.dart';
-import '../../../features/phone_check_and_send_verification/presentation/custom_country_picker/cubit/countries.dart';
-import '../../../features/phone_check_and_send_verification/domain/use_cases/check_phone_existence_use_case.dart';
+import '../../../../features/check_phone_and_send_verification/presentation/custom_country_picker/cubit/countries.dart';
+import '../../../../features/check_phone_and_send_verification/domain/use_cases/check_phone_existence_use_case.dart';
 import 'phone_form_field_states.dart';
 
 class PhoneFormFieldCubit extends Cubit<PhoneFormFieldStates> {

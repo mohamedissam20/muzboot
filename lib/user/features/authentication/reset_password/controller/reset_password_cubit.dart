@@ -6,7 +6,7 @@ import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/authentication/reset_password/controller/reset_password_states.dart';
 
-import '../../../../core/features/email_check_and_send_verification/domain/use_cases/send_reset_password_email_use_case.dart';
+import '../../check_email_and_send_verification/domain/use_cases/send_reset_password_email_use_case.dart';
 
 class ResetPasswordCubit extends Cubit<ResetPasswordStates> {
   final SendResetPasswordEmailUseCase sendResetPasswordEmailUseCase;
