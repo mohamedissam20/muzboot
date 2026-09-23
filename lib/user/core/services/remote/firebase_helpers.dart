@@ -50,18 +50,4 @@ class FirebaseSharedHelper {
       cancelToken: cancelToken,
     );
   }
-
-  Future<Either<Failure, Response>> fetchOffer({
-    required String partition,
-    required String brand,
-    required String offerId,
-    required CancelToken cancelToken,
-  }) async {
-    return await dioHelper.get(
-      url:
-          "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/$partition/${ServerEndPoints.brandsCollection}/$brand/${ServerEndPoints.offersCollection}/$offerId",
-      accessToken: UserAccessToken(),
-      cancelToken: cancelToken,
-    );
-  }
 }

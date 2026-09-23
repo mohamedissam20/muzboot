@@ -6,14 +6,10 @@ import 'package:shopping/user/core/failures/network_failures/network_failures.da
 import 'package:shopping/user/core/app_cubit/domain/use_cases/like_use_case.dart';
 import 'package:shopping/user/core/app_cubit/domain/use_cases/unlike_use_case.dart';
 import 'package:shopping/user/core/components/toast.dart';
-import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_with_real_products_values.dart';
-import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
-import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
+import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_entity.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import '../../failures/failure.dart';
-import '../../features/item/domain/entities/abstract_classes/address_headers_abstract_class.dart';
-import '../../features/item/domain/entities/offer_entities/offer_address_headers_entity.dart';
-import '../../features/item/domain/entities/offer_entities/product_address_headers_entity.dart';
+import '../../features/item/domain/entities/product_entities/product_address_headers_entity.dart';
 import '../../router/routes.dart';
 import 'app_states.dart';
 part 'controller_methods/brightness_toggle.dart';
@@ -46,212 +42,99 @@ class AppCubit extends Cubit<AppStates>{
   CancelToken? likeCancelToken;
   CancelToken? unlikeCancelToken;
 
-  Future<void> like({required RealValuesAbstractClass item}) async {
+  Future<void> like({required ProductEntity item}) async {
     likeCancelToken = CancelToken();
 
-    if (item is ProductWithRealValues) {
-      emit(
-        state.copyWith(
-          likes: List<AddressHeadersAbstractClass>.from(state.likes)
-            ..add(
-              ProductAddressHeadersEntity(
-                productPartition:
-                    item.productEntity.productPartition.partitionId,
-                productBrand: item.productEntity.productBrand.brandId!,
-                productCategory: item.productEntity.productCategory.categoryId,
-                productId: item.productEntity.productId!,
-              ),
+    emit(
+      state.copyWith(
+        likes: List<ProductAddressHeadersEntity>.from(state.likes)
+          ..add(
+            ProductAddressHeadersEntity(
+              productPartition: item.productPartition.partitionId,
+              productBrand: item.productBrand.brandId!,
+              productCategory: item.productCategory.categoryId,
+              productId: item.productId!,
             ),
-          likedItems: List<RealValuesAbstractClass>.from(state.likedItems)
-            ..add(item),
-        ),
-      );
-    } else if (item is OfferWithRealProductsValues) {
-      emit(
-        state.copyWith(
-          likes: List<AddressHeadersAbstractClass>.from(state.likes)
-            ..add(
-              OfferAddressHeadersEntity(
-                offerPartition: item.offerPartition.partitionId,
-                offerBrand: item.offerBrand.brandId!,
-                offerId: item.offerId,
-              ),
-            ),
-          likedItems: List<RealValuesAbstractClass>.from(state.likedItems)
-            ..add(item),
-        ),
-      );
-    }
+          ),
+        likedItems: List<ProductEntity>.from(state.likedItems)
+          ..add(item),
+      ),
+    );
 
     final Either<Failure, Unit> likeResult = await likeUseCase.call(
       userId: AppConstants.user!.id!,
-      item: item,
+      item: ProductAddressHeadersEntity(
+        productPartition: item.productPartition.partitionId,
+        productBrand: item.productBrand.brandId!,
+        productCategory: item.productCategory.categoryId,
+        productId: item.productId!,
+      ),
       cancelToken: likeCancelToken!,
     );
 
     return likeResult.fold((Failure failure) {
       if (failure is! ConflictFailure) {
-        if (item is ProductWithRealValues) {
-          emit(
-            state.copyWith(
-              likes: List<AddressHeadersAbstractClass>.from(state.likes)
-                ..removeWhere(
-                  (element) =>
-                      (element is ProductAddressHeadersEntity &&
-                          element.productId == item.productEntity.productId) ||
-                      (element is OfferAddressHeadersEntity &&
-                          element.offerId == item.productEntity.productId),
-                ),
-              likedItems: List<RealValuesAbstractClass>.from(state.likedItems)
-                ..removeWhere(
-                  (element) =>
-                      (element is ProductWithRealValues &&
-                          element.productEntity.productId ==
-                              item.productEntity.productId) ||
-                      (element is OfferWithRealProductsValues &&
-                          element.offerId == item.productEntity.productId),
-                ),
-            ),
-          );
-        } else if (item is OfferWithRealProductsValues) {
-          emit(
-            state.copyWith(
-              likes: List<AddressHeadersAbstractClass>.from(state.likes)
-                ..removeWhere(
-                  (element) =>
-                      (element is ProductAddressHeadersEntity &&
-                          element.productId == item.offerId) ||
-                      (element is OfferAddressHeadersEntity &&
-                          element.offerId == item.offerId),
-                ),
-              likedItems: List<RealValuesAbstractClass>.from(state.likedItems)
-                ..removeWhere(
-                  (element) =>
-                      (element is ProductWithRealValues &&
-                          element.productEntity.productId == item.offerId) ||
-                      (element is OfferWithRealProductsValues &&
-                          element.offerId == item.offerId),
-                ),
-            ),
-          );
-        }
+        emit(
+          state.copyWith(
+            likes: List<ProductAddressHeadersEntity>.from(state.likes)
+              ..removeWhere(
+                    (element) =>
+                (element.productId == item.productId),
+              ),
+            likedItems: List<ProductEntity>.from(state.likedItems)
+              ..removeWhere(
+                    (element) =>
+                (element.productId == item.productId),
+              ),
+          ),
+        );
         return showToast(text: failure.message, state: ToastStates.error);
       }
     }, (_) => unit);
   }
 
-  Future<void> unlike({required RealValuesAbstractClass item}) async {
+  Future<void> unlike({required ProductEntity item}) async {
     unlikeCancelToken = CancelToken();
 
-    if (item is ProductWithRealValues) {
-      emit(
-        state.copyWith(
-          likes: List<AddressHeadersAbstractClass>.from(state.likes)
-            ..removeWhere(
-              (element) =>
-                  (element is ProductAddressHeadersEntity &&
-                      element.productId == item.productEntity.productId) ||
-                  (element is OfferAddressHeadersEntity &&
-                      element.offerId == item.productEntity.productId),
-            ),
-          likedItems: List<RealValuesAbstractClass>.from(state.likedItems)
-            ..removeWhere(
-              (element) =>
-                  (element is ProductWithRealValues &&
-                      element.productEntity.productId ==
-                          item.productEntity.productId) ||
-                  (element is OfferWithRealProductsValues &&
-                      element.offerId == item.productEntity.productId),
-            ),
-        ),
-      );
-    } else if (item is OfferWithRealProductsValues) {
-      emit(
-        state.copyWith(
-          likes: List<AddressHeadersAbstractClass>.from(state.likes)
-            ..removeWhere(
-              (element) =>
-                  (element is ProductAddressHeadersEntity &&
-                      element.productId == item.offerId) ||
-                  (element is OfferAddressHeadersEntity &&
-                      element.offerId == item.offerId),
-            ),
-          likedItems: List<RealValuesAbstractClass>.from(state.likedItems)
-            ..removeWhere(
-              (element) =>
-                  (element is ProductWithRealValues &&
-                      element.productEntity.productId == item.offerId) ||
-                  (element is OfferWithRealProductsValues &&
-                      element.offerId == item.offerId),
-            ),
-        ),
-      );
-    }
+    emit(
+      state.copyWith(
+        likes: List<ProductAddressHeadersEntity>.from(state.likes)
+          ..removeWhere((element) => (element.productId == item.productId)),
+        likedItems: List<ProductEntity>.from(state.likedItems)
+          ..removeWhere((element) => (element.productId == item.productId)),
+      ),
+    );
 
     final Either<Failure, Unit> unlikeResult = await unlikeUseCase.call(
       userId: AppConstants.user!.id!,
-      item: item,
+      itemId: item.productId!,
       cancelToken: unlikeCancelToken!,
     );
 
     return unlikeResult.fold((Failure failure) {
-      if (item is ProductWithRealValues) {
-        emit(
-          state.copyWith(
-            likes: List<AddressHeadersAbstractClass>.from(state.likes)
-              ..add(
-                ProductAddressHeadersEntity(
-                  productPartition:
-                      item.productEntity.productPartition.partitionId,
-                  productBrand: item.productEntity.productBrand.brandId!,
-                  productCategory:
-                      item.productEntity.productCategory.categoryId,
-                  productId: item.productEntity.productId!,
-                ),
+      emit(
+        state.copyWith(
+          likes: List<ProductAddressHeadersEntity>.from(state.likes)
+            ..add(
+              ProductAddressHeadersEntity(
+                productPartition: item.productPartition.partitionId,
+                productBrand: item.productBrand.brandId!,
+                productCategory: item.productCategory.categoryId,
+                productId: item.productId!,
               ),
-            likedItems: List<RealValuesAbstractClass>.from(state.likedItems)
-              ..add(item),
-          ),
-        );
-      } else if (item is OfferWithRealProductsValues) {
-        emit(
-          state.copyWith(
-            likes: List<AddressHeadersAbstractClass>.from(state.likes)
-              ..add(
-                OfferAddressHeadersEntity(
-                  offerPartition: item.offerPartition.partitionId,
-                  offerBrand: item.offerBrand.brandId!,
-                  offerId: item.offerId,
-                ),
-              ),
-            likedItems: List<RealValuesAbstractClass>.from(state.likedItems)
-              ..add(item),
-          ),
-        );
-      }
+            ),
+          likedItems: List<ProductEntity>.from(state.likedItems)..add(item),
+        ),
+      );
       return showToast(text: failure.message, state: ToastStates.error);
     }, (_) => unit);
   }
 
-  bool likesContainProduct({required ProductWithRealValues product}) {
+  bool likesContainProduct({required ProductEntity product}) {
     bool isLiked = false;
     state.likes.map((like) {
-      if (like is ProductAddressHeadersEntity) {
-        if (like.productId == product.productEntity.productId) {
-          isLiked = true;
-        }
-      }
-    });
-    return isLiked;
-  }
-
-  bool likesContainOffer({required OfferWithRealProductsValues offer}) {
-    bool isLiked = false;
-    state.likes.map((like) {
-      if (like is OfferAddressHeadersEntity) {
-        if (like.offerId == offer.offerId) {
-          isLiked = true;
-        }
+      if (like.productId == product.productId) {
+        isLiked = true;
       }
     });
     return isLiked;
@@ -260,19 +143,12 @@ class AppCubit extends Cubit<AppStates>{
   void cleanFavoritesScreen() {
     final List<int> removedIndexes = [];
     for (int i = 0; i < state.likedItems.length; i++) {
-      final RealValuesAbstractClass item = state.likedItems[i];
-      if (item is ProductWithRealValues) {
-        if (!likesContainProduct(product: item)) {
-          removedIndexes.add(i);
-        }
-      } else if (item is OfferWithRealProductsValues) {
-        if (!likesContainOffer(offer: item)) {
-          removedIndexes.add(i);
-        }
+      final ProductEntity item = state.likedItems[i];
+      if (!likesContainProduct(product: item)) {
+        removedIndexes.add(i);
       }
     }
-    final List<RealValuesAbstractClass> likedItems =
-        List<RealValuesAbstractClass>.from(state.likedItems);
+    final List<ProductEntity> likedItems = List<ProductEntity>.from(state.likedItems);
     removedIndexes.map((index) {
       likedItems.removeAt(index);
     });

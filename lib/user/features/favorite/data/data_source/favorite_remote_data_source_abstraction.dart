@@ -5,7 +5,7 @@ import 'package:shopping/user/core/failures/failure.dart';
 abstract class FavoriteRemoteDataSourceAbstraction {
   Future<Either<Failure, Response>> deleteFakeLike({
     required String userId,
-    required String itemId,
+    required String productId,
     required CancelToken cancelToken,
   });
 }

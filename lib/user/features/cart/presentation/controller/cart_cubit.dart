@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
-import 'package:shopping/user/features/cart/domain/use_cases/get_cart_items_use_case.dart';
+import 'package:shopping/user/features/cart/domain/use_cases/get_cart_products_use_case.dart';
 import 'package:shopping/user/features/cart/domain/use_cases/remove_item_from_cart_use_case.dart';
 import 'package:shopping/user/features/cart/presentation/controller/cart_states.dart';
 
@@ -9,15 +9,15 @@ import '../../../../core/components/toast.dart';
 import '../../domain/entities/cart_item_with_real_values.dart';
 
 class CartCubit extends Cubit<CartStates> {
-  final GetCartItemsUseCase getCartItemsUseCase;
+  final GetCartProductsUseCase getCartProductsUseCase;
   final RemoveItemFromCartUseCase removeItemFromCartUseCase;
 
   CartCubit({
-    required this.getCartItemsUseCase,
+    required this.getCartProductsUseCase,
     required this.removeItemFromCartUseCase,
   }) : super(CartStates.initial());
 
-  CancelToken? getCartItemsCancelToken;
+  CancelToken? getCartProductsCancelToken;
   CancelToken? removeItemCancelToken;
 
   @override
@@ -28,25 +28,25 @@ class CartCubit extends Cubit<CartStates> {
 
   @override
   Future<void> close() {
-    getCartItemsCancelToken?.cancel();
+    getCartProductsCancelToken?.cancel();
     removeItemCancelToken?.cancel();
     return super.close();
   }
 
-  List cartItems = [];
+  List cartProducts = [];
 
   Future<void> start() async {
     emit(state.copyWith(startLoading: Loading()));
 
-    getCartItemsCancelToken?.cancel();
-    getCartItemsCancelToken = CancelToken();
+    getCartProductsCancelToken?.cancel();
+    getCartProductsCancelToken = CancelToken();
 
-    final gettingCartItems = await getCartItemsUseCase.call(
+    final gettingCartItems = await getCartProductsUseCase.call(
       userId: AppConstants.user!.id!,
-      cancelToken: getCartItemsCancelToken!,
+      cancelToken: getCartProductsCancelToken!,
     );
 
-    getCartItemsCancelToken!.cancel();
+    getCartProductsCancelToken!.cancel();
 
     if (gettingCartItems.isLeft()) {
       final failure = gettingCartItems.swap().getOrElse(
@@ -57,16 +57,11 @@ class CartCubit extends Cubit<CartStates> {
       );
     }
 
-    cartItems = gettingCartItems.getOrElse(() => throw Exception());
+    cartProducts = gettingCartItems.getOrElse(() => throw Exception());
 
     final Map<String, bool> isDeletingItemsMap = {
-      for (final CartItemWithRealValuesAbstractClass item in cartItems)
-        item is CartProductWithRealValues
-                ? item.cartProductEntity.cartItemId!
-                : (item as CartOfferWithRealProductValues)
-                      .cartOfferEntity
-                      .cartItemId!:
-            false,
+      for (final item in cartProducts.whereType<CartProductWithRealValues>())
+        item.cartProductEntity.cartProductId!: false,
     };
 
     emit(
@@ -104,13 +99,8 @@ class CartCubit extends Cubit<CartStates> {
         });
       return emit(state.copyWith(isDeletingItemsMap: temp));
     } else {
-      cartItems.removeWhere(
-        (item) => item is CartProductWithRealValues
-            ? item.cartProductEntity.cartItemId! == itemId
-            : (item as CartOfferWithRealProductValues)
-                      .cartOfferEntity
-                      .cartItemId! ==
-                  itemId,
+      cartProducts.removeWhere(
+            (item) => (item as CartProductWithRealValues).cartProductEntity.cartProductId! == itemId,
       );
       temp = Map<String, bool>.of(state.isDeletingItemsMap)..remove(itemId);
       emit(

@@ -1,10 +1,9 @@
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/features/item/data/models/offers_models/offer_address_headers_model.dart';
+import 'package:shopping/user/core/features/item/data/models/product_models/cart_product_model.dart';
 import 'package:shopping/user/core/features/item/data/models/product_models/product_address_headers_model.dart';
 import 'package:shopping/user/core/features/item/data/data_source/add_to_cart_remote_data_source_abstraction.dart';
-import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/cart_item.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
 
@@ -15,31 +14,18 @@ class AddToCartRemoteDataSourceImplementation
   const AddToCartRemoteDataSourceImplementation({required this.dioHelper});
 
   @override
-  Future<Either<Failure, Response>> addItemToCart({
+  Future<Either<Failure, Response>> addProductToCart({
     required String userId,
     required Map<String, dynamic> data,
-    required String cartItemId,
+    required String cartProductId,
     required CancelToken cancelToken,
   }) async {
     return await dioHelper.post(
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId/${ServerEndPoints.cartCollection}",
       accessToken: UserAccessToken(),
-      queryParameters: {"documentId": cartItemId},
+      queryParameters: {"documentId": cartProductId},
       data: data,
-      cancelToken: cancelToken,
-    );
-  }
-
-  @override
-  Future<Either<Failure, Response>> checkOfferExistence({
-    required OfferAddressHeadersModel offerAddressHeaders,
-    required CancelToken cancelToken,
-  }) async {
-    return dioHelper.get(
-      url:
-          "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/${offerAddressHeaders.offerPartition}/${ServerEndPoints.brandsCollection}/${offerAddressHeaders.offerBrand}/${ServerEndPoints.offersCollection}/${offerAddressHeaders.offerId}",
-      accessToken: UserAccessToken(),
       cancelToken: cancelToken,
     );
   }
@@ -58,7 +44,7 @@ class AddToCartRemoteDataSourceImplementation
   }
 
   @override
-  Future<Either<Failure, Response>> increaseCartItemQuantity({
+  Future<Either<Failure, Response>> increaseCartProductQuantity({
     required String cartId,
     required Map<String, dynamic> data,
     required String userId,
@@ -69,16 +55,16 @@ class AddToCartRemoteDataSourceImplementation
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId/${ServerEndPoints.cartCollection}/$cartId",
       data: data,
       accessToken: UserAccessToken(),
-      queryParameters: {"updateMask.fieldPaths": CartItem.itemQuantityEndPoint},
+      queryParameters: {"updateMask.fieldPaths": CartProductModel.productQuantityEndPoint},
       cancelToken: cancelToken,
     );
   }
 
   @override
-  Future<Either<Failure, Response>> checkCartItemExistence({
+  Future<Either<Failure, Response>> checkCartProductExistence({
     required String userId,
-    required String itemId,
-    required String itemFieldPath,
+    required String productId,
+    required String productFieldPath,
     required CancelToken cancelToken,
   }) async {
     return await dioHelper.post(
@@ -93,9 +79,9 @@ class AddToCartRemoteDataSourceImplementation
           ],
           "where": {
             "fieldFilter": {
-              "field": {"fieldPath": itemFieldPath},
+              "field": {"fieldPath": productFieldPath},
               "op": "EQUAL",
-              "value": {"stringValue": itemId},
+              "value": {"stringValue": productId},
             },
           },
           "limit": 1,

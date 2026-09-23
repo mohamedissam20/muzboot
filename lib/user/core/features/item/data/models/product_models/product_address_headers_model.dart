@@ -1,8 +1,8 @@
 import 'package:shopping/user/core/features/item/data/models/product_models/product_model.dart';
-import '../../../domain/entities/offer_entities/product_address_headers_entity.dart';
+import '../../../domain/entities/product_entities/product_address_headers_entity.dart';
 
 class ProductAddressHeadersModel extends ProductAddressHeadersEntity {
-  ProductAddressHeadersModel({
+  const ProductAddressHeadersModel({
     required super.productPartition,
     required super.productBrand,
     required super.productCategory,

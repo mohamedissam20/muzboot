@@ -1,8 +1,9 @@
+import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_entity.dart';
+
 import '../../../../core/utils/app_constants.dart';
-import '../../../../core/features/item/domain/entities/product_entities/product_with_real_values.dart';
 
 class ProductListAndLoadMoreEntity{
-  final List<ProductWithRealValues> products;
+  final List<ProductEntity> products;
   final LoadMoreButtonStatus loadMoreButtonStatus;
 
   const ProductListAndLoadMoreEntity({

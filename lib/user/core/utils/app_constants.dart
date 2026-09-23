@@ -8,7 +8,6 @@ import 'package:shopping/user/injection_container.dart' as user_di;
 import 'package:video_player/video_player.dart';
 
 import '../../features/cart/domain/entities/cart_item_with_real_values.dart';
-import '../features/item/domain/entities/offer_entities/offer_with_real_products_values.dart';
 
 class AppConstants {
   static double formFieldsAndButtonsHeight = 40.r;
@@ -26,120 +25,8 @@ class AppConstants {
   static Map<String,int> verifiedEmailTimes = {};
   static Map<String,int> verifiedPhoneTimes = {};
 
-  static const String isOfferCheckToHelpLikesAndCartAndSearchAndTopRated =
-      "is_offer";
-
   static String expiredText = "Expired";
   static String untilStocksLastText = "Until stocks last";
-
-  static String offerDateInlineCondition({required theOffer}) {
-    if (theOffer is OfferWithRealProductsValues) {
-      return theOffer.offerExpirationDate == null
-          ? untilStocksLastText
-          : (DateTime(
-                  theOffer.offerExpirationDate!.year,
-                  theOffer.offerExpirationDate!.month,
-                  theOffer.offerExpirationDate!.day,
-                  theOffer.offerExpirationDate!.hour,
-                  theOffer.offerExpirationDate!.minute,
-                  theOffer.offerExpirationDate!.second,
-                ).isBefore(DateTime.now()) ||
-                DateTime(
-                  theOffer.offerExpirationDate!.year,
-                  theOffer.offerExpirationDate!.month,
-                  theOffer.offerExpirationDate!.day,
-                  theOffer.offerExpirationDate!.hour,
-                  theOffer.offerExpirationDate!.minute,
-                  theOffer.offerExpirationDate!.second,
-                ).isAtSameMomentAs(DateTime.now()))
-          ? expiredText
-          : () {
-              final expirationDate = DateTime(
-                theOffer.offerExpirationDate!.year,
-                theOffer.offerExpirationDate!.month,
-                theOffer.offerExpirationDate!.day,
-                theOffer.offerExpirationDate!.hour,
-                theOffer.offerExpirationDate!.minute,
-                theOffer.offerExpirationDate!.second,
-              );
-              final duration = expirationDate.difference(DateTime.now());
-              return '${duration.inHours.toString().padLeft(2, '0')}:'
-                  '${(duration.inMinutes % 60).toString().padLeft(2, '0')}:'
-                  '${(duration.inSeconds % 60).toString().padLeft(2, '0')}';
-            }();
-    } else if (theOffer is CartOfferWithRealProductValues) {
-      return theOffer.offerWithRealProductsValues.offerExpirationDate == null
-          ? untilStocksLastText
-          : (DateTime(
-                  theOffer
-                      .offerWithRealProductsValues
-                      .offerExpirationDate!
-                      .year,
-                  theOffer
-                      .offerWithRealProductsValues
-                      .offerExpirationDate!
-                      .month,
-                  theOffer.offerWithRealProductsValues.offerExpirationDate!.day,
-                  theOffer
-                      .offerWithRealProductsValues
-                      .offerExpirationDate!
-                      .hour,
-                  theOffer
-                      .offerWithRealProductsValues
-                      .offerExpirationDate!
-                      .minute,
-                  theOffer
-                      .offerWithRealProductsValues
-                      .offerExpirationDate!
-                      .second,
-                ).isBefore(DateTime.now()) ||
-                DateTime(
-                  theOffer
-                      .offerWithRealProductsValues
-                      .offerExpirationDate!
-                      .year,
-                  theOffer
-                      .offerWithRealProductsValues
-                      .offerExpirationDate!
-                      .month,
-                  theOffer.offerWithRealProductsValues.offerExpirationDate!.day,
-                  theOffer
-                      .offerWithRealProductsValues
-                      .offerExpirationDate!
-                      .hour,
-                  theOffer
-                      .offerWithRealProductsValues
-                      .offerExpirationDate!
-                      .minute,
-                  theOffer
-                      .offerWithRealProductsValues
-                      .offerExpirationDate!
-                      .second,
-                ).isAtSameMomentAs(DateTime.now()))
-          ? expiredText
-          : () {
-              final expirationDate = DateTime(
-                theOffer.offerWithRealProductsValues.offerExpirationDate!.year,
-                theOffer.offerWithRealProductsValues.offerExpirationDate!.month,
-                theOffer.offerWithRealProductsValues.offerExpirationDate!.day,
-                theOffer.offerWithRealProductsValues.offerExpirationDate!.hour,
-                theOffer
-                    .offerWithRealProductsValues
-                    .offerExpirationDate!
-                    .minute,
-                theOffer
-                    .offerWithRealProductsValues
-                    .offerExpirationDate!
-                    .second,
-              );
-              final duration = expirationDate.difference(DateTime.now());
-              return '${duration.inHours.toString().padLeft(2, '0')}:'
-                  '${(duration.inMinutes % 60).toString().padLeft(2, '0')}:'
-                  '${(duration.inSeconds % 60).toString().padLeft(2, '0')}';
-            }();
-    }
-    return "";
-  }
 
   static late VideoPlayerController splashVideoController;
   static late Future<void> splashVideoInitializationFuture;

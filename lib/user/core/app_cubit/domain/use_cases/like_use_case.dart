@@ -1,9 +1,9 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/app_cubit/domain/repository_abstraction/like_and_dislike_repository_abstraction.dart';
+import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_address_headers_entity.dart';
 
 import '../../../failures/failure.dart';
-import '../../../features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
 
 class LikeUseCase {
   final LikeAndDislikeRepositoryAbstraction repositoryAbstraction;
@@ -11,7 +11,7 @@ class LikeUseCase {
 
   Future<Either<Failure, Unit>> call({
     required String userId,
-    required RealValuesAbstractClass item,
+    required ProductAddressHeadersEntity item,
     required CancelToken cancelToken,
   }) => repositoryAbstraction.like(
     userId: userId,

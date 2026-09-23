@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/failures/bad_response/bad_response_failures.dart';
+import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_address_headers_entity.dart';
 import 'package:shopping/user/features/authentication/register/domain/entities/login_or_sign_up_result_entity.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/login_without_document_use_case.dart';
 import 'package:shopping/user/features/authentication/register/presentation/controller/register_states.dart';
@@ -12,7 +13,6 @@ import '../../../../../core/utils/app_constants.dart';
 import '../../domain/use_cases/login_with_email_and_password_use_case.dart';
 import '../../../check_email_and_send_verification/presentation/email_form_field_with_verification_button/controller/email_form_field_with_verification_button_cubit.dart';
 import '../../../check_email_and_send_verification/presentation/email_form_field_with_verification_button/controller/email_form_field_with_verification_button_states.dart';
-import '../../../../../core/features/item/domain/entities/abstract_classes/address_headers_abstract_class.dart';
 import '../../../../../core/features/user_data/domain/entities/user_entity.dart';
 import '../../../../../core/text_form_fields/email/cubit/email_form_field_cubit.dart';
 import '../../../../../core/text_form_fields/password/cubit/password_form_field_cubit.dart';
@@ -184,7 +184,7 @@ class RegisterCubit extends Cubit<RegisterStates> {
         }
       },
       (UserEntity user) async {
-        final Either<Failure, List<AddressHeadersAbstractClass>>
+        final Either<Failure, List<ProductAddressHeadersEntity>>
         getLikesResult = await getLikes(
           loginOrSignUpResultEntity: loginOrSignUpResultEntity,
         );
@@ -192,7 +192,7 @@ class RegisterCubit extends Cubit<RegisterStates> {
           (Failure failure) {
             return Left(failure);
           },
-          (List<AddressHeadersAbstractClass> likes) {
+          (List<ProductAddressHeadersEntity> likes) {
             AppConstants.appCubit.emit(
               AppConstants.appCubit.state.copyWith(likes: likes),
             );
@@ -203,13 +203,13 @@ class RegisterCubit extends Cubit<RegisterStates> {
     );
   }
 
-  Future<Either<Failure, List<AddressHeadersAbstractClass>>> getLikes({
+  Future<Either<Failure, List<ProductAddressHeadersEntity>>> getLikes({
     required LoginOrSignUpResultEntity loginOrSignUpResultEntity,
   }) async {
     getLikesCancelToken?.cancel();
     getLikesCancelToken = CancelToken();
 
-    final Either<Failure, List<AddressHeadersAbstractClass>> getLikesResult =
+    final Either<Failure, List<ProductAddressHeadersEntity>> getLikesResult =
         await getLikesUseCase.call(
           accessToken: loginOrSignUpResultEntity.accessToken,
           userId: loginOrSignUpResultEntity.createdId,
@@ -220,7 +220,7 @@ class RegisterCubit extends Cubit<RegisterStates> {
       (Failure failure) {
         return Left(failure);
       },
-      (List<AddressHeadersAbstractClass> likes) async {
+      (List<ProductAddressHeadersEntity> likes) async {
         await AppConstants.secureStorageHelper.saveData(
           key: AppConstants.secureStorageHelper.refreshTokenEndPoint,
           value: loginOrSignUpResultEntity.refreshToken,

@@ -5,12 +5,11 @@ import 'package:dio/dio.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/cart_item.dart';
-import 'package:shopping/user/core/features/item/domain/entities/offer_entities/product_address_headers_entity.dart';
-import 'package:shopping/user/core/features/item/domain/use_cases/check_cart_item_existence_use_case.dart';
-import 'package:shopping/user/core/features/item/domain/use_cases/increase_cart_offer_quantity_use_case.dart';
+import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_address_headers_entity.dart';
+import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_entity.dart';
+import 'package:shopping/user/core/features/item/domain/use_cases/check_cart_product_existence_use_case.dart';
+import 'package:shopping/user/core/features/item/domain/use_cases/increase_cart_product_quantity_use_case.dart';
 import 'package:shopping/user/core/features/item/presentation/product/select_product_builder/controller/select_product_states.dart';
-import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 
 import '../../../../../../components/toast.dart';
@@ -21,14 +20,14 @@ import '../../../../domain/entities/review/reviews_entity.dart';
 
 class SelectProductCubit extends Cubit<SelectProductStates> {
   final AddProductToCartUseCase addProductToCartUseCase;
-  final CheckCartItemExistenceUseCase checkCartItemExistenceUseCase;
+  final CheckCartProductExistenceUseCase checkCartProductExistenceUseCase;
   final CheckProductExistenceUseCase checkProductExistenceUseCase;
-  final IncreaseCartItemQuantityUseCase increaseCartItemQuantityUseCase;
+  final IncreaseCartProductQuantityUseCase increaseCartProductQuantityUseCase;
   SelectProductCubit({
     required this.addProductToCartUseCase,
-    required this.checkCartItemExistenceUseCase,
+    required this.checkCartProductExistenceUseCase,
     required this.checkProductExistenceUseCase,
-    required this.increaseCartItemQuantityUseCase,
+    required this.increaseCartProductQuantityUseCase,
   }) : super(SelectProductStates.initial());
 
   static SelectProductCubit get(context) {
@@ -90,11 +89,11 @@ class SelectProductCubit extends Cubit<SelectProductStates> {
     }
   }
 
-  void decreaseCounter(ProductWithRealValues product) {
+  void decreaseCounter(ProductEntity product) {
     num totalSelectedAdditionsPrice = state.selectedAdditions.fold(
       0,
       (theSum, addition) =>
-          theSum + product.productEntity.productAdditions[addition],
+          theSum + product.productAdditions[addition],
     );
 
     emit(
@@ -102,16 +101,16 @@ class SelectProductCubit extends Cubit<SelectProductStates> {
         counter: state.counter - 1,
         productPrice:
             state.productPrice -
-            (product.productEntity.productPrice + totalSelectedAdditionsPrice),
+            (product.productPrice + totalSelectedAdditionsPrice),
       ),
     );
   }
 
-  void increaseCounter(ProductWithRealValues product) {
+  void increaseCounter(ProductEntity product) {
     num totalSelectedAdditionsPrice = state.selectedAdditions.fold(
       0,
       (theSum, addition) =>
-          theSum + product.productEntity.productAdditions[addition],
+          theSum + product.productAdditions[addition],
     );
 
     emit(
@@ -119,7 +118,7 @@ class SelectProductCubit extends Cubit<SelectProductStates> {
         counter: state.counter + 1,
         productPrice:
             state.productPrice +
-            (product.productEntity.productPrice + totalSelectedAdditionsPrice),
+            (product.productPrice + totalSelectedAdditionsPrice),
       ),
     );
   }
@@ -132,7 +131,7 @@ class SelectProductCubit extends Cubit<SelectProductStates> {
     emit(state.copyWith(isReviewsOpened: true));
   }
 
-  void getReviews(ProductWithRealValues product) async {
+  void getReviews(ProductEntity product) async {
     emit(state.copyWith(isReviewsOpened: true, isReviewsLoading: true));
 
     await Future.delayed(const Duration(seconds: 3));
@@ -145,12 +144,12 @@ class SelectProductCubit extends Cubit<SelectProductStates> {
     );
   }
 
-  void addButton(ProductWithRealValues product) async {
+  void addButton(ProductEntity product) async {
     Map<String, dynamic> finalSpecifies = {};
     for (String selectedSpecify in state.selectedSpecifies.keys.toList()) {
       finalSpecifies.addAll({
         selectedSpecify:
-            product.productEntity.productSpecifies[selectedSpecify][state
+            product.productSpecifies[selectedSpecify][state
                 .selectedSpecifies[selectedSpecify]],
       });
     }
@@ -159,7 +158,7 @@ class SelectProductCubit extends Cubit<SelectProductStates> {
     for (String selectedAddition in state.selectedAdditions) {
       finalAdditions.addAll({
         selectedAddition:
-            product.productEntity.productAdditions[selectedAddition],
+            product.productAdditions[selectedAddition],
       });
     }
 
@@ -171,10 +170,10 @@ class SelectProductCubit extends Cubit<SelectProductStates> {
     final Either<Failure, bool> checkProductExistence =
         await checkProductExistenceUseCase.call(
           productAddressHeaders: ProductAddressHeadersEntity(
-            productPartition: product.productEntity.productPartition.partitionId,
-            productBrand: product.productEntity.productBrand.brandId!,
-            productCategory: product.productEntity.productCategory.categoryId,
-            productId: product.productEntity.productId!,
+            productPartition: product.productPartition.partitionId,
+            productBrand: product.productBrand.brandId!,
+            productCategory: product.productCategory.categoryId,
+            productId: product.productId!,
           ),
           cancelToken: checkProductExistenceCancelToken!,
         );
@@ -198,11 +197,10 @@ class SelectProductCubit extends Cubit<SelectProductStates> {
     checkCartProductExistenceCancelToken?.cancel();
     checkCartProductExistenceCancelToken = CancelToken();
 
-    final Either<Failure, CartItem?> checkCartProductExistence =
-        await checkCartItemExistenceUseCase.call(
+    final Either<Failure, CartProductEntity?> checkCartProductExistence =
+        await checkCartProductExistenceUseCase.call(
           userId: AppConstants.user!.id!,
-          itemId: product.productEntity.productId!,
-          isOffer: false,
+          productId: product.productId!,
           cancelToken: checkCartProductExistenceCancelToken!,
         );
 
@@ -213,8 +211,7 @@ class SelectProductCubit extends Cubit<SelectProductStates> {
       showToast(text: failure.message, state: ToastStates.error);
       return emit(state.copyWith(startLoading: false));
     } else {
-      final CartProductEntity? cartProduct =
-          checkCartProductExistence.getOrElse(() => null) as CartProductEntity?;
+      final CartProductEntity? cartProduct = checkCartProductExistence.getOrElse(() => null);
 
       if (cartProduct != null) {
         final bool theSameProduct = isSameProduct(
@@ -225,9 +222,9 @@ class SelectProductCubit extends Cubit<SelectProductStates> {
         );
 
         if (theSameProduct) {
-          final int totalQuantity = cartProduct.itemQuantity + state.counter;
-          if (product.productEntity.productMaxPieces != null &&
-              totalQuantity > product.productEntity.productMaxPieces!) {
+          final int totalQuantity = cartProduct.productQuantity + state.counter;
+          if (product.productMaxPieces != null &&
+              totalQuantity > product.productMaxPieces!) {
             showToast(
               text: "Sorry, You have exceeded the limit",
               state: ToastStates.error,
@@ -238,8 +235,8 @@ class SelectProductCubit extends Cubit<SelectProductStates> {
             increaseCartProductQuantityCancelToken = CancelToken();
 
             final Either<Failure, Unit> increaseCartProductQuantityResult =
-                await increaseCartItemQuantityUseCase.call(
-                  cartId: cartProduct.cartItemId!,
+                await increaseCartProductQuantityUseCase.call(
+                  cartId: cartProduct.cartProductId!,
                   totalQuantity: totalQuantity,
                   userId: AppConstants.user!.id!,
                   cancelToken: increaseCartProductQuantityCancelToken!,
@@ -278,12 +275,12 @@ class SelectProductCubit extends Cubit<SelectProductStates> {
   }
 
   bool isSameProduct({
-    required ProductWithRealValues product,
+    required ProductEntity product,
     required CartProductEntity cartProduct,
     required Map<String, dynamic> productSpecifies,
     required Map<String, dynamic> productAdditions,
   }) {
-    if (cartProduct.itemNotes !=
+    if (cartProduct.productNotes !=
         (notesController.text.trim().isNotEmpty
             ? notesController.text.trim()
             : null)) {
@@ -304,7 +301,7 @@ class SelectProductCubit extends Cubit<SelectProductStates> {
   }
 
   Future<Either<Failure, Unit>> addProductToCart({
-    required ProductWithRealValues product,
+    required ProductEntity product,
     required Map<String, dynamic> productSpecifies,
     required Map<String, dynamic> productAdditions,
   }) async {
@@ -312,25 +309,25 @@ class SelectProductCubit extends Cubit<SelectProductStates> {
       userId: AppConstants.user!.id!,
       cartProductEntity: CartProductEntity(
         productAddressHeaders: ProductAddressHeadersEntity(
-          productPartition: product.productEntity.productPartition.partitionId,
-          productBrand: product.productEntity.productBrand.brandId!,
-          productCategory: product.productEntity.productCategory.categoryId,
-          productId: product.productEntity.productId!,
+          productPartition: product.productPartition.partitionId,
+          productBrand: product.productBrand.brandId!,
+          productCategory: product.productCategory.categoryId,
+          productId: product.productId!,
         ),
         productSpecifies: productSpecifies,
         productAdditions: productAdditions,
-        itemQuantity: state.counter,
-        itemNotes: notesController.text.trim().isNotEmpty
+        productQuantity: state.counter,
+        productNotes: notesController.text.trim().isNotEmpty
             ? notesController.text.trim()
             : null,
-        cartItemId: null,
+        cartProductId: null,
       ),
       cancelToken: addProductToCartCancelToken!,
     );
   }
 
   Future<void> finishAddProductToCart({
-    required ProductWithRealValues product,
+    required ProductEntity product,
     required Map<String, dynamic> productSpecifies,
     required Map<String, dynamic> productAdditions,
   }) async {

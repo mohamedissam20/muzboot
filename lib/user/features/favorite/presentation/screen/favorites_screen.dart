@@ -8,18 +8,15 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/user/core/app_cubit/controller/app_cubit.dart';
 import 'package:shopping/user/core/app_cubit/controller/app_states.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
-import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_with_real_products_values.dart';
-import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
+import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_entity.dart';
 import 'package:shopping/user/features/favorite/presentation/controller/favorite_states.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
-import 'package:shopping/user/core/features/item/presentation/offer/offer_builder/offer_builder.dart';
 
 import '../../../../core/utils/color_manager.dart';
 import '../../../../core/utils/text_styles.dart';
 import '../../../../core/utils/app_constants.dart';
 import '../../../../core/features/item/presentation/product/product_builder/product_builder.dart';
 import '../../../../core/router/routes.dart';
-import '../../../../core/features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
 import '../controller/favorite_cubit.dart';
 
 class FavoritesScreen extends StatelessWidget {
@@ -63,12 +60,12 @@ class FavoritesScreen extends StatelessWidget {
                   ),
                 ],
               ),
-              fallback: (_) => BlocSelector<AppCubit, AppStates, List<RealValuesAbstractClass>>(
+              fallback: (_) => BlocSelector<AppCubit, AppStates, List<ProductEntity>>(
                 selector: (AppStates state) => state.likedItems,
                 builder:
                     (
                       BuildContext listContext,
-                      List<RealValuesAbstractClass> likedItems,
+                      List<ProductEntity> likedItems,
                     ) {
                       return ConditionalBuilder(
                         condition: likedItems.isNotEmpty,
@@ -94,28 +91,11 @@ class FavoritesScreen extends StatelessWidget {
                                         BuildContext productBuilderContext,
                                         int index,
                                       ) {
-                                        if (likedItems[index]
-                                            is ProductWithRealValues) {
-                                          final ProductWithRealValues product =
-                                              likedItems[index]
-                                                  as ProductWithRealValues;
-                                          return ProductBuilder(
-                                            product: product,
-                                            isUserScreen: true,
-                                          );
-                                        } else if (likedItems[index]
-                                            is OfferWithRealProductsValues) {
-                                          final OfferWithRealProductsValues
-                                          offer =
-                                              likedItems[index]
-                                                  as OfferWithRealProductsValues;
-                                          return OfferBuilder(
-                                            offer: offer,
-                                            isUserScreen: true,
-                                          );
-                                        } else {
-                                          return SizedBox.shrink();
-                                        }
+                                        final ProductEntity product = likedItems[index] ;
+                                        return ProductBuilder(
+                                          product: product,
+                                          isUserScreen: true,
+                                        );
                                       },
                                   physics: NeverScrollableScrollPhysics(),
                                   itemCount: likedItems.length,

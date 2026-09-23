@@ -2,16 +2,9 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/custom_failures/custom_failures.dart';
-import 'package:shopping/user/core/failures/error_mapper.dart';
-import 'package:shopping/user/core/features/item/data/models/offers_models/offer_address_headers_model.dart';
 import 'package:shopping/user/core/features/item/data/models/product_models/product_address_headers_model.dart';
-import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
-import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_address_headers_entity.dart';
-import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_with_real_products_values.dart';
-import 'package:shopping/user/core/features/item/domain/entities/offer_entities/product_address_headers_entity.dart';
-import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
+import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_entity.dart';
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
-import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/utils/firestore_mapper.dart';
 import 'package:shopping/user/features/home/data/models/banner_model.dart';
 import 'package:shopping/user/features/home/data/models/partition_model.dart';
@@ -51,40 +44,35 @@ class HomeRepositoryImplementation implements HomeRepositoryAbstraction {
         return BannerModel.fromJson(normalMapValues);
       }).toList();
 
-      final List<Either<Failure, OfferWithRealProductsValues>> offersResult =
+      final List<Either<Failure, ProductEntity>> productsResult =
           await Future.wait(
             initialBanners.map((doc) async {
-              return await sharedRepositoryImplementationMethods.fetchOffer(
-                partition: doc.bannerOffer.offerPartition,
-                brand: doc.bannerOffer.offerBrand,
-                offerId: doc.bannerOffer.offerId,
+              return await sharedRepositoryImplementationMethods.fetchProduct(
+                partition: doc.bannerProduct.productPartition,
+                brand: doc.bannerProduct.productBrand,
+                productId: doc.bannerProduct.productId,
+                category: doc.bannerProduct.productCategory,
                 cancelToken: cancelToken,
               );
             }).toList(),
           );
 
-      final List<OfferWithRealProductsValues> offerItems = [];
-      final List<FetchOfferFailure> offerFailures = [];
+      final List<ProductEntity> finalProducts = [];
+      final List<FetchProductFailure> finalProductFailures = [];
 
-      for (final element in offersResult) {
+      for (final element in productsResult) {
         if (element.isRight()) {
-          final OfferWithRealProductsValues offerItem = element.getOrElse(
-            () => throw Exception(),
-          );
-          offerItems.add(offerItem);
-        } else if (element.isLeft()) {
-          final Failure failure = element.swap().getOrElse(
-            () => throw Exception(),
-          );
-          if (failure is FetchOfferFailure) {
-            offerFailures.add(failure);
-          } else {
-            return Left(failure);
+          final res = element.getOrElse(() => throw Exception());
+          finalProducts.add(res);
+        } else {
+          final failure = element.swap().getOrElse(() => throw Exception());
+          if (failure is FetchProductFailure) {
+            finalProductFailures.add(failure);
           }
         }
       }
 
-      final List all = [...offerItems, ...offerFailures];
+      final List all = [...finalProducts, ...finalProductFailures];
 
       return Right(all);
     });
@@ -138,74 +126,41 @@ class HomeRepositoryImplementation implements HomeRepositoryAbstraction {
           (String k, v) =>
               MapEntry(k.toString(), FirestoreMapper.fromFirestoreValue(v)),
         );
-        if (normalMapValues[AppConstants
-                .isOfferCheckToHelpLikesAndCartAndSearchAndTopRated] ==
-            true) {
-          return OfferAddressHeadersModel.fromJson(normalMapValues);
-        }
         return ProductAddressHeadersModel.fromJson(normalMapValues);
       }).toList();
 
-      final List<Either<Failure, RealValuesAbstractClass>> realTopRatedItems =
+      final List<Either<Failure, ProductEntity>> realTopRatedItems =
           await Future.wait(
             headersList.map((header) async {
-              if (header is ProductAddressHeadersEntity) {
-                final product = await sharedRepositoryImplementationMethods
-                    .fetchProduct(
-                      partition: header.productPartition,
-                      brand: header.productBrand,
-                      category: header.productCategory,
-                      productId: header.productId,
-                      cancelToken: cancelToken,
-                    );
+              final product = await sharedRepositoryImplementationMethods
+                  .fetchProduct(
+                partition: header.productPartition,
+                brand: header.productBrand,
+                category: header.productCategory,
+                productId: header.productId,
+                cancelToken: cancelToken,
+              );
 
-                return product.fold(
-                  (failure) =>
-                      Left(FetchProductFailure(productId: header.productId)),
-                  (product) =>
-                      Right(ProductWithRealValues(productEntity: product)),
-                );
-              }
-              if (header is OfferAddressHeadersEntity) {
-                final offerResult = await sharedRepositoryImplementationMethods
-                    .fetchOffer(
-                      partition: header.offerPartition,
-                      brand: header.offerBrand,
-                      offerId: header.offerId,
-                      cancelToken: cancelToken,
-                    );
-
-                return offerResult.fold(
-                  (failure) => Left(failure),
-                  (offer) => Right(offer),
-                );
-              } else {
-                return Left(
-                  ArgumentErrorFailure(rawError: null,stackTrace: null),
-                );
-              }
+              return product.fold(
+                    (failure) =>
+                    Left(FetchProductFailure(productId: header.productId)),
+                    (product) =>
+                    Right(product),
+              );
             }),
           );
 
-      final List<ProductWithRealValues> finalProducts = [];
+      final List<ProductEntity> finalProducts = [];
       final List<FetchProductFailure> finalProductFailures = [];
-      final List<OfferWithRealProductsValues> finalOffers = [];
-      final List<FetchOfferFailure> finalOfferFailures = [];
 
       for (final element in realTopRatedItems) {
         if (element.isRight()) {
           final res = element.getOrElse(() => throw Exception());
-          if (res is ProductWithRealValues) {
             finalProducts.add(res);
-          } else if (res is OfferWithRealProductsValues) {
-            finalOffers.add(res);
-          }
         } else {
           final failure = element.swap().getOrElse(() => throw Exception());
           if (failure is FetchProductFailure) {
             finalProductFailures.add(failure);
-          } else if (failure is FetchOfferFailure) {
-            finalOfferFailures.add(failure);
           } else {
             return Left(failure);
           }
@@ -214,9 +169,7 @@ class HomeRepositoryImplementation implements HomeRepositoryAbstraction {
 
       final List all = [
         ...finalProducts,
-        ...finalOffers,
         ...finalProductFailures,
-        ...finalOfferFailures,
       ];
 
       return Right(all);

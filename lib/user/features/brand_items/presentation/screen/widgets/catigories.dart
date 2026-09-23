@@ -25,69 +25,6 @@ class Categories extends StatelessWidget {
               child: Row(
                 children: [
                   SizedBox(width: 8.r),
-                  GestureDetector(
-                    onTap: () {
-                      cubit.selectCategory(
-                        partitionId: itemsScreenParametersEntity.partitionId,
-                        brandId: itemsScreenParametersEntity.brandEntity.brandId!,
-                        categoryId: cubit.offersString,
-                      );
-                    },
-                    child: BlocSelector<BrandItemsCubit, BrandItemsStates, bool>(
-                      selector: (BrandItemsStates state) =>
-                          state.selectedCategory == cubit.offersString,
-                      builder:
-                          (
-                            BuildContext offerCategoryContext,
-                            bool isOfferCategorySelected,
-                          ) {
-                            return AnimatedContainer(
-                              duration: Duration(milliseconds: 300),
-                              height: 50.r,
-                              decoration: BoxDecoration(
-                                color: isOfferCategorySelected
-                                    ? ColorManager.appMainColor(
-                                        context: offerCategoryContext,
-                                      )
-                                    : ColorManager.appMainColorReverse(
-                                        context: offerCategoryContext,
-                                      ),
-                                borderRadius: BorderRadius.circular(25.r),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.05),
-                                    blurRadius: 6.r,
-                                    offset: Offset(0, 3.r),
-                                  ),
-                                ],
-                              ),
-                              clipBehavior: Clip.antiAliasWithSaveLayer,
-                              padding: EdgeInsets.all(8.0.r),
-                              child: Center(
-                                child: Text(
-                                  "Offers",
-                                  style:
-                                      TextStyles.font20Regular(
-                                        context: offerCategoryContext,
-                                      ).copyWith(
-                                        color: isOfferCategorySelected
-                                            ? ColorManager.themeSameColor(
-                                                context: offerCategoryContext,
-                                              )
-                                            : ColorManager.themeReverseColor(
-                                                context: offerCategoryContext,
-                                              ),
-                                        fontWeight: isOfferCategorySelected
-                                            ? FontWeight.bold
-                                            : FontWeight.normal,
-                                      ),
-                                ),
-                              ),
-                            );
-                          },
-                    ),
-                  ),
-                  SizedBox(width: 8.r),
                   ListView.separated(
                     shrinkWrap: true,
                     physics: const BouncingScrollPhysics(),

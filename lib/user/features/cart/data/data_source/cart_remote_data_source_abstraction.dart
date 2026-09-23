@@ -3,7 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 
 abstract class CartRemoteDataSourceAbstraction {
-  Future<Either<Failure, Response>> getCartItems({
+  Future<Either<Failure, Response>> getCartProducts({
     required String userId,
     required CancelToken cancelToken,
   });

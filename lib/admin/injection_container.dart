@@ -10,7 +10,6 @@ import 'package:shopping/admin/features/add_product/domain/use_cases/submit_prod
 import 'package:shopping/admin/features/add_product/presentation/controller/add_product_cubit.dart';
 import 'package:shopping/admin/features/create_brand/domain/use_cases/create_brand_use_case.dart';
 import 'package:shopping/admin/features/create_brand/presentation/controller/create_brand_cubit.dart';
-import 'package:shopping/admin/features/submit_offer/data/data_source/submit_offer_remote_data_source_implementation.dart';
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
 import 'package:shopping/user/features/authentication/register/data/data_source/login_with_email_and_password_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/authentication/register/data/repository_implementation/login_with_email_and_password_repo_implementation.dart';
@@ -18,14 +17,12 @@ import 'package:shopping/user/features/authentication/register/domain/repository
 import 'package:shopping/user/features/authentication/register/domain/use_cases/login_with_email_and_password_use_case.dart';
 
 import 'package:shopping/user/features/brand_items/domain/use_cases/get_category_use_case.dart';
-import 'package:shopping/user/features/brand_items/domain/use_cases/load_more_brand_offers_use_case.dart';
 import 'package:shopping/user/features/brand_items/domain/use_cases/load_more_category_products_use_case.dart';
-import 'package:shopping/user/core/features/searched_products_and_offers/data/data_source/get_searched_products_and_offers_remote_data_source_abstraction.dart';
-import 'package:shopping/user/core/features/searched_products_and_offers/data/repository_implementation/get_searched_products_and_offers_repo_implementation.dart';
-import 'package:shopping/user/core/features/searched_products_and_offers/domain/repository_abstraction/get_searched_products_and_offers_repo_abstraction.dart';
-import 'package:shopping/user/core/features/searched_products_and_offers/domain/use_cases/get_searched_products_and_offers_use_case.dart';
+import 'package:shopping/user/core/features/search_products/data/data_source/get_searched_products_remote_data_source_abstraction.dart';
+import 'package:shopping/user/core/features/search_products/data/repository_implementation/get_searched_products_repo_implementation.dart';
+import 'package:shopping/user/core/features/search_products/domain/repository_abstraction/get_searched_products_repo_abstraction.dart';
+import 'package:shopping/user/core/features/search_products/domain/use_case/get_searched_products_use_case.dart';
 import 'package:shopping/shared/network_services/create_brand_helper.dart';
-import 'package:shopping/shared/network_services/submit_offer_helper.dart';
 import 'package:shopping/shared/network_services/submit_product_helper.dart';
 import 'package:shopping/user/core/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/email/cubit/email_form_field_cubit.dart';
@@ -67,17 +64,11 @@ import '../user/core/text_form_fields/phone_form_field/cubit/phone_form_field_cu
 import '../user/features/brand_items/data/data_source/brand_items_remote_data_source_abstraction.dart';
 import '../user/features/brand_items/data/repository_implementation/brand_items_repository_implementation.dart';
 import '../user/features/brand_items/domain/repository_abstraction/brand_items_repository_abstraction.dart';
-import 'features/add_offer/controller/add_offer_cubit.dart';
 import 'features/add_product/data/data_source/add_product_remote_data_source_abstraction.dart';
 import 'features/create_brand/data/data_source/create_brand_remote_data_source_abstraction.dart';
 import 'features/create_brand/data/data_source/create_brand_remote_data_source_implementation.dart';
 import 'features/create_brand/data/repository_implementation/create_brand_repository_implementation.dart';
 import 'features/create_brand/domain/repository_abstraction/create_brand_repository_abstraction.dart';
-import 'features/submit_offer/data/data_source/submit_offer_remote_data_source_abstraction.dart';
-import 'features/submit_offer/data/repository_implementation/submit_offer_repository_implementation.dart';
-import 'features/submit_offer/domain/repository_abstraction/submit_offer_repository_abstraction.dart';
-import 'features/submit_offer/domain/use_cases/submit_offer_use_case.dart';
-import 'features/submit_offer/presentation/controller/submit_offer_cubit.dart';
 import 'features/set_delivery_zones/controller/set_delivery_zones_cubit.dart';
 
 final GetIt sl = GetIt.instance;
@@ -275,11 +266,11 @@ Future<void> init() async {
     ),
   );
 
-  sl.registerLazySingleton<LoadMoreBrandOffersUseCase>(
-    () => LoadMoreBrandOffersUseCase(
-      repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>(),
-    ),
-  );
+  // sl.registerLazySingleton<LoadMoreBrandOffersUseCase>(
+  //   () => LoadMoreBrandOffersUseCase(
+  //     repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>(),
+  //   ),
+  // );
 
   sl.registerLazySingleton<BrandItemsRepositoryAbstraction>(
     () => BrandItemsRepositoryImplementation(
@@ -302,16 +293,16 @@ Future<void> init() async {
 
   /// GET SEARCHED PRODUCTS ADN OFFERS
 
-  sl.registerLazySingleton<GetSearchedProductsAndOffersUseCase>(
-    () => GetSearchedProductsAndOffersUseCase(
-      repositoryAbstraction: sl<GetSearchedProductsAndOffersRepoAbstraction>(),
+  sl.registerLazySingleton<GetSearchedProductsUseCase>(
+    () => GetSearchedProductsUseCase(
+      repositoryAbstraction: sl<GetSearchedProductsRepoAbstraction>(),
     ),
   );
 
-  sl.registerLazySingleton<GetSearchedProductsAndOffersRepoAbstraction>(
-    () => GetSearchedProductsAndOffersRepoImplementation(
+  sl.registerLazySingleton<GetSearchedProductsRepoAbstraction>(
+    () => GetSearchedProductsRepoImplementation(
       remoteDataSourceAbstraction:
-          sl<GetSearchedProductsAndOffersRemoteDataSourceAbstraction>(),
+          sl<GetSearchedProductsRemoteDataSourceAbstraction>(),
       sharedRepositoryImplementationMethods:
           sl<SharedRepositoryImplementationMethods>(),
     ),
@@ -480,32 +471,6 @@ Future<void> init() async {
 
   /// 2- Submit Offer
 
-  // Bloc
-  sl.registerFactory<SubmitOfferCubit>(
-    () => SubmitOfferCubit(submitOfferUseCase: sl<SubmitOfferUseCase>()),
-  );
-
-  // UseCases
-
-  sl.registerLazySingleton<SubmitOfferUseCase>(
-    () => SubmitOfferUseCase(
-      repositoryAbstraction: sl<SubmitOfferRepositoryAbstraction>(),
-    ),
-  );
-
-  // Repository
-  sl.registerLazySingleton<SubmitOfferRepositoryAbstraction>(
-    () => SubmitOfferRepositoryImplementation(
-      remoteDataSourceAbstraction: sl<SubmitOfferRemoteDataSourceAbstraction>(),
-    ),
-  );
-
-  // DataSources
-  sl.registerLazySingleton<SubmitOfferRemoteDataSourceAbstraction>(
-    () => SubmitOfferRemoteDataSourceImplementation(
-      submitOfferHelper: sl<SubmitOfferHelper>(),
-    ),
-  );
 
   // Helper
   // sl.registerLazySingleton<SubmitOfferHelper>(

@@ -76,7 +76,7 @@ class CategoryProductsListAndLoadMoreButton extends StatelessWidget {
                       edgeOffset: cubit.floatingHeaderHeight,
                       indicatorBuilder: refreshIndicatorBuilder(),
                       onRefresh: ()async{
-                        cubit.getCategoryProductsOrBrandOffers(
+                        cubit.getCategoryProducts(
                           partitionId: itemsScreenParametersEntity.partitionId,
                           brandId: itemsScreenParametersEntity.brandEntity.brandId!,
                           categoryId: categoryId,

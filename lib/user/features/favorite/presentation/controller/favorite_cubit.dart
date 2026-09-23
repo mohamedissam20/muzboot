@@ -2,16 +2,13 @@ import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/core/failures/bad_response/bad_response_failures.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/address_headers_abstract_class.dart';
-import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
+import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_entity.dart';
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/favorite/domain/use_cases/delete_fake_like_use_case.dart';
 
 import '../../../../core/failures/network_failures/network_failures.dart';
-import '../../../../core/features/item/domain/entities/offer_entities/offer_address_headers_entity.dart';
-import '../../../../core/features/item/domain/entities/offer_entities/product_address_headers_entity.dart';
-import '../../../../core/features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
+import '../../../../core/features/item/domain/entities/product_entities/product_address_headers_entity.dart';
 import 'favorite_states.dart';
 
 class FavoriteCubit extends Cubit<FavoriteStates> {
@@ -23,7 +20,6 @@ class FavoriteCubit extends Cubit<FavoriteStates> {
   }) : super(FavoriteStates.initial());
 
   CancelToken? getProductCancelToken;
-  CancelToken? getOfferCancelToken;
   CancelToken? deleteFakeLikeCancelToken;
 
   @override
@@ -35,7 +31,6 @@ class FavoriteCubit extends Cubit<FavoriteStates> {
   @override
   Future<void> close() {
     getProductCancelToken?.cancel();
-    getOfferCancelToken?.cancel();
     deleteFakeLikeCancelToken?.cancel();
     return super.close();
   }
@@ -56,7 +51,7 @@ class FavoriteCubit extends Cubit<FavoriteStates> {
   }
 
   int _fetchCount({
-    required List<AddressHeadersAbstractClass> list,
+    required List<ProductAddressHeadersEntity> list,
     int wantedCount = 10,
     required int? likedItemOperatingListLengthOrNull,
   }) {
@@ -91,11 +86,11 @@ class FavoriteCubit extends Cubit<FavoriteStates> {
 
     bool? show;
     Failure? anyFailure;
-    final List<AddressHeadersAbstractClass> likes =
+    final List<ProductAddressHeadersEntity> likes =
         AppConstants.appCubit.state.likes;
 
-    List<RealValuesAbstractClass> operatingList = isLoadMore
-        ? List<RealValuesAbstractClass>.from(
+    List<ProductEntity> operatingList = isLoadMore
+        ? List<ProductEntity>.from(
             AppConstants.appCubit.state.likedItems,
           )
         : [];
@@ -119,67 +114,33 @@ class FavoriteCubit extends Cubit<FavoriteStates> {
 
         final likedItem = likes[currentIndex];
 
-        if (likedItem is OfferAddressHeadersEntity) {
-          getOfferCancelToken?.cancel();
-          getOfferCancelToken = CancelToken();
-          final result = await sharedMethods.fetchOffer(
-            partition: likedItem.offerPartition,
-            brand: likedItem.offerBrand,
-            offerId: likedItem.offerId,
-            cancelToken: getOfferCancelToken!,
-          );
+        final productItem = likedItem;
+        getProductCancelToken?.cancel();
+        getProductCancelToken = CancelToken();
 
-          await result.fold(
-            (failure) async => await _onFetchFailure(
-              isLoadMore: isLoadMore,
-              failure: failure,
-              item: likedItem,
-              currentIndex: currentIndex,
-              onFakeLike: () {
-                fakeLikes.add(currentIndex);
-                fake++;
-                x++;
-              },
-              onAnyFailure: (f) => anyFailure = f,
-            ),
-            (offer) async => operatingList.add(offer),
-          );
-        } else {
-          final productItem = likedItem as ProductAddressHeadersEntity;
-          getProductCancelToken?.cancel();
-          getProductCancelToken = CancelToken();
+        final result = await sharedMethods.fetchProduct(
+          partition: productItem.productPartition,
+          brand: productItem.productBrand,
+          category: productItem.productCategory,
+          productId: productItem.productId,
+          cancelToken: getProductCancelToken!,
+        );
 
-          print(productItem.productPartition);
-          print(productItem.productBrand);
-          print(productItem.productCategory);
-          print(productItem.productId);
-
-          final result = await sharedMethods.fetchProduct(
-            partition: productItem.productPartition,
-            brand: productItem.productBrand,
-            category: productItem.productCategory,
-            productId: productItem.productId,
-            cancelToken: getProductCancelToken!,
-          );
-
-          await result.fold(
-            (failure) async => await _onFetchFailure(
-              isLoadMore: isLoadMore,
-              failure: failure,
-              item: productItem,
-              currentIndex: currentIndex,
-              onFakeLike: () {
-                fakeLikes.add(currentIndex);
-                fake++;
-                x++;
-              },
-              onAnyFailure: (f) => anyFailure = f,
-            ),
-            (product) async => operatingList.add(
-              ProductWithRealValues(productEntity: product),
-            ),
-          );
-        }
+        await result.fold(
+              (failure) async => await _onFetchFailure(
+            isLoadMore: isLoadMore,
+            failure: failure,
+            item: productItem,
+            currentIndex: currentIndex,
+            onFakeLike: () {
+              fakeLikes.add(currentIndex);
+              fake++;
+              x++;
+            },
+            onAnyFailure: (f) => anyFailure = f,
+          ),
+              (product) async => operatingList.add(product),
+        );
 
         if (anyFailure != null) break;
 

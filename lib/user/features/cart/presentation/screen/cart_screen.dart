@@ -8,8 +8,7 @@ import 'package:shopping/user/core/components/after_loading_custom_widget.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
 import 'package:shopping/user/features/cart/presentation/controller/cart_cubit.dart';
 import 'package:shopping/user/features/cart/presentation/controller/cart_states.dart';
-import 'package:shopping/user/features/cart/presentation/screen/widgets/cart_offer_builder/cart_offer_builder.dart';
-import 'package:shopping/user/features/cart/presentation/screen/widgets/cart_product_builder/cart_product_builder.dart';
+import 'package:shopping/user/features/cart/presentation/screen/widgets/cart_product_builder.dart';
 
 import '../../../../core/utils/color_manager.dart';
 import '../../domain/entities/cart_item_with_real_values.dart';
@@ -40,7 +39,7 @@ class CartScreen extends StatelessWidget {
         refreshFunction: cubit.start,
         builder: (BuildContext pageContext) {
           return ConditionalBuilder(
-            condition: cubit.cartItems.isNotEmpty,
+            condition: cubit.cartProducts.isNotEmpty,
             builder: (_) => Padding(
               padding: EdgeInsetsDirectional.symmetric(horizontal: 8.r),
               child: RefreshIndicator(
@@ -58,25 +57,15 @@ class CartScreen extends StatelessWidget {
                                 shrinkWrap: true,
                                 physics: NeverScrollableScrollPhysics(),
                                 itemBuilder: (_, index) {
-                                  final CartItemWithRealValuesAbstractClass
-                                  cartItem = cubit.cartItems[index];
-                                  if (cartItem
-                                      is CartOfferWithRealProductValues) {
-                                    return CartOfferBuilder(
-                                      cartOffer: cartItem,
-                                    );
-                                  } else if (cartItem
-                                      is CartProductWithRealValues) {
-                                    return CartProductBuilder(
-                                      cartProduct: cartItem,
-                                    );
-                                  } else {
-                                    return SizedBox.shrink();
-                                  }
+                                  final CartProductWithRealValues
+                                  cartItem = cubit.cartProducts[index];
+                                  return CartProductBuilder(
+                                    cartProduct: cartItem,
+                                  );
                                 },
                                 separatorBuilder: (_, __) =>
                                     SizedBox(height: 8.h),
-                                itemCount: cubit.cartItems.length,
+                                itemCount: cubit.cartProducts.length,
                               );
                             },
                       ),
@@ -95,69 +84,25 @@ class CartScreen extends StatelessWidget {
                               int cartLength,
                             ) {
                               double totalPrices = 0;
-                              for (CartItemWithRealValuesAbstractClass cartItem
-                                  in cubit.cartItems) {
-                                if (cartItem is CartProductWithRealValues) {
-                                  final num productPrice = cartItem
-                                      .productWithRealValues
-                                      .productEntity
-                                      .productPrice;
-                                  final int productQuantity =
-                                      cartItem.cartProductEntity.itemQuantity;
-                                  final double productAdditionsTotalPrice =
-                                      cartItem
-                                          .cartProductEntity
-                                          .productAdditions
-                                          .values
-                                          .fold(
-                                            0.0,
-                                            (sum, price) => sum + price,
-                                          );
+                              for (CartProductWithRealValues cartItem in cubit.cartProducts) {
+                                final num productPrice = cartItem.productEntity.productPrice;
+                                final int productQuantity =
+                                    cartItem.cartProductEntity.productQuantity;
+                                final double productAdditionsTotalPrice =
+                                cartItem
+                                    .cartProductEntity
+                                    .productAdditions
+                                    .values
+                                    .fold(
+                                  0.0,
+                                      (sum, price) => sum + price,
+                                );
 
-                                  totalPrices =
-                                      totalPrices +
-                                      (productPrice +
-                                              productAdditionsTotalPrice) *
-                                          productQuantity;
-                                } else if (cartItem
-                                    is CartOfferWithRealProductValues) {
-                                  final num offerPrice = cartItem
-                                      .offerWithRealProductsValues
-                                      .offerNewPrice;
-                                  final int offerQuantity =
-                                      cartItem.cartOfferEntity.itemQuantity;
-                                  final double
-                                  offerAdditionsTotalPrice = cartItem
-                                      .cartOfferEntity
-                                      .offerProducts
-                                      .fold(
-                                        0.0,
-                                        (sum, cartOfferProduct) =>
-                                            sum +
-                                            cartOfferProduct
-                                                .productAdditions
-                                                .values
-                                                .fold(
-                                                  0.0,
-                                                  (sum2, additionsMap) =>
-                                                      sum2 +
-                                                      (additionsMap as Map)
-                                                          .values
-                                                          .fold(
-                                                            0.0,
-                                                            (sum3, price) =>
-                                                                sum3 +
-                                                                (price as num)
-                                                                    .toDouble(),
-                                                          ),
-                                                ),
-                                      );
-
-                                  totalPrices =
-                                      totalPrices +
-                                      (offerPrice + offerAdditionsTotalPrice) *
-                                          offerQuantity;
-                                }
+                                totalPrices =
+                                    totalPrices +
+                                        (productPrice +
+                                            productAdditionsTotalPrice) *
+                                            productQuantity;
                               }
                               return Text(
                                 ' ${totalPrices.toStringAsFixed(1)} EGP ',

@@ -5,14 +5,14 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
-import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
+import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_entity.dart';
 import 'package:shopping/user/core/features/item/presentation/product/select_product_builder/controller/select_product_cubit.dart';
 import 'package:shopping/user/core/features/item/presentation/product/select_product_builder/controller/select_product_states.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 
 class AddProductToCartButton extends StatelessWidget {
-  final ProductWithRealValues product;
+  final ProductEntity product;
   const AddProductToCartButton({super.key, required this.product});
 
   @override
@@ -38,7 +38,7 @@ class AddProductToCartButton extends StatelessWidget {
                 text: "Add To Cart",
                 func:
                     addButton.selectedSpecifiesLength !=
-                        product.productEntity.productSpecifies.length
+                        product.productSpecifies.length
                     ? null
                     : AppConstants.user == null
                     ? () {

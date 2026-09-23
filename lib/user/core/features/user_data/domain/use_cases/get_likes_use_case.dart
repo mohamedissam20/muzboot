@@ -1,8 +1,8 @@
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/address_headers_abstract_class.dart';
 
+import '../../../item/domain/entities/product_entities/product_address_headers_entity.dart';
 import '../repository_abstraction/get_user_data_repository_abstraction.dart';
 
 class GetLikesUseCase {
@@ -10,7 +10,7 @@ class GetLikesUseCase {
 
   GetLikesUseCase({required this.repoAbstraction});
 
-  Future<Either<Failure, List<AddressHeadersAbstractClass>>> call({
+  Future<Either<Failure, List<ProductAddressHeadersEntity>>> call({
     required String accessToken,
     required String userId,
     required CancelToken cancelToken,

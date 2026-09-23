@@ -1,30 +1,31 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
 import 'package:shopping/user/core/features/item/presentation/product/select_product_builder/controller/select_product_cubit.dart';
 import 'package:shopping/user/core/features/item/presentation/product/select_product_builder/controller/select_product_states.dart';
 import 'package:shopping/user/core/utils/color_manager.dart';
 import 'package:shopping/user/core/utils/contains_arabic.dart';
 import 'package:shopping/user/core/utils/text_styles.dart';
 
+import '../../../../../domain/entities/product_entities/product_entity.dart';
+
 class ProductSpecifies extends StatelessWidget {
-  final ProductWithRealValues product;
+  final ProductEntity product;
   const ProductSpecifies({super.key, required this.product});
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        if (product.productEntity.productSpecifies.isNotEmpty)
+        if (product.productSpecifies.isNotEmpty)
           ListView.separated(
             shrinkWrap: true,
             physics: NeverScrollableScrollPhysics(),
             itemBuilder: (context, index) {
-              final specificsKeys = product.productEntity.productSpecifies.keys
+              final specificsKeys = product.productSpecifies.keys
                   .toList();
               final key = specificsKeys[index];
-              final options = product.productEntity.productSpecifies[key]!;
+              final options = product.productSpecifies[key]!;
 
               return Column(
                 crossAxisAlignment: containsArabic(key)
@@ -127,9 +128,9 @@ class ProductSpecifies extends StatelessWidget {
               );
             },
             separatorBuilder: (_, __) => SizedBox(height: 16),
-            itemCount: product.productEntity.productSpecifies.keys.length,
+            itemCount: product.productSpecifies.keys.length,
           ),
-        if (product.productEntity.productSpecifies.isNotEmpty)
+        if (product.productSpecifies.isNotEmpty)
           SizedBox(height: 8.r),
       ],
     );

@@ -1,11 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/failures/custom_failures/custom_failures.dart';
-import 'package:shopping/user/core/features/item/data/models/offers_models/offer_model.dart';
 import 'package:shopping/user/core/features/item/data/models/product_models/product_model.dart';
-import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_with_real_products_values.dart';
-import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/utils/firestore_mapper.dart';
@@ -13,7 +9,7 @@ import 'package:shopping/user/features/brand_items/data/models/category_model.da
 import 'package:shopping/user/features/brand_items/domain/entities/category_entity.dart';
 import 'package:shopping/user/features/brand_items/domain/repository_abstraction/brand_items_repository_abstraction.dart';
 
-import '../../domain/entities/offer_list_and_load_more_entity.dart';
+import '../../../../core/features/item/domain/entities/product_entities/product_entity.dart';
 import '../../domain/entities/product_list_and_load_more_entity.dart';
 import '../data_source/brand_items_remote_data_source_abstraction.dart';
 
@@ -64,18 +60,14 @@ class BrandItemsRepositoryImplementation
       );
     }
 
-    List<ProductWithRealValues> finalProducts = [];
+    List<ProductEntity> finalProducts = [];
     for (var product in products) {
       final Map<String, dynamic> docFields = product['fields'];
       final Map<String, dynamic> normalMapValues = docFields.map(
         (String k, dynamic v) =>
             MapEntry(k.toString(), FirestoreMapper.fromFirestoreValue(v)),
       );
-      finalProducts.add(
-        ProductWithRealValues(
-          productEntity: ProductModel.fromJson(normalMapValues),
-        ),
-      );
+      finalProducts.add(ProductModel.fromJson(normalMapValues));
     }
 
     final LoadMoreButtonStatus loadMoreButtonStatus =
@@ -86,92 +78,6 @@ class BrandItemsRepositoryImplementation
     return Right(
       ProductListAndLoadMoreEntity(
         products: finalProducts,
-        loadMoreButtonStatus: loadMoreButtonStatus,
-      ),
-    );
-  }
-
-  @override
-  Future<Either<Failure, OfferListAndLoadMoreEntity>> loadMoreBrandOffers({
-    required String partitionId,
-    required String brandId,
-    required String nextPageToken,
-    required CancelToken cancelToken,
-  }) async {
-    final Either<Failure, Response> result =
-        await brandItemsRemoteDataSourceAbstraction.loadMoreBrandOffers(
-          partitionId: partitionId,
-          brandId: brandId,
-          nextPageToken: nextPageToken,
-          cancelToken: cancelToken,
-        );
-
-    if (result.isLeft()) {
-      final Failure failure = result.swap().getOrElse(() => throw Exception());
-      return Left(failure);
-    }
-
-    final Response response = result.getOrElse(() => throw Exception());
-    List documents = response.data["documents"] ?? [];
-
-    if (documents.isEmpty) {
-      return Right(
-        OfferListAndLoadMoreEntity(
-          offers: [],
-          loadMoreButtonStatus: HideButton(),
-        ),
-      );
-    }
-
-    final List<Either<Failure, OfferWithRealProductsValues>> offersResult =
-        await Future.wait(
-          documents.map((doc) async {
-            final Map<String, dynamic> docFields = doc['fields'];
-            final Map<String, dynamic> normalMapValues = docFields.map(
-              (String k, v) =>
-                  MapEntry(k.toString(), FirestoreMapper.fromFirestoreValue(v)),
-            );
-            final offer = OfferModel.fromJson(normalMapValues);
-
-            return await sharedRepositoryImplementationMethods.fetchOffer(
-              partition: offer.offerPartition.partitionId,
-              brand: offer.offerBrand.brandId!,
-              offerId: offer.offerId!,
-              cancelToken: cancelToken,
-            );
-          }).toList(),
-        );
-
-    final List<OfferWithRealProductsValues> offerItems = [];
-    final List<FetchOfferFailure> offerFailures = [];
-
-    for (final element in offersResult) {
-      if (element.isRight()) {
-        final OfferWithRealProductsValues offerItem = element.getOrElse(
-          () => throw Exception(),
-        );
-        offerItems.add(offerItem);
-      } else if (element.isLeft()) {
-        final Failure failure = element.swap().getOrElse(
-          () => throw Exception(),
-        );
-        if (failure is FetchOfferFailure) {
-          offerFailures.add(failure);
-        } else {
-          return Left(failure);
-        }
-      }
-    }
-
-    final List all = [...offerItems, ...offerFailures];
-    final LoadMoreButtonStatus loadMoreButtonStatus =
-        response.data["nextPageToken"] != null
-        ? ShowButton(nextPageToken: response.data["nextPageToken"])
-        : HideButton();
-
-    return Right(
-      OfferListAndLoadMoreEntity(
-        offers: all,
         loadMoreButtonStatus: loadMoreButtonStatus,
       ),
     );
@@ -211,7 +117,7 @@ class BrandItemsRepositoryImplementation
       );
     }
 
-    final List<ProductWithRealValues> finalProducts = [];
+    final List<ProductEntity> finalProducts = [];
 
     for (final product in products) {
       final Map<String, dynamic> docFields = product['fields'];
@@ -221,10 +127,7 @@ class BrandItemsRepositoryImplementation
             MapEntry(k.toString(), FirestoreMapper.fromFirestoreValue(v)),
       );
 
-      finalProducts.add(
-        ProductWithRealValues(
-          productEntity: ProductModel.fromJson(normalMapValues),
-        ),
+      finalProducts.add(ProductModel.fromJson(normalMapValues),
       );
     }
 
@@ -236,91 +139,6 @@ class BrandItemsRepositoryImplementation
     return Right(
       ProductListAndLoadMoreEntity(
         products: finalProducts,
-        loadMoreButtonStatus: loadMoreButtonStatus,
-      ),
-    );
-  }
-
-  @override
-  Future<Either<Failure, OfferListAndLoadMoreEntity>> getBrandOffers({
-    required String partitionId,
-    required String brandId,
-    required CancelToken cancelToken,
-  }) async {
-    final Either<Failure, Response> result =
-        await brandItemsRemoteDataSourceAbstraction.getBrandOffers(
-          partitionId: partitionId,
-          brandId: brandId,
-          cancelToken: cancelToken,
-        );
-
-    if (result.isLeft()) {
-      final Failure failure = result.swap().getOrElse(() => throw Exception());
-      return Left(failure);
-    }
-
-    final Response response = result.getOrElse(() => throw Exception());
-    List documents = response.data["documents"] ?? [];
-
-    if (documents.isEmpty) {
-      return Right(
-        OfferListAndLoadMoreEntity(
-          offers: [],
-          loadMoreButtonStatus: HideButton(),
-        ),
-      );
-    }
-
-    final List<Either<Failure, OfferWithRealProductsValues>> offersResult =
-        await Future.wait(
-          documents.map((doc) async {
-            final Map<String, dynamic> docFields = doc['fields'];
-            final Map<String, dynamic> normalMapValues = docFields.map(
-              (String k, v) =>
-                  MapEntry(k.toString(), FirestoreMapper.fromFirestoreValue(v)),
-            );
-            final offer = OfferModel.fromJson(normalMapValues);
-
-            return await sharedRepositoryImplementationMethods.fetchOffer(
-              partition: offer.offerPartition.partitionId,
-              brand: offer.offerBrand.brandId!,
-              offerId: offer.offerId!,
-              cancelToken: cancelToken,
-            );
-          }).toList(),
-        );
-
-    final List<OfferWithRealProductsValues> offerItems = [];
-    final List<FetchOfferFailure> offerFailures = [];
-
-    for (final element in offersResult) {
-      if (element.isRight()) {
-        final OfferWithRealProductsValues offerItem = element.getOrElse(
-          () => throw Exception(),
-        );
-        offerItems.add(offerItem);
-      } else if (element.isLeft()) {
-        final Failure failure = element.swap().getOrElse(
-          () => throw Exception(),
-        );
-        if (failure is FetchOfferFailure) {
-          offerFailures.add(failure);
-        } else {
-          return Left(failure);
-        }
-      }
-    }
-
-    final List all = [...offerItems, ...offerFailures];
-
-    final LoadMoreButtonStatus loadMoreButtonStatus =
-        response.data["nextPageToken"] != null
-        ? ShowButton(nextPageToken: response.data["nextPageToken"])
-        : HideButton();
-
-    return Right(
-      OfferListAndLoadMoreEntity(
-        offers: all,
         loadMoreButtonStatus: loadMoreButtonStatus,
       ),
     );

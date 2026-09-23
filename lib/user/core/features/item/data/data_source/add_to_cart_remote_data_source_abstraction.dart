@@ -1,31 +1,26 @@
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/features/item/data/models/offers_models/offer_address_headers_model.dart';
 import 'package:shopping/user/core/features/item/data/models/product_models/product_address_headers_model.dart';
 
 abstract class AddToCartRemoteDataSourceAbstraction {
-  Future<Either<Failure, Response>> addItemToCart({
+  Future<Either<Failure, Response>> addProductToCart({
     required String userId,
     required Map<String, dynamic> data,
-    required String cartItemId,
+    required String cartProductId,
     required CancelToken cancelToken,
   });
-  Future<Either<Failure, Response>> checkCartItemExistence({
+  Future<Either<Failure, Response>> checkCartProductExistence({
     required String userId,
-    required String itemId,
-    required String itemFieldPath,
+    required String productId,
+    required String productFieldPath,
     required CancelToken cancelToken,
   });
   Future<Either<Failure, Response>> checkProductExistence({
     required ProductAddressHeadersModel productAddressHeaders,
     required CancelToken cancelToken,
   });
-  Future<Either<Failure, Response>> checkOfferExistence({
-    required OfferAddressHeadersModel offerAddressHeaders,
-    required CancelToken cancelToken,
-  });
-  Future<Either<Failure, Response>> increaseCartItemQuantity({
+  Future<Either<Failure, Response>> increaseCartProductQuantity({
     required String cartId,
     required Map<String, dynamic> data,
     required String userId,

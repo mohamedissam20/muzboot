@@ -1,7 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/address_headers_abstract_class.dart';
+import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_address_headers_entity.dart';
 
 import '../repository_abstraction/favorite_repository_abstraction.dart';
 
@@ -11,7 +11,7 @@ class DeleteFakeLikeUseCase {
 
   Future<Either<Failure, Unit>> call({
     required String userId,
-    required AddressHeadersAbstractClass addressHeaders,
+    required ProductAddressHeadersEntity addressHeaders,
     required CancelToken cancelToken,
   }) => repositoryAbstraction.deleteFakeLike(
     userId: userId,

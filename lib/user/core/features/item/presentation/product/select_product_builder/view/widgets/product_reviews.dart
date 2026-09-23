@@ -1,13 +1,13 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
+import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_entity.dart';
 import 'package:shopping/user/core/features/item/domain/entities/review/reviews_entity.dart';
 import 'package:shopping/user/core/features/item/presentation/product/select_product_builder/controller/select_product_cubit.dart';
 import 'package:shopping/user/core/features/item/presentation/product/select_product_builder/controller/select_product_states.dart';
 import 'package:shopping/user/core/features/item/presentation/widgets/item_reviews_builder.dart';
 
 class ProductReviews extends StatelessWidget {
-  final ProductWithRealValues product;
+  final ProductEntity product;
   const ProductReviews({super.key, required this.product});
 
   @override
@@ -35,9 +35,9 @@ class ProductReviews extends StatelessWidget {
           isReviewsLoading: reviewsModel.isReviewsLoading,
           startLoading: reviewsModel.startLoading,
           reviews: reviewsModel.reviews,
-          fullStars: product.productEntity.productFullStars,
-          halfStars: product.productEntity.productHalfStars,
-          emptyStars: product.productEntity.productEmptyStars,
+          fullStars: product.productFullStars,
+          halfStars: product.productHalfStars,
+          emptyStars: product.productEmptyStars,
           onToggleReviews: () {
             if (reviewsModel.isReviewsOpened) {
               cubit.closeReviews();

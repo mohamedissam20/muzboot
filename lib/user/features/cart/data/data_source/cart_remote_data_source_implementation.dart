@@ -17,7 +17,7 @@ class CartRemoteDataSourceImplementation
   });
 
   @override
-  Future<Either<Failure, Response>> getCartItems({
+  Future<Either<Failure, Response>> getCartProducts({
     required String userId,
     required CancelToken cancelToken,
   }) async {

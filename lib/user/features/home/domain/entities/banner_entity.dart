@@ -1,13 +1,12 @@
 import 'package:equatable/equatable.dart';
-
-import '../../../../core/features/item/domain/entities/offer_entities/offer_address_headers_entity.dart';
+import 'package:shopping/user/core/features/item/data/models/product_models/product_address_headers_model.dart';
 
 class BannerEntity extends Equatable {
   final String bannerImage;
-  final OfferAddressHeadersEntity bannerOffer;
+  final ProductAddressHeadersModel bannerProduct;
 
-  const BannerEntity({required this.bannerImage, required this.bannerOffer});
+  const BannerEntity({required this.bannerImage, required this.bannerProduct});
 
   @override
-  List<Object?> get props => [bannerImage, bannerOffer];
+  List<Object?> get props => [bannerImage, bannerProduct];
 }

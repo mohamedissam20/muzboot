@@ -1,20 +1,21 @@
-import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/features/item/data/models/product_models/product_address_headers_model.dart';
-import 'package:shopping/user/core/features/item/domain/entities/abstract_classes/cart_item.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/cart_product_entity.dart';
 
 import 'product_model.dart';
 
 class CartProductModel extends CartProductEntity {
   static const productAddressHeadersEndPoint = "product_address_headers";
+  static const productQuantityEndPoint = "product_quantity";
+  static const productNotesEndPoint = "product_notes";
+  static const cartProductIdEndPoint = "cart_product_id";
 
   const CartProductModel({
     required super.productAddressHeaders,
     required super.productSpecifies,
     required super.productAdditions,
-    required super.itemQuantity,
-    required super.itemNotes,
-    required super.cartItemId,
+    required super.productQuantity,
+    required super.productNotes,
+    required super.cartProductId,
   });
 
   factory CartProductModel.fromJson(Map<String, dynamic> json) {
@@ -28,9 +29,9 @@ class CartProductModel extends CartProductEntity {
       productAdditions: Map<String, dynamic>.of(
         json[ProductModel.productAdditionsEndPoint],
       ),
-      itemQuantity: json[CartItem.itemQuantityEndPoint],
-      itemNotes: json[CartItem.itemNotesEndPoint],
-      cartItemId: json[CartItem.itemIdEndPoint],
+      productQuantity: json[productQuantityEndPoint],
+      productNotes: json[productNotesEndPoint],
+      cartProductId: json[cartProductIdEndPoint],
     );
   }
 
@@ -44,10 +45,9 @@ class CartProductModel extends CartProductEntity {
       ).toMap(),
       ProductModel.productSpecifiesEndPoint: productSpecifies,
       ProductModel.productAdditionsEndPoint: productAdditions,
-      CartItem.itemQuantityEndPoint: itemQuantity,
-      CartItem.itemNotesEndPoint: itemNotes,
-      CartItem.itemIdEndPoint: cartItemId,
-      AppConstants.isOfferCheckToHelpLikesAndCartAndSearchAndTopRated: false,
+      productQuantityEndPoint: productQuantity,
+      productNotesEndPoint: productNotes,
+      cartProductIdEndPoint: cartProductId,
     };
   }
 
@@ -56,9 +56,9 @@ class CartProductModel extends CartProductEntity {
       productAddressHeaders: productAddressHeaders,
       productSpecifies: productSpecifies,
       productAdditions: productAdditions,
-      itemQuantity: itemQuantity,
-      itemNotes: itemNotes,
-      cartItemId: cartItemId,
+      productQuantity: productQuantity,
+      productNotes: productNotes,
+      cartProductId: cartProductId,
     );
   }
 }

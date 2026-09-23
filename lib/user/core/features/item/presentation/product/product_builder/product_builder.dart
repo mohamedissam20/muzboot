@@ -7,13 +7,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/user/core/app_cubit/controller/app_cubit.dart';
 import 'package:shopping/user/core/app_cubit/controller/app_states.dart';
+import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_entity.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/utils/color_manager.dart';
 import 'package:shopping/user/core/utils/text_styles.dart';
 import 'package:shopping/user/core/components/if_text_big_then_slide.dart';
-import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_address_headers_entity.dart';
-import 'package:shopping/user/core/features/item/domain/entities/offer_entities/product_address_headers_entity.dart';
-import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
 
 import '../../../../../utils/contains_arabic.dart';
 import '../../../../../router/routes.dart';
@@ -22,15 +20,13 @@ import '../select_product_builder/view/product_bottom_sheet.dart';
 class ProductBuilder extends StatelessWidget with ProductBottomSheetMixin {
   static double productWidth = 176.w;
 
-  final ProductWithRealValues product;
+  final ProductEntity product;
   final bool isUserScreen;
-  final void Function()? addOfferSelectFunction;
 
   const ProductBuilder({
     super.key,
     required this.product,
     required this.isUserScreen,
-    this.addOfferSelectFunction,
   });
 
   @override
@@ -53,7 +49,7 @@ class ProductBuilder extends StatelessWidget with ProductBottomSheetMixin {
             BoxShadow(
               color: ColorManager.themeReverseColor(
                 context: navigationContext,
-              ).withOpacity(.1),
+              ).withValues(alpha: .1),
               blurRadius: 6,
               offset: Offset(0, 3),
             ),
@@ -69,7 +65,7 @@ class ProductBuilder extends StatelessWidget with ProductBottomSheetMixin {
                 AspectRatio(
                   aspectRatio: 1,
                   child: CachedNetworkImage(
-                    imageUrl: product.productEntity.productImages[0],
+                    imageUrl: product.productImages[0],
                     fit: BoxFit.cover,
                     placeholder: (context, url) => Center(
                       child: Platform.isIOS
@@ -91,15 +87,8 @@ class ProductBuilder extends StatelessWidget with ProductBottomSheetMixin {
                     right: 6.r,
                     child: BlocSelector<AppCubit, AppStates, bool>(
                       selector: (AppStates state) => state.likes.any((item) {
-                        if (item is ProductAddressHeadersEntity) {
-                          return item.productId ==
-                              product.productEntity.productId;
-                        } else if (item is OfferAddressHeadersEntity) {
-                          return item.offerId ==
-                              product.productEntity.productId;
-                        } else {
-                          return false;
-                        }
+                        return item.productId ==
+                            product.productId;
                       }),
                       builder: (_, isLiked) {
                         return GestureDetector(
@@ -141,7 +130,7 @@ class ProductBuilder extends StatelessWidget with ProductBottomSheetMixin {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   IfTextBigThenSlide(
-                    text: product.productEntity.productName,
+                    text: product.productName,
                     textStyle: TextStyles.font16Bold(
                       context: navigationContext,
                     ),
@@ -151,7 +140,7 @@ class ProductBuilder extends StatelessWidget with ProductBottomSheetMixin {
                   Row(
                     mainAxisAlignment:
                         containsArabic(
-                          product.productEntity.productDescription ??
+                          product.productDescription ??
                               "No Description",
                         )
                         ? MainAxisAlignment.end
@@ -159,7 +148,7 @@ class ProductBuilder extends StatelessWidget with ProductBottomSheetMixin {
                     children: [
                       Expanded(
                         child: Text(
-                          product.productEntity.productDescription ??
+                          product.productDescription ??
                               "No Description",
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -179,12 +168,12 @@ class ProductBuilder extends StatelessWidget with ProductBottomSheetMixin {
                   Row(
                     children: [
                       ...List.generate(
-                        product.productEntity.productFullStars.toInt(),
+                        product.productFullStars.toInt(),
                         (_) =>
                             Icon(Icons.star, color: Colors.amber, size: 14.r),
                       ),
                       ...List.generate(
-                        product.productEntity.productHalfStars.toInt(),
+                        product.productHalfStars.toInt(),
                         (_) => Icon(
                           Icons.star_half,
                           color: Colors.amber,
@@ -192,7 +181,7 @@ class ProductBuilder extends StatelessWidget with ProductBottomSheetMixin {
                         ),
                       ),
                       ...List.generate(
-                        product.productEntity.productEmptyStars.toInt(),
+                        product.productEmptyStars.toInt(),
                         (_) => Icon(
                           Icons.star_border,
                           color: Colors.amber,
@@ -203,7 +192,7 @@ class ProductBuilder extends StatelessWidget with ProductBottomSheetMixin {
                   ),
                   SizedBox(height: 6.r),
                   Text(
-                    "${product.productEntity.productPrice} EGP",
+                    "${product.productPrice} EGP",
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 15.r,

@@ -1,18 +1,18 @@
 import 'package:equatable/equatable.dart';
-import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_with_real_products_values.dart';
+import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_entity.dart';
 
-class BannersWithRealOfferValues extends Equatable{
+class BannersWithRealProductValues extends Equatable{
   final String bannerImage;
-  final OfferWithRealProductsValues bannerOffer;
+  final ProductEntity bannerProduct;
 
-  const BannersWithRealOfferValues({
+  const BannersWithRealProductValues({
     required this.bannerImage,
-    required this.bannerOffer,
+    required this.bannerProduct,
   });
 
   @override
   List<Object?> get props => [
     bannerImage,
-    bannerOffer,
+    bannerProduct,
   ];
 }

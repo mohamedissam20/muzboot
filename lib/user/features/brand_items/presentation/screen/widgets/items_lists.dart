@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:shopping/user/core/features/searched_products_and_offers/presentation/views/search_toggleable_view.dart';
-import 'package:shopping/user/core/features/searched_products_and_offers/presentation/views/widgets/just_search_bar_text_form_field_ui.dart';
+import 'package:shopping/user/core/features/search_products/presentation/views/search_toggleable_view.dart';
+import 'package:shopping/user/core/features/search_products/presentation/views/widgets/just_search_bar_text_form_field_ui.dart';
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_cubit.dart';
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_states.dart';
 import 'package:shopping/user/features/brand_items/presentation/screen/brand_items_screen.dart';
-import 'package:shopping/user/features/brand_items/presentation/screen/widgets/categories_items_and_offers_list.dart';
+import 'package:shopping/user/features/brand_items/presentation/screen/widgets/categories_products_list.dart';
 import 'package:shopping/user/features/brand_items/presentation/screen/widgets/catigories.dart';
 import 'package:shopping/user/core/components/auto_height_column.dart';
 
@@ -20,13 +20,13 @@ class ItemsLists extends StatelessWidget {
     return BlocSelector<BrandItemsCubit, BrandItemsStates,bool>(
       selector: (BrandItemsStates state) => state.isSearchState,
       builder: (BuildContext context, bool isSearchState) {
-        return SearchProductAndOffersBuilder(
+        return SearchProductBuilder(
           onCancelPressed: cubit.cancelSearchState,
           isSearchState: isSearchState,
           child: Stack(
             children: [
               SizedBox.expand(
-                child: CategoriesItemsAndOffersList(
+                child: CategoriesProductsList(
                   itemsScreenParametersEntity: itemsScreenParametersEntity,
                 ),
               ),

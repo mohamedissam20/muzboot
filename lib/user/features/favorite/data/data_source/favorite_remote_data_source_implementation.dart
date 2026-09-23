@@ -14,12 +14,12 @@ class FavoriteRemoteDataSourceImplementation
   @override
   Future<Either<Failure, Response>> deleteFakeLike({
     required String userId,
-    required String itemId,
+    required String productId,
     required CancelToken cancelToken,
   }) async {
     return await dioHelper.delete(
       url:
-          "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId/${ServerEndPoints.likesCollection}/$itemId",
+          "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId/${ServerEndPoints.likesCollection}/$productId",
       accessToken: UserAccessToken(),
       cancelToken: cancelToken,
     );

@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
+import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_entity.dart';
 import 'package:shopping/user/core/features/item/presentation/product/select_product_builder/controller/select_product_cubit.dart';
 import 'package:shopping/user/core/features/item/presentation/product/select_product_builder/controller/select_product_states.dart';
 import 'package:shopping/user/core/features/item/presentation/widgets/counter_builder.dart';
 import 'package:shopping/user/core/utils/text_styles.dart';
 
 class ProductCounter extends StatelessWidget {
-  final ProductWithRealValues product;
+  final ProductEntity product;
   const ProductCounter({super.key, required this.product});
 
   @override
@@ -28,7 +28,7 @@ class ProductCounter extends StatelessWidget {
           builder: (context, ({int counter, bool startLoading}) state) =>
               CounterBuilder(
                 counter: state.counter,
-                maxPieces: product.productEntity.productMaxPieces,
+                maxPieces: product.productMaxPieces,
                 startLoading: state.startLoading,
                 increaseCounter: () => cubit.increaseCounter(product),
                 decreaseCounter: () => cubit.decreaseCounter(product),

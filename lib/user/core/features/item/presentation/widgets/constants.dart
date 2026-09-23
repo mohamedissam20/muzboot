@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:shopping/user/core/features/item/presentation/offer/select_offer_builder/controller/select_offer_states.dart';
-import 'package:shopping/user/core/features/item/presentation/product/select_product_builder/controller/select_product_states.dart';
 import 'package:shopping/user/core/utils/color_manager.dart';
 import 'package:shopping/user/core/utils/text_styles.dart';
 
@@ -12,14 +10,7 @@ class ItemConstants {
     BuildContext pageContext,
     BuildContext bottomSheetBuilderContext,
   ) {
-    final bool anyCartChanges;
-    if (listenerState is FinishSubmittingProduct) {
-      anyCartChanges = listenerState.anyCartChanges;
-    } else if (listenerState is FinishSubmittingOffer) {
-      anyCartChanges = listenerState.anyCartChanges;
-    } else {
-      return;
-    }
+    final bool anyCartChanges = listenerState.anyCartChanges;
 
     Navigator.pop(bottomSheetBuilderContext);
 

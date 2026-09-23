@@ -11,22 +11,19 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/user/core/app_cubit/controller/app_cubit.dart';
 import 'package:shopping/user/core/app_cubit/controller/app_states.dart';
 import 'package:shopping/user/core/components/if_text_big_then_slide.dart';
-import 'package:shopping/user/core/features/item/domain/entities/offer_entities/offer_with_real_products_values.dart';
-import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
-import 'package:shopping/user/core/features/item/presentation/offer/offer_builder/offer_builder.dart';
-import 'package:shopping/user/core/features/item/presentation/offer/select_offer_builder/view/offer_bottom_sheet.dart';
 import 'package:shopping/user/core/features/item/presentation/product/product_builder/product_builder.dart';
-import 'package:shopping/user/core/features/searched_products_and_offers/presentation/views/search_toggleable_view.dart';
+import 'package:shopping/user/core/features/search_products/presentation/views/search_toggleable_view.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 
+import '../../../../core/features/item/presentation/product/select_product_builder/view/product_bottom_sheet.dart';
 import '../../../../core/utils/color_manager.dart';
 import '../../../../core/utils/contains_arabic.dart';
 import '../../../../core/utils/text_styles.dart';
 import '../controller/home_cubit.dart';
 import '../controller/home_states.dart';
 
-class HomeScreen extends StatelessWidget with OfferBottomSheetMixin {
+class HomeScreen extends StatelessWidget with ProductBottomSheetMixin {
   const HomeScreen({super.key});
 
   @override
@@ -72,7 +69,7 @@ class HomeScreen extends StatelessWidget with OfferBottomSheetMixin {
               child: BlocSelector<HomeCubit, HomeStates, bool>(
                 selector: (HomeStates state) => state.isSearchState,
                 builder: (context, isSearchState) {
-                  return SearchProductAndOffersBuilder(
+                  return SearchProductBuilder(
                     onCancelPressed: cubit.cancelSearchState,
                     isSearchState: isSearchState,
                     child: SingleChildScrollView(
@@ -159,9 +156,9 @@ class HomeScreen extends StatelessWidget with OfferBottomSheetMixin {
                                     .map(
                                       (banner) => GestureDetector(
                                         onTap: () {
-                                          selectedOffer(
+                                          selectProduct(
                                             pageContext: selectorContext,
-                                            offer: banner.bannerOffer,
+                                            product: banner.bannerProduct,
                                           );
                                         },
                                         child: CachedNetworkImage(
@@ -205,7 +202,7 @@ class HomeScreen extends StatelessWidget with OfferBottomSheetMixin {
                                 ),
                               ),
                               fallback: (_) => IfTextBigThenSlide(
-                                text: "No offers yet",
+                                text: "No banners yet",
                                 textStyle:
                                     TextStyles.font20Regular(
                                       context: selectorContext,
@@ -383,17 +380,10 @@ class HomeScreen extends StatelessWidget with OfferBottomSheetMixin {
                                             CrossAxisAlignment.start,
                                         children: [
                                           if (index == 0) SizedBox(width: 10.r),
-                                          if (theItem
-                                              is OfferWithRealProductsValues)
-                                            OfferBuilder(
-                                              offer: theItem,
-                                              isUserScreen: true,
-                                            ),
-                                          if (theItem is ProductWithRealValues)
-                                            ProductBuilder(
-                                              product: theItem,
-                                              isUserScreen: true,
-                                            ),
+                                          ProductBuilder(
+                                            product: theItem,
+                                            isUserScreen: true,
+                                          ),
                                           if (index ==
                                               cubit.topRated.length - 1)
                                             SizedBox(width: 10.r),

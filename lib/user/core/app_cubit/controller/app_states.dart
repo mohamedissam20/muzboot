@@ -1,15 +1,15 @@
 import 'package:equatable/equatable.dart';
+import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_address_headers_entity.dart';
+import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_entity.dart';
 
-import '../../features/item/domain/entities/abstract_classes/address_headers_abstract_class.dart';
-import '../../features/item/domain/entities/abstract_classes/real_values_abstract_class.dart';
 import '../../utils/app_constants.dart';
 
 class AppStates extends Equatable {
   static const _unset = Object();
   final bool isDarkTheme;
   final bool isPhoneWidth;
-  final List<AddressHeadersAbstractClass> likes;
-  final List<RealValuesAbstractClass> likedItems;
+  final List<ProductAddressHeadersEntity> likes;
+  final List<ProductEntity> likedItems;
 
   final String? image;
   final String? firstName;
@@ -47,8 +47,8 @@ class AppStates extends Equatable {
   AppStates copyWith({
     bool? isDarkTheme,
     bool? isPhoneWidth,
-    List<AddressHeadersAbstractClass>? likes,
-    List<RealValuesAbstractClass>? likedItems,
+    List<ProductAddressHeadersEntity>? likes,
+    List<ProductEntity>? likedItems,
     Object? image = _unset,
     String? firstName,
     String? lastName,

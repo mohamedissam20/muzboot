@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_with_real_values.dart';
+import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_entity.dart';
 import 'package:shopping/user/core/features/item/presentation/product/select_product_builder/controller/select_product_cubit.dart';
 import 'package:shopping/user/core/features/item/presentation/product/select_product_builder/controller/select_product_states.dart';
 import 'package:shopping/user/core/utils/color_manager.dart';
 import 'package:shopping/user/core/utils/text_styles.dart';
 
 class ProductAdditions extends StatelessWidget {
-  final ProductWithRealValues product;
+  final ProductEntity product;
   const ProductAdditions({super.key, required this.product});
   
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        if (product.productEntity.productAdditions.isNotEmpty)
+        if (product.productAdditions.isNotEmpty)
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -30,11 +30,11 @@ class ProductAdditions extends StatelessWidget {
                 spacing: 10.r,
                 runSpacing: 10.r,
                 children: List.generate(
-                  product.productEntity.productAdditions.keys.toList().length,
+                  product.productAdditions.keys.toList().length,
                   (index) {
-                    final key = product.productEntity.productAdditions.keys
+                    final key = product.productAdditions.keys
                         .toList()[index];
-                    final price = product.productEntity.productAdditions[key]!;
+                    final price = product.productAdditions[key]!;
                     return BlocSelector<
                       SelectProductCubit,
                       SelectProductStates,
@@ -139,7 +139,7 @@ class ProductAdditions extends StatelessWidget {
               ),
             ],
           ),
-        if (product.productEntity.productAdditions.isNotEmpty)
+        if (product.productAdditions.isNotEmpty)
           SizedBox(height: 8.r),
       ],
     );

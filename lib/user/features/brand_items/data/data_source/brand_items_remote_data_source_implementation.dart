@@ -23,11 +23,6 @@ class BrandItemsRemoteDataSourceImplementation extends BrandItemsRemoteDataSourc
   }
 
   @override
-  Future<Either<Failure, Response>> loadMoreBrandOffers({required String partitionId, required String brandId, required String nextPageToken, required CancelToken cancelToken}) async {
-    return await dioHelper.get(url: "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/$partitionId/${ServerEndPoints.brandsCollection}/$brandId/${ServerEndPoints.offersCollection}", queryParameters: {'pageSize': 10, 'pageToken': nextPageToken}, accessToken: UserAccessToken(), cancelToken: cancelToken);
-  }
-
-  @override
   Future<Either<Failure, Response>> getCategoryProducts({required String partitionId, required String brandId, required String categoryId, required CancelToken cancelToken}) async {
     return await dioHelper.get(
       url: "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/$partitionId/${ServerEndPoints.brandsCollection}/$brandId/${ServerEndPoints.categoriesCollection}/$categoryId/${ServerEndPoints.productsCollection}",
@@ -35,11 +30,6 @@ class BrandItemsRemoteDataSourceImplementation extends BrandItemsRemoteDataSourc
       accessToken: UserAccessToken(),
       cancelToken: cancelToken,
     );
-  }
-
-  @override
-  Future<Either<Failure, Response>> getBrandOffers({required String partitionId, required String brandId, required CancelToken cancelToken}) async {
-    return await dioHelper.get(url: "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/$partitionId/${ServerEndPoints.brandsCollection}/$brandId/${ServerEndPoints.offersCollection}", queryParameters: {'pageSize': 10}, accessToken: UserAccessToken(), cancelToken: cancelToken);
   }
 
   @override
