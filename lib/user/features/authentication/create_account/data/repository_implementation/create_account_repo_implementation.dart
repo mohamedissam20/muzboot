@@ -49,7 +49,7 @@ class CreateAccountRepoImplementation implements CreateAccountRepoAbstraction {
         final Either<Failure, String>
         result = await sharedRepositoryImplementationMethods.uploadImage(
           fullPath:
-              "${ServerEndPoints.userImageEndPoint}/${loginModel.createdId}/${ServerEndPoints.userImageFolder}",
+              "${ServerEndPoints.userImageEndPoint}/${loginModel.createdId}/${ServerEndPoints.userImageFolder}/${image.path}",
           image: image,
           cancelToken: cancelToken,
         );

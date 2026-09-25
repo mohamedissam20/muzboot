@@ -44,7 +44,7 @@ class SplashScreen extends StatelessWidget {
             return Container(
               width: double.infinity,
               height: double.infinity,
-              color: Color(0xFF0185dc),
+              color: Color(0xff0187dc),
               child: Center(
                 child: AspectRatio(
                   aspectRatio: AppConstants.splashVideoController.value.aspectRatio,

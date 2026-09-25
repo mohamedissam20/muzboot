@@ -383,6 +383,12 @@ class HomeLayout extends StatelessWidget {
                                                 Routes.cartScreen,
                                               );
                                               break;
+
+                                            case (5):
+                                              navigationContext.trackedPush(
+                                                Routes.chatScreen,
+                                              );
+                                              break;
                                           }
                                         },
                                         child: Padding(

@@ -41,7 +41,7 @@ class SplashCubit extends Cubit<SplashStates> {
 
   Future<void> startTheVideo()async{
     emit(state.copyWith(startIndicator: true));
-    final int milliseconds = AppConstants.splashVideoController.value.duration.inMilliseconds;
+    final int milliseconds = AppConstants.splashVideoController.value.duration.inMilliseconds + 150;
     await Future.delayed(Duration(milliseconds: milliseconds));
   }
 

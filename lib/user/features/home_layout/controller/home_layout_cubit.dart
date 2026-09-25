@@ -153,7 +153,7 @@ class DrawerTapsModel extends Equatable {
     2: {"label": "Cart", "icon": Icons.shopping_cart},
     3: {"label": "About us", "icon": Icons.people},
     4: {"label": "Support", "icon": Icons.support_agent_sharp},
-    5: {"label": "Rate us", "icon": Icons.star_rate_sharp},
+    5: {"label": "Chats", "icon": Icons.chat_outlined},
     6: {"label": "Trz us", "icon": Icons.star_rate_sharp},
   };
   final String label;

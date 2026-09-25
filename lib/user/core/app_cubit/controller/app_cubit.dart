@@ -94,6 +94,9 @@ class AppCubit extends Cubit<AppStates>{
   }
 
   Future<void> unlike({required ProductEntity item}) async {
+
+    int index = state.likedItems.indexWhere((element) => element.productId == item.productId);
+
     unlikeCancelToken = CancelToken();
 
     emit(
@@ -115,7 +118,8 @@ class AppCubit extends Cubit<AppStates>{
       emit(
         state.copyWith(
           likes: List<ProductAddressHeadersEntity>.from(state.likes)
-            ..add(
+            ..insert(
+              index,
               ProductAddressHeadersEntity(
                 productPartition: item.productPartition.partitionId,
                 productBrand: item.productBrand.brandId!,
@@ -123,7 +127,7 @@ class AppCubit extends Cubit<AppStates>{
                 productId: item.productId!,
               ),
             ),
-          likedItems: List<ProductEntity>.from(state.likedItems)..add(item),
+          likedItems: List<ProductEntity>.from(state.likedItems)..insert(index, item),
         ),
       );
       return showToast(text: failure.message, state: ToastStates.error);

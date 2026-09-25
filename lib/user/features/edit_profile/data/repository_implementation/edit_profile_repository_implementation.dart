@@ -73,7 +73,7 @@ class EditProfileRepositoryImplementation
       final Either<Failure, String>
       uploadImageResult = await sharedRepositoryImplementationMethods.uploadImage(
         fullPath:
-            "${ServerEndPoints.userImageEndPoint}/${editProfileEntity.id}/${ServerEndPoints.userImageFolder}",
+            "${ServerEndPoints.userImageEndPoint}/${editProfileEntity.id}/${ServerEndPoints.userImageFolder}/${image.croppedImage.path}",
         image: image.croppedImage,
         cancelToken: cancelToken,
       );
