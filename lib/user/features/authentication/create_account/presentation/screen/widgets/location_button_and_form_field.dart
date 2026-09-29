@@ -12,7 +12,7 @@ import 'package:shopping/user/core/utils/text_styles.dart';
 import 'package:shopping/user/features/authentication/create_account/presentation/controller/create_account_cubit.dart';
 import 'package:shopping/user/features/authentication/create_account/presentation/controller/create_account_states.dart';
 import 'package:shopping/user/features/authentication/create_account/presentation/screen/widgets/create_account_widget_builder.dart';
-
+import 'package:go_router/go_router.dart';
 class LocationButtonAndFormField extends StatelessWidget {
   const LocationButtonAndFormField({super.key});
 
@@ -98,7 +98,7 @@ class LocationButtonAndFormField extends StatelessWidget {
                                         ? null
                                         : () async {
                                             final result = await context
-                                                .trackedPush(
+                                                .push(
                                                   Routes.mapScreen,
                                                   extra: {
                                                     "initialLocation": null,

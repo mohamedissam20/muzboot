@@ -5,7 +5,7 @@ import 'package:flutter_otp_text_field/flutter_otp_text_field.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
-
+import 'package:go_router/go_router.dart';
 import '../../../../../core/utils/text_styles.dart';
 import '../../../widgets.dart';
 import '../controller/payment_pin_cubit.dart';
@@ -21,7 +21,7 @@ class PaymentPinScreen extends StatelessWidget {
     return BlocListener<PaymentPinCubit, PaymentPinStates>(
       listener: (BuildContext listenerContext, PaymentPinStates state) {
         if (state is SuccessfulState) {
-          listenerContext.trackedGo(Routes.homeScreen);
+          listenerContext.go(Routes.homeScreen);
         }
       },
       child: Scaffold(

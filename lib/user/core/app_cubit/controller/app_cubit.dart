@@ -179,11 +179,25 @@ class AppCubit extends Cubit<AppStates>{
     state.copyWith(firstName: firstname, lastName: lastname, image: image),
   );
 
-  Future<void> logout() async {
+  void clearAppData(){
     AppConstants.user = null;
     AppConstants.accessToken = null;
     AppConstants.refreshToken = null;
-    emit(state.copyWith(likes: [], likedItems: []));
+    emit(
+      state.copyWith(
+        likes: [],
+        likedItems: [],
+        image: null,
+        firstName: null,
+        lastName: null,
+        writtenLocation: null,
+      ),
+    );
+  }
+
+  Future<void> logout() async {
+
+    clearAppData();
 
     await AppConstants.cacheHelper.removeData(
       key: AppConstants.cacheHelper.isLoggedIn,

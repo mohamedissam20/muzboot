@@ -19,6 +19,7 @@ class RegisterScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext navigationContext) {
+
     final bool isGuestMode = guestMode != null;
 
     Widget separator() => SizedBox(height: 16.h);

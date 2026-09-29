@@ -12,6 +12,7 @@ import 'package:shopping/user/features/authentication/widgets.dart';
 import '../../check_email_and_send_verification/presentation/check_email/screen/check_mail_screen.dart';
 import '../controller/forget_password_cubit.dart';
 import '../controller/forget_password_states.dart';
+import 'package:go_router/go_router.dart';
 
 class ForgetPasswordScreen extends StatelessWidget {
   const ForgetPasswordScreen({super.key});
@@ -21,7 +22,7 @@ class ForgetPasswordScreen extends StatelessWidget {
     return BlocListener<ForgetPasswordCubit, ForgetPasswordStates>(
       listener: (BuildContext listenerContext, ForgetPasswordStates state) {
         if (state is SuccessfulState) {
-          listenerContext.trackedPush(
+          listenerContext.push(
             Routes.checkMailScreen,
             extra: EmailParametersModel(
               email: state.email,

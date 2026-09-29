@@ -6,6 +6,7 @@ import 'package:shopping/user/core/components/shared_button.dart';
 import '../../../../../core/text_form_fields/phone_form_field/phone_form_field.dart';
 import '../controller/phone_form_field_with_verification_button_cubit.dart';
 import '../controller/phone_form_field_with_verification_button_states.dart';
+import 'package:go_router/go_router.dart';
 
 class PhoneFormFieldWithVerificationButton extends StatelessWidget {
   final bool startLoading;
@@ -28,7 +29,7 @@ class PhoneFormFieldWithVerificationButton extends StatelessWidget {
                   PhoneFormFieldWithVerificationButtonStates state,
                 ) async {
                   if (state is VerifyPhoneState) {
-                    final result = await navigatorContext.trackedPush(
+                    final result = await navigatorContext.push(
                       Routes.checkPhoneScreen,
                       extra: cubit.phoneFormFieldCubit.theCompletePhoneNumber,
                     );

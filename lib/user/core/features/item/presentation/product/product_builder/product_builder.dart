@@ -12,7 +12,7 @@ import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/utils/color_manager.dart';
 import 'package:shopping/user/core/utils/text_styles.dart';
 import 'package:shopping/user/core/components/if_text_big_then_slide.dart';
-
+import 'package:go_router/go_router.dart';
 import '../../../../../utils/contains_arabic.dart';
 import '../../../../../router/routes.dart';
 import '../select_product_builder/view/product_bottom_sheet.dart';
@@ -94,7 +94,7 @@ class ProductBuilder extends StatelessWidget with ProductBottomSheetMixin {
                         return GestureDetector(
                           onTap: () {
                             if (AppConstants.user == null) {
-                              navigationContext.trackedPush(
+                              navigationContext.push(
                                 Routes.registerScreen,
                                 extra: true,
                               );

@@ -7,6 +7,7 @@ import 'package:shopping/user/features/authentication/splash/controller/splash_c
 
 import '../../../../core/router/routes.dart';
 import '../controller/splash_states.dart';
+import 'package:go_router/go_router.dart';
 
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
@@ -16,9 +17,7 @@ class SplashScreen extends StatelessWidget {
     return BlocListener<SplashCubit, SplashStates>(
       listener: (BuildContext listenerContext, SplashStates state) {
         if (state is NavigateTo) {
-          // to make logout animation not working because it will make comeFrom != null
-          navTracker.toPath = Routes.splashScreen;
-          navigationContext.trackedGo(state.route);
+          navigationContext.go(state.route);
         }
       },
       child: Scaffold(

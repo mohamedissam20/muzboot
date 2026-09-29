@@ -11,7 +11,7 @@ import 'package:shopping/user/core/components/shared_button.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_entity.dart';
 import 'package:shopping/user/features/favorite/presentation/controller/favorite_states.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
-
+import 'package:go_router/go_router.dart';
 import '../../../../core/utils/color_manager.dart';
 import '../../../../core/utils/text_styles.dart';
 import '../../../../core/utils/app_constants.dart';
@@ -52,7 +52,7 @@ class FavoritesScreen extends StatelessWidget {
                   SharedButton(
                     text: "Join us",
                     func: () {
-                      navigationContext.trackedPush(
+                      navigationContext.push(
                         Routes.registerScreen,
                         extra: true,
                       );

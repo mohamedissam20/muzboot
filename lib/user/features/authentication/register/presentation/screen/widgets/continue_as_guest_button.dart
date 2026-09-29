@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/user/features/authentication/register/presentation/controller/register_cubit.dart';
 import 'package:shopping/user/features/authentication/register/presentation/controller/register_states.dart';
-
+import 'package:go_router/go_router.dart';
 import '../../../../../../core/router/routes.dart';
 import '../../../../../../core/utils/app_constants.dart';
 import '../../../../../../core/utils/color_manager.dart';
@@ -24,7 +24,7 @@ class ContinueAsGuestButton extends StatelessWidget {
                 onPressed: startLoading
                     ? null
                     : () {
-                        context.trackedGo(Routes.homeScreen);
+                        context.go(Routes.homeScreen,extra: true);
                       },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: ColorManager.themeSameColor(

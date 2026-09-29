@@ -7,6 +7,7 @@ import '../../check_email/screen/check_mail_screen.dart';
 import '../../../../../../core/text_form_fields/conditional_email_form_field/conditional_email_form_field.dart';
 import '../controller/email_form_field_with_verification_button_cubit.dart';
 import '../controller/email_form_field_with_verification_button_states.dart';
+import 'package:go_router/go_router.dart';
 
 class EmailFormFieldWithVerificationButton extends StatelessWidget {
   final EmailFormFieldWithVerificationButtonCubit cubit;
@@ -38,7 +39,7 @@ class EmailFormFieldWithVerificationButton extends StatelessWidget {
                   EmailFormFieldWithVerificationButtonStates state,
                 ) {
                   if (state is VerifyEmailState) {
-                    navigatorContext.trackedPush(
+                    navigatorContext.push(
                       Routes.checkMailScreen,
                       extra: EmailParametersModel(
                         email: cubit.emailFormFieldCubit.controller.text.trim(),
@@ -142,7 +143,7 @@ class EmailFormFieldWithVerificationButton extends StatelessWidget {
                                                   ? null
                                                   : () {
                                                       if (isEmailMustBeExists) {
-                                                        navigatorContext.trackedPush(
+                                                        navigatorContext.push(
                                                           Routes
                                                               .resetPasswordScreen,
                                                           extra: cubit
@@ -152,7 +153,7 @@ class EmailFormFieldWithVerificationButton extends StatelessWidget {
                                                               .trim(),
                                                         );
                                                       } else {
-                                                        navigatorContext.trackedPush(
+                                                        navigatorContext.push(
                                                           Routes
                                                               .createAccountScreen,
                                                           extra: cubit

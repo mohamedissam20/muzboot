@@ -70,7 +70,7 @@ class UserBrandsScreen extends StatelessWidget {
                             cubit.brands.length,
                             (index) => GestureDetector(
                               onTap: () {
-                                navigationContext.trackedPush(
+                                navigationContext.push(
                                   Routes.brandItemsScreen,
                                   extra: ItemsScreenParametersEntity(
                                     partitionId: partitionEntity.partitionId,

@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/user/core/components/start_slide_fade_animation_component.dart';
 import 'package:shopping/user/features/authentication/register/presentation/controller/register_cubit.dart';
 import 'package:shopping/user/features/authentication/register/presentation/controller/register_states.dart';
-
+import 'package:go_router/go_router.dart';
 import '../../../../../../core/router/routes.dart';
 import '../../../../../../core/text_form_fields/email/email_form_field.dart';
 import '../../../../../../core/text_form_fields/password/password_form_field.dart';
@@ -138,7 +138,7 @@ class ForgetPassword extends StatelessWidget {
           onTap: startLoading
               ? null
               : () {
-                  context.trackedPush(Routes.forgetPasswordScreen);
+                  context.push(Routes.forgetPasswordScreen);
                 },
           child: Text(
             "Forgot Password ?",

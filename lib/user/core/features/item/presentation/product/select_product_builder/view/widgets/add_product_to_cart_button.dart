@@ -10,6 +10,7 @@ import 'package:shopping/user/core/features/item/presentation/product/select_pro
 import 'package:shopping/user/core/features/item/presentation/product/select_product_builder/controller/select_product_states.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
+import 'package:go_router/go_router.dart';
 
 class AddProductToCartButton extends StatelessWidget {
   final ProductEntity product;
@@ -42,7 +43,7 @@ class AddProductToCartButton extends StatelessWidget {
                     ? null
                     : AppConstants.user == null
                     ? () {
-                        context.trackedPush(Routes.registerScreen, extra: true);
+                        context.push(Routes.registerScreen, extra: true);
                       }
                     : () => cubit.addButton(product),
               ),

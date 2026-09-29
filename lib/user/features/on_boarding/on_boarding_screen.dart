@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
+import 'package:go_router/go_router.dart';
 
 class OnBoardingScreen extends StatelessWidget {
   const OnBoardingScreen({super.key});
@@ -22,7 +23,7 @@ class OnBoardingScreen extends StatelessWidget {
                   key: "onBoardingSkip",
                   value: true,
                 );
-                context.trackedGo(Routes.registerScreen);
+                context.go(Routes.registerScreen);
               },
               color: Colors.green,
               minWidth: 30,

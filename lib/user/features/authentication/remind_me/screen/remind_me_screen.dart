@@ -12,7 +12,7 @@ import 'package:shopping/user/core/utils/text_styles.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/features/authentication/widgets.dart';
-
+import 'package:go_router/go_router.dart';
 import '../../../../core/utils/app_constants.dart';
 import '../controller/remind_me_cubit.dart';
 import '../controller/remind_me_states.dart';
@@ -27,10 +27,10 @@ class RemindMeScreen extends StatelessWidget {
     return BlocListener<RemindMeCubit, RemindMeStates>(
       listener: (context, state) {
         if (state is SuccessfulState) {
-          navigationContext.trackedGo(Routes.homeScreen);
+          navigationContext.go(Routes.homeScreen);
         }
         if (state is FailureState) {
-          navigationContext.trackedGo(Routes.registerScreen);
+          navigationContext.go(Routes.registerScreen);
         }
       },
       child: Scaffold(
@@ -105,7 +105,8 @@ class RemindMeScreen extends StatelessWidget {
                                     AppConstants.cacheHelper.removeData(
                                       key: AppConstants.cacheHelper.remindMe,
                                     );
-                                    AppConstants.appCubit.logout();
+                                    AppConstants.appCubit.clearAppData();
+                                    navigationContext.go(Routes.registerScreen);
                                   },
                                 ),
                               ],
@@ -120,7 +121,7 @@ class RemindMeScreen extends StatelessWidget {
                                     key: AppConstants.cacheHelper.isLoggedIn,
                                     value: true,
                                   );
-                                  navigationContext.trackedGo(
+                                  navigationContext.go(
                                     Routes.homeScreen,
                                   );
                                 },
@@ -208,21 +209,8 @@ class RemindMeScreen extends StatelessWidget {
                         func: startLoading
                             ? null
                             : () {
-                                AppConstants.user = null;
-                                AppConstants.accessToken = null;
-                                AppConstants.refreshToken = null;
-                                AppConstants.appCubit.emit(
-                                  AppConstants.appCubit.state.copyWith(
-                                    likes: [],
-                                    image: null,
-                                    firstName: null,
-                                    lastName: null,
-                                    writtenLocation: null,
-                                  ),
-                                );
-                                // to make logout animation not working because it will make comeFrom != null
-                                navTracker.toPath = Routes.remindMeScreen;
-                                navigationContext.trackedGo(
+                                AppConstants.appCubit.clearAppData();
+                                navigationContext.go(
                                   Routes.registerScreen,
                                 );
                               },

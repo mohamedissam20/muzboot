@@ -8,6 +8,7 @@ import 'package:shopping/user/features/authentication/reset_password/controller/
 import 'package:shopping/user/features/authentication/widgets.dart';
 import '../../../../core/components/loading_dialog.dart';
 import '../controller/reset_password_cubit.dart';
+import 'package:go_router/go_router.dart';
 
 class ResetPasswordScreen extends StatelessWidget {
   final String email;
@@ -48,7 +49,7 @@ class ResetPasswordScreen extends StatelessWidget {
                     SharedButton(
                       text: 'Back To Login Page',
                       func: () {
-                        navigationContext.trackedGo(Routes.registerScreen);
+                        navigationContext.go(Routes.registerScreen);
                       },
                     ),
                   ],

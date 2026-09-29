@@ -7,6 +7,7 @@ import 'package:shopping/user/core/features/item/domain/entities/product_entitie
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/utils/color_manager.dart';
+import 'package:go_router/go_router.dart';
 
 class ProductBackAndLikeRow extends StatelessWidget {
   final ProductEntity product;
@@ -55,7 +56,7 @@ class ProductBackAndLikeRow extends StatelessWidget {
               return GestureDetector(
                 onTap: () {
                   if (AppConstants.user == null) {
-                    context.trackedPush(Routes.registerScreen, extra: true);
+                    context.push(Routes.registerScreen, extra: true);
                     return;
                   }
                   if (isLiked) {
