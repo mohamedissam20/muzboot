@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
 
 class PaymentPinStates extends Equatable {
   final bool startLoading;
@@ -34,8 +35,10 @@ class PaymentPinStates extends Equatable {
 }
 
 class SuccessfulState extends PaymentPinStates {
+  final UserDataEntity userDataEntity;
   SuccessfulState({
     required PaymentPinStates previousState,
+    required this.userDataEntity,
   }) : super(
     startLoading: previousState.startLoading,
     activeContinueButton : previousState.activeContinueButton,

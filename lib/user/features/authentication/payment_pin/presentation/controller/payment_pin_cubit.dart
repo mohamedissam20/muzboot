@@ -3,7 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/utils/app_constants.dart';
+import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
 import 'package:shopping/user/features/authentication/payment_pin/presentation/controller/payment_pin_states.dart';
 
 import '../../domain/use_cases/set_pin_use_case.dart';
@@ -29,9 +29,9 @@ class PaymentPinCubit extends Cubit<PaymentPinStates> {
     return super.close();
   }
 
-  Future<void> createUserPinCaller({required String? pin}) async {
+  Future<void> createUserPinCaller({required String? pin,required UserDataEntity userData}) async {
     if (pin == null) {
-      emit(SuccessfulState(previousState: state));
+      emit(SuccessfulState(previousState: state,userDataEntity: userData));
       return;
     }
 
@@ -41,7 +41,7 @@ class PaymentPinCubit extends Cubit<PaymentPinStates> {
 
     final Either<Failure, Unit> result = await setPinUseCase.call(
       pin: pin,
-      userId: AppConstants.user!.id!,
+      userId: userData.userEntity.id!,
       cancelToken: cancelToken!,
     );
 
@@ -51,8 +51,10 @@ class PaymentPinCubit extends Cubit<PaymentPinStates> {
         emit(state.copyWith(startLoading: false));
       },
       (_) {
-        AppConstants.user = AppConstants.user!.copyWith(pin: pin);
-        emit(SuccessfulState(previousState: state));
+        userData = userData.copyWith(
+          userEntity: userData.userEntity.copyWith(pin: pin),
+        );
+        emit(SuccessfulState(previousState: state,userDataEntity: userData));
       },
     );
   }

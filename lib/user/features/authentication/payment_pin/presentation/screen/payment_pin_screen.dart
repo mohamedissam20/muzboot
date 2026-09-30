@@ -25,7 +25,7 @@ class PaymentPinScreen extends StatelessWidget {
         if (state is SuccessfulState) {
           listenerContext.go(
             Routes.homeScreen,
-            extra: userDataEntity,
+            extra: state.userDataEntity,
           );
         }
       },
@@ -112,6 +112,7 @@ class PaymentPinScreen extends StatelessWidget {
                                                 : () {
                                                     cubit.createUserPinCaller(
                                                       pin: cubit.myCode,
+                                                      userData: userDataEntity,
                                                     );
                                                   },
                                           );
@@ -125,7 +126,7 @@ class PaymentPinScreen extends StatelessWidget {
                                 func: startLoading
                                     ? null
                                     : () {
-                                        cubit.createUserPinCaller(pin: null);
+                                        cubit.createUserPinCaller(pin: null,userData: userDataEntity);
                                       },
                               ),
                             ),

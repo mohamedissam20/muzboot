@@ -90,35 +90,39 @@ class CreateAccountRepoImplementation implements CreateAccountRepoAbstraction {
             },
           };
 
-          await remoteDataSourceAbstraction.createDocumentUser(
+          Either<Failure, Response> createAccount = await remoteDataSourceAbstraction.createDocumentUser(
             accessToken: loginModel.accessToken,
             userId: loginModel.createdId,
             data: data,
             cancelToken: cancelToken,
           );
 
-          final LoginOrSignUpResultEntity loginOrSignUpResultEntity =
-              LoginOrSignUpResultEntity(
-                accessToken: loginModel.accessToken,
-                refreshToken: loginModel.refreshToken,
-                createdId: loginModel.createdId,
-                imageUrl: imageUrl,
-              );
+          return await createAccount.fold((Failure failure) => Left(failure),(_){
+            final LoginOrSignUpResultEntity loginOrSignUpResultEntity =
+            LoginOrSignUpResultEntity(
+              accessToken: loginModel.accessToken,
+              refreshToken: loginModel.refreshToken,
+              createdId: loginModel.createdId,
+              imageUrl: imageUrl,
+            );
 
-          return Right(loginOrSignUpResultEntity);
+            return Right(loginOrSignUpResultEntity);
+          });
         });
       } else {
-        await remoteDataSourceAbstraction.createDocumentUser(
+        Either<Failure, Response> createAccount = await remoteDataSourceAbstraction.createDocumentUser(
           accessToken: loginModel.accessToken,
           userId: loginModel.createdId,
           data: data,
           cancelToken: cancelToken,
         );
 
-        final LoginOrSignUpResultEntity loginOrSignUpResultEntity = loginModel
-            .toEntity();
+        return await createAccount.fold((Failure failure) => Left(failure),(_){
+          final LoginOrSignUpResultEntity loginOrSignUpResultEntity = loginModel
+              .toEntity();
 
-        return Right(loginOrSignUpResultEntity);
+          return Right(loginOrSignUpResultEntity);
+        });
       }
     });
   }

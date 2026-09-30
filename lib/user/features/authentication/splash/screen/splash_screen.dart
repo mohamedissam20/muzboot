@@ -21,10 +21,12 @@ class SplashScreen extends StatelessWidget {
           if (state.route == Routes.homeScreen) {
             navigationContext.go(
               state.route,
-              extra: UserDataEntity(userEntity: state.extra!.userEntity, likes: state.extra!.likes),
+              extra: state.extra != null ? UserDataEntity(userEntity: state.extra!.userEntity, likes: state.extra!.likes) : null,
             );
           }
-          navigationContext.go(state.route);
+          else{
+            navigationContext.go(state.route);
+          }
         }
       },
       child: Scaffold(
