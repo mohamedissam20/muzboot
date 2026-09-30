@@ -131,7 +131,7 @@ class HomeScreen extends StatelessWidget with ProductBottomSheetMixin {
                                             String? firstname,
                                           ) {
                                             return Text(
-                                              "  Hi, $firstname!",
+                                              "  Hi, ${firstname ?? 'Guest'}!",
                                               overflow: TextOverflow.ellipsis,
                                               maxLines: 1,
                                               style: Theme.of(context)

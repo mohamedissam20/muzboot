@@ -7,7 +7,6 @@ import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/features/authentication/remind_me/controller/remind_me_states.dart';
 
-import '../../../../core/failures/network_failures/network_failures.dart';
 import '../../../../core/features/refresh_token/domain/use_case/refresh_token_use_case.dart';
 import '../../../../core/features/user_data/domain/use_cases/get_likes_use_case.dart';
 import '../../../../core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
@@ -86,12 +85,7 @@ class RemindMeCubit extends Cubit<RemindMeStates> {
         () => throw Exception(),
       );
       showToast(text: failure.message, state: ToastStates.error);
-      if (failure is NetworkFailure) {
-        this.failure = failure;
-        return emit(state.copyWith(startLoading: false));
-      } else {
-        return emit(FailureState(previousState: state));
-      }
+      return emit(FailureState(previousState: state));
     }
 
     final resultEntity = refreshResult.getOrElse(() => throw Exception());
@@ -109,13 +103,7 @@ class RemindMeCubit extends Cubit<RemindMeStates> {
     if (getUserResult.isLeft()) {
       final failure = getUserResult.swap().getOrElse(() => throw Exception());
       showToast(text: failure.message, state: ToastStates.error);
-      if (failure is NetworkFailure) {
-        this.failure = failure;
-        return emit(state.copyWith(startLoading: false));
-      }
-      else{
-        return emit(FailureState(previousState: state));
-      }
+      return emit(FailureState(previousState: state));
     }
 
     final userEntity = getUserResult.getOrElse(() => throw Exception());
@@ -132,13 +120,11 @@ class RemindMeCubit extends Cubit<RemindMeStates> {
     if (getLikesResult.isLeft()) {
       final failure = getLikesResult.swap().getOrElse(() => throw Exception());
       showToast(text: failure.message, state: ToastStates.error);
-      if (failure is NetworkFailure) {
-        this.failure = failure;
-        return emit(state.copyWith(startLoading: false));
-      }
-      else{
-        return emit(FailureState(previousState: state));
-      }
+      print("ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss");
+      print("ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss");
+      print("ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss");
+      print("ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss");
+      return emit(FailureState(previousState: state));
     }
 
     final likes = getLikesResult.getOrElse(() => []);

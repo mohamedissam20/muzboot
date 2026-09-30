@@ -31,99 +31,96 @@ class CreateAccountRepoImplementation implements CreateAccountRepoAbstraction {
     required File? image,
     required CancelToken cancelToken,
   }) async {
-    final Map<String, dynamic> data = {
+    final Map<String, dynamic> authData = {
       "email": user.email,
       "password": password,
       "returnSecureToken": true,
     };
 
     final result = await remoteDataSourceAbstraction.createAccount(
-      data: data,
+      data: authData,
       image: image,
       cancelToken: cancelToken,
     );
     return result.fold((error) => Left(error), (Response response) async {
       final LoginOrSignUpResultModel loginModel =
           LoginOrSignUpResultModel.fromJson(response.data);
+
+      String? imageUrl;
+
       if (image != null) {
-        final Either<Failure, String>
-        result = await sharedRepositoryImplementationMethods.uploadImage(
+        final Either<Failure, String> uploadImageResult =
+            await sharedRepositoryImplementationMethods.uploadImage(
           fullPath:
               "${ServerEndPoints.userImageEndPoint}/${loginModel.createdId}/${ServerEndPoints.userImageFolder}/${image.path}",
           image: image,
           cancelToken: cancelToken,
         );
 
-        return await result.fold((Failure failure) => Left(failure), (
-          String imageUrl,
-        ) async {
-          final Map<String, dynamic> data = {
-            "fields": {
-              UserModel.emailEndPoint: FirestoreMapper.firestoreValue(
-                user.email,
-              ),
-              UserModel.firstnameEndPoint: FirestoreMapper.firestoreValue(
-                user.firstname,
-              ),
-              UserModel.lastnameEndPoint: FirestoreMapper.firestoreValue(
-                user.lastname,
-              ),
-              UserModel.phoneEndPoint: FirestoreMapper.firestoreValue(
-                user.phone,
-              ),
-              UserModel.idEndPoint: FirestoreMapper.firestoreValue(
-                loginModel.createdId,
-              ),
-              UserModel.pinEndPoint: FirestoreMapper.firestoreValue(null),
-              UserModel.countryKeyEndPoint: FirestoreMapper.firestoreValue(
-                user.countryKey,
-              ),
-              UserModel.countryCodeEndPoint: FirestoreMapper.firestoreValue(
-                user.countryCode,
-              ),
-              UserModel.imageEndPoint: FirestoreMapper.firestoreValue(imageUrl),
-              UserModel.latEndPoint: FirestoreMapper.firestoreValue(user.lat),
-              UserModel.lngEndPoint: FirestoreMapper.firestoreValue(user.lng),
-              UserModel.writtenLocationEndPoint: FirestoreMapper.firestoreValue(
-                user.writtenLocation,
-              ),
-            },
-          };
+        if (uploadImageResult.isLeft()) {
+          final Failure failure = uploadImageResult.swap().getOrElse(
+            () => throw Exception(),
+          );
+          return Left(failure);
+        }
+        imageUrl = uploadImageResult.getOrElse(() => "");
+      }
 
-          Either<Failure, Response> createAccount = await remoteDataSourceAbstraction.createDocumentUser(
+      final Map<String, dynamic> firestoreData = {
+        "fields": {
+          UserModel.emailEndPoint: FirestoreMapper.firestoreValue(
+            user.email,
+          ),
+          UserModel.firstnameEndPoint: FirestoreMapper.firestoreValue(
+            user.firstname,
+          ),
+          UserModel.lastnameEndPoint: FirestoreMapper.firestoreValue(
+            user.lastname,
+          ),
+          UserModel.phoneEndPoint: FirestoreMapper.firestoreValue(
+            user.phone,
+          ),
+          UserModel.idEndPoint: FirestoreMapper.firestoreValue(
+            loginModel.createdId,
+          ),
+          UserModel.pinEndPoint: FirestoreMapper.firestoreValue(null),
+          UserModel.countryKeyEndPoint: FirestoreMapper.firestoreValue(
+            user.countryKey,
+          ),
+          UserModel.countryCodeEndPoint: FirestoreMapper.firestoreValue(
+            user.countryCode,
+          ),
+          UserModel.imageEndPoint: FirestoreMapper.firestoreValue(imageUrl),
+          UserModel.latEndPoint: FirestoreMapper.firestoreValue(user.lat),
+          UserModel.lngEndPoint: FirestoreMapper.firestoreValue(user.lng),
+          UserModel.writtenLocationEndPoint: FirestoreMapper.firestoreValue(
+            user.writtenLocation,
+          ),
+        },
+      };
+
+      final Either<Failure, Response> createDocumentResult =
+          await remoteDataSourceAbstraction.createDocumentUser(
+        accessToken: loginModel.accessToken,
+        userId: loginModel.createdId,
+        data: firestoreData,
+        cancelToken: cancelToken,
+      );
+
+      return createDocumentResult.fold(
+        (Failure failure) => Left(failure),
+        (_) {
+          final LoginOrSignUpResultEntity loginOrSignUpResultEntity =
+              LoginOrSignUpResultEntity(
             accessToken: loginModel.accessToken,
-            userId: loginModel.createdId,
-            data: data,
-            cancelToken: cancelToken,
+            refreshToken: loginModel.refreshToken,
+            createdId: loginModel.createdId,
+            imageUrl: imageUrl,
           );
 
-          return await createAccount.fold((Failure failure) => Left(failure),(_){
-            final LoginOrSignUpResultEntity loginOrSignUpResultEntity =
-            LoginOrSignUpResultEntity(
-              accessToken: loginModel.accessToken,
-              refreshToken: loginModel.refreshToken,
-              createdId: loginModel.createdId,
-              imageUrl: imageUrl,
-            );
-
-            return Right(loginOrSignUpResultEntity);
-          });
-        });
-      } else {
-        Either<Failure, Response> createAccount = await remoteDataSourceAbstraction.createDocumentUser(
-          accessToken: loginModel.accessToken,
-          userId: loginModel.createdId,
-          data: data,
-          cancelToken: cancelToken,
-        );
-
-        return await createAccount.fold((Failure failure) => Left(failure),(_){
-          final LoginOrSignUpResultEntity loginOrSignUpResultEntity = loginModel
-              .toEntity();
-
           return Right(loginOrSignUpResultEntity);
-        });
-      }
+        },
+      );
     });
   }
 }

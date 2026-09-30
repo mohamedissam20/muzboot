@@ -50,9 +50,9 @@ class AppStates extends Equatable {
     List<ProductAddressHeadersEntity>? likes,
     List<ProductEntity>? likedItems,
     Object? image = _unset,
-    String? firstName,
-    String? lastName,
-    String? writtenLocation,
+    Object? firstName = _unset,
+    Object? lastName = _unset,
+    Object? writtenLocation = _unset,
   }) {
     return AppStates(
       isDarkTheme: isDarkTheme ?? this.isDarkTheme,
@@ -60,9 +60,12 @@ class AppStates extends Equatable {
       likes: likes ?? this.likes,
       likedItems: likedItems ?? this.likedItems,
       image: image == _unset ? this.image : image as String?,
-      firstName: firstName ?? this.firstName,
-      lastName: lastName ?? this.lastName,
-      writtenLocation: writtenLocation ?? this.writtenLocation,
+      firstName: firstName == _unset ? this.firstName : firstName as String?,
+      lastName: lastName == _unset ? this.lastName : lastName as String?,
+      writtenLocation:
+          writtenLocation == _unset
+              ? this.writtenLocation
+              : writtenLocation as String?,
     );
   }
 

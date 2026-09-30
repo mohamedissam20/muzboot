@@ -28,6 +28,10 @@ class RemindMeScreen extends StatelessWidget {
 
     return BlocListener<RemindMeCubit, RemindMeStates>(
       listener: (context, state) {
+        print("ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss");
+        print("ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss");
+        print("ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss");
+        print("ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss");
         if (state is FailureState) {
           navigationContext.go(Routes.registerScreen);
         }
