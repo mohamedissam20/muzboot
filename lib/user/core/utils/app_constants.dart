@@ -7,8 +7,6 @@ import 'package:shopping/user/core/services/local/secure_storage_helper.dart';
 import 'package:shopping/user/injection_container.dart' as user_di;
 import 'package:video_player/video_player.dart';
 
-import '../../features/cart/domain/entities/cart_item_with_real_values.dart';
-
 class AppConstants {
   static double formFieldsAndButtonsHeight = 40.r;
 

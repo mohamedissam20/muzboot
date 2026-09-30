@@ -9,6 +9,7 @@ import 'package:shopping/user/features/authentication/register/domain/entities/l
 import 'package:shopping/user/features/authentication/register/domain/use_cases/login_without_document_use_case.dart';
 import 'package:shopping/user/features/authentication/register/presentation/controller/register_states.dart';
 import '../../../../../core/failures/network_failures/network_failures.dart';
+import '../../../../../core/features/user_data/domain/entities/user_data_entity.dart';
 import '../../../../../core/utils/app_constants.dart';
 import '../../domain/use_cases/login_with_email_and_password_use_case.dart';
 import '../../../check_email_and_send_verification/presentation/email_form_field_with_verification_button/controller/email_form_field_with_verification_button_cubit.dart';
@@ -105,7 +106,7 @@ class RegisterCubit extends Cubit<RegisterStates> {
           return emit(state.copyWith(startLoading: false));
         },
         (LoginOrSignUpResultEntity loginOrSignUpResultEntity) async {
-          final Either<Failure, UserEntity> getUserResult =
+          final Either<Failure, UserDataEntity> getUserResult =
               await getUserAfterSuccessLogin(
                 loginOrSignUpResultEntity: loginOrSignUpResultEntity,
               );
@@ -115,13 +116,13 @@ class RegisterCubit extends Cubit<RegisterStates> {
               showToast(text: failure.message, state: ToastStates.error);
               return emit(state.copyWith(startLoading: false));
             },
-            (UserEntity user) async {
-              AppConstants.user = user;
+            (UserDataEntity userData) async {
               AppConstants.accessToken = loginOrSignUpResultEntity.accessToken;
-              AppConstants.refreshToken =
-                  loginOrSignUpResultEntity.refreshToken;
-              AppConstants.user = AppConstants.user!.copyWith(
-                id: loginOrSignUpResultEntity.createdId,
+              AppConstants.refreshToken = loginOrSignUpResultEntity.refreshToken;
+              userData = userData.copyWith(
+                userEntity: userData.userEntity.copyWith(
+                  id: loginOrSignUpResultEntity.createdId,
+                ),
               );
 
               if (state.remindMe) {
@@ -138,7 +139,7 @@ class RegisterCubit extends Cubit<RegisterStates> {
                 key: AppConstants.cacheHelper.isLoggedIn,
                 value: true,
               );
-              return emit(NavigateToHomeScreen(previousState: state));
+              return emit(NavigateToHomeScreen(previousState: state,userDataEntity: userData));
             },
           );
         },
@@ -146,7 +147,7 @@ class RegisterCubit extends Cubit<RegisterStates> {
     }
   }
 
-  Future<Either<Failure, UserEntity>> getUserAfterSuccessLogin({
+  Future<Either<Failure, UserDataEntity>> getUserAfterSuccessLogin({
     required LoginOrSignUpResultEntity loginOrSignUpResultEntity,
   }) async {
     getUserCancelToken?.cancel();
@@ -193,10 +194,12 @@ class RegisterCubit extends Cubit<RegisterStates> {
             return Left(failure);
           },
           (List<ProductAddressHeadersEntity> likes) {
-            AppConstants.appCubit.emit(
-              AppConstants.appCubit.state.copyWith(likes: likes),
+            return Right(
+              UserDataEntity(
+                userEntity: user,
+                likes: likes,
+              ),
             );
-            return Right(user);
           },
         );
       },

@@ -1,6 +1,8 @@
 import 'dart:io';
 import 'package:equatable/equatable.dart';
 
+import '../../../../../core/features/user_data/domain/entities/user_data_entity.dart';
+
 class CreateAccountStates extends Equatable {
   static const _unset = Object();
 
@@ -84,7 +86,8 @@ class CreateAccountStates extends Equatable {
 }
 
 class SuccessCreation extends CreateAccountStates {
-  SuccessCreation({required CreateAccountStates previousState})
+  final UserDataEntity userDataEntity;
+  SuccessCreation({required CreateAccountStates previousState,required this.userDataEntity})
     : super(
         startLoading: previousState.startLoading,
         isLocationSet: previousState.isLocationSet,

@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/authentication/create_account/presentation/controller/create_account_cubit.dart';
 import 'package:shopping/user/features/authentication/create_account/presentation/screen/create_account_screen.dart';
 import 'package:shopping/user/features/authentication/forget_password/controller/forget_password_cubit.dart';
@@ -47,6 +46,7 @@ import '../../features/google_maps/presentation/search/controller/search_locatio
 import '../../features/google_maps/presentation/search/screen/search_location_screen.dart';
 import '../../features/check_phone_and_send_verification/presentation/check_phone/controller/check_phone_cubit.dart';
 import '../../features/check_phone_and_send_verification/presentation/check_phone/screen/check_phone_screen.dart';
+import '../features/user_data/domain/entities/user_data_entity.dart';
 
 GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -80,6 +80,7 @@ class Routes {
   static Object? nextInitialExtra;
 
   static bool _isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation = false;
+  static bool isGoingToGuestMode = false;
 
   static void resetTo(String location, {Object? extra,String? comingFrom}) {
     _isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation = true;
@@ -97,7 +98,20 @@ class Routes {
     required String? comingFrom,
     required String? goingTo,
   }) {
-    return (goingTo == registerScreen || comingFrom == registerScreen) && !_isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation;
+    final List<String> authScreensWhichCanMoveFromItToRegisterScreen = [
+      onBoardingScreen,
+      splashScreen,
+      checkMailScreen,
+      checkPhoneScreen,
+      createAccountScreen,
+      // registerScreen,
+      forgetPasswordScreen,
+      resetPasswordScreen,
+      remindMeScreen,
+    ];
+    final bool ifComingFromOrGoingToAuthScreens = authScreensWhichCanMoveFromItToRegisterScreen.contains(comingFrom) || authScreensWhichCanMoveFromItToRegisterScreen.contains(goingTo);
+
+    return isGoingToGuestMode == false && !ifComingFromOrGoingToAuthScreens && (goingTo == registerScreen || comingFrom == registerScreen) && _isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation == false;
   }
 
   static void _handleTheCaseWhenTheUserIsGuestAndPressJoinUsButton({
@@ -160,23 +174,38 @@ class Routes {
     );
   }
 
-  static bool _logoutAnimationListenerAttached = false;
+  static bool _animationListenerAttached = false;
 
-  static void _resetLoginLogoutFlagAfterAnimation(Animation<double> animation) {
-    if (!_isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation ||
-        _logoutAnimationListenerAttached) {
+  static void _resetAnimationFlags() {
+    _isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation = false;
+    isGoingToGuestMode = false;
+  }
+
+  static void _resetFlagsAfterAnimation(Animation<double> animation, {required bool shouldReset,}) {
+    if (!shouldReset || _animationListenerAttached) {
       return;
     }
 
-    _logoutAnimationListenerAttached = true;
+    _animationListenerAttached = true;
 
     void listener(AnimationStatus status) {
       if (status == AnimationStatus.completed) {
-        _isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation =
-        false;
 
-        _logoutAnimationListenerAttached = false;
+        print(
+          'FLAGS BEFORE RESET: '
+              'isLoggingIn = $_isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation, '
+              'isGoingToGuestMode = $isGoingToGuestMode',
+        );
 
+        _resetAnimationFlags();
+
+        print(
+          'FLAGS AFTER RESET: '
+              'isLoggingIn = $_isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation, '
+              'isGoingToGuestMode = $isGoingToGuestMode',
+        );
+
+        _animationListenerAttached = false;
         animation.removeStatusListener(listener);
       }
     }
@@ -202,7 +231,7 @@ class Routes {
         final String? goingTo = navTracker.toPath;
         final String? comingFrom = navTracker.fromPath;
 
-        _resetLoginLogoutFlagAfterAnimation(animation);
+        _resetFlagsAfterAnimation(animation,shouldReset: _isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation == true || isGoingToGuestMode == true);
 
         if (comingFrom == splashScreen) {
           return AnimatedBuilder(
@@ -320,13 +349,16 @@ class Routes {
           parentNavigatorKey: rootNavigatorKey,
           path: remindMeScreen,
           name: remindMeScreen,
-          pageBuilder: (context, state) => _page(
-            state: state,
-            child: BlocProvider(
-              create: (_) => user_di.sl<RemindMeCubit>()..getUserData(),
-              child: RemindMeScreen(),
-            ),
-          ),
+          pageBuilder: (context, state){
+            final UserDataEntity? user = state.extra as UserDataEntity?;
+            return _page(
+              state: state,
+              child: BlocProvider(
+                create: (_) => user_di.sl<RemindMeCubit>()..getUserData(userData: user),
+                child: RemindMeScreen(userDataEntity: user,),
+              ),
+            );
+          },
         ),
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
@@ -433,13 +465,16 @@ class Routes {
           parentNavigatorKey: rootNavigatorKey,
           path: paymentPinScreen,
           name: paymentPinScreen,
-          pageBuilder: (context, state) => _page(
-            state: state,
-            child: BlocProvider(
-              create: (_) => user_di.sl<PaymentPinCubit>(),
-              child: PaymentPinScreen(),
-            ),
-          ),
+          pageBuilder: (context, state){
+            final UserDataEntity user = state.extra as UserDataEntity;
+            return _page(
+              state: state,
+              child: BlocProvider(
+                create: (_) => user_di.sl<PaymentPinCubit>(),
+                child: PaymentPinScreen(userDataEntity: user,),
+              ),
+            );
+          },
         ),
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
@@ -474,13 +509,12 @@ class Routes {
           parentNavigatorKey: rootNavigatorKey,
           notifyRootObserver: true,
           pageBuilder: (context, state, navigationShell) {
-            final bool isGuestMode = AppConstants.user == null;
+            final UserDataEntity? user = state.extra as UserDataEntity?;
             return _page(
               state: state,
               child: BlocProvider(
                 create: (_) =>
-                    user_di.sl<HomeLayoutCubit>()
-                      ..retry(isGuestMode: isGuestMode),
+                    user_di.sl<HomeLayoutCubit>()..retry(userData: user),
                 child: HomeLayout(navigationShell: navigationShell),
               ),
             );

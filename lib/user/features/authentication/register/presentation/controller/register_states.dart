@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
 
 class RegisterStates extends Equatable {
 
@@ -41,7 +42,8 @@ class RegisterStates extends Equatable {
 }
 
 class NavigateToHomeScreen extends RegisterStates {
-  NavigateToHomeScreen({required RegisterStates previousState}) : super(
+  final UserDataEntity userDataEntity;
+  NavigateToHomeScreen({required RegisterStates previousState,required this.userDataEntity}) : super(
     startLoading: previousState.startLoading,
     selectedIndex: previousState.selectedIndex,
     remindMe: previousState.remindMe,

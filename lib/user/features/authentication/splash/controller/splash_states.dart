@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../../core/features/user_data/domain/entities/user_data_entity.dart';
+
 class SplashStates extends Equatable {
 
   final bool startIndicator;
@@ -28,7 +30,8 @@ class SplashStates extends Equatable {
 
 class NavigateTo extends SplashStates {
   final String route;
-  NavigateTo({required SplashStates previousState,required this.route}) : super(
+  final UserDataEntity? extra;
+  NavigateTo({required SplashStates previousState,required this.route,this.extra}) : super(
     startIndicator: previousState.startIndicator,
   );
 }

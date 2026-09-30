@@ -1,12 +1,13 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/user/core/failures/bad_response/bad_response_failures.dart';
 import 'package:shopping/user/core/failures/failure.dart';
+import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/features/authentication/remind_me/controller/remind_me_states.dart';
 
+import '../../../../core/failures/network_failures/network_failures.dart';
 import '../../../../core/features/refresh_token/domain/use_case/refresh_token_use_case.dart';
 import '../../../../core/features/user_data/domain/use_cases/get_likes_use_case.dart';
 import '../../../../core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
@@ -45,10 +46,13 @@ class RemindMeCubit extends Cubit<RemindMeStates> {
 
   Failure? failure;
 
-  Future<void> getUserData() async {
-    if (AppConstants.user != null) {
-      name = '${AppConstants.user!.firstname} ${AppConstants.user!.lastname}';
-      image = AppConstants.user!.image;
+  UserDataEntity? navigationUserDataEntity;
+
+  Future<void> getUserData({required UserDataEntity? userData}) async {
+    if (userData != null) {
+      name = '${userData.userEntity.firstname} ${userData.userEntity.lastname}';
+      image = userData.userEntity.image;
+      navigationUserDataEntity = userData;
       return;
     }
 
@@ -82,11 +86,11 @@ class RemindMeCubit extends Cubit<RemindMeStates> {
         () => throw Exception(),
       );
       showToast(text: failure.message, state: ToastStates.error);
-      if (failure is UserDisabledFailure || failure is UserNotFoundFailure) {
-        return emit(FailureState(previousState: state));
-      } else {
+      if (failure is NetworkFailure) {
         this.failure = failure;
         return emit(state.copyWith(startLoading: false));
+      } else {
+        return emit(FailureState(previousState: state));
       }
     }
 
@@ -105,12 +109,16 @@ class RemindMeCubit extends Cubit<RemindMeStates> {
     if (getUserResult.isLeft()) {
       final failure = getUserResult.swap().getOrElse(() => throw Exception());
       showToast(text: failure.message, state: ToastStates.error);
-      this.failure = failure;
-      return emit(state.copyWith(startLoading: false));
+      if (failure is NetworkFailure) {
+        this.failure = failure;
+        return emit(state.copyWith(startLoading: false));
+      }
+      else{
+        return emit(FailureState(previousState: state));
+      }
     }
 
     final userEntity = getUserResult.getOrElse(() => throw Exception());
-    AppConstants.user = userEntity;
 
     getLikesCancelToken?.cancel();
     getLikesCancelToken = CancelToken();
@@ -124,18 +132,21 @@ class RemindMeCubit extends Cubit<RemindMeStates> {
     if (getLikesResult.isLeft()) {
       final failure = getLikesResult.swap().getOrElse(() => throw Exception());
       showToast(text: failure.message, state: ToastStates.error);
-      this.failure = failure;
-      return emit(state.copyWith(startLoading: false));
+      if (failure is NetworkFailure) {
+        this.failure = failure;
+        return emit(state.copyWith(startLoading: false));
+      }
+      else{
+        return emit(FailureState(previousState: state));
+      }
     }
 
     final likes = getLikesResult.getOrElse(() => []);
-    AppConstants.appCubit.emit(
-      AppConstants.appCubit.state.copyWith(likes: likes),
-    );
 
-    name = '${AppConstants.user!.firstname} ${AppConstants.user!.lastname}';
-    image = AppConstants.user!.image;
+    name = '${userEntity.firstname} ${userEntity.lastname}';
+    image = userEntity.image;
 
+    navigationUserDataEntity = UserDataEntity(userEntity: userEntity, likes: likes);
     emit(state.copyWith(startLoading: false));
   }
 }

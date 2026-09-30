@@ -742,7 +742,7 @@ class HomeLayout extends StatelessWidget {
                   ),
                   GestureDetector(
                     onTap: () async {
-                      cubit.retry(isGuestMode: cubit.guestMode);
+                      cubit.retry(userData: cubit.userDataEntityToRetry);
                     },
                     child: Icon(
                       Icons.refresh,

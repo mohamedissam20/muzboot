@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
 import 'package:shopping/user/core/utils/color_manager.dart';
 import 'package:shopping/user/core/utils/text_styles.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
@@ -18,7 +19,8 @@ import '../controller/remind_me_cubit.dart';
 import '../controller/remind_me_states.dart';
 
 class RemindMeScreen extends StatelessWidget {
-  const RemindMeScreen({super.key});
+  final UserDataEntity? userDataEntity;
+  const RemindMeScreen({super.key,required this.userDataEntity});
 
   @override
   Widget build(BuildContext navigationContext) {
@@ -26,9 +28,6 @@ class RemindMeScreen extends StatelessWidget {
 
     return BlocListener<RemindMeCubit, RemindMeStates>(
       listener: (context, state) {
-        if (state is SuccessfulState) {
-          navigationContext.go(Routes.homeScreen);
-        }
         if (state is FailureState) {
           navigationContext.go(Routes.registerScreen);
         }
@@ -67,7 +66,7 @@ class RemindMeScreen extends StatelessWidget {
                             ? CupertinoActivityIndicator()
                             : CircularProgressIndicator(),
                         fallback: (context) {
-                          if (cubit.name == null) {
+                          if (cubit.navigationUserDataEntity == null) {
                             return Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
@@ -80,7 +79,7 @@ class RemindMeScreen extends StatelessWidget {
                                 ),
                                 GestureDetector(
                                   onTap: () {
-                                    cubit.getUserData();
+                                    cubit.getUserData(userData: null);
                                   },
                                   child: Icon(
                                     Icons.refresh,
@@ -123,6 +122,7 @@ class RemindMeScreen extends StatelessWidget {
                                   );
                                   navigationContext.go(
                                     Routes.homeScreen,
+                                    extra: cubit.navigationUserDataEntity,
                                   );
                                 },
                                 child: Container(

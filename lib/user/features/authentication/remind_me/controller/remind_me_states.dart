@@ -27,14 +27,6 @@ class RemindMeStates extends Equatable {
   ];
 }
 
-class SuccessfulState extends RemindMeStates {
-  SuccessfulState({
-    required RemindMeStates previousState,
-  }) : super(
-    startLoading: previousState.startLoading,
-  );
-}
-
 class FailureState extends RemindMeStates {
   FailureState({
     required RemindMeStates previousState,

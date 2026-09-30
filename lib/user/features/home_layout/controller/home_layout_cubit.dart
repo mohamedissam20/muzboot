@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/core/features/refresh_token/domain/use_case/refresh_token_use_case.dart';
 import 'package:shopping/user/features/home_layout/controller/home_layout_states.dart';
 
+import '../../../core/features/user_data/domain/entities/user_data_entity.dart';
 import '../../../core/utils/app_constants.dart';
 import '../../../core/features/user_data/domain/use_cases/get_likes_use_case.dart';
 import '../../../core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
@@ -44,14 +45,19 @@ class HomeLayoutCubit extends Cubit<HomeLayoutStates> {
 
   bool guestMode = false;
 
-  Future<void> retry({required bool isGuestMode}) async {
-    if (AppConstants.user != null) {
+  UserDataEntity? userDataEntityToRetry;
+
+  Future<void> retry({required UserDataEntity? userData}) async {
+    // signup case
+    if (userData != null) {
+      AppConstants.user = userData.userEntity;
       AppConstants.appCubit.emit(
         AppConstants.appCubit.state.copyWith(
-          image: AppConstants.user!.image,
-          firstName: AppConstants.user!.firstname,
-          lastName: AppConstants.user!.lastname,
-          writtenLocation: AppConstants.user!.writtenLocation,
+          image: userData.userEntity.image,
+          firstName: userData.userEntity.firstname,
+          lastName: userData.userEntity.lastname,
+          writtenLocation: userData.userEntity.writtenLocation,
+          likes: userData.likes,
         ),
       );
       return;
@@ -63,7 +69,7 @@ class HomeLayoutCubit extends Cubit<HomeLayoutStates> {
 
     final bool isLoggedIn = isLoggedInResult.fold((_) => false, (_) => true);
 
-    if (isGuestMode && !isLoggedIn) {
+    if (!isLoggedIn) {
       guestMode = true;
       emit(state.copyWith(loadingState: SuccessfulLoading()));
       return;
@@ -82,6 +88,7 @@ class HomeLayoutCubit extends Cubit<HomeLayoutStates> {
     );
 
     if (refreshResult.isLeft()) {
+      userDataEntityToRetry ??= userData;
       final failure = refreshResult.swap().getOrElse(() => throw Exception());
       emit(state.copyWith(loadingState: FailureLoading(failure.message)));
       return;

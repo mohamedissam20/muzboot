@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/core/failures/bad_response/bad_response_failures.dart';
+import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/features/refresh_token/domain/use_case/refresh_token_use_case.dart';
@@ -136,8 +137,6 @@ class SplashCubit extends Cubit<SplashStates> {
     }
 
     final userEntity = getUserResult.getOrElse(() => throw Exception());
-    AppConstants.user = userEntity;
-    print("userEntity: $userEntity");
 
     /// =========================================================
     /// 7️⃣ Get Likes
@@ -166,15 +165,17 @@ class SplashCubit extends Cubit<SplashStates> {
     await startTheVideo();
 
     final likes = getLikesResult.getOrElse(() => []);
-    AppConstants.appCubit.emit(
-      AppConstants.appCubit.state.copyWith(likes: likes),
+
+    final UserDataEntity userDataEntity = UserDataEntity(
+      userEntity: userEntity,
+      likes: likes,
     );
 
     /// 8️⃣ Navigate Home
     if (isLoggedIn) {
-      emit(NavigateTo(previousState: state, route: Routes.homeScreen));
+      emit(NavigateTo(previousState: state, route: Routes.homeScreen,extra: userDataEntity));
     } else {
-      emit(NavigateTo(previousState: state, route: Routes.remindMeScreen));
+      emit(NavigateTo(previousState: state, route: Routes.remindMeScreen,extra: userDataEntity));
     }
   }
 }

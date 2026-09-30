@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/user/core/failures/failure.dart';
+import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
 import 'package:shopping/user/core/text_form_fields/location_form_field/cubit/location_form_field_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/name/cubit/name_form_field_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/password/cubit/password_form_field_cubit.dart';
@@ -217,34 +218,37 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
 
       cancelCreationToken = CancelToken();
 
-      AppConstants.user = UserEntity(
-        firstname: firstNameCubit.controller.text.trim(),
-        lastname: lastNameCubit.controller.text.trim(),
-        phone: phoneFormFieldWithVerificationButtonCubit
-            .phoneFormFieldCubit
-            .theCompletePhoneNumber,
-        email: email,
-        lat: userLocation?.latitude,
-        lng: userLocation?.longitude,
-        id: null,
-        writtenLocation: userLocation == null
-            ? locationCubit.controller.text.trim()
-            : state.userTextLocation!,
-        image: null,
-        pin: null,
-        countryKey: phoneFormFieldWithVerificationButtonCubit
-            .phoneFormFieldCubit
-            .state
-            .countryKey,
-        countryCode: phoneFormFieldWithVerificationButtonCubit
-            .phoneFormFieldCubit
-            .state
-            .countryCode,
+      UserDataEntity userData = UserDataEntity(
+        userEntity: UserEntity(
+          firstname: firstNameCubit.controller.text.trim(),
+          lastname: lastNameCubit.controller.text.trim(),
+          phone: phoneFormFieldWithVerificationButtonCubit
+              .phoneFormFieldCubit
+              .theCompletePhoneNumber,
+          email: email,
+          lat: userLocation?.latitude,
+          lng: userLocation?.longitude,
+          id: null,
+          writtenLocation: userLocation == null
+              ? locationCubit.controller.text.trim()
+              : state.userTextLocation!,
+          image: null,
+          pin: null,
+          countryKey: phoneFormFieldWithVerificationButtonCubit
+              .phoneFormFieldCubit
+              .state
+              .countryKey,
+          countryCode: phoneFormFieldWithVerificationButtonCubit
+              .phoneFormFieldCubit
+              .state
+              .countryCode,
+        ),
+        likes: [],
       );
 
       final Either<Failure, LoginOrSignUpResultEntity> result =
           await createAccountUseCase.call(
-            user: AppConstants.user!,
+            user: userData.userEntity,
             password: passwordCubit.controller.text,
             image: state.croppedImage,
             cancelToken: cancelCreationToken!,
@@ -271,13 +275,13 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
 
           AppConstants.accessToken = loginOrSignUpResultEntity.accessToken;
           AppConstants.refreshToken = loginOrSignUpResultEntity.refreshToken;
-          AppConstants.user = AppConstants.user!.copyWith(
-            id: loginOrSignUpResultEntity.createdId,
+          userData = userData.copyWith(
+            userEntity: userData.userEntity.copyWith(
+              id: loginOrSignUpResultEntity.createdId,
+              image: loginOrSignUpResultEntity.imageUrl,
+            ),
           );
-          AppConstants.user = AppConstants.user!.copyWith(
-            image: loginOrSignUpResultEntity.imageUrl,
-          );
-          emit(SuccessCreation(previousState: state));
+          emit(SuccessCreation(previousState: state,userDataEntity: userData));
         },
       );
     }

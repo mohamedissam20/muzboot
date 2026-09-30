@@ -10,7 +10,6 @@ import 'package:shopping/user/features/authentication/register/presentation/scre
 import 'package:shopping/user/features/authentication/register/presentation/screen/widgets/app_bar_title.dart';
 import 'package:shopping/user/features/authentication/register/presentation/screen/widgets/sign_in_view.dart';
 import 'package:shopping/user/features/authentication/register/presentation/screen/widgets/sign_up_view.dart';
-import '../../../../../core/utils/app_constants.dart';
 
 class RegisterScreen extends StatelessWidget {
   final bool? guestMode;
@@ -27,9 +26,7 @@ class RegisterScreen extends StatelessWidget {
     return BlocListener<RegisterCubit, RegisterStates>(
       listener: (BuildContext listenerContext, RegisterStates state) {
         if (state is NavigateToHomeScreen) {
-          if (AppConstants.user != null) {
-            Routes.resetTo(Routes.homeScreen,comingFrom: Routes.registerScreen);
-          }
+          Routes.resetTo(Routes.homeScreen,comingFrom: Routes.registerScreen,extra: state.userDataEntity);
         }
       },
       child: Scaffold(

@@ -14,7 +14,6 @@ import 'package:shopping/user/features/authentication/create_account/presentatio
 import 'package:shopping/user/features/authentication/create_account/presentation/screen/widgets/next_button.dart';
 import 'package:shopping/user/features/authentication/create_account/presentation/screen/widgets/password_form_field.dart';
 import 'package:shopping/user/features/authentication/create_account/presentation/screen/widgets/phone_form_field_and_verify_button.dart';
-import '../../../../../core/utils/app_constants.dart';
 import '../controller/create_account_cubit.dart';
 import '../controller/create_account_states.dart';
 
@@ -31,12 +30,11 @@ class CreateAccountScreen extends StatelessWidget {
       listener:
           (BuildContext listenerContext, CreateAccountStates state) async {
             if (state is SuccessCreation) {
-              if (AppConstants.user != null) {
-                Routes.resetTo(
-                  Routes.paymentPinScreen,
-                  comingFrom: Routes.createAccountScreen,
-                );
-              }
+              Routes.resetTo(
+                Routes.paymentPinScreen,
+                comingFrom: Routes.createAccountScreen,
+                extra: state.userDataEntity,
+              );
             }
           },
       child: BlocSelector<CreateAccountCubit, CreateAccountStates, bool>(
