@@ -20,7 +20,7 @@ abstract class GoogleMapsRepoAbstraction {
 
   Future<Either<Failure, Position>> getUserCurrentPosition();
 
-  Future<Either<Failure, Unit>> setUserLocation({
+  Future<Either<Failure, Unit>> updateLocation({
     required LocationLatLngAndDisplayNameEntity
     locationLatLngAndDisplayNameEntity,
     required String userId,

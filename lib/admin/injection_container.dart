@@ -324,17 +324,17 @@ Future<void> init() async {
   /// GOOGLE MAPS METHODS
 
   // Blocs
-  sl.registerFactory<GoogleMapsCubit>(
-    () => GoogleMapsCubit(
-      getPlaceNameUseCase: sl<GetPlaceNameUseCase>(),
-      getUserCurrentPositionUseCase: sl<GetUserCurrentPositionUseCase>(),
-    ),
-  );
-  sl.registerFactory<SearchLocationCubit>(
-    () => SearchLocationCubit(
-      getSearchedPlacesUseCase: sl<GetSearchedPlacesUseCase>(),
-    ),
-  );
+  // sl.registerFactory<GoogleMapsCubit>(
+  //   () => GoogleMapsCubit(
+  //     getPlaceNameUseCase: sl<GetPlaceNameUseCase>(),
+  //     getUserCurrentPositionUseCase: sl<GetUserCurrentPositionUseCase>(),
+  //   ),
+  // );
+  // sl.registerFactory<SearchLocationCubit>(
+  //   () => SearchLocationCubit(
+  //     getSearchedPlacesUseCase: sl<GetSearchedPlacesUseCase>(),
+  //   ),
+  // );
 
   // UseCases
   sl.registerLazySingleton<GetPlaceNameUseCase>(
@@ -350,11 +350,11 @@ Future<void> init() async {
       repoAbstraction: sl<GoogleMapsRepoAbstraction>(),
     ),
   );
-  sl.registerLazySingleton<SetUserLocationUseCase>(
-    () => SetUserLocationUseCase(
-      repoAbstraction: sl<GoogleMapsRepoAbstraction>(),
-    ),
-  );
+  // sl.registerLazySingleton<SetUserLocationUseCase>(
+  //   () => SetUserLocationUseCase.UpdateUserLocationUseCase(
+  //     repoAbstraction: sl<GoogleMapsRepoAbstraction>(),
+  //   ),
+  // );
 
   // Repository
   sl.registerLazySingleton<GoogleMapsRepoAbstraction>(
@@ -375,9 +375,7 @@ Future<void> init() async {
   // sl.registerLazySingleton<GoogleMapsHelper>(
   //   () => GoogleMapsHelper(dio: sl<Dio>()),
   // );
-  sl.registerLazySingleton<LocationHelper>(
-    () => LocationHelper(),
-  );
+  sl.registerLazySingleton<LocationHelper>(() => LocationHelper());
 
   /// Features
 
@@ -470,7 +468,6 @@ Future<void> init() async {
   // GetSearchedProductsAndOffersHelper (shared)
 
   /// 2- Submit Offer
-
 
   // Helper
   // sl.registerLazySingleton<SubmitOfferHelper>(

@@ -15,7 +15,7 @@ abstract class GoogleMapsRemoteDataSourceAbstraction {
     required CancelToken cancelToken,
   });
 
-  Future<Either<Failure, Response>> setUserLocation({
+  Future<Either<Failure, Response>> updateLocation({
     required String userId,
     required Map<String, dynamic> data,
     required List<String> fields,

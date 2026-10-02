@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/user/core/components/if_text_big_then_slide.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
-import 'package:shopping/user/features/google_maps/domain/entities/chosen_location_latlng_adn_text_entity.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/text_form_fields/location_form_field/location_form_field.dart';
 import 'package:shopping/user/core/text_form_fields/shake.dart';
@@ -13,6 +13,8 @@ import 'package:shopping/user/features/authentication/create_account/presentatio
 import 'package:shopping/user/features/authentication/create_account/presentation/controller/create_account_states.dart';
 import 'package:shopping/user/features/authentication/create_account/presentation/screen/widgets/create_account_widget_builder.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shopping/user/features/google_maps/domain/entities/searched_location_entity.dart';
+
 class LocationButtonAndFormField extends StatelessWidget {
   const LocationButtonAndFormField({super.key});
 
@@ -97,22 +99,21 @@ class LocationButtonAndFormField extends StatelessWidget {
                                   ? isPreferToWriteState
                                         ? null
                                         : () async {
-                                            final result = await context
-                                                .push(
-                                                  Routes.mapScreen,
-                                                  extra: {
-                                                    "initialLocation": null,
-                                                  },
-                                                );
+                                            final result = await context.push(
+                                              Routes.mapScreen,
+                                              extra: {"initialLocation": null},
+                                            );
 
                                             if (result != null &&
                                                 result
-                                                    is ChosenLocationLatLngAndTextEntity) {
+                                                    is LocationLatLngAndDisplayNameEntity) {
                                               cubit.selectLocation(
-                                                selectedLocation:
-                                                    result.latLngLocation,
+                                                selectedLocation: LatLng(
+                                                  result.lat as double,
+                                                  result.lon as double,
+                                                ),
                                                 selectedTextLocation:
-                                                    result.textLocation,
+                                                    result.displayName,
                                               );
                                             }
                                           }

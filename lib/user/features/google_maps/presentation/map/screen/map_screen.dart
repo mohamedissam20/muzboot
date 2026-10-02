@@ -12,11 +12,11 @@ import 'package:shopping/user/core/utils/dialog.dart';
 import 'package:shopping/user/core/utils/handle_back.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
+import 'package:shopping/user/features/google_maps/domain/entities/searched_location_entity.dart';
 
 import '../../../../../core/components/loading_dialog.dart';
 import '../../../../../core/utils/color_manager.dart';
 import '../../../../../core/utils/text_styles.dart';
-import '../../../domain/entities/chosen_location_latlng_adn_text_entity.dart';
 import '../controller/google_maps_cubit.dart';
 import '../controller/google_maps_states.dart';
 
@@ -76,9 +76,10 @@ class MapScreen extends StatelessWidget {
           }
         } else if (state is SetUserLocation) {
           listenerContext.pop(
-            ChosenLocationLatLngAndTextEntity(
-              state.userLocation,
-              state.userTextLocation,
+            LocationLatLngAndDisplayNameEntity(
+              lat: state.userLocation.latitude,
+              lon: state.userLocation.longitude,
+              displayName: state.userTextLocation,
             ),
           );
         }
@@ -330,11 +331,19 @@ class MapScreen extends StatelessWidget {
                                         func: !canSetLocation
                                             ? null
                                             : () {
-                                                navigationContext.pop(
-                                                  ChosenLocationLatLngAndTextEntity(
-                                                    cubit.currentLocation!,
-                                                    cubit.state.hintText,
-                                                  ),
+                                                cubit.setLocation(
+                                                  locationLatLngAndDisplayNameEntity:
+                                                      LocationLatLngAndDisplayNameEntity(
+                                                        lat: cubit
+                                                            .currentLocation!
+                                                            .latitude,
+                                                        lon: cubit
+                                                            .currentLocation!
+                                                            .longitude,
+                                                        displayName: cubit
+                                                            .state
+                                                            .hintText,
+                                                      ),
                                                 );
                                               },
                                       );

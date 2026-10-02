@@ -65,7 +65,7 @@ class GoogleMapsRepoImplementation implements GoogleMapsRepoAbstraction {
   }
 
   @override
-  Future<Either<Failure, Unit>> setUserLocation({
+  Future<Either<Failure, Unit>> updateLocation({
     required LocationLatLngAndDisplayNameEntity
     locationLatLngAndDisplayNameEntity,
     required String userId,
@@ -86,7 +86,7 @@ class GoogleMapsRepoImplementation implements GoogleMapsRepoAbstraction {
     final Map<String, dynamic> data = {"fields": baseFields};
 
     final Either<Failure, Response> result = await remoteDataSourceAbstraction
-        .setUserLocation(
+        .updateLocation(
           data: data,
           userId: userId,
           fields: baseFields.keys.toList()..sort(),

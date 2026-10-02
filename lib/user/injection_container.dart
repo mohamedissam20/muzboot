@@ -169,40 +169,40 @@ Future<void> init() async {
   /// 1- Email Check And Send Verification
 
   sl.registerFactory<CheckMailCubit>(
-        () => CheckMailCubit(
+    () => CheckMailCubit(
       sendEmailVerificationUseCase: sl<SendEmailVerificationUseCase>(),
     ),
   );
 
   sl.registerLazySingleton<CheckEmailExistenceUseCase>(
-        () => CheckEmailExistenceUseCase(
+    () => CheckEmailExistenceUseCase(
       repoAbstraction: sl<EmailCheckAndSendVerificationRepositoryAbstraction>(),
     ),
   );
 
   sl.registerLazySingleton<SendEmailVerificationUseCase>(
-        () => SendEmailVerificationUseCase(
+    () => SendEmailVerificationUseCase(
       repoAbstraction: sl<EmailCheckAndSendVerificationRepositoryAbstraction>(),
     ),
   );
 
   sl.registerLazySingleton<SendResetPasswordEmailUseCase>(
-        () => SendResetPasswordEmailUseCase(
+    () => SendResetPasswordEmailUseCase(
       repoAbstraction: sl<EmailCheckAndSendVerificationRepositoryAbstraction>(),
     ),
   );
 
   sl.registerLazySingleton<EmailCheckAndSendVerificationRepositoryAbstraction>(
-        () => EmailCheckAndSendVerificationRepositoryImplementation(
+    () => EmailCheckAndSendVerificationRepositoryImplementation(
       remoteDataSourceAbstraction:
-      sl<EmailCheckAndSendVerificationRemoteDataSourceAbstraction>(),
+          sl<EmailCheckAndSendVerificationRemoteDataSourceAbstraction>(),
     ),
   );
 
   sl.registerLazySingleton<
-      EmailCheckAndSendVerificationRemoteDataSourceAbstraction
+    EmailCheckAndSendVerificationRemoteDataSourceAbstraction
   >(
-        () => EmailCheckAndSendVerificationRemoteDataSourceImplementation(
+    () => EmailCheckAndSendVerificationRemoteDataSourceImplementation(
       dioHelper: sl<DioHelper>(),
     ),
   );
@@ -210,28 +210,28 @@ Future<void> init() async {
   /// 2-Login With Email And Password
 
   sl.registerLazySingleton<LoginWithEmailAndPasswordUseCase>(
-        () => LoginWithEmailAndPasswordUseCase(
+    () => LoginWithEmailAndPasswordUseCase(
       repoAbstraction: sl<LoginWithEmailAndPasswordRepoAbstraction>(),
     ),
   );
 
   sl.registerLazySingleton<LoginWithoutDocumentUseCase>(
-        () => LoginWithoutDocumentUseCase(
+    () => LoginWithoutDocumentUseCase(
       repoAbstraction: sl<LoginWithEmailAndPasswordRepoAbstraction>(),
     ),
   );
 
   sl.registerLazySingleton<LoginWithEmailAndPasswordRepoAbstraction>(
-        () => LoginWithEmailAndPasswordRepoImplementation(
+    () => LoginWithEmailAndPasswordRepoImplementation(
       remoteDataSourceAbstraction:
-      sl<LoginWithEmailAndPasswordRemoteDataSourceAbstraction>(),
+          sl<LoginWithEmailAndPasswordRemoteDataSourceAbstraction>(),
     ),
   );
 
   sl.registerLazySingleton<
-      LoginWithEmailAndPasswordRemoteDataSourceAbstraction
+    LoginWithEmailAndPasswordRemoteDataSourceAbstraction
   >(
-        () => LoginWithEmailAndPasswordRemoteDataSourceImplementation(
+    () => LoginWithEmailAndPasswordRemoteDataSourceImplementation(
       dioHelper: sl<DioHelper>(),
     ),
   );
@@ -239,33 +239,33 @@ Future<void> init() async {
   /// 4-Phone Check And Send Verification
 
   sl.registerFactory<CheckPhoneCubit>(
-        () => CheckPhoneCubit(
+    () => CheckPhoneCubit(
       sendWhatsappVerificationUseCase: sl<SendPhoneVerificationUseCase>(),
     ),
   );
 
   sl.registerLazySingleton<SendPhoneVerificationUseCase>(
-        () => SendPhoneVerificationUseCase(
+    () => SendPhoneVerificationUseCase(
       repoAbstraction: sl<PhoneCheckAndSendVerificationRepositoryAbstraction>(),
     ),
   );
   sl.registerLazySingleton<CheckPhoneExistenceUseCase>(
-        () => CheckPhoneExistenceUseCase(
+    () => CheckPhoneExistenceUseCase(
       repoAbstraction: sl<PhoneCheckAndSendVerificationRepositoryAbstraction>(),
     ),
   );
 
   sl.registerLazySingleton<PhoneCheckAndSendVerificationRepositoryAbstraction>(
-        () => PhoneCheckAndSendVerificationRepositoryImplementation(
+    () => PhoneCheckAndSendVerificationRepositoryImplementation(
       remoteDataSourceAbstraction:
-      sl<PhoneCheckAndSendVerificationRemoteDataSourceAbstraction>(),
+          sl<PhoneCheckAndSendVerificationRemoteDataSourceAbstraction>(),
     ),
   );
 
   sl.registerLazySingleton<
-      PhoneCheckAndSendVerificationRemoteDataSourceAbstraction
+    PhoneCheckAndSendVerificationRemoteDataSourceAbstraction
   >(
-        () => PhoneCheckAndSendVerificationRemoteDataSourceImplementation(
+    () => PhoneCheckAndSendVerificationRemoteDataSourceImplementation(
       dioHelper: sl<DioHelper>(),
     ),
   );
@@ -273,31 +273,31 @@ Future<void> init() async {
   /// BRAND METHODS
 
   sl.registerLazySingleton<GetCategoryUseCase>(
-        () => GetCategoryUseCase(
+    () => GetCategoryUseCase(
       repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>(),
     ),
   );
 
   sl.registerLazySingleton<LoadMoreCategoryProductsUseCase>(
-        () => LoadMoreCategoryProductsUseCase(
+    () => LoadMoreCategoryProductsUseCase(
       repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>(),
     ),
   );
 
   sl.registerLazySingleton<BrandItemsRepositoryAbstraction>(
-        () => BrandItemsRepositoryImplementation(
+    () => BrandItemsRepositoryImplementation(
       brandItemsRemoteDataSourceAbstraction:
-      sl<BrandItemsRemoteDataSourceAbstraction>(),
+          sl<BrandItemsRemoteDataSourceAbstraction>(),
       sharedRepositoryImplementationMethods:
-      sl<SharedRepositoryImplementationMethods>(),
+          sl<SharedRepositoryImplementationMethods>(),
     ),
   );
 
   sl.registerLazySingleton<BrandItemsRemoteDataSourceAbstraction>(
-        () => BrandItemsRemoteDataSourceImplementation(
+    () => BrandItemsRemoteDataSourceImplementation(
       dioHelper: sl<DioHelper>(),
       sharedRepositoryImplementationMethods:
-      sl<SharedRepositoryImplementationMethods>(),
+          sl<SharedRepositoryImplementationMethods>(),
     ),
   );
 
@@ -305,33 +305,31 @@ Future<void> init() async {
 
   // cubit
   sl.registerFactory<SearchProductsCubit>(
-        () => SearchProductsCubit(
+    () => SearchProductsCubit(
       getSearchedProductsUseCase: sl<GetSearchedProductsUseCase>(),
     ),
   );
 
   sl.registerLazySingleton<GetSearchedProductsUseCase>(
-        () => GetSearchedProductsUseCase(
+    () => GetSearchedProductsUseCase(
       repositoryAbstraction: sl<GetSearchedProductsRepoAbstraction>(),
     ),
   );
 
   sl.registerLazySingleton<GetSearchedProductsRepoAbstraction>(
-        () => GetSearchedProductsRepoImplementation(
+    () => GetSearchedProductsRepoImplementation(
       remoteDataSourceAbstraction:
-      sl<GetSearchedProductsRemoteDataSourceAbstraction>(),
+          sl<GetSearchedProductsRemoteDataSourceAbstraction>(),
       sharedRepositoryImplementationMethods:
-      sl<SharedRepositoryImplementationMethods>(),
+          sl<SharedRepositoryImplementationMethods>(),
     ),
   );
 
-  sl.registerLazySingleton<
-      GetSearchedProductsRemoteDataSourceAbstraction
-  >(
-        () => GetSearchedProductsRemoteDataSourceImplementation(
+  sl.registerLazySingleton<GetSearchedProductsRemoteDataSourceAbstraction>(
+    () => GetSearchedProductsRemoteDataSourceImplementation(
       dioHelper: sl<DioHelper>(),
       sharedRepositoryImplementationMethods:
-      sl<SharedRepositoryImplementationMethods>(),
+          sl<SharedRepositoryImplementationMethods>(),
     ),
   );
 
@@ -339,40 +337,41 @@ Future<void> init() async {
 
   // Blocs
   sl.registerFactory<GoogleMapsCubit>(
-        () => GoogleMapsCubit(
+    () => GoogleMapsCubit(
       getPlaceNameUseCase: sl<GetPlaceNameUseCase>(),
       getUserCurrentPositionUseCase: sl<GetUserCurrentPositionUseCase>(),
+      updateUserLocationUseCase: sl<UpdateUserLocationUseCase>(),
     ),
   );
   sl.registerFactory<SearchLocationCubit>(
-        () => SearchLocationCubit(
+    () => SearchLocationCubit(
       getSearchedPlacesUseCase: sl<GetSearchedPlacesUseCase>(),
     ),
   );
 
   // UseCases
   sl.registerLazySingleton<GetPlaceNameUseCase>(
-        () => GetPlaceNameUseCase(repoAbstraction: sl<GoogleMapsRepoAbstraction>()),
+    () => GetPlaceNameUseCase(repoAbstraction: sl<GoogleMapsRepoAbstraction>()),
   );
   sl.registerLazySingleton<GetSearchedPlacesUseCase>(
-        () => GetSearchedPlacesUseCase(
+    () => GetSearchedPlacesUseCase(
       repoAbstraction: sl<GoogleMapsRepoAbstraction>(),
     ),
   );
   sl.registerLazySingleton<GetUserCurrentPositionUseCase>(
-        () => GetUserCurrentPositionUseCase(
+    () => GetUserCurrentPositionUseCase(
       repoAbstraction: sl<GoogleMapsRepoAbstraction>(),
     ),
   );
-  sl.registerLazySingleton<SetUserLocationUseCase>(
-        () => SetUserLocationUseCase(
+  sl.registerLazySingleton<UpdateUserLocationUseCase>(
+    () => UpdateUserLocationUseCase(
       repoAbstraction: sl<GoogleMapsRepoAbstraction>(),
     ),
   );
 
   // Repository
   sl.registerLazySingleton<GoogleMapsRepoAbstraction>(
-        () => GoogleMapsRepoImplementation(
+    () => GoogleMapsRepoImplementation(
       remoteDataSourceAbstraction: sl<GoogleMapsRemoteDataSourceAbstraction>(),
       permissionHandler: sl<PermissionHandlerService>(),
     ),
@@ -380,15 +379,13 @@ Future<void> init() async {
 
   // DataSources
   sl.registerLazySingleton<GoogleMapsRemoteDataSourceAbstraction>(
-        () => GoogleMapsRemoteDataSourceImplementation(
+    () => GoogleMapsRemoteDataSourceImplementation(
       dioHelper: sl<DioHelper>(),
       locationHelper: sl<LocationHelper>(),
     ),
   );
 
-  sl.registerLazySingleton<LocationHelper>(
-        () => LocationHelper(),
-  );
+  sl.registerLazySingleton<LocationHelper>(() => LocationHelper());
 
   /// 0- App cubit
 
@@ -400,10 +397,10 @@ Future<void> init() async {
     );
 
     result.fold(
-          (_) {
+      (_) {
         initialIsDarkTheme = false;
       },
-          (isDarkBoolValue) {
+      (isDarkBoolValue) {
         initialIsDarkTheme = isDarkBoolValue;
       },
     );
@@ -419,81 +416,78 @@ Future<void> init() async {
 
   // UseCases
   sl.registerLazySingleton<LikeUseCase>(
-        () => LikeUseCase(
+    () => LikeUseCase(
       repositoryAbstraction: sl<LikeAndDislikeRepositoryAbstraction>(),
     ),
   );
   sl.registerLazySingleton<UnlikeUseCase>(
-        () => UnlikeUseCase(
+    () => UnlikeUseCase(
       repositoryAbstraction: sl<LikeAndDislikeRepositoryAbstraction>(),
     ),
   );
 
   // Repository
   sl.registerLazySingleton<LikeAndDislikeRepositoryAbstraction>(
-        () => LikeAndDislikeRepositoryImplementation(
+    () => LikeAndDislikeRepositoryImplementation(
       likeAndDislikeRemoteDataSourceAbstraction:
-      sl<LikeAndDislikeRemoteDataSourceAbstraction>(),
+          sl<LikeAndDislikeRemoteDataSourceAbstraction>(),
     ),
   );
 
   // DataSources
   sl.registerLazySingleton<LikeAndDislikeRemoteDataSourceAbstraction>(
-        () => LikeAndDislikeRemoteDataSourceImplementation(
+    () => LikeAndDislikeRemoteDataSourceImplementation(
       dioHelper: sl<DioHelper>(),
     ),
   );
 
   sl.registerFactory<SelectProductCubit>(
-        () => SelectProductCubit(
+    () => SelectProductCubit(
       addProductToCartUseCase: sl<AddProductToCartUseCase>(),
       checkProductExistenceUseCase: sl<CheckProductExistenceUseCase>(),
-      increaseCartProductQuantityUseCase: sl<IncreaseCartProductQuantityUseCase>(),
+      increaseCartProductQuantityUseCase:
+          sl<IncreaseCartProductQuantityUseCase>(),
       checkCartProductExistenceUseCase: sl<CheckCartProductExistenceUseCase>(),
     ),
   );
 
-  sl.registerFactory<ImagesBuilderCubit>(
-        () => ImagesBuilderCubit(),
-  );
+  sl.registerFactory<ImagesBuilderCubit>(() => ImagesBuilderCubit());
 
   sl.registerLazySingleton<AddProductToCartUseCase>(
-        () => AddProductToCartUseCase(
+    () => AddProductToCartUseCase(
       repositoryAbstraction: sl<AddToCartRepositoryAbstraction>(),
     ),
   );
   sl.registerLazySingleton<CheckCartProductExistenceUseCase>(
-        () => CheckCartProductExistenceUseCase(
+    () => CheckCartProductExistenceUseCase(
       repositoryAbstraction: sl<AddToCartRepositoryAbstraction>(),
     ),
   );
 
   sl.registerLazySingleton<CheckProductExistenceUseCase>(
-        () => CheckProductExistenceUseCase(
+    () => CheckProductExistenceUseCase(
       repositoryAbstraction: sl<AddToCartRepositoryAbstraction>(),
     ),
   );
   sl.registerLazySingleton<IncreaseCartProductQuantityUseCase>(
-        () => IncreaseCartProductQuantityUseCase(
+    () => IncreaseCartProductQuantityUseCase(
       repositoryAbstraction: sl<AddToCartRepositoryAbstraction>(),
     ),
   );
 
   sl.registerLazySingleton<AddToCartRepositoryAbstraction>(
-        () => AddToCartRepositoryImplementation(
+    () => AddToCartRepositoryImplementation(
       remoteDataSourceAbstraction: sl<AddToCartRemoteDataSourceAbstraction>(),
     ),
   );
 
   sl.registerLazySingleton<AddToCartRemoteDataSourceAbstraction>(
-        () => AddToCartRemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
+    () => AddToCartRemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
   );
-
-
 
   // 1- Splash
   sl.registerFactory<SplashCubit>(
-        () => SplashCubit(
+    () => SplashCubit(
       refreshTokenUseCase: sl<RefreshTokenUseCase>(),
       getUserUseCase: sl<GetUserUseCase>(),
       getLikesUseCase: sl<GetLikesUseCase>(),
@@ -502,43 +496,47 @@ Future<void> init() async {
 
   // UseCases
   sl.registerLazySingleton<GetUserUseCase>(
-        () =>
+    () =>
         GetUserUseCase(repoAbstraction: sl<GetUserDataRepositoryAbstraction>()),
   );
   sl.registerLazySingleton<GetLikesUseCase>(
-        () => GetLikesUseCase(
+    () => GetLikesUseCase(
       repoAbstraction: sl<GetUserDataRepositoryAbstraction>(),
     ),
   );
   sl.registerLazySingleton<RefreshTokenUseCase>(
-        () =>
-        RefreshTokenUseCase(repoAbstraction: sl<RefreshTokenDataRepositoryAbstraction>()),
+    () => RefreshTokenUseCase(
+      repoAbstraction: sl<RefreshTokenDataRepositoryAbstraction>(),
+    ),
   );
 
   // Repository
   sl.registerLazySingleton<GetUserDataRepositoryAbstraction>(
-        ()=> GetUserDataRepositoryImplementation(
+    () => GetUserDataRepositoryImplementation(
       remoteDataSourceAbstraction: sl<GetUserDataRemoteDataSourceAbstraction>(),
     ),
   );
   sl.registerLazySingleton<RefreshTokenDataRepositoryAbstraction>(
-        () => RefreshTokenDataRepositoryImplementation(
-      remoteDataSourceAbstraction: sl<RefreshTokenDataRemoteDataSourceAbstraction>(),
+    () => RefreshTokenDataRepositoryImplementation(
+      remoteDataSourceAbstraction:
+          sl<RefreshTokenDataRemoteDataSourceAbstraction>(),
     ),
   );
 
   // DataSources
   sl.registerLazySingleton<GetUserDataRemoteDataSourceAbstraction>(
-        () => GetUserDataRemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
+    () => GetUserDataRemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
   );
   sl.registerLazySingleton<RefreshTokenDataRemoteDataSourceAbstraction>(
-        () => RefreshTokenDataRemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
+    () => RefreshTokenDataRemoteDataSourceImplementation(
+      dioHelper: sl<DioHelper>(),
+    ),
   );
 
   // 2- register cubit
 
   sl.registerFactory<RegisterCubit>(
-        () => RegisterCubit(
+    () => RegisterCubit(
       loginWithEmailAndPasswordUseCase: sl<LoginWithEmailAndPasswordUseCase>(),
       getUserUseCase: sl<GetUserUseCase>(),
       getLikesUseCase: sl<GetLikesUseCase>(),
@@ -547,29 +545,29 @@ Future<void> init() async {
   );
 
   sl.registerFactory<CreateAccountCubit>(
-        () => CreateAccountCubit(createAccountUseCase: sl<CreateAccountUseCase>()),
+    () => CreateAccountCubit(createAccountUseCase: sl<CreateAccountUseCase>()),
   );
 
   // UseCases
   sl.registerLazySingleton<CreateAccountUseCase>(
-        () => CreateAccountUseCase(
+    () => CreateAccountUseCase(
       repoAbstraction: sl<CreateAccountRepoAbstraction>(),
     ),
   );
 
   // Repository
   sl.registerLazySingleton<CreateAccountRepoAbstraction>(
-        () => CreateAccountRepoImplementation(
+    () => CreateAccountRepoImplementation(
       remoteDataSourceAbstraction:
-      sl<CreateAccountRemoteDataSourceAbstraction>(),
+          sl<CreateAccountRemoteDataSourceAbstraction>(),
       sharedRepositoryImplementationMethods:
-      sl<SharedRepositoryImplementationMethods>(),
+          sl<SharedRepositoryImplementationMethods>(),
     ),
   );
 
   // DataSources
   sl.registerLazySingleton<CreateAccountRemoteDataSourceAbstraction>(
-        () => CreateAccountRemoteDataSourceImplementation(
+    () => CreateAccountRemoteDataSourceImplementation(
       dioHelper: sl<DioHelper>(),
       sharedRepo: sl<SharedRepositoryImplementationMethods>(),
     ),
@@ -582,30 +580,30 @@ Future<void> init() async {
   // 4- Payment pin
 
   sl.registerFactory<PaymentPinCubit>(
-        () => PaymentPinCubit(setPinUseCase: sl<SetPinUseCase>()),
+    () => PaymentPinCubit(setPinUseCase: sl<SetPinUseCase>()),
   );
 
   // UseCases
   sl.registerLazySingleton<SetPinUseCase>(
-        () => SetPinUseCase(repoAbstraction: sl<SetPinRepoAbstraction>()),
+    () => SetPinUseCase(repoAbstraction: sl<SetPinRepoAbstraction>()),
   );
 
   // Repository
   sl.registerLazySingleton<SetPinRepoAbstraction>(
-        () => SetPinRepoImplementation(
+    () => SetPinRepoImplementation(
       remoteDataSourceAbstraction: sl<SetPinRemoteDataSourceAbstraction>(),
     ),
   );
 
   // DataSources
   sl.registerLazySingleton<SetPinRemoteDataSourceAbstraction>(
-        () => SetPinRemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
+    () => SetPinRemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
   );
 
   // 5- remind me
 
   sl.registerFactory<RemindMeCubit>(
-        () => RemindMeCubit(
+    () => RemindMeCubit(
       refreshTokenUseCase: sl<RefreshTokenUseCase>(),
       getUserUseCase: sl<GetUserUseCase>(),
       getLikesUseCase: sl<GetLikesUseCase>(),
@@ -615,13 +613,13 @@ Future<void> init() async {
   // 6- reset password
 
   sl.registerFactory<ResetPasswordCubit>(
-        () => ResetPasswordCubit(
+    () => ResetPasswordCubit(
       sendResetPasswordEmailUseCase: sl<SendResetPasswordEmailUseCase>(),
     ),
   );
 
   sl.registerFactory<BrandItemsCubit>(
-        () => BrandItemsCubit(
+    () => BrandItemsCubit(
       getCategoryProductsUseCase: sl<GetCategoryProductsUseCase>(),
       getCategoryUseCase: sl<GetCategoryUseCase>(),
       loadMoreCategoryProductsUseCase: sl<LoadMoreCategoryProductsUseCase>(),
@@ -629,38 +627,38 @@ Future<void> init() async {
   );
 
   sl.registerFactory<BrandsCubit>(
-        () => BrandsCubit(getBrandsUseCase: sl<GetBrandsUseCase>()),
+    () => BrandsCubit(getBrandsUseCase: sl<GetBrandsUseCase>()),
   );
 
   // UseCases
 
   sl.registerLazySingleton<GetCategoryProductsUseCase>(
-        () => GetCategoryProductsUseCase(
+    () => GetCategoryProductsUseCase(
       repositoryAbstraction: sl<BrandItemsRepositoryAbstraction>(),
     ),
   );
 
   sl.registerLazySingleton<GetBrandsUseCase>(
-        () => GetBrandsUseCase(
+    () => GetBrandsUseCase(
       repositoryAbstraction: sl<BrandsRepositoryAbstraction>(),
     ),
   );
 
   // Repository
   sl.registerLazySingleton<BrandsRepositoryAbstraction>(
-        () => BrandsRepositoryImplementation(
+    () => BrandsRepositoryImplementation(
       brandsRemoteDataSourceAbstraction:
-      sl<BrandsRemoteDataSourceAbstraction>(),
+          sl<BrandsRemoteDataSourceAbstraction>(),
     ),
   );
 
   // DataSources
   sl.registerLazySingleton<BrandsRemoteDataSourceAbstraction>(
-        () => BrandsRemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
+    () => BrandsRemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
   );
 
   sl.registerFactory<CartCubit>(
-        () => CartCubit(
+    () => CartCubit(
       getCartProductsUseCase: sl<GetCartProductsUseCase>(),
       removeItemFromCartUseCase: sl<RemoveItemFromCartUseCase>(),
     ),
@@ -668,62 +666,62 @@ Future<void> init() async {
 
   // UseCases
   sl.registerLazySingleton<GetCartProductsUseCase>(
-        () => GetCartProductsUseCase(
+    () => GetCartProductsUseCase(
       repositoryAbstraction: sl<CartRepositoryAbstraction>(),
     ),
   );
   sl.registerLazySingleton<RemoveItemFromCartUseCase>(
-        () => RemoveItemFromCartUseCase(
+    () => RemoveItemFromCartUseCase(
       repositoryAbstraction: sl<CartRepositoryAbstraction>(),
     ),
   );
 
   // Repository
   sl.registerLazySingleton<CartRepositoryAbstraction>(
-        () => CartRepositoryImplementation(
+    () => CartRepositoryImplementation(
       remoteDataSourceAbstraction: sl<CartRemoteDataSourceAbstraction>(),
       sharedRepositoryImplementationMethods:
-      sl<SharedRepositoryImplementationMethods>(),
+          sl<SharedRepositoryImplementationMethods>(),
     ),
   );
 
   // DataSources
   sl.registerLazySingleton<CartRemoteDataSourceAbstraction>(
-        () => CartRemoteDataSourceImplementation(
+    () => CartRemoteDataSourceImplementation(
       dioHelper: sl<DioHelper>(),
       sharedRepositoryImplementationMethods:
-      sl<SharedRepositoryImplementationMethods>(),
+          sl<SharedRepositoryImplementationMethods>(),
     ),
   );
 
   sl.registerFactory<EditProfileCubit>(
-        () => EditProfileCubit(submitEditUseCase: sl<SubmitEditUseCase>()),
+    () => EditProfileCubit(submitEditUseCase: sl<SubmitEditUseCase>()),
   );
 
   // UseCases
   sl.registerLazySingleton<SubmitEditUseCase>(
-        () => SubmitEditUseCase(
+    () => SubmitEditUseCase(
       repositoryAbstraction: sl<EditProfileRepositoryAbstraction>(),
     ),
   );
 
   // Repository
   sl.registerLazySingleton<EditProfileRepositoryAbstraction>(
-        () => EditProfileRepositoryImplementation(
+    () => EditProfileRepositoryImplementation(
       editProfileRemoteDataSourceAbstraction:
-      sl<EditProfileRemoteDataSourceAbstraction>(),
+          sl<EditProfileRemoteDataSourceAbstraction>(),
       sharedRepositoryImplementationMethods:
-      sl<SharedRepositoryImplementationMethods>(),
+          sl<SharedRepositoryImplementationMethods>(),
     ),
   );
 
   // DataSources
   sl.registerLazySingleton<EditProfileRemoteDataSourceAbstraction>(
-        () => EditProfileRemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
+    () => EditProfileRemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
   );
 
   sl.registerFactory<FavoriteCubit>(
-        () => FavoriteCubit(
+    () => FavoriteCubit(
       deleteFakeLikeUseCase: sl<DeleteFakeLikeUseCase>(),
       sharedMethods: sl<SharedRepositoryImplementationMethods>(),
     ),
@@ -731,33 +729,33 @@ Future<void> init() async {
 
   // UseCases
   sl.registerLazySingleton<DeleteFakeLikeUseCase>(
-        () => DeleteFakeLikeUseCase(
+    () => DeleteFakeLikeUseCase(
       repositoryAbstraction: sl<FavoriteRepositoryAbstraction>(),
     ),
   );
 
   // Repository
   sl.registerLazySingleton<FavoriteRepositoryAbstraction>(
-        () => FavoriteRepositoryImplementation(
+    () => FavoriteRepositoryImplementation(
       remoteDataSourceAbstraction: sl<FavoriteRemoteDataSourceAbstraction>(),
     ),
   );
 
   // DataSources
   sl.registerLazySingleton<FavoriteRemoteDataSourceAbstraction>(
-        () => FavoriteRemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
+    () => FavoriteRemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
   );
 
   // Helpers
   sl.registerLazySingleton<PermissionHandlerService>(
-        () => PermissionHandlerService(),
+    () => PermissionHandlerService(),
   );
   sl.registerLazySingleton<GetImagesHelper>(
-        () => GetImagesHelper(permissionHandler: sl<PermissionHandlerService>()),
+    () => GetImagesHelper(permissionHandler: sl<PermissionHandlerService>()),
   );
 
   sl.registerFactory<HomeCubit>(
-        () => HomeCubit(
+    () => HomeCubit(
       getBannersUseCase: sl<GetBannersUseCase>(),
       getPartitionsUseCase: sl<GetPartitionsUseCase>(),
       getTopRatedUseCase: sl<GetTopRatedUseCase>(),
@@ -766,41 +764,41 @@ Future<void> init() async {
 
   // UseCases
   sl.registerLazySingleton<GetBannersUseCase>(
-        () => GetBannersUseCase(
+    () => GetBannersUseCase(
       repositoryAbstraction: sl<HomeRepositoryAbstraction>(),
     ),
   );
   sl.registerLazySingleton<GetPartitionsUseCase>(
-        () => GetPartitionsUseCase(
+    () => GetPartitionsUseCase(
       repositoryAbstraction: sl<HomeRepositoryAbstraction>(),
     ),
   );
   sl.registerLazySingleton<GetTopRatedUseCase>(
-        () => GetTopRatedUseCase(
+    () => GetTopRatedUseCase(
       repositoryAbstraction: sl<HomeRepositoryAbstraction>(),
     ),
   );
 
   // Repository
   sl.registerLazySingleton<HomeRepositoryAbstraction>(
-        () => HomeRepositoryImplementation(
+    () => HomeRepositoryImplementation(
       homeRemoteDataSourceAbstraction: sl<HomeRemoteDataSourceAbstraction>(),
       sharedRepositoryImplementationMethods:
-      sl<SharedRepositoryImplementationMethods>(),
+          sl<SharedRepositoryImplementationMethods>(),
     ),
   );
 
   // DataSources
   sl.registerLazySingleton<HomeRemoteDataSourceAbstraction>(
-        () => HomeRemoteDataSourceImplementation(
+    () => HomeRemoteDataSourceImplementation(
       dioHelper: sl<DioHelper>(),
       sharedRepositoryImplementationMethods:
-      sl<SharedRepositoryImplementationMethods>(),
+          sl<SharedRepositoryImplementationMethods>(),
     ),
   );
 
   sl.registerFactory<HomeLayoutCubit>(
-        () => HomeLayoutCubit(
+    () => HomeLayoutCubit(
       refreshTokenUseCase: sl<RefreshTokenUseCase>(),
       getUserUseCase: sl<GetUserUseCase>(),
       getLikesUseCase: sl<GetLikesUseCase>(),
@@ -810,40 +808,43 @@ Future<void> init() async {
   /// Chat
 
   sl.registerFactory<ChatCubit>(
-        () => ChatCubit(
-        switchMethodUseCase: sl<SwitchMethodUseCase>(),
-        listenUseCase: sl<ListenUseCase>()
+    () => ChatCubit(
+      switchMethodUseCase: sl<SwitchMethodUseCase>(),
+      listenUseCase: sl<ListenUseCase>(),
     ),
   );
 
-  sl.registerLazySingleton<SwitchMethodUseCase>(()=> SwitchMethodUseCase(
-    repositoryAbstraction: sl<ChatRepositoryAbstraction>(),
-  ));
+  sl.registerLazySingleton<SwitchMethodUseCase>(
+    () => SwitchMethodUseCase(
+      repositoryAbstraction: sl<ChatRepositoryAbstraction>(),
+    ),
+  );
 
-  sl.registerLazySingleton<ListenUseCase>(()=> ListenUseCase(
-    repositoryAbstraction: sl<ChatRepositoryAbstraction>(),
-  ));
+  sl.registerLazySingleton<ListenUseCase>(
+    () => ListenUseCase(repositoryAbstraction: sl<ChatRepositoryAbstraction>()),
+  );
 
+  sl.registerLazySingleton<ChatRepositoryAbstraction>(
+    () => ChatRepositoryImplementation(
+      remoteDataSource: sl<ChatRemoteDataSourceAbstraction>(),
+    ),
+  );
 
-  sl.registerLazySingleton<ChatRepositoryAbstraction>(()=> ChatRepositoryImplementation(
-    remoteDataSource: sl<ChatRemoteDataSourceAbstraction>(),
-  ));
-
-  sl.registerLazySingleton<ChatRemoteDataSourceAbstraction>(()=> ChatRemoteDataSourceImplementation(
-    dioHelper: sl<DioHelper>(),
-  ));
+  sl.registerLazySingleton<ChatRemoteDataSourceAbstraction>(
+    () => ChatRemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
+  );
 
   /// Core
 
   // Local Data helpers
   final SharedPreferences sharedPreferences =
-  await SharedPreferences.getInstance();
+      await SharedPreferences.getInstance();
   sl.registerLazySingleton<SharedPreferences>(() => sharedPreferences);
   sl.registerLazySingleton<CacheHelper>(
-        () => CacheHelper(sharedPreferences: sl<SharedPreferences>()),
+    () => CacheHelper(sharedPreferences: sl<SharedPreferences>()),
   );
   sl.registerLazySingleton<SecureStorageHelper>(
-        () => SecureStorageHelper(flutterSecureStorage: FlutterSecureStorage()),
+    () => SecureStorageHelper(flutterSecureStorage: FlutterSecureStorage()),
   );
 
   // Remote Data helpers
@@ -870,10 +871,10 @@ Future<void> init() async {
   });
   sl.registerLazySingleton<DioHelper>(() => DioHelper(dio: sl<Dio>()));
   sl.registerLazySingleton<FirebaseSharedHelper>(
-        () => FirebaseSharedHelper(dioHelper: sl<DioHelper>()),
+    () => FirebaseSharedHelper(dioHelper: sl<DioHelper>()),
   );
   sl.registerLazySingleton<SharedRepositoryImplementationMethods>(
-        () => SharedRepositoryImplementationMethods(
+    () => SharedRepositoryImplementationMethods(
       firebaseSharedHelper: sl<FirebaseSharedHelper>(),
     ),
   );
@@ -882,30 +883,30 @@ Future<void> init() async {
   sl.registerFactory<EmailFormFieldCubit>(() => EmailFormFieldCubit());
   sl.registerFactory<PasswordFormFieldCubit>(() => PasswordFormFieldCubit());
   sl.registerFactory<ConditionalEmailFormFieldCubit>(
-        () => ConditionalEmailFormFieldCubit(
+    () => ConditionalEmailFormFieldCubit(
       checkEmailExistenceUseCase: sl<CheckEmailExistenceUseCase>(),
     ),
   );
   sl.registerFactory<PhoneFormFieldCubit>(
-        () => PhoneFormFieldCubit(
+    () => PhoneFormFieldCubit(
       checkPhoneExistenceUseCase: sl<CheckPhoneExistenceUseCase>(),
     ),
   );
   sl.registerFactory<PhoneFormFieldWithVerificationButtonCubit>(
-        () => PhoneFormFieldWithVerificationButtonCubit(
+    () => PhoneFormFieldWithVerificationButtonCubit(
       phoneFormFieldCubit: sl<PhoneFormFieldCubit>(),
     ),
   );
 
   sl.registerFactory<EmailFormFieldWithVerificationButtonCubit>(
-        () => EmailFormFieldWithVerificationButtonCubit(
+    () => EmailFormFieldWithVerificationButtonCubit(
       emailFormFieldCubit: sl<ConditionalEmailFormFieldCubit>(),
     ),
   );
 
   sl.registerFactory<NameFormFieldCubit>(() => NameFormFieldCubit());
   sl.registerFactory<ConditionalNameFormFieldCubit>(
-        () => ConditionalNameFormFieldCubit(),
+    () => ConditionalNameFormFieldCubit(),
   );
   sl.registerFactory<LocationFormFieldCubit>(() => LocationFormFieldCubit());
 }

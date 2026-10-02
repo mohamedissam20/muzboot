@@ -3,10 +3,6 @@ import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure_mapper.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/services/remote/sse_service/sse_parser.dart';
-import 'dart:convert';
-import 'dart:io';
-import 'dart:typed_data';
 part 'sse_service/sse_streaming_method.dart';
 
 /// A robust wrapper around [Dio] that centralizes error handling,
@@ -38,7 +34,9 @@ class DioHelper {
         ? accessToken.token
         : null;
 
-    final Map<String, dynamic> newHeaders = Map<String, dynamic>.from(options?.headers ?? {});
+    final Map<String, dynamic> newHeaders = Map<String, dynamic>.from(
+      options?.headers ?? {},
+    );
 
     if (bearerToken != null) {
       newHeaders["Authorization"] = 'Bearer $bearerToken';
@@ -48,28 +46,97 @@ class DioHelper {
   }
 
   /// Result-based GET request for migrated features.
-  Future<Either<Failure, Response<T>>> get<T>({required String url, Map<String, dynamic>? queryParameters, required AccessTokenType accessToken, Options? options, CancelToken? cancelToken}) {
-    return _request<T>(() => dio.get<T>(url, queryParameters: queryParameters, options: _mergeOptions(options, accessToken), cancelToken: cancelToken));
+  Future<Either<Failure, Response<T>>> get<T>({
+    required String url,
+    Map<String, dynamic>? queryParameters,
+    required AccessTokenType accessToken,
+    Options? options,
+    CancelToken? cancelToken,
+  }) {
+    return _request<T>(
+      () => dio.get<T>(
+        url,
+        queryParameters: queryParameters,
+        options: _mergeOptions(options, accessToken),
+        cancelToken: cancelToken,
+      ),
+    );
   }
 
   /// Result-based POST request for migrated features.
-  Future<Either<Failure, Response<T>>> post<T>({required String url, dynamic data, Map<String, dynamic>? queryParameters, required AccessTokenType accessToken, Options? options, CancelToken? cancelToken}) {
-    return _request<T>(() => dio.post<T>(url, data: data, queryParameters: queryParameters, options: _mergeOptions(options, accessToken), cancelToken: cancelToken));
+  Future<Either<Failure, Response<T>>> post<T>({
+    required String url,
+    dynamic data,
+    Map<String, dynamic>? queryParameters,
+    required AccessTokenType accessToken,
+    Options? options,
+    CancelToken? cancelToken,
+  }) {
+    return _request<T>(
+      () => dio.post<T>(
+        url,
+        data: data,
+        queryParameters: queryParameters,
+        options: _mergeOptions(options, accessToken),
+        cancelToken: cancelToken,
+      ),
+    );
   }
 
   /// Result-based PUT request for migrated features.
-  Future<Either<Failure, Response<T>>> put<T>({required String url, dynamic data, Map<String, dynamic>? queryParameters, required AccessTokenType accessToken, Options? options, CancelToken? cancelToken}) {
-    return _request<T>(() => dio.put<T>(url, data: data, queryParameters: queryParameters, options: _mergeOptions(options, accessToken), cancelToken: cancelToken));
+  Future<Either<Failure, Response<T>>> put<T>({
+    required String url,
+    dynamic data,
+    Map<String, dynamic>? queryParameters,
+    required AccessTokenType accessToken,
+    Options? options,
+    CancelToken? cancelToken,
+  }) {
+    return _request<T>(
+      () => dio.put<T>(
+        url,
+        data: data,
+        queryParameters: queryParameters,
+        options: _mergeOptions(options, accessToken),
+        cancelToken: cancelToken,
+      ),
+    );
   }
 
   /// Result-based PATCH request for migrated features.
-  Future<Either<Failure, Response<T>>> patch<T>({required String url, dynamic data, Map<String, dynamic>? queryParameters, required AccessTokenType accessToken, Options? options, CancelToken? cancelToken}) {
-    return _request<T>(() => dio.patch<T>(url, data: data, queryParameters: queryParameters, options: _mergeOptions(options, accessToken), cancelToken: cancelToken));
+  Future<Either<Failure, Response<T>>> patch<T>({
+    required String url,
+    dynamic data,
+    Map<String, dynamic>? queryParameters,
+    required AccessTokenType accessToken,
+    Options? options,
+    CancelToken? cancelToken,
+  }) {
+    return _request<T>(
+      () => dio.patch<T>(
+        url,
+        data: data,
+        queryParameters: queryParameters,
+        options: _mergeOptions(options, accessToken),
+        cancelToken: cancelToken,
+      ),
+    );
   }
 
   /// Result-based DELETE request for migrated features.
-  Future<Either<Failure, Response<T>>> delete<T>({required String url, required AccessTokenType accessToken, Options? options, CancelToken? cancelToken}) {
-    return _request<T>(() => dio.delete<T>(url, options: _mergeOptions(options, accessToken), cancelToken: cancelToken));
+  Future<Either<Failure, Response<T>>> delete<T>({
+    required String url,
+    required AccessTokenType accessToken,
+    Options? options,
+    CancelToken? cancelToken,
+  }) {
+    return _request<T>(
+      () => dio.delete<T>(
+        url,
+        options: _mergeOptions(options, accessToken),
+        cancelToken: cancelToken,
+      ),
+    );
   }
 
   /// Fires multiple requests **in parallel** and returns either
@@ -86,7 +153,9 @@ class DioHelper {
   Future<Either<Failure, List<Response<T>>>> parallel<T>(
     List<Future<Either<Failure, Response<T>>>> requests,
   ) async {
-    final List<Either<Failure, Response<T>>> results = await Future.wait(requests);
+    final List<Either<Failure, Response<T>>> results = await Future.wait(
+      requests,
+    );
 
     for (final result in results) {
       if (result.isLeft()) {
@@ -94,10 +163,14 @@ class DioHelper {
       }
     }
 
-    return Right(results.map((r) => r.getOrElse(() => throw Exception())).toList());
+    return Right(
+      results.map((r) => r.getOrElse(() => throw Exception())).toList(),
+    );
   }
 
-  Future<Either<Failure, Response<T>>> _request<T>(Future<Response<T>> Function() requestCallable) async {
+  Future<Either<Failure, Response<T>>> _request<T>(
+    Future<Response<T>> Function() requestCallable,
+  ) async {
     try {
       final response = await requestCallable();
       return Right(response);

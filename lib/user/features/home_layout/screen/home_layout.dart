@@ -14,11 +14,11 @@ import 'package:shopping/user/core/app_cubit/controller/app_states.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
 import 'package:shopping/user/features/edit_profile/presentation/screen/edit_profile_screen.dart';
+import 'package:shopping/user/features/google_maps/domain/entities/searched_location_entity.dart';
 
 import '../../../core/utils/text_styles.dart';
 import '../../../core/utils/app_constants.dart';
 import '../../../core/components/loading_dialog.dart';
-import '../../google_maps/domain/entities/chosen_location_latlng_adn_text_entity.dart';
 import '../../../core/components/if_text_big_then_slide.dart';
 import '../controller/home_layout_cubit.dart';
 import '../controller/home_layout_states.dart';
@@ -144,11 +144,12 @@ class HomeLayout extends StatelessWidget {
                                             if (result != null &&
                                                 result
                                                     is HomeLayoutValuesModel) {
-                                              AppConstants.appCubit.setNameAndImage(
-                                                firstname: result.firstname,
-                                                lastname: result.lastname,
-                                                image: result.image,
-                                              );
+                                              AppConstants.appCubit
+                                                  .setNameAndImage(
+                                                    firstname: result.firstname,
+                                                    lastname: result.lastname,
+                                                    image: result.image,
+                                                  );
                                             }
                                           },
                                           child: Container(
@@ -248,7 +249,7 @@ class HomeLayout extends StatelessWidget {
                                       ),
                                       BlocSelector<
                                         AppCubit,
-                                        AppStates ,
+                                        AppStates,
                                         GettingUserFullName
                                       >(
                                         selector: (AppStates state) =>
@@ -370,12 +371,16 @@ class HomeLayout extends StatelessWidget {
 
                                               if (result != null &&
                                                   result
-                                                      is ChosenLocationLatLngAndTextEntity) {
-                                                AppConstants.appCubit.setUserLocation(
-                                                  latLng: result.latLngLocation,
-                                                  writtenLocation:
-                                                      result.textLocation,
-                                                );
+                                                      is LocationLatLngAndDisplayNameEntity) {
+                                                AppConstants.appCubit
+                                                    .setUserLocation(
+                                                      latLng: LatLng(
+                                                        result.lat as double,
+                                                        result.lon as double,
+                                                      ),
+                                                      writtenLocation:
+                                                          result.displayName,
+                                                    );
                                               }
 
                                             case (2):
@@ -511,7 +516,8 @@ class HomeLayout extends StatelessWidget {
                                         child: Switch(
                                           value: isDarkTheme,
                                           onChanged: (value) {
-                                            AppConstants.appCubit.brightnessToggle();
+                                            AppConstants.appCubit
+                                                .brightnessToggle();
                                           },
                                         ),
                                       );
@@ -544,42 +550,36 @@ class HomeLayout extends StatelessWidget {
                                     mainAxisAlignment: MainAxisAlignment.end,
                                     children: [
                                       Expanded(
-                                        child:
-                                            BlocSelector<
-                                              AppCubit,
-                                              AppStates,
-                                              String?
-                                            >(
-                                              selector:
-                                                  (AppStates state) =>
-                                                      state.writtenLocation,
-                                              builder:
-                                                  (
-                                                    BuildContext
-                                                    writtenLocationBuilderContext,
-                                                    String? writtenLocation,
-                                                  ) {
-                                                    return SizedBox(
-                                                      height: 40.h,
-                                                      child: IfTextBigThenSlide(
-                                                        text: writtenLocation!,
-                                                        textStyle:
-                                                            TextStyles.font21Bold(
-                                                              context:
-                                                                  navigationContext,
-                                                            ).copyWith(
-                                                              color: ColorManager.themeReverseColor(
-                                                                context:
-                                                                    navigationContext,
-                                                              ),
-                                                            ),
-                                                        ifTextIsNotBig:
-                                                            TextPositionIfNotSliding
-                                                                .center,
-                                                      ),
-                                                    );
-                                                  },
-                                            ),
+                                        child: BlocSelector<AppCubit, AppStates, String?>(
+                                          selector: (AppStates state) =>
+                                              state.writtenLocation,
+                                          builder:
+                                              (
+                                                BuildContext
+                                                writtenLocationBuilderContext,
+                                                String? writtenLocation,
+                                              ) {
+                                                return SizedBox(
+                                                  height: 40.h,
+                                                  child: IfTextBigThenSlide(
+                                                    text: writtenLocation!,
+                                                    textStyle:
+                                                        TextStyles.font21Bold(
+                                                          context:
+                                                              navigationContext,
+                                                        ).copyWith(
+                                                          color: ColorManager.themeReverseColor(
+                                                            context:
+                                                                navigationContext,
+                                                          ),
+                                                        ),
+                                                    ifTextIsNotBig:
+                                                        TextPositionIfNotSliding
+                                                            .center,
+                                                  ),
+                                                );
+                                              },
+                                        ),
                                       ),
                                       Icon(
                                         Icons.location_on_sharp,
@@ -694,7 +694,10 @@ class HomeLayout extends StatelessWidget {
                 bottomNavigationBar: BottomNavigationBar(
                   currentIndex: currentIndex,
                   onTap: (index) {
-                    navigationShell.goBranch(index, initialLocation: index == navigationShell.currentIndex,);
+                    navigationShell.goBranch(
+                      index,
+                      initialLocation: index == navigationShell.currentIndex,
+                    );
                   },
                   items: [
                     BottomNavigationBarItem(
