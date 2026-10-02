@@ -106,7 +106,6 @@ class Routes {
       checkMailScreen,
       checkPhoneScreen,
       createAccountScreen,
-      // registerScreen,
       forgetPasswordScreen,
       resetPasswordScreen,
       remindMeScreen,
