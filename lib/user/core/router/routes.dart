@@ -177,6 +177,11 @@ class Routes {
 
   static bool _animationListenerAttached = false;
 
+  static bool _shouldResetNavigationFlags() =>
+      _isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation ==
+          true ||
+      isGoingToGuestMode == true;
+
   static void _resetAnimationFlags() {
     _isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation =
         false;
@@ -195,26 +200,27 @@ class Routes {
 
     void listener(AnimationStatus status) {
       if (status == AnimationStatus.completed) {
-        print(
-          'FLAGS BEFORE RESET: '
-          'isLoggingIn = $_isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation, '
-          'isGoingToGuestMode = $isGoingToGuestMode',
-        );
-
         _resetAnimationFlags();
-
-        print(
-          'FLAGS AFTER RESET: '
-          'isLoggingIn = $_isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation, '
-          'isGoingToGuestMode = $isGoingToGuestMode',
-        );
-
         _animationListenerAttached = false;
         animation.removeStatusListener(listener);
       }
     }
 
     animation.addStatusListener(listener);
+  }
+
+  static void _configureRouteTransitionOffsets({
+    required String? goingTo,
+    required String? comingFrom,
+    required void Function(Offset?) onSlideInBegin,
+    required void Function(Offset?) onSlideOutEnd,
+  }) {
+    _handleSpecialAnimationsWhichDoseNotNeedExtraParams(
+      comingFrom: comingFrom,
+      goingTo: goingTo,
+      slideInBeginOffset: onSlideInBegin,
+      slideOutEndOffset: onSlideOutEnd,
+    );
   }
 
   static CustomTransitionPage _page({
@@ -228,20 +234,12 @@ class Routes {
       fullscreenDialog: false,
       transitionDuration: transitionDuration,
       child: child,
-
       transitionsBuilder: (context, animation, secondaryAnimation, child) {
         Offset? slideOutEndOffset;
-
         final String? goingTo = navTracker.toPath;
         final String? comingFrom = navTracker.fromPath;
 
-        _resetFlagsAfterAnimation(
-          animation,
-          shouldReset:
-              _isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation ==
-                  true ||
-              isGoingToGuestMode == true,
-        );
+        _resetFlagsAfterAnimation(animation, shouldReset: _shouldResetNavigationFlags());
 
         if (comingFrom == splashScreen) {
           return AnimatedBuilder(
@@ -256,41 +254,33 @@ class Routes {
           );
         }
 
-        _handleSpecialAnimationsWhichDoseNotNeedExtraParams(
+        _configureRouteTransitionOffsets(
           comingFrom: comingFrom,
           goingTo: goingTo,
-          slideInBeginOffset: (Offset? offset) {
+          onSlideInBegin: (Offset? offset) {
             slideInBeginOffset ??= offset;
           },
-          slideOutEndOffset: (Offset? offset) {
+          onSlideOutEnd: (Offset? offset) {
             slideOutEndOffset = offset;
           },
         );
 
-        final slideOut =
-            Tween<Offset>(
-                  begin: Offset.zero,
-                  end: slideOutEndOffset ?? const Offset(-1, 0),
-                )
-                .chain(CurveTween(curve: Curves.easeInOut))
-                .animate(secondaryAnimation);
-
-        Widget animatedChild = SlideTransition(
-          position: slideOut,
-          child: child,
-        );
+        final slideOut = Tween<Offset>(
+          begin: Offset.zero,
+          end: slideOutEndOffset ?? const Offset(-1, 0),
+        )
+            .chain(CurveTween(curve: Curves.easeInOut))
+            .animate(secondaryAnimation);
 
         final slideIn = Tween<Offset>(
           begin: slideInBeginOffset ?? const Offset(1, 0),
           end: Offset.zero,
         ).chain(CurveTween(curve: Curves.easeInOut)).animate(animation);
 
-        animatedChild = SlideTransition(
+        return SlideTransition(
           position: slideIn,
-          child: animatedChild,
+          child: SlideTransition(position: slideOut, child: child),
         );
-
-        return animatedChild;
       },
     );
   }
