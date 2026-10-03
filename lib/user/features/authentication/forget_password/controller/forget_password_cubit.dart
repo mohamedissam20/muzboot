@@ -1,12 +1,23 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/features/authentication/check_email_and_send_verification/presentation/email_form_field_with_verification_button/controller/email_form_field_with_verification_button_cubit.dart';
 import 'package:shopping/user/features/authentication/check_email_and_send_verification/presentation/email_form_field_with_verification_button/controller/email_form_field_with_verification_button_states.dart';
 import 'package:shopping/user/injection_container.dart' as user_di;
+
 import 'forget_password_states.dart';
+import 'handlers/forget_password_handler.dart';
 
 class ForgetPasswordCubit extends Cubit<ForgetPasswordStates> {
+  late final StreamSubscription<EmailFormFieldWithVerificationButtonStates>
+      _emailStateSubscription;
+  late final ForgetPasswordHandler forgetPasswordHandler;
+
   ForgetPasswordCubit() : super(ForgetPasswordStates.initial()) {
-    emailCubit.stream.listen(emailStateListener);
+    forgetPasswordHandler = ForgetPasswordHandler(this);
+    _emailStateSubscription = emailCubit.stream.listen(
+      forgetPasswordHandler.handleEmailState,
+    );
   }
 
   EmailFormFieldWithVerificationButtonCubit emailCubit = user_di
@@ -19,28 +30,13 @@ class ForgetPasswordCubit extends Cubit<ForgetPasswordStates> {
   }
 
   @override
-  Future<void> close() {
-    emailCubit.close();
-    return super.close();
+  Future<void> close() async {
+    _emailStateSubscription.cancel();
+    await emailCubit.close();
+    await super.close();
   }
 
   void emailStateListener(
     EmailFormFieldWithVerificationButtonStates emailState,
-  ) {
-    if (emailState.emailVerificationStatus ==
-        EmailVerificationStatus.verifying) {
-      emit(state.copyWith(startLoading: true));
-    } else if (emailState.emailVerificationStatus ==
-        EmailVerificationStatus.notVerified) {
-      emit(state.copyWith(startLoading: false));
-    } else if (emailState.emailVerificationStatus ==
-        EmailVerificationStatus.verified) {
-      emit(
-        SuccessfulState(
-          previousState: state,
-          email: emailCubit.emailFormFieldCubit.controller.text.trim(),
-        ),
-      );
-    }
-  }
+  ) => forgetPasswordHandler.handleEmailState(emailState);
 }

@@ -17,8 +17,8 @@ import 'package:shopping/user/features/brand_items/presentation/controller/brand
 import 'package:shopping/user/features/brands/data/models/brand_model.dart';
 import 'package:shopping/user/features/brands/domain/entities/brand_entity.dart';
 import 'package:shopping/user/features/home/data/models/partition_model.dart';
-import '../../../../core/utils/app_constants.dart';
 import '../../../../core/failures/failure.dart';
+import 'handlers/brand_items_handler.dart';
 
 class BrandItemsData {
   final List<CategoryEntity> categories;
@@ -35,11 +35,20 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
   final LoadMoreCategoryProductsUseCase loadMoreCategoryProductsUseCase;
   final GetCategoryProductsUseCase getCategoryProductsUseCase;
 
+  late final BrandItemsHandler brandItemsHandler;
+
   BrandItemsCubit({
     required this.getCategoryUseCase,
     required this.loadMoreCategoryProductsUseCase,
     required this.getCategoryProductsUseCase,
-  }) : super(BrandItemsStates.initial());
+  }) : super(BrandItemsStates.initial()) {
+    brandItemsHandler = BrandItemsHandler(
+      this,
+      getCategoryUseCase: getCategoryUseCase,
+      loadMoreCategoryProductsUseCase: loadMoreCategoryProductsUseCase,
+      getCategoryProductsUseCase: getCategoryProductsUseCase,
+    );
+  }
 
   CancelToken? getCategoryCancelToken;
   Map<String, CancelToken?> loadMoreCategoryProductsCancelToken = {};
@@ -48,7 +57,7 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
   List<CategoryEntity> categories = [];
   Map<String, Either<Failure, ProductListAndLoadMoreEntity>> categoriesProducts = {};
   Map<String, CustomScrollController> categoryScrollControllers = {};
-  double floatingHeaderHeight = 0.0; // Will be set dynamically
+  double floatingHeaderHeight = 0.0;
 
   @override
   void emit(BrandItemsStates state) {
@@ -57,39 +66,33 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
   }
 
   @override
-  Future<void> close() {
-    getCategoryCancelToken?.cancel();
-    loadMoreCategoryProductsCancelToken.forEach(
-      (key, value) => value?.cancel(),
-    );
-    getCategoriesProductsCancelTokens.forEach((key, value) => value?.cancel());
+  Future<void> close() async {
+    brandItemsHandler.dispose();
     for (final controller in categoryScrollControllers.values) {
       controller.dispose();
     }
-    return super.close();
+    await super.close();
   }
 
   Future<void> addProduct({required BrandEntity brandEntity}) async {
     final BrandModel brandModel = BrandModel.fromEntity(brandEntity);
-
     final PartitionModel partitionModel = PartitionModel.fromEntity(
       brandModel.brandPartition,
     );
-
     final CategoryModel categoryModel = CategoryModel.fromEntity(
       CategoryEntity(
-        categoryId: "123456",
-        categoryName: "messi",
+        categoryId: '123456',
+        categoryName: 'messi',
         categoryImageURL:
-            "https://lqvuynmnfdlmgieuzrls.supabase.co/storage/v1/object/public/furniture-1a005.appspot.com/partitions_images/123123/brands_images/ijOgnVDu2pRbURTHBvDak3UfUVs2/categories_images/05soccer-messi-mediumSquareAt3X.jpg",
+            'https://lqvuynmnfdlmgieuzrls.supabase.co/storage/v1/object/public/furniture-1a005.appspot.com/partitions_images/123123/brands_images/ijOgnVDu2pRbURTHBvDak3UfUVs2/categories_images/05soccer-messi-mediumSquareAt3X.jpg',
         categoryPartition: partitionModel,
         categoryBrand: brandModel,
       ),
     );
 
     final List<String> productImages = [
-      "https://live.staticflickr.com/7354/10600521275_c1a8b57585_z.jpg",
-      "https://public.bnbstatic.com/image-proxy/rs_lg_webp/static/content/square/images/4f14f172f6614c8a95fa33058ea6df20.jpg",
+      'https://live.staticflickr.com/7354/10600521275_c1a8b57585_z.jpg',
+      'https://public.bnbstatic.com/image-proxy/rs_lg_webp/static/content/square/images/4f14f172f6614c8a95fa33058ea6df20.jpg',
     ];
 
     final String productId = FirestoreMapper.firestoreAutoId();
@@ -99,15 +102,15 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
       ProductModel.productHalfStarsEndPoint: FirestoreMapper.firestoreValue(0),
       ProductModel.productEmptyStarsEndPoint: FirestoreMapper.firestoreValue(5),
       ProductModel.productDescriptionEndPoint: FirestoreMapper.firestoreValue(
-        "PRODUCT10 DESCRIPTION",
+        'PRODUCT10 DESCRIPTION',
       ),
       ProductModel.productNameEndPoint: FirestoreMapper.firestoreValue(
-        "PRODUCT10 NAME",
+        'PRODUCT10 NAME',
       ),
       ProductModel.productPriceEndPoint: FirestoreMapper.firestoreValue(12),
       ProductModel.productSpecifiesEndPoint: FirestoreMapper.firestoreValue({
-        'specify1': ["option1", "option2", "option3"],
-        "specify2": ["option1", "option2", "option3"],
+        'specify1': ['option1', 'option2', 'option3'],
+        'specify2': ['option1', 'option2', 'option3'],
       }),
       ProductModel.productAdditionsEndPoint: FirestoreMapper.firestoreValue({
         'addition1': 50,
@@ -129,12 +132,12 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
       ),
     };
 
-    final Map<String, dynamic> data = {"fields": baseFields};
+    final Map<String, dynamic> data = {'fields': baseFields};
 
     await sl<DioHelper>().post(
       url:
-          "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/123123/${ServerEndPoints.brandsCollection}/ijOgnVDu2pRbURTHBvDak3UfUVs2/${ServerEndPoints.categoriesCollection}/123456/${ServerEndPoints.productsCollection}",
-      queryParameters: {"documentId": productId},
+          'https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/123123/${ServerEndPoints.brandsCollection}/ijOgnVDu2pRbURTHBvDak3UfUVs2/${ServerEndPoints.categoriesCollection}/123456/${ServerEndPoints.productsCollection}',
+      queryParameters: {'documentId': productId},
       data: data,
       cancelToken: CancelToken(),
       accessToken: UserAccessToken(),
@@ -144,131 +147,24 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
   Future<void> getCategories({
     required String partitionId,
     required BrandEntity brandEntity,
-  }) async {
-    categories = [];
-
-    emit(BrandItemsStates.initial());
-
-    if (getCategoryCancelToken != null) {
-      if (!getCategoryCancelToken!.isCancelled) {
-        return;
-      } else {
-        getCategoryCancelToken = CancelToken();
-      }
-    } else {
-      getCategoryCancelToken = CancelToken();
-    }
-
-    final Either<Failure, List<CategoryEntity>> categoriesResult =
-        await getCategoryUseCase.call(
-          partitionId: partitionId,
-          brandId: brandEntity.brandId!,
-          cancelToken: getCategoryCancelToken!,
-        );
-
-    getCategoryCancelToken?.cancel();
-
-    if (categoriesResult.isLeft()) {
-      final Failure failure = categoriesResult.swap().getOrElse(
-        () => throw Exception(),
+  }) =>
+      brandItemsHandler.getCategories(
+        partitionId: partitionId,
+        brandEntity: brandEntity,
       );
-      return emit(
-        state.copyWith(loadingState: FailureLoading(failure.message)),
-      );
-    }
-
-    categories = categoriesResult.getOrElse(() => throw Exception());
-
-    emit(
-      state.copyWith(
-        loadingState: SuccessfulLoading(),
-        selectedCategory: categories.first.categoryId,
-      ),
-    );
-
-    getCategoryProducts(
-      partitionId: partitionId,
-      brandId: brandEntity.brandId!,
-      categoryId: categories.first.categoryId,
-    );
-  }
 
   Future<void> loadMoreCategoryProducts({
     required String partitionId,
     required String brandId,
     required String categoryId,
     required String nextPageToken,
-  }) async {
-    if (loadMoreCategoryProductsCancelToken.containsKey(categoryId)) {
-      if (!loadMoreCategoryProductsCancelToken[categoryId]!.isCancelled) {
-        return;
-      } else {
-        loadMoreCategoryProductsCancelToken[categoryId] = CancelToken();
-      }
-    } else {
-      loadMoreCategoryProductsCancelToken[categoryId] = CancelToken();
-    }
-
-    emit(
-      state.copyWith(
-        categoryLoadMoreButtonsStatus:
-            Map<String, LoadMoreButtonStatus>.of(
-              state.categoryLoadMoreButtonsStatus,
-            )..update(
-              categoryId,
-              (LoadMoreButtonStatus oldValue) => LoadingButton(),
-            ),
-      ),
-    );
-
-    final loadMoreCategoryProductsResult = await loadMoreCategoryProductsUseCase
-        .call(
-          partitionId: partitionId,
-          brandId: brandId,
-          categoryId: categoryId,
-          nextPageToken: nextPageToken,
-          cancelToken: loadMoreCategoryProductsCancelToken[categoryId]!,
-        );
-
-    loadMoreCategoryProductsCancelToken[categoryId]?.cancel();
-
-    if (loadMoreCategoryProductsResult.isLeft()) {
-      final Failure failure = loadMoreCategoryProductsResult.swap().getOrElse(
-        () => throw Exception(),
+  }) =>
+      brandItemsHandler.loadMoreCategoryProducts(
+        partitionId: partitionId,
+        brandId: brandId,
+        categoryId: categoryId,
+        nextPageToken: nextPageToken,
       );
-      emit(
-        state.copyWith(
-          categoryLoadMoreButtonsStatus:
-              Map<String, LoadMoreButtonStatus>.of(
-                state.categoryLoadMoreButtonsStatus,
-              )..update(
-                categoryId,
-                (LoadMoreButtonStatus oldValue) =>
-                    ErrorButton(failure.message, nextPageToken),
-              ),
-        ),
-      );
-    } else {
-      final ProductListAndLoadMoreEntity data = loadMoreCategoryProductsResult
-          .getOrElse(() => throw Exception());
-      categoriesProducts[categoryId]!
-          .getOrElse(() => throw Exception())
-          .products
-          .addAll(data.products);
-
-      emit(
-        state.copyWith(
-          categoryLoadMoreButtonsStatus:
-              Map<String, LoadMoreButtonStatus>.of(
-                state.categoryLoadMoreButtonsStatus,
-              )..update(
-                categoryId,
-                (LoadMoreButtonStatus oldValue) => data.loadMoreButtonStatus,
-              ),
-        ),
-      );
-    }
-  }
 
   Future<void> selectCategory({
     required String partitionId,
@@ -292,74 +188,12 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
     required String partitionId,
     required String brandId,
     required String categoryId,
-  }) async {
-    if (getCategoriesProductsCancelTokens.containsKey(categoryId)) {
-      if (!getCategoriesProductsCancelTokens[categoryId]!.isCancelled) {
-        return;
-      } else {
-        getCategoriesProductsCancelTokens[categoryId] = CancelToken();
-      }
-    } else {
-      getCategoriesProductsCancelTokens[categoryId] = CancelToken();
-    }
-
-    categoriesProducts.remove(categoryId);
-    categoryScrollControllers[categoryId]?.dispose();
-    categoryScrollControllers.remove(categoryId);
-    emit(
-      state.copyWith(
-        categoryLoadMoreButtonsStatus: Map<String, LoadMoreButtonStatus>.of(
-          state.categoryLoadMoreButtonsStatus,
-        )..addAll({categoryId: LoadingButton()}),
-      ),
-    );
-
-    final Either<Failure, ProductListAndLoadMoreEntity>
-    getCategoryProductsResult = await getCategoryProductsUseCase.call(
-      partitionId: partitionId,
-      brandId: brandId,
-      categoryId: categoryId,
-      cancelToken: getCategoriesProductsCancelTokens[categoryId]!,
-    );
-    getCategoriesProductsCancelTokens[categoryId]!.cancel();
-
-    if (getCategoryProductsResult.isLeft()) {
-      final failure = getCategoryProductsResult.swap().getOrElse(
-            () => throw Exception(),
+  }) =>
+      brandItemsHandler.getCategoryProducts(
+        partitionId: partitionId,
+        brandId: brandId,
+        categoryId: categoryId,
       );
-      categoriesProducts.addAll({categoryId: Left(failure)});
-      emit(
-        state.copyWith(
-          categoryLoadMoreButtonsStatus:
-          Map<String, LoadMoreButtonStatus>.of(
-            state.categoryLoadMoreButtonsStatus,
-          )..update(
-            categoryId,
-                (LoadMoreButtonStatus oldValue) => HideButton(),
-          ),
-        ),
-      );
-    } else {
-      final data = getCategoryProductsResult.getOrElse(
-            () => throw Exception(),
-      );
-      categoriesProducts.addAll({categoryId: Right(data)});
-      categoryScrollControllers[categoryId] = CustomScrollController(
-          updateTopBarOffset: (double delta)=> updateTopBarOffset(delta)
-      );
-      emit(
-        state.copyWith(
-          categoryLoadMoreButtonsStatus:
-          Map<String, LoadMoreButtonStatus>.of(
-            state.categoryLoadMoreButtonsStatus,
-          )..update(
-            categoryId,
-                (LoadMoreButtonStatus oldValue) => data.loadMoreButtonStatus,
-          ),
-        ),
-      );
-    }
-  }
 
   void searchState() {
     if (!state.isSearchState) {
@@ -382,7 +216,7 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
     double max = floatingHeaderHeight;
     if (newOffset > 0.0) newOffset = 0.0;
     if (newOffset < -max) newOffset = -max;
-    
+
     if (newOffset != state.topBarOffset) {
       emit(state.copyWith(topBarOffset: newOffset));
     }
@@ -391,17 +225,20 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
   void syncTopBarOffset(CustomScrollController? persistingScrollController) {
     double newTabOffset = persistingScrollController?.scrollControllerOffset ?? 0.0;
     double currentTopBar = state.topBarOffset;
-    
-    // The top bar must be at least at -newTabOffset so we don't see the dummy space.
     double minRequiredOffset = -newTabOffset;
-    
+
     if (currentTopBar < minRequiredOffset) {
-      // Top bar is too high up, bring it down just enough to cover the dummy space
-      emit(state.copyWith(topBarOffset: minRequiredOffset > 0.0 ? 0.0 : minRequiredOffset));
+      emit(
+        state.copyWith(
+          topBarOffset: minRequiredOffset > 0.0 ? 0.0 : minRequiredOffset,
+        ),
+      );
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (persistingScrollController != null && persistingScrollController.hasClients) {
-        persistingScrollController.jumpTo(persistingScrollController.scrollControllerOffset);
+        persistingScrollController.jumpTo(
+          persistingScrollController.scrollControllerOffset,
+        );
       }
     });
   }

@@ -1,21 +1,21 @@
-import 'package:dartz/dartz.dart';
-import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/user/core/components/toast.dart';
-import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
 import 'package:shopping/user/features/authentication/payment_pin/presentation/controller/payment_pin_states.dart';
 
 import '../../domain/use_cases/set_pin_use_case.dart';
+import 'handlers/payment_pin_handler.dart';
 
 class PaymentPinCubit extends Cubit<PaymentPinStates> {
   final SetPinUseCase setPinUseCase;
+
+  late final PaymentPinHandler paymentPinHandler;
+
   PaymentPinCubit({required this.setPinUseCase})
-    : super(PaymentPinStates.initial());
+    : super(PaymentPinStates.initial()) {
+    paymentPinHandler = PaymentPinHandler(this, setPinUseCase: setPinUseCase);
+  }
 
   String? myCode;
-
-  CancelToken? cancelToken;
 
   @override
   void emit(PaymentPinStates state) {
@@ -24,42 +24,16 @@ class PaymentPinCubit extends Cubit<PaymentPinStates> {
   }
 
   @override
-  Future<void> close() {
-    cancelToken?.cancel();
-    return super.close();
+  Future<void> close() async {
+    paymentPinHandler.dispose();
+    await super.close();
   }
 
-  Future<void> createUserPinCaller({required String? pin,required UserDataEntity userData}) async {
-    if (pin == null) {
-      emit(SuccessfulState(previousState: state,userDataEntity: userData));
-      return;
-    }
+  Future<void> createUserPinCaller({
+    required String? pin,
+    required UserDataEntity userData,
+  }) => paymentPinHandler.createUserPinCaller(pin: pin, userData: userData);
 
-    emit(state.copyWith(startLoading: true));
-
-    cancelToken = CancelToken();
-
-    final Either<Failure, Unit> result = await setPinUseCase.call(
-      pin: pin,
-      userId: userData.userEntity.id!,
-      cancelToken: cancelToken!,
-    );
-
-    return result.fold(
-      (Failure failure) {
-        showToast(text: failure.message, state: ToastStates.error);
-        emit(state.copyWith(startLoading: false));
-      },
-      (_) {
-        userData = userData.copyWith(
-          userEntity: userData.userEntity.copyWith(pin: pin),
-        );
-        emit(SuccessfulState(previousState: state,userDataEntity: userData));
-      },
-    );
-  }
-
-  void enableOrDisableContinueButton(bool activeContinueButton) {
-    emit(state.copyWith(activeContinueButton: activeContinueButton));
-  }
+  void enableOrDisableContinueButton(bool activeContinueButton) =>
+      paymentPinHandler.enableOrDisableContinueButton(activeContinueButton);
 }

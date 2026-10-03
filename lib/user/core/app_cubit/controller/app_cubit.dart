@@ -52,9 +52,9 @@ class AppCubit extends Cubit<AppStates> {
   }
 
   @override
-  Future<void> close() {
+  Future<void> close()async {
     likeAndUnlikeHandler.dispose();
-    return super.close();
+    await super.close();
   }
 
   // --- Forwarding Methods to Handlers ---

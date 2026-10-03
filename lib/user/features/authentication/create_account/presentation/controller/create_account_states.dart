@@ -44,7 +44,6 @@ class CreateAccountStates extends Equatable {
 
   CreateAccountStates copyWith({
     bool? startLoading,
-    bool? isPhoneSet,
     bool? isLocationSet,
     Object? croppedImage = _unset,
     bool? isValidPhone,

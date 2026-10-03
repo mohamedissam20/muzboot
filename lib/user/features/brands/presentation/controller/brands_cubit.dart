@@ -1,17 +1,23 @@
-import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/user/core/failures/failure.dart';
+import 'package:shopping/user/features/brands/domain/use_cases/get_brands_use_case.dart';
 import 'package:shopping/user/features/brands/presentation/controller/brands_states.dart';
 
-import '../../../../core/utils/app_constants.dart';
 import '../../../home/domain/entities/partition_entity.dart';
 import '../../domain/entities/brand_entity.dart';
-import '../../domain/use_cases/get_brands_use_case.dart';
+import 'handlers/brands_handler.dart';
 
 class BrandsCubit extends Cubit<BrandsStates> {
   final GetBrandsUseCase getBrandsUseCase;
-  BrandsCubit({required this.getBrandsUseCase}) : super(BrandsStates.initial());
+
+  late final BrandsHandler brandsHandler;
+
+  BrandsCubit({required this.getBrandsUseCase}) : super(BrandsStates.initial()) {
+    brandsHandler = BrandsHandler(
+      this,
+      getBrandsUseCase: getBrandsUseCase,
+    );
+  }
 
   CancelToken? getBrandsCancelToken;
 
@@ -22,35 +28,13 @@ class BrandsCubit extends Cubit<BrandsStates> {
   }
 
   @override
-  Future<void> close() {
-    getBrandsCancelToken?.cancel();
-    return super.close();
+  Future<void> close() async {
+    brandsHandler.dispose();
+    await super.close();
   }
 
   List<BrandEntity> brands = [];
 
-  Future<void> getBrands({required PartitionEntity partitionEntity}) async {
-    emit(state.copyWith(loadingState: Loading()));
-
-    getBrandsCancelToken?.cancel();
-    getBrandsCancelToken = CancelToken();
-
-    final Either<Failure, List<BrandEntity>> getBrandsResult =
-        await getBrandsUseCase.call(
-          partitionId: partitionEntity.partitionId,
-          cancelToken: getBrandsCancelToken!,
-        );
-
-    return getBrandsResult.fold(
-      (Failure failure) {
-        return emit(
-          state.copyWith(loadingState: FailureLoading(failure.message)),
-        );
-      },
-      (List<BrandEntity> brandsResult) {
-        brands = brandsResult;
-        return emit(state.copyWith(loadingState: SuccessfulLoading()));
-      },
-    );
-  }
+  Future<void> getBrands({required PartitionEntity partitionEntity}) =>
+      brandsHandler.getBrands(partitionEntity: partitionEntity);
 }

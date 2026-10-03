@@ -1,6 +1,7 @@
+import 'dart:async';
+
 import 'package:email_validator/email_validator.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/user/core/router/routes.dart';
 
 import '../../../../../../core/utils/app_constants.dart';
 import '../../../../../../core/text_form_fields/conditional_email_form_field/controller/conditional_email_form_field_cubit.dart';
@@ -10,24 +11,29 @@ import 'email_form_field_with_verification_button_states.dart';
 class EmailFormFieldWithVerificationButtonCubit
     extends Cubit<EmailFormFieldWithVerificationButtonStates> {
   final ConditionalEmailFormFieldCubit emailFormFieldCubit;
+  StreamSubscription<ConditionalEmailFormFieldStates>? _emailStateSubscription;
 
   EmailFormFieldWithVerificationButtonCubit({required this.emailFormFieldCubit})
     : super(EmailFormFieldWithVerificationButtonStates.initial()) {
-    emailFormFieldCubit.stream.listen(emailStateListener);
+    _emailStateSubscription = emailFormFieldCubit.stream.listen(emailStateListener);
     emailFormFieldCubit.controller.addListener(emailControllerListener);
   }
 
   @override
-  Future<void> close() {
-    emailFormFieldCubit.close();
-    return super.close();
+  Future<void> close() async {
+    _emailStateSubscription?.cancel();
+    emailFormFieldCubit.controller.removeListener(emailControllerListener);
+    await emailFormFieldCubit.close();
+    await super.close();
   }
 
   void emailStateListener(ConditionalEmailFormFieldStates emailState) {
+    if (isClosed) return;
     emailListener();
   }
 
   void emailControllerListener() {
+    if (isClosed) return;
     emailFormFieldCubit.isValidEmailFormat = EmailValidator.validate(
       emailFormFieldCubit.controller.text.trim(),
     );
@@ -35,6 +41,8 @@ class EmailFormFieldWithVerificationButtonCubit
   }
 
   void emailListener() {
+    if (isClosed) return;
+
     if (!AppConstants.verifiedEmails.contains(
       emailFormFieldCubit.controller.text.trim(),
     )) {
@@ -57,14 +65,23 @@ class EmailFormFieldWithVerificationButtonCubit
   }
 
   Future<void> verifyEmail({required bool isEmailShouldBeExists}) async {
-    if (await emailFormFieldCubit.isEmailExists(
-      startVerifying: () => emit(
-        state.copyWith(
-          emailVerificationStatus: EmailVerificationStatus.verifying,
-        ),
-      ),
+    if (isClosed) return;
+
+    final bool isVerified = await emailFormFieldCubit.isEmailExists(
+      startVerifying: () {
+        if (isClosed) return;
+        emit(
+          state.copyWith(
+            emailVerificationStatus: EmailVerificationStatus.verifying,
+          ),
+        );
+      },
       isEmailShouldBeExists: isEmailShouldBeExists,
-    )) {
+    );
+
+    if (isClosed) return;
+
+    if (isVerified) {
       if (isEmailShouldBeExists) {
         emit(VerifyEmailState(previousState: state));
       } else {
@@ -88,6 +105,8 @@ class EmailFormFieldWithVerificationButtonCubit
   }
 
   void controlButtonState({required bool isDelayed}) async {
+    if (isClosed) return;
+
     if (AppConstants.verifiedEmails.contains(
       emailFormFieldCubit.controller.text.trim(),
     )) {
@@ -99,8 +118,9 @@ class EmailFormFieldWithVerificationButtonCubit
       );
     } else {
       if (isDelayed) {
-        await Future.delayed(Routes.transitionDuration);
+        await Future.delayed(const Duration(milliseconds: 300));
       }
+      if (isClosed) return;
       emit(
         state.copyWith(
           disableEmailVerificationButton:

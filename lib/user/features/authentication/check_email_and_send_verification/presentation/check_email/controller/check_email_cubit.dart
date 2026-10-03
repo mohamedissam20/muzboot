@@ -34,10 +34,10 @@ class CheckMailCubit extends Cubit<CheckMailStates> {
   }
 
   @override
-  Future<void> close() {
+  Future<void> close() async {
     verificationTimerHandler.dispose();
     sendEmailHandler.dispose();
-    return super.close();
+    await super.close();
   }
 
   // --- Forwarding Methods to Handlers ---

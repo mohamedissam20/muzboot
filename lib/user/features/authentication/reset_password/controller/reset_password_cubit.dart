@@ -1,19 +1,21 @@
-import 'package:dartz/dartz.dart';
-import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/components/toast.dart';
-import 'package:shopping/user/core/utils/app_constants.dart';
-import 'package:shopping/user/features/authentication/reset_password/controller/reset_password_states.dart';
 
 import '../../check_email_and_send_verification/domain/use_cases/send_reset_password_email_use_case.dart';
+import 'handlers/reset_password_handler.dart';
+import 'reset_password_states.dart';
 
 class ResetPasswordCubit extends Cubit<ResetPasswordStates> {
   final SendResetPasswordEmailUseCase sendResetPasswordEmailUseCase;
-  ResetPasswordCubit({required this.sendResetPasswordEmailUseCase})
-    : super(ResetPasswordStates.initial());
 
-  CancelToken? cancelToken;
+  late final ResetPasswordHandler resetPasswordHandler;
+
+  ResetPasswordCubit({required this.sendResetPasswordEmailUseCase})
+    : super(ResetPasswordStates.initial()) {
+    resetPasswordHandler = ResetPasswordHandler(
+      this,
+      sendResetPasswordEmailUseCase: sendResetPasswordEmailUseCase,
+    );
+  }
 
   @override
   void emit(ResetPasswordStates state) {
@@ -22,36 +24,11 @@ class ResetPasswordCubit extends Cubit<ResetPasswordStates> {
   }
 
   @override
-  Future<void> close() {
-    cancelToken?.cancel();
-    return super.close();
+  Future<void> close() async {
+    resetPasswordHandler.dispose();
+    await super.close();
   }
 
-  Future<void> sendResetPasswordMessage({required String email}) async {
-    cancelToken = CancelToken();
-
-    final Either<Failure, bool> result = await AppConstants.secureStorageHelper
-        .containsKey(
-          key: AppConstants.secureStorageHelper.refreshTokenEndPoint,
-        );
-
-    result.fold((Failure failure) {}, (bool isKeyStored) {});
-
-    final Either<Failure, Unit> sending = await sendResetPasswordEmailUseCase
-        .call(email: email, cancelToken: cancelToken!);
-
-    sending.fold(
-      (Failure failure) {
-        showToast(text: failure.message, state: ToastStates.error);
-        emit(state.copyWith(startLoading: false));
-      },
-      (_) {
-        showToast(
-          text: "email has been sent successfully",
-          state: ToastStates.success,
-        );
-        emit(state.copyWith(startLoading: false));
-      },
-    );
-  }
+  Future<void> sendResetPasswordMessage({required String email}) =>
+      resetPasswordHandler.sendResetPasswordMessage(email: email);
 }

@@ -2,33 +2,32 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'countries.dart';
 import 'custom_country_picker_states.dart';
-import 'helpers.dart';
-class CustomCountryPickerCubit extends Cubit<CustomCountryPickerStates> {
-  CustomCountryPickerCubit() : super(CustomCountryPickerStates.initial());
+import 'handlers/custom_country_picker_handler.dart';
 
-  void selectCountry(Country country) {
+class CustomCountryPickerCubit extends Cubit<CustomCountryPickerStates> {
+  late final CustomCountryPickerHandler customCountryPickerHandler;
+
+  CustomCountryPickerCubit() : super(CustomCountryPickerStates.initial()) {
+    customCountryPickerHandler = CustomCountryPickerHandler(this);
+  }
+
+  void applySelectedCountry(Country country) {
     emit(state.copyWith(selectedCountry: country));
   }
 
-  void searchCountry(String query, {String languageCode = 'en'}) {
-    List<Country> filtered;
-    if (query.isEmpty) {
-      filtered = countries.toList();
-    } else {
-      filtered = countries.stringSearch(query).toList();
-    }
-
-    // Sort the filtered list by localized name
-    filtered.sort(
-      (a, b) => a
-          .localizedName(languageCode)
-          .compareTo(b.localizedName(languageCode)),
-    );
-
+  void applySearch(String query, List<Country> filtered) {
     emit(state.copyWith(searchQuery: query, filteredCountries: filtered));
   }
 
-  void resetSearch() {
-    emit(state.copyWith(searchQuery: "", filteredCountries: countries));
+  void applyResetSearch() {
+    emit(state.copyWith(searchQuery: '', filteredCountries: countries));
   }
+
+  void selectCountry(Country country) =>
+      customCountryPickerHandler.selectCountry(country);
+
+  void searchCountry(String query, {String languageCode = 'en'}) =>
+      customCountryPickerHandler.searchCountry(query, languageCode: languageCode);
+
+  void resetSearch() => customCountryPickerHandler.resetSearch();
 }

@@ -19,10 +19,14 @@ class SendEmailHandler {
   });
 
   Future<void> sendMessage({required String email}) async {
+    if (_cubit.isClosed) return;
+
     _cubit.emit(_cubit.state.copyWith(startLoading: true));
 
     // Wait slightly to ensure BlocListener is fully mounted and can listen to this state change
     await Future.delayed(const Duration(milliseconds: 100));
+
+    if (_cubit.isClosed) return;
 
     if (AppConstants.verifiedEmailTimes[email] != null &&
         AppConstants.verifiedEmailTimes[email]! >= 5) {
@@ -30,7 +34,9 @@ class SendEmailHandler {
         text: "You have sent 5 verification codes to this email",
         state: ToastStates.error,
       );
-      _cubit.emit(FailToSendEmail(previousState: _cubit.state));
+      if (!_cubit.isClosed) {
+        _cubit.emit(FailToSendEmail(previousState: _cubit.state));
+      }
       return;
     }
 
@@ -38,6 +44,8 @@ class SendEmailHandler {
 
     final Either<Failure, String> result = await sendEmailVerificationUseCase
         .call(email: email, cancelToken: cancelToken!);
+
+    if (_cubit.isClosed) return;
 
     result.fold(
       (Failure failure) {

@@ -23,9 +23,6 @@ class EmailFormFieldWithVerificationButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext navigatorContext) {
-    if (!isStartLoadingPage) {
-      cubit.controlButtonState(isDelayed: cubit.state is VerifyEmailState);
-    }
     return BlocProvider.value(
       value: cubit,
       child:

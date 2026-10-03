@@ -8,6 +8,8 @@ class CodeSubmitHandler {
   CodeSubmitHandler(this._cubit);
 
   void submitCode(String code) {
+    if (_cubit.isClosed) return;
+
     _cubit.emit(_cubit.state.copyWith(startLoading: true));
     if (_cubit.smsCode == code) {
       _cubit.emit(SuccessfulState(previousState: _cubit.state));
@@ -25,6 +27,7 @@ class CodeSubmitHandler {
   }
 
   void enableOrDisableContinueButton(bool activeContinueButton) {
+    if (_cubit.isClosed) return;
     _cubit.emit(_cubit.state.copyWith(activeContinueButton: activeContinueButton));
   }
 }
