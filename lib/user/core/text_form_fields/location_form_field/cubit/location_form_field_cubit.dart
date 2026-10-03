@@ -1,9 +1,15 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'handlers/location_form_field_handler.dart';
 import 'location_form_field_states.dart';
 
 class LocationFormFieldCubit extends Cubit<LocationFormFieldStates> {
-  LocationFormFieldCubit() : super(LocationFormFieldStates.initial());
+  late final LocationFormFieldHandler locationFormFieldHandler;
+
+  LocationFormFieldCubit() : super(LocationFormFieldStates.initial()) {
+    locationFormFieldHandler = LocationFormFieldHandler(this);
+  }
 
   GlobalKey<FormState> formKey = GlobalKey<FormState>();
   TextEditingController controller = TextEditingController();
@@ -19,49 +25,15 @@ class LocationFormFieldCubit extends Cubit<LocationFormFieldStates> {
   }
 
   @override
-  Future<void> close() {
+  Future<void> close() async {
     controller.dispose();
     focusNode.dispose();
-    return super.close();
+    await super.close();
   }
 
-  void onFieldChange(){
-    if(!isFirstTime)
-    {
-      if(formKey.currentState != null)
-      {
-        if(formKey.currentState!.validate())
-        {
-          emit(
-            state.copyWith(
-              isValidField: true,
-            ),
-          );
-        }
-        else{
-          emit(
-            state.copyWith(
-              isValidField: false,
-            ),
-          );
-        }
-      }
-    }
-  }
+  void onFieldChange() => locationFormFieldHandler.onFieldChange();
 
-  void onSubmitInvalidForm() {
-    if(isFirstTime) isFirstTime = false;
+  void onSubmitInvalidForm() => locationFormFieldHandler.onSubmitInvalidForm();
 
-    shake = true;
-    emit(
-      state.copyWith(
-        isValidField: false,
-      ),
-    );
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      shake = false;
-    });
-  }
-
-  void correctFormFieldColor()=> emit(state.copyWith(isValidField: true));
+  void correctFormFieldColor() => locationFormFieldHandler.correctFormFieldColor();
 }

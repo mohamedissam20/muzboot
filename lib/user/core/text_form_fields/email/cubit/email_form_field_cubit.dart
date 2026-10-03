@@ -1,9 +1,15 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
 import 'email_form_field_states.dart';
+import 'handlers/email_form_field_handler.dart';
 
 class EmailFormFieldCubit extends Cubit<EmailFormFieldStates> {
-  EmailFormFieldCubit() : super(EmailFormFieldStates.initial());
+  late final EmailFormFieldHandler emailFormFieldHandler;
+
+  EmailFormFieldCubit() : super(EmailFormFieldStates.initial()) {
+    emailFormFieldHandler = EmailFormFieldHandler(this);
+  }
 
   GlobalKey<FormState> formKey = GlobalKey<FormState>();
   TextEditingController controller = TextEditingController();
@@ -19,31 +25,13 @@ class EmailFormFieldCubit extends Cubit<EmailFormFieldStates> {
   }
 
   @override
-  Future<void> close() {
+  Future<void> close() async {
     controller.dispose();
     focusNode.dispose();
-    return super.close();
+    await super.close();
   }
 
-  void onFieldChange() {
-    if (!isFirstTime) {
-      if (formKey.currentState != null) {
-        if (formKey.currentState!.validate()) {
-          emit(state.copyWith(isValidField: true));
-        } else {
-          emit(state.copyWith(isValidField: false));
-        }
-      }
-    }
-  }
+  void onFieldChange() => emailFormFieldHandler.onFieldChange();
 
-  void onSubmitInvalidForm() {
-    if (isFirstTime) isFirstTime = false;
-
-    shake = true;
-    emit(state.copyWith(isValidField: false));
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      shake = false;
-    });
-  }
+  void onSubmitInvalidForm() => emailFormFieldHandler.onSubmitInvalidForm();
 }

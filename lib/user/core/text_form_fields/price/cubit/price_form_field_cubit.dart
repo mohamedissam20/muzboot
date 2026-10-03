@@ -1,9 +1,15 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/core/text_form_fields/price/cubit/price_form_field_states.dart';
 
+import 'handlers/price_form_field_handler.dart';
+
 class PriceFormFieldCubit extends Cubit<PriceFormFieldStates> {
-  PriceFormFieldCubit() : super(PriceFormFieldStates.initial());
+  late final PriceFormFieldHandler priceFormFieldHandler;
+
+  PriceFormFieldCubit() : super(PriceFormFieldStates.initial()) {
+    priceFormFieldHandler = PriceFormFieldHandler(this);
+  }
 
   GlobalKey<FormState> formKey = GlobalKey<FormState>();
   TextEditingController controller = TextEditingController();
@@ -19,31 +25,13 @@ class PriceFormFieldCubit extends Cubit<PriceFormFieldStates> {
   }
 
   @override
-  Future<void> close() {
+  Future<void> close() async {
     controller.dispose();
     focusNode.dispose();
-    return super.close();
+    await super.close();
   }
 
-  void onFieldChange() {
-    if (!isFirstTime) {
-      if (formKey.currentState != null) {
-        if (formKey.currentState!.validate()) {
-          emit(state.copyWith(isValidField: true));
-        } else {
-          emit(state.copyWith(isValidField: false));
-        }
-      }
-    }
-  }
+  void onFieldChange() => priceFormFieldHandler.onFieldChange();
 
-  void onSubmitInvalidForm() {
-    if (isFirstTime) isFirstTime = false;
-
-    shake = true;
-    emit(state.copyWith(isValidField: false));
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      shake = false;
-    });
-  }
+  void onSubmitInvalidForm() => priceFormFieldHandler.onSubmitInvalidForm();
 }

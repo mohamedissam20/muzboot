@@ -1,18 +1,22 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import '../../../components/toast.dart';
-import '../../../utils/is_valid_phone.dart';
-import '../../../../features/check_phone_and_send_verification/presentation/custom_country_picker/cubit/countries.dart';
-import '../../../../features/check_phone_and_send_verification/domain/use_cases/check_phone_existence_use_case.dart';
+import 'package:shopping/user/features/check_phone_and_send_verification/domain/use_cases/check_phone_existence_use_case.dart';
+import 'package:shopping/user/features/check_phone_and_send_verification/presentation/custom_country_picker/cubit/countries.dart';
+
+import 'handlers/phone_form_field_handler.dart';
 import 'phone_form_field_states.dart';
 
 class PhoneFormFieldCubit extends Cubit<PhoneFormFieldStates> {
   final CheckPhoneExistenceUseCase checkPhoneExistenceUseCase;
+  late final PhoneFormFieldHandler phoneFormFieldHandler;
+
   PhoneFormFieldCubit({required this.checkPhoneExistenceUseCase})
-    : super(PhoneFormFieldStates.initial());
+    : super(PhoneFormFieldStates.initial()) {
+    phoneFormFieldHandler = PhoneFormFieldHandler(this);
+  }
 
   CancelToken? cancelCheckingToken;
 
@@ -38,9 +42,8 @@ class PhoneFormFieldCubit extends Cubit<PhoneFormFieldStates> {
 
     if (countryCode == "EG") {
       return regExp.hasMatch(controller.text.trim());
-    } else {
-      return true;
     }
+    return true;
   }
 
   Map<String, List<int>> countriesAndLengths = {
@@ -67,240 +70,23 @@ class PhoneFormFieldCubit extends Cubit<PhoneFormFieldStates> {
   };
 
   @override
-  Future<void> close() {
+  Future<void> close() async {
     controller.dispose();
     focusNode.dispose();
     cancelCheckingToken?.cancel();
-    return super.close();
+    await super.close();
   }
 
-  void changePhoneCountry({required Country country}) {
-    isExistsPhone = false;
+  void changePhoneCountry({required Country country}) =>
+      phoneFormFieldHandler.changePhoneCountry(country: country);
 
-    if (countriesAndLengths.containsKey(country.code)) {
-      if (countriesAndLengths[country.code]!.length == 2) {
-        if (controller.text.length > countriesAndLengths[country.code]![1]) {
-          controller.text = controller.text.substring(
-            0,
-            countriesAndLengths[country.code]![1],
-          );
-        }
-      } else {
-        if (controller.text.length > countriesAndLengths[country.code]![0]) {
-          controller.text = controller.text.substring(
-            0,
-            countriesAndLengths[country.code]![0],
-          );
-        }
-      }
-    } else {
-      if (controller.text.length > 10) {
-        controller.text = controller.text.substring(0, 10);
-      }
-    }
+  void onChangePhone() => phoneFormFieldHandler.onChangePhone();
 
-    isValidPhoneLength = isValidPhone(
-      value: controller.text.trim(),
-      iSOneLength: countriesAndLengths[country.code] == null
-          ? true
-          : countriesAndLengths[country.code]!.length == 1
-          ? true
-          : false,
-      theLength: countriesAndLengths[country.code] == null
-          ? 10
-          : countriesAndLengths[country
-                .code]![countriesAndLengths[country.code]!.length - 1],
-      minLength: countriesAndLengths[country.code] == null
-          ? 10
-          : countriesAndLengths[country.code]![0],
-      maxLength: countriesAndLengths[country.code] == null
-          ? 10
-          : countriesAndLengths[country
-                .code]![countriesAndLengths[country.code]!.length - 1],
-    );
+  void onChangePhoneButDoNotAffectsState() =>
+      phoneFormFieldHandler.onChangePhoneButDoNotAffectsState();
 
-    theCompletePhoneNumber = country.code == 'EG'
-        ? "+${country.dialCode}${controller.text}".replaceFirst("0", "")
-        : "+${country.dialCode}${controller.text}";
+  void onSubmitInvalidForm() => phoneFormFieldHandler.onSubmitInvalidForm();
 
-    if (!isFirstTime) {
-      if (formKey.currentState != null) {
-        if (formKey.currentState!.validate()) {
-          if (countriesAndLengths.containsKey(country.code)) {
-            emit(
-              state.copyWith(
-                isValidField: true,
-                writtenPhoneLength: "${controller.text.length}",
-                countryKey: "+${country.dialCode}",
-                countryCode: country.code,
-                finalNumberLength:
-                    countriesAndLengths[country.code]!.length != 1
-                    ? "${countriesAndLengths[country.code]![0]} - ${countriesAndLengths[country.code]![1]}"
-                    : "${countriesAndLengths[country.code]![0]}",
-              ),
-            );
-          } else {
-            emit(
-              state.copyWith(
-                isValidField: true,
-                writtenPhoneLength: "${controller.text.length}",
-                countryKey: "+${country.dialCode}",
-                countryCode: country.code,
-                finalNumberLength: "10",
-              ),
-            );
-          }
-        } else {
-          if (countriesAndLengths.containsKey(country.code)) {
-            emit(
-              state.copyWith(
-                isValidField: false,
-                writtenPhoneLength: "${controller.text.length}",
-                countryKey: "+${country.dialCode}",
-                countryCode: country.code,
-                finalNumberLength:
-                    countriesAndLengths[country.code]!.length != 1
-                    ? "${countriesAndLengths[country.code]![0]} - ${countriesAndLengths[country.code]![1]}"
-                    : "${countriesAndLengths[country.code]![0]}",
-              ),
-            );
-          } else {
-            emit(
-              state.copyWith(
-                isValidField: false,
-                writtenPhoneLength: "${controller.text.length}",
-                countryKey: "+${country.dialCode}",
-                countryCode: country.code,
-                finalNumberLength: "10",
-              ),
-            );
-          }
-        }
-      }
-    } else {
-      if (countriesAndLengths.containsKey(country.code)) {
-        emit(
-          state.copyWith(
-            writtenPhoneLength: "${controller.text.length}",
-            countryKey: "+${country.dialCode}",
-            countryCode: country.code,
-            finalNumberLength: countriesAndLengths[country.code]!.length != 1
-                ? "${countriesAndLengths[country.code]![0]} - ${countriesAndLengths[country.code]![1]}"
-                : "${countriesAndLengths[country.code]![0]}",
-          ),
-        );
-      } else {
-        emit(
-          state.copyWith(
-            writtenPhoneLength: "${controller.text.length}",
-            countryKey: "+${country.dialCode}",
-            countryCode: country.code,
-            finalNumberLength: "10",
-          ),
-        );
-      }
-    }
-  }
-
-  void onChangePhone() {
-    onChangePhoneButDoNotAffectsState();
-    if (!isFirstTime) {
-      if (formKey.currentState != null) {
-        if (formKey.currentState!.validate()) {
-          emit(
-            state.copyWith(
-              isValidField: true,
-              writtenPhoneLength: "${controller.text.length}",
-            ),
-          );
-        } else {
-          emit(
-            state.copyWith(
-              isValidField: false,
-              writtenPhoneLength: "${controller.text.length}",
-            ),
-          );
-        }
-      }
-    } else {
-      emit(state.copyWith(writtenPhoneLength: "${controller.text.length}"));
-    }
-  }
-
-  void onChangePhoneButDoNotAffectsState() {
-    isExistsPhone = false;
-    isValidPhoneLength = isValidPhone(
-      value: controller.text.trim(),
-      iSOneLength: countriesAndLengths[state.countryCode] == null
-          ? true
-          : countriesAndLengths[state.countryCode]!.length == 1
-          ? true
-          : false,
-      theLength: countriesAndLengths[state.countryCode] == null
-          ? 10
-          : countriesAndLengths[state
-                .countryCode]![countriesAndLengths[state.countryCode]!.length -
-                1],
-      minLength: countriesAndLengths[state.countryCode] == null
-          ? 10
-          : countriesAndLengths[state.countryCode]![0],
-      maxLength: countriesAndLengths[state.countryCode] == null
-          ? 10
-          : countriesAndLengths[state
-                .countryCode]![countriesAndLengths[state.countryCode]!.length -
-                1],
-    );
-    theCompletePhoneNumber = state.countryCode == 'EG'
-        ? "${state.countryKey}${controller.text}".replaceFirst("0", "")
-        : "${state.countryKey}${controller.text}";
-  }
-
-  void onSubmitInvalidForm() {
-    if (isFirstTime) isFirstTime = false;
-
-    shake = true;
-    emit(state.copyWith(isValidField: false));
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      shake = false;
-    });
-  }
-
-  Future<bool> isPhoneExists({required VoidCallback startLoading}) async {
-    if (formKey.currentState != null) {
-      if (formKey.currentState!.validate()) {
-        startLoading();
-        cancelCheckingToken = CancelToken();
-
-        final Either<Failure, bool> checkResult =
-            await checkPhoneExistenceUseCase.call(
-              fullPhoneNumberWithPlusAndCountryKey: theCompletePhoneNumber,
-              cancelToken: cancelCheckingToken!,
-            );
-
-        return checkResult.fold(
-          (Failure failure) {
-            showToast(text: failure.message, state: ToastStates.error);
-            return false;
-          },
-          (bool isExisted) {
-            if (isExisted) {
-              isExistsPhone = true;
-              if (!formKey.currentState!.validate()) {
-                onSubmitInvalidForm();
-              }
-              return false;
-            } else {
-              return true;
-            }
-          },
-        );
-      } else {
-        onSubmitInvalidForm();
-        return false;
-      }
-    } else {
-      showToast(text: 'something went error', state: ToastStates.error);
-      return false;
-    }
-  }
+  Future<bool> isPhoneExists({required VoidCallback startLoading}) =>
+      phoneFormFieldHandler.isPhoneExists(startLoading: startLoading);
 }

@@ -1,11 +1,17 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/core/text_form_fields/conditional_name/cubit/conditional_name_form_field_states.dart';
+
+import 'handlers/conditional_name_form_field_handler.dart';
 
 class ConditionalNameFormFieldCubit
     extends Cubit<ConditionalNameFormFieldStates> {
+  late final ConditionalNameFormFieldHandler conditionalNameFormFieldHandler;
+
   ConditionalNameFormFieldCubit()
-    : super(ConditionalNameFormFieldStates.initial());
+    : super(ConditionalNameFormFieldStates.initial()) {
+    conditionalNameFormFieldHandler = ConditionalNameFormFieldHandler(this);
+  }
 
   GlobalKey<FormState> formKey = GlobalKey<FormState>();
   TextEditingController controller = TextEditingController();
@@ -23,32 +29,13 @@ class ConditionalNameFormFieldCubit
   }
 
   @override
-  Future<void> close() {
+  Future<void> close() async {
     controller.dispose();
     focusNode.dispose();
-    return super.close();
+    await super.close();
   }
 
-  void onFieldChange() {
-    isExistsName = false;
-    if (!isFirstTime) {
-      if (formKey.currentState != null) {
-        if (formKey.currentState!.validate()) {
-          emit(state.copyWith(isValidField: true));
-        } else {
-          emit(state.copyWith(isValidField: false));
-        }
-      }
-    }
-  }
+  void onFieldChange() => conditionalNameFormFieldHandler.onFieldChange();
 
-  void onSubmitInvalidForm() {
-    if (isFirstTime) isFirstTime = false;
-
-    shake = true;
-    emit(state.copyWith(isValidField: false));
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      shake = false;
-    });
-  }
+  void onSubmitInvalidForm() => conditionalNameFormFieldHandler.onSubmitInvalidForm();
 }

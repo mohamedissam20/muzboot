@@ -1,20 +1,12 @@
-import 'dart:async';
-import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:geolocator/geolocator.dart';
-import 'package:shopping/user/core/components/toast.dart';
-import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/failures/location_failures/location_failures.dart';
-import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
-import 'package:shopping/user/core/failures/permission_failures/permission_failures.dart';
-import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/google_maps/domain/entities/searched_location_entity.dart';
+import 'package:shopping/user/features/google_maps/domain/use_cases/get_place_name_use_case.dart';
+import 'package:shopping/user/features/google_maps/domain/use_cases/get_user_current_position_use_case.dart';
 import 'package:shopping/user/features/google_maps/domain/use_cases/set_user_location_use_case.dart';
-import 'dart:math' as math;
-import '../../../domain/use_cases/get_place_name_use_case.dart';
-import '../../../domain/use_cases/get_user_current_position_use_case.dart';
+
+import 'handlers/google_maps_handler.dart';
 import 'google_maps_states.dart';
 
 class GoogleMapsCubit extends Cubit<GoogleMapsStates> {
@@ -22,11 +14,20 @@ class GoogleMapsCubit extends Cubit<GoogleMapsStates> {
   final GetUserCurrentPositionUseCase getUserCurrentPositionUseCase;
   final UpdateUserLocationUseCase updateUserLocationUseCase;
 
+  late final GoogleMapsHandler googleMapsHandler;
+
   GoogleMapsCubit({
     required this.getPlaceNameUseCase,
     required this.getUserCurrentPositionUseCase,
     required this.updateUserLocationUseCase,
-  }) : super(GoogleMapsStates.initial());
+  }) : super(GoogleMapsStates.initial()) {
+    googleMapsHandler = GoogleMapsHandler(
+      this,
+      getPlaceNameUseCase: getPlaceNameUseCase,
+      getUserCurrentPositionUseCase: getUserCurrentPositionUseCase,
+      updateUserLocationUseCase: updateUserLocationUseCase,
+    );
+  }
 
   CancelToken? updateLocationCancelToken;
 
@@ -37,10 +38,9 @@ class GoogleMapsCubit extends Cubit<GoogleMapsStates> {
   }
 
   @override
-  Future<void> close() {
-    currentCancelMoveToken?.cancel();
-    updateLocationCancelToken?.cancel();
-    return super.close();
+  Future<void> close() async {
+    googleMapsHandler.dispose();
+    await super.close();
   }
 
   double? zoom;
@@ -66,215 +66,27 @@ class GoogleMapsCubit extends Cubit<GoogleMapsStates> {
 
   CameraPosition? initialCameraPosition;
 
-  void onMapCreated(GoogleMapController controller) =>
-      mapController = controller;
+  void onMapCreated(GoogleMapController controller) => mapController = controller;
 
-  void onCameraMove(CameraPosition position) {
-    currentCancelMoveToken?.cancel("Request canceled due to a new call.");
-    zoom = position.zoom;
-    currentLocation = position.target;
-    emit(
-      state.copyWith(
-        loadingPlaceName: false,
-        canSetLocation: false,
-        hintText: "moving...",
-      ),
-    );
-  }
+  void onCameraMove(CameraPosition position) =>
+      googleMapsHandler.onCameraMove(position);
 
-  bool isInPolygon(LatLng point, List<LatLng> polygon) {
-    int intersections = 0;
-    for (int i = 0; i < polygon.length; i++) {
-      LatLng vertex1 = polygon[i];
-      LatLng vertex2 = polygon[(i + 1) % polygon.length];
-      if (isIntersecting(point, vertex1, vertex2)) intersections++;
-    }
-    return (intersections % 2) == 1;
-  }
+  Future<void> onCameraIdle({LatLng? initialLocation}) =>
+      googleMapsHandler.onCameraIdle(initialLocation: initialLocation);
 
-  bool isIntersecting(LatLng point, LatLng vertex1, LatLng vertex2) {
-    if ((point.latitude > math.min(vertex1.latitude, vertex2.latitude)) &&
-        (point.latitude <= math.max(vertex1.latitude, vertex2.latitude)) &&
-        (point.longitude <= math.max(vertex1.longitude, vertex2.longitude))) {
-      double slope =
-          (vertex2.longitude - vertex1.longitude) /
-          (vertex2.latitude - vertex1.latitude);
-      double intersectionLongitude =
-          vertex1.longitude + (point.latitude - vertex1.latitude) * slope;
-      return point.longitude <= intersectionLongitude;
-    }
-    return false;
-  }
+  Future<void> getCurrentLocation() => googleMapsHandler.getCurrentLocation();
 
-  Future<void> onCameraIdle({LatLng? initialLocation}) async {
-    if (currentLocation == null) {
-      if (initialLocation != null) {
-        initialCameraPosition = CameraPosition(
-          target: initialLocation,
-          zoom: 18.0,
-        );
-      } else {
-        initialCameraPosition = CameraPosition(
-          target: const LatLng(29.3152704076674, 30.852594673633572),
-          zoom: 18.0,
-        );
-      }
-      onCameraMove(initialCameraPosition!);
-    }
+  void toggleMapType() => googleMapsHandler.toggleMapType();
 
-    if (zoom! < 18) {
-      emit(
-        state.copyWith(
-          hintText: 'zoom in to detect your location',
-          canSetLocation: false,
-          loadingPlaceName: false,
-        ),
-      );
-    } else {
-      if (isInPolygon(currentLocation!, fayoum)) {
-        currentCancelMoveToken = CancelToken();
-        getPlaceName();
-      } else {
-        emit(
-          state.copyWith(
-            hintText: "out of our range",
-            canSetLocation: false,
-            loadingPlaceName: false,
-          ),
-        );
-      }
-    }
-  }
-
-  Future<void> getCurrentLocation() async {
-    final Either<Failure, Position> result = await getUserCurrentPositionUseCase
-        .call();
-
-    return result.fold(
-      (Failure failure) {
-        if (failure is! CancelledRequestFailure) {
-          if (failure is LocationServiceDisabledFailure) {
-            return emit(ShowEnableLocationDialog(previousState: state));
-          } else if (failure is LocationPermissionFailure) {
-            return emit(ShowPermissionDeniedDialog(previousState: state));
-          } else {
-            showToast(text: failure.message, state: ToastStates.error);
-          }
-        }
-      },
-      (Position position) {
-        currentLocation = LatLng(position.latitude, position.longitude);
-        if (mapController != null) {
-          mapController!.animateCamera(
-            CameraUpdate.newLatLngZoom(
-              LatLng(position.latitude, position.longitude),
-              18,
-            ),
-          );
-        }
-      },
-    );
-  }
-
-  void toggleMapType() {
-    emit(
-      state.copyWith(
-        mapType: state.mapType == MapType.normal
-            ? MapType.hybrid
-            : MapType.normal,
-      ),
-    );
-  }
-
-  Future<void> getPlaceName() async {
-    emit(state.copyWith(loadingPlaceName: true));
-
-    final Either<Failure, String> result = await getPlaceNameUseCase.call(
-      latLng: currentLocation!,
-      currentCancelMoveToken: currentCancelMoveToken!,
-    );
-
-    return result.fold(
-      (Failure failure) {
-        if (failure is! CancelledRequestFailure) {
-          return emit(
-            state.copyWith(
-              hintText: failure.message,
-              canSetLocation: false,
-              loadingPlaceName: false,
-            ),
-          );
-        }
-      },
-      (String placeName) {
-        emit(
-          state.copyWith(
-            hintText: placeName,
-            canSetLocation: true,
-            loadingPlaceName: false,
-          ),
-        );
-      },
-    );
-  }
+  Future<void> getPlaceName() => googleMapsHandler.getPlaceName();
 
   void handleBackFromSearch(selectedPlacePosition) => mapController!
       .animateCamera(CameraUpdate.newLatLngZoom(selectedPlacePosition, 18));
 
   Future<void> setLocation({
-    required LocationLatLngAndDisplayNameEntity
-    locationLatLngAndDisplayNameEntity,
-  }) async {
-    final bool isCreateAccount = AppConstants.user == null;
-
-    if (isCreateAccount) {
-      emit(
-        SetUserLocation(
-          previousState: state,
-          userLocation: LatLng(
-            locationLatLngAndDisplayNameEntity.lat as double,
-            locationLatLngAndDisplayNameEntity.lon as double,
-          ),
-          userTextLocation: locationLatLngAndDisplayNameEntity.displayName,
-        ),
+    required LocationLatLngAndDisplayNameEntity locationLatLngAndDisplayNameEntity,
+  }) =>
+      googleMapsHandler.setLocation(
+        locationLatLngAndDisplayNameEntity: locationLatLngAndDisplayNameEntity,
       );
-    } else {
-      emit(state.copyWith(isSettingLocation: true));
-
-      updateLocationCancelToken?.cancel();
-      updateLocationCancelToken = CancelToken();
-
-      final Either<Failure, Unit> settingUserLocationResult =
-          await updateUserLocationUseCase.call(
-            locationLatLngAndDisplayNameEntity:
-                locationLatLngAndDisplayNameEntity,
-            userId: AppConstants.user!.id!,
-            cancelToken: updateLocationCancelToken!,
-          );
-
-      return settingUserLocationResult.fold(
-        (Failure failure) {
-          showToast(text: failure.message, state: ToastStates.error);
-          return emit(state.copyWith(isSettingLocation: false));
-        },
-        (_) {
-          AppConstants.user = AppConstants.user?.copyWith(
-            writtenLocation: locationLatLngAndDisplayNameEntity.displayName,
-            lat: locationLatLngAndDisplayNameEntity.lat as double,
-            lng: locationLatLngAndDisplayNameEntity.lon as double,
-          );
-          return emit(
-            SetUserLocation(
-              previousState: state,
-              userLocation: LatLng(
-                locationLatLngAndDisplayNameEntity.lat as double,
-                locationLatLngAndDisplayNameEntity.lon as double,
-              ),
-              userTextLocation: locationLatLngAndDisplayNameEntity.displayName,
-            ),
-          );
-        },
-      );
-    }
-  }
 }

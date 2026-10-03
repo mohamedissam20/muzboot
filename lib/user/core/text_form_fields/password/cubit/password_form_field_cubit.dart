@@ -1,9 +1,15 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/core/text_form_fields/password/cubit/password_form_field_states.dart';
 
+import 'handlers/password_form_field_handler.dart';
+
 class PasswordFormFieldCubit extends Cubit<PasswordFormFieldStates> {
-  PasswordFormFieldCubit() : super(PasswordFormFieldStates.initial());
+  late final PasswordFormFieldHandler passwordFormFieldHandler;
+
+  PasswordFormFieldCubit() : super(PasswordFormFieldStates.initial()) {
+    passwordFormFieldHandler = PasswordFormFieldHandler(this);
+  }
 
   GlobalKey<FormState> formKey = GlobalKey<FormState>();
   TextEditingController controller = TextEditingController();
@@ -19,34 +25,16 @@ class PasswordFormFieldCubit extends Cubit<PasswordFormFieldStates> {
   }
 
   @override
-  Future<void> close() {
+  Future<void> close() async {
     controller.dispose();
     focusNode.dispose();
-    return super.close();
+    await super.close();
   }
 
-  void onFieldChange() {
-    if (!isFirstTime) {
-      if (formKey.currentState != null) {
-        if (formKey.currentState!.validate()) {
-          emit(state.copyWith(isValidField: true));
-        } else {
-          emit(state.copyWith(isValidField: false));
-        }
-      }
-    }
-  }
+  void onFieldChange() => passwordFormFieldHandler.onFieldChange();
 
-  void onSubmitInvalidForm() {
-    if (isFirstTime) isFirstTime = false;
-
-    shake = true;
-    emit(state.copyWith(isValidField: false));
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      shake = false;
-    });
-  }
+  void onSubmitInvalidForm() => passwordFormFieldHandler.onSubmitInvalidForm();
 
   void passwordVisibilityToggle() =>
-      emit(state.copyWith(isVisiblePassword: !state.isVisiblePassword));
+      passwordFormFieldHandler.passwordVisibilityToggle();
 }

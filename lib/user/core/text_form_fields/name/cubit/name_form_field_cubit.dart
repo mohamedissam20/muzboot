@@ -1,9 +1,15 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import 'handlers/name_form_field_handler.dart';
 import 'name_form_field_states.dart';
 
 class NameFormFieldCubit extends Cubit<NameFormFieldStates> {
-  NameFormFieldCubit() : super(NameFormFieldStates.initial());
+  late final NameFormFieldHandler nameFormFieldHandler;
+
+  NameFormFieldCubit() : super(NameFormFieldStates.initial()) {
+    nameFormFieldHandler = NameFormFieldHandler(this);
+  }
 
   GlobalKey<FormState> formKey = GlobalKey<FormState>();
   TextEditingController controller = TextEditingController();
@@ -19,31 +25,13 @@ class NameFormFieldCubit extends Cubit<NameFormFieldStates> {
   }
 
   @override
-  Future<void> close() {
-    controller.dispose();
+  Future<void> close() async {
     focusNode.dispose();
-    return super.close();
+    controller.dispose();
+    await super.close();
   }
 
-  void onFieldChange() {
-    if (!isFirstTime) {
-      if (formKey.currentState != null) {
-        if (formKey.currentState!.validate()) {
-          emit(state.copyWith(isValidField: true));
-        } else {
-          emit(state.copyWith(isValidField: false));
-        }
-      }
-    }
-  }
+  void onFieldChange() => nameFormFieldHandler.onFieldChange();
 
-  void onSubmitInvalidForm() {
-    if (isFirstTime) isFirstTime = false;
-
-    shake = true;
-    emit(state.copyWith(isValidField: false));
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      shake = false;
-    });
-  }
+  void onSubmitInvalidForm() => nameFormFieldHandler.onSubmitInvalidForm();
 }
