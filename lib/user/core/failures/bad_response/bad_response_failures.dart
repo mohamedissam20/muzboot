@@ -8,59 +8,9 @@ abstract class BadResponseFailure extends Failure {
   });
 }
 
-// ── Auth ─────────────────────────────────────────────────────────────
-
-class EmailAlreadyInUseFailure extends BadResponseFailure {
-  const EmailAlreadyInUseFailure({
-    super.message = 'Email already in use',
-    required super.rawError,
-    required super.stackTrace
-  });
-}
-
-class WeakPasswordFailure extends BadResponseFailure {
-  const WeakPasswordFailure({
-    super.message = 'Password is too weak',
-    required super.rawError,
-    required super.stackTrace
-  });
-}
-
-class InvalidCredentialFailure extends BadResponseFailure {
-  const InvalidCredentialFailure({
-    super.message = 'Invalid username or password',
-    required super.rawError,
-    required super.stackTrace
-  });
-}
-
 class InvalidArgumentFailure extends BadResponseFailure {
   const InvalidArgumentFailure({
-    super.message = 'Invalid argument',
-    required super.rawError,
-    required super.stackTrace
-  });
-}
-
-class UserDisabledFailure extends BadResponseFailure {
-  const UserDisabledFailure({
-    super.message = 'This account has been disabled',
-    required super.rawError,
-    required super.stackTrace
-  });
-}
-
-class UserNotFoundFailure extends BadResponseFailure {
-  const UserNotFoundFailure({
-    super.message = 'No account found for this email',
-    required super.rawError,
-    required super.stackTrace
-  });
-}
-
-class OperationNotAllowedFailure extends BadResponseFailure {
-  const OperationNotAllowedFailure({
-    super.message = 'This operation is not allowed',
+    super.message = 'Invalid request parameter',
     required super.rawError,
     required super.stackTrace
   });

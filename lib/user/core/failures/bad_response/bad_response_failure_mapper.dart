@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:shopping/user/core/failures/auth_failures/auth_failures.dart';
 import '../failure.dart';
 import '../network_failures/network_failures.dart';
 import 'bad_response_failures.dart';

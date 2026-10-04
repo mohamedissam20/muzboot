@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/bad_response/bad_response_failure_mapper.dart';
+import 'package:shopping/user/core/failures/auth_failures/auth_failures.dart';
 
 import '../failure.dart';
 import '../format_failures/format_failures.dart';
