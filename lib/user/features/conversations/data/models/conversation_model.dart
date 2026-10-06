@@ -5,8 +5,8 @@ import 'package:shopping/user/features/conversations/domain/entities/conversatio
 class ConversationModel extends ConversationEntity {
   static const String idEndPoint = 'id';
   static const String typeEndPoint = 'type';
-  static const String createdAtEndPoint = 'created_at';
-  static const String createdByEndPoint = 'created_by';
+  static const String createdAtEndPoint = 'createdAt';
+  static const String createdByEndPoint = 'createdBy';
   static const String membersEndPoint = 'members';
   static const String messagesEndPoint = 'messages';
   static const String typingEndPoint = 'typing';
@@ -22,37 +22,77 @@ class ConversationModel extends ConversationEntity {
   });
 
   factory ConversationModel.fromJson(Map<String, dynamic> json) {
-    final membersJson = json[membersEndPoint] as List? ?? const [];
-    final messagesJson = json[messagesEndPoint] as List? ?? const [];
+    final membersJson = Map<String, dynamic>.from(
+      json[membersEndPoint] as Map? ?? const {},
+    );
+
+    final messagesJson = Map<String, dynamic>.from(
+      json[messagesEndPoint] as Map? ?? const {},
+    );
+
+    final typingJson = Map<String, bool>.from(
+      json[typingEndPoint] as Map? ?? const {},
+    );
 
     return ConversationModel(
       id: json[idEndPoint]?.toString() ?? '',
       type: json[typeEndPoint]?.toString() ?? '',
       createdAt: _parseDateTime(json[createdAtEndPoint]),
       createdBy: json[createdByEndPoint]?.toString() ?? '',
-      members: membersJson
-          .map((member) => MemberModel.fromJson(Map<String, dynamic>.from(member)))
-          .toList(),
-      messages: messagesJson
-          .map((message) => MessageModel.fromJson(Map<String, dynamic>.from(message)))
-          .toList(),
-      typing: json[typingEndPoint] as bool? ?? false,
+
+      members: membersJson.map(
+            (userId, member) => MapEntry(
+          userId,
+          MemberModel.fromJson(
+            Map<String, dynamic>.from(member as Map),
+          ),
+        ),
+      ),
+
+      messages: messagesJson.map(
+            (messageId, message) => MapEntry(
+          messageId,
+          MessageModel.fromJson(
+            Map<String, dynamic>.from(message as Map),
+          ),
+        ),
+      ),
+
+      typing: typingJson.map(
+            (userId, isTyping) => MapEntry(
+          userId,
+          isTyping,
+        ),
+      ),
     );
   }
-
   Map<String, dynamic> toMap() {
     return {
       idEndPoint: id,
       typeEndPoint: type,
       createdAtEndPoint: createdAt.toIso8601String(),
       createdByEndPoint: createdBy,
-      membersEndPoint: members
-          .map((member) => MemberModel.fromEntity(member).toMap())
-          .toList(),
-      messagesEndPoint: messages
-          .map((message) => MessageModel.fromEntity(message).toMap())
-          .toList(),
-      typingEndPoint: typing,
+
+      membersEndPoint: members.map(
+            (userId, member) => MapEntry(
+          userId,
+          MemberModel.fromEntity(member).toMap(),
+        ),
+      ),
+
+      messagesEndPoint: messages.map(
+            (messageId, message) => MapEntry(
+          messageId,
+          MessageModel.fromEntity(message).toMap(),
+        ),
+      ),
+
+      typingEndPoint: typing.map(
+            (userId, isTyping) => MapEntry(
+          userId,
+          isTyping,
+        ),
+      ),
     };
   }
 

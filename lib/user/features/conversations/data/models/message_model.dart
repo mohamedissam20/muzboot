@@ -2,13 +2,13 @@ import 'package:shopping/user/features/conversations/domain/entities/message_ent
 
 class MessageModel extends MessageEntity {
   static const String idEndPoint = 'id';
-  static const String deliveredAtEndPoint = 'delivered_at';
+  static const String deliveredAtEndPoint = 'deliveredAt';
   static const String contentEndPoint = 'content';
   static const String typeEndPoint = 'type';
-  static const String createdAtEndPoint = 'created_at';
-  static const String submittedAtEndPoint = 'submitted_at';
-  static const String senderIdEndPoint = 'sender_id';
-  static const String isSeenEndPoint = 'is_seen';
+  static const String createdAtEndPoint = 'createdAt';
+  static const String submittedAtEndPoint = 'submittedAt';
+  static const String senderIdEndPoint = 'senderId';
+  static const String isSeenEndPoint = 'isSeen';
 
   const MessageModel({
     required super.id,

@@ -5,10 +5,8 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
-import 'package:shopping/user/features/conversations/data/models/chat_screen_model.dart';
+import 'package:shopping/user/features/conversations/domain/entities/chat_screen_entity.dart';
 import 'package:shopping/user/features/conversations/presentation/controller/conversations_states.dart';
-
-import '../../../../core/services/remote/sse_service/firebase_streaming_mapper.dart';
 import '../../domain/use_cases/listen_use_case.dart';
 
 class ConversationsCubit extends Cubit<ConversationsStates> {
@@ -30,7 +28,7 @@ class ConversationsCubit extends Cubit<ConversationsStates> {
     super.emit(state);
   }
 
-  StreamSubscription<FirebaseStreamEvent>? _subscription;
+  StreamSubscription<Map<String, ChatScreenEntity>>? _subscription;
 
   @override
   Future<void> close() async {
@@ -143,7 +141,7 @@ class ConversationsCubit extends Cubit<ConversationsStates> {
     listenCancelToken?.cancel();
     listenCancelToken = CancelToken();
 
-    final Either<Failure, Stream<FirebaseStreamEvent>> result =
+    final Either<Failure, Stream<Map<String, ChatScreenEntity>>> result =
     await listenUseCase.call(userId: AppConstants.user!.id!, cancelToken: listenCancelToken!);
 
     print('🔥 listenUseCase.call() RETURNED');
@@ -156,10 +154,14 @@ class ConversationsCubit extends Cubit<ConversationsStates> {
         print('✅ Stream received from repository');
 
         _subscription = stream.listen(
-              (event) {
-                print(event.data[0]);
-            // final ChatScreenModel trzModel = ChatScreenModel.fromJson(event.data[0]);
-            // print('📥 EVENT RECEIVED: ${trzModel.toMap()}');
+              (chatScreensById) {
+            // final List<String> ids = chatScreensById.keys.toList();
+            // emit(state.copyWith(
+            //   isIdsStreamConnected: true,
+            //   conversationIds: ids,
+            //   chatScreensById: chatScreensById,
+            // ));
+                print(chatScreensById);
           },
           onError: (error, stackTrace) {
             print('❌ STREAM ERROR: $error');
@@ -172,4 +174,5 @@ class ConversationsCubit extends Cubit<ConversationsStates> {
         },
     );
   }
+
 }

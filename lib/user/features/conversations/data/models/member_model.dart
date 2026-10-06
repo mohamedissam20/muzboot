@@ -3,7 +3,7 @@ import 'package:shopping/user/features/conversations/domain/entities/member_enti
 class MemberModel extends MemberEntity {
   static const String idEndPoint = 'id';
   static const String roleEndPoint = 'role';
-  static const String joinedAtEndPoint = 'joined_at';
+  static const String joinedAtEndPoint = 'joinedAt';
 
   const MemberModel({
     required super.id,

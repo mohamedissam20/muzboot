@@ -21,6 +21,18 @@ class ConversationsRemoteDataSourceImplementation implements ConversationsRemote
     );
   }
 
+  @override
+  Future<Either<Failure, Response<ResponseBody>>> listenToConversation({required String conversationId, required CancelToken cancelToken}) {
+    return dioHelper.stream(
+      url: "https://furniture-1a005-default-rtdb.firebaseio.com/chats/conversations/$conversationId.json",
+      accessToken: NoAccessToken(),
+      options: Options(headers: {HttpHeaders.acceptHeader: "text/event-stream"}),
+      cancelToken: cancelToken,
+    );
+  }
+
+
+
   // @override
   // Future<Either<Failure, Response>> switchMethod({required Map<String,dynamic> data}) {
   //   return dioHelper.patch(

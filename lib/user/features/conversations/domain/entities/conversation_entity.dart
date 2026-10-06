@@ -10,9 +10,9 @@ class ConversationEntity extends Equatable {
   final String type;
   final DateTime createdAt;
   final String createdBy;
-  final List<MemberEntity> members;
-  final List<MessageEntity> messages;
-  final bool typing;
+  final Map<String, MemberEntity> members;
+  final Map<String, MessageEntity> messages;
+  final Map<String, bool> typing;
 
   const ConversationEntity({
     required this.id,
