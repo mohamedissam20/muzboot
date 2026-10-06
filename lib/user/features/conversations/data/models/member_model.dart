@@ -1,4 +1,4 @@
-import 'package:shopping/user/features/chat/domain/entity/member_entity.dart';
+import 'package:shopping/user/features/conversations/domain/entities/member_entity.dart';
 
 class MemberModel extends MemberEntity {
   static const String idEndPoint = 'id';

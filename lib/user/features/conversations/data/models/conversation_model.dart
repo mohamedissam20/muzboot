@@ -1,6 +1,6 @@
-import 'package:shopping/user/features/chat/data/model/member_model.dart';
-import 'package:shopping/user/features/chat/data/model/message_model.dart';
-import 'package:shopping/user/features/chat/domain/entity/conversation_entity.dart';
+import 'package:shopping/user/features/conversations/data/models/member_model.dart';
+import 'package:shopping/user/features/conversations/data/models/message_model.dart';
+import 'package:shopping/user/features/conversations/domain/entities/conversation_entity.dart';
 
 class ConversationModel extends ConversationEntity {
   static const String idEndPoint = 'id';
@@ -24,7 +24,6 @@ class ConversationModel extends ConversationEntity {
   factory ConversationModel.fromJson(Map<String, dynamic> json) {
     final membersJson = json[membersEndPoint] as List? ?? const [];
     final messagesJson = json[messagesEndPoint] as List? ?? const [];
-    final typingJson = json[typingEndPoint] as Map? ?? const {};
 
     return ConversationModel(
       id: json[idEndPoint]?.toString() ?? '',
@@ -37,9 +36,7 @@ class ConversationModel extends ConversationEntity {
       messages: messagesJson
           .map((message) => MessageModel.fromJson(Map<String, dynamic>.from(message)))
           .toList(),
-      typing: typingJson.map(
-        (key, value) => MapEntry(key.toString(), value == true),
-      ),
+      typing: json[typingEndPoint] as bool? ?? false,
     );
   }
 
@@ -55,7 +52,7 @@ class ConversationModel extends ConversationEntity {
       messagesEndPoint: messages
           .map((message) => MessageModel.fromEntity(message).toMap())
           .toList(),
-      typingEndPoint: typing.map((key, value) => MapEntry(key, value)),
+      typingEndPoint: typing,
     };
   }
 

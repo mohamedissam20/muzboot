@@ -14,8 +14,8 @@ class LogoutHandler {
       key: AppConstants.cacheHelper.isLoggedIn,
     );
 
-    final remindMeKey = AppConstants.cacheHelper.getData(
-      key: AppConstants.cacheHelper.remindMe,
+    final remindMeKey = await AppConstants.secureStorageHelper.getData(
+      key: AppConstants.secureStorageHelper.refreshTokenEndPoint,
     );
 
     if (remindMeKey.isLeft()) {
@@ -24,15 +24,7 @@ class LogoutHandler {
       );
       Routes.resetTo(Routes.registerScreen);
     } else {
-      final data = remindMeKey.getOrElse(() => throw Exception());
-      if (data != null) {
-        Routes.resetTo(Routes.remindMeScreen);
-      } else {
-        await AppConstants.secureStorageHelper.removeData(
-          key: AppConstants.secureStorageHelper.refreshTokenEndPoint,
-        );
-        Routes.resetTo(Routes.registerScreen);
-      }
+      Routes.resetTo(Routes.remindMeScreen);
     }
   }
 }

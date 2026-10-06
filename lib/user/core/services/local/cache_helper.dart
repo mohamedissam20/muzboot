@@ -14,7 +14,6 @@ class CacheHelper {
 
   final String onBoardingSkipKey = 'onBoardingSkip';
   final String isDarkKey = 'dark';
-  final String remindMe = 'remindMe';
   final String isLoggedIn = 'isLoggedIn';
 
   Either<Failure, dynamic> getData({required String key}) {

@@ -16,6 +16,7 @@ class MessageEntity extends Equatable{
   final DateTime createdAt;
   final DateTime submittedAt;
   final String senderId;
+  final bool isSeen;
 
   const MessageEntity({
     required this.id,
@@ -25,6 +26,7 @@ class MessageEntity extends Equatable{
     required this.createdAt,
     required this.submittedAt,
     required this.senderId,
+    required this.isSeen,
   });
 
   @override
@@ -36,5 +38,6 @@ class MessageEntity extends Equatable{
     createdAt,
     submittedAt,
     senderId,
+    isSeen,
   ];
 }

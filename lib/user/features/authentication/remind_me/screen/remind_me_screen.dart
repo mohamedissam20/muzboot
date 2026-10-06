@@ -105,8 +105,8 @@ class RemindMeScreen extends StatelessWidget {
                                   backgroundColor: Colors.red,
                                   label: "Delete",
                                   onPressed: (context) {
-                                    AppConstants.cacheHelper.removeData(
-                                      key: AppConstants.cacheHelper.remindMe,
+                                    AppConstants.secureStorageHelper.removeData(
+                                      key: AppConstants.secureStorageHelper.refreshTokenEndPoint,
                                     );
                                     AppConstants.appCubit.clearAppData();
                                     navigationContext.go(Routes.registerScreen);

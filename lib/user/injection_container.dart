@@ -86,7 +86,7 @@ import 'package:shopping/user/features/cart/domain/repository_abstraction/cart_r
 import 'package:shopping/user/features/cart/domain/use_cases/get_cart_products_use_case.dart';
 import 'package:shopping/user/features/cart/domain/use_cases/remove_item_from_cart_use_case.dart';
 import 'package:shopping/user/features/cart/presentation/controller/cart_cubit.dart';
-import 'package:shopping/user/features/chat/data/data_sources/chat_remote_data_source_abstraction.dart';
+import 'package:shopping/user/features/conversations/data/data_source/conversations_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/edit_profile/data/data_source/edit_profile_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/edit_profile/data/data_source/edit_profile_remote_data_source_implementation.dart';
 import 'package:shopping/user/features/edit_profile/data/repository_implementation/edit_profile_repository_implementation.dart';
@@ -152,12 +152,11 @@ import 'features/brand_items/data/data_source/brand_items_remote_data_source_abs
 import 'features/brand_items/data/data_source/brand_items_remote_data_source_implementation.dart';
 import 'features/brand_items/data/repository_implementation/brand_items_repository_implementation.dart';
 import 'features/brand_items/domain/use_cases/get_category_products_use_case.dart';
-import 'features/chat/data/data_sources/chat_remote_data_source_implementation.dart';
-import 'features/chat/data/repository_implementation/chat_repository_implementation.dart';
-import 'features/chat/domain/repository_abstraction/chat_repository_abstraction.dart';
-import 'features/chat/domain/use_cases/listen_use_case.dart';
-import 'features/chat/domain/use_cases/switch_method_use_case.dart';
-import 'features/chat/presentation/controller/chat_cubit.dart';
+import 'features/conversations/data/data_source/conversations_remote_data_source_implementation.dart';
+import 'features/conversations/data/repository_implementation/conversations_repository_implementation.dart';
+import 'features/conversations/domain/repository_abstraction/conversations_repository_abstraction.dart';
+import 'features/conversations/domain/use_cases/listen_use_case.dart';
+import 'features/conversations/presentation/controller/conversations_cubit.dart';
 
 final GetIt sl = GetIt.instance;
 
@@ -807,31 +806,31 @@ Future<void> init() async {
 
   /// Chat
 
-  sl.registerFactory<ChatCubit>(
-    () => ChatCubit(
-      switchMethodUseCase: sl<SwitchMethodUseCase>(),
+  sl.registerFactory<ConversationsCubit>(
+    () => ConversationsCubit(
+      // switchMethodUseCase: sl<SwitchMethodUseCase>(),
       listenUseCase: sl<ListenUseCase>(),
     ),
   );
 
-  sl.registerLazySingleton<SwitchMethodUseCase>(
-    () => SwitchMethodUseCase(
-      repositoryAbstraction: sl<ChatRepositoryAbstraction>(),
-    ),
-  );
+  // sl.registerLazySingleton<SwitchMethodUseCase>(
+  //   () => SwitchMethodUseCase(
+  //     repositoryAbstraction: sl<ConversationsRepositoryAbstraction>(),
+  //   ),
+  // );
 
   sl.registerLazySingleton<ListenUseCase>(
-    () => ListenUseCase(repositoryAbstraction: sl<ChatRepositoryAbstraction>()),
+    () => ListenUseCase(repositoryAbstraction: sl<ConversationsRepositoryAbstraction>()),
   );
 
-  sl.registerLazySingleton<ChatRepositoryAbstraction>(
-    () => ChatRepositoryImplementation(
-      remoteDataSource: sl<ChatRemoteDataSourceAbstraction>(),
+  sl.registerLazySingleton<ConversationsRepositoryAbstraction>(
+    () => ConversationsRepositoryImplementation(
+      remoteDataSource: sl<ConversationsRemoteDataSourceAbstraction>(),
     ),
   );
 
-  sl.registerLazySingleton<ChatRemoteDataSourceAbstraction>(
-    () => ChatRemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
+  sl.registerLazySingleton<ConversationsRemoteDataSourceAbstraction>(
+    () => ConversationsRemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
   );
 
   /// Core
@@ -860,11 +859,11 @@ Future<void> init() async {
     dio.interceptors.addAll([
       DioPrettyLogger.interceptor,
       ContentTypeInterceptor(),
-      ExpiredTokenInterceptor(dio, () {
+      ExpiredTokenInterceptor(dio, () async {
         sl<AppCubit>().emit(
           TokenFailedState(previousState: sl<AppCubit>().state),
         );
-        sl<CacheHelper>().removeData(key: sl<CacheHelper>().remindMe);
+        sl<SecureStorageHelper>().removeData(key: sl<SecureStorageHelper>().refreshTokenEndPoint);
       }, sl<SecureStorageHelper>()),
     ]);
     return dio;

@@ -1,5 +1,5 @@
-import 'package:shopping/user/features/chat/data/model/conversation_model.dart';
-import 'package:shopping/user/features/chat/domain/entity/chat_screen_entity.dart';
+import 'package:shopping/user/features/conversations/data/models/conversation_model.dart';
+import 'package:shopping/user/features/conversations/domain/entities/chat_screen_entity.dart';
 
 class ChatScreenModel extends ChatScreenEntity {
   static const String conversationEndPoint = 'conversation';

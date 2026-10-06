@@ -89,15 +89,12 @@ class LoginHandler {
             );
 
             if (_cubit.state.remindMe) {
-              await AppConstants.cacheHelper.saveData(
-                key: AppConstants.cacheHelper.remindMe,
-                value: true,
-              );
-            } else {
-              await AppConstants.cacheHelper.removeData(
-                key: AppConstants.cacheHelper.remindMe,
+              await AppConstants.secureStorageHelper.saveData(
+                key: AppConstants.secureStorageHelper.refreshTokenEndPoint,
+                value: loginOrSignUpResultEntity.refreshToken,
               );
             }
+
             await AppConstants.cacheHelper.saveData(
               key: AppConstants.cacheHelper.isLoggedIn,
               value: true,
@@ -179,10 +176,6 @@ class LoginHandler {
     return await getLikesResult.fold(
       (Failure failure) => Left(failure),
       (List<ProductAddressHeadersEntity> likes) async {
-        await AppConstants.secureStorageHelper.saveData(
-          key: AppConstants.secureStorageHelper.refreshTokenEndPoint,
-          value: loginOrSignUpResultEntity.refreshToken,
-        );
         return Right(likes);
       },
     );

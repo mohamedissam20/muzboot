@@ -22,8 +22,8 @@ import 'package:shopping/user/features/brands/presentation/controller/brands_cub
 import 'package:shopping/user/features/brands/presentation/screen/user_brands_screen.dart';
 import 'package:shopping/user/features/cart/presentation/controller/cart_cubit.dart';
 import 'package:shopping/user/features/cart/presentation/screen/cart_screen.dart';
-import 'package:shopping/user/features/chat/presentation/controller/chat_cubit.dart';
-import 'package:shopping/user/features/chat/presentation/views/chat_screen.dart';
+import 'package:shopping/user/features/conversations/presentation/controller/conversations_cubit.dart';
+import 'package:shopping/user/features/conversations/presentation/screen/conversations_screen.dart';
 import 'package:shopping/user/features/edit_profile/presentation/controller/edit_profile_cubit.dart';
 import 'package:shopping/user/features/edit_profile/presentation/screen/edit_profile_screen.dart';
 import 'package:shopping/user/features/favorite/presentation/screen/favorites_screen.dart';
@@ -611,8 +611,8 @@ class Routes {
           pageBuilder: (context, state) => _page(
             state: state,
             child: BlocProvider(
-              create: (_) => user_di.sl<ChatCubit>(),
-              child: ChatScreen(),
+              create: (_) => user_di.sl<ConversationsCubit>(),
+              child: ConversationsScreen(),
             ),
           ),
         ),

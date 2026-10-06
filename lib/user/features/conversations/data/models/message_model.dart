@@ -1,4 +1,4 @@
-import 'package:shopping/user/features/chat/domain/entity/message_entity.dart';
+import 'package:shopping/user/features/conversations/domain/entities/message_entity.dart';
 
 class MessageModel extends MessageEntity {
   static const String idEndPoint = 'id';
@@ -8,6 +8,7 @@ class MessageModel extends MessageEntity {
   static const String createdAtEndPoint = 'created_at';
   static const String submittedAtEndPoint = 'submitted_at';
   static const String senderIdEndPoint = 'sender_id';
+  static const String isSeenEndPoint = 'is_seen';
 
   const MessageModel({
     required super.id,
@@ -17,6 +18,7 @@ class MessageModel extends MessageEntity {
     required super.createdAt,
     required super.submittedAt,
     required super.senderId,
+    required super.isSeen,
   });
 
   factory MessageModel.fromJson(Map<String, dynamic> json) {
@@ -28,6 +30,7 @@ class MessageModel extends MessageEntity {
       createdAt: _parseDateTime(json[createdAtEndPoint]),
       submittedAt: _parseDateTime(json[submittedAtEndPoint]),
       senderId: json[senderIdEndPoint]?.toString() ?? '',
+      isSeen: json[isSeenEndPoint] as bool? ?? false,
     );
   }
 
@@ -40,6 +43,7 @@ class MessageModel extends MessageEntity {
       createdAtEndPoint: createdAt.toIso8601String(),
       submittedAtEndPoint: submittedAt.toIso8601String(),
       senderIdEndPoint: senderId,
+      isSeenEndPoint: isSeen,
     };
   }
 
@@ -52,6 +56,7 @@ class MessageModel extends MessageEntity {
       createdAt: entity.createdAt,
       submittedAt: entity.submittedAt,
       senderId: entity.senderId,
+      isSeen: entity.isSeen,
     );
   }
 
@@ -64,6 +69,7 @@ class MessageModel extends MessageEntity {
       createdAt: createdAt,
       submittedAt: submittedAt,
       senderId: senderId,
+      isSeen: isSeen,
     );
   }
 

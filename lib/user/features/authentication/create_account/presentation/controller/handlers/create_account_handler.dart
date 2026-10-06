@@ -105,10 +105,6 @@ class CreateAccountHandler {
             value: loginOrSignUpResultEntity.refreshToken,
           );
           await AppConstants.cacheHelper.saveData(
-            key: AppConstants.cacheHelper.remindMe,
-            value: true,
-          );
-          await AppConstants.cacheHelper.saveData(
             key: AppConstants.cacheHelper.isLoggedIn,
             value: true,
           );

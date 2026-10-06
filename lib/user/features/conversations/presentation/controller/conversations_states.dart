@@ -1,22 +1,22 @@
 import 'package:equatable/equatable.dart';
 
-class ChatStates extends Equatable {
+class ConversationsStates extends Equatable {
   final bool trz;
 
-  const ChatStates({
+  const ConversationsStates({
     required this.trz,
   });
 
-  factory ChatStates.initial(){
-    return const ChatStates(
+  factory ConversationsStates.initial(){
+    return const ConversationsStates(
       trz: true,
     );
   }
 
-  ChatStates copyWith({
+  ConversationsStates copyWith({
     bool? trz,
   }) {
-    return ChatStates(
+    return ConversationsStates(
       trz: trz ?? this.trz,
     );
   }

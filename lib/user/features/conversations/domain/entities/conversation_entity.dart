@@ -12,7 +12,7 @@ class ConversationEntity extends Equatable {
   final String createdBy;
   final List<MemberEntity> members;
   final List<MessageEntity> messages;
-  final Map<String, bool> typing;
+  final bool typing;
 
   const ConversationEntity({
     required this.id,
