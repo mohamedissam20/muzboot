@@ -22,7 +22,10 @@ import 'package:shopping/user/features/brands/presentation/controller/brands_cub
 import 'package:shopping/user/features/brands/presentation/screen/user_brands_screen.dart';
 import 'package:shopping/user/features/cart/presentation/controller/cart_cubit.dart';
 import 'package:shopping/user/features/cart/presentation/screen/cart_screen.dart';
+import 'package:shopping/user/features/conversations/domain/entities/chat_parameters.dart';
+import 'package:shopping/user/features/conversations/presentation/controller/chat_cubit.dart';
 import 'package:shopping/user/features/conversations/presentation/controller/conversations_cubit.dart';
+import 'package:shopping/user/features/conversations/presentation/screen/chat_screen.dart';
 import 'package:shopping/user/features/conversations/presentation/screen/conversations_screen.dart';
 import 'package:shopping/user/features/edit_profile/presentation/controller/edit_profile_cubit.dart';
 import 'package:shopping/user/features/edit_profile/presentation/screen/edit_profile_screen.dart';
@@ -72,6 +75,7 @@ class Routes {
   static const String remindMeScreen = "/remindMeScreen";
   static const String cartScreen = "/cartScreen";
   static const String chatScreen = "/chatScreen";
+  static const String chatDetailsScreen = "/chatDetailsScreen";
 
   static final ValueNotifier<int> session = ValueNotifier<int>(0);
 
@@ -612,9 +616,28 @@ class Routes {
             state: state,
             child: BlocProvider(
               create: (_) => user_di.sl<ConversationsCubit>(),
-              child: ConversationsScreen(),
+              child: const ConversationsScreen(),
             ),
           ),
+        ),
+        GoRoute(
+          parentNavigatorKey: rootNavigatorKey,
+          path: chatDetailsScreen,
+          name: chatDetailsScreen,
+          pageBuilder: (context, state) {
+            final params = state.extra is ChatParameters
+                ? state.extra as ChatParameters
+                : ChatParameters(
+                    conversationId: state.uri.queryParameters['id'] ?? '',
+                  );
+            return _page(
+              state: state,
+              child: BlocProvider(
+                create: (_) => user_di.sl<ChatCubit>(param1: params)..start(),
+                child: const ChatScreen(),
+              ),
+            );
+          },
         ),
       ],
     );

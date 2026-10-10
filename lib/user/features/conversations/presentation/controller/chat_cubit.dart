@@ -1,0 +1,68 @@
+import 'dart:async';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shopping/user/features/conversations/domain/entities/message_entity.dart';
+import 'package:shopping/user/features/conversations/domain/use_cases/get_older_massages_use_case.dart';
+import 'package:shopping/user/features/conversations/domain/use_cases/listen_messages_use_case.dart';
+import 'package:shopping/user/features/conversations/domain/use_cases/send_message_use_case.dart';
+import 'chat_states.dart';
+import 'handlers/chat_handler.dart';
+
+class ChatCubit extends Cubit<ChatStates> {
+  final String conversationId;
+  final String? otherUserId;
+  final String? otherUserName;
+  final String? otherUserImage;
+
+  final ListenMessagesUseCase listenMessagesUseCase;
+  final GetOlderMessagesUseCase getOlderMessagesUseCase;
+  final SendMessageUseCase sendMessageUseCase;
+
+  late final ChatHandler chatHandler;
+
+  ChatCubit({
+    required this.conversationId,
+    this.otherUserId,
+    this.otherUserName,
+    this.otherUserImage,
+    required this.listenMessagesUseCase,
+    required this.getOlderMessagesUseCase,
+    required this.sendMessageUseCase,
+  }) : super(ChatStates.initial(
+          conversationId: conversationId,
+          otherUserName: otherUserName,
+          otherUserImage: otherUserImage,
+        )) {
+    chatHandler = ChatHandler(
+      this,
+      listenMessagesUseCase: listenMessagesUseCase,
+      getOlderMessagesUseCase: getOlderMessagesUseCase,
+      sendMessageUseCase: sendMessageUseCase,
+    );
+  }
+
+  @override
+  void emit(ChatStates state) {
+    if (isClosed) return;
+    super.emit(state);
+  }
+
+  @override
+  Future<void> close() async {
+    chatHandler.dispose();
+    await super.close();
+  }
+
+  Future<void> start() => chatHandler.start();
+
+  Future<void> loadOlderMessages() => chatHandler.loadOlderMessages();
+
+  Future<void> sendMessage({
+    required String content,
+    MessageType type = MessageType.text,
+  }) =>
+      chatHandler.sendMessage(
+        content: content,
+        type: type,
+        otherUserId: otherUserId,
+      );
+}

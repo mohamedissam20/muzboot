@@ -87,6 +87,7 @@ import 'package:shopping/user/features/cart/domain/use_cases/get_cart_products_u
 import 'package:shopping/user/features/cart/domain/use_cases/remove_item_from_cart_use_case.dart';
 import 'package:shopping/user/features/cart/presentation/controller/cart_cubit.dart';
 import 'package:shopping/user/features/conversations/data/data_source/conversations_remote_data_source_abstraction.dart';
+import 'package:shopping/user/features/conversations/domain/use_cases/listen_conversations_use_case.dart';
 import 'package:shopping/user/features/edit_profile/data/data_source/edit_profile_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/edit_profile/data/data_source/edit_profile_remote_data_source_implementation.dart';
 import 'package:shopping/user/features/edit_profile/data/repository_implementation/edit_profile_repository_implementation.dart';
@@ -128,6 +129,13 @@ import 'core/text_form_fields/conditional_email_form_field/controller/conditiona
 import 'features/authentication/check_email_and_send_verification/presentation/email_form_field_with_verification_button/controller/email_form_field_with_verification_button_cubit.dart';
 import 'core/features/user_data/domain/use_cases/get_likes_use_case.dart';
 import 'core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
+import 'features/conversations/domain/entities/chat_parameters.dart';
+import 'features/conversations/domain/use_cases/listen_messages_use_case.dart';
+import 'features/conversations/domain/use_cases/get_conversation_details_use_case.dart';
+import 'features/conversations/domain/use_cases/get_older_conversations_use_case.dart';
+import 'features/conversations/domain/use_cases/get_older_massages_use_case.dart';
+import 'features/conversations/domain/use_cases/send_message_use_case.dart';
+import 'features/conversations/presentation/controller/chat_cubit.dart';
 import 'features/google_maps/data/data_source/google_maps_remote_data_source_abstraction.dart';
 import 'features/google_maps/data/data_source/google_maps_remote_data_source_implementation.dart';
 import 'features/google_maps/data/repository_implementation/google_maps_repo_implementation.dart';
@@ -155,7 +163,6 @@ import 'features/brand_items/domain/use_cases/get_category_products_use_case.dar
 import 'features/conversations/data/data_source/conversations_remote_data_source_implementation.dart';
 import 'features/conversations/data/repository_implementation/conversations_repository_implementation.dart';
 import 'features/conversations/domain/repository_abstraction/conversations_repository_abstraction.dart';
-import 'features/conversations/domain/use_cases/listen_use_case.dart';
 import 'features/conversations/presentation/controller/conversations_cubit.dart';
 
 final GetIt sl = GetIt.instance;
@@ -804,23 +811,62 @@ Future<void> init() async {
     ),
   );
 
-  /// Chat
+  /// Chat & Conversations
 
   sl.registerFactory<ConversationsCubit>(
     () => ConversationsCubit(
-      // switchMethodUseCase: sl<SwitchMethodUseCase>(),
-      listenUseCase: sl<ListenUseCase>(),
+      listenConversationsUseCase: sl<ListenConversationsUseCase>(),
+      getOlderConversationsUseCase: sl<GetOlderConversationsUseCase>(),
+      getConversationDetailsUseCase: sl<GetConversationDetailsUseCase>(),
     ),
   );
 
-  // sl.registerLazySingleton<SwitchMethodUseCase>(
-  //   () => SwitchMethodUseCase(
-  //     repositoryAbstraction: sl<ConversationsRepositoryAbstraction>(),
-  //   ),
-  // );
+  sl.registerFactoryParam<ChatCubit, ChatParameters, void>(
+    (params, _) => ChatCubit(
+      conversationId: params.conversationId,
+      otherUserId: params.otherUserId,
+      otherUserName: params.otherUserName,
+      otherUserImage: params.otherUserImage,
+      listenMessagesUseCase: sl<ListenMessagesUseCase>(),
+      getOlderMessagesUseCase: sl<GetOlderMessagesUseCase>(),
+      sendMessageUseCase: sl<SendMessageUseCase>(),
+    ),
+  );
 
-  sl.registerLazySingleton<ListenUseCase>(
-    () => ListenUseCase(repositoryAbstraction: sl<ConversationsRepositoryAbstraction>()),
+  sl.registerLazySingleton<ListenConversationsUseCase>(
+    () => ListenConversationsUseCase(
+      repositoryAbstraction: sl<ConversationsRepositoryAbstraction>(),
+    ),
+  );
+
+  sl.registerLazySingleton<ListenMessagesUseCase>(
+    () => ListenMessagesUseCase(
+      repositoryAbstraction: sl<ConversationsRepositoryAbstraction>(),
+    ),
+  );
+
+  sl.registerLazySingleton<GetOlderConversationsUseCase>(
+    () => GetOlderConversationsUseCase(
+      repositoryAbstraction: sl<ConversationsRepositoryAbstraction>(),
+    ),
+  );
+
+  sl.registerLazySingleton<GetOlderMessagesUseCase>(
+    () => GetOlderMessagesUseCase(
+      repositoryAbstraction: sl<ConversationsRepositoryAbstraction>(),
+    ),
+  );
+
+  sl.registerLazySingleton<SendMessageUseCase>(
+    () => SendMessageUseCase(
+      repositoryAbstraction: sl<ConversationsRepositoryAbstraction>(),
+    ),
+  );
+
+  sl.registerLazySingleton<GetConversationDetailsUseCase>(
+    () => GetConversationDetailsUseCase(
+      repositoryAbstraction: sl<ConversationsRepositoryAbstraction>(),
+    ),
   );
 
   sl.registerLazySingleton<ConversationsRepositoryAbstraction>(

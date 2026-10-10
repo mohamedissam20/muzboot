@@ -8,6 +8,7 @@ abstract class ServerEndPoints {
   static const String topRatedCollection = 'top_rated';
   static const String likesCollection = 'liked_products';
   static const String cartCollection = 'cart_items';
+  static const String conversationsCollection = 'conversations';
   static const String projectId = 'furniture-1a005';
   static const String supabaseUrl = "https://lqvuynmnfdlmgieuzrls.supabase.co";
   static const String supabaseBucketName = "furniture-1a005.appspot.com";
