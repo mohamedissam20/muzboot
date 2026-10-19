@@ -4,6 +4,7 @@ import 'package:shopping/user/core/features/user_data/domain/entities/user_data_
 import 'package:shopping/user/core/features/user_data/domain/use_cases/get_likes_use_case.dart';
 import 'package:shopping/user/core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
+import 'package:shopping/user/features/conversations/data/services/user_presence_manager.dart';
 
 import '../home_layout_cubit.dart';
 
@@ -12,12 +13,14 @@ class HomeLayoutHandler {
   final RefreshTokenUseCase refreshTokenUseCase;
   final GetUserUseCase getUserUseCase;
   final GetLikesUseCase getLikesUseCase;
+  final UserPresenceManager presenceManager;
 
   HomeLayoutHandler(
     this._cubit, {
     required this.refreshTokenUseCase,
     required this.getUserUseCase,
     required this.getLikesUseCase,
+    required this.presenceManager,
   });
 
   CancelToken? refreshTokenCancelToken;
@@ -29,6 +32,7 @@ class HomeLayoutHandler {
 
     if (userData != null) {
       AppConstants.user = userData.userEntity;
+      await presenceManager.setUserId(userData.userEntity.id);
       AppConstants.appCubit.emit(
         AppConstants.appCubit.state.copyWith(
           image: userData.userEntity.image,
@@ -48,6 +52,7 @@ class HomeLayoutHandler {
     final bool isLoggedIn = isLoggedInResult.fold((_) => false, (_) => true);
 
     if (!isLoggedIn) {
+      await presenceManager.setUserId(null);
       _cubit.guestMode = true;
       _cubit.emit(_cubit.state.copyWith(loadingState: SuccessfulLoading()));
       return;
@@ -69,7 +74,9 @@ class HomeLayoutHandler {
     if (refreshResult.isLeft()) {
       _cubit.userDataEntityToRetry ??= userData;
       final failure = refreshResult.swap().getOrElse(() => throw Exception());
-      _cubit.emit(_cubit.state.copyWith(loadingState: FailureLoading(failure.message)));
+      _cubit.emit(
+        _cubit.state.copyWith(loadingState: FailureLoading(failure.message)),
+      );
       return;
     }
 
@@ -89,12 +96,15 @@ class HomeLayoutHandler {
 
     if (getUserResult.isLeft()) {
       final failure = getUserResult.swap().getOrElse(() => throw Exception());
-      _cubit.emit(_cubit.state.copyWith(loadingState: FailureLoading(failure.message)));
+      _cubit.emit(
+        _cubit.state.copyWith(loadingState: FailureLoading(failure.message)),
+      );
       return;
     }
 
     final userEntity = getUserResult.getOrElse(() => throw Exception());
     AppConstants.user = userEntity;
+    await presenceManager.setUserId(userEntity.id);
 
     getLikesCancelToken?.cancel();
     getLikesCancelToken = CancelToken();
@@ -109,7 +119,9 @@ class HomeLayoutHandler {
 
     if (getLikesResult.isLeft()) {
       final failure = getLikesResult.swap().getOrElse(() => throw Exception());
-      _cubit.emit(_cubit.state.copyWith(loadingState: FailureLoading(failure.message)));
+      _cubit.emit(
+        _cubit.state.copyWith(loadingState: FailureLoading(failure.message)),
+      );
       return;
     }
 

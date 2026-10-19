@@ -10,6 +10,24 @@ abstract class ConversationsRemoteDataSourceAbstraction {
   });
 
   Future<Either<Failure, Response<ResponseBody>>> listenMessages({
+    required String viewerId,
+    required String conversationId,
+    required String senderId,
+    required CancelToken cancelToken,
+  });
+
+  Future<Either<Failure, Response<ResponseBody>>> listenTyping({
+    required String conversationId,
+    required CancelToken cancelToken,
+  });
+
+  Future<Either<Failure, Response<ResponseBody>>> listenPresence({
+    required String userId,
+    required CancelToken cancelToken,
+  });
+
+  Future<Either<Failure, Response<dynamic>>> getConversationSummary({
+    required String userId,
     required String conversationId,
     required CancelToken cancelToken,
   });
@@ -21,28 +39,36 @@ abstract class ConversationsRemoteDataSourceAbstraction {
     required CancelToken cancelToken,
   });
 
-  Future<Either<Failure, Response<dynamic>>> getOlderMessages({
+  Future<Either<Failure, Response<dynamic>>> getMessagesPage({
+    required String viewerId,
     required String conversationId,
-    required ChatPaginationCursor cursor,
+    required String senderId,
+    required String orderBy,
+    ChatPaginationCursor? cursor,
     required int pageSize,
     required CancelToken cancelToken,
   });
 
   Future<Either<Failure, Response<dynamic>>> sendMessage({
     required String conversationId,
+    required String senderId,
+    required String recipientId,
     required Map<String, dynamic> messageData,
     required CancelToken cancelToken,
   });
 
-  Future<Either<Failure, Response<dynamic>>> getConversationDetails({
+  Future<Either<Failure, Response<dynamic>>> markMessageDelivered({
+    required String viewerId,
     required String conversationId,
+    required String senderId,
+    required String messageId,
     required CancelToken cancelToken,
   });
 
-  Future<Either<Failure, Response<dynamic>>> updateLastActivity({
-    required String userId,
+  Future<Either<Failure, Response<dynamic>>> setTyping({
     required String conversationId,
-    required int timestamp,
+    required String userId,
+    required bool isTyping,
     required CancelToken cancelToken,
   });
 }

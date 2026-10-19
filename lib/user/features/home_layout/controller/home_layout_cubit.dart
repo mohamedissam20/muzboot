@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/core/features/refresh_token/domain/use_case/refresh_token_use_case.dart';
 import 'package:shopping/user/features/home_layout/controller/home_layout_states.dart';
+import 'package:shopping/user/features/conversations/data/services/user_presence_manager.dart';
 
 import '../../../core/features/user_data/domain/entities/user_data_entity.dart';
 import '../../../core/features/user_data/domain/use_cases/get_likes_use_case.dart';
@@ -14,6 +15,7 @@ class HomeLayoutCubit extends Cubit<HomeLayoutStates> {
   final RefreshTokenUseCase refreshTokenUseCase;
   final GetUserUseCase getUserUseCase;
   final GetLikesUseCase getLikesUseCase;
+  final UserPresenceManager presenceManager;
 
   late final HomeLayoutHandler homeLayoutHandler;
 
@@ -21,12 +23,14 @@ class HomeLayoutCubit extends Cubit<HomeLayoutStates> {
     required this.refreshTokenUseCase,
     required this.getUserUseCase,
     required this.getLikesUseCase,
+    required this.presenceManager,
   }) : super(HomeLayoutStates.initial()) {
     homeLayoutHandler = HomeLayoutHandler(
       this,
       refreshTokenUseCase: refreshTokenUseCase,
       getUserUseCase: getUserUseCase,
       getLikesUseCase: getLikesUseCase,
+      presenceManager: presenceManager,
     );
   }
 

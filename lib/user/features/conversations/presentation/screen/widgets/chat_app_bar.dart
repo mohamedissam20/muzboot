@@ -6,14 +6,18 @@ import 'package:shopping/user/core/utils/text_styles.dart';
 
 class ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
-  final String? subtitle;
-  final bool isConnected;
+  final bool isOtherUserOnline;
+  final bool isOtherUserTyping;
+  final int? lastSeenAt;
+  final bool isPresenceConnected;
 
   const ChatAppBar({
     super.key,
     required this.title,
-    this.subtitle,
-    required this.isConnected,
+    required this.isOtherUserOnline,
+    required this.isOtherUserTyping,
+    required this.lastSeenAt,
+    required this.isPresenceConnected,
   });
 
   @override
@@ -21,6 +25,13 @@ class ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    final statusText = _statusText();
+    final statusColor = isOtherUserOnline || isOtherUserTyping
+        ? Colors.green
+        : ColorManager.themeReverseColor(
+            context: context,
+          ).withValues(alpha: 0.5);
+
     return AppBar(
       elevation: 0.5,
       leading: IconButton(
@@ -36,12 +47,14 @@ class ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
         children: [
           CircleAvatar(
             radius: 18.r,
-            backgroundColor: ColorManager.appMainColor(context: context).withValues(alpha: 0.15),
+            backgroundColor: ColorManager.appMainColor(
+              context: context,
+            ).withValues(alpha: 0.15),
             child: Text(
               title.isNotEmpty ? title[0].toUpperCase() : '?',
-              style: TextStyles.font14Bold(context: context).copyWith(
-                color: ColorManager.appMainColor(context: context),
-              ),
+              style: TextStyles.font14Bold(
+                context: context,
+              ).copyWith(color: ColorManager.appMainColor(context: context)),
             ),
           ),
           SizedBox(width: 10.w),
@@ -63,18 +76,18 @@ class ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                       width: 8.r,
                       height: 8.r,
                       decoration: BoxDecoration(
-                        color: isConnected ? Colors.green : Colors.amber,
+                        color: isOtherUserOnline || isOtherUserTyping
+                            ? Colors.green
+                            : Colors.grey,
                         shape: BoxShape.circle,
                       ),
                     ),
                     SizedBox(width: 6.w),
                     Text(
-                      isConnected ? 'Live' : 'Connecting...',
-                      style: TextStyles.font10Regular(context: context).copyWith(
-                        color: isConnected
-                            ? Colors.green
-                            : ColorManager.themeReverseColor(context: context).withValues(alpha: 0.5),
-                      ),
+                      statusText,
+                      style: TextStyles.font10Regular(
+                        context: context,
+                      ).copyWith(color: statusColor),
                     ),
                   ],
                 ),
@@ -84,5 +97,24 @@ class ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
         ],
       ),
     );
+  }
+
+  String _statusText() {
+    if (isOtherUserTyping) return 'Typing...';
+    if (isOtherUserOnline) return 'Online';
+    final timestamp = lastSeenAt;
+    if (timestamp != null) {
+      final lastSeen = DateTime.fromMillisecondsSinceEpoch(timestamp);
+      final difference = DateTime.now().difference(lastSeen);
+      if (difference.inMinutes < 1) return 'Last seen just now';
+      if (difference.inHours < 1) {
+        return 'Last seen ${difference.inMinutes}m ago';
+      }
+      if (difference.inDays < 1) {
+        return 'Last seen ${difference.inHours}h ago';
+      }
+      return 'Last seen ${lastSeen.day}/${lastSeen.month}';
+    }
+    return isPresenceConnected ? 'Offline' : 'Connecting...';
   }
 }

@@ -1,55 +1,35 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/utils/color_manager.dart';
 import 'package:shopping/user/core/utils/text_styles.dart';
-import 'package:shopping/user/features/conversations/domain/entities/conversation_entity.dart';
-import 'package:shopping/user/features/conversations/domain/entities/message_entity.dart';
+import 'package:shopping/user/features/conversations/domain/entities/conversation_summary_entity.dart';
 
 class ConversationItemCard extends StatelessWidget {
   final String conversationId;
-  final ConversationEntity? conversation;
+  final ConversationSummaryEntity? summary;
   final VoidCallback onTap;
 
   const ConversationItemCard({
     super.key,
     required this.conversationId,
-    this.conversation,
+    this.summary,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final currentUserId = AppConstants.user?.id ?? '';
-
-    // Determine the other member
-    String displayName = 'Chat #$conversationId';
-    String? otherUserId;
-    if (conversation != null) {
-      final otherMembers = conversation!.members.keys
-          .where((id) => id != currentUserId)
-          .toList();
-      if (otherMembers.isNotEmpty) {
-        otherUserId = otherMembers.first;
-        displayName = 'User: ${otherUserId.length > 8 ? otherUserId.substring(0, 8) : otherUserId}';
-      } else if (conversation!.members.isNotEmpty) {
-        displayName = 'Member: ${conversation!.members.keys.first.substring(0, 8)}';
-      }
-    }
-
-    // Determine the last message
-    MessageEntity? lastMessage;
-    if (conversation != null && conversation!.messages.isNotEmpty) {
-      final sorted = conversation!.messages.values.toList()
-        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-      lastMessage = sorted.first;
-    }
-
-    final timeStr = lastMessage != null
-        ? _formatDateTime(lastMessage.createdAt)
-        : (conversation != null ? _formatDateTime(conversation!.createdAt) : '');
-
-    final snippet = lastMessage?.content ?? 'No messages yet';
+    final otherUserId = summary?.otherUserId;
+    final shortId = otherUserId == null
+        ? null
+        : (otherUserId.length > 8 ? otherUserId.substring(0, 8) : otherUserId);
+    final displayName = shortId == null
+        ? 'Chat #$conversationId'
+        : 'User: $shortId';
+    final activityAt = summary?.lastActivityAt ?? 0;
+    final timeStr = activityAt > 0
+        ? _formatDateTime(DateTime.fromMillisecondsSinceEpoch(activityAt))
+        : '';
+    final snippet = summary?.lastMessageContent ?? 'No messages yet';
 
     return InkWell(
       onTap: onTap,
@@ -73,12 +53,14 @@ class ConversationItemCard extends StatelessWidget {
             // Avatar
             CircleAvatar(
               radius: 26.r,
-              backgroundColor: ColorManager.appMainColor(context: context).withValues(alpha: 0.15),
+              backgroundColor: ColorManager.appMainColor(
+                context: context,
+              ).withValues(alpha: 0.15),
               child: Text(
                 displayName.isNotEmpty ? displayName[0].toUpperCase() : '?',
-                style: TextStyles.font18SemiBold(context: context).copyWith(
-                  color: ColorManager.appMainColor(context: context),
-                ),
+                style: TextStyles.font18SemiBold(
+                  context: context,
+                ).copyWith(color: ColorManager.appMainColor(context: context)),
               ),
             ),
             SizedBox(width: 14.w),
@@ -101,9 +83,12 @@ class ConversationItemCard extends StatelessWidget {
                       if (timeStr.isNotEmpty)
                         Text(
                           timeStr,
-                          style: TextStyles.font12Regular(context: context).copyWith(
-                            color: ColorManager.themeReverseColor(context: context).withValues(alpha: 0.5),
-                          ),
+                          style: TextStyles.font12Regular(context: context)
+                              .copyWith(
+                                color: ColorManager.themeReverseColor(
+                                  context: context,
+                                ).withValues(alpha: 0.5),
+                              ),
                         ),
                     ],
                   ),
@@ -113,7 +98,9 @@ class ConversationItemCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyles.font14Regular(context: context).copyWith(
-                      color: ColorManager.themeReverseColor(context: context).withValues(alpha: 0.7),
+                      color: ColorManager.themeReverseColor(
+                        context: context,
+                      ).withValues(alpha: 0.7),
                     ),
                   ),
                 ],
@@ -122,7 +109,9 @@ class ConversationItemCard extends StatelessWidget {
             SizedBox(width: 8.w),
             Icon(
               Icons.chevron_right_rounded,
-              color: ColorManager.themeReverseColor(context: context).withValues(alpha: 0.3),
+              color: ColorManager.themeReverseColor(
+                context: context,
+              ).withValues(alpha: 0.3),
               size: 20.r,
             ),
           ],

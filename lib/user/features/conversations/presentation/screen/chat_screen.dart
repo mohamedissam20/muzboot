@@ -57,18 +57,33 @@ class _ChatScreenState extends State<ChatScreen> {
     final cubit = context.read<ChatCubit>();
 
     return BlocConsumer<ChatCubit, ChatStates>(
-      listenWhen: (previous, current) =>
-          previous.messages.length != current.messages.length,
+      listenWhen: (previous, current) => previous.messages.isEmpty
+          ? current.messages.isNotEmpty
+          : current.messages.isNotEmpty &&
+                previous.messages.last.id != current.messages.last.id,
       listener: (context, state) {
         _scrollToBottom();
       },
       builder: (context, state) {
-        final title = state.otherUserName ?? 'Chat #${cubit.conversationId}';
+        final otherUserId = state.otherUserId;
+        final shortOtherUserId = otherUserId == null
+            ? null
+            : (otherUserId.length > 8
+                  ? otherUserId.substring(0, 8)
+                  : otherUserId);
+        final title =
+            state.otherUserName ??
+            (shortOtherUserId == null
+                ? 'Chat #${cubit.conversationId}'
+                : 'User: $shortOtherUserId');
 
         return Scaffold(
           appBar: ChatAppBar(
             title: title,
-            isConnected: state.isStreamConnected,
+            isOtherUserOnline: state.isOtherUserOnline,
+            isOtherUserTyping: state.isOtherUserTyping,
+            lastSeenAt: state.otherUserLastSeenAt,
+            isPresenceConnected: state.isPresenceStreamConnected,
           ),
           body: Column(
             children: [
@@ -81,12 +96,11 @@ class _ChatScreenState extends State<ChatScreen> {
                     child: const CircularProgressIndicator(strokeWidth: 2),
                   ),
                 ),
-              Expanded(
-                child: _buildMessagesBody(context, state, cubit),
-              ),
+              Expanded(child: _buildMessagesBody(context, state, cubit)),
               ChatInputBar(
                 isSending: state.isSending,
                 onSend: (text) => cubit.sendMessage(content: text),
+                onChanged: cubit.updateTyping,
               ),
             ],
           ),
@@ -132,7 +146,10 @@ class _ChatScreenState extends State<ChatScreen> {
               OutlinedButton.icon(
                 onPressed: () => cubit.start(),
                 icon: Icon(Icons.refresh_rounded, size: 18.r),
-                label: Text('Retry', style: TextStyles.font14Regular(context: context)),
+                label: Text(
+                  'Retry',
+                  style: TextStyles.font14Regular(context: context),
+                ),
               ),
             ],
           ),
@@ -145,7 +162,9 @@ class _ChatScreenState extends State<ChatScreen> {
         child: Text(
           'Say hello to start the conversation 👋',
           style: TextStyles.font14Regular(context: context).copyWith(
-            color: ColorManager.themeReverseColor(context: context).withValues(alpha: 0.5),
+            color: ColorManager.themeReverseColor(
+              context: context,
+            ).withValues(alpha: 0.5),
           ),
         ),
       );
@@ -158,7 +177,7 @@ class _ChatScreenState extends State<ChatScreen> {
       itemBuilder: (context, index) {
         final message = state.messages[index];
         return MessageBubbleWidget(
-          key: ValueKey(message.id),
+          key: ValueKey('${message.senderId}/${message.id}'),
           message: message,
         );
       },

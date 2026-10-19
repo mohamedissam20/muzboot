@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:shopping/user/features/conversations/data/services/user_presence_manager.dart';
+import 'package:shopping/user/injection_container.dart' as user_di;
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'core/utils/app_theme.dart';
 import 'core/utils/dialog.dart';
@@ -8,23 +10,56 @@ import 'core/app_cubit/controller/app_cubit.dart';
 import 'core/app_cubit/controller/app_states.dart';
 import 'core/router/routes.dart';
 
-class MuzbootApp extends StatelessWidget {
+class MuzbootApp extends StatefulWidget {
   const MuzbootApp({super.key});
 
-  void _listener(BuildContext context, AppStates state) {
-  if (state is TokenFailedState) {
-    final navContext = rootNavigatorKey.currentContext;
-    if (navContext == null) return;
-
-    showAppJustOkDialog(
-      context: navContext,
-      title: 'WARNING',
-      content: 'UnAuthorized token:\nlogout',
-      type: DialogType.warning,
-      onOk: () => AppConstants.appCubit.logout(),
-    );
-  }
+  @override
+  State<MuzbootApp> createState() => _MuzbootAppState();
 }
+
+class _MuzbootAppState extends State<MuzbootApp> with WidgetsBindingObserver {
+  late final UserPresenceManager _presenceManager = user_di
+      .sl<UserPresenceManager>();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    final lifecycleState = WidgetsBinding.instance.lifecycleState;
+    _presenceManager.setForeground(
+      lifecycleState == null || lifecycleState == AppLifecycleState.resumed,
+    );
+    _presenceManager.setUserId(AppConstants.user?.id);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _presenceManager.setForeground(state == AppLifecycleState.resumed);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _presenceManager.dispose();
+    super.dispose();
+  }
+
+  void _listener(BuildContext context, AppStates state) {
+    _presenceManager.setUserId(AppConstants.user?.id);
+
+    if (state is TokenFailedState) {
+      final navContext = rootNavigatorKey.currentContext;
+      if (navContext == null) return;
+
+      showAppJustOkDialog(
+        context: navContext,
+        title: 'WARNING',
+        content: 'UnAuthorized token:\nlogout',
+        type: DialogType.warning,
+        onOk: () => AppConstants.appCubit.logout(),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

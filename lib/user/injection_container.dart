@@ -131,10 +131,14 @@ import 'core/features/user_data/domain/use_cases/get_likes_use_case.dart';
 import 'core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
 import 'features/conversations/domain/entities/chat_parameters.dart';
 import 'features/conversations/domain/use_cases/listen_messages_use_case.dart';
-import 'features/conversations/domain/use_cases/get_conversation_details_use_case.dart';
 import 'features/conversations/domain/use_cases/get_older_conversations_use_case.dart';
 import 'features/conversations/domain/use_cases/get_older_massages_use_case.dart';
 import 'features/conversations/domain/use_cases/send_message_use_case.dart';
+import 'features/conversations/domain/use_cases/mark_message_delivered_use_case.dart';
+import 'features/conversations/domain/use_cases/get_conversation_summary_use_case.dart';
+import 'features/conversations/domain/use_cases/listen_typing_use_case.dart';
+import 'features/conversations/domain/use_cases/listen_presence_use_case.dart';
+import 'features/conversations/domain/use_cases/set_typing_use_case.dart';
 import 'features/conversations/presentation/controller/chat_cubit.dart';
 import 'features/google_maps/data/data_source/google_maps_remote_data_source_abstraction.dart';
 import 'features/google_maps/data/data_source/google_maps_remote_data_source_implementation.dart';
@@ -161,6 +165,7 @@ import 'features/brand_items/data/data_source/brand_items_remote_data_source_imp
 import 'features/brand_items/data/repository_implementation/brand_items_repository_implementation.dart';
 import 'features/brand_items/domain/use_cases/get_category_products_use_case.dart';
 import 'features/conversations/data/data_source/conversations_remote_data_source_implementation.dart';
+import 'features/conversations/data/services/user_presence_manager.dart';
 import 'features/conversations/data/repository_implementation/conversations_repository_implementation.dart';
 import 'features/conversations/domain/repository_abstraction/conversations_repository_abstraction.dart';
 import 'features/conversations/presentation/controller/conversations_cubit.dart';
@@ -808,6 +813,7 @@ Future<void> init() async {
       refreshTokenUseCase: sl<RefreshTokenUseCase>(),
       getUserUseCase: sl<GetUserUseCase>(),
       getLikesUseCase: sl<GetLikesUseCase>(),
+      presenceManager: sl<UserPresenceManager>(),
     ),
   );
 
@@ -817,7 +823,6 @@ Future<void> init() async {
     () => ConversationsCubit(
       listenConversationsUseCase: sl<ListenConversationsUseCase>(),
       getOlderConversationsUseCase: sl<GetOlderConversationsUseCase>(),
-      getConversationDetailsUseCase: sl<GetConversationDetailsUseCase>(),
     ),
   );
 
@@ -827,9 +832,14 @@ Future<void> init() async {
       otherUserId: params.otherUserId,
       otherUserName: params.otherUserName,
       otherUserImage: params.otherUserImage,
+      getConversationSummaryUseCase: sl<GetConversationSummaryUseCase>(),
       listenMessagesUseCase: sl<ListenMessagesUseCase>(),
+      listenTypingUseCase: sl<ListenTypingUseCase>(),
+      listenPresenceUseCase: sl<ListenPresenceUseCase>(),
+      setTypingUseCase: sl<SetTypingUseCase>(),
       getOlderMessagesUseCase: sl<GetOlderMessagesUseCase>(),
       sendMessageUseCase: sl<SendMessageUseCase>(),
+      markMessageDeliveredUseCase: sl<MarkMessageDeliveredUseCase>(),
     ),
   );
 
@@ -843,6 +853,23 @@ Future<void> init() async {
     () => ListenMessagesUseCase(
       repositoryAbstraction: sl<ConversationsRepositoryAbstraction>(),
     ),
+  );
+
+  sl.registerLazySingleton<ListenTypingUseCase>(
+    () => ListenTypingUseCase(
+      repository: sl<ConversationsRepositoryAbstraction>(),
+    ),
+  );
+
+  sl.registerLazySingleton<ListenPresenceUseCase>(
+    () => ListenPresenceUseCase(
+      repository: sl<ConversationsRepositoryAbstraction>(),
+    ),
+  );
+
+  sl.registerLazySingleton<SetTypingUseCase>(
+    () =>
+        SetTypingUseCase(repository: sl<ConversationsRepositoryAbstraction>()),
   );
 
   sl.registerLazySingleton<GetOlderConversationsUseCase>(
@@ -863,9 +890,15 @@ Future<void> init() async {
     ),
   );
 
-  sl.registerLazySingleton<GetConversationDetailsUseCase>(
-    () => GetConversationDetailsUseCase(
+  sl.registerLazySingleton<MarkMessageDeliveredUseCase>(
+    () => MarkMessageDeliveredUseCase(
       repositoryAbstraction: sl<ConversationsRepositoryAbstraction>(),
+    ),
+  );
+
+  sl.registerLazySingleton<GetConversationSummaryUseCase>(
+    () => GetConversationSummaryUseCase(
+      repository: sl<ConversationsRepositoryAbstraction>(),
     ),
   );
 
@@ -876,7 +909,12 @@ Future<void> init() async {
   );
 
   sl.registerLazySingleton<ConversationsRemoteDataSourceAbstraction>(
-    () => ConversationsRemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
+    () =>
+        ConversationsRemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
+  );
+
+  sl.registerLazySingleton<UserPresenceManager>(
+    () => UserPresenceManager(dioHelper: sl<DioHelper>()),
   );
 
   /// Core
@@ -909,7 +947,9 @@ Future<void> init() async {
         sl<AppCubit>().emit(
           TokenFailedState(previousState: sl<AppCubit>().state),
         );
-        sl<SecureStorageHelper>().removeData(key: sl<SecureStorageHelper>().refreshTokenEndPoint);
+        sl<SecureStorageHelper>().removeData(
+          key: sl<SecureStorageHelper>().refreshTokenEndPoint,
+        );
       }, sl<SecureStorageHelper>()),
     ]);
     return dio;

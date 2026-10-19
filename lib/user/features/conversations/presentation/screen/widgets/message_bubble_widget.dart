@@ -8,10 +8,7 @@ import 'package:shopping/user/features/conversations/domain/entities/message_ent
 class MessageBubbleWidget extends StatelessWidget {
   final MessageEntity message;
 
-  const MessageBubbleWidget({
-    super.key,
-    required this.message,
-  });
+  const MessageBubbleWidget({super.key, required this.message});
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +18,9 @@ class MessageBubbleWidget extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 4.h),
       child: Row(
-        mainAxisAlignment: isMe ? MainAxisAlignment.end : MainAxisAlignment.start,
+        mainAxisAlignment: isMe
+            ? MainAxisAlignment.end
+            : MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           ConstrainedBox(
@@ -37,8 +36,12 @@ class MessageBubbleWidget extends StatelessWidget {
                 borderRadius: BorderRadius.only(
                   topLeft: Radius.circular(18.r),
                   topRight: Radius.circular(18.r),
-                  bottomLeft: isMe ? Radius.circular(18.r) : Radius.circular(4.r),
-                  bottomRight: isMe ? Radius.circular(4.r) : Radius.circular(18.r),
+                  bottomLeft: isMe
+                      ? Radius.circular(18.r)
+                      : Radius.circular(4.r),
+                  bottomRight: isMe
+                      ? Radius.circular(4.r)
+                      : Radius.circular(18.r),
                 ),
                 boxShadow: [
                   BoxShadow(
@@ -49,8 +52,9 @@ class MessageBubbleWidget extends StatelessWidget {
                 ],
               ),
               child: Column(
-                crossAxisAlignment:
-                    isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                crossAxisAlignment: isMe
+                    ? CrossAxisAlignment.end
+                    : CrossAxisAlignment.start,
                 children: [
                   Text(
                     message.content,
@@ -66,20 +70,25 @@ class MessageBubbleWidget extends StatelessWidget {
                     children: [
                       Text(
                         _formatTime(message.createdAt),
-                        style: TextStyles.font10Regular(context: context).copyWith(
-                          color: isMe
-                              ? Colors.white.withValues(alpha: 0.7)
-                              : ColorManager.themeReverseColor(context: context).withValues(alpha: 0.5),
-                        ),
+                        style: TextStyles.font10Regular(context: context)
+                            .copyWith(
+                              color: isMe
+                                  ? Colors.white.withValues(alpha: 0.7)
+                                  : ColorManager.themeReverseColor(
+                                      context: context,
+                                    ).withValues(alpha: 0.5),
+                            ),
                       ),
                       if (isMe) ...[
                         SizedBox(width: 4.w),
                         Icon(
-                          message.isSeen
+                          message.isPending
+                              ? Icons.schedule_rounded
+                              : message.isSeen
                               ? Icons.done_all_rounded
                               : (message.deliveredAt != null
-                                  ? Icons.done_all_rounded
-                                  : Icons.done_rounded),
+                                    ? Icons.done_all_rounded
+                                    : Icons.done_rounded),
                           size: 14.r,
                           color: message.isSeen
                               ? Colors.lightBlueAccent

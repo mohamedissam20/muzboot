@@ -2,8 +2,13 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/features/conversations/domain/entities/message_entity.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/get_older_massages_use_case.dart';
+import 'package:shopping/user/features/conversations/domain/use_cases/get_conversation_summary_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/listen_messages_use_case.dart';
+import 'package:shopping/user/features/conversations/domain/use_cases/listen_presence_use_case.dart';
+import 'package:shopping/user/features/conversations/domain/use_cases/listen_typing_use_case.dart';
+import 'package:shopping/user/features/conversations/domain/use_cases/set_typing_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/send_message_use_case.dart';
+import 'package:shopping/user/features/conversations/domain/use_cases/mark_message_delivered_use_case.dart';
 import 'chat_states.dart';
 import 'handlers/chat_handler.dart';
 
@@ -14,8 +19,13 @@ class ChatCubit extends Cubit<ChatStates> {
   final String? otherUserImage;
 
   final ListenMessagesUseCase listenMessagesUseCase;
+  final GetConversationSummaryUseCase getConversationSummaryUseCase;
+  final ListenTypingUseCase listenTypingUseCase;
+  final ListenPresenceUseCase listenPresenceUseCase;
+  final SetTypingUseCase setTypingUseCase;
   final GetOlderMessagesUseCase getOlderMessagesUseCase;
   final SendMessageUseCase sendMessageUseCase;
+  final MarkMessageDeliveredUseCase markMessageDeliveredUseCase;
 
   late final ChatHandler chatHandler;
 
@@ -25,18 +35,30 @@ class ChatCubit extends Cubit<ChatStates> {
     this.otherUserName,
     this.otherUserImage,
     required this.listenMessagesUseCase,
+    required this.getConversationSummaryUseCase,
+    required this.listenTypingUseCase,
+    required this.listenPresenceUseCase,
+    required this.setTypingUseCase,
     required this.getOlderMessagesUseCase,
     required this.sendMessageUseCase,
-  }) : super(ChatStates.initial(
-          conversationId: conversationId,
-          otherUserName: otherUserName,
-          otherUserImage: otherUserImage,
-        )) {
+    required this.markMessageDeliveredUseCase,
+  }) : super(
+         ChatStates.initial(
+           conversationId: conversationId,
+           otherUserName: otherUserName,
+           otherUserImage: otherUserImage,
+         ),
+       ) {
     chatHandler = ChatHandler(
       this,
+      getConversationSummaryUseCase: getConversationSummaryUseCase,
       listenMessagesUseCase: listenMessagesUseCase,
+      listenTypingUseCase: listenTypingUseCase,
+      listenPresenceUseCase: listenPresenceUseCase,
+      setTypingUseCase: setTypingUseCase,
       getOlderMessagesUseCase: getOlderMessagesUseCase,
       sendMessageUseCase: sendMessageUseCase,
+      markMessageDeliveredUseCase: markMessageDeliveredUseCase,
     );
   }
 
@@ -48,7 +70,7 @@ class ChatCubit extends Cubit<ChatStates> {
 
   @override
   Future<void> close() async {
-    chatHandler.dispose();
+    await chatHandler.dispose();
     await super.close();
   }
 
@@ -59,10 +81,7 @@ class ChatCubit extends Cubit<ChatStates> {
   Future<void> sendMessage({
     required String content,
     MessageType type = MessageType.text,
-  }) =>
-      chatHandler.sendMessage(
-        content: content,
-        type: type,
-        otherUserId: otherUserId,
-      );
+  }) => chatHandler.sendMessage(content: content, type: type);
+
+  void updateTyping(String value) => chatHandler.updateTyping(value);
 }

@@ -19,6 +19,7 @@ class MessageModel extends MessageEntity {
     required super.submittedAt,
     required super.senderId,
     required super.isSeen,
+    super.isPending = false,
   });
 
   factory MessageModel.fromJson(Map<String, dynamic> json) {
@@ -31,17 +32,18 @@ class MessageModel extends MessageEntity {
       submittedAt: _parseDateTime(json[submittedAtEndPoint]),
       senderId: json[senderIdEndPoint]?.toString() ?? '',
       isSeen: json[isSeenEndPoint] as bool? ?? false,
+      isPending: false,
     );
   }
 
   Map<String, dynamic> toMap() {
     return {
       idEndPoint: id,
-      deliveredAtEndPoint: deliveredAt?.toIso8601String(),
+      deliveredAtEndPoint: deliveredAt?.millisecondsSinceEpoch,
       contentEndPoint: content,
       typeEndPoint: type.name,
-      createdAtEndPoint: createdAt.toIso8601String(),
-      submittedAtEndPoint: submittedAt.toIso8601String(),
+      createdAtEndPoint: createdAt.millisecondsSinceEpoch,
+      submittedAtEndPoint: submittedAt.millisecondsSinceEpoch,
       senderIdEndPoint: senderId,
       isSeenEndPoint: isSeen,
     };
@@ -57,6 +59,7 @@ class MessageModel extends MessageEntity {
       submittedAt: entity.submittedAt,
       senderId: entity.senderId,
       isSeen: entity.isSeen,
+      isPending: entity.isPending,
     );
   }
 
@@ -70,6 +73,7 @@ class MessageModel extends MessageEntity {
       submittedAt: submittedAt,
       senderId: senderId,
       isSeen: isSeen,
+      isPending: isPending,
     );
   }
 

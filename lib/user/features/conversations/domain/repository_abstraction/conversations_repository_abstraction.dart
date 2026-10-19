@@ -1,30 +1,75 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import '../../../../core/failures/failure.dart';
-import '../entities/conversation_entity.dart';
+import '../entities/conversation_summary_entity.dart';
 import '../entities/message_entity.dart';
 import '../entities/page_cursor.dart';
 
 abstract class ConversationsRepositoryAbstraction {
-  Future<Either<Failure, Stream<Either<Failure, Map<String, dynamic>>>>> listenConversations({required String userId, required CancelToken cancelToken});
-
-  Future<Either<Failure, Stream<Either<Failure, Map<String, dynamic>>>>> listenMessages({required String conversationId, required CancelToken cancelToken});
-
-  Future<Either<Failure, ChatPage>> getOlderConversations({required String userId, required ChatPaginationCursor cursor, required CancelToken cancelToken});
-
-  Future<Either<Failure, ChatPage>> getOlderMessages({required String conversationId, required ChatPaginationCursor cursor, required CancelToken cancelToken});
-
-  Future<Either<Failure, MessageEntity>> sendMessage({
-    required String conversationId,
-    required String content,
-    required MessageType type,
-    required String senderId,
-    String? otherUserId,
+  Future<Either<Failure, Stream<Either<Failure, Map<String, dynamic>>>>>
+  listenConversations({
+    required String userId,
     required CancelToken cancelToken,
   });
 
-  Future<Either<Failure, ConversationEntity>> getConversationDetails({
+  Future<Either<Failure, Stream<Either<Failure, Map<String, dynamic>>>>>
+  listenMessages({
+    required String viewerId,
     required String conversationId,
+    required String senderId,
+    required CancelToken cancelToken,
+  });
+
+  Future<Either<Failure, Stream<Either<Failure, Map<String, dynamic>>>>>
+  listenTyping({
+    required String conversationId,
+    required CancelToken cancelToken,
+  });
+
+  Future<Either<Failure, Stream<Either<Failure, Map<String, dynamic>>>>>
+  listenPresence({required String userId, required CancelToken cancelToken});
+
+  Future<Either<Failure, ConversationSummaryEntity>> getConversationSummary({
+    required String userId,
+    required String conversationId,
+    required CancelToken cancelToken,
+  });
+
+  Future<Either<Failure, ChatPage>> getOlderConversations({
+    required String userId,
+    required ChatPaginationCursor cursor,
+    required CancelToken cancelToken,
+  });
+
+  Future<Either<Failure, ChatPage>> getMessagesPage({
+    required String viewerId,
+    required String conversationId,
+    required String senderId,
+    required String orderBy,
+    ChatPaginationCursor? cursor,
+    required CancelToken cancelToken,
+  });
+
+  Future<Either<Failure, bool>> setTyping({
+    required String conversationId,
+    required String userId,
+    required bool isTyping,
+    required CancelToken cancelToken,
+  });
+
+  Future<Either<Failure, bool>> markMessageDelivered({
+    required String viewerId,
+    required String conversationId,
+    required String senderId,
+    required String messageId,
+    required CancelToken cancelToken,
+  });
+
+  Future<Either<Failure, MessageEntity>> sendMessage({
+    required String conversationId,
+    required String senderId,
+    required String recipientId,
+    required MessageEntity message,
     required CancelToken cancelToken,
   });
 }

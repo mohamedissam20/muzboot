@@ -10,10 +10,19 @@ class ChatStates extends Equatable {
   final bool isStreamConnected;
   final bool isLoadingOlder;
   final bool hasMore;
-  final ChatPaginationCursor? nextCursor;
+  final ChatPaginationCursor? ownCursor;
+  final ChatPaginationCursor? incomingCursor;
+  final bool hasMoreOwn;
+  final bool hasMoreIncoming;
   final bool isSending;
   final String? otherUserName;
   final String? otherUserImage;
+  final String? otherUserId;
+  final bool isOtherUserOnline;
+  final bool isOtherUserTyping;
+  final int? otherUserLastSeenAt;
+  final bool isTypingStreamConnected;
+  final bool isPresenceStreamConnected;
 
   const ChatStates({
     required this.loadingState,
@@ -22,13 +31,26 @@ class ChatStates extends Equatable {
     required this.isStreamConnected,
     required this.isLoadingOlder,
     required this.hasMore,
-    this.nextCursor,
+    this.ownCursor,
+    this.incomingCursor,
+    required this.hasMoreOwn,
+    required this.hasMoreIncoming,
     required this.isSending,
     this.otherUserName,
     this.otherUserImage,
+    this.otherUserId,
+    this.isOtherUserOnline = false,
+    this.isOtherUserTyping = false,
+    this.otherUserLastSeenAt,
+    this.isTypingStreamConnected = false,
+    this.isPresenceStreamConnected = false,
   });
 
-  factory ChatStates.initial({required String conversationId, String? otherUserName, String? otherUserImage}) {
+  factory ChatStates.initial({
+    required String conversationId,
+    String? otherUserName,
+    String? otherUserImage,
+  }) {
     return ChatStates(
       loadingState: Loading(),
       conversationId: conversationId,
@@ -36,10 +58,14 @@ class ChatStates extends Equatable {
       isStreamConnected: false,
       isLoadingOlder: false,
       hasMore: false,
-      nextCursor: null,
+      ownCursor: null,
+      incomingCursor: null,
+      hasMoreOwn: false,
+      hasMoreIncoming: false,
       isSending: false,
       otherUserName: otherUserName,
       otherUserImage: otherUserImage,
+      otherUserId: null,
     );
   }
 
@@ -50,10 +76,21 @@ class ChatStates extends Equatable {
     bool? isStreamConnected,
     bool? isLoadingOlder,
     bool? hasMore,
-    ChatPaginationCursor? nextCursor,
+    ChatPaginationCursor? ownCursor,
+    ChatPaginationCursor? incomingCursor,
+    bool clearCursors = false,
+    bool? hasMoreOwn,
+    bool? hasMoreIncoming,
     bool? isSending,
     String? otherUserName,
     String? otherUserImage,
+    String? otherUserId,
+    bool? isOtherUserOnline,
+    bool? isOtherUserTyping,
+    int? otherUserLastSeenAt,
+    bool clearOtherUserLastSeenAt = false,
+    bool? isTypingStreamConnected,
+    bool? isPresenceStreamConnected,
   }) {
     return ChatStates(
       loadingState: loadingState ?? this.loadingState,
@@ -62,10 +99,25 @@ class ChatStates extends Equatable {
       isStreamConnected: isStreamConnected ?? this.isStreamConnected,
       isLoadingOlder: isLoadingOlder ?? this.isLoadingOlder,
       hasMore: hasMore ?? this.hasMore,
-      nextCursor: nextCursor ?? this.nextCursor,
+      ownCursor: clearCursors ? null : (ownCursor ?? this.ownCursor),
+      incomingCursor: clearCursors
+          ? null
+          : (incomingCursor ?? this.incomingCursor),
+      hasMoreOwn: hasMoreOwn ?? this.hasMoreOwn,
+      hasMoreIncoming: hasMoreIncoming ?? this.hasMoreIncoming,
       isSending: isSending ?? this.isSending,
       otherUserName: otherUserName ?? this.otherUserName,
       otherUserImage: otherUserImage ?? this.otherUserImage,
+      otherUserId: otherUserId ?? this.otherUserId,
+      isOtherUserOnline: isOtherUserOnline ?? this.isOtherUserOnline,
+      isOtherUserTyping: isOtherUserTyping ?? this.isOtherUserTyping,
+      otherUserLastSeenAt: clearOtherUserLastSeenAt
+          ? null
+          : (otherUserLastSeenAt ?? this.otherUserLastSeenAt),
+      isTypingStreamConnected:
+          isTypingStreamConnected ?? this.isTypingStreamConnected,
+      isPresenceStreamConnected:
+          isPresenceStreamConnected ?? this.isPresenceStreamConnected,
     );
   }
 
@@ -77,9 +129,18 @@ class ChatStates extends Equatable {
     isStreamConnected,
     isLoadingOlder,
     hasMore,
-    nextCursor,
+    ownCursor,
+    incomingCursor,
+    hasMoreOwn,
+    hasMoreIncoming,
     isSending,
     otherUserName,
     otherUserImage,
+    otherUserId,
+    isOtherUserOnline,
+    isOtherUserTyping,
+    otherUserLastSeenAt,
+    isTypingStreamConnected,
+    isPresenceStreamConnected,
   ];
 }

@@ -1,14 +1,8 @@
 import 'package:equatable/equatable.dart';
 
-enum MessageType {
-  text,
-  image,
-  video,
-  audio,
-  file,
-}
+enum MessageType { text, image, video, audio, file }
 
-class MessageEntity extends Equatable{
+class MessageEntity extends Equatable {
   final String id;
   final DateTime? deliveredAt;
   final String content;
@@ -17,6 +11,7 @@ class MessageEntity extends Equatable{
   final DateTime submittedAt;
   final String senderId;
   final bool isSeen;
+  final bool isPending;
 
   const MessageEntity({
     required this.id,
@@ -27,6 +22,7 @@ class MessageEntity extends Equatable{
     required this.submittedAt,
     required this.senderId,
     required this.isSeen,
+    this.isPending = false,
   });
 
   @override
@@ -39,5 +35,6 @@ class MessageEntity extends Equatable{
     submittedAt,
     senderId,
     isSeen,
+    isPending,
   ];
 }

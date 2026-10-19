@@ -11,18 +11,15 @@ class SendMessageUseCase {
 
   Future<Either<Failure, MessageEntity>> call({
     required String conversationId,
-    required String content,
-    required MessageType type,
-    required String senderId,
-    String? otherUserId,
+    required String recipientId,
+    required MessageEntity message,
     required CancelToken cancelToken,
   }) {
     return repositoryAbstraction.sendMessage(
       conversationId: conversationId,
-      content: content,
-      type: type,
-      senderId: senderId,
-      otherUserId: otherUserId,
+      senderId: message.senderId,
+      recipientId: recipientId,
+      message: message,
       cancelToken: cancelToken,
     );
   }

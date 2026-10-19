@@ -84,7 +84,8 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
           Expanded(
             child: BlocBuilder<ConversationsCubit, ConversationsStates>(
               builder: (context, state) {
-                if (state.loadingState is Loading && state.conversationIds.isEmpty) {
+                if (state.loadingState is Loading &&
+                    state.conversationIds.isEmpty) {
                   return Center(
                     child: SizedBox(
                       width: 32.r,
@@ -97,7 +98,8 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                   );
                 }
 
-                if (state.loadingState is FailureLoading && state.conversationIds.isEmpty) {
+                if (state.loadingState is FailureLoading &&
+                    state.conversationIds.isEmpty) {
                   final msg = (state.loadingState as FailureLoading).message;
                   return Center(
                     child: Padding(
@@ -105,7 +107,11 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.error_outline_rounded, size: 48.r, color: Colors.red),
+                          Icon(
+                            Icons.error_outline_rounded,
+                            size: 48.r,
+                            color: Colors.red,
+                          ),
                           SizedBox(height: 12.h),
                           Text(
                             msg,
@@ -116,7 +122,10 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                           OutlinedButton.icon(
                             onPressed: () => cubit.start(),
                             icon: Icon(Icons.refresh_rounded, size: 18.r),
-                            label: Text('Retry', style: TextStyles.font14Regular(context: context)),
+                            label: Text(
+                              'Retry',
+                              style: TextStyles.font14Regular(context: context),
+                            ),
                           ),
                         ],
                       ),
@@ -129,24 +138,17 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                 final displayedIds = state.conversationIds.where((id) {
                   if (query.isEmpty) return true;
                   if (id.toLowerCase().contains(query)) return true;
-                  final chatScreen = state.chatScreensById[id];
-                  if (chatScreen != null) {
-                    final conv = chatScreen.conversation;
-                    final memberMatch = conv.members.keys.any(
-                      (m) => m.toLowerCase().contains(query),
-                    );
-                    final messageMatch = conv.messages.values.any(
-                      (m) => m.content.toLowerCase().contains(query),
-                    );
-                    return memberMatch || messageMatch;
-                  }
-                  return false;
+                  final summary = state.summariesById[id];
+                  return summary?.otherUserId.toLowerCase().contains(query) ==
+                          true ||
+                      summary?.lastMessageContent?.toLowerCase().contains(
+                            query,
+                          ) ==
+                          true;
                 }).toList();
 
                 if (displayedIds.isEmpty) {
-                  return ConversationsEmptyView(
-                    onRefresh: () => cubit.start(),
-                  );
+                  return ConversationsEmptyView(onRefresh: () => cubit.start());
                 }
 
                 return RefreshIndicator(
@@ -155,7 +157,8 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                   child: ListView.builder(
                     controller: _scrollController,
                     padding: EdgeInsets.symmetric(vertical: 8.h),
-                    itemCount: displayedIds.length + (state.isLoadingMore ? 1 : 0),
+                    itemCount:
+                        displayedIds.length + (state.isLoadingMore ? 1 : 0),
                     itemBuilder: (context, index) {
                       if (index == displayedIds.length) {
                         return Padding(
@@ -164,35 +167,28 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                             child: SizedBox(
                               width: 24.r,
                               height: 24.r,
-                              child: const CircularProgressIndicator(strokeWidth: 2),
+                              child: const CircularProgressIndicator(
+                                strokeWidth: 2,
+                              ),
                             ),
                           ),
                         );
                       }
 
                       final conversationId = displayedIds[index];
-                      final chatScreen = state.chatScreensById[conversationId];
-                      final conversation = chatScreen?.conversation;
+                      final summary = state.summariesById[conversationId];
 
                       return ConversationItemCard(
                         key: ValueKey(conversationId),
                         conversationId: conversationId,
-                        conversation: conversation,
+                        summary: summary,
                         onTap: () {
-                          final currentUserId = AppConstants.user?.id ?? '';
-                          String? otherUserId;
-                          String? otherUserName;
-                          if (conversation != null) {
-                            final others = conversation.members.keys
-                                .where((id) => id != currentUserId)
-                                .toList();
-                            if (others.isNotEmpty) {
-                              otherUserId = others.first;
-                              otherUserName = otherUserId.length > 8
-                                  ? otherUserId.substring(0, 8)
-                                  : otherUserId;
-                            }
-                          }
+                          final otherUserId = summary?.otherUserId;
+                          final otherUserName = otherUserId == null
+                              ? null
+                              : (otherUserId.length > 8
+                                    ? otherUserId.substring(0, 8)
+                                    : otherUserId);
 
                           context.push(
                             Routes.chatDetailsScreen,

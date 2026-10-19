@@ -8,56 +8,122 @@ import 'package:shopping/user/core/services/remote/sse_service/sse_parser.dart';
 import 'package:shopping/user/features/conversations/domain/repository_abstraction/conversations_repository_abstraction.dart';
 
 import '../../../../core/failures/failure_mapper.dart';
-import '../../domain/entities/conversation_entity.dart';
+import '../../domain/entities/conversation_summary_entity.dart';
 import '../../domain/entities/message_entity.dart';
 import '../../domain/entities/page_cursor.dart';
 import '../data_source/conversations_remote_data_source_abstraction.dart';
-import '../models/conversation_model.dart';
+import '../models/conversation_summary_model.dart';
 import '../models/message_model.dart';
 
-class ConversationsRepositoryImplementation implements ConversationsRepositoryAbstraction {
+class ConversationsRepositoryImplementation
+    implements ConversationsRepositoryAbstraction {
   final ConversationsRemoteDataSourceAbstraction remoteDataSource;
 
   const ConversationsRepositoryImplementation({required this.remoteDataSource});
 
   @override
-  Future<Either<Failure, Stream<Either<Failure, Map<String, dynamic>>>>> listenConversations({required String userId, required CancelToken cancelToken}) {
+  Future<Either<Failure, Stream<Either<Failure, Map<String, dynamic>>>>>
+  listenConversations({
+    required String userId,
+    required CancelToken cancelToken,
+  }) {
     return _listen(
       cancelToken: cancelToken,
-      request: () => remoteDataSource.listenConversations(userId: userId, cancelToken: cancelToken),
+      request: () => remoteDataSource.listenConversations(
+        userId: userId,
+        cancelToken: cancelToken,
+      ),
     );
   }
 
   @override
-  Future<Either<Failure, Stream<Either<Failure, Map<String, dynamic>>>>> listenMessages({required String conversationId, required CancelToken cancelToken}) {
+  Future<Either<Failure, Stream<Either<Failure, Map<String, dynamic>>>>>
+  listenMessages({
+    required String viewerId,
+    required String conversationId,
+    required String senderId,
+    required CancelToken cancelToken,
+  }) {
     return _listen(
       cancelToken: cancelToken,
-      request: () => remoteDataSource.listenMessages(conversationId: conversationId, cancelToken: cancelToken),
+      request: () => remoteDataSource.listenMessages(
+        viewerId: viewerId,
+        conversationId: conversationId,
+        senderId: senderId,
+        cancelToken: cancelToken,
+      ),
     );
   }
 
-  Future<Either<Failure, Stream<Either<Failure, Map<String, dynamic>>>>> _listen({required Future<Either<Failure, Response<ResponseBody>>> Function() request, required CancelToken cancelToken}) async {
+  @override
+  Future<Either<Failure, Stream<Either<Failure, Map<String, dynamic>>>>>
+  listenTyping({
+    required String conversationId,
+    required CancelToken cancelToken,
+  }) {
+    return _listen(
+      cancelToken: cancelToken,
+      request: () => remoteDataSource.listenTyping(
+        conversationId: conversationId,
+        cancelToken: cancelToken,
+      ),
+    );
+  }
+
+  @override
+  Future<Either<Failure, Stream<Either<Failure, Map<String, dynamic>>>>>
+  listenPresence({required String userId, required CancelToken cancelToken}) {
+    return _listen(
+      cancelToken: cancelToken,
+      request: () => remoteDataSource.listenPresence(
+        userId: userId,
+        cancelToken: cancelToken,
+      ),
+    );
+  }
+
+  Future<Either<Failure, Stream<Either<Failure, Map<String, dynamic>>>>>
+  _listen({
+    required Future<Either<Failure, Response<ResponseBody>>> Function() request,
+    required CancelToken cancelToken,
+  }) async {
     try {
       final result = await request();
 
-      return result.fold<Either<Failure, Stream<Either<Failure, Map<String, dynamic>>>>>((failure) => Left(failure), (response) => Right(_decodeResponse(response: response, cancelToken: cancelToken)));
+      return result
+          .fold<Either<Failure, Stream<Either<Failure, Map<String, dynamic>>>>>(
+            (failure) => Left(failure),
+            (response) => Right(
+              _decodeResponse(response: response, cancelToken: cancelToken),
+            ),
+          );
     } catch (error, stackTrace) {
       return Left(FailureMapper.fromObject(error, stackTrace));
     }
   }
 
-  Stream<Either<Failure, Map<String, dynamic>>> _decodeResponse({required Response<ResponseBody> response, required CancelToken cancelToken}) async* {
+  Stream<Either<Failure, Map<String, dynamic>>> _decodeResponse({
+    required Response<ResponseBody> response,
+    required CancelToken cancelToken,
+  }) async* {
     final body = response.data;
 
     if (body == null) {
-      yield Left(FailureMapper.fromObject(const FormatException('Firebase SSE response body is null.'), StackTrace.current));
+      yield Left(
+        FailureMapper.fromObject(
+          const FormatException('Firebase SSE response body is null.'),
+          StackTrace.current,
+        ),
+      );
       return;
     }
 
     var snapshot = <String, dynamic>{};
 
     try {
-      final events = FirebaseStreamingMapper.fromSseEvent(SseParser.parse(body.stream));
+      final events = FirebaseStreamingMapper.fromSseEvent(
+        SseParser.parse(body.stream),
+      );
 
       await for (final event in events) {
         if (cancelToken.isCancelled) {
@@ -91,7 +157,11 @@ class ConversationsRepositoryImplementation implements ConversationsRepositoryAb
         if (event.event == 'put') {
           _applyPut(snapshot: nextSnapshot, path: event.path, data: event.data);
         } else {
-          _applyPatch(snapshot: nextSnapshot, path: event.path, data: event.data);
+          _applyPatch(
+            snapshot: nextSnapshot,
+            path: event.path,
+            data: event.data,
+          );
         }
 
         snapshot = nextSnapshot;
@@ -110,7 +180,11 @@ class ConversationsRepositoryImplementation implements ConversationsRepositoryAb
     }
   }
 
-  void _applyPut({required Map<String, dynamic> snapshot, required String? path, required dynamic data}) {
+  void _applyPut({
+    required Map<String, dynamic> snapshot,
+    required String? path,
+    required dynamic data,
+  }) {
     final segments = _pathSegments(path);
 
     // An empty path means the entire queried snapshot is replaced.
@@ -122,7 +196,9 @@ class ConversationsRepositoryImplementation implements ConversationsRepositoryAb
       }
 
       if (data is! Map) {
-        throw const FormatException('Expected a JSON object for the Firebase root snapshot.');
+        throw const FormatException(
+          'Expected a JSON object for the Firebase root snapshot.',
+        );
       }
 
       snapshot.addAll(_toStringKeyedMap(data));
@@ -132,9 +208,15 @@ class ConversationsRepositoryImplementation implements ConversationsRepositoryAb
     _setAtPath(snapshot: snapshot, segments: segments, value: data);
   }
 
-  void _applyPatch({required Map<String, dynamic> snapshot, required String? path, required dynamic data}) {
+  void _applyPatch({
+    required Map<String, dynamic> snapshot,
+    required String? path,
+    required dynamic data,
+  }) {
     if (data is! Map) {
-      throw const FormatException('Expected a JSON object for a Firebase patch event.');
+      throw const FormatException(
+        'Expected a JSON object for a Firebase patch event.',
+      );
     }
 
     final baseSegments = _pathSegments(path);
@@ -146,13 +228,23 @@ class ConversationsRepositoryImplementation implements ConversationsRepositoryAb
         continue;
       }
 
-      _setAtPath(snapshot: snapshot, segments: [...baseSegments, ...relativeSegments], value: entry.value);
+      _setAtPath(
+        snapshot: snapshot,
+        segments: [...baseSegments, ...relativeSegments],
+        value: entry.value,
+      );
     }
   }
 
-  void _setAtPath({required Map<String, dynamic> snapshot, required List<String> segments, required dynamic value}) {
+  void _setAtPath({
+    required Map<String, dynamic> snapshot,
+    required List<String> segments,
+    required dynamic value,
+  }) {
     if (segments.isEmpty) {
-      throw const FormatException('Cannot update a Firebase value without a path.');
+      throw const FormatException(
+        'Cannot update a Firebase value without a path.',
+      );
     }
 
     var current = snapshot;
@@ -189,11 +281,17 @@ class ConversationsRepositoryImplementation implements ConversationsRepositoryAb
       return const [];
     }
 
-    return path.split('/').where((segment) => segment.isNotEmpty).toList(growable: false);
+    return path
+        .split('/')
+        .where((segment) => segment.isNotEmpty)
+        .toList(growable: false);
   }
 
   Map<String, dynamic> _toStringKeyedMap(Map source) {
-    return {for (final entry in source.entries) entry.key.toString(): _deepCopy(entry.value)};
+    return {
+      for (final entry in source.entries)
+        entry.key.toString(): _deepCopy(entry.value),
+    };
   }
 
   dynamic _deepCopy(dynamic value) {
@@ -209,75 +307,127 @@ class ConversationsRepositoryImplementation implements ConversationsRepositoryAb
   }
 
   @override
-  Future<Either<Failure, ChatPage>> getOlderConversations({required String userId, required ChatPaginationCursor cursor, required CancelToken cancelToken}) {
-    return _loadOlderPage(
+  Future<Either<Failure, ChatPage>> getOlderConversations({
+    required String userId,
+    required ChatPaginationCursor cursor,
+    required CancelToken cancelToken,
+  }) {
+    return _loadPage(
       cursor: cursor,
       timestampField: 'lastActivityAt',
       cancelToken: cancelToken,
-      request: () => remoteDataSource.getOlderConversations(userId: userId, cursor: cursor, pageSize: 50, cancelToken: cancelToken),
+      request: () => remoteDataSource.getOlderConversations(
+        userId: userId,
+        cursor: cursor,
+        pageSize: 50,
+        cancelToken: cancelToken,
+      ),
     );
   }
 
   @override
-  Future<Either<Failure, ChatPage>> getOlderMessages({required String conversationId, required ChatPaginationCursor cursor, required CancelToken cancelToken}) {
-    return _loadOlderPage(
+  Future<Either<Failure, ChatPage>> getMessagesPage({
+    required String viewerId,
+    required String conversationId,
+    required String senderId,
+    required String orderBy,
+    ChatPaginationCursor? cursor,
+    required CancelToken cancelToken,
+  }) {
+    return _loadPage(
       cursor: cursor,
-      timestampField: 'createdAt',
+      timestampField: orderBy,
       cancelToken: cancelToken,
-      request: () => remoteDataSource.getOlderMessages(conversationId: conversationId, cursor: cursor, pageSize: 50, cancelToken: cancelToken),
+      request: () => remoteDataSource.getMessagesPage(
+        viewerId: viewerId,
+        conversationId: conversationId,
+        senderId: senderId,
+        orderBy: orderBy,
+        cursor: cursor,
+        pageSize: 50,
+        cancelToken: cancelToken,
+      ),
     );
+  }
+
+  @override
+  Future<Either<Failure, bool>> markMessageDelivered({
+    required String viewerId,
+    required String conversationId,
+    required String senderId,
+    required String messageId,
+    required CancelToken cancelToken,
+  }) async {
+    try {
+      final result = await remoteDataSource.markMessageDelivered(
+        viewerId: viewerId,
+        conversationId: conversationId,
+        senderId: senderId,
+        messageId: messageId,
+        cancelToken: cancelToken,
+      );
+      return result.fold((failure) => Left(failure), (_) => const Right(true));
+    } catch (error, stackTrace) {
+      if (cancelToken.isCancelled) rethrow;
+      return Left(FailureMapper.fromObject(error, stackTrace));
+    }
+  }
+
+  @override
+  Future<Either<Failure, bool>> setTyping({
+    required String conversationId,
+    required String userId,
+    required bool isTyping,
+    required CancelToken cancelToken,
+  }) async {
+    try {
+      final result = await remoteDataSource.setTyping(
+        conversationId: conversationId,
+        userId: userId,
+        isTyping: isTyping,
+        cancelToken: cancelToken,
+      );
+      return result.fold((failure) => Left(failure), (_) => const Right(true));
+    } catch (error, stackTrace) {
+      if (cancelToken.isCancelled) rethrow;
+      return Left(FailureMapper.fromObject(error, stackTrace));
+    }
   }
 
   @override
   Future<Either<Failure, MessageEntity>> sendMessage({
     required String conversationId,
-    required String content,
-    required MessageType type,
     required String senderId,
-    String? otherUserId,
+    required String recipientId,
+    required MessageEntity message,
     required CancelToken cancelToken,
   }) async {
     try {
-      final now = DateTime.now();
-      final messageId = '${conversationId}_msg_${now.millisecondsSinceEpoch}';
-      final messageModel = MessageModel(
-        id: messageId,
-        content: content,
-        type: type,
-        senderId: senderId,
-        createdAt: now,
-        submittedAt: now,
-        deliveredAt: now,
-        isSeen: false,
-      );
+      final messageModel = MessageModel.fromEntity(message);
 
       final result = await remoteDataSource.sendMessage(
         conversationId: conversationId,
-        messageData: messageModel.toMap(),
+        senderId: senderId,
+        recipientId: recipientId,
+        messageData: messageModel.toMap()
+          ..[MessageModel.submittedAtEndPoint] = {'.sv': 'timestamp'},
         cancelToken: cancelToken,
       );
 
-      return result.fold(
-        (failure) => Left(failure),
-        (_) {
-          final timestamp = now.millisecondsSinceEpoch;
-          remoteDataSource.updateLastActivity(
-            userId: senderId,
-            conversationId: conversationId,
-            timestamp: timestamp,
-            cancelToken: cancelToken,
-          );
-          if (otherUserId != null && otherUserId.isNotEmpty) {
-            remoteDataSource.updateLastActivity(
-              userId: otherUserId,
-              conversationId: conversationId,
-              timestamp: timestamp,
-              cancelToken: cancelToken,
-            );
-          }
-          return Right(messageModel);
-        },
-      );
+      return result.fold((failure) => Left(failure), (_) {
+        return Right(
+          MessageModel(
+            id: messageModel.id,
+            content: messageModel.content,
+            type: messageModel.type,
+            senderId: messageModel.senderId,
+            createdAt: messageModel.createdAt,
+            submittedAt: messageModel.submittedAt,
+            deliveredAt: messageModel.deliveredAt,
+            isSeen: messageModel.isSeen,
+          ),
+        );
+      });
     } catch (error, stackTrace) {
       if (cancelToken.isCancelled) rethrow;
       return Left(FailureMapper.fromObject(error, stackTrace));
@@ -285,35 +435,42 @@ class ConversationsRepositoryImplementation implements ConversationsRepositoryAb
   }
 
   @override
-  Future<Either<Failure, ConversationEntity>> getConversationDetails({
+  Future<Either<Failure, ConversationSummaryEntity>> getConversationSummary({
+    required String userId,
     required String conversationId,
     required CancelToken cancelToken,
   }) async {
     try {
-      final result = await remoteDataSource.getConversationDetails(
+      final result = await remoteDataSource.getConversationSummary(
+        userId: userId,
         conversationId: conversationId,
         cancelToken: cancelToken,
       );
 
-      return result.fold(
-        (failure) => Left(failure),
-        (response) {
-          final data = response.data;
-          if (data == null || data is! Map) {
-            throw const FormatException('Conversation not found or invalid format');
-          }
-          final map = Map<String, dynamic>.from(data);
-          map['id'] = conversationId;
-          return Right(ConversationModel.fromJson(map));
-        },
-      );
+      return result.fold((failure) => Left(failure), (response) {
+        final data = response.data;
+        if (data == null || data is! Map) {
+          throw const FormatException('Conversation summary not found.');
+        }
+        return Right(
+          ConversationSummaryModel.fromJson(
+            id: conversationId,
+            json: Map<String, dynamic>.from(data),
+          ),
+        );
+      });
     } catch (error, stackTrace) {
       if (cancelToken.isCancelled) rethrow;
       return Left(FailureMapper.fromObject(error, stackTrace));
     }
   }
 
-  Future<Either<Failure, ChatPage>> _loadOlderPage({required ChatPaginationCursor cursor, required String timestampField, required CancelToken cancelToken, required Future<Either<Failure, Response<dynamic>>> Function() request}) async {
+  Future<Either<Failure, ChatPage>> _loadPage({
+    required ChatPaginationCursor? cursor,
+    required String timestampField,
+    required CancelToken cancelToken,
+    required Future<Either<Failure, Response<dynamic>>> Function() request,
+  }) async {
     try {
       final result = await request();
 
@@ -321,7 +478,9 @@ class ConversationsRepositoryImplementation implements ConversationsRepositoryAb
         final rawData = response.data;
 
         if (rawData == null) {
-          return const Right(ChatPage(items: [], nextCursor: null, hasMore: false));
+          return const Right(
+            ChatPage(items: [], nextCursor: null, hasMore: false),
+          );
         }
 
         if (rawData is! Map) {
@@ -332,26 +491,36 @@ class ConversationsRepositoryImplementation implements ConversationsRepositoryAb
 
         for (final entry in rawData.entries) {
           if (entry.value is! Map) {
-            throw FormatException('Invalid item in Firebase response: ${entry.key}');
+            throw FormatException(
+              'Invalid item in Firebase response: ${entry.key}',
+            );
           }
 
           final data = Map<String, dynamic>.from(entry.value as Map);
 
           final rawTimestamp = data[timestampField];
 
-          if (rawTimestamp is! num) {
-            throw FormatException('Missing or invalid $timestampField: ${entry.key}');
+          if (rawTimestamp is! num &&
+              !(timestampField == MessageModel.deliveredAtEndPoint &&
+                  rawTimestamp == null)) {
+            throw FormatException(
+              'Missing or invalid $timestampField: ${entry.key}',
+            );
           }
 
-          final timestamp = rawTimestamp.toInt();
+          final timestamp = rawTimestamp is num ? rawTimestamp.toInt() : 0;
           final key = entry.key.toString();
 
           // endAt includes the cursor itself.
-          if (key == cursor.key && timestamp == cursor.timestamp) {
+          if (cursor != null &&
+              key == cursor.key &&
+              timestamp == cursor.timestamp) {
             continue;
           }
 
-          entries.add(_TimestampedChatItem(id: key, timestamp: timestamp, data: data));
+          entries.add(
+            _TimestampedChatItem(id: key, timestamp: timestamp, data: data),
+          );
         }
 
         // Firebase REST does not guarantee that JSON map entries
@@ -369,14 +538,21 @@ class ConversationsRepositoryImplementation implements ConversationsRepositoryAb
         final hasMore = entries.length > 50;
         final pageEntries = entries.take(50).toList();
 
-        final items = pageEntries.map((entry) => ChatPageItem(id: entry.id, data: entry.data)).toList(growable: false);
+        final items = pageEntries
+            .map((entry) => ChatPageItem(id: entry.id, data: entry.data))
+            .toList(growable: false);
 
         final lastItem = pageEntries.isEmpty ? null : pageEntries.last;
 
         return Right(
           ChatPage(
             items: items,
-            nextCursor: lastItem == null ? null : ChatPaginationCursor(timestamp: lastItem.timestamp, key: lastItem.id),
+            nextCursor: lastItem == null
+                ? null
+                : ChatPaginationCursor(
+                    timestamp: lastItem.timestamp,
+                    key: lastItem.id,
+                  ),
             hasMore: hasMore,
           ),
         );
@@ -396,5 +572,9 @@ class _TimestampedChatItem {
   final int timestamp;
   final Map<String, dynamic> data;
 
-  const _TimestampedChatItem({required this.id, required this.timestamp, required this.data});
+  const _TimestampedChatItem({
+    required this.id,
+    required this.timestamp,
+    required this.data,
+  });
 }

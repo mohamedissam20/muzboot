@@ -5,11 +5,13 @@ import 'package:shopping/user/core/utils/text_styles.dart';
 
 class ChatInputBar extends StatefulWidget {
   final ValueChanged<String> onSend;
+  final ValueChanged<String>? onChanged;
   final bool isSending;
 
   const ChatInputBar({
     super.key,
     required this.onSend,
+    this.onChanged,
     required this.isSending,
   });
 
@@ -42,7 +44,9 @@ class _ChatInputBarState extends State<ChatInputBar> {
         color: Theme.of(context).scaffoldBackgroundColor,
         border: Border(
           top: BorderSide(
-            color: ColorManager.themeReverseColor(context: context).withValues(alpha: 0.08),
+            color: ColorManager.themeReverseColor(
+              context: context,
+            ).withValues(alpha: 0.08),
           ),
         ),
       ),
@@ -57,7 +61,9 @@ class _ChatInputBarState extends State<ChatInputBar> {
                   color: Theme.of(context).cardColor,
                   borderRadius: BorderRadius.circular(24.r),
                   border: Border.all(
-                    color: ColorManager.themeReverseColor(context: context).withValues(alpha: 0.1),
+                    color: ColorManager.themeReverseColor(
+                      context: context,
+                    ).withValues(alpha: 0.1),
                   ),
                 ),
                 child: TextField(
@@ -66,12 +72,16 @@ class _ChatInputBarState extends State<ChatInputBar> {
                   minLines: 1,
                   style: TextStyles.font14Regular(context: context),
                   textInputAction: TextInputAction.send,
+                  onChanged: widget.onChanged,
                   onSubmitted: (_) => _handleSend(),
                   decoration: InputDecoration(
                     hintText: 'Type a message...',
-                    hintStyle: TextStyles.font14Regular(context: context).copyWith(
-                      color: ColorManager.themeReverseColor(context: context).withValues(alpha: 0.4),
-                    ),
+                    hintStyle: TextStyles.font14Regular(context: context)
+                        .copyWith(
+                          color: ColorManager.themeReverseColor(
+                            context: context,
+                          ).withValues(alpha: 0.4),
+                        ),
                     border: InputBorder.none,
                     contentPadding: EdgeInsets.symmetric(vertical: 10.h),
                   ),
@@ -89,7 +99,9 @@ class _ChatInputBarState extends State<ChatInputBar> {
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: ColorManager.appMainColor(context: context).withValues(alpha: 0.35),
+                      color: ColorManager.appMainColor(
+                        context: context,
+                      ).withValues(alpha: 0.35),
                       blurRadius: 8.r,
                       offset: Offset(0, 2.h),
                     ),
@@ -102,7 +114,9 @@ class _ChatInputBarState extends State<ChatInputBar> {
                           height: 20.r,
                           child: const CircularProgressIndicator(
                             strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              Colors.white,
+                            ),
                           ),
                         )
                       : Icon(
