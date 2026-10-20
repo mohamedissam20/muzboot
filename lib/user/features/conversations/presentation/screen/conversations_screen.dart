@@ -85,7 +85,7 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
             child: BlocBuilder<ConversationsCubit, ConversationsStates>(
               builder: (context, state) {
                 if (state.loadingState is Loading &&
-                    state.conversationIds.isEmpty) {
+                    state.summariesById.isEmpty) {
                   return Center(
                     child: SizedBox(
                       width: 32.r,
@@ -99,7 +99,7 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                 }
 
                 if (state.loadingState is FailureLoading &&
-                    state.conversationIds.isEmpty) {
+                    state.summariesById.isEmpty) {
                   final msg = (state.loadingState as FailureLoading).message;
                   return Center(
                     child: Padding(
@@ -133,21 +133,24 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                   );
                 }
 
-                // Filter IDs based on search query
+                // Filter conversations based on the search query.
                 final query = state.searchQuery.toLowerCase().trim();
-                final displayedIds = state.conversationIds.where((id) {
+                final sortedSummaries = state.summariesById.values.toList()
+                  ..sort(
+                    (a, b) => b.lastActivityAt.compareTo(a.lastActivityAt),
+                  );
+                final displayedSummaries = sortedSummaries.where((summary) {
                   if (query.isEmpty) return true;
-                  if (id.toLowerCase().contains(query)) return true;
-                  final summary = state.summariesById[id];
-                  return summary?.otherUserId.toLowerCase().contains(query) ==
+                  if (summary.id.toLowerCase().contains(query)) return true;
+                  return summary.otherUserId.toLowerCase().contains(query) ==
                           true ||
-                      summary?.lastMessageContent?.toLowerCase().contains(
+                      summary.lastMessageContent?.toLowerCase().contains(
                             query,
                           ) ==
                           true;
                 }).toList();
 
-                if (displayedIds.isEmpty) {
+                if (displayedSummaries.isEmpty) {
                   return ConversationsEmptyView(onRefresh: () => cubit.start());
                 }
 
@@ -158,9 +161,10 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                     controller: _scrollController,
                     padding: EdgeInsets.symmetric(vertical: 8.h),
                     itemCount:
-                        displayedIds.length + (state.isLoadingMore ? 1 : 0),
+                        displayedSummaries.length +
+                        (state.isLoadingMore ? 1 : 0),
                     itemBuilder: (context, index) {
-                      if (index == displayedIds.length) {
+                      if (index == displayedSummaries.length) {
                         return Padding(
                           padding: EdgeInsets.symmetric(vertical: 16.h),
                           child: Center(
@@ -175,20 +179,18 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                         );
                       }
 
-                      final conversationId = displayedIds[index];
-                      final summary = state.summariesById[conversationId];
+                      final summary = displayedSummaries[index];
+                      final conversationId = summary.id;
 
                       return ConversationItemCard(
                         key: ValueKey(conversationId),
                         conversationId: conversationId,
                         summary: summary,
                         onTap: () {
-                          final otherUserId = summary?.otherUserId;
-                          final otherUserName = otherUserId == null
-                              ? null
-                              : (otherUserId.length > 8
-                                    ? otherUserId.substring(0, 8)
-                                    : otherUserId);
+                          final otherUserId = summary.otherUserId;
+                          final otherUserName = otherUserId.length > 8
+                              ? otherUserId.substring(0, 8)
+                              : otherUserId;
 
                           context.push(
                             Routes.chatDetailsScreen,

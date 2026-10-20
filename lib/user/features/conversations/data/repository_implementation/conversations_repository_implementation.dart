@@ -327,7 +327,7 @@ class ConversationsRepositoryImplementation
 
   @override
   Future<Either<Failure, ChatPage>> getMessagesPage({
-    required String viewerId,
+    required String messageOwnerId,
     required String conversationId,
     required String senderId,
     required String orderBy,
@@ -339,7 +339,7 @@ class ConversationsRepositoryImplementation
       timestampField: orderBy,
       cancelToken: cancelToken,
       request: () => remoteDataSource.getMessagesPage(
-        viewerId: viewerId,
+        messageOwnerId: messageOwnerId,
         conversationId: conversationId,
         senderId: senderId,
         orderBy: orderBy,
@@ -409,6 +409,7 @@ class ConversationsRepositoryImplementation
         conversationId: conversationId,
         senderId: senderId,
         recipientId: recipientId,
+        messageId: messageModel.id,
         messageData: messageModel.toMap()
           ..[MessageModel.submittedAtEndPoint] = {'.sv': 'timestamp'},
         cancelToken: cancelToken,

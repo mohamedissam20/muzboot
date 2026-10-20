@@ -60,14 +60,11 @@ class ChatHandler {
   Timer? _typingTimer;
   Timer? _presenceExpiryTimer;
 
-  final Set<String> _markingDelivered = {};
   final Map<String, CancelToken> _deliveryTokens = {};
   final Map<String, MessageEntity> _loadedMessages = {};
   Map<String, dynamic>? _latestTypingSnapshot;
 
-  String? _resolvedOtherUserId;
   int _visibleCount = _pageSize;
-  bool _initialLoadComplete = false;
   bool _messageStreamReceivedInitialSnapshot = false;
   bool _hasMoreOwn = false;
   bool _hasMoreIncoming = false;
@@ -76,7 +73,7 @@ class ChatHandler {
   ChatPaginationCursor? _incomingCursor;
 
   String get _currentUserId => AppConstants.user?.id ?? '';
-  String? get _otherUserId => _resolvedOtherUserId ?? _cubit.otherUserId;
+  String? get _otherUserId => _cubit.state.otherUserId ?? _cubit.otherUserId;
 
   Future<void> start() async {
     if (_cubit.isClosed) return;
@@ -92,11 +89,8 @@ class ChatHandler {
     }
 
     await _cancelActiveWork();
-    _resolvedOtherUserId = _cubit.otherUserId;
     _loadedMessages.clear();
-    _markingDelivered.clear();
     _visibleCount = _pageSize;
-    _initialLoadComplete = false;
     _messageStreamReceivedInitialSnapshot = false;
     _latestTypingSnapshot = null;
     _hasMoreOwn = false;
@@ -108,17 +102,11 @@ class ChatHandler {
       _cubit.state.copyWith(
         loadingState: Loading(),
         messages: const [],
-        isStreamConnected: false,
-        isTypingStreamConnected: false,
         isPresenceStreamConnected: false,
         isOtherUserOnline: false,
         isOtherUserTyping: false,
         clearOtherUserLastSeenAt: true,
         isLoadingOlder: false,
-        hasMore: false,
-        hasMoreOwn: false,
-        hasMoreIncoming: false,
-        clearCursors: true,
       ),
     );
 
@@ -140,15 +128,17 @@ class ChatHandler {
     if (_cubit.isClosed || _summaryCancelToken!.isCancelled) return;
 
     String? summaryFailure;
-    summaryResult.fold((failure) => summaryFailure = failure.message, (
-      summary,
-    ) {
-      if (summary.otherUserId.isNotEmpty) {
-        _resolvedOtherUserId = summary.otherUserId;
-      }
-    });
+    final summaryOtherUserId = summaryResult.fold(
+      (failure) {
+        summaryFailure = failure.message;
+        return null;
+      },
+      (summary) {
+        return summary.otherUserId.isEmpty ? null : summary.otherUserId;
+      },
+    );
+    final otherUserId = summaryOtherUserId ?? _cubit.otherUserId;
 
-    final otherUserId = _otherUserId;
     if (otherUserId == null || otherUserId.isEmpty) {
       _cubit.emit(
         _cubit.state.copyWith(
@@ -180,14 +170,14 @@ class ChatHandler {
     final loadToken = _loadCancelToken!;
     final results = await Future.wait([
       getOlderMessagesUseCase.call(
-        viewerId: currentUserId,
+        messageOwnerId: otherUserId,
         conversationId: _cubit.conversationId,
         senderId: currentUserId,
         orderBy: MessageModel.createdAtEndPoint,
         cancelToken: loadToken,
       ),
       getOlderMessagesUseCase.call(
-        viewerId: currentUserId,
+        messageOwnerId: currentUserId,
         conversationId: _cubit.conversationId,
         senderId: otherUserId,
         orderBy: MessageModel.deliveredAtEndPoint,
@@ -209,12 +199,10 @@ class ChatHandler {
       _hasMoreIncoming = page.hasMore;
     });
 
-    _initialLoadComplete = true;
     _emitMessages(
       loadingState: loadFailure == null
           ? SuccessfulLoading()
           : FailureLoading(loadFailure!),
-      isStreamConnected: false,
     );
 
     // Start the incoming-message stream after the two initial pages are read.
@@ -234,10 +222,7 @@ class ChatHandler {
 
     result.fold(
       (failure) => _cubit.emit(
-        _cubit.state.copyWith(
-          loadingState: FailureLoading(failure.message),
-          isStreamConnected: false,
-        ),
+        _cubit.state.copyWith(loadingState: FailureLoading(failure.message)),
       ),
       (stream) {
         _messageSubscription = stream.listen(
@@ -247,7 +232,6 @@ class ChatHandler {
               (failure) => _cubit.emit(
                 _cubit.state.copyWith(
                   loadingState: FailureLoading(failure.message),
-                  isStreamConnected: false,
                 ),
               ),
               _handleIncomingSnapshot,
@@ -258,7 +242,6 @@ class ChatHandler {
             _cubit.emit(
               _cubit.state.copyWith(
                 loadingState: FailureLoading(error.toString()),
-                isStreamConnected: false,
               ),
             );
           },
@@ -279,21 +262,19 @@ class ChatHandler {
     if (_cubit.isClosed || cancelToken.isCancelled) return;
 
     result.fold(
-      (_) => _cubit.emit(_cubit.state.copyWith(isTypingStreamConnected: false)),
+      (_) => _cubit.emit(_cubit.state.copyWith(isOtherUserTyping: false)),
       (stream) {
         _typingSubscription = stream.listen(
           (snapshotResult) {
             if (_cubit.isClosed) return;
             snapshotResult.fold(
-              (_) => _cubit.emit(
-                _cubit.state.copyWith(isTypingStreamConnected: false),
-              ),
+              (_) =>
+                  _cubit.emit(_cubit.state.copyWith(isOtherUserTyping: false)),
               (snapshot) {
                 _latestTypingSnapshot = snapshot;
                 final otherUserId = _otherUserId;
                 _cubit.emit(
                   _cubit.state.copyWith(
-                    isTypingStreamConnected: true,
                     isOtherUserTyping:
                         otherUserId != null && snapshot[otherUserId] == true,
                   ),
@@ -301,9 +282,8 @@ class ChatHandler {
               },
             );
           },
-          onError: (_) => _cubit.emit(
-            _cubit.state.copyWith(isTypingStreamConnected: false),
-          ),
+          onError: (_) =>
+              _cubit.emit(_cubit.state.copyWith(isOtherUserTyping: false)),
         );
       },
     );
@@ -399,8 +379,6 @@ class ChatHandler {
 
         if (message.deliveredAt == null) {
           _markAsDelivered(message);
-        } else {
-          _markingDelivered.remove(cacheKey);
         }
       } catch (_) {
         // Ignore malformed records without interrupting the live stream.
@@ -409,27 +387,26 @@ class ChatHandler {
 
     final isInitialStreamSnapshot = !_messageStreamReceivedInitialSnapshot;
     _messageStreamReceivedInitialSnapshot = true;
-    if (_initialLoadComplete && !isInitialStreamSnapshot) {
+    if (!isInitialStreamSnapshot) {
       _visibleCount += newMessageCount;
     }
 
-    _emitMessages(loadingState: SuccessfulLoading(), isStreamConnected: true);
+    _emitMessages(loadingState: SuccessfulLoading());
   }
 
   void _markAsDelivered(MessageEntity message) {
     final viewerId = _currentUserId;
-    final senderId = _otherUserId;
-    if (viewerId.isEmpty || senderId == null || senderId.isEmpty) return;
+    final senderId = message.senderId;
+    if (viewerId.isEmpty || senderId.isEmpty || senderId == viewerId) return;
 
     final cacheKey = _cacheKey(message);
-    if (_markingDelivered.contains(cacheKey)) return;
-    _markingDelivered.add(cacheKey);
+    if (_deliveryTokens.containsKey(cacheKey)) return;
 
     final token = CancelToken();
     _deliveryTokens[cacheKey] = token;
     unawaited(() async {
       try {
-        final result = await markMessageDeliveredUseCase.call(
+        await markMessageDeliveredUseCase.call(
           viewerId: viewerId,
           conversationId: _cubit.conversationId,
           senderId: senderId,
@@ -437,25 +414,23 @@ class ChatHandler {
           cancelToken: token,
         );
         if (_cubit.isClosed) return;
-        result.fold((_) {
-          _markingDelivered.remove(cacheKey);
-          _deliveryTokens.remove(cacheKey);
-        }, (_) => _deliveryTokens.remove(cacheKey));
+        _deliveryTokens.remove(cacheKey);
       } catch (_) {
-        _markingDelivered.remove(cacheKey);
         _deliveryTokens.remove(cacheKey);
       }
     }());
   }
 
   Future<void> loadOlderMessages() async {
+    final sortedLoaded = _sortedLoadedMessages();
     if (_cubit.isClosed ||
         _cubit.state.isLoadingOlder ||
-        !_cubit.state.hasMore) {
+        (sortedLoaded.length <= _visibleCount &&
+            !_hasMoreOwn &&
+            !_hasMoreIncoming)) {
       return;
     }
 
-    final sortedLoaded = _sortedLoadedMessages();
     if (sortedLoaded.length > _visibleCount) {
       _visibleCount = (_visibleCount + _pageSize)
           .clamp(0, sortedLoaded.length)
@@ -478,7 +453,7 @@ class ChatHandler {
     final Future<Either<Failure, ChatPage>?> ownFuture =
         _hasMoreOwn && _ownCursor != null
         ? getOlderMessagesUseCase.call(
-            viewerId: currentUserId,
+            messageOwnerId: otherUserId,
             conversationId: _cubit.conversationId,
             senderId: currentUserId,
             orderBy: MessageModel.createdAtEndPoint,
@@ -489,7 +464,7 @@ class ChatHandler {
     final Future<Either<Failure, ChatPage>?> incomingFuture =
         _hasMoreIncoming && _incomingCursor != null
         ? getOlderMessagesUseCase.call(
-            viewerId: currentUserId,
+            messageOwnerId: currentUserId,
             conversationId: _cubit.conversationId,
             senderId: otherUserId,
             orderBy: MessageModel.deliveredAtEndPoint,
@@ -572,7 +547,6 @@ class ChatHandler {
 
   void _emitMessages({
     LoadingState? loadingState,
-    bool? isStreamConnected,
     bool? isLoadingOlder,
     bool? isSending,
   }) {
@@ -585,15 +559,8 @@ class ChatHandler {
       _cubit.state.copyWith(
         messages: sorted.sublist(startIndex),
         loadingState: loadingState,
-        isStreamConnected: isStreamConnected,
         isLoadingOlder: isLoadingOlder,
         isSending: isSending,
-        ownCursor: _ownCursor,
-        incomingCursor: _incomingCursor,
-        hasMoreOwn: _hasMoreOwn,
-        hasMoreIncoming: _hasMoreIncoming,
-        hasMore:
-            sorted.length > _visibleCount || _hasMoreOwn || _hasMoreIncoming,
       ),
     );
   }

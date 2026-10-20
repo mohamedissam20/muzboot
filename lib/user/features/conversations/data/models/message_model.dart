@@ -38,8 +38,8 @@ class MessageModel extends MessageEntity {
 
   Map<String, dynamic> toMap() {
     return {
-      idEndPoint: id,
-      deliveredAtEndPoint: deliveredAt?.millisecondsSinceEpoch,
+      if (deliveredAt != null)
+        deliveredAtEndPoint: deliveredAt!.millisecondsSinceEpoch,
       contentEndPoint: content,
       typeEndPoint: type.name,
       createdAtEndPoint: createdAt.millisecondsSinceEpoch,

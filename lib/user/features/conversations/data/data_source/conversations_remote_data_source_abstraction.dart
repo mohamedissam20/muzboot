@@ -40,7 +40,7 @@ abstract class ConversationsRemoteDataSourceAbstraction {
   });
 
   Future<Either<Failure, Response<dynamic>>> getMessagesPage({
-    required String viewerId,
+    required String messageOwnerId,
     required String conversationId,
     required String senderId,
     required String orderBy,
@@ -53,6 +53,7 @@ abstract class ConversationsRemoteDataSourceAbstraction {
     required String conversationId,
     required String senderId,
     required String recipientId,
+    required String messageId,
     required Map<String, dynamic> messageData,
     required CancelToken cancelToken,
   });

@@ -124,7 +124,7 @@ class ConversationsRemoteDataSourceImplementation
 
   @override
   Future<Either<Failure, Response<dynamic>>> getMessagesPage({
-    required String viewerId,
+    required String messageOwnerId,
     required String conversationId,
     required String senderId,
     required String orderBy,
@@ -142,7 +142,7 @@ class ConversationsRemoteDataSourceImplementation
 
     return dioHelper.get(
       url:
-          '$_baseUrl/chats/userChats/$viewerId/$conversationId/messages/$senderId.json',
+          '$_baseUrl/chats/userChats/$messageOwnerId/$conversationId/messages/$senderId.json',
       accessToken: NoAccessToken(),
       queryParameters: queryParameters,
       cancelToken: cancelToken,
@@ -154,10 +154,10 @@ class ConversationsRemoteDataSourceImplementation
     required String conversationId,
     required String senderId,
     required String recipientId,
+    required String messageId,
     required Map<String, dynamic> messageData,
     required CancelToken cancelToken,
   }) {
-    final messageId = messageData['id'].toString();
     final timestamp = {'.sv': 'timestamp'};
     final lastMessage = {
       'content': messageData['content'],
@@ -165,13 +165,10 @@ class ConversationsRemoteDataSourceImplementation
       'createdAt': timestamp,
     };
 
-    // A single root PATCH writes both per-user message copies and both inbox
-    // summaries atomically.
+    // Store the message once in the recipient's inbox. The sender's client
+    // already adds it optimistically and can page its sent messages from this
+    // same recipient-owned path later.
     final updates = <String, dynamic>{
-      'userChats/$senderId/$conversationId/otherUserId': recipientId,
-      'userChats/$recipientId/$conversationId/otherUserId': senderId,
-      'userChats/$senderId/$conversationId/messages/$senderId/$messageId':
-          messageData,
       'userChats/$recipientId/$conversationId/messages/$senderId/$messageId':
           messageData,
       'conversationsByUser/$senderId/$conversationId/lastActivityAt': timestamp,
@@ -208,10 +205,6 @@ class ConversationsRemoteDataSourceImplementation
       url: '$_baseUrl/chats.json',
       data: {
         'userChats/$viewerId/$conversationId/messages/$senderId/$messageId/deliveredAt':
-            timestamp,
-        'userChats/$senderId/$conversationId/messages/$senderId/$messageId/deliveredAt':
-            timestamp,
-        'conversationsByUser/$viewerId/$conversationId/lastActivityAt':
             timestamp,
       },
       accessToken: NoAccessToken(),

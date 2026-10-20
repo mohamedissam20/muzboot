@@ -42,7 +42,7 @@ abstract class ConversationsRepositoryAbstraction {
   });
 
   Future<Either<Failure, ChatPage>> getMessagesPage({
-    required String viewerId,
+    required String messageOwnerId,
     required String conversationId,
     required String senderId,
     required String orderBy,

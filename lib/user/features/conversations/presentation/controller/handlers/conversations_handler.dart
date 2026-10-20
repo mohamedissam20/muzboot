@@ -22,6 +22,8 @@ class ConversationsHandler {
   CancelToken? _listenCancelToken;
   CancelToken? _paginationCancelToken;
   StreamSubscription? _subscription;
+  bool _hasMore = false;
+  ChatPaginationCursor? _nextCursor;
 
   Future<void> start() async {
     if (_cubit.isClosed) return;
@@ -53,10 +55,7 @@ class ConversationsHandler {
       (failure) {
         if (_cubit.isClosed) return;
         _cubit.emit(
-          _cubit.state.copyWith(
-            loadingState: FailureLoading(failure.message),
-            isIdsStreamConnected: false,
-          ),
+          _cubit.state.copyWith(loadingState: FailureLoading(failure.message)),
         );
       },
       (stream) {
@@ -84,7 +83,6 @@ class ConversationsHandler {
             _cubit.emit(
               _cubit.state.copyWith(
                 loadingState: FailureLoading(error.toString()),
-                isIdsStreamConnected: false,
               ),
             );
           },
@@ -118,37 +116,30 @@ class ConversationsHandler {
 
     final sortedSummaries = summaries.values.toList()
       ..sort((a, b) => b.lastActivityAt.compareTo(a.lastActivityAt));
-    final sortedIds = sortedSummaries.map((summary) => summary.id).toList();
     final oldest = sortedSummaries.isEmpty ? null : sortedSummaries.last;
+    _hasMore = hadExistingSummaries ? _hasMore : snapshotSummaries.length >= 50;
+    _nextCursor = oldest == null
+        ? null
+        : ChatPaginationCursor(
+            timestamp: oldest.lastActivityAt,
+            key: oldest.id,
+          );
 
     _cubit.emit(
       _cubit.state.copyWith(
-        isIdsStreamConnected: true,
-        conversationIds: sortedIds,
         summariesById: summaries,
-        hasMore: hadExistingSummaries
-            ? _cubit.state.hasMore
-            : snapshotSummaries.length >= 50,
-        nextCursor: oldest == null
-            ? null
-            : ChatPaginationCursor(
-                timestamp: oldest.lastActivityAt,
-                key: oldest.id,
-              ),
         loadingState: SuccessfulLoading(),
       ),
     );
   }
 
   Future<void> loadOlderConversations() async {
-    if (_cubit.isClosed ||
-        _cubit.state.isLoadingMore ||
-        !_cubit.state.hasMore) {
+    if (_cubit.isClosed || _cubit.state.isLoadingMore || !_hasMore) {
       return;
     }
 
     final userId = AppConstants.user?.id;
-    final cursor = _cubit.state.nextCursor;
+    final cursor = _nextCursor;
     if (userId == null || cursor == null) return;
 
     _cubit.emit(_cubit.state.copyWith(isLoadingMore: true));
@@ -180,14 +171,11 @@ class ConversationsHandler {
             json: item.data,
           );
         }
-        final sorted = updatedSummaries.values.toList()
-          ..sort((a, b) => b.lastActivityAt.compareTo(a.lastActivityAt));
+        _hasMore = chatPage.hasMore;
+        _nextCursor = chatPage.nextCursor;
         _cubit.emit(
           _cubit.state.copyWith(
             summariesById: updatedSummaries,
-            conversationIds: sorted.map((summary) => summary.id).toList(),
-            hasMore: chatPage.hasMore,
-            nextCursor: chatPage.nextCursor,
             isLoadingMore: false,
           ),
         );

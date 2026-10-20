@@ -11,7 +11,7 @@ class GetOlderMessagesUseCase {
   const GetOlderMessagesUseCase({required this.repositoryAbstraction});
 
   Future<Either<Failure, ChatPage>> call({
-    required String viewerId,
+    required String messageOwnerId,
     required String conversationId,
     required String senderId,
     required String orderBy,
@@ -19,7 +19,7 @@ class GetOlderMessagesUseCase {
     required CancelToken cancelToken,
   }) {
     return repositoryAbstraction.getMessagesPage(
-      viewerId: viewerId,
+      messageOwnerId: messageOwnerId,
       conversationId: conversationId,
       senderId: senderId,
       orderBy: orderBy,
