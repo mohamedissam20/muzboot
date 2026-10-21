@@ -11,13 +11,11 @@ class SetTypingUseCase {
   Future<Either<Failure, bool>> call({
     required String conversationId,
     required String userId,
-    required bool isTyping,
     required CancelToken cancelToken,
   }) {
     return repository.setTyping(
       conversationId: conversationId,
       userId: userId,
-      isTyping: isTyping,
       cancelToken: cancelToken,
     );
   }

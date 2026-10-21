@@ -304,10 +304,12 @@ class Routes {
 
     final homeBranchKey = GlobalKey<NavigatorState>();
     final favBranchKey = GlobalKey<NavigatorState>();
+    final conversationsBranchKey = GlobalKey<NavigatorState>();
 
     final rootObserver = AppNavigatorObserver();
     final homeObserver = AppNavigatorObserver();
     final favoriteObserver = AppNavigatorObserver();
+    final conversationsObserver = AppNavigatorObserver();
 
     _cachedRouter = GoRouter(
       initialLocation: initialLoc,
@@ -546,6 +548,23 @@ class Routes {
                 ),
               ],
             ),
+            StatefulShellBranch(
+              navigatorKey: conversationsBranchKey,
+              observers: [conversationsObserver],
+              routes: [
+                GoRoute(
+                  path: chatScreen,
+                  name: chatScreen,
+                  pageBuilder: (context, state) => _page(
+                    state: state,
+                    child: BlocProvider(
+                      create: (_) => user_di.sl<ConversationsCubit>(),
+                      child: const ConversationsScreen(),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ],
         ),
         GoRoute(
@@ -605,18 +624,6 @@ class Routes {
             child: BlocProvider(
               create: (_) => user_di.sl<CartCubit>()..start(),
               child: CartScreen(),
-            ),
-          ),
-        ),
-        GoRoute(
-          parentNavigatorKey: rootNavigatorKey,
-          path: chatScreen,
-          name: chatScreen,
-          pageBuilder: (context, state) => _page(
-            state: state,
-            child: BlocProvider(
-              create: (_) => user_di.sl<ConversationsCubit>(),
-              child: const ConversationsScreen(),
             ),
           ),
         ),

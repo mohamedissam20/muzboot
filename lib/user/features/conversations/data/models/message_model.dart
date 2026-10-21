@@ -20,6 +20,7 @@ class MessageModel extends MessageEntity {
     required super.senderId,
     required super.isSeen,
     super.isPending = false,
+    super.isFailed = false,
   });
 
   factory MessageModel.fromJson(Map<String, dynamic> json) {
@@ -33,6 +34,7 @@ class MessageModel extends MessageEntity {
       senderId: json[senderIdEndPoint]?.toString() ?? '',
       isSeen: json[isSeenEndPoint] as bool? ?? false,
       isPending: false,
+      isFailed: false,
     );
   }
 
@@ -60,6 +62,7 @@ class MessageModel extends MessageEntity {
       senderId: entity.senderId,
       isSeen: entity.isSeen,
       isPending: entity.isPending,
+      isFailed: entity.isFailed,
     );
   }
 
@@ -74,6 +77,7 @@ class MessageModel extends MessageEntity {
       senderId: senderId,
       isSeen: isSeen,
       isPending: isPending,
+      isFailed: isFailed,
     );
   }
 

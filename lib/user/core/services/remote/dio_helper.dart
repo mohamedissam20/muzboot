@@ -3,7 +3,6 @@ import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure_mapper.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-part 'sse_service/sse_streaming_method.dart';
 
 /// A robust wrapper around [Dio] that centralizes error handling,
 /// token injection, and response mapping across the entire application.
@@ -26,6 +25,33 @@ class DioHelper {
   final Dio dio;
 
   const DioHelper({required this.dio});
+
+  /// Opens a server-sent event request without buffering its response body.
+  Future<Either<Failure, Response<ResponseBody>>> stream({
+    required String url,
+    Map<String, dynamic>? queryParameters,
+    required AccessTokenType accessToken,
+    Options? options,
+    CancelToken? cancelToken,
+  }) async {
+    try {
+      final response = await dio.get<ResponseBody>(
+        url,
+        queryParameters: queryParameters,
+        cancelToken: cancelToken,
+        options: _mergeOptions(
+          (options ?? Options()).copyWith(
+            responseType: ResponseType.stream,
+            receiveTimeout: Duration.zero,
+          ),
+          accessToken,
+        ),
+      );
+      return Right(response);
+    } catch (error, stackTrace) {
+      return Left(FailureMapper.fromObject(error, stackTrace));
+    }
+  }
 
   Options? _mergeOptions(Options? options, AccessTokenType accessToken) {
     final String? bearerToken = accessToken is UserAccessToken

@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -6,6 +7,7 @@ import 'package:shopping/user/core/utils/text_styles.dart';
 
 class ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
+  final String? imageUrl;
   final bool isOtherUserOnline;
   final bool isOtherUserTyping;
   final int? lastSeenAt;
@@ -14,6 +16,7 @@ class ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
   const ChatAppBar({
     super.key,
     required this.title,
+    this.imageUrl,
     required this.isOtherUserOnline,
     required this.isOtherUserTyping,
     required this.lastSeenAt,
@@ -26,6 +29,7 @@ class ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final statusText = _statusText();
+    final profileImageUrl = imageUrl?.trim();
     final statusColor = isOtherUserOnline || isOtherUserTyping
         ? Colors.green
         : ColorManager.themeReverseColor(
@@ -50,12 +54,18 @@ class ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
             backgroundColor: ColorManager.appMainColor(
               context: context,
             ).withValues(alpha: 0.15),
-            child: Text(
-              title.isNotEmpty ? title[0].toUpperCase() : '?',
-              style: TextStyles.font14Bold(
-                context: context,
-              ).copyWith(color: ColorManager.appMainColor(context: context)),
-            ),
+            child: profileImageUrl?.isNotEmpty == true
+                ? ClipOval(
+                    child: CachedNetworkImage(
+                      imageUrl: profileImageUrl!,
+                      width: 36.r,
+                      height: 36.r,
+                      fit: BoxFit.cover,
+                      placeholder: (_, _) => _buildAvatarFallback(context),
+                      errorWidget: (_, _, _) => _buildAvatarFallback(context),
+                    ),
+                  )
+                : _buildAvatarFallback(context),
           ),
           SizedBox(width: 10.w),
           Expanded(
@@ -116,5 +126,14 @@ class ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
       return 'Last seen ${lastSeen.day}/${lastSeen.month}';
     }
     return isPresenceConnected ? 'Offline' : 'Connecting...';
+  }
+
+  Widget _buildAvatarFallback(BuildContext context) {
+    return Text(
+      title.isNotEmpty ? title[0].toUpperCase() : '?',
+      style: TextStyles.font14Bold(
+        context: context,
+      ).copyWith(color: ColorManager.appMainColor(context: context)),
+    );
   }
 }

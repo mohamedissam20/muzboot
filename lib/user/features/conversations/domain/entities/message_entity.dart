@@ -12,6 +12,7 @@ class MessageEntity extends Equatable {
   final String senderId;
   final bool isSeen;
   final bool isPending;
+  final bool isFailed;
 
   const MessageEntity({
     required this.id,
@@ -23,6 +24,7 @@ class MessageEntity extends Equatable {
     required this.senderId,
     required this.isSeen,
     this.isPending = false,
+    this.isFailed = false,
   });
 
   @override
@@ -36,5 +38,6 @@ class MessageEntity extends Equatable {
     senderId,
     isSeen,
     isPending,
+    isFailed,
   ];
 }

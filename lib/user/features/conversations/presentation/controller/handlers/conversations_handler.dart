@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'package:dio/dio.dart';
+import 'package:shopping/user/core/features/user_data/domain/entities/user_entity.dart';
+import 'package:shopping/user/core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/conversations/data/models/conversation_summary_model.dart';
 import 'package:shopping/user/features/conversations/domain/entities/conversation_summary_entity.dart';
@@ -12,11 +14,13 @@ class ConversationsHandler {
   final ConversationsCubit _cubit;
   final ListenConversationsUseCase listenConversationsUseCase;
   final GetOlderConversationsUseCase getOlderConversationsUseCase;
+  final GetUserUseCase getUserUseCase;
 
   ConversationsHandler(
     this._cubit, {
     required this.listenConversationsUseCase,
     required this.getOlderConversationsUseCase,
+    required this.getUserUseCase,
   });
 
   CancelToken? _listenCancelToken;
@@ -24,9 +28,14 @@ class ConversationsHandler {
   StreamSubscription? _subscription;
   bool _hasMore = false;
   ChatPaginationCursor? _nextCursor;
+  final Map<String, CancelToken> _participantRequests = {};
+  final Set<String> _failedParticipantIds = {};
 
   Future<void> start() async {
     if (_cubit.isClosed) return;
+
+    _failedParticipantIds.clear();
+    _ensureParticipantProfiles(_cubit.state.summariesById.values);
 
     final userId = AppConstants.user?.id;
     if (userId == null || userId.isEmpty) {
@@ -131,6 +140,7 @@ class ConversationsHandler {
         loadingState: SuccessfulLoading(),
       ),
     );
+    _ensureParticipantProfiles(summaries.values);
   }
 
   Future<void> loadOlderConversations() async {
@@ -179,8 +189,108 @@ class ConversationsHandler {
             isLoadingMore: false,
           ),
         );
+        _ensureParticipantProfiles(updatedSummaries.values);
       },
     );
+  }
+
+  void _ensureParticipantProfiles(
+    Iterable<ConversationSummaryEntity> summaries,
+  ) {
+    final accessToken = AppConstants.accessToken;
+    if (accessToken == null || accessToken.isEmpty || _cubit.isClosed) return;
+
+    final participantIds = summaries
+        .map((summary) => summary.otherUserId)
+        .where(
+          (id) =>
+              id.isNotEmpty &&
+              !_cubit.state.participantsById.containsKey(id) &&
+              !_participantRequests.containsKey(id) &&
+              !_failedParticipantIds.contains(id),
+        )
+        .toSet();
+    if (participantIds.isEmpty) return;
+
+    _cubit.emit(
+      _cubit.state.copyWith(
+        loadingParticipantIds: {
+          ..._cubit.state.loadingParticipantIds,
+          ...participantIds,
+        },
+      ),
+    );
+
+    for (final participantId in participantIds) {
+      _participantRequests[participantId] = CancelToken();
+    }
+    unawaited(
+      _loadParticipantProfiles(
+        participantIds: participantIds.toList(),
+        accessToken: accessToken,
+      ),
+    );
+  }
+
+  Future<void> _loadParticipantProfiles({
+    required List<String> participantIds,
+    required String accessToken,
+  }) async {
+    const batchSize = 5;
+    for (var start = 0; start < participantIds.length; start += batchSize) {
+      final batch = participantIds.skip(start).take(batchSize);
+      await Future.wait(
+        batch.map((participantId) {
+          final cancelToken = _participantRequests[participantId];
+          if (cancelToken == null) return Future<void>.value();
+          return _loadParticipantProfile(
+            participantId: participantId,
+            accessToken: accessToken,
+            cancelToken: cancelToken,
+          );
+        }),
+      );
+    }
+  }
+
+  Future<void> _loadParticipantProfile({
+    required String participantId,
+    required String accessToken,
+    required CancelToken cancelToken,
+  }) async {
+    UserEntity? participant;
+    try {
+      final result = await getUserUseCase.call(
+        accessToken: accessToken,
+        userId: participantId,
+        cancelToken: cancelToken,
+      );
+      if (result.isRight()) {
+        participant = result.getOrElse(() => throw StateError('Missing user'));
+      } else {
+        _failedParticipantIds.add(participantId);
+      }
+    } catch (_) {
+      _failedParticipantIds.add(participantId);
+    } finally {
+      _participantRequests.remove(participantId);
+      if (!_cubit.isClosed) {
+        final participants = Map<String, UserEntity>.from(
+          _cubit.state.participantsById,
+        );
+        if (participant != null) participants[participantId] = participant;
+
+        final loadingIds = Set<String>.from(_cubit.state.loadingParticipantIds)
+          ..remove(participantId);
+
+        _cubit.emit(
+          _cubit.state.copyWith(
+            participantsById: participants,
+            loadingParticipantIds: loadingIds,
+          ),
+        );
+      }
+    }
   }
 
   void updateSearch(String query) {
@@ -192,5 +302,9 @@ class ConversationsHandler {
     await _subscription?.cancel();
     _listenCancelToken?.cancel();
     _paginationCancelToken?.cancel();
+    for (final cancelToken in _participantRequests.values) {
+      cancelToken.cancel();
+    }
+    _participantRequests.clear();
   }
 }

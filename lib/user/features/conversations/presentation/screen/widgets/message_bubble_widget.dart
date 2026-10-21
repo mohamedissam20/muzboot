@@ -7,8 +7,9 @@ import 'package:shopping/user/features/conversations/domain/entities/message_ent
 
 class MessageBubbleWidget extends StatelessWidget {
   final MessageEntity message;
+  final VoidCallback? onRetry;
 
-  const MessageBubbleWidget({super.key, required this.message});
+  const MessageBubbleWidget({super.key, required this.message, this.onRetry});
 
   @override
   Widget build(BuildContext context) {
@@ -81,19 +82,7 @@ class MessageBubbleWidget extends StatelessWidget {
                       ),
                       if (isMe) ...[
                         SizedBox(width: 4.w),
-                        Icon(
-                          message.isPending
-                              ? Icons.schedule_rounded
-                              : message.isSeen
-                              ? Icons.done_all_rounded
-                              : (message.deliveredAt != null
-                                    ? Icons.done_all_rounded
-                                    : Icons.done_rounded),
-                          size: 14.r,
-                          color: message.isSeen
-                              ? Colors.lightBlueAccent
-                              : Colors.white.withValues(alpha: 0.7),
-                        ),
+                        _buildSendStatus(context),
                       ],
                     ],
                   ),
@@ -103,6 +92,46 @@ class MessageBubbleWidget extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildSendStatus(BuildContext context) {
+    if (message.isPending) {
+      return SizedBox(
+        width: 12.r,
+        height: 12.r,
+        child: CircularProgressIndicator(
+          strokeWidth: 1.7.r,
+          color: Colors.white.withValues(alpha: 0.8),
+        ),
+      );
+    }
+
+    if (message.isFailed) {
+      return InkWell(
+        onTap: onRetry,
+        borderRadius: BorderRadius.circular(12.r),
+        child: Padding(
+          padding: EdgeInsets.all(2.r),
+          child: Tooltip(
+            message: 'Retry sending',
+            child: Icon(
+              Icons.refresh_rounded,
+              size: 16.r,
+              color: Colors.amberAccent,
+            ),
+          ),
+        ),
+      );
+    }
+
+    final isDelivered = message.deliveredAt != null;
+    return Icon(
+      isDelivered ? Icons.done_all_rounded : Icons.done_rounded,
+      size: 14.r,
+      color: message.isSeen
+          ? Colors.lightBlueAccent
+          : Colors.white.withValues(alpha: 0.7),
     );
   }
 

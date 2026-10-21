@@ -3,12 +3,14 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/user/core/app_cubit/domain/use_cases/like_use_case.dart';
 import 'package:shopping/user/core/app_cubit/domain/use_cases/unlike_use_case.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_entity.dart';
+import 'package:shopping/user/features/conversations/domain/use_cases/update_presence_use_case.dart';
 import 'app_states.dart';
 import 'handlers/clean_favorites_screen_handler.dart';
 import 'handlers/like_and_unlike_handler.dart';
 import 'handlers/logout_handler.dart';
 import 'handlers/theme_handler.dart';
 import 'handlers/update_user_data_handler.dart';
+import 'handlers/user_presence_handler.dart';
 
 class AppCubit extends Cubit<AppStates> {
   final LikeUseCase likeUseCase;
@@ -22,10 +24,12 @@ class AppCubit extends Cubit<AppStates> {
   late final CleanFavoritesScreenHandler cleanFavoritesScreenHandler;
   late final UpdateUserDataHandler updateUserDataHandler;
   late final LogoutHandler logoutHandler;
+  late final UserPresenceHandler userPresenceHandler;
 
   AppCubit({
     required this.likeUseCase,
     required this.unlikeUseCase,
+    required UpdatePresenceUseCase updatePresenceUseCase,
     required this.initialIsDarkTheme,
     required this.initialIsPhoneWidth,
   }) : super(
@@ -43,6 +47,9 @@ class AppCubit extends Cubit<AppStates> {
     cleanFavoritesScreenHandler = CleanFavoritesScreenHandler(this);
     updateUserDataHandler = UpdateUserDataHandler(this);
     logoutHandler = LogoutHandler(this);
+    userPresenceHandler = UserPresenceHandler(
+      updatePresenceUseCase: updatePresenceUseCase,
+    );
   }
 
   @override
@@ -52,7 +59,8 @@ class AppCubit extends Cubit<AppStates> {
   }
 
   @override
-  Future<void> close()async {
+  Future<void> close() async {
+    await userPresenceHandler.dispose();
     likeAndUnlikeHandler.dispose();
     await super.close();
   }
@@ -91,4 +99,10 @@ class AppCubit extends Cubit<AppStates> {
   void clearAppData() => updateUserDataHandler.clearAppData();
 
   Future<void> logout() => logoutHandler.logout();
+
+  Future<void> setPresenceUserId(String? userId) =>
+      userPresenceHandler.setUserId(userId);
+
+  Future<void> setPresenceForeground(bool isForeground) =>
+      userPresenceHandler.setForeground(isForeground);
 }

@@ -6,14 +6,8 @@ import 'package:shopping/user/core/utils/text_styles.dart';
 class ChatInputBar extends StatefulWidget {
   final ValueChanged<String> onSend;
   final ValueChanged<String>? onChanged;
-  final bool isSending;
 
-  const ChatInputBar({
-    super.key,
-    required this.onSend,
-    this.onChanged,
-    required this.isSending,
-  });
+  const ChatInputBar({super.key, required this.onSend, this.onChanged});
 
   @override
   State<ChatInputBar> createState() => _ChatInputBarState();
@@ -24,7 +18,7 @@ class _ChatInputBarState extends State<ChatInputBar> {
 
   void _handleSend() {
     final text = _controller.text.trim();
-    if (text.isNotEmpty && !widget.isSending) {
+    if (text.isNotEmpty) {
       widget.onSend(text);
       _controller.clear();
     }
@@ -90,7 +84,7 @@ class _ChatInputBarState extends State<ChatInputBar> {
             ),
             SizedBox(width: 8.w),
             GestureDetector(
-              onTap: widget.isSending ? null : _handleSend,
+              onTap: _handleSend,
               child: Container(
                 width: 44.r,
                 height: 44.r,
@@ -108,22 +102,11 @@ class _ChatInputBarState extends State<ChatInputBar> {
                   ],
                 ),
                 child: Center(
-                  child: widget.isSending
-                      ? SizedBox(
-                          width: 20.r,
-                          height: 20.r,
-                          child: const CircularProgressIndicator(
-                            strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              Colors.white,
-                            ),
-                          ),
-                        )
-                      : Icon(
-                          Icons.send_rounded,
-                          color: Colors.white,
-                          size: 20.r,
-                        ),
+                  child: Icon(
+                    Icons.send_rounded,
+                    color: Colors.white,
+                    size: 20.r,
+                  ),
                 ),
               ),
             ),

@@ -8,7 +8,11 @@ import 'package:shopping/user/features/conversations/domain/use_cases/listen_pre
 import 'package:shopping/user/features/conversations/domain/use_cases/listen_typing_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/set_typing_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/send_message_use_case.dart';
-import 'package:shopping/user/features/conversations/domain/use_cases/mark_message_delivered_use_case.dart';
+import 'package:shopping/user/features/conversations/domain/use_cases/update_message_receipt_use_case.dart';
+import 'package:shopping/user/features/conversations/domain/use_cases/get_pending_messages_use_case.dart';
+import 'package:shopping/user/features/conversations/domain/use_cases/save_pending_message_use_case.dart';
+import 'package:shopping/user/features/conversations/domain/use_cases/mark_pending_message_failed_use_case.dart';
+import 'package:shopping/user/features/conversations/domain/use_cases/delete_pending_message_use_case.dart';
 import 'chat_states.dart';
 import 'handlers/chat_handler.dart';
 
@@ -25,7 +29,11 @@ class ChatCubit extends Cubit<ChatStates> {
   final SetTypingUseCase setTypingUseCase;
   final GetOlderMessagesUseCase getOlderMessagesUseCase;
   final SendMessageUseCase sendMessageUseCase;
-  final MarkMessageDeliveredUseCase markMessageDeliveredUseCase;
+  final UpdateMessageReceiptUseCase updateMessageReceiptUseCase;
+  final GetPendingMessagesUseCase getPendingMessagesUseCase;
+  final SavePendingMessageUseCase savePendingMessageUseCase;
+  final MarkPendingMessageFailedUseCase markPendingMessageFailedUseCase;
+  final DeletePendingMessageUseCase deletePendingMessageUseCase;
 
   late final ChatHandler chatHandler;
 
@@ -41,7 +49,11 @@ class ChatCubit extends Cubit<ChatStates> {
     required this.setTypingUseCase,
     required this.getOlderMessagesUseCase,
     required this.sendMessageUseCase,
-    required this.markMessageDeliveredUseCase,
+    required this.updateMessageReceiptUseCase,
+    required this.getPendingMessagesUseCase,
+    required this.savePendingMessageUseCase,
+    required this.markPendingMessageFailedUseCase,
+    required this.deletePendingMessageUseCase,
   }) : super(
          ChatStates.initial(
            conversationId: conversationId,
@@ -58,7 +70,11 @@ class ChatCubit extends Cubit<ChatStates> {
       setTypingUseCase: setTypingUseCase,
       getOlderMessagesUseCase: getOlderMessagesUseCase,
       sendMessageUseCase: sendMessageUseCase,
-      markMessageDeliveredUseCase: markMessageDeliveredUseCase,
+      updateMessageReceiptUseCase: updateMessageReceiptUseCase,
+      getPendingMessagesUseCase: getPendingMessagesUseCase,
+      savePendingMessageUseCase: savePendingMessageUseCase,
+      markPendingMessageFailedUseCase: markPendingMessageFailedUseCase,
+      deletePendingMessageUseCase: deletePendingMessageUseCase,
     );
   }
 
@@ -82,6 +98,11 @@ class ChatCubit extends Cubit<ChatStates> {
     required String content,
     MessageType type = MessageType.text,
   }) => chatHandler.sendMessage(content: content, type: type);
+
+  void retryMessage(MessageEntity message) => chatHandler.retryMessage(message);
+
+  void updateViewingLatest(bool isViewingLatest) =>
+      chatHandler.updateViewingLatest(isViewingLatest);
 
   void updateTyping(String value) => chatHandler.updateTyping(value);
 }

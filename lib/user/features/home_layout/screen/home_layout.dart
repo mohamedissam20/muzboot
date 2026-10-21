@@ -31,13 +31,7 @@ class HomeLayout extends StatelessWidget {
   Widget build(BuildContext navigationContext) {
     HomeLayoutCubit cubit = navigationContext.read<HomeLayoutCubit>();
 
-    final String location = GoRouterState.of(navigationContext).uri.toString();
-    int currentIndex;
-    if (location.startsWith(Routes.homeScreen)) {
-      currentIndex = 0;
-    } else {
-      currentIndex = 1;
-    }
+    final int currentIndex = navigationShell.currentIndex;
 
     return BlocSelector<HomeLayoutCubit, HomeLayoutStates, LoadingState>(
       selector: (HomeLayoutStates state) => state.loadingState,
@@ -338,7 +332,6 @@ class HomeLayout extends StatelessWidget {
                                         onTap: () async {
                                           switch (index) {
                                             case (0):
-                                              print("Payment Methods");
                                               break;
 
                                             case (1):
@@ -386,12 +379,6 @@ class HomeLayout extends StatelessWidget {
                                             case (2):
                                               navigationContext.push(
                                                 Routes.cartScreen,
-                                              );
-                                              break;
-
-                                            case (5):
-                                              navigationContext.push(
-                                                Routes.chatScreen,
                                               );
                                               break;
                                           }
@@ -711,6 +698,12 @@ class HomeLayout extends StatelessWidget {
                           ? Icon(Icons.favorite)
                           : Icon(Icons.favorite_outline),
                       label: "favorite",
+                    ),
+                    BottomNavigationBarItem(
+                      icon: currentIndex == 2
+                          ? Icon(Icons.chat)
+                          : Icon(Icons.chat_outlined),
+                      label: "Chats",
                     ),
                   ],
                 ),

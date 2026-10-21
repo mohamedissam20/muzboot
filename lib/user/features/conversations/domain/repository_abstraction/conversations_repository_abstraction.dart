@@ -53,15 +53,21 @@ abstract class ConversationsRepositoryAbstraction {
   Future<Either<Failure, bool>> setTyping({
     required String conversationId,
     required String userId,
-    required bool isTyping,
     required CancelToken cancelToken,
   });
 
-  Future<Either<Failure, bool>> markMessageDelivered({
+  Future<Either<Failure, bool>> updatePresence({
+    required String userId,
+    required CancelToken cancelToken,
+  });
+
+  Future<Either<Failure, bool>> updateMessageReceipt({
     required String viewerId,
     required String conversationId,
     required String senderId,
     required String messageId,
+    required bool markDeliveredAt,
+    required bool markSeen,
     required CancelToken cancelToken,
   });
 

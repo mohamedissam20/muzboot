@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/user/core/utils/color_manager.dart';
@@ -7,12 +8,18 @@ import 'package:shopping/user/features/conversations/domain/entities/conversatio
 class ConversationItemCard extends StatelessWidget {
   final String conversationId;
   final ConversationSummaryEntity? summary;
+  final String? otherUserName;
+  final String? otherUserImage;
+  final bool isUserLoading;
   final VoidCallback onTap;
 
   const ConversationItemCard({
     super.key,
     required this.conversationId,
     this.summary,
+    this.otherUserName,
+    this.otherUserImage,
+    this.isUserLoading = false,
     required this.onTap,
   });
 
@@ -22,9 +29,14 @@ class ConversationItemCard extends StatelessWidget {
     final shortId = otherUserId == null
         ? null
         : (otherUserId.length > 8 ? otherUserId.substring(0, 8) : otherUserId);
-    final displayName = shortId == null
+    final displayName = otherUserName?.trim().isNotEmpty == true
+        ? otherUserName!.trim()
+        : shortId == null
         ? 'Chat #$conversationId'
+        : isUserLoading
+        ? 'Loading profile…'
         : 'User: $shortId';
+    final imageUrl = otherUserImage?.trim();
     final activityAt = summary?.lastActivityAt ?? 0;
     final timeStr = activityAt > 0
         ? _formatDateTime(DateTime.fromMillisecondsSinceEpoch(activityAt))
@@ -56,12 +68,27 @@ class ConversationItemCard extends StatelessWidget {
               backgroundColor: ColorManager.appMainColor(
                 context: context,
               ).withValues(alpha: 0.15),
-              child: Text(
-                displayName.isNotEmpty ? displayName[0].toUpperCase() : '?',
-                style: TextStyles.font18SemiBold(
-                  context: context,
-                ).copyWith(color: ColorManager.appMainColor(context: context)),
-              ),
+              child: imageUrl?.isNotEmpty == true
+                  ? ClipOval(
+                      child: CachedNetworkImage(
+                        imageUrl: imageUrl!,
+                        width: 52.r,
+                        height: 52.r,
+                        fit: BoxFit.cover,
+                        placeholder: (_, _) => _buildAvatarFallback(
+                          context,
+                          displayName,
+                          isLoading: isUserLoading,
+                        ),
+                        errorWidget: (_, _, _) =>
+                            _buildAvatarFallback(context, displayName),
+                      ),
+                    )
+                  : _buildAvatarFallback(
+                      context,
+                      displayName,
+                      isLoading: isUserLoading,
+                    ),
             ),
             SizedBox(width: 14.w),
             // Details
@@ -107,6 +134,24 @@ class ConversationItemCard extends StatelessWidget {
               ),
             ),
             SizedBox(width: 8.w),
+            if ((summary?.unreadCount ?? 0) > 0) ...[
+              Container(
+                constraints: BoxConstraints(minWidth: 20.r, minHeight: 20.r),
+                padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+                decoration: BoxDecoration(
+                  color: ColorManager.appMainColor(context: context),
+                  borderRadius: BorderRadius.circular(12.r),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  summary!.unreadCount > 99 ? '99+' : '${summary!.unreadCount}',
+                  style: TextStyles.font10Regular(
+                    context: context,
+                  ).copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+                ),
+              ),
+              SizedBox(width: 8.w),
+            ],
             Icon(
               Icons.chevron_right_rounded,
               color: ColorManager.themeReverseColor(
@@ -117,6 +162,30 @@ class ConversationItemCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildAvatarFallback(
+    BuildContext context,
+    String displayName, {
+    bool isLoading = false,
+  }) {
+    if (isLoading) {
+      return SizedBox(
+        width: 20.r,
+        height: 20.r,
+        child: CircularProgressIndicator(
+          strokeWidth: 2,
+          color: ColorManager.appMainColor(context: context),
+        ),
+      );
+    }
+
+    return Text(
+      displayName.isNotEmpty ? displayName[0].toUpperCase() : '?',
+      style: TextStyles.font18SemiBold(
+        context: context,
+      ).copyWith(color: ColorManager.appMainColor(context: context)),
     );
   }
 

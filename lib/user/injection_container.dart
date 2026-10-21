@@ -87,6 +87,11 @@ import 'package:shopping/user/features/cart/domain/use_cases/get_cart_products_u
 import 'package:shopping/user/features/cart/domain/use_cases/remove_item_from_cart_use_case.dart';
 import 'package:shopping/user/features/cart/presentation/controller/cart_cubit.dart';
 import 'package:shopping/user/features/conversations/data/data_source/conversations_remote_data_source_abstraction.dart';
+import 'package:shopping/user/features/conversations/data/data_source/pending_messages_local_data_source_abstraction.dart';
+import 'package:shopping/user/features/conversations/data/data_source/pending_messages_local_data_source_implementation.dart';
+import 'package:shopping/user/features/conversations/data/local/chat_database.dart';
+import 'package:shopping/user/features/conversations/data/repository_implementation/pending_messages_repository_implementation.dart';
+import 'package:shopping/user/features/conversations/domain/repository_abstraction/pending_messages_repository_abstraction.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/listen_conversations_use_case.dart';
 import 'package:shopping/user/features/edit_profile/data/data_source/edit_profile_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/edit_profile/data/data_source/edit_profile_remote_data_source_implementation.dart';
@@ -134,11 +139,16 @@ import 'features/conversations/domain/use_cases/listen_messages_use_case.dart';
 import 'features/conversations/domain/use_cases/get_older_conversations_use_case.dart';
 import 'features/conversations/domain/use_cases/get_older_massages_use_case.dart';
 import 'features/conversations/domain/use_cases/send_message_use_case.dart';
-import 'features/conversations/domain/use_cases/mark_message_delivered_use_case.dart';
+import 'features/conversations/domain/use_cases/update_message_receipt_use_case.dart';
 import 'features/conversations/domain/use_cases/get_conversation_summary_use_case.dart';
 import 'features/conversations/domain/use_cases/listen_typing_use_case.dart';
 import 'features/conversations/domain/use_cases/listen_presence_use_case.dart';
 import 'features/conversations/domain/use_cases/set_typing_use_case.dart';
+import 'features/conversations/domain/use_cases/update_presence_use_case.dart';
+import 'features/conversations/domain/use_cases/get_pending_messages_use_case.dart';
+import 'features/conversations/domain/use_cases/save_pending_message_use_case.dart';
+import 'features/conversations/domain/use_cases/mark_pending_message_failed_use_case.dart';
+import 'features/conversations/domain/use_cases/delete_pending_message_use_case.dart';
 import 'features/conversations/presentation/controller/chat_cubit.dart';
 import 'features/google_maps/data/data_source/google_maps_remote_data_source_abstraction.dart';
 import 'features/google_maps/data/data_source/google_maps_remote_data_source_implementation.dart';
@@ -165,7 +175,6 @@ import 'features/brand_items/data/data_source/brand_items_remote_data_source_imp
 import 'features/brand_items/data/repository_implementation/brand_items_repository_implementation.dart';
 import 'features/brand_items/domain/use_cases/get_category_products_use_case.dart';
 import 'features/conversations/data/data_source/conversations_remote_data_source_implementation.dart';
-import 'features/conversations/data/services/user_presence_manager.dart';
 import 'features/conversations/data/repository_implementation/conversations_repository_implementation.dart';
 import 'features/conversations/domain/repository_abstraction/conversations_repository_abstraction.dart';
 import 'features/conversations/presentation/controller/conversations_cubit.dart';
@@ -420,6 +429,7 @@ Future<void> init() async {
     return AppCubit(
       likeUseCase: sl<LikeUseCase>(),
       unlikeUseCase: sl<UnlikeUseCase>(),
+      updatePresenceUseCase: sl<UpdatePresenceUseCase>(),
       initialIsDarkTheme: initialIsDarkTheme!,
       initialIsPhoneWidth: initialIsPhoneWidth,
     );
@@ -813,7 +823,6 @@ Future<void> init() async {
       refreshTokenUseCase: sl<RefreshTokenUseCase>(),
       getUserUseCase: sl<GetUserUseCase>(),
       getLikesUseCase: sl<GetLikesUseCase>(),
-      presenceManager: sl<UserPresenceManager>(),
     ),
   );
 
@@ -823,6 +832,7 @@ Future<void> init() async {
     () => ConversationsCubit(
       listenConversationsUseCase: sl<ListenConversationsUseCase>(),
       getOlderConversationsUseCase: sl<GetOlderConversationsUseCase>(),
+      getUserUseCase: sl<GetUserUseCase>(),
     ),
   );
 
@@ -839,7 +849,11 @@ Future<void> init() async {
       setTypingUseCase: sl<SetTypingUseCase>(),
       getOlderMessagesUseCase: sl<GetOlderMessagesUseCase>(),
       sendMessageUseCase: sl<SendMessageUseCase>(),
-      markMessageDeliveredUseCase: sl<MarkMessageDeliveredUseCase>(),
+      updateMessageReceiptUseCase: sl<UpdateMessageReceiptUseCase>(),
+      getPendingMessagesUseCase: sl<GetPendingMessagesUseCase>(),
+      savePendingMessageUseCase: sl<SavePendingMessageUseCase>(),
+      markPendingMessageFailedUseCase: sl<MarkPendingMessageFailedUseCase>(),
+      deletePendingMessageUseCase: sl<DeletePendingMessageUseCase>(),
     ),
   );
 
@@ -872,6 +886,12 @@ Future<void> init() async {
         SetTypingUseCase(repository: sl<ConversationsRepositoryAbstraction>()),
   );
 
+  sl.registerLazySingleton<UpdatePresenceUseCase>(
+    () => UpdatePresenceUseCase(
+      repository: sl<ConversationsRepositoryAbstraction>(),
+    ),
+  );
+
   sl.registerLazySingleton<GetOlderConversationsUseCase>(
     () => GetOlderConversationsUseCase(
       repositoryAbstraction: sl<ConversationsRepositoryAbstraction>(),
@@ -890,11 +910,43 @@ Future<void> init() async {
     ),
   );
 
-  sl.registerLazySingleton<MarkMessageDeliveredUseCase>(
-    () => MarkMessageDeliveredUseCase(
-      repositoryAbstraction: sl<ConversationsRepositoryAbstraction>(),
+  sl.registerLazySingleton<UpdateMessageReceiptUseCase>(
+    () => UpdateMessageReceiptUseCase(
+      repository: sl<ConversationsRepositoryAbstraction>(),
     ),
   );
+
+  sl.registerLazySingleton<GetPendingMessagesUseCase>(
+    () => GetPendingMessagesUseCase(
+      repository: sl<PendingMessagesRepositoryAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<SavePendingMessageUseCase>(
+    () => SavePendingMessageUseCase(
+      repository: sl<PendingMessagesRepositoryAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<MarkPendingMessageFailedUseCase>(
+    () => MarkPendingMessageFailedUseCase(
+      repository: sl<PendingMessagesRepositoryAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<DeletePendingMessageUseCase>(
+    () => DeletePendingMessageUseCase(
+      repository: sl<PendingMessagesRepositoryAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<PendingMessagesRepositoryAbstraction>(
+    () => PendingMessagesRepositoryImplementation(
+      localDataSource: sl<PendingMessagesLocalDataSourceAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<PendingMessagesLocalDataSourceAbstraction>(
+    () => PendingMessagesLocalDataSourceImplementation(
+      chatDatabase: sl<ChatDatabase>(),
+    ),
+  );
+  sl.registerLazySingleton<ChatDatabase>(() => ChatDatabase());
 
   sl.registerLazySingleton<GetConversationSummaryUseCase>(
     () => GetConversationSummaryUseCase(
@@ -911,10 +963,6 @@ Future<void> init() async {
   sl.registerLazySingleton<ConversationsRemoteDataSourceAbstraction>(
     () =>
         ConversationsRemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
-  );
-
-  sl.registerLazySingleton<UserPresenceManager>(
-    () => UserPresenceManager(dioHelper: sl<DioHelper>()),
   );
 
   /// Core

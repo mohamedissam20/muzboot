@@ -104,10 +104,26 @@ class ConversationsRemoteDataSourceImplementation
   }
 
   @override
+  Future<Either<Failure, Response<dynamic>>> getMessage({
+    required String messageOwnerId,
+    required String conversationId,
+    required String senderId,
+    required String messageId,
+    required CancelToken cancelToken,
+  }) {
+    return dioHelper.get(
+      url:
+          '$_baseUrl/chats/userChats/$messageOwnerId/$conversationId/messages/$senderId/$messageId.json',
+      accessToken: NoAccessToken(),
+      cancelToken: cancelToken,
+    );
+  }
+
+  @override
   Future<Either<Failure, Response<dynamic>>> getOlderConversations({
     required String userId,
     required ChatPaginationCursor cursor,
-    int pageSize = defaultPageSize,
+    required int pageSize,
     required CancelToken cancelToken,
   }) {
     return dioHelper.get(
@@ -129,7 +145,7 @@ class ConversationsRemoteDataSourceImplementation
     required String senderId,
     required String orderBy,
     ChatPaginationCursor? cursor,
-    int pageSize = defaultPageSize,
+    required int pageSize,
     required CancelToken cancelToken,
   }) {
     final queryParameters = <String, dynamic>{
@@ -150,78 +166,27 @@ class ConversationsRemoteDataSourceImplementation
   }
 
   @override
-  Future<Either<Failure, Response<dynamic>>> sendMessage({
-    required String conversationId,
-    required String senderId,
-    required String recipientId,
-    required String messageId,
-    required Map<String, dynamic> messageData,
+  Future<Either<Failure, Response<dynamic>>> patchChatData({
+    required Map<String, dynamic> data,
     required CancelToken cancelToken,
   }) {
-    final timestamp = {'.sv': 'timestamp'};
-    final lastMessage = {
-      'content': messageData['content'],
-      'senderId': senderId,
-      'createdAt': timestamp,
-    };
-
-    // Store the message once in the recipient's inbox. The sender's client
-    // already adds it optimistically and can page its sent messages from this
-    // same recipient-owned path later.
-    final updates = <String, dynamic>{
-      'userChats/$recipientId/$conversationId/messages/$senderId/$messageId':
-          messageData,
-      'conversationsByUser/$senderId/$conversationId/lastActivityAt': timestamp,
-      'conversationsByUser/$senderId/$conversationId/otherUserId': recipientId,
-      'conversationsByUser/$senderId/$conversationId/lastMessage': lastMessage,
-      'conversationsByUser/$recipientId/$conversationId/lastActivityAt':
-          timestamp,
-      'conversationsByUser/$recipientId/$conversationId/otherUserId': senderId,
-      'conversationsByUser/$recipientId/$conversationId/lastMessage':
-          lastMessage,
-      'conversationsByUser/$recipientId/$conversationId/unreadCount': {
-        '.sv': {'increment': 1},
-      },
-    };
-
     return dioHelper.patch(
       url: '$_baseUrl/chats.json',
-      data: updates,
+      data: data,
       accessToken: NoAccessToken(),
       cancelToken: cancelToken,
     );
   }
 
   @override
-  Future<Either<Failure, Response<dynamic>>> markMessageDelivered({
-    required String viewerId,
-    required String conversationId,
-    required String senderId,
-    required String messageId,
-    required CancelToken cancelToken,
-  }) {
-    final timestamp = {'.sv': 'timestamp'};
-    return dioHelper.patch(
-      url: '$_baseUrl/chats.json',
-      data: {
-        'userChats/$viewerId/$conversationId/messages/$senderId/$messageId/deliveredAt':
-            timestamp,
-      },
-      accessToken: NoAccessToken(),
-      cancelToken: cancelToken,
-    );
-  }
-
-  @override
-  Future<Either<Failure, Response<dynamic>>> setTyping({
-    required String conversationId,
-    required String userId,
-    required bool isTyping,
+  Future<Either<Failure, Response<dynamic>>> putChatData({
+    required String path,
+    required Object data,
     required CancelToken cancelToken,
   }) {
     return dioHelper.put(
-      url: '$_baseUrl/chats/conversations/$conversationId/typing/$userId.json',
-      data: isTyping,
+      url: '$_baseUrl/$path.json',
+      data: data,
       accessToken: NoAccessToken(),
       options: Options(
         headers: {HttpHeaders.contentTypeHeader: 'application/json'},

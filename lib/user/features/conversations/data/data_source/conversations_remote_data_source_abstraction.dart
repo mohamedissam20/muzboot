@@ -32,6 +32,14 @@ abstract class ConversationsRemoteDataSourceAbstraction {
     required CancelToken cancelToken,
   });
 
+  Future<Either<Failure, Response<dynamic>>> getMessage({
+    required String messageOwnerId,
+    required String conversationId,
+    required String senderId,
+    required String messageId,
+    required CancelToken cancelToken,
+  });
+
   Future<Either<Failure, Response<dynamic>>> getOlderConversations({
     required String userId,
     required ChatPaginationCursor cursor,
@@ -49,27 +57,14 @@ abstract class ConversationsRemoteDataSourceAbstraction {
     required CancelToken cancelToken,
   });
 
-  Future<Either<Failure, Response<dynamic>>> sendMessage({
-    required String conversationId,
-    required String senderId,
-    required String recipientId,
-    required String messageId,
-    required Map<String, dynamic> messageData,
+  Future<Either<Failure, Response<dynamic>>> patchChatData({
+    required Map<String, dynamic> data,
     required CancelToken cancelToken,
   });
 
-  Future<Either<Failure, Response<dynamic>>> markMessageDelivered({
-    required String viewerId,
-    required String conversationId,
-    required String senderId,
-    required String messageId,
-    required CancelToken cancelToken,
-  });
-
-  Future<Either<Failure, Response<dynamic>>> setTyping({
-    required String conversationId,
-    required String userId,
-    required bool isTyping,
+  Future<Either<Failure, Response<dynamic>>> putChatData({
+    required String path,
+    required Object data,
     required CancelToken cancelToken,
   });
 }
