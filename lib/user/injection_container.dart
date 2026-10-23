@@ -87,11 +87,6 @@ import 'package:shopping/user/features/cart/domain/use_cases/get_cart_products_u
 import 'package:shopping/user/features/cart/domain/use_cases/remove_item_from_cart_use_case.dart';
 import 'package:shopping/user/features/cart/presentation/controller/cart_cubit.dart';
 import 'package:shopping/user/features/conversations/data/data_source/conversations_remote_data_source_abstraction.dart';
-import 'package:shopping/user/features/conversations/data/data_source/pending_messages_local_data_source_abstraction.dart';
-import 'package:shopping/user/features/conversations/data/data_source/pending_messages_local_data_source_implementation.dart';
-import 'package:shopping/user/features/conversations/data/local/chat_database.dart';
-import 'package:shopping/user/features/conversations/data/repository_implementation/pending_messages_repository_implementation.dart';
-import 'package:shopping/user/features/conversations/domain/repository_abstraction/pending_messages_repository_abstraction.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/listen_conversations_use_case.dart';
 import 'package:shopping/user/features/edit_profile/data/data_source/edit_profile_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/edit_profile/data/data_source/edit_profile_remote_data_source_implementation.dart';
@@ -145,10 +140,6 @@ import 'features/conversations/domain/use_cases/listen_typing_use_case.dart';
 import 'features/conversations/domain/use_cases/listen_presence_use_case.dart';
 import 'features/conversations/domain/use_cases/set_typing_use_case.dart';
 import 'features/conversations/domain/use_cases/update_presence_use_case.dart';
-import 'features/conversations/domain/use_cases/get_pending_messages_use_case.dart';
-import 'features/conversations/domain/use_cases/save_pending_message_use_case.dart';
-import 'features/conversations/domain/use_cases/mark_pending_message_failed_use_case.dart';
-import 'features/conversations/domain/use_cases/delete_pending_message_use_case.dart';
 import 'features/conversations/presentation/controller/chat_cubit.dart';
 import 'features/google_maps/data/data_source/google_maps_remote_data_source_abstraction.dart';
 import 'features/google_maps/data/data_source/google_maps_remote_data_source_implementation.dart';
@@ -850,10 +841,6 @@ Future<void> init() async {
       getOlderMessagesUseCase: sl<GetOlderMessagesUseCase>(),
       sendMessageUseCase: sl<SendMessageUseCase>(),
       updateMessageReceiptUseCase: sl<UpdateMessageReceiptUseCase>(),
-      getPendingMessagesUseCase: sl<GetPendingMessagesUseCase>(),
-      savePendingMessageUseCase: sl<SavePendingMessageUseCase>(),
-      markPendingMessageFailedUseCase: sl<MarkPendingMessageFailedUseCase>(),
-      deletePendingMessageUseCase: sl<DeletePendingMessageUseCase>(),
     ),
   );
 
@@ -915,38 +902,6 @@ Future<void> init() async {
       repository: sl<ConversationsRepositoryAbstraction>(),
     ),
   );
-
-  sl.registerLazySingleton<GetPendingMessagesUseCase>(
-    () => GetPendingMessagesUseCase(
-      repository: sl<PendingMessagesRepositoryAbstraction>(),
-    ),
-  );
-  sl.registerLazySingleton<SavePendingMessageUseCase>(
-    () => SavePendingMessageUseCase(
-      repository: sl<PendingMessagesRepositoryAbstraction>(),
-    ),
-  );
-  sl.registerLazySingleton<MarkPendingMessageFailedUseCase>(
-    () => MarkPendingMessageFailedUseCase(
-      repository: sl<PendingMessagesRepositoryAbstraction>(),
-    ),
-  );
-  sl.registerLazySingleton<DeletePendingMessageUseCase>(
-    () => DeletePendingMessageUseCase(
-      repository: sl<PendingMessagesRepositoryAbstraction>(),
-    ),
-  );
-  sl.registerLazySingleton<PendingMessagesRepositoryAbstraction>(
-    () => PendingMessagesRepositoryImplementation(
-      localDataSource: sl<PendingMessagesLocalDataSourceAbstraction>(),
-    ),
-  );
-  sl.registerLazySingleton<PendingMessagesLocalDataSourceAbstraction>(
-    () => PendingMessagesLocalDataSourceImplementation(
-      chatDatabase: sl<ChatDatabase>(),
-    ),
-  );
-  sl.registerLazySingleton<ChatDatabase>(() => ChatDatabase());
 
   sl.registerLazySingleton<GetConversationSummaryUseCase>(
     () => GetConversationSummaryUseCase(

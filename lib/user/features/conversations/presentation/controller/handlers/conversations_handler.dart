@@ -34,8 +34,8 @@ class ConversationsHandler {
   Future<void> start() async {
     if (_cubit.isClosed) return;
 
-    _failedParticipantIds.clear();
-    _ensureParticipantProfiles(_cubit.state.summariesById.values);
+    _listenCancelToken?.cancel();
+    await _subscription?.cancel();
 
     final userId = AppConstants.user?.id;
     if (userId == null || userId.isEmpty) {
@@ -47,34 +47,33 @@ class ConversationsHandler {
       return;
     }
 
+    _failedParticipantIds.clear();
+    _ensureParticipantProfiles(_cubit.state.summariesById.values);
+
     _cubit.emit(_cubit.state.copyWith(loadingState: Loading()));
 
-    await _subscription?.cancel();
-    _listenCancelToken?.cancel();
-    _listenCancelToken = CancelToken();
+    final cancelToken = CancelToken();
+    _listenCancelToken = cancelToken;
 
     final result = await listenConversationsUseCase.call(
       userId: userId,
-      cancelToken: _listenCancelToken!,
+      cancelToken: cancelToken,
     );
 
     if (_cubit.isClosed) return;
 
     result.fold(
       (failure) {
-        if (_cubit.isClosed) return;
         _cubit.emit(
           _cubit.state.copyWith(loadingState: FailureLoading(failure.message)),
         );
       },
       (stream) {
-        if (_cubit.isClosed) return;
         _subscription = stream.listen(
           (eitherSnapshot) {
             if (_cubit.isClosed) return;
             eitherSnapshot.fold(
               (failure) {
-                if (_cubit.isClosed) return;
                 _cubit.emit(
                   _cubit.state.copyWith(
                     loadingState: FailureLoading(failure.message),
@@ -82,7 +81,6 @@ class ConversationsHandler {
                 );
               },
               (snapshot) {
-                if (_cubit.isClosed) return;
                 _handleConversationsSnapshot(snapshot);
               },
             );
@@ -101,8 +99,6 @@ class ConversationsHandler {
   }
 
   void _handleConversationsSnapshot(Map<String, dynamic> snapshot) {
-    if (_cubit.isClosed) return;
-
     final snapshotSummaries = <String, ConversationSummaryEntity>{};
 
     for (final entry in snapshot.entries) {

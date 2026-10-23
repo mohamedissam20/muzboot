@@ -9,10 +9,6 @@ import 'package:shopping/user/features/conversations/domain/use_cases/listen_typ
 import 'package:shopping/user/features/conversations/domain/use_cases/set_typing_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/send_message_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/update_message_receipt_use_case.dart';
-import 'package:shopping/user/features/conversations/domain/use_cases/get_pending_messages_use_case.dart';
-import 'package:shopping/user/features/conversations/domain/use_cases/save_pending_message_use_case.dart';
-import 'package:shopping/user/features/conversations/domain/use_cases/mark_pending_message_failed_use_case.dart';
-import 'package:shopping/user/features/conversations/domain/use_cases/delete_pending_message_use_case.dart';
 import 'chat_states.dart';
 import 'handlers/chat_handler.dart';
 
@@ -30,10 +26,6 @@ class ChatCubit extends Cubit<ChatStates> {
   final GetOlderMessagesUseCase getOlderMessagesUseCase;
   final SendMessageUseCase sendMessageUseCase;
   final UpdateMessageReceiptUseCase updateMessageReceiptUseCase;
-  final GetPendingMessagesUseCase getPendingMessagesUseCase;
-  final SavePendingMessageUseCase savePendingMessageUseCase;
-  final MarkPendingMessageFailedUseCase markPendingMessageFailedUseCase;
-  final DeletePendingMessageUseCase deletePendingMessageUseCase;
 
   late final ChatHandler chatHandler;
 
@@ -50,10 +42,6 @@ class ChatCubit extends Cubit<ChatStates> {
     required this.getOlderMessagesUseCase,
     required this.sendMessageUseCase,
     required this.updateMessageReceiptUseCase,
-    required this.getPendingMessagesUseCase,
-    required this.savePendingMessageUseCase,
-    required this.markPendingMessageFailedUseCase,
-    required this.deletePendingMessageUseCase,
   }) : super(
          ChatStates.initial(
            conversationId: conversationId,
@@ -71,10 +59,6 @@ class ChatCubit extends Cubit<ChatStates> {
       getOlderMessagesUseCase: getOlderMessagesUseCase,
       sendMessageUseCase: sendMessageUseCase,
       updateMessageReceiptUseCase: updateMessageReceiptUseCase,
-      getPendingMessagesUseCase: getPendingMessagesUseCase,
-      savePendingMessageUseCase: savePendingMessageUseCase,
-      markPendingMessageFailedUseCase: markPendingMessageFailedUseCase,
-      deletePendingMessageUseCase: deletePendingMessageUseCase,
     );
   }
 

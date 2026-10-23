@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:uuid/uuid.dart';
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
@@ -15,10 +14,6 @@ import 'package:shopping/user/features/conversations/domain/use_cases/listen_mes
 import 'package:shopping/user/features/conversations/domain/use_cases/listen_presence_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/listen_typing_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/update_message_receipt_use_case.dart';
-import 'package:shopping/user/features/conversations/domain/use_cases/get_pending_messages_use_case.dart';
-import 'package:shopping/user/features/conversations/domain/use_cases/save_pending_message_use_case.dart';
-import 'package:shopping/user/features/conversations/domain/use_cases/mark_pending_message_failed_use_case.dart';
-import 'package:shopping/user/features/conversations/domain/use_cases/delete_pending_message_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/send_message_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/set_typing_use_case.dart';
 
@@ -31,7 +26,6 @@ class ChatHandler {
   static const Duration _typingHeartbeatInterval = Duration(seconds: 2);
   static const Duration _typingIdleDelay = Duration(seconds: 2);
   static const Duration _sendFailureDelay = Duration(seconds: 15);
-  static const Uuid _uuid = Uuid();
 
   final ChatCubit _cubit;
   final GetConversationSummaryUseCase getConversationSummaryUseCase;
@@ -42,10 +36,6 @@ class ChatHandler {
   final GetOlderMessagesUseCase getOlderMessagesUseCase;
   final SendMessageUseCase sendMessageUseCase;
   final UpdateMessageReceiptUseCase updateMessageReceiptUseCase;
-  final GetPendingMessagesUseCase getPendingMessagesUseCase;
-  final SavePendingMessageUseCase savePendingMessageUseCase;
-  final MarkPendingMessageFailedUseCase markPendingMessageFailedUseCase;
-  final DeletePendingMessageUseCase deletePendingMessageUseCase;
 
   ChatHandler(
     this._cubit, {
@@ -57,10 +47,6 @@ class ChatHandler {
     required this.getOlderMessagesUseCase,
     required this.sendMessageUseCase,
     required this.updateMessageReceiptUseCase,
-    required this.getPendingMessagesUseCase,
-    required this.savePendingMessageUseCase,
-    required this.markPendingMessageFailedUseCase,
-    required this.deletePendingMessageUseCase,
   });
 
   CancelToken? _summaryCancelToken;
@@ -140,26 +126,6 @@ class ChatHandler {
         isSending: false,
       ),
     );
-
-    final pendingMessagesResult = await getPendingMessagesUseCase.call(
-      userId: currentUserId,
-      conversationId: _cubit.conversationId,
-    );
-    if (_cubit.isClosed) return;
-    pendingMessagesResult.fold(
-      (_) => showToast(
-        text: 'Could not restore saved unsent messages on this device.',
-        state: ToastStates.error,
-      ),
-      (pendingMessages) {
-        for (final message in pendingMessages) {
-          _loadedMessages[_cacheKey(message)] = message;
-        }
-      },
-    );
-    if (_loadedMessages.isNotEmpty) {
-      _emitMessages(loadingState: Loading());
-    }
 
     // Start status listeners while the conversation summary is being fetched.
     // The conversation list normally supplies otherUserId; the summary below
@@ -366,7 +332,6 @@ class ChatHandler {
         _sendFailureTimers.remove(key)?.cancel();
         _sendCancelTokens.remove(key)?.cancel();
         _sendAttemptByMessage.remove(key);
-        _removePendingMessage(serverMessage.id);
         hasUpdates = true;
       } catch (_) {
         // Ignore malformed status records without interrupting the stream.
@@ -760,7 +725,6 @@ class ChatHandler {
         final previousMessage = _loadedMessages[key];
         _loadedMessages[key] = message;
         if (senderId == _currentUserId) {
-          _removePendingMessage(message.id);
           if (previousMessage?.isPending == true ||
               previousMessage?.isFailed == true) {
             _sendFailureTimers.remove(key)?.cancel();
@@ -862,7 +826,7 @@ class ChatHandler {
     _lastOutgoingCreatedAtMs = createdAtMs;
     final createdAt = DateTime.fromMillisecondsSinceEpoch(createdAtMs);
     final optimisticMessage = MessageModel(
-      id: _uuid.v4(),
+      id: '$senderId-$createdAtMs',
       content: trimmed,
       type: type,
       senderId: senderId,
@@ -921,16 +885,7 @@ class ChatHandler {
     _sendCancelTokens[key] = cancelToken;
     _emitMessages(isSending: true, loadingState: SuccessfulLoading());
 
-    final savedLocally = await _savePendingMessage(pendingMessage);
     if (_cubit.isClosed || _sendAttemptByMessage[key] != attempt) return;
-
-    if (!savedLocally) {
-      showToast(
-        text:
-            'Could not save a local copy. If sending fails, keep this chat open to retry.',
-        state: ToastStates.error,
-      );
-    }
 
     _sendFailureTimers[key] = Timer(_sendFailureDelay, () {
       _markMessageSendFailed(key: key, attempt: attempt);
@@ -980,13 +935,6 @@ class ChatHandler {
       isPending: false,
       isFailed: true,
     );
-    unawaited(
-      markPendingMessageFailedUseCase.call(
-        userId: _currentUserId,
-        conversationId: _cubit.conversationId,
-        messageId: message.id,
-      ),
-    );
     _emitMessages(
       isSending: _sendCancelTokens.isNotEmpty,
       loadingState: SuccessfulLoading(),
@@ -1015,7 +963,6 @@ class ChatHandler {
       isPending: false,
       isFailed: false,
     );
-    _removePendingMessage(message.id);
     _emitMessages(
       isSending: _sendCancelTokens.isNotEmpty,
       loadingState: SuccessfulLoading(),
@@ -1039,29 +986,6 @@ class ChatHandler {
       isPending: isPending,
       isFailed: isFailed,
     ).toEntity();
-  }
-
-  Future<bool> _savePendingMessage(MessageEntity message) async {
-    try {
-      final result = await savePendingMessageUseCase.call(
-        userId: _currentUserId,
-        conversationId: _cubit.conversationId,
-        message: message,
-      );
-      return result.fold((_) => false, (_) => true);
-    } catch (_) {
-      return false;
-    }
-  }
-
-  void _removePendingMessage(String messageId) {
-    unawaited(
-      deletePendingMessageUseCase.call(
-        userId: _currentUserId,
-        conversationId: _cubit.conversationId,
-        messageId: messageId,
-      ),
-    );
   }
 
   void updateTyping(String value) {
