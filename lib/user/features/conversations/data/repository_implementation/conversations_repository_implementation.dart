@@ -210,6 +210,7 @@ class ConversationsRepositoryImplementation
     required String senderId,
     required String messageId,
     required bool markDeliveredAt,
+    required DateTime? deliveredAt,
     required bool markSeen,
     required CancelToken cancelToken,
   }) async {
@@ -217,7 +218,15 @@ class ConversationsRepositoryImplementation
         'userChats/$viewerId/$conversationId/messages/$senderId/$messageId';
     final updates = <String, dynamic>{};
     if (markDeliveredAt) {
-      updates['$messagePath/deliveredAt'] = _serverTimestamp;
+      if (deliveredAt == null) {
+        return Left(
+          FailureMapper.fromObject(
+            ArgumentError('deliveredAt is required when marking delivery.'),
+            StackTrace.current,
+          ),
+        );
+      }
+      updates['$messagePath/deliveredAt'] = deliveredAt.millisecondsSinceEpoch;
     }
     if (markSeen) {
       updates['$messagePath/isSeen'] = true;

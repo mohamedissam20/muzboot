@@ -11,6 +11,8 @@ import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/conversations/data/data_source/pending_messages_local_data_source.dart';
 import 'package:shopping/user/features/conversations/data/models/message_model.dart';
 import 'package:shopping/user/features/conversations/domain/entities/message_entity.dart';
+import 'package:shopping/user/features/conversations/domain/entities/local_message_timeline_clock.dart';
+import 'package:shopping/user/features/conversations/domain/entities/message_timeline_order.dart';
 import 'package:shopping/user/features/conversations/domain/entities/page_cursor.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/get_conversation_summary_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/get_newer_messages_use_case.dart';
@@ -90,6 +92,8 @@ class ChatHandler {
   final Map<String, CancelToken> sendCancelTokens = {};
   final Map<String, Timer> sendFailureTimers = {};
   final Map<String, MessageEntity> loadedMessages = {};
+  final LocalMessageTimelineClock localTimelineClock =
+      LocalMessageTimelineClock();
 
   // مؤشرات التصفح وعرض الرسائل
   int visibleCount = pageSize;
@@ -256,6 +260,16 @@ class ChatHandler {
     // تحميل أحدث 50 رسالة صادرة من المستخدم و 50 رسالة واردة من الطرف الآخر بالتوازي
     loadCancelToken = CancelToken();
     final loadToken = loadCancelToken!;
+    final pendingLoadFailure = await loadPendingMessages();
+    if (pendingLoadFailure != null) {
+      showToast(text: pendingLoadFailure, state: ToastStates.error);
+    }
+    if (cubit.isClosed ||
+        loadToken.isCancelled ||
+        currentRequestId != startRequestId) {
+      return;
+    }
+
     final results = await Future.wait([
       getOlderMessagesUseCase.call(
         messageOwnerId: resolvedPartnerId,
@@ -280,24 +294,16 @@ class ChatHandler {
     }
 
     String? loadFailure;
-    int? oldestOwnMessageTimestamp;
     results[0].fold((failure) => loadFailure ??= failure.message, (page) {
       mergePage(page, senderId: userId);
       ownCursor = page.nextCursor;
       hasMoreOwn = page.hasMore;
-      oldestOwnMessageTimestamp = _oldestCreatedAt(page);
     });
     results[1].fold((failure) => loadFailure ??= failure.message, (page) {
       mergePage(page, senderId: resolvedPartnerId);
       incomingCursor = page.nextCursor;
       hasMoreIncoming = page.hasMore;
     });
-    final pendingLoadFailure = await loadPendingMessages(
-      createdAtInclusive: oldestOwnMessageTimestamp,
-    );
-    if (pendingLoadFailure != null) {
-      showToast(text: pendingLoadFailure, state: ToastStates.error);
-    }
     if (cubit.isClosed ||
         loadToken.isCancelled ||
         currentRequestId != startRequestId) {
@@ -516,6 +522,13 @@ class ChatHandler {
         final key = cacheKey(message);
         final previousMessage = loadedMessages[key];
         final mergedMessage = mergeMessage(message, previousMessage);
+
+        if (mergedMessage.deliveredAt == null) {
+          // Request delivery receipt, but don't surface the message until the
+          // database echoes the recipient-device deliveredAt timestamp.
+          updateIncomingReceipt(mergedMessage);
+          continue;
+        }
 
         if (previousMessage == null) {
           newMessageCount++;
@@ -780,6 +793,11 @@ class ChatHandler {
     final actionKey = '$key/${markSeen ? 'seen' : 'delivered'}';
     if (receiptTokens.containsKey(actionKey)) return;
 
+    final markDeliveredAt = markSeen ? message.deliveredAt == null : true;
+    final deliveredAt = markDeliveredAt
+        ? DateTime.fromMillisecondsSinceEpoch(_nextLocalTimelineTimestamp())
+        : null;
+
     final token = CancelToken();
     receiptTokens[actionKey] = token;
 
@@ -794,7 +812,8 @@ class ChatHandler {
               conversationId: cubit.conversationId,
               senderId: senderId,
               messageId: message.id,
-              markDeliveredAt: markSeen ? message.deliveredAt == null : true,
+              markDeliveredAt: markDeliveredAt,
+              deliveredAt: deliveredAt,
               markSeen: markSeen,
               cancelToken: token,
             );
@@ -857,6 +876,9 @@ class ChatHandler {
     final cancelToken = CancelToken();
     olderCancelToken = cancelToken;
 
+    var failureMessage = await loadPendingMessages();
+    if (cubit.isClosed || cancelToken.isCancelled) return;
+
     final Future<Either<Failure, ChatPage>?> ownFuture =
         hasMoreOwn && ownCursor != null
         ? getOlderMessagesUseCase.call(
@@ -899,15 +921,12 @@ class ChatHandler {
 
     if (cubit.isClosed || cancelToken.isCancelled) return;
 
-    String? failureMessage;
-    int? oldestOwnMessageTimestamp;
     final ownResult = results[0];
     if (ownResult != null) {
       ownResult.fold((failure) => failureMessage = failure.message, (page) {
         mergePage(page, senderId: userId);
         ownCursor = page.nextCursor;
         hasMoreOwn = page.hasMore;
-        oldestOwnMessageTimestamp = _oldestCreatedAt(page);
       });
     }
 
@@ -922,12 +941,6 @@ class ChatHandler {
       });
     }
 
-    final pendingLoadFailure = await loadPendingMessages(
-      createdAtInclusive: oldestOwnMessageTimestamp,
-    );
-    if (pendingLoadFailure != null) {
-      failureMessage ??= pendingLoadFailure;
-    }
     if (cubit.isClosed || cancelToken.isCancelled) return;
 
     visibleCount += pageSize;
@@ -962,6 +975,14 @@ class ChatHandler {
         final key = cacheKey(message);
         final previousMessage = loadedMessages[key];
         final merged = mergeMessage(message, previousMessage);
+
+        if (senderId != currentUserId && merged.deliveredAt == null) {
+          // Catch-up can encounter records before their receipt is stored.
+          // Keep them out of the visible history until the incoming stream
+          // reports the deliveredAt update.
+          updateIncomingReceipt(merged);
+          continue;
+        }
 
         if (previousMessage == null && senderId != currentUserId) {
           addedCount++;
@@ -1039,22 +1060,6 @@ class ChatHandler {
     }
   }
 
-  int? _oldestCreatedAt(ChatPage page) {
-    int? oldest;
-    for (final item in page.items) {
-      final timestamp = item.data[MessageModel.createdAtEndPoint];
-      final milliseconds = timestamp is num
-          ? timestamp.toInt()
-          : timestamp is String
-          ? DateTime.tryParse(timestamp)?.millisecondsSinceEpoch
-          : null;
-      if (milliseconds != null && (oldest == null || milliseconds < oldest)) {
-        oldest = milliseconds;
-      }
-    }
-    return oldest;
-  }
-
   void discardPendingMessages(Iterable<String> messageIds) {
     final ids = messageIds.toSet().toList(growable: false);
     if (ids.isEmpty || currentUserId.isEmpty) return;
@@ -1083,10 +1088,21 @@ class ChatHandler {
   }
 
   int displayOrder(MessageEntity message) {
-    if (message.senderId == currentUserId) {
-      return message.createdAt.millisecondsSinceEpoch;
-    }
-    return (message.deliveredAt ?? message.submittedAt).millisecondsSinceEpoch;
+    return MessageTimelineOrder.timestampFor(message, currentUserId);
+  }
+
+  int _nextLocalTimelineTimestamp() {
+    final lowerBounds = loadedMessages.values.map((message) {
+      // Both timestamps are recorded on this device for this user's view:
+      // createdAt for outgoing messages, deliveredAt for incoming ones.
+      return message.senderId == currentUserId
+          ? message.createdAt.millisecondsSinceEpoch
+          : message.deliveredAt?.millisecondsSinceEpoch ?? 0;
+    });
+    return localTimelineClock.next(
+      now: DateTime.now(),
+      lowerBounds: lowerBounds,
+    );
   }
 
   /// دمج رسالة جديدة مع النسخة الموجودة في الذاكرة للحفاظ على أحدث الحالات
@@ -1162,20 +1178,7 @@ class ChatHandler {
 
     statusHandler.updateTyping('');
 
-    final nowMs = DateTime.now().millisecondsSinceEpoch;
-    final previousOutgoingMs = loadedMessages.values
-        .where((m) => m.senderId == senderId)
-        .fold<int?>(
-          null,
-          (latest, m) =>
-              latest == null || m.createdAt.millisecondsSinceEpoch > latest
-              ? m.createdAt.millisecondsSinceEpoch
-              : latest,
-        );
-
-    final createdAtMs = previousOutgoingMs == null
-        ? nowMs
-        : (nowMs > previousOutgoingMs ? nowMs : previousOutgoingMs + 1);
+    final createdAtMs = _nextLocalTimelineTimestamp();
     final createdAt = DateTime.fromMillisecondsSinceEpoch(createdAtMs);
 
     final optimisticMessage = MessageModel(

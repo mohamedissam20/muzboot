@@ -75,6 +75,7 @@ abstract class ConversationsRepositoryAbstraction {
     required String senderId,
     required String messageId,
     required bool markDeliveredAt,
+    required DateTime? deliveredAt,
     required bool markSeen,
     required CancelToken cancelToken,
   });

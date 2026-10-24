@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/features/conversations/data/data_source/conversations_remote_data_source_abstraction.dart';
+import 'package:shopping/user/features/conversations/data/models/message_model.dart';
 
 import '../../domain/entities/page_cursor.dart';
 
@@ -152,6 +153,10 @@ class ConversationsRemoteDataSourceImplementation
       'orderBy': '"$orderBy"',
       'limitToLast': '${pageSize + (cursor == null ? 1 : 2)}',
     };
+    if (orderBy == MessageModel.deliveredAtEndPoint) {
+      // Exclude records whose deliveredAt has not been written yet.
+      queryParameters['startAt'] = '1';
+    }
     if (cursor != null) {
       queryParameters['endAt'] = '${cursor.timestamp},"${cursor.key}"';
     }

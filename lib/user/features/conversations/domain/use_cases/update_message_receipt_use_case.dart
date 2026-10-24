@@ -14,6 +14,7 @@ class UpdateMessageReceiptUseCase {
     required String senderId,
     required String messageId,
     required bool markDeliveredAt,
+    required DateTime? deliveredAt,
     required bool markSeen,
     required CancelToken cancelToken,
   }) {
@@ -23,6 +24,7 @@ class UpdateMessageReceiptUseCase {
       senderId: senderId,
       messageId: messageId,
       markDeliveredAt: markDeliveredAt,
+      deliveredAt: deliveredAt,
       markSeen: markSeen,
       cancelToken: cancelToken,
     );
