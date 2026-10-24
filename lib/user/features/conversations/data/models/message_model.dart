@@ -24,13 +24,17 @@ class MessageModel extends MessageEntity {
   });
 
   factory MessageModel.fromJson(Map<String, dynamic> json) {
+    final createdAt = _parseDateTime(json[createdAtEndPoint]);
+
     return MessageModel(
       id: json[idEndPoint]?.toString() ?? '',
       deliveredAt: _parseNullableDateTime(json[deliveredAtEndPoint]),
       content: json[contentEndPoint]?.toString() ?? '',
       type: _parseMessageType(json[typeEndPoint]),
-      createdAt: _parseDateTime(json[createdAtEndPoint]),
-      submittedAt: _parseDateTime(json[submittedAtEndPoint]),
+      createdAt: createdAt,
+      // الرسائل القديمة قد لا تحتوي submittedAt.
+      submittedAt:
+          _parseNullableDateTime(json[submittedAtEndPoint]) ?? createdAt,
       senderId: json[senderIdEndPoint]?.toString() ?? '',
       isSeen: json[isSeenEndPoint] as bool? ?? false,
       isPending: false,

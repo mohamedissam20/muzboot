@@ -104,7 +104,7 @@ class _ChatInputBarState extends State<ChatInputBar> {
                 child: Center(
                   child: Icon(
                     Icons.send_rounded,
-                    color: Colors.white,
+                    color: ColorManager.themeSameColor(context: context),
                     size: 20.r,
                   ),
                 ),

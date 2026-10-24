@@ -8,7 +8,7 @@ import 'package:shopping/user/core/features/refresh_token/data/model/refresh_tok
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/secure_api_keys.dart';
 
-import '../../failures/auth_failures/auth_failures.dart';
+import '../../failures/bad_response/auth_failures/auth_failures.dart';
 import '../../utils/app_constants.dart';
 import '../../failures/failure_mapper.dart';
 import '../local/secure_storage_helper.dart';

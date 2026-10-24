@@ -50,6 +50,14 @@ abstract class ConversationsRepositoryAbstraction {
     required CancelToken cancelToken,
   });
 
+  Future<Either<Failure, ChatPage>> getNewerMessagesPage({
+    required String messageOwnerId,
+    required String conversationId,
+    required String senderId,
+    required ChatPaginationCursor cursor,
+    required CancelToken cancelToken,
+  });
+
   Future<Either<Failure, bool>> setTyping({
     required String conversationId,
     required String userId,

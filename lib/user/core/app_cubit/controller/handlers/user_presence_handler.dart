@@ -4,7 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/update_presence_use_case.dart';
 
 class UserPresenceHandler {
-  // Refresh before the 25-second stale-presence cutoff used by the chat UI.
+  // نرسل تحديثًا قبل انتهاء مهلة الاتصال البالغة 25 ثانية في واجهة المحادثة.
   static const Duration heartbeatInterval = Duration(seconds: 15);
   static const int _maxLastSeenRetries = 3;
 
@@ -90,7 +90,7 @@ class UserPresenceHandler {
         );
         succeeded = result.fold((_) => false, (updated) => updated);
       } catch (_) {
-        // A later retry or heartbeat can recover from transient failures.
+        // تعيد المحاولة التالية أو نبضة الاتصال إصلاح الفشل المؤقت.
       }
 
       if (succeeded || attempt == _maxLastSeenRetries) return;

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -28,7 +30,6 @@ class ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    final statusText = _statusText();
     final profileImageUrl = imageUrl?.trim();
     final statusColor = isOtherUserOnline || isOtherUserTyping
         ? Colors.green
@@ -88,16 +89,17 @@ class ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                       decoration: BoxDecoration(
                         color: isOtherUserOnline || isOtherUserTyping
                             ? Colors.green
-                            : Colors.grey,
+                            : ColorManager.grey(context: context),
                         shape: BoxShape.circle,
                       ),
                     ),
                     SizedBox(width: 6.w),
-                    Text(
-                      statusText,
-                      style: TextStyles.font10Regular(
-                        context: context,
-                      ).copyWith(color: statusColor),
+                    _PresenceStatusText(
+                      isOnline: isOtherUserOnline,
+                      isTyping: isOtherUserTyping,
+                      lastSeenAt: lastSeenAt,
+                      isPresenceConnected: isPresenceConnected,
+                      color: statusColor,
                     ),
                   ],
                 ),
@@ -109,14 +111,64 @@ class ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
     );
   }
 
+  Widget _buildAvatarFallback(BuildContext context) {
+    return Text(
+      title.isNotEmpty ? title[0].toUpperCase() : '?',
+      style: TextStyles.font14Bold(
+        context: context,
+      ).copyWith(color: ColorManager.appMainColor(context: context)),
+    );
+  }
+}
+
+class _PresenceStatusText extends StatefulWidget {
+  final bool isOnline;
+  final bool isTyping;
+  final int? lastSeenAt;
+  final bool isPresenceConnected;
+  final Color color;
+
+  const _PresenceStatusText({
+    required this.isOnline,
+    required this.isTyping,
+    required this.lastSeenAt,
+    required this.isPresenceConnected,
+    required this.color,
+  });
+
+  @override
+  State<_PresenceStatusText> createState() => _PresenceStatusTextState();
+}
+
+class _PresenceStatusTextState extends State<_PresenceStatusText> {
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(minutes: 1), (_) {
+      if (mounted && !widget.isOnline && !widget.isTyping) {
+        setState(() {});
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
   String _statusText() {
-    if (isOtherUserTyping) return 'Typing...';
-    if (isOtherUserOnline) return 'Online';
-    final timestamp = lastSeenAt;
+    if (widget.isTyping) return 'Typing...';
+    if (widget.isOnline) return 'Online';
+    final timestamp = widget.lastSeenAt;
     if (timestamp != null) {
       final lastSeen = DateTime.fromMillisecondsSinceEpoch(timestamp);
       final difference = DateTime.now().difference(lastSeen);
-      if (difference.inMinutes < 1) return 'Last seen just now';
+      if (difference.isNegative || difference.inMinutes < 1) {
+        return 'Last seen just now';
+      }
       if (difference.inHours < 1) {
         return 'Last seen ${difference.inMinutes}m ago';
       }
@@ -125,15 +177,16 @@ class ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
       }
       return 'Last seen ${lastSeen.day}/${lastSeen.month}';
     }
-    return isPresenceConnected ? 'Offline' : 'Connecting...';
+    return widget.isPresenceConnected ? 'Offline' : 'Connecting...';
   }
 
-  Widget _buildAvatarFallback(BuildContext context) {
+  @override
+  Widget build(BuildContext context) {
     return Text(
-      title.isNotEmpty ? title[0].toUpperCase() : '?',
-      style: TextStyles.font14Bold(
+      _statusText(),
+      style: TextStyles.font10Regular(
         context: context,
-      ).copyWith(color: ColorManager.appMainColor(context: context)),
+      ).copyWith(color: widget.color),
     );
   }
 }

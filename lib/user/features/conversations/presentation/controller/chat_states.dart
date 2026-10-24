@@ -2,12 +2,18 @@ import 'package:equatable/equatable.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/conversations/domain/entities/message_entity.dart';
 
+enum ChatConnectionStatus {
+  connected,
+  connecting,
+  disconnected,
+}
+
 class ChatStates extends Equatable {
   final LoadingState loadingState;
+  final ChatConnectionStatus connectionStatus;
   final String conversationId;
   final List<MessageEntity> messages;
   final bool isLoadingOlder;
-  final bool isSending;
   final String? otherUserName;
   final String? otherUserImage;
   final String? otherUserId;
@@ -18,10 +24,10 @@ class ChatStates extends Equatable {
 
   const ChatStates({
     required this.loadingState,
+    this.connectionStatus = ChatConnectionStatus.connecting,
     required this.conversationId,
     required this.messages,
     required this.isLoadingOlder,
-    required this.isSending,
     this.otherUserName,
     this.otherUserImage,
     this.otherUserId,
@@ -38,10 +44,10 @@ class ChatStates extends Equatable {
   }) {
     return ChatStates(
       loadingState: Loading(),
+      connectionStatus: ChatConnectionStatus.connecting,
       conversationId: conversationId,
       messages: const <MessageEntity>[],
       isLoadingOlder: false,
-      isSending: false,
       otherUserName: otherUserName,
       otherUserImage: otherUserImage,
       otherUserId: null,
@@ -50,10 +56,10 @@ class ChatStates extends Equatable {
 
   ChatStates copyWith({
     LoadingState? loadingState,
+    ChatConnectionStatus? connectionStatus,
     String? conversationId,
     List<MessageEntity>? messages,
     bool? isLoadingOlder,
-    bool? isSending,
     String? otherUserName,
     String? otherUserImage,
     String? otherUserId,
@@ -65,10 +71,10 @@ class ChatStates extends Equatable {
   }) {
     return ChatStates(
       loadingState: loadingState ?? this.loadingState,
+      connectionStatus: connectionStatus ?? this.connectionStatus,
       conversationId: conversationId ?? this.conversationId,
       messages: messages ?? this.messages,
       isLoadingOlder: isLoadingOlder ?? this.isLoadingOlder,
-      isSending: isSending ?? this.isSending,
       otherUserName: otherUserName ?? this.otherUserName,
       otherUserImage: otherUserImage ?? this.otherUserImage,
       otherUserId: otherUserId ?? this.otherUserId,
@@ -85,10 +91,10 @@ class ChatStates extends Equatable {
   @override
   List<Object?> get props => [
     loadingState,
+    connectionStatus,
     conversationId,
     messages,
     isLoadingOlder,
-    isSending,
     otherUserName,
     otherUserImage,
     otherUserId,

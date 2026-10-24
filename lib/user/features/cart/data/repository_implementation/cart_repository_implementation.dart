@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/custom_failures/custom_failures.dart';
+import 'package:shopping/user/core/failures/custom_failures/custom_failure_mapper.dart';
 import 'package:shopping/user/core/features/item/data/models/product_models/cart_product_model.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/cart_product_entity.dart';
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
@@ -12,14 +13,21 @@ import 'package:shopping/user/features/cart/domain/repository_abstraction/cart_r
 
 class CartRepositoryImplementation implements CartRepositoryAbstraction {
   final CartRemoteDataSourceAbstraction remoteDataSourceAbstraction;
-  final SharedRepositoryImplementationMethods sharedRepositoryImplementationMethods;
+  final SharedRepositoryImplementationMethods
+  sharedRepositoryImplementationMethods;
 
-  const CartRepositoryImplementation({required this.remoteDataSourceAbstraction, required this.sharedRepositoryImplementationMethods});
+  const CartRepositoryImplementation({
+    required this.remoteDataSourceAbstraction,
+    required this.sharedRepositoryImplementationMethods,
+  });
 
   @override
-  Future<Either<Failure, List>> getCartProducts({required String userId, required CancelToken cancelToken}) async {
-
-    final Either<Failure, Response> result = await remoteDataSourceAbstraction.getCartProducts(userId: userId, cancelToken: cancelToken);
+  Future<Either<Failure, List>> getCartProducts({
+    required String userId,
+    required CancelToken cancelToken,
+  }) async {
+    final Either<Failure, Response> result = await remoteDataSourceAbstraction
+        .getCartProducts(userId: userId, cancelToken: cancelToken);
 
     return result.fold(
       (failure) {
@@ -30,17 +38,33 @@ class CartRepositoryImplementation implements CartRepositoryAbstraction {
 
         List<CartProductEntity> rawCartItems = cartItems.map((cartItem) {
           final Map<String, dynamic> docFields = cartItem['fields'];
-          final Map<String, dynamic> normalMapValues = docFields.map((String k, v) => MapEntry(k.toString(), FirestoreMapper.fromFirestoreValue(v)));
+          final Map<String, dynamic> normalMapValues = docFields.map(
+            (String k, v) =>
+                MapEntry(k.toString(), FirestoreMapper.fromFirestoreValue(v)),
+          );
           return CartProductModel.fromJson(normalMapValues).toEntity();
         }).toList();
 
-        final List<Either<Failure, CartProductWithRealValues>> cartProductWithRealValuesOrFailureList = await Future.wait(
+        final List<Either<Failure, CartProductWithRealValues>>
+        cartProductWithRealValuesOrFailureList = await Future.wait(
           rawCartItems.map((cartItem) async {
-            final product = await sharedRepositoryImplementationMethods.fetchProduct(partition: cartItem.productAddressHeaders.productPartition, brand: cartItem.productAddressHeaders.productBrand, category: cartItem.productAddressHeaders.productCategory, productId: cartItem.productAddressHeaders.productId, cancelToken: cancelToken);
+            final product = await sharedRepositoryImplementationMethods
+                .fetchProduct(
+                  partition: cartItem.productAddressHeaders.productPartition,
+                  brand: cartItem.productAddressHeaders.productBrand,
+                  category: cartItem.productAddressHeaders.productCategory,
+                  productId: cartItem.productAddressHeaders.productId,
+                  cancelToken: cancelToken,
+                );
 
             return product.fold(
-                  (failure) => Left(FetchProductFailure(productId: cartItem.productAddressHeaders.productId)),
-                  (product) => Right(
+              (failure) => Left(
+                CustomFailureMapper.fromProductFetchFailure(
+                  productId: cartItem.productAddressHeaders.productId,
+                  rawError: failure,
+                ),
+              ),
+              (product) => Right(
                 CartProductWithRealValues(
                   cartProductEntity: CartProductEntity(
                     productAddressHeaders: cartItem.productAddressHeaders,
@@ -80,8 +104,17 @@ class CartRepositoryImplementation implements CartRepositoryAbstraction {
   }
 
   @override
-  Future<Either<Failure, Unit>> removeItemFromCart({required String userId, required String itemId, required CancelToken cancelToken}) async {
-    final Either<Failure, Response> result = await remoteDataSourceAbstraction.removeItemFromCart(userId: userId, itemId: itemId, cancelToken: cancelToken);
+  Future<Either<Failure, Unit>> removeItemFromCart({
+    required String userId,
+    required String itemId,
+    required CancelToken cancelToken,
+  }) async {
+    final Either<Failure, Response> result = await remoteDataSourceAbstraction
+        .removeItemFromCart(
+          userId: userId,
+          itemId: itemId,
+          cancelToken: cancelToken,
+        );
 
     return result.fold((failure) => Left(failure), (response) => Right(unit));
   }

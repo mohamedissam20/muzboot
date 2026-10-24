@@ -1,0 +1,22 @@
+{
+  "rules": {
+    "chats": {
+      "conversationsByUser": {
+        "$userId": {
+          ".indexOn": ["lastActivityAt"]
+        }
+      },
+      "userChats": {
+        "$userId": {
+          "$conversationId": {
+            "messages": {
+              "$senderId": {
+                ".indexOn": ["createdAt", "deliveredAt", "submittedAt"]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

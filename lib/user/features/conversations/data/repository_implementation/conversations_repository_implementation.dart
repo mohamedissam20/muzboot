@@ -36,9 +36,9 @@ class ConversationsRepositoryImplementation
   }) {
     return SseStreamingMethod.listen<Map<String, dynamic>>(
       cancelToken: cancelToken,
-      request: () => remoteDataSource.listenConversations(
+      request: (attemptToken) => remoteDataSource.listenConversations(
         userId: userId,
-        cancelToken: cancelToken,
+        cancelToken: attemptToken,
       ),
       mapper: FirebaseStreamingMapper.toSnapshots,
     );
@@ -54,11 +54,11 @@ class ConversationsRepositoryImplementation
   }) {
     return SseStreamingMethod.listen<Map<String, dynamic>>(
       cancelToken: cancelToken,
-      request: () => remoteDataSource.listenMessages(
+      request: (attemptToken) => remoteDataSource.listenMessages(
         viewerId: viewerId,
         conversationId: conversationId,
         senderId: senderId,
-        cancelToken: cancelToken,
+        cancelToken: attemptToken,
       ),
       mapper: FirebaseStreamingMapper.toSnapshots,
     );
@@ -72,9 +72,9 @@ class ConversationsRepositoryImplementation
   }) {
     return SseStreamingMethod.listen<Map<String, dynamic>>(
       cancelToken: cancelToken,
-      request: () => remoteDataSource.listenTyping(
+      request: (attemptToken) => remoteDataSource.listenTyping(
         conversationId: conversationId,
-        cancelToken: cancelToken,
+        cancelToken: attemptToken,
       ),
       mapper: FirebaseStreamingMapper.toSnapshots,
     );
@@ -85,9 +85,9 @@ class ConversationsRepositoryImplementation
   listenPresence({required String userId, required CancelToken cancelToken}) {
     return SseStreamingMethod.listen<Map<String, dynamic>>(
       cancelToken: cancelToken,
-      request: () => remoteDataSource.listenPresence(
+      request: (attemptToken) => remoteDataSource.listenPresence(
         userId: userId,
-        cancelToken: cancelToken,
+        cancelToken: attemptToken,
       ),
       mapper: FirebaseStreamingMapper.toSnapshots,
     );
@@ -157,6 +157,7 @@ class ConversationsRepositoryImplementation
     const supportedFields = {
       MessageModel.createdAtEndPoint,
       MessageModel.deliveredAtEndPoint,
+      MessageModel.submittedAtEndPoint,
     };
     if (!supportedFields.contains(orderBy)) {
       return _invalidOrderBy(orderBy);
@@ -171,6 +172,30 @@ class ConversationsRepositoryImplementation
         conversationId: conversationId,
         senderId: senderId,
         orderBy: orderBy,
+        cursor: cursor,
+        pageSize: _pageSize,
+        cancelToken: cancelToken,
+      ),
+    );
+  }
+
+  @override
+  Future<Either<Failure, ChatPage>> getNewerMessagesPage({
+    required String messageOwnerId,
+    required String conversationId,
+    required String senderId,
+    required ChatPaginationCursor cursor,
+    required CancelToken cancelToken,
+  }) {
+    return _loadPage(
+      cursor: cursor,
+      timestampField: MessageModel.submittedAtEndPoint,
+      pageSize: _pageSize,
+      newestFirst: false,
+      request: () => remoteDataSource.getNewerMessagesPage(
+        messageOwnerId: messageOwnerId,
+        conversationId: conversationId,
+        senderId: senderId,
         cursor: cursor,
         pageSize: _pageSize,
         cancelToken: cancelToken,
@@ -245,10 +270,24 @@ class ConversationsRepositoryImplementation
     required MessageEntity message,
     required CancelToken cancelToken,
   }) async {
-    if (senderId.isEmpty || recipientId.isEmpty || message.id.isEmpty) {
+    final identifiers = {
+      'conversationId': conversationId,
+      'senderId': senderId,
+      'recipientId': recipientId,
+      'messageId': message.id,
+    };
+    final invalidIdentifiers = identifiers.entries
+        .where((entry) => !_isValidFirebaseKey(entry.value))
+        .toList(growable: false);
+    if (invalidIdentifiers.isNotEmpty) {
+      final invalidIdentifier = invalidIdentifiers.first;
       return Left(
         FailureMapper.fromObject(
-          ArgumentError('Sender, recipient, and message IDs are required.'),
+          ArgumentError.value(
+            invalidIdentifier.value,
+            invalidIdentifier.key,
+            'A valid Firebase key is required.',
+          ),
           StackTrace.current,
         ),
       );
@@ -266,9 +305,7 @@ class ConversationsRepositoryImplementation
       );
     }
 
-    // A timed-out request may already have committed on Firebase. Reuse that
-    // canonical record so retrying cannot reset read receipts or increment the
-    // recipient's unread count a second time.
+    // يمنع إعادة المحاولة المتتابعة من تكرار آثار الإرسال إذا وصل الطلب السابق للخادم.
     final existingMessageResult = await remoteDataSource.getMessage(
       messageOwnerId: recipientId,
       conversationId: conversationId,
@@ -297,7 +334,24 @@ class ConversationsRepositoryImplementation
       final data = Map<String, dynamic>.from(existingData)
         ..[MessageModel.idEndPoint] = message.id
         ..putIfAbsent(MessageModel.senderIdEndPoint, () => senderId);
-      return Right(MessageModel.fromJson(data).toEntity());
+      final existingMessage = MessageModel.fromJson(data);
+      final hasSameContent =
+          existingMessage.content == message.content &&
+          existingMessage.type == message.type &&
+          existingMessage.createdAt == message.createdAt;
+      if (!hasSameContent) {
+        return Left(
+          FailureMapper.fromObject(
+            ArgumentError.value(
+              message.id,
+              'message.id',
+              'Already used by another message.',
+            ),
+            StackTrace.current,
+          ),
+        );
+      }
+      return Right(existingMessage.toEntity());
     }
 
     final messageModel = MessageModel.fromEntity(message);
@@ -306,7 +360,7 @@ class ConversationsRepositoryImplementation
     final lastMessage = {
       'content': messageModel.content,
       'senderId': senderId,
-      // Keep the summary's message time aligned with the stored message.
+      // نحافظ على تطابق وقت آخر رسالة في الملخص مع وقت الرسالة نفسها.
       'createdAt': messageModel.createdAt.millisecondsSinceEpoch,
     };
 
@@ -326,8 +380,7 @@ class ConversationsRepositoryImplementation
           _incrementUnreadCount,
     };
 
-    // The message has one canonical copy in the recipient's inbox. The
-    // sender displays its optimistic copy and pages it from that inbox too.
+    // نخزن نسخة واحدة عند المستلم، ويعرض المرسل نسخته المؤقتة ويحمل سجلها من المسار نفسه.
     final result = await remoteDataSource.patchChatData(
       data: updates,
       cancelToken: cancelToken,
@@ -354,6 +407,7 @@ class ConversationsRepositoryImplementation
     required ChatPaginationCursor? cursor,
     required String timestampField,
     required int pageSize,
+    bool newestFirst = true,
     required Future<Either<Failure, Response<dynamic>>> Function() request,
   }) async {
     try {
@@ -393,7 +447,7 @@ class ConversationsRepositoryImplementation
           final timestamp = rawTimestamp is num ? rawTimestamp.toInt() : 0;
           final key = entry.key.toString();
 
-          // Firebase's endAt query includes its cursor item.
+          // استعلام endAt يعيد عنصر المؤشر، لذلك نستبعده قبل تكوين الصفحة.
           if (cursor != null &&
               key == cursor.key &&
               timestamp == cursor.timestamp) {
@@ -405,12 +459,13 @@ class ConversationsRepositoryImplementation
           );
         }
 
-        // RTDB returns an object keyed by IDs; sort explicitly before paging.
+        // نرتب عناصر RTDB صراحةً قبل تكوين الصفحة.
         entries.sort((a, b) {
-          final timestampComparison = b.timestamp.compareTo(a.timestamp);
-          return timestampComparison != 0
+          final timestampComparison = a.timestamp.compareTo(b.timestamp);
+          final comparison = timestampComparison != 0
               ? timestampComparison
-              : b.id.compareTo(a.id);
+              : a.id.compareTo(b.id);
+          return newestFirst ? -comparison : comparison;
         });
 
         final hasMore = entries.length > pageSize;
@@ -445,6 +500,11 @@ class ConversationsRepositoryImplementation
         StackTrace.current,
       ),
     );
+  }
+
+  bool _isValidFirebaseKey(String value) {
+    return value.isNotEmpty &&
+        !RegExp(r'[.#$\[\]/\x00-\x1F\x7F]').hasMatch(value);
   }
 }
 

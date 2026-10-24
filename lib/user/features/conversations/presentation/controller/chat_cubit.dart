@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shopping/user/features/conversations/data/data_source/pending_messages_local_data_source.dart';
 import 'package:shopping/user/features/conversations/domain/entities/message_entity.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/get_older_massages_use_case.dart';
+import 'package:shopping/user/features/conversations/domain/use_cases/get_newer_messages_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/get_conversation_summary_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/listen_messages_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/listen_presence_use_case.dart';
@@ -18,15 +20,6 @@ class ChatCubit extends Cubit<ChatStates> {
   final String? otherUserName;
   final String? otherUserImage;
 
-  final ListenMessagesUseCase listenMessagesUseCase;
-  final GetConversationSummaryUseCase getConversationSummaryUseCase;
-  final ListenTypingUseCase listenTypingUseCase;
-  final ListenPresenceUseCase listenPresenceUseCase;
-  final SetTypingUseCase setTypingUseCase;
-  final GetOlderMessagesUseCase getOlderMessagesUseCase;
-  final SendMessageUseCase sendMessageUseCase;
-  final UpdateMessageReceiptUseCase updateMessageReceiptUseCase;
-
   late final ChatHandler chatHandler;
 
   ChatCubit({
@@ -34,14 +27,16 @@ class ChatCubit extends Cubit<ChatStates> {
     this.otherUserId,
     this.otherUserName,
     this.otherUserImage,
-    required this.listenMessagesUseCase,
-    required this.getConversationSummaryUseCase,
-    required this.listenTypingUseCase,
-    required this.listenPresenceUseCase,
-    required this.setTypingUseCase,
-    required this.getOlderMessagesUseCase,
-    required this.sendMessageUseCase,
-    required this.updateMessageReceiptUseCase,
+    required ListenMessagesUseCase listenMessagesUseCase,
+    required GetConversationSummaryUseCase getConversationSummaryUseCase,
+    required ListenTypingUseCase listenTypingUseCase,
+    required ListenPresenceUseCase listenPresenceUseCase,
+    required SetTypingUseCase setTypingUseCase,
+    required GetOlderMessagesUseCase getOlderMessagesUseCase,
+    required GetNewerMessagesUseCase getNewerMessagesUseCase,
+    required SendMessageUseCase sendMessageUseCase,
+    required UpdateMessageReceiptUseCase updateMessageReceiptUseCase,
+    required PendingMessagesLocalDataSource pendingMessagesLocalDataSource,
   }) : super(
          ChatStates.initial(
            conversationId: conversationId,
@@ -57,8 +52,10 @@ class ChatCubit extends Cubit<ChatStates> {
       listenPresenceUseCase: listenPresenceUseCase,
       setTypingUseCase: setTypingUseCase,
       getOlderMessagesUseCase: getOlderMessagesUseCase,
+      getNewerMessagesUseCase: getNewerMessagesUseCase,
       sendMessageUseCase: sendMessageUseCase,
       updateMessageReceiptUseCase: updateMessageReceiptUseCase,
+      pendingMessagesLocalDataSource: pendingMessagesLocalDataSource,
     );
   }
 
@@ -75,6 +72,8 @@ class ChatCubit extends Cubit<ChatStates> {
   }
 
   Future<void> start() => chatHandler.start();
+
+  Future<void> reconnect() => chatHandler.reconnect();
 
   Future<void> loadOlderMessages() => chatHandler.loadOlderMessages();
 

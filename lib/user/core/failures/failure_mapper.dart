@@ -5,12 +5,14 @@ import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/failures/cache_failures/cache_failures.dart';
+import 'package:shopping/user/core/failures/sqfLite_failures/sqflite_exceptions.dart';
+import 'package:shopping/user/core/failures/sqfLite_failures/sqflite_failure_mapper.dart';
 import 'error_mapper.dart';
 
 import 'cache_failures/cache_exceptions.dart';
+import 'cache_failures/cache_failure_mapper.dart';
 import 'format_failures/format_failure_mapper.dart';
-import 'location_failures/location_failures.dart';
+import 'location_failures/location_failure_mapper.dart';
 import 'network_failures/network_failure_mapper.dart';
 import 'permission_failures/permission_exceptions.dart';
 import 'permission_failures/permission_failure_mapper.dart';
@@ -25,7 +27,7 @@ class FailureMapper {
     }
 
     if (error is Error) {
-      return ErrorFailureMapper.fromDartError(error,st);
+      return ErrorFailureMapper.fromDartError(error, st);
     }
 
     return UnknownFailure(rawError: error, stackTrace: st);
@@ -37,18 +39,22 @@ class FailureMapper {
     }
 
     if (e is KeyNotFoundException) {
-      return CacheKeyNotFoundFailure(key: e.key,rawError: e, stackTrace: st);
+      return CacheFailureMapper.fromKeyNotFoundException(e, st);
     }
 
-    if(e is LocationServiceDisabledException){
-      return LocationServiceDisabledFailure(rawError: e, stackTrace: st);
+    if (e is DatabaseException) {
+      return SQFLiteFailureMapper.fromDatabaseException(e, st);
+    }
+
+    if (e is LocationServiceDisabledException) {
+      return LocationFailureMapper.fromLocationServiceDisabledException(e, st);
     }
 
     if (e is FormatException) {
       return FormatFailureMapper.fromFormatException(e, st);
     }
 
-    if(e is FileSystemException){
+    if (e is FileSystemException) {
       return FormatFailureMapper.fromFileSystemException(e, st);
     }
 
@@ -65,11 +71,19 @@ class FailureMapper {
     }
 
     if (e is PermissionBaseException) {
-      return PermissionFailureMapper.fromPermissionException(e,e.permissionType, st);
+      return PermissionFailureMapper.fromPermissionException(
+        e,
+        e.permissionType,
+        st,
+      );
     }
 
-    if(e is PermissionPermanentlyDeniedBaseException){
-      return PermissionFailureMapper.fromPermissionPermanentlyDeniedException(e,e.permissionType, st);
+    if (e is PermissionPermanentlyDeniedBaseException) {
+      return PermissionFailureMapper.fromPermissionPermanentlyDeniedException(
+        e,
+        e.permissionType,
+        st,
+      );
     }
 
     return UnknownFailure(rawError: e, stackTrace: st);

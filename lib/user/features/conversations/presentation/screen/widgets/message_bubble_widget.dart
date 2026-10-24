@@ -46,7 +46,9 @@ class MessageBubbleWidget extends StatelessWidget {
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
+                    color: ColorManager.themeReverseColor(
+                      context: context,
+                    ).withValues(alpha: 0.05),
                     blurRadius: 4.r,
                     offset: Offset(0, 1.h),
                   ),
@@ -61,7 +63,7 @@ class MessageBubbleWidget extends StatelessWidget {
                     message.content,
                     style: TextStyles.font14Regular(context: context).copyWith(
                       color: isMe
-                          ? Colors.white
+                          ? ColorManager.themeSameColor(context: context)
                           : ColorManager.themeReverseColor(context: context),
                     ),
                   ),
@@ -70,11 +72,17 @@ class MessageBubbleWidget extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        _formatTime(message.createdAt),
+                        _formatTime(
+                          isMe
+                              ? message.createdAt
+                              : (message.deliveredAt ?? message.submittedAt),
+                        ),
                         style: TextStyles.font10Regular(context: context)
                             .copyWith(
                               color: isMe
-                                  ? Colors.white.withValues(alpha: 0.7)
+                                  ? ColorManager.themeSameColor(
+                                      context: context,
+                                    ).withValues(alpha: 0.7)
                                   : ColorManager.themeReverseColor(
                                       context: context,
                                     ).withValues(alpha: 0.5),
@@ -102,7 +110,9 @@ class MessageBubbleWidget extends StatelessWidget {
         height: 12.r,
         child: CircularProgressIndicator(
           strokeWidth: 1.7.r,
-          color: Colors.white.withValues(alpha: 0.8),
+          color: ColorManager.themeSameColor(
+            context: context,
+          ).withValues(alpha: 0.8),
         ),
       );
     }
@@ -131,7 +141,9 @@ class MessageBubbleWidget extends StatelessWidget {
       size: 14.r,
       color: message.isSeen
           ? Colors.lightBlueAccent
-          : Colors.white.withValues(alpha: 0.7),
+          : ColorManager.themeSameColor(
+              context: context,
+            ).withValues(alpha: 0.7),
     );
   }
 

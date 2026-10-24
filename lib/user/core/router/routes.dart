@@ -558,7 +558,7 @@ class Routes {
                   pageBuilder: (context, state) => _page(
                     state: state,
                     child: BlocProvider(
-                      create: (_) => user_di.sl<ConversationsCubit>(),
+                      create: (_) => user_di.sl<ConversationsCubit>()..start(),
                       child: const ConversationsScreen(),
                     ),
                   ),

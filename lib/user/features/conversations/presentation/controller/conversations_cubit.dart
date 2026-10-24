@@ -7,16 +7,12 @@ import 'package:shopping/user/features/conversations/presentation/controller/con
 import 'handlers/conversations_handler.dart';
 
 class ConversationsCubit extends Cubit<ConversationsStates> {
-  final ListenConversationsUseCase listenConversationsUseCase;
-  final GetOlderConversationsUseCase getOlderConversationsUseCase;
-  final GetUserUseCase getUserUseCase;
-
   late final ConversationsHandler handler;
 
   ConversationsCubit({
-    required this.listenConversationsUseCase,
-    required this.getOlderConversationsUseCase,
-    required this.getUserUseCase,
+    required ListenConversationsUseCase listenConversationsUseCase,
+    required GetOlderConversationsUseCase getOlderConversationsUseCase,
+    required GetUserUseCase getUserUseCase,
   }) : super(ConversationsStates.initial()) {
     handler = ConversationsHandler(
       this,

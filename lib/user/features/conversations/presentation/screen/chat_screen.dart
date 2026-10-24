@@ -1,14 +1,19 @@
+import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/utils/color_manager.dart';
 import 'package:shopping/user/core/utils/text_styles.dart';
+import 'package:shopping/user/features/conversations/domain/entities/message_entity.dart';
 import 'package:shopping/user/features/conversations/presentation/controller/chat_cubit.dart';
 import 'package:shopping/user/features/conversations/presentation/controller/chat_states.dart';
 import 'widgets/chat_app_bar.dart';
+import 'widgets/chat_connection_banner.dart';
 import 'widgets/chat_input_bar.dart';
+import 'widgets/chat_jump_to_bottom_button.dart';
 import 'widgets/message_bubble_widget.dart';
+import 'widgets/typing_indicator_bubble.dart';
 
 class ChatScreen extends StatefulWidget {
   const ChatScreen({super.key});
@@ -22,6 +27,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   bool _hasPositionedAtLatestMessage = false;
   bool _showJumpToLatest = false;
   bool _paginationBlockedUntilScroll = false;
+  int _unreadCountWhileScrolledUp = 0;
+  int _lastKnownMessageCount = 0;
   int _messageCountBeforePagination = 0;
   double? _scrollExtentBeforePagination;
   double? _scrollPixelsBeforePagination;
@@ -61,8 +68,15 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       _paginationBlockedUntilScroll = false;
     }
 
-    if (_showJumpToLatest != shouldShowJumpButton && mounted) {
-      setState(() => _showJumpToLatest = shouldShowJumpButton);
+    if (!shouldShowJumpButton) {
+      if ((_showJumpToLatest || _unreadCountWhileScrolledUp > 0) && mounted) {
+        setState(() {
+          _showJumpToLatest = false;
+          _unreadCountWhileScrolledUp = 0;
+        });
+      }
+    } else if (!_showJumpToLatest && mounted) {
+      setState(() => _showJumpToLatest = true);
     }
 
     if (_hasPositionedAtLatestMessage &&
@@ -101,10 +115,18 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           .clamp(position.minScrollExtent, position.maxScrollExtent)
           .toDouble();
       position.jumpTo(target);
+      _lastKnownMessageCount = state.messages.length;
     });
   }
 
   void _scrollToBottom({bool initialPosition = false}) {
+    if (mounted && (_showJumpToLatest || _unreadCountWhileScrolledUp > 0)) {
+      setState(() {
+        _showJumpToLatest = false;
+        _unreadCountWhileScrolledUp = 0;
+      });
+    }
+
     if (initialPosition) {
       _positionAtLatestMessage();
       return;
@@ -140,6 +162,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       }
 
       _hasPositionedAtLatestMessage = true;
+      if (mounted) {
+        _lastKnownMessageCount =
+            context.read<ChatCubit>().state.messages.length;
+      }
     });
   }
 
@@ -155,10 +181,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final cubit = context.read<ChatCubit>();
 
-    return BlocConsumer<ChatCubit, ChatStates>(
+    return BlocListener<ChatCubit, ChatStates>(
       listenWhen: (previous, current) =>
           previous.messages.length != current.messages.length ||
           previous.isLoadingOlder != current.isLoadingOlder ||
+          previous.isOtherUserTyping != current.isOtherUserTyping ||
           (previous.messages.isNotEmpty &&
               current.messages.isNotEmpty &&
               previous.messages.last.id != current.messages.last.id),
@@ -168,96 +195,128 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           return;
         }
 
-        if (state.messages.isEmpty) return;
+        if (state.messages.isEmpty) {
+          _lastKnownMessageCount = 0;
+          return;
+        }
+
         if (!_hasPositionedAtLatestMessage) {
+          _lastKnownMessageCount = state.messages.length;
           _scrollToBottom(initialPosition: true);
           return;
         }
 
-        final isOwnMessage =
-            state.messages.last.senderId == (AppConstants.user?.id ?? '');
+        if (state.isOtherUserTyping) {
+          final isNearBottom =
+              _scrollController.hasClients &&
+              _scrollController.position.maxScrollExtent -
+                      _scrollController.position.pixels <=
+                  160;
+          if (isNearBottom) {
+            _scrollToBottom();
+          }
+        }
+
+        final currentUserId = AppConstants.user?.id ?? '';
+        final isOwnMessage = state.messages.last.senderId == currentUserId;
         final isNearLatest =
             _scrollController.hasClients &&
             _scrollController.position.maxScrollExtent -
                     _scrollController.position.pixels <=
                 160;
 
-        // Keep the reader's position when an incoming message arrives while
-        // they are browsing history. Always follow messages they send.
+        // نحافظ على موضع القراءة أثناء تصفح القديم، ونتبع رسائل المستخدم نفسه.
         if (isOwnMessage || isNearLatest) {
+          _lastKnownMessageCount = state.messages.length;
           _scrollToBottom();
-        } else if (!_showJumpToLatest && mounted) {
-          setState(() => _showJumpToLatest = true);
+        } else {
+          var newIncomingCount = 0;
+          if (state.messages.length > _lastKnownMessageCount &&
+              _lastKnownMessageCount > 0) {
+            for (var i = _lastKnownMessageCount; i < state.messages.length; i++) {
+              if (state.messages[i].senderId != currentUserId) {
+                newIncomingCount++;
+              }
+            }
+          } else if (state.messages.last.senderId != currentUserId) {
+            newIncomingCount = 1;
+          }
+
+          _lastKnownMessageCount = state.messages.length;
+
+          if (mounted) {
+            setState(() {
+              _showJumpToLatest = true;
+              _unreadCountWhileScrolledUp += newIncomingCount;
+            });
+          }
         }
       },
-      builder: (context, state) {
-        final otherUserId = state.otherUserId;
-        final shortOtherUserId = otherUserId == null
-            ? null
-            : (otherUserId.length > 8
-                  ? otherUserId.substring(0, 8)
-                  : otherUserId);
-        final title =
-            state.otherUserName ??
-            (shortOtherUserId == null
-                ? 'Chat #${cubit.conversationId}'
-                : 'User: $shortOtherUserId');
-
-        return Scaffold(
-          appBar: ChatAppBar(
-            title: title,
-            imageUrl: state.otherUserImage,
-            isOtherUserOnline: state.isOtherUserOnline,
-            isOtherUserTyping: state.isOtherUserTyping,
-            lastSeenAt: state.otherUserLastSeenAt,
-            isPresenceConnected: state.isPresenceStreamConnected,
-          ),
-          body: Column(
-            children: [
-              if (state.isLoadingOlder)
-                Padding(
+      child: Scaffold(
+        appBar: _ChatAppBar(conversationId: cubit.conversationId),
+        body: Column(
+          children: [
+            const ChatConnectionBanner(),
+            BlocSelector<ChatCubit, ChatStates, bool>(
+              selector: (state) => state.isLoadingOlder,
+              builder: (context, isLoadingOlder) {
+                if (!isLoadingOlder) return const SizedBox.shrink();
+                return Padding(
                   padding: EdgeInsets.symmetric(vertical: 8.h),
                   child: SizedBox(
                     height: 18.r,
                     width: 18.r,
                     child: const CircularProgressIndicator(strokeWidth: 2),
                   ),
-                ),
-              Expanded(
-                child: Stack(
-                  children: [
-                    _buildMessagesBody(context, state, cubit),
-                    if (_showJumpToLatest && state.messages.isNotEmpty)
-                      Positioned(
-                        right: 16.w,
-                        bottom: 12.h,
-                        child: FloatingActionButton.small(
-                          heroTag: 'chat-jump-to-latest',
-                          tooltip: 'Jump to latest message',
-                          onPressed: _scrollToBottom,
-                          child: const Icon(Icons.keyboard_arrow_down_rounded),
-                        ),
-                      ),
-                  ],
-                ),
+                );
+              },
+            ),
+            Expanded(
+              child: Stack(
+                children: [
+                  BlocSelector<ChatCubit, ChatStates, _ChatMessagesData>(
+                    selector: (state) => _ChatMessagesData(
+                      loadingState: state.loadingState,
+                      messages: state.messages,
+                    ),
+                    builder: (context, data) {
+                      return _buildMessagesBody(
+                        context,
+                        data.loadingState,
+                        data.messages,
+                        cubit,
+                      );
+                    },
+                  ),
+                  Positioned(
+                    right: 16.w,
+                    bottom: 12.h,
+                    child: ChatJumpToBottomButton(
+                      isVisible: _showJumpToLatest,
+                      unreadCount: _unreadCountWhileScrolledUp,
+                      onPressed: _scrollToBottom,
+                    ),
+                  ),
+                ],
               ),
-              ChatInputBar(
-                onSend: (text) => cubit.sendMessage(content: text),
-                onChanged: cubit.updateTyping,
-              ),
-            ],
-          ),
-        );
-      },
+            ),
+            ChatInputBar(
+              onSend: (text) => cubit.sendMessage(content: text),
+              onChanged: cubit.updateTyping,
+            ),
+          ],
+        ),
+      ),
     );
   }
 
   Widget _buildMessagesBody(
     BuildContext context,
-    ChatStates state,
+    LoadingState loadingState,
+    List<MessageEntity> messages,
     ChatCubit cubit,
   ) {
-    if (state.loadingState is Loading && state.messages.isEmpty) {
+    if (loadingState is Loading && messages.isEmpty) {
       return Center(
         child: SizedBox(
           width: 32.r,
@@ -270,15 +329,19 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       );
     }
 
-    if (state.loadingState is FailureLoading && state.messages.isEmpty) {
-      final msg = (state.loadingState as FailureLoading).message;
+    if (loadingState is FailureLoading && messages.isEmpty) {
+      final msg = loadingState.message;
       return Center(
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 24.w),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.error_outline_rounded, size: 48.r, color: Colors.red),
+              Icon(
+                Icons.error_outline_rounded,
+                size: 48.r,
+                color: ColorManager.error(context: context),
+              ),
               SizedBox(height: 12.h),
               Text(
                 msg,
@@ -300,25 +363,38 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       );
     }
 
-    if (state.messages.isEmpty) {
-      return Center(
-        child: Text(
-          'Say hello to start the conversation 👋',
-          style: TextStyles.font14Regular(context: context).copyWith(
-            color: ColorManager.themeReverseColor(
-              context: context,
-            ).withValues(alpha: 0.5),
+    if (messages.isEmpty) {
+      return Stack(
+        children: [
+          Center(
+            child: Text(
+              'Say hello to start the conversation 👋',
+              style: TextStyles.font14Regular(context: context).copyWith(
+                color: ColorManager.themeReverseColor(
+                  context: context,
+                ).withValues(alpha: 0.5),
+              ),
+            ),
           ),
-        ),
+          const Positioned(
+            left: 0,
+            right: 0,
+            bottom: 8,
+            child: TypingIndicatorBubble(),
+          ),
+        ],
       );
     }
 
     return ListView.builder(
       controller: _scrollController,
       padding: EdgeInsets.symmetric(vertical: 12.h),
-      itemCount: state.messages.length,
+      itemCount: messages.length + 1,
       itemBuilder: (context, index) {
-        final message = state.messages[index];
+        if (index == messages.length) {
+          return const TypingIndicatorBubble();
+        }
+        final message = messages[index];
         return MessageBubbleWidget(
           key: ValueKey('${message.senderId}/${message.id}'),
           message: message,
@@ -327,4 +403,93 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       },
     );
   }
+}
+
+class _ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
+  final String conversationId;
+
+  const _ChatAppBar({required this.conversationId});
+
+  @override
+  Size get preferredSize => Size.fromHeight(60.h);
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocSelector<ChatCubit, ChatStates, _ChatAppBarData>(
+      selector: (state) => _ChatAppBarData(
+        otherUserId: state.otherUserId,
+        otherUserName: state.otherUserName,
+        otherUserImage: state.otherUserImage,
+        isOtherUserOnline: state.isOtherUserOnline,
+        isOtherUserTyping: state.isOtherUserTyping,
+        otherUserLastSeenAt: state.otherUserLastSeenAt,
+        isPresenceStreamConnected: state.isPresenceStreamConnected,
+      ),
+      builder: (context, data) {
+        final otherUserId = data.otherUserId;
+        final shortOtherUserId = otherUserId == null
+            ? null
+            : (otherUserId.length > 8
+                ? otherUserId.substring(0, 8)
+                : otherUserId);
+        final title = data.otherUserName ??
+            (shortOtherUserId == null
+                ? 'Chat #$conversationId'
+                : 'User: $shortOtherUserId');
+
+        return ChatAppBar(
+          title: title,
+          imageUrl: data.otherUserImage,
+          isOtherUserOnline: data.isOtherUserOnline,
+          isOtherUserTyping: data.isOtherUserTyping,
+          lastSeenAt: data.otherUserLastSeenAt,
+          isPresenceConnected: data.isPresenceStreamConnected,
+        );
+      },
+    );
+  }
+}
+
+class _ChatAppBarData extends Equatable {
+  final String? otherUserId;
+  final String? otherUserName;
+  final String? otherUserImage;
+  final bool isOtherUserOnline;
+  final bool isOtherUserTyping;
+  final int? otherUserLastSeenAt;
+  final bool isPresenceStreamConnected;
+
+  const _ChatAppBarData({
+    this.otherUserId,
+    this.otherUserName,
+    this.otherUserImage,
+    required this.isOtherUserOnline,
+    required this.isOtherUserTyping,
+    this.otherUserLastSeenAt,
+    required this.isPresenceStreamConnected,
+  });
+
+  @override
+  List<Object?> get props => [
+    otherUserId,
+    otherUserName,
+    otherUserImage,
+    isOtherUserOnline,
+    isOtherUserTyping,
+    otherUserLastSeenAt,
+    isPresenceStreamConnected,
+  ];
+}
+
+class _ChatMessagesData extends Equatable {
+  final LoadingState loadingState;
+  final List<MessageEntity> messages;
+
+  const _ChatMessagesData({
+    required this.loadingState,
+    required this.messages,
+  });
+
+  @override
+  List<Object?> get props => [loadingState, messages];
 }

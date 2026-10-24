@@ -6,8 +6,7 @@ import 'package:shopping/user/core/utils/text_styles.dart';
 import 'package:shopping/user/features/conversations/domain/entities/conversation_summary_entity.dart';
 
 class ConversationItemCard extends StatelessWidget {
-  final String conversationId;
-  final ConversationSummaryEntity? summary;
+  final ConversationSummaryEntity summary;
   final String? otherUserName;
   final String? otherUserImage;
   final bool isUserLoading;
@@ -15,8 +14,7 @@ class ConversationItemCard extends StatelessWidget {
 
   const ConversationItemCard({
     super.key,
-    required this.conversationId,
-    this.summary,
+    required this.summary,
     this.otherUserName,
     this.otherUserImage,
     this.isUserLoading = false,
@@ -25,23 +23,24 @@ class ConversationItemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final otherUserId = summary?.otherUserId;
-    final shortId = otherUserId == null
-        ? null
-        : (otherUserId.length > 8 ? otherUserId.substring(0, 8) : otherUserId);
+    final otherUserId = summary.otherUserId;
+    final shortId = otherUserId.length > 8
+        ? otherUserId.substring(0, 8)
+        : otherUserId;
+    final fallbackName = shortId.isEmpty
+        ? 'Chat #${summary.id}'
+        : 'User: $shortId';
     final displayName = otherUserName?.trim().isNotEmpty == true
         ? otherUserName!.trim()
-        : shortId == null
-        ? 'Chat #$conversationId'
         : isUserLoading
         ? 'Loading profile…'
-        : 'User: $shortId';
+        : fallbackName;
     final imageUrl = otherUserImage?.trim();
-    final activityAt = summary?.lastActivityAt ?? 0;
+    final activityAt = summary.lastActivityAt;
     final timeStr = activityAt > 0
         ? _formatDateTime(DateTime.fromMillisecondsSinceEpoch(activityAt))
         : '';
-    final snippet = summary?.lastMessageContent ?? 'No messages yet';
+    final snippet = summary.lastMessageContent ?? 'No messages yet';
 
     return InkWell(
       onTap: onTap,
@@ -54,7 +53,9 @@ class ConversationItemCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(16.r),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
+              color: ColorManager.themeReverseColor(
+                context: context,
+              ).withValues(alpha: 0.04),
               blurRadius: 8.r,
               offset: Offset(0, 2.h),
             ),
@@ -62,7 +63,6 @@ class ConversationItemCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            // Avatar
             CircleAvatar(
               radius: 26.r,
               backgroundColor: ColorManager.appMainColor(
@@ -91,7 +91,6 @@ class ConversationItemCard extends StatelessWidget {
                     ),
             ),
             SizedBox(width: 14.w),
-            // Details
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -134,7 +133,7 @@ class ConversationItemCard extends StatelessWidget {
               ),
             ),
             SizedBox(width: 8.w),
-            if ((summary?.unreadCount ?? 0) > 0) ...[
+            if (summary.unreadCount > 0) ...[
               Container(
                 constraints: BoxConstraints(minWidth: 20.r, minHeight: 20.r),
                 padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
@@ -144,10 +143,11 @@ class ConversationItemCard extends StatelessWidget {
                 ),
                 alignment: Alignment.center,
                 child: Text(
-                  summary!.unreadCount > 99 ? '99+' : '${summary!.unreadCount}',
-                  style: TextStyles.font10Regular(
-                    context: context,
-                  ).copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+                  summary.unreadCount > 99 ? '99+' : '${summary.unreadCount}',
+                  style: TextStyles.font10Regular(context: context).copyWith(
+                    color: ColorManager.themeSameColor(context: context),
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               SizedBox(width: 8.w),

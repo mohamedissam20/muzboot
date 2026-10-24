@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/custom_failures/custom_failures.dart';
+import 'package:shopping/user/core/failures/custom_failures/custom_failure_mapper.dart';
 import 'package:shopping/user/core/features/item/data/models/product_models/product_address_headers_model.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_entity.dart';
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
@@ -134,18 +135,21 @@ class HomeRepositoryImplementation implements HomeRepositoryAbstraction {
             headersList.map((header) async {
               final product = await sharedRepositoryImplementationMethods
                   .fetchProduct(
-                partition: header.productPartition,
-                brand: header.productBrand,
-                category: header.productCategory,
-                productId: header.productId,
-                cancelToken: cancelToken,
-              );
+                    partition: header.productPartition,
+                    brand: header.productBrand,
+                    category: header.productCategory,
+                    productId: header.productId,
+                    cancelToken: cancelToken,
+                  );
 
               return product.fold(
-                    (failure) =>
-                    Left(FetchProductFailure(productId: header.productId)),
-                    (product) =>
-                    Right(product),
+                (failure) => Left(
+                  CustomFailureMapper.fromProductFetchFailure(
+                    productId: header.productId,
+                    rawError: failure,
+                  ),
+                ),
+                (product) => Right(product),
               );
             }),
           );
@@ -156,7 +160,7 @@ class HomeRepositoryImplementation implements HomeRepositoryAbstraction {
       for (final element in realTopRatedItems) {
         if (element.isRight()) {
           final res = element.getOrElse(() => throw Exception());
-            finalProducts.add(res);
+          finalProducts.add(res);
         } else {
           final failure = element.swap().getOrElse(() => throw Exception());
           if (failure is FetchProductFailure) {
@@ -167,10 +171,7 @@ class HomeRepositoryImplementation implements HomeRepositoryAbstraction {
         }
       }
 
-      final List all = [
-        ...finalProducts,
-        ...finalProductFailures,
-      ];
+      final List all = [...finalProducts, ...finalProductFailures];
 
       return Right(all);
     });

@@ -27,6 +27,30 @@ class MessageEntity extends Equatable {
     this.isFailed = false,
   });
 
+  MessageEntity copyWith({
+    DateTime? deliveredAt,
+    DateTime? createdAt,
+    DateTime? submittedAt,
+    String? content,
+    MessageType? type,
+    bool? isSeen,
+    bool? isPending,
+    bool? isFailed,
+  }) {
+    return MessageEntity(
+      id: id,
+      deliveredAt: deliveredAt ?? this.deliveredAt,
+      content: content ?? this.content,
+      type: type ?? this.type,
+      createdAt: createdAt ?? this.createdAt,
+      submittedAt: submittedAt ?? this.submittedAt,
+      senderId: senderId,
+      isSeen: isSeen ?? this.isSeen,
+      isPending: isPending ?? this.isPending,
+      isFailed: isFailed ?? this.isFailed,
+    );
+  }
+
   @override
   List<Object?> get props => [
     id,

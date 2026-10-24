@@ -1,7 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/components/toast.dart';
-import 'package:shopping/user/core/failures/auth_failures/auth_failures.dart';
+import 'package:shopping/user/core/failures/bad_response/auth_failures/auth_failures.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_address_headers_entity.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';

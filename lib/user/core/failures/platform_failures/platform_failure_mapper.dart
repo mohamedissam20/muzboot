@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 
 import '../failure.dart';
 import '../location_failures/location_failures.dart';
-import '../media_failures/media_failures.dart';
+import '../media_failures/media_failure_mapper.dart';
 import 'platform_failures.dart';
 
 class PlatformFailureMapper {
@@ -27,30 +27,16 @@ class PlatformFailureMapper {
     if (msg.contains('version')) {
       return IncompatibleOSVersionFailure(rawError: e, stackTrace: st);
     }
-    if (_containsAny(msg, const <String>['crop', 'picker cancelled'])) {
-      return MediaCropFailure(rawError: e, stackTrace: st);
-    }
-    if (_containsAny(msg, const <String>['decode', 'codec'])) {
-      return MediaDecodeFailure(rawError: e, stackTrace: st);
-    }
-    if (_containsAny(msg, const <String>['upload', 'storage'])) {
-      return MediaUploadFailure(rawError: e, stackTrace: st);
-    }
+    final mediaFailure = MediaFailureMapper.fromPlatformException(e, st);
+    if (mediaFailure != null) return mediaFailure;
     return NativeChannelFailure(rawError: e, stackTrace: st);
   }
 
   static Failure fromMissingPluginException(
-      MissingPluginException e,
-      StackTrace? st,
-      ) {
+    MissingPluginException e,
+    StackTrace? st,
+  ) {
     return MissingPluginFailure(rawError: e, stackTrace: st);
   }
 
-  static bool _containsAny(String? source, List<String> needles) {
-    if (source == null) return false;
-    for (final needle in needles) {
-      if (source.contains(needle)) return true;
-    }
-    return false;
-  }
 }

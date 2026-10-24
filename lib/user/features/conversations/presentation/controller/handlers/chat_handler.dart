@@ -1,261 +1,390 @@
 import 'dart:async';
+import 'dart:math';
 
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/failures/failure.dart';
+import 'package:shopping/user/core/failures/failure_mapper.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
+import 'package:shopping/user/features/conversations/data/data_source/pending_messages_local_data_source.dart';
 import 'package:shopping/user/features/conversations/data/models/message_model.dart';
 import 'package:shopping/user/features/conversations/domain/entities/message_entity.dart';
 import 'package:shopping/user/features/conversations/domain/entities/page_cursor.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/get_conversation_summary_use_case.dart';
+import 'package:shopping/user/features/conversations/domain/use_cases/get_newer_messages_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/get_older_massages_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/listen_messages_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/listen_presence_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/listen_typing_use_case.dart';
-import 'package:shopping/user/features/conversations/domain/use_cases/update_message_receipt_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/send_message_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/set_typing_use_case.dart';
+import 'package:shopping/user/features/conversations/domain/use_cases/update_message_receipt_use_case.dart';
 
 import '../chat_cubit.dart';
+import '../chat_states.dart';
+import 'chat_status_handler.dart';
 
+/// المعالج الرئيسي لمنطق المحادثة الفردية (1vs1 Chat):
+/// 1. التحميل المبدئي للرسائل الصادرة والواردة بـ Dual Cursor Pagination.
+/// 2. الاستماع الحي للرسائل الواردة وحالات رسائل المستخدم (Delivered / Seen) عبر SSE.
+/// 3. إرسال الرسائل بتفاؤل (Optimistic UI) وإعادة المحاولة عند الفشل.
+/// 4. تحديث إشعارات القراءة والاستلام تلقائياً عند رؤية الرسائل.
+/// 5. معالجة انقطاع الاتصال والاستدراك الذكي (Catch-Up) دون تكرار الرسائل.
 class ChatHandler {
-  static const int _pageSize = 50;
-  static const int _presenceFreshnessMs = 25000;
-  static const int _typingFreshnessMs = 5000;
-  static const Duration _typingHeartbeatInterval = Duration(seconds: 2);
-  static const Duration _typingIdleDelay = Duration(seconds: 2);
-  static const Duration _sendFailureDelay = Duration(seconds: 15);
+  static const int pageSize = 50;
+  static const Duration sendFailureDelay = Duration(seconds: 15);
+  static final Random random = Random.secure();
 
-  final ChatCubit _cubit;
+  final ChatCubit cubit;
   final GetConversationSummaryUseCase getConversationSummaryUseCase;
   final ListenMessagesUseCase listenMessagesUseCase;
-  final ListenTypingUseCase listenTypingUseCase;
-  final ListenPresenceUseCase listenPresenceUseCase;
-  final SetTypingUseCase setTypingUseCase;
   final GetOlderMessagesUseCase getOlderMessagesUseCase;
+  final GetNewerMessagesUseCase getNewerMessagesUseCase;
   final SendMessageUseCase sendMessageUseCase;
   final UpdateMessageReceiptUseCase updateMessageReceiptUseCase;
+  final PendingMessagesLocalDataSource pendingMessagesLocalDataSource;
+
+  late final ChatStatusHandler statusHandler;
 
   ChatHandler(
-    this._cubit, {
+    this.cubit, {
     required this.getConversationSummaryUseCase,
     required this.listenMessagesUseCase,
-    required this.listenTypingUseCase,
-    required this.listenPresenceUseCase,
-    required this.setTypingUseCase,
+    required ListenTypingUseCase listenTypingUseCase,
+    required ListenPresenceUseCase listenPresenceUseCase,
+    required SetTypingUseCase setTypingUseCase,
     required this.getOlderMessagesUseCase,
+    required this.getNewerMessagesUseCase,
     required this.sendMessageUseCase,
     required this.updateMessageReceiptUseCase,
-  });
+    required this.pendingMessagesLocalDataSource,
+  }) {
+    statusHandler = ChatStatusHandler(
+      cubit,
+      listenPresenceUseCase: listenPresenceUseCase,
+      listenTypingUseCase: listenTypingUseCase,
+      setTypingUseCase: setTypingUseCase,
+    );
+    unawaited(_watchConnectivity());
+  }
 
-  CancelToken? _summaryCancelToken;
-  CancelToken? _messageListenCancelToken;
-  CancelToken? _ownStatusListenCancelToken;
-  CancelToken? _typingCancelToken;
-  CancelToken? _presenceCancelToken;
-  CancelToken? _loadCancelToken;
-  CancelToken? _olderCancelToken;
-  CancelToken? _typingWriteCancelToken;
+  // رموز الإلغاء للعمليات النشطة
+  CancelToken? summaryCancelToken;
+  CancelToken? messageListenCancelToken;
+  CancelToken? ownStatusListenCancelToken;
+  CancelToken? loadCancelToken;
+  CancelToken? olderCancelToken;
+  CancelToken? incomingCatchUpCancelToken;
 
-  StreamSubscription? _messageSubscription;
-  StreamSubscription? _ownStatusSubscription;
-  StreamSubscription? _typingSubscription;
-  StreamSubscription? _presenceSubscription;
-  Timer? _typingTimer;
-  Timer? _typingHeartbeatTimer;
-  Timer? _typingExpiryTimer;
-  Timer? _presenceExpiryTimer;
+  // الاشتراكات والمؤقتات
+  StreamSubscription? messageSubscription;
+  StreamSubscription? ownStatusSubscription;
+  StreamSubscription<List<ConnectivityResult>>? connectivitySubscription;
+  Timer? incomingCatchUpRetryTimer;
+  bool? isNetworkAvailable;
 
-  final Map<String, CancelToken> _deliveryTokens = {};
-  final Map<String, CancelToken> _seenTokens = {};
-  final Map<String, CancelToken> _sendCancelTokens = {};
-  final Map<String, Timer> _sendFailureTimers = {};
-  final Map<String, int> _sendAttemptByMessage = {};
-  final Map<String, MessageEntity> _loadedMessages = {};
-  Map<String, dynamic>? _latestTypingSnapshot;
+  // خرائط تتبع العمليات قيد التنفيذ
+  final Map<String, CancelToken> receiptTokens = {};
+  final Map<String, CancelToken> sendCancelTokens = {};
+  final Map<String, Timer> sendFailureTimers = {};
+  final Map<String, MessageEntity> loadedMessages = {};
 
-  int _visibleCount = _pageSize;
-  bool _messageStreamReceivedInitialSnapshot = false;
-  bool _hasMoreOwn = false;
-  bool _hasMoreIncoming = false;
-  bool _isTypingActive = false;
-  bool _isTypingWriteInFlight = false;
-  bool _typingRefreshPending = false;
-  bool _isViewingLatest = true;
-  int? _lastOutgoingCreatedAtMs;
-  ChatPaginationCursor? _ownCursor;
-  ChatPaginationCursor? _incomingCursor;
+  // مؤشرات التصفح وعرض الرسائل
+  int visibleCount = pageSize;
+  bool messageStreamReceivedInitialSnapshot = false;
+  bool ownStatusStreamReceivedInitialSnapshot = false;
+  bool isCatchingUpIncoming = false;
+  bool countIncomingCatchUpAsLive = false;
+  bool hasMoreOwn = false;
+  bool hasMoreIncoming = false;
+  bool isViewingLatest = true;
+  int startRequestId = 0;
+  ChatPaginationCursor? ownCursor;
+  ChatPaginationCursor? incomingCursor;
+  ChatPaginationCursor? incomingStreamCursor;
+  ChatPaginationCursor? incomingCatchUpTarget;
 
-  String get _currentUserId => AppConstants.user?.id ?? '';
-  String? get _otherUserId => _cubit.state.otherUserId ?? _cubit.otherUserId;
+  String get currentUserId => AppConstants.user?.id ?? '';
+  String? get otherUserId => cubit.state.otherUserId ?? cubit.otherUserId;
 
+  Future<void> _watchConnectivity() async {
+    final connectivity = Connectivity();
+    try {
+      isNetworkAvailable = _hasNetwork(await connectivity.checkConnectivity());
+      if (isNetworkAvailable == true) retryFailedOutgoingMessages();
+    } catch (_) {
+      // The SSE retry loop still works if the platform connectivity check fails.
+    }
+
+    if (cubit.isClosed) return;
+    connectivitySubscription = connectivity.onConnectivityChanged.listen((
+      results,
+    ) {
+      final isAvailable = _hasNetwork(results);
+      final networkWasRestored = isNetworkAvailable == false && isAvailable;
+      isNetworkAvailable = isAvailable;
+      if (networkWasRestored) unawaited(_handleNetworkRestored());
+    });
+  }
+
+  bool _hasNetwork(List<ConnectivityResult> results) =>
+      results.any((result) => result != ConnectivityResult.none);
+
+  Future<void> _handleNetworkRestored() async {
+    if (cubit.isClosed) return;
+
+    // Reopen the chat subscriptions and catch up messages missed while offline.
+    await reconnect();
+    retryFailedOutgoingMessages();
+  }
+
+  void retryFailedOutgoingMessages() {
+    if (cubit.isClosed || isNetworkAvailable != true) return;
+    final failedOutgoingMessages = loadedMessages.values
+        .where(
+          (message) => message.senderId == currentUserId && message.isFailed,
+        )
+        .toList(growable: false);
+    for (final message in failedOutgoingMessages) {
+      retryMessage(message);
+    }
+  }
+
+  /// بدء جلسة المحادثة: تحميل أحدث صفحة من الرسائل وفتح التدفقات الحية
   Future<void> start() async {
-    if (_cubit.isClosed) return;
+    if (cubit.isClosed) return;
 
-    final currentUserId = _currentUserId;
-    if (currentUserId.isEmpty) {
-      _cubit.emit(
-        _cubit.state.copyWith(
+    final currentRequestId = ++startRequestId;
+    await cancelActiveWork();
+    if (cubit.isClosed || currentRequestId != startRequestId) return;
+
+    final userId = currentUserId;
+    if (userId.isEmpty) {
+      loadedMessages.clear();
+      cubit.emit(
+        cubit.state.copyWith(
           loadingState: const FailureLoading('User is not authenticated'),
+          connectionStatus: ChatConnectionStatus.disconnected,
+          messages: const [],
+          isLoadingOlder: false,
+          isOtherUserOnline: false,
+          isOtherUserTyping: false,
+          isPresenceStreamConnected: false,
+          clearOtherUserLastSeenAt: true,
         ),
       );
       return;
     }
 
-    await _cancelActiveWork();
-    _loadedMessages.clear();
-    _visibleCount = _pageSize;
-    _messageStreamReceivedInitialSnapshot = false;
-    _latestTypingSnapshot = null;
-    _hasMoreOwn = false;
-    _hasMoreIncoming = false;
-    _isViewingLatest = true;
-    _ownCursor = null;
-    _incomingCursor = null;
+    loadedMessages.clear();
+    visibleCount = pageSize;
+    messageStreamReceivedInitialSnapshot = false;
+    ownStatusStreamReceivedInitialSnapshot = false;
+    hasMoreOwn = false;
+    hasMoreIncoming = false;
+    isViewingLatest = true;
+    ownCursor = null;
+    incomingCursor = null;
+    incomingStreamCursor = null;
+    incomingCatchUpTarget = null;
+    countIncomingCatchUpAsLive = false;
 
-    _cubit.emit(
-      _cubit.state.copyWith(
+    cubit.emit(
+      cubit.state.copyWith(
         loadingState: Loading(),
+        connectionStatus: ChatConnectionStatus.connecting,
         messages: const [],
         isPresenceStreamConnected: false,
         isOtherUserOnline: false,
         isOtherUserTyping: false,
         clearOtherUserLastSeenAt: true,
         isLoadingOlder: false,
-        isSending: false,
       ),
     );
 
-    // Start status listeners while the conversation summary is being fetched.
-    // The conversation list normally supplies otherUserId; the summary below
-    // remains the authoritative fallback when the route does not.
-    unawaited(_connectTypingStream());
-    final routeOtherUserId = _cubit.otherUserId;
-    if (routeOtherUserId != null && routeOtherUserId.isNotEmpty) {
-      unawaited(_connectPresenceStream(routeOtherUserId));
+    // إذا لم يكن معرّف الطرف الآخر ممرراً مسبقاً، نجلبه من ملخص المحادثة
+    var partnerId = cubit.otherUserId;
+    String? summaryFailure;
+    if (partnerId == null || partnerId.isEmpty) {
+      final token = CancelToken();
+      summaryCancelToken = token;
+      final summaryResult = await getConversationSummaryUseCase.call(
+        userId: userId,
+        conversationId: cubit.conversationId,
+        cancelToken: token,
+      );
+      if (cubit.isClosed ||
+          token.isCancelled ||
+          currentRequestId != startRequestId) {
+        return;
+      }
+
+      summaryResult.fold(
+        (failure) => summaryFailure = failure.message,
+        (summary) => partnerId = summary.otherUserId,
+      );
     }
 
-    _summaryCancelToken = CancelToken();
-    final summaryResult = await getConversationSummaryUseCase.call(
-      userId: currentUserId,
-      conversationId: _cubit.conversationId,
-      cancelToken: _summaryCancelToken!,
-    );
-    if (_cubit.isClosed || _summaryCancelToken!.isCancelled) return;
-
-    String? summaryFailure;
-    final summaryOtherUserId = summaryResult.fold(
-      (failure) {
-        summaryFailure = failure.message;
-        return null;
-      },
-      (summary) {
-        return summary.otherUserId.isEmpty ? null : summary.otherUserId;
-      },
-    );
-    final otherUserId = summaryOtherUserId ?? _cubit.otherUserId;
-
-    if (otherUserId == null || otherUserId.isEmpty) {
-      _cubit.emit(
-        _cubit.state.copyWith(
+    final resolvedPartnerId = partnerId;
+    if (resolvedPartnerId == null || resolvedPartnerId.isEmpty) {
+      cubit.emit(
+        cubit.state.copyWith(
           loadingState: FailureLoading(
             summaryFailure ?? 'The other conversation member is missing.',
           ),
+          connectionStatus: ChatConnectionStatus.disconnected,
         ),
       );
       return;
     }
 
-    _cubit.emit(_cubit.state.copyWith(otherUserId: otherUserId));
-    final typingSnapshot = _latestTypingSnapshot;
-    if (typingSnapshot != null) {
-      _applyTypingSnapshot(typingSnapshot, otherUserId);
-    }
+    cubit.emit(cubit.state.copyWith(otherUserId: resolvedPartnerId));
+    statusHandler.start(
+      conversationId: cubit.conversationId,
+      otherUserId: resolvedPartnerId,
+    );
 
-    // The route usually supplies this ID so presence starts alongside the
-    // summary request. Start it here only when it was not available earlier.
-    if (routeOtherUserId != otherUserId) {
-      unawaited(_connectPresenceStream(otherUserId));
-    }
-
-    _loadCancelToken = CancelToken();
-    final loadToken = _loadCancelToken!;
+    // تحميل أحدث 50 رسالة صادرة من المستخدم و 50 رسالة واردة من الطرف الآخر بالتوازي
+    loadCancelToken = CancelToken();
+    final loadToken = loadCancelToken!;
     final results = await Future.wait([
       getOlderMessagesUseCase.call(
-        messageOwnerId: otherUserId,
-        conversationId: _cubit.conversationId,
-        senderId: currentUserId,
+        messageOwnerId: resolvedPartnerId,
+        conversationId: cubit.conversationId,
+        senderId: userId,
         orderBy: MessageModel.createdAtEndPoint,
         cancelToken: loadToken,
       ),
       getOlderMessagesUseCase.call(
-        messageOwnerId: currentUserId,
-        conversationId: _cubit.conversationId,
-        senderId: otherUserId,
+        messageOwnerId: userId,
+        conversationId: cubit.conversationId,
+        senderId: resolvedPartnerId,
         orderBy: MessageModel.deliveredAtEndPoint,
         cancelToken: loadToken,
       ),
     ]);
 
-    if (_cubit.isClosed || loadToken.isCancelled) return;
+    if (cubit.isClosed ||
+        loadToken.isCancelled ||
+        currentRequestId != startRequestId) {
+      return;
+    }
 
-    String? loadFailure = summaryFailure;
+    String? loadFailure;
+    int? oldestOwnMessageTimestamp;
     results[0].fold((failure) => loadFailure ??= failure.message, (page) {
-      _mergePage(page, senderId: currentUserId);
-      _ownCursor = page.nextCursor;
-      _hasMoreOwn = page.hasMore;
+      mergePage(page, senderId: userId);
+      ownCursor = page.nextCursor;
+      hasMoreOwn = page.hasMore;
+      oldestOwnMessageTimestamp = _oldestCreatedAt(page);
     });
     results[1].fold((failure) => loadFailure ??= failure.message, (page) {
-      _mergePage(page, senderId: otherUserId);
-      _incomingCursor = page.nextCursor;
-      _hasMoreIncoming = page.hasMore;
+      mergePage(page, senderId: resolvedPartnerId);
+      incomingCursor = page.nextCursor;
+      hasMoreIncoming = page.hasMore;
     });
+    final pendingLoadFailure = await loadPendingMessages(
+      createdAtInclusive: oldestOwnMessageTimestamp,
+    );
+    if (pendingLoadFailure != null) {
+      showToast(text: pendingLoadFailure, state: ToastStates.error);
+    }
+    if (cubit.isClosed ||
+        loadToken.isCancelled ||
+        currentRequestId != startRequestId) {
+      return;
+    }
+    incomingStreamCursor = latestIncomingSubmittedCursor();
 
-    _emitMessages(
+    emitMessages(
       loadingState: loadFailure == null
           ? SuccessfulLoading()
           : FailureLoading(loadFailure!),
+      connectionStatus: loadFailure == null
+          ? ChatConnectionStatus.connected
+          : ChatConnectionStatus.disconnected,
     );
 
-    // Start the incoming-message stream after the two initial pages are read.
-    // Its first snapshot is merged without being counted as live new messages.
-    await _connectIncomingMessageStream(otherUserId);
-    await _connectOwnMessageStatusStream(otherUserId, currentUserId);
+    // فتح استريم الرسائل الواردة واستريم تحديث حالة رسائل المستخدم
+    await connectIncomingMessageStream(resolvedPartnerId, currentRequestId);
+    if (cubit.isClosed || currentRequestId != startRequestId) return;
+    await connectOwnMessageStatusStream(
+      resolvedPartnerId,
+      userId,
+      currentRequestId,
+    );
+    retryFailedOutgoingMessages();
   }
 
-  Future<void> _connectIncomingMessageStream(String otherUserId) async {
-    _messageListenCancelToken = CancelToken();
+  /// الاستماع الحي للرسائل الواردة من الطرف الآخر عبر SSE
+  Future<void> connectIncomingMessageStream(
+    String partnerId,
+    int currentRequestId,
+  ) async {
+    final cancelToken = CancelToken();
+    messageListenCancelToken = cancelToken;
     final result = await listenMessagesUseCase.call(
-      viewerId: _currentUserId,
-      conversationId: _cubit.conversationId,
-      senderId: otherUserId,
-      cancelToken: _messageListenCancelToken!,
+      viewerId: currentUserId,
+      conversationId: cubit.conversationId,
+      senderId: partnerId,
+      cancelToken: cancelToken,
     );
-    if (_cubit.isClosed || _messageListenCancelToken!.isCancelled) return;
+    if (cubit.isClosed ||
+        cancelToken.isCancelled ||
+        currentRequestId != startRequestId) {
+      return;
+    }
 
     result.fold(
-      (failure) => _cubit.emit(
-        _cubit.state.copyWith(loadingState: FailureLoading(failure.message)),
+      (failure) => cubit.emit(
+        cubit.state.copyWith(
+          loadingState: loadedMessages.isEmpty
+              ? FailureLoading(failure.message)
+              : cubit.state.loadingState,
+          connectionStatus: isNetworkFailure(failure)
+              ? ChatConnectionStatus.disconnected
+              : ChatConnectionStatus.connecting,
+        ),
       ),
       (stream) {
-        _messageSubscription = stream.listen(
+        messageSubscription = stream.listen(
           (snapshotResult) {
-            if (_cubit.isClosed) return;
+            if (cubit.isClosed ||
+                cancelToken.isCancelled ||
+                currentRequestId != startRequestId) {
+              return;
+            }
             snapshotResult.fold(
-              (failure) => _cubit.emit(
-                _cubit.state.copyWith(
-                  loadingState: FailureLoading(failure.message),
+              (failure) => cubit.emit(
+                cubit.state.copyWith(
+                  loadingState: loadedMessages.isEmpty
+                      ? FailureLoading(failure.message)
+                      : cubit.state.loadingState,
+                  connectionStatus: isNetworkFailure(failure)
+                      ? ChatConnectionStatus.disconnected
+                      : ChatConnectionStatus.connecting,
                 ),
               ),
-              _handleIncomingSnapshot,
+              handleIncomingSnapshot,
             );
           },
-          onError: (Object error) {
-            if (_cubit.isClosed) return;
-            _cubit.emit(
-              _cubit.state.copyWith(
-                loadingState: FailureLoading(error.toString()),
+          onError: (Object error, StackTrace stackTrace) {
+            if (cubit.isClosed ||
+                cancelToken.isCancelled ||
+                currentRequestId != startRequestId) {
+              return;
+            }
+            final failure = FailureMapper.fromObject(error, stackTrace);
+            cubit.emit(
+              cubit.state.copyWith(
+                loadingState: loadedMessages.isEmpty
+                    ? FailureLoading(failure.message)
+                    : cubit.state.loadingState,
+                connectionStatus: isNetworkFailure(failure)
+                    ? ChatConnectionStatus.disconnected
+                    : ChatConnectionStatus.connecting,
               ),
             );
           },
@@ -264,433 +393,507 @@ class ChatHandler {
     );
   }
 
-  Future<void> _connectOwnMessageStatusStream(
+  /// الاستماع لتحديثات حالة رسائل المستخدم (تغيّر Delivered و Seen) من جانب الطرف الآخر
+  Future<void> connectOwnMessageStatusStream(
     String messageOwnerId,
     String senderId,
+    int currentRequestId,
   ) async {
-    _ownStatusListenCancelToken?.cancel();
-    await _ownStatusSubscription?.cancel();
-    if (_cubit.isClosed) return;
+    ownStatusListenCancelToken?.cancel();
+    await ownStatusSubscription?.cancel();
+    if (cubit.isClosed || currentRequestId != startRequestId) return;
 
     final cancelToken = CancelToken();
-    _ownStatusListenCancelToken = cancelToken;
+    ownStatusListenCancelToken = cancelToken;
     final result = await listenMessagesUseCase.call(
       viewerId: messageOwnerId,
-      conversationId: _cubit.conversationId,
+      conversationId: cubit.conversationId,
       senderId: senderId,
       cancelToken: cancelToken,
     );
-    if (_cubit.isClosed || cancelToken.isCancelled) return;
+    if (cubit.isClosed ||
+        cancelToken.isCancelled ||
+        currentRequestId != startRequestId) {
+      return;
+    }
 
     result.fold((_) {}, (stream) {
-      _ownStatusSubscription = stream.listen((snapshotResult) {
-        if (_cubit.isClosed || cancelToken.isCancelled) return;
-        snapshotResult.fold((_) {}, _handleOwnMessageStatusSnapshot);
+      ownStatusSubscription = stream.listen((snapshotResult) {
+        if (cubit.isClosed ||
+            cancelToken.isCancelled ||
+            currentRequestId != startRequestId) {
+          return;
+        }
+        snapshotResult.fold((_) {}, handleOwnMessageStatusSnapshot);
       }, onError: (_) {});
     });
   }
 
-  void _handleOwnMessageStatusSnapshot(Map<String, dynamic> snapshot) {
-    if (_cubit.isClosed) return;
+  /// معالجة لقطة حالات رسائل المستخدم وتحديث علامات القراءة والاستلام
+  void handleOwnMessageStatusSnapshot(Map<String, dynamic> snapshot) {
+    if (cubit.isClosed) return;
 
     var hasUpdates = false;
+    final confirmedIds = <String>[];
     for (final entry in snapshot.entries) {
       if (entry.value is! Map) continue;
 
       try {
         final data = Map<String, dynamic>.from(entry.value as Map)
           ..[MessageModel.idEndPoint] = entry.key
-          ..putIfAbsent(MessageModel.senderIdEndPoint, () => _currentUserId);
+          ..putIfAbsent(MessageModel.senderIdEndPoint, () => currentUserId);
         final serverMessage = MessageModel.fromJson(data);
-        final key = _cacheKey(serverMessage);
-        final currentMessage = _loadedMessages[key];
-        if (currentMessage == null) continue;
-
-        final deliveredAt =
-            serverMessage.deliveredAt ?? currentMessage.deliveredAt;
-        final isSeen = currentMessage.isSeen || serverMessage.isSeen;
+        final key = cacheKey(serverMessage);
+        confirmedIds.add(serverMessage.id);
+        final currentMessage = loadedMessages[key];
+        final mergedMessage = mergeMessage(serverMessage, currentMessage);
         final wasAwaitingSend =
-            currentMessage.isPending || currentMessage.isFailed;
-        if (deliveredAt == currentMessage.deliveredAt &&
-            isSeen == currentMessage.isSeen &&
+            currentMessage?.isPending == true ||
+            currentMessage?.isFailed == true;
+
+        if (currentMessage != null &&
+            mergedMessage.deliveredAt == currentMessage.deliveredAt &&
+            mergedMessage.isSeen == currentMessage.isSeen &&
             !wasAwaitingSend) {
           continue;
         }
 
-        _loadedMessages[key] = MessageModel(
-          id: currentMessage.id,
-          content: currentMessage.content,
-          type: currentMessage.type,
-          senderId: currentMessage.senderId,
-          createdAt: currentMessage.createdAt,
-          submittedAt: currentMessage.submittedAt,
-          deliveredAt: deliveredAt,
-          isSeen: isSeen,
+        loadedMessages[key] = mergedMessage.copyWith(
           isPending: false,
           isFailed: false,
-        ).toEntity();
-        _sendFailureTimers.remove(key)?.cancel();
-        _sendCancelTokens.remove(key)?.cancel();
-        _sendAttemptByMessage.remove(key);
+        );
+        sendFailureTimers.remove(key)?.cancel();
+        sendCancelTokens.remove(key)?.cancel();
+
+        if (currentMessage == null && !ownStatusStreamReceivedInitialSnapshot) {
+          visibleCount++;
+        }
         hasUpdates = true;
       } catch (_) {
-        // Ignore malformed status records without interrupting the stream.
+        // تجاوز السجل غير الصالح للاستمرار
       }
     }
 
+    discardPendingMessages(confirmedIds);
+    ownStatusStreamReceivedInitialSnapshot = true;
     if (hasUpdates) {
-      _emitMessages(
-        isSending: _sendCancelTokens.isNotEmpty,
-        loadingState: SuccessfulLoading(),
-      );
+      emitMessages(loadingState: SuccessfulLoading());
     }
   }
 
-  Future<void> _connectTypingStream() async {
-    _typingCancelToken?.cancel();
-    await _typingSubscription?.cancel();
-    final cancelToken = CancelToken();
-    _typingCancelToken = cancelToken;
-    final result = await listenTypingUseCase.call(
-      conversationId: _cubit.conversationId,
-      cancelToken: cancelToken,
-    );
-    if (_cubit.isClosed || cancelToken.isCancelled) return;
+  /// معالجة لقطة الرسائل الواردة الجديدة من الطرف الآخر
+  void handleIncomingSnapshot(Map<String, dynamic> snapshot) {
+    if (cubit.isClosed) return;
 
-    result.fold((_) => _clearOtherUserTyping(), (stream) {
-      _typingSubscription = stream.listen((snapshotResult) {
-        if (_cubit.isClosed) return;
-        snapshotResult.fold((_) => _clearOtherUserTyping(), (snapshot) {
-          _latestTypingSnapshot = snapshot;
-          final otherUserId = _otherUserId;
-          if (otherUserId != null) {
-            _applyTypingSnapshot(snapshot, otherUserId);
-          }
-        });
-      }, onError: (_) => _clearOtherUserTyping());
-    });
-  }
+    final partnerId = otherUserId;
+    if (partnerId == null || partnerId.isEmpty) return;
 
-  void _applyTypingSnapshot(Map<String, dynamic> snapshot, String userId) {
-    final userTyping = snapshot[userId];
-    final rawTimestamp = userTyping is Map ? userTyping['lastTypingAt'] : null;
-    final lastTypingAt = rawTimestamp is num ? rawTimestamp.toInt() : null;
-    final now = DateTime.now().millisecondsSinceEpoch;
-    final isTyping =
-        lastTypingAt != null && now - lastTypingAt <= _typingFreshnessMs;
-
-    _typingExpiryTimer?.cancel();
-    if (isTyping) {
-      // Allow a short grace beyond the 2-second heartbeat for network jitter.
-      final remainingMs = lastTypingAt + _typingFreshnessMs - now + 1;
-      _typingExpiryTimer = Timer(
-        Duration(milliseconds: remainingMs > 0 ? remainingMs : 1),
-        _clearOtherUserTyping,
-      );
-    }
-
-    _cubit.emit(_cubit.state.copyWith(isOtherUserTyping: isTyping));
-  }
-
-  void _clearOtherUserTyping() {
-    _typingExpiryTimer?.cancel();
-    if (_cubit.isClosed) return;
-    _cubit.emit(_cubit.state.copyWith(isOtherUserTyping: false));
-  }
-
-  Future<void> _connectPresenceStream(String userId) async {
-    if (_cubit.isClosed) return;
-
-    _presenceCancelToken?.cancel();
-    await _presenceSubscription?.cancel();
-    if (_cubit.isClosed) return;
-
-    final cancelToken = CancelToken();
-    _presenceCancelToken = cancelToken;
-    final result = await listenPresenceUseCase.call(
-      userId: userId,
-      cancelToken: cancelToken,
-    );
-    if (_cubit.isClosed || cancelToken.isCancelled) return;
-
-    result.fold(
-      (_) =>
-          _cubit.emit(_cubit.state.copyWith(isPresenceStreamConnected: false)),
-      (stream) {
-        _presenceSubscription = stream.listen(
-          (snapshotResult) {
-            if (_cubit.isClosed || cancelToken.isCancelled) return;
-            snapshotResult.fold(
-              (_) => _cubit.emit(
-                _cubit.state.copyWith(isPresenceStreamConnected: false),
-              ),
-              (snapshot) {
-                final lastSeen = snapshot['lastSeen'];
-                final lastSeenAt = lastSeen is num ? lastSeen.toInt() : null;
-                final now = DateTime.now().millisecondsSinceEpoch;
-                final isOnline =
-                    lastSeenAt != null &&
-                    now - lastSeenAt <= _presenceFreshnessMs;
-                _presenceExpiryTimer?.cancel();
-                if (isOnline) {
-                  // The status becomes stale only after it is older than 25s.
-                  final remainingMs =
-                      lastSeenAt + _presenceFreshnessMs - now + 1;
-                  _presenceExpiryTimer = Timer(
-                    Duration(milliseconds: remainingMs > 0 ? remainingMs : 1),
-                    () {
-                      if (_cubit.isClosed) return;
-                      _cubit.emit(
-                        _cubit.state.copyWith(isOtherUserOnline: false),
-                      );
-                    },
-                  );
-                }
-                _cubit.emit(
-                  _cubit.state.copyWith(
-                    isPresenceStreamConnected: true,
-                    isOtherUserOnline: isOnline,
-                    otherUserLastSeenAt: lastSeenAt,
-                    clearOtherUserLastSeenAt: lastSeenAt == null,
-                  ),
-                );
-              },
-            );
-          },
-          onError: (Object error, StackTrace stackTrace) {
-            if (_cubit.isClosed || cancelToken.isCancelled) return;
-            _cubit.emit(
-              _cubit.state.copyWith(isPresenceStreamConnected: false),
-            );
-          },
-        );
-      },
-    );
-  }
-
-  void _handleIncomingSnapshot(Map<String, dynamic> snapshot) {
-    if (_cubit.isClosed) return;
-
-    final otherUserId = _otherUserId;
-    if (otherUserId == null || otherUserId.isEmpty) return;
-
+    final incomingList = <MessageEntity>[];
     var newMessageCount = 0;
+
     for (final entry in snapshot.entries) {
       if (entry.value is! Map) continue;
 
       try {
         final data = Map<String, dynamic>.from(entry.value as Map)
           ..[MessageModel.idEndPoint] = entry.key
-          ..putIfAbsent(MessageModel.senderIdEndPoint, () => otherUserId);
+          ..putIfAbsent(MessageModel.senderIdEndPoint, () => partnerId);
         final message = MessageModel.fromJson(data);
-        final cacheKey = _cacheKey(message);
-        if (!_loadedMessages.containsKey(cacheKey)) {
+        final key = cacheKey(message);
+        final previousMessage = loadedMessages[key];
+        final mergedMessage = mergeMessage(message, previousMessage);
+
+        if (previousMessage == null) {
           newMessageCount++;
         }
-        _loadedMessages[cacheKey] = message;
-
-        _updateIncomingReceipt(message);
+        loadedMessages[key] = mergedMessage;
+        incomingList.add(mergedMessage);
       } catch (_) {
-        // Ignore malformed records without interrupting the live stream.
+        // تجاوز السجل غير الصالح
       }
     }
 
-    final isInitialStreamSnapshot = !_messageStreamReceivedInitialSnapshot;
-    _messageStreamReceivedInitialSnapshot = true;
-    if (!isInitialStreamSnapshot) {
-      _visibleCount += newMessageCount;
+    incomingList.sort((a, b) {
+      final cmp = a.submittedAt.compareTo(b.submittedAt);
+      return cmp != 0 ? cmp : a.id.compareTo(b.id);
+    });
+
+    for (final message in incomingList) {
+      updateIncomingReceipt(message);
     }
 
-    _emitMessages(loadingState: SuccessfulLoading());
+    final isInitialStream = !messageStreamReceivedInitialSnapshot;
+    messageStreamReceivedInitialSnapshot = true;
+    if (!isInitialStream) {
+      visibleCount += newMessageCount;
+    }
+
+    final latestSnapshotCursor = latestSubmittedCursor(incomingList);
+    if (incomingStreamCursor == null && latestSnapshotCursor != null) {
+      incomingStreamCursor = latestSnapshotCursor;
+    } else if (latestSnapshotCursor != null) {
+      queueIncomingCatchUp(latestSnapshotCursor, countAsLive: !isInitialStream);
+    }
+
+    emitMessages(
+      loadingState: SuccessfulLoading(),
+      connectionStatus: ChatConnectionStatus.connected,
+    );
   }
 
-  void updateViewingLatest(bool isViewingLatest) {
-    if (_cubit.isClosed || _isViewingLatest == isViewingLatest) return;
-    _isViewingLatest = isViewingLatest;
-    if (!isViewingLatest) return;
+  /// إيجاد أحدث مؤشر (Cursor) زمني للرسائل الواردة المخزنة محلياً
+  ChatPaginationCursor? latestIncomingSubmittedCursor() {
+    final messages = loadedMessages.values
+        .where((msg) => msg.senderId != currentUserId)
+        .toList(growable: false);
+    return latestSubmittedCursor(messages);
+  }
 
-    for (final message in _cubit.state.messages) {
-      if (message.senderId != _currentUserId && !message.isSeen) {
-        _markAsSeen(message);
+  /// إيجاد أحدث مؤشر زمني من بين مجموعة رسائل معينة
+  ChatPaginationCursor? latestSubmittedCursor(
+    Iterable<MessageEntity> messages,
+  ) {
+    ChatPaginationCursor? latest;
+    for (final msg in messages) {
+      final cursor = ChatPaginationCursor(
+        timestamp: msg.submittedAt.millisecondsSinceEpoch,
+        key: msg.id,
+      );
+      if (latest == null || compareCursors(cursor, latest) > 0) {
+        latest = cursor;
+      }
+    }
+    return latest;
+  }
+
+  int compareCursors(ChatPaginationCursor a, ChatPaginationCursor b) {
+    final cmp = a.timestamp.compareTo(b.timestamp);
+    return cmp != 0 ? cmp : a.key.compareTo(b.key);
+  }
+
+  /// جدولة عملية استدراك الرسائل الفائتة بعد انقطاع الاتصال
+  void queueIncomingCatchUp(
+    ChatPaginationCursor target, {
+    required bool countAsLive,
+  }) {
+    incomingCatchUpRetryTimer?.cancel();
+    incomingCatchUpRetryTimer = null;
+    final current = incomingCatchUpTarget;
+    if (current == null || compareCursors(target, current) > 0) {
+      incomingCatchUpTarget = target;
+    }
+    countIncomingCatchUpAsLive |= countAsLive;
+    if (!isCatchingUpIncoming) {
+      unawaited(catchUpIncomingMessages());
+    }
+  }
+
+  /// جلب الرسائل التي وصلت أثناء انقطاع الاتصال دون فقدان أي رسالة
+  Future<void> catchUpIncomingMessages() async {
+    final userId = currentUserId;
+    final partnerId = otherUserId;
+    final currentRequestId = startRequestId;
+    if (cubit.isClosed ||
+        userId.isEmpty ||
+        partnerId == null ||
+        partnerId.isEmpty ||
+        incomingStreamCursor == null) {
+      return;
+    }
+
+    isCatchingUpIncoming = true;
+    var failed = false;
+    final cancelToken = CancelToken();
+    incomingCatchUpCancelToken = cancelToken;
+
+    try {
+      while (!cubit.isClosed &&
+          !cancelToken.isCancelled &&
+          currentRequestId == startRequestId) {
+        final cursor = incomingStreamCursor;
+        final target = incomingCatchUpTarget;
+        if (cursor == null ||
+            target == null ||
+            compareCursors(cursor, target) >= 0) {
+          incomingCatchUpTarget = null;
+          countIncomingCatchUpAsLive = false;
+          break;
+        }
+
+        late Either<Failure, ChatPage> pageResult;
+        for (var attempt = 0; attempt < 3; attempt++) {
+          if (cancelToken.isCancelled || cubit.isClosed) return;
+          try {
+            pageResult = await getNewerMessagesUseCase.call(
+              messageOwnerId: userId,
+              conversationId: cubit.conversationId,
+              senderId: partnerId,
+              cursor: cursor,
+              cancelToken: cancelToken,
+            );
+          } catch (error, stackTrace) {
+            pageResult = Left(FailureMapper.fromObject(error, stackTrace));
+          }
+          if (pageResult.isRight()) break;
+          if (attempt < 2) {
+            await Future.any<void>([
+              Future<void>.delayed(Duration(seconds: 1 << attempt)),
+              cancelToken.whenCancel.then<void>((_) {}),
+            ]);
+          }
+        }
+
+        if (cancelToken.isCancelled ||
+            cubit.isClosed ||
+            currentRequestId != startRequestId) {
+          return;
+        }
+
+        if (pageResult.isLeft()) {
+          failed = true;
+          final failure = pageResult.fold(
+            (f) => f,
+            (_) => throw StateError(''),
+          );
+          cubit.emit(
+            cubit.state.copyWith(
+              loadingState: loadedMessages.isEmpty
+                  ? FailureLoading(failure.message)
+                  : cubit.state.loadingState,
+              connectionStatus: isNetworkFailure(failure)
+                  ? ChatConnectionStatus.disconnected
+                  : ChatConnectionStatus.connecting,
+            ),
+          );
+          break;
+        }
+
+        final page = pageResult.getOrElse(() => throw StateError(''));
+        final countAsLive = countIncomingCatchUpAsLive;
+        final addedCount = mergePage(
+          page,
+          senderId: partnerId,
+          countAsLive: countAsLive,
+        );
+
+        if (page.nextCursor == null ||
+            compareCursors(page.nextCursor!, cursor) <= 0) {
+          incomingStreamCursor = target;
+          incomingCatchUpTarget = null;
+          countIncomingCatchUpAsLive = false;
+          emitMessages(
+            loadingState: SuccessfulLoading(),
+            connectionStatus: ChatConnectionStatus.connected,
+          );
+          break;
+        }
+
+        incomingStreamCursor = page.nextCursor;
+        if (addedCount > 0) {
+          emitMessages(
+            loadingState: SuccessfulLoading(),
+            connectionStatus: ChatConnectionStatus.connected,
+          );
+        }
+
+        if (!page.hasMore) {
+          final latestTarget = incomingCatchUpTarget;
+          if (latestTarget == null ||
+              compareCursors(latestTarget, incomingStreamCursor!) <= 0) {
+            incomingCatchUpTarget = null;
+            countIncomingCatchUpAsLive = false;
+            break;
+          }
+        }
+      }
+    } finally {
+      if (identical(incomingCatchUpCancelToken, cancelToken)) {
+        incomingCatchUpCancelToken = null;
+      }
+      if (currentRequestId == startRequestId) {
+        isCatchingUpIncoming = false;
+        final cursor = incomingStreamCursor;
+        final target = incomingCatchUpTarget;
+        if (!cubit.isClosed &&
+            cursor != null &&
+            target != null &&
+            compareCursors(target, cursor) > 0) {
+          if (failed) {
+            incomingCatchUpRetryTimer?.cancel();
+            incomingCatchUpRetryTimer = Timer(
+              const Duration(seconds: 5),
+              () => unawaited(catchUpIncomingMessages()),
+            );
+          } else {
+            unawaited(catchUpIncomingMessages());
+          }
+        }
       }
     }
   }
 
-  void _updateIncomingReceipt(MessageEntity message) {
-    if (message.senderId == _currentUserId) return;
-    if (_isViewingLatest && !message.isSeen) {
-      _markAsSeen(message);
+  /// يُستدعى عند تمرير المستخدم لأسفل الشاشة؛ يقوم بوسم الرسائل غير المقروءة كمقروءة (Seen)
+  void updateViewingLatest(bool isViewingLatestValue) {
+    if (cubit.isClosed || isViewingLatest == isViewingLatestValue) return;
+    isViewingLatest = isViewingLatestValue;
+    if (!isViewingLatestValue) return;
+
+    for (final message in cubit.state.messages) {
+      if (message.senderId != currentUserId && !message.isSeen) {
+        markReceipt(message: message, markSeen: true);
+      }
+    }
+  }
+
+  /// فحص حالة الرسالة الواردة وتحديث استلامها (Delivered) أو قراءتها (Seen) فوراً
+  void updateIncomingReceipt(MessageEntity message) {
+    if (message.senderId == currentUserId) return;
+    if (isViewingLatest && !message.isSeen) {
+      markReceipt(message: message, markSeen: true);
     } else if (message.deliveredAt == null) {
-      _markAsDelivered(message);
+      markReceipt(message: message, markSeen: false);
     }
   }
 
-  void _markAsDelivered(MessageEntity message) {
-    final viewerId = _currentUserId;
+  /// دالة موحدة نظيفة لتحديث إشعار الاستلام (Delivered) أو القراءة (Seen)
+  /// تمنع التكرار وتدعم إعادة المحاولة التلقائية مع معالجة ذكية للإلغاء
+  void markReceipt({required MessageEntity message, required bool markSeen}) {
+    final viewerId = currentUserId;
     final senderId = message.senderId;
     if (viewerId.isEmpty || senderId.isEmpty || senderId == viewerId) return;
 
-    final cacheKey = _cacheKey(message);
-    if (_deliveryTokens.containsKey(cacheKey)) return;
+    final key = cacheKey(message);
+    final actionKey = '$key/${markSeen ? 'seen' : 'delivered'}';
+    if (receiptTokens.containsKey(actionKey)) return;
 
     final token = CancelToken();
-    _deliveryTokens[cacheKey] = token;
+    receiptTokens[actionKey] = token;
+
     unawaited(() async {
       try {
         for (var attempt = 0; attempt < 3; attempt++) {
-          if (_cubit.isClosed || token.isCancelled) return;
+          if (cubit.isClosed || token.isCancelled) return;
           var succeeded = false;
           try {
             final result = await updateMessageReceiptUseCase.call(
               viewerId: viewerId,
-              conversationId: _cubit.conversationId,
+              conversationId: cubit.conversationId,
               senderId: senderId,
               messageId: message.id,
-              markDeliveredAt: true,
-              markSeen: false,
+              markDeliveredAt: markSeen ? message.deliveredAt == null : true,
+              markSeen: markSeen,
               cancelToken: token,
             );
-            succeeded = result.fold((_) => false, (value) => value);
+            succeeded = result.fold((_) => false, (val) => val);
           } catch (_) {
-            // Retry transient delivery-receipt failures below.
+            // محاولة أخرى في الحلقة
           }
-          if (succeeded || attempt == 2 || token.isCancelled) return;
-          await Future<void>.delayed(Duration(seconds: 1 << attempt));
-        }
-      } finally {
-        if (identical(_deliveryTokens[cacheKey], token)) {
-          _deliveryTokens.remove(cacheKey);
-        }
-      }
-    }());
-  }
 
-  void _markAsSeen(MessageEntity message) {
-    final viewerId = _currentUserId;
-    final senderId = message.senderId;
-    if (viewerId.isEmpty || senderId.isEmpty || senderId == viewerId) return;
-
-    final cacheKey = _cacheKey(message);
-    if (_seenTokens.containsKey(cacheKey)) return;
-
-    final token = CancelToken();
-    _seenTokens[cacheKey] = token;
-    unawaited(() async {
-      try {
-        for (var attempt = 0; attempt < 3; attempt++) {
-          if (_cubit.isClosed || token.isCancelled) return;
-          var succeeded = false;
-          try {
-            final result = await updateMessageReceiptUseCase.call(
-              viewerId: viewerId,
-              conversationId: _cubit.conversationId,
-              senderId: senderId,
-              messageId: message.id,
-              markDeliveredAt: message.deliveredAt == null,
-              markSeen: true,
-              cancelToken: token,
-            );
-            succeeded = result.fold((_) => false, (value) => value);
-          } catch (_) {
-            // Retry transient read-receipt failures below.
-          }
           if (succeeded) {
-            _markMessageLocallySeen(cacheKey);
+            if (markSeen) markMessageLocallySeen(key);
             return;
           }
           if (attempt == 2 || token.isCancelled) return;
           await Future<void>.delayed(Duration(seconds: 1 << attempt));
         }
       } finally {
-        if (identical(_seenTokens[cacheKey], token)) {
-          _seenTokens.remove(cacheKey);
+        if (identical(receiptTokens[actionKey], token)) {
+          receiptTokens.remove(actionKey);
         }
       }
     }());
   }
 
-  void _markMessageLocallySeen(String key) {
-    if (_cubit.isClosed) return;
-    final message = _loadedMessages[key];
+  /// تحديث حالة الرسالة في الذاكرة المحلية كمقروءة فور نجاح التحديث على الخادم
+  void markMessageLocallySeen(String key) {
+    if (cubit.isClosed) return;
+    final message = loadedMessages[key];
     if (message == null || message.isSeen) return;
 
-    _loadedMessages[key] = MessageModel(
-      id: message.id,
-      content: message.content,
-      type: message.type,
-      senderId: message.senderId,
-      createdAt: message.createdAt,
-      submittedAt: message.submittedAt,
-      deliveredAt: message.deliveredAt,
-      isSeen: true,
-      isPending: message.isPending,
-      isFailed: message.isFailed,
-    ).toEntity();
-    _emitMessages(loadingState: SuccessfulLoading());
+    loadedMessages[key] = message.copyWith(isSeen: true);
+    emitMessages(loadingState: SuccessfulLoading());
   }
 
+  /// تحميل دفعة سابقة من الرسائل القديمة (Pagination) عند السحب لأعلى
   Future<void> loadOlderMessages() async {
-    final sortedLoaded = _sortedLoadedMessages();
-    if (_cubit.isClosed ||
-        _cubit.state.isLoadingOlder ||
-        (sortedLoaded.length <= _visibleCount &&
-            !_hasMoreOwn &&
-            !_hasMoreIncoming)) {
+    final sortedLoaded = sortedLoadedMessages();
+    if (cubit.isClosed ||
+        cubit.state.isLoadingOlder ||
+        (sortedLoaded.length <= visibleCount &&
+            !hasMoreOwn &&
+            !hasMoreIncoming)) {
       return;
     }
 
-    if (sortedLoaded.length > _visibleCount) {
-      _visibleCount = (_visibleCount + _pageSize)
+    // إذا كانت هناك رسائل محملة في الذاكرة ولكن لم تُعرض بعد، نعرضها أولاً
+    if (sortedLoaded.length > visibleCount) {
+      visibleCount = (visibleCount + pageSize)
           .clamp(0, sortedLoaded.length)
           .toInt();
-      _emitMessages(isLoadingOlder: false);
+      emitMessages(isLoadingOlder: false);
       return;
     }
 
-    final currentUserId = _currentUserId;
-    final otherUserId = _otherUserId;
-    if (currentUserId.isEmpty || otherUserId == null || otherUserId.isEmpty) {
-      return;
-    }
+    final userId = currentUserId;
+    final partnerId = otherUserId;
+    if (userId.isEmpty || partnerId == null || partnerId.isEmpty) return;
 
-    _cubit.emit(_cubit.state.copyWith(isLoadingOlder: true));
-    _olderCancelToken?.cancel();
-    _olderCancelToken = CancelToken();
-    final cancelToken = _olderCancelToken!;
+    cubit.emit(cubit.state.copyWith(isLoadingOlder: true));
+    olderCancelToken?.cancel();
+    final cancelToken = CancelToken();
+    olderCancelToken = cancelToken;
 
     final Future<Either<Failure, ChatPage>?> ownFuture =
-        _hasMoreOwn && _ownCursor != null
+        hasMoreOwn && ownCursor != null
         ? getOlderMessagesUseCase.call(
-            messageOwnerId: otherUserId,
-            conversationId: _cubit.conversationId,
-            senderId: currentUserId,
+            messageOwnerId: partnerId,
+            conversationId: cubit.conversationId,
+            senderId: userId,
             orderBy: MessageModel.createdAtEndPoint,
-            cursor: _ownCursor,
-            cancelToken: cancelToken,
-          )
-        : Future.value(null);
-    final Future<Either<Failure, ChatPage>?> incomingFuture =
-        _hasMoreIncoming && _incomingCursor != null
-        ? getOlderMessagesUseCase.call(
-            messageOwnerId: currentUserId,
-            conversationId: _cubit.conversationId,
-            senderId: otherUserId,
-            orderBy: MessageModel.deliveredAtEndPoint,
-            cursor: _incomingCursor,
+            cursor: ownCursor,
             cancelToken: cancelToken,
           )
         : Future.value(null);
 
-    final results = await Future.wait([ownFuture, incomingFuture]);
-    if (_cubit.isClosed || cancelToken.isCancelled) return;
+    final Future<Either<Failure, ChatPage>?> incomingFuture =
+        hasMoreIncoming && incomingCursor != null
+        ? getOlderMessagesUseCase.call(
+            messageOwnerId: userId,
+            conversationId: cubit.conversationId,
+            senderId: partnerId,
+            orderBy: MessageModel.deliveredAtEndPoint,
+            cursor: incomingCursor,
+            cancelToken: cancelToken,
+          )
+        : Future.value(null);
+
+    late final List<Either<Failure, ChatPage>?> results;
+    try {
+      results = await Future.wait([ownFuture, incomingFuture]);
+    } catch (error, stackTrace) {
+      if (cubit.isClosed || cancelToken.isCancelled) return;
+      final message = FailureMapper.fromObject(error, stackTrace).message;
+      cubit.emit(
+        cubit.state.copyWith(
+          isLoadingOlder: false,
+          loadingState: FailureLoading(message),
+        ),
+      );
+      showToast(text: message, state: ToastStates.error);
+      return;
+    }
+
+    if (cubit.isClosed || cancelToken.isCancelled) return;
 
     String? failureMessage;
+    int? oldestOwnMessageTimestamp;
     final ownResult = results[0];
     if (ownResult != null) {
       ownResult.fold((failure) => failureMessage = failure.message, (page) {
-        _mergePage(page, senderId: currentUserId);
-        _ownCursor = page.nextCursor;
-        _hasMoreOwn = page.hasMore;
+        mergePage(page, senderId: userId);
+        ownCursor = page.nextCursor;
+        hasMoreOwn = page.hasMore;
+        oldestOwnMessageTimestamp = _oldestCreatedAt(page);
       });
     }
 
@@ -699,98 +902,243 @@ class ChatHandler {
       incomingResult.fold((failure) => failureMessage ??= failure.message, (
         page,
       ) {
-        _mergePage(page, senderId: otherUserId);
-        _incomingCursor = page.nextCursor;
-        _hasMoreIncoming = page.hasMore;
+        mergePage(page, senderId: partnerId);
+        incomingCursor = page.nextCursor;
+        hasMoreIncoming = page.hasMore;
       });
     }
 
-    _visibleCount += _pageSize;
-    _emitMessages(
+    final pendingLoadFailure = await loadPendingMessages(
+      createdAtInclusive: oldestOwnMessageTimestamp,
+    );
+    if (pendingLoadFailure != null) {
+      failureMessage ??= pendingLoadFailure;
+    }
+    if (cubit.isClosed || cancelToken.isCancelled) return;
+
+    visibleCount += pageSize;
+    emitMessages(
       isLoadingOlder: false,
       loadingState: failureMessage == null
           ? null
           : FailureLoading(failureMessage!),
     );
+
+    if (failureMessage != null) {
+      showToast(text: failureMessage!, state: ToastStates.error);
+    }
+    retryFailedOutgoingMessages();
   }
 
-  void _mergePage(ChatPage page, {required String senderId}) {
+  /// دمج عناصر الصفحة المحملة في خريطة الرسائل المحلية
+  int mergePage(
+    ChatPage page, {
+    required String senderId,
+    bool countAsLive = false,
+  }) {
+    final incomingList = <MessageEntity>[];
+    final confirmedOutgoingIds = <String>[];
+    var addedCount = 0;
+
     for (final item in page.items) {
       try {
         final data = Map<String, dynamic>.from(item.data)
           ..[MessageModel.idEndPoint] = item.id
           ..putIfAbsent(MessageModel.senderIdEndPoint, () => senderId);
         final message = MessageModel.fromJson(data);
-        final key = _cacheKey(message);
-        final previousMessage = _loadedMessages[key];
-        _loadedMessages[key] = message;
-        if (senderId == _currentUserId) {
+        final key = cacheKey(message);
+        final previousMessage = loadedMessages[key];
+        final merged = mergeMessage(message, previousMessage);
+
+        if (previousMessage == null && senderId != currentUserId) {
+          addedCount++;
+        }
+        loadedMessages[key] = merged;
+
+        if (senderId == currentUserId) {
+          confirmedOutgoingIds.add(message.id);
           if (previousMessage?.isPending == true ||
               previousMessage?.isFailed == true) {
-            _sendFailureTimers.remove(key)?.cancel();
-            _sendCancelTokens.remove(key)?.cancel();
-            _sendAttemptByMessage.remove(key);
+            sendFailureTimers.remove(key)?.cancel();
+            sendCancelTokens.remove(key)?.cancel();
           }
         } else {
-          _updateIncomingReceipt(message);
+          incomingList.add(merged);
         }
       } catch (_) {
-        // Ignore malformed records while keeping valid messages available.
+        // تجاوز الرسالة غير الصالحة
       }
+    }
+
+    discardPendingMessages(confirmedOutgoingIds);
+
+    incomingList.sort((a, b) {
+      final cmp = a.submittedAt.compareTo(b.submittedAt);
+      return cmp != 0 ? cmp : a.id.compareTo(b.id);
+    });
+
+    for (final msg in incomingList) {
+      updateIncomingReceipt(msg);
+    }
+
+    if (countAsLive) visibleCount += addedCount;
+    return addedCount;
+  }
+
+  /// Loads locally queued outgoing messages newer than the current server-page
+  /// boundary. Older pending messages are picked up as pagination moves back.
+  Future<String?> loadPendingMessages({int? createdAtInclusive}) async {
+    try {
+      final pendingMessages = await pendingMessagesLocalDataSource.getAfter(
+        accountId: currentUserId,
+        conversationId: cubit.conversationId,
+        createdAtInclusive: createdAtInclusive,
+      );
+      final confirmedIds = <String>[];
+
+      for (final localMessage in pendingMessages) {
+        final message = localMessage.message;
+        final key = cacheKey(message);
+        final currentMessage = loadedMessages[key];
+
+        // The page or live status stream already confirmed this message.
+        if (currentMessage != null &&
+            !currentMessage.isPending &&
+            !currentMessage.isFailed) {
+          confirmedIds.add(message.id);
+          continue;
+        }
+        // Do not turn an active send in this chat into a retryable failure.
+        if (currentMessage?.isPending == true) continue;
+
+        if (currentMessage == null) visibleCount++;
+        loadedMessages[key] = message;
+      }
+
+      await pendingMessagesLocalDataSource.deleteMany(
+        accountId: currentUserId,
+        conversationId: cubit.conversationId,
+        messageIds: confirmedIds,
+      );
+      return null;
+    } catch (error, stackTrace) {
+      return FailureMapper.fromObject(error, stackTrace).message;
     }
   }
 
-  List<MessageEntity> _sortedLoadedMessages() {
-    final messages = _loadedMessages.values.toList();
+  int? _oldestCreatedAt(ChatPage page) {
+    int? oldest;
+    for (final item in page.items) {
+      final timestamp = item.data[MessageModel.createdAtEndPoint];
+      final milliseconds = timestamp is num
+          ? timestamp.toInt()
+          : timestamp is String
+          ? DateTime.tryParse(timestamp)?.millisecondsSinceEpoch
+          : null;
+      if (milliseconds != null && (oldest == null || milliseconds < oldest)) {
+        oldest = milliseconds;
+      }
+    }
+    return oldest;
+  }
+
+  void discardPendingMessages(Iterable<String> messageIds) {
+    final ids = messageIds.toSet().toList(growable: false);
+    if (ids.isEmpty || currentUserId.isEmpty) return;
+    unawaited(
+      pendingMessagesLocalDataSource
+          .deleteMany(
+            accountId: currentUserId,
+            conversationId: cubit.conversationId,
+            messageIds: ids,
+          )
+          .catchError((_) {}),
+    );
+  }
+
+  /// ترتيب الرسائل المحملة زمنياً للعرض الصحيح في القائمة
+  List<MessageEntity> sortedLoadedMessages() {
+    final messages = loadedMessages.values.toList();
     messages.sort((a, b) {
-      final timestampComparison = _displayOrder(a).compareTo(_displayOrder(b));
-      if (timestampComparison != 0) return timestampComparison;
-      final senderComparison = a.senderId.compareTo(b.senderId);
-      if (senderComparison != 0) return senderComparison;
+      final timeCmp = displayOrder(a).compareTo(displayOrder(b));
+      if (timeCmp != 0) return timeCmp;
+      final senderCmp = a.senderId.compareTo(b.senderId);
+      if (senderCmp != 0) return senderCmp;
       return a.id.compareTo(b.id);
     });
     return messages;
   }
 
-  int _displayOrder(MessageEntity message) {
-    if (message.senderId == _currentUserId) {
+  int displayOrder(MessageEntity message) {
+    if (message.senderId == currentUserId) {
       return message.createdAt.millisecondsSinceEpoch;
     }
-    return (message.deliveredAt ?? message.createdAt).millisecondsSinceEpoch;
+    return (message.deliveredAt ?? message.submittedAt).millisecondsSinceEpoch;
   }
 
-  String _cacheKey(MessageEntity message) =>
-      '${message.senderId}/${message.id}';
+  /// دمج رسالة جديدة مع النسخة الموجودة في الذاكرة للحفاظ على أحدث الحالات
+  MessageEntity mergeMessage(
+    MessageEntity incomingMessage,
+    MessageEntity? currentMessage,
+  ) {
+    if (currentMessage == null) return incomingMessage;
 
-  void _emitMessages({
+    final inDelivered = incomingMessage.deliveredAt;
+    final curDelivered = currentMessage.deliveredAt;
+    final deliveredAt = inDelivered == null
+        ? curDelivered
+        : (curDelivered == null || inDelivered.isAfter(curDelivered)
+              ? inDelivered
+              : curDelivered);
+
+    final submittedAt =
+        incomingMessage.submittedAt.isAfter(currentMessage.submittedAt)
+        ? incomingMessage.submittedAt
+        : currentMessage.submittedAt;
+
+    return incomingMessage.copyWith(
+      deliveredAt: deliveredAt,
+      submittedAt: submittedAt,
+      isSeen: incomingMessage.isSeen || currentMessage.isSeen,
+      isPending: false,
+      isFailed: false,
+    );
+  }
+
+  String cacheKey(MessageEntity message) => '${message.senderId}/${message.id}';
+
+  /// تحديث حالة الـ State بالرسائل المرئية الحالية
+  void emitMessages({
     LoadingState? loadingState,
     bool? isLoadingOlder,
-    bool? isSending,
+    ChatConnectionStatus? connectionStatus,
   }) {
-    if (_cubit.isClosed) return;
-    final sorted = _sortedLoadedMessages();
-    final startIndex = (sorted.length - _visibleCount)
+    if (cubit.isClosed) return;
+    final sorted = sortedLoadedMessages();
+    final startIndex = (sorted.length - visibleCount)
         .clamp(0, sorted.length)
         .toInt();
-    _cubit.emit(
-      _cubit.state.copyWith(
+
+    cubit.emit(
+      cubit.state.copyWith(
         messages: sorted.sublist(startIndex),
         loadingState: loadingState,
         isLoadingOlder: isLoadingOlder,
-        isSending: isSending ?? _sendCancelTokens.isNotEmpty,
+        connectionStatus: connectionStatus ?? cubit.state.connectionStatus,
       ),
     );
   }
 
+  /// إرسال رسالة جديدة بنمط Optimistic UI فوري
   Future<void> sendMessage({
     required String content,
     MessageType type = MessageType.text,
   }) async {
     final trimmed = content.trim();
-    if (trimmed.isEmpty || _cubit.isClosed) return;
+    if (trimmed.isEmpty || cubit.isClosed) return;
 
-    final senderId = _currentUserId;
-    final recipientId = _otherUserId;
+    final senderId = currentUserId;
+    final recipientId = otherUserId;
     if (senderId.isEmpty || recipientId == null || recipientId.isEmpty) {
       showToast(
         text: 'Could not identify the conversation member',
@@ -799,34 +1147,26 @@ class ChatHandler {
       return;
     }
 
-    _stopLocalTyping();
+    statusHandler.updateTyping('');
 
     final nowMs = DateTime.now().millisecondsSinceEpoch;
-    final latestLoadedOutgoingMs = _loadedMessages.values
-        .where((message) => message.senderId == senderId)
+    final previousOutgoingMs = loadedMessages.values
+        .where((m) => m.senderId == senderId)
         .fold<int?>(
           null,
-          (latest, message) =>
-              latest == null ||
-                  message.createdAt.millisecondsSinceEpoch > latest
-              ? message.createdAt.millisecondsSinceEpoch
+          (latest, m) =>
+              latest == null || m.createdAt.millisecondsSinceEpoch > latest
+              ? m.createdAt.millisecondsSinceEpoch
               : latest,
         );
-    final previousOutgoingMs =
-        [
-          _lastOutgoingCreatedAtMs,
-          latestLoadedOutgoingMs,
-        ].whereType<int>().fold<int?>(
-          null,
-          (latest, value) => latest == null || value > latest ? value : latest,
-        );
+
     final createdAtMs = previousOutgoingMs == null
         ? nowMs
         : (nowMs > previousOutgoingMs ? nowMs : previousOutgoingMs + 1);
-    _lastOutgoingCreatedAtMs = createdAtMs;
     final createdAt = DateTime.fromMillisecondsSinceEpoch(createdAtMs);
+
     final optimisticMessage = MessageModel(
-      id: '$senderId-$createdAtMs',
+      id: createMessageId(createdAtMs),
       content: trimmed,
       type: type,
       senderId: senderId,
@@ -836,256 +1176,284 @@ class ChatHandler {
       isSeen: false,
       isPending: true,
     );
-    final optimisticKey = _cacheKey(optimisticMessage);
-    if (!_loadedMessages.containsKey(optimisticKey)) {
-      _visibleCount++;
+
+    final key = cacheKey(optimisticMessage);
+    if (!loadedMessages.containsKey(key)) {
+      visibleCount++;
     }
-    _loadedMessages[optimisticKey] = optimisticMessage;
-    _emitMessages(isSending: true, loadingState: SuccessfulLoading());
-    unawaited(_attemptMessageSend(optimisticMessage));
+    loadedMessages[key] = optimisticMessage;
+    emitMessages(loadingState: SuccessfulLoading());
+    final persistenceFailure = await persistPendingMessage(
+      optimisticMessage,
+      recipientId,
+    );
+    if (persistenceFailure != null) {
+      if (!cubit.isClosed) {
+        loadedMessages[key] = optimisticMessage.copyWith(
+          isPending: false,
+          isFailed: true,
+        );
+        emitMessages(loadingState: SuccessfulLoading());
+        showToast(
+          text: 'Could not save the message locally: $persistenceFailure',
+          state: ToastStates.error,
+        );
+      }
+      return;
+    }
+    if (cubit.isClosed) return;
+    unawaited(attemptMessageSend(optimisticMessage));
   }
 
+  /// إنشاء معرّف عشوائي فريد للرسالة يجمع بين الوقت الزمني وسلسلة عشوائية
+  String createMessageId(int createdAtMs) {
+    final randomPart = List.generate(
+      32,
+      (_) => random.nextInt(16).toRadixString(16),
+    ).join();
+    return '$createdAtMs-$randomPart';
+  }
+
+  /// إعادة إرسال رسالة فاشلة
   void retryMessage(MessageEntity message) {
-    if (_cubit.isClosed || !message.isFailed) return;
-    final key = _cacheKey(message);
-    final loadedMessage = _loadedMessages[key];
+    if (cubit.isClosed || !message.isFailed) return;
+    final key = cacheKey(message);
+    final loadedMessage = loadedMessages[key];
     if (loadedMessage == null || !loadedMessage.isFailed) return;
-    unawaited(_attemptMessageSend(loadedMessage));
+    unawaited(attemptMessageSend(loadedMessage));
   }
 
-  Future<void> _attemptMessageSend(MessageEntity message) async {
-    final key = _cacheKey(message);
-    if (_sendCancelTokens.containsKey(key)) return;
+  /// تنفيذ إرسال الرسالة إلى السيرفر مع مراقبة النتيجة والمهلة
+  Future<void> attemptMessageSend(MessageEntity message) async {
+    final key = cacheKey(message);
+    if (sendCancelTokens.containsKey(key)) return;
 
-    final senderId = _currentUserId;
-    final recipientId = _otherUserId;
-    if (_cubit.isClosed ||
+    final senderId = currentUserId;
+    final recipientId = otherUserId;
+    if (cubit.isClosed ||
         senderId.isEmpty ||
         recipientId == null ||
         recipientId.isEmpty) {
       return;
     }
 
-    final latestMessage = _loadedMessages[key];
+    final latestMessage = loadedMessages[key];
     if (latestMessage == null || latestMessage.senderId != senderId) return;
 
-    final attempt = (_sendAttemptByMessage[key] ?? 0) + 1;
-    _sendAttemptByMessage[key] = attempt;
-    _sendFailureTimers.remove(key)?.cancel();
-    _sendCancelTokens.remove(key)?.cancel();
+    sendFailureTimers.remove(key)?.cancel();
+    sendCancelTokens.remove(key)?.cancel();
 
-    final pendingMessage = _withSendState(
-      latestMessage,
+    final pendingMessage = latestMessage.copyWith(
       isPending: true,
       isFailed: false,
     );
-    _loadedMessages[key] = pendingMessage;
+    loadedMessages[key] = pendingMessage;
+
+    final persistenceFailure = await persistPendingMessage(
+      pendingMessage,
+      recipientId,
+    );
+    if (persistenceFailure != null) {
+      final currentMessage = loadedMessages[key];
+      if (currentMessage != null) {
+        loadedMessages[key] = currentMessage.copyWith(
+          isPending: false,
+          isFailed: true,
+        );
+      }
+      emitMessages(loadingState: SuccessfulLoading());
+      showToast(
+        text: 'Could not save the message locally: $persistenceFailure',
+        state: ToastStates.error,
+      );
+      return;
+    }
+    if (cubit.isClosed) return;
 
     final cancelToken = CancelToken();
-    _sendCancelTokens[key] = cancelToken;
-    _emitMessages(isSending: true, loadingState: SuccessfulLoading());
+    sendCancelTokens[key] = cancelToken;
+    emitMessages(loadingState: SuccessfulLoading());
 
-    if (_cubit.isClosed || _sendAttemptByMessage[key] != attempt) return;
-
-    _sendFailureTimers[key] = Timer(_sendFailureDelay, () {
-      _markMessageSendFailed(key: key, attempt: attempt);
+    // مؤقت مهلة الإرسال (15 ثانية) لوضع علامة الفشل إذا علق الاتصال
+    sendFailureTimers[key] = Timer(sendFailureDelay, () {
+      markMessageSendFailed(key);
     });
 
-    MessageEntity? sentMessage;
     try {
       final result = await sendMessageUseCase.call(
-        conversationId: _cubit.conversationId,
+        conversationId: cubit.conversationId,
         recipientId: recipientId,
         message: pendingMessage,
         cancelToken: cancelToken,
       );
-      result.fold((_) {}, (sent) => sentMessage = sent);
+
+      if (cubit.isClosed || cancelToken.isCancelled) return;
+
+      result.fold(
+        (failure) {
+          // في حال رفض الخادم أو وجود خطأ فوري، نضع علامة الفشل فوراً
+          markMessageSendFailed(key);
+        },
+        (sentMessage) {
+          markMessageSendSucceeded(key: key, message: sentMessage);
+        },
+      );
     } catch (_) {
-      // Keep the optimistic message pending until its retry timer expires.
+      if (!cubit.isClosed && !cancelToken.isCancelled) {
+        markMessageSendFailed(key);
+      }
     }
-
-    if (_cubit.isClosed) return;
-
-    if (sentMessage != null) {
-      // A request may finish after its timeout or while a retry is in flight.
-      // The stable message ID makes accepting that acknowledgement safe.
-      _markMessageSendSucceeded(key: key, message: sentMessage!);
-      return;
-    }
-
-    if (_sendAttemptByMessage[key] != attempt) return;
-    if (identical(_sendCancelTokens[key], cancelToken)) {
-      _sendCancelTokens.remove(key);
-    }
-    _emitMessages(
-      isSending: _sendCancelTokens.isNotEmpty,
-      loadingState: SuccessfulLoading(),
-    );
   }
 
-  void _markMessageSendFailed({required String key, required int attempt}) {
-    if (_cubit.isClosed || _sendAttemptByMessage[key] != attempt) return;
-    final message = _loadedMessages[key];
+  /// وضع علامة فشل الإرسال على الرسالة لتفعيل زر إعادة المحاولة
+  void markMessageSendFailed(String key) {
+    if (cubit.isClosed) return;
+    final message = loadedMessages[key];
     if (message == null || !message.isPending) return;
 
-    _sendFailureTimers.remove(key)?.cancel();
-    _sendCancelTokens.remove(key)?.cancel();
-    _loadedMessages[key] = _withSendState(
-      message,
-      isPending: false,
-      isFailed: true,
-    );
-    _emitMessages(
-      isSending: _sendCancelTokens.isNotEmpty,
-      loadingState: SuccessfulLoading(),
-    );
+    sendFailureTimers.remove(key)?.cancel();
+    sendCancelTokens.remove(key)?.cancel();
+    final failedMessage = message.copyWith(isPending: false, isFailed: true);
+    loadedMessages[key] = failedMessage;
+    final recipientId = otherUserId;
+    if (recipientId != null && recipientId.isNotEmpty) {
+      unawaited(() async {
+        await persistPendingMessage(failedMessage, recipientId);
+      }());
+    }
+    emitMessages(loadingState: SuccessfulLoading());
   }
 
-  void _markMessageSendSucceeded({
+  /// تأكيد نجاح الإرسال وتحديث الرسالة ببيانات السيرفر المؤكدة
+  void markMessageSendSucceeded({
     required String key,
     required MessageEntity message,
   }) {
-    final currentMessage = _loadedMessages[key];
-    _sendFailureTimers.remove(key)?.cancel();
-    _sendCancelTokens.remove(key)?.cancel();
-    _sendAttemptByMessage.remove(key);
-    _loadedMessages[key] = _withSendState(
-      MessageModel(
-        id: message.id,
-        content: message.content,
-        type: message.type,
-        senderId: message.senderId,
-        createdAt: message.createdAt,
-        submittedAt: message.submittedAt,
-        deliveredAt: message.deliveredAt ?? currentMessage?.deliveredAt,
-        isSeen: message.isSeen || (currentMessage?.isSeen ?? false),
-      ).toEntity(),
-      isPending: false,
-      isFailed: false,
-    );
-    _emitMessages(
-      isSending: _sendCancelTokens.isNotEmpty,
-      loadingState: SuccessfulLoading(),
-    );
+    final currentMessage = loadedMessages[key];
+    if (currentMessage == null) return;
+
+    sendFailureTimers.remove(key)?.cancel();
+    sendCancelTokens.remove(key)?.cancel();
+    loadedMessages[key] = mergeMessage(
+      message,
+      currentMessage,
+    ).copyWith(isPending: false, isFailed: false);
+    discardPendingMessages([message.id]);
+    emitMessages(loadingState: SuccessfulLoading());
   }
 
-  MessageEntity _withSendState(
-    MessageEntity message, {
-    required bool isPending,
-    required bool isFailed,
-  }) {
-    return MessageModel(
-      id: message.id,
-      content: message.content,
-      type: message.type,
-      senderId: message.senderId,
-      createdAt: message.createdAt,
-      submittedAt: message.submittedAt,
-      deliveredAt: message.deliveredAt,
-      isSeen: message.isSeen,
-      isPending: isPending,
-      isFailed: isFailed,
-    ).toEntity();
-  }
-
-  void updateTyping(String value) {
-    if (_cubit.isClosed) return;
-    final shouldBeTyping = value.trim().isNotEmpty;
-    _typingTimer?.cancel();
-
-    if (!shouldBeTyping) {
-      _stopLocalTyping();
-      return;
-    }
-
-    if (!_isTypingActive) {
-      _isTypingActive = true;
-      unawaited(_writeTypingTimestamp());
-      _typingHeartbeatTimer = Timer.periodic(
-        _typingHeartbeatInterval,
-        (_) => unawaited(_writeTypingTimestamp()),
-      );
-    }
-    _typingTimer = Timer(_typingIdleDelay, _stopLocalTyping);
-  }
-
-  void _stopLocalTyping() {
-    _typingTimer?.cancel();
-    _typingHeartbeatTimer?.cancel();
-    _typingTimer = null;
-    _typingHeartbeatTimer = null;
-    _isTypingActive = false;
-    _typingRefreshPending = false;
-  }
-
-  Future<void> _writeTypingTimestamp() async {
-    final userId = _currentUserId;
-    if (userId.isEmpty || _cubit.isClosed || !_isTypingActive) return;
-    if (_isTypingWriteInFlight) {
-      _typingRefreshPending = true;
-      return;
-    }
-
-    _isTypingWriteInFlight = true;
+  Future<String?> persistPendingMessage(
+    MessageEntity message,
+    String recipientId,
+  ) async {
     try {
-      do {
-        _typingRefreshPending = false;
-        if (!_isTypingActive || _cubit.isClosed) break;
-
-        final token = CancelToken();
-        _typingWriteCancelToken = token;
-        try {
-          await setTypingUseCase.call(
-            conversationId: _cubit.conversationId,
-            userId: userId,
-            cancelToken: token,
-          );
-        } catch (_) {
-          // The next heartbeat retries; typing is best-effort.
-        }
-      } while (_typingRefreshPending && _isTypingActive && !_cubit.isClosed);
-    } finally {
-      _typingWriteCancelToken = null;
-      _isTypingWriteInFlight = false;
+      await pendingMessagesLocalDataSource.save(
+        accountId: currentUserId,
+        conversationId: cubit.conversationId,
+        recipientId: recipientId,
+        message: message,
+      );
+      return null;
+    } catch (error, stackTrace) {
+      return FailureMapper.fromObject(error, stackTrace).message;
     }
   }
 
-  Future<void> _cancelActiveWork() async {
-    _stopLocalTyping();
-    _typingExpiryTimer?.cancel();
-    _presenceExpiryTimer?.cancel();
-    _typingWriteCancelToken?.cancel();
+  /// إلغاء جميع العمليات النشطة وتنظيف الموارد
+  Future<void> cancelActiveWork() async {
+    await statusHandler.stop();
+    incomingCatchUpRetryTimer?.cancel();
+    incomingCatchUpRetryTimer = null;
 
-    await _messageSubscription?.cancel();
-    await _ownStatusSubscription?.cancel();
-    await _typingSubscription?.cancel();
-    await _presenceSubscription?.cancel();
-    _summaryCancelToken?.cancel();
-    _messageListenCancelToken?.cancel();
-    _ownStatusListenCancelToken?.cancel();
-    _typingCancelToken?.cancel();
-    _presenceCancelToken?.cancel();
-    _loadCancelToken?.cancel();
-    _olderCancelToken?.cancel();
-    for (final token in _sendCancelTokens.values) {
+    summaryCancelToken?.cancel();
+    messageListenCancelToken?.cancel();
+    ownStatusListenCancelToken?.cancel();
+    loadCancelToken?.cancel();
+    olderCancelToken?.cancel();
+    incomingCatchUpCancelToken?.cancel();
+    incomingCatchUpCancelToken = null;
+    incomingCatchUpTarget = null;
+    countIncomingCatchUpAsLive = false;
+    isCatchingUpIncoming = false;
+
+    for (final token in sendCancelTokens.values) {
       token.cancel();
     }
-    _sendCancelTokens.clear();
-    for (final timer in _sendFailureTimers.values) {
+    sendCancelTokens.clear();
+
+    for (final timer in sendFailureTimers.values) {
       timer.cancel();
     }
-    _sendFailureTimers.clear();
-    _sendAttemptByMessage.clear();
-    _typingWriteCancelToken?.cancel();
-    for (final token in _seenTokens.values) {
+    sendFailureTimers.clear();
+
+    for (final token in receiptTokens.values) {
       token.cancel();
     }
-    _seenTokens.clear();
-    for (final token in _deliveryTokens.values) {
-      token.cancel();
-    }
-    _deliveryTokens.clear();
+    receiptTokens.clear();
+
+    final prevMsgSub = messageSubscription;
+    final prevStatusSub = ownStatusSubscription;
+    messageSubscription = null;
+    ownStatusSubscription = null;
+
+    await prevMsgSub?.cancel();
+    await prevStatusSub?.cancel();
   }
 
-  Future<void> dispose() => _cancelActiveWork();
+  void updateTyping(String value) => statusHandler.updateTyping(value);
+
+  /// إعادة الاتصال بالشبكة واستدراك الرسائل الفائتة
+  Future<void> reconnect() async {
+    if (cubit.isClosed) return;
+
+    if (loadedMessages.isEmpty) {
+      await start();
+      return;
+    }
+
+    final currentRequestId = ++startRequestId;
+    cubit.emit(
+      cubit.state.copyWith(connectionStatus: ChatConnectionStatus.connecting),
+    );
+
+    incomingCatchUpRetryTimer?.cancel();
+    incomingCatchUpRetryTimer = null;
+    incomingCatchUpCancelToken?.cancel();
+    incomingCatchUpCancelToken = null;
+    isCatchingUpIncoming = false;
+
+    final partnerId = otherUserId;
+    final userId = currentUserId;
+    if (partnerId == null || partnerId.isEmpty || userId.isEmpty) {
+      await start();
+      return;
+    }
+
+    await connectIncomingMessageStream(partnerId, currentRequestId);
+    if (cubit.isClosed || currentRequestId != startRequestId) return;
+    await connectOwnMessageStatusStream(partnerId, userId, currentRequestId);
+    if (cubit.isClosed || currentRequestId != startRequestId) return;
+
+    final latestCursor = latestIncomingSubmittedCursor();
+    if (latestCursor != null) {
+      queueIncomingCatchUp(latestCursor, countAsLive: true);
+    }
+  }
+
+  bool isNetworkFailure(Failure failure) {
+    final msg = failure.message.toLowerCase();
+    return failure.code == 'network' ||
+        msg.contains('network') ||
+        msg.contains('connection') ||
+        msg.contains('socket') ||
+        msg.contains('internet') ||
+        msg.contains('offline');
+  }
+
+  Future<void> dispose() async {
+    startRequestId++;
+    await connectivitySubscription?.cancel();
+    connectivitySubscription = null;
+    await cancelActiveWork();
+  }
 }

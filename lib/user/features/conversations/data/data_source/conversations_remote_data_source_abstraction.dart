@@ -57,6 +57,15 @@ abstract class ConversationsRemoteDataSourceAbstraction {
     required CancelToken cancelToken,
   });
 
+  Future<Either<Failure, Response<dynamic>>> getNewerMessagesPage({
+    required String messageOwnerId,
+    required String conversationId,
+    required String senderId,
+    required ChatPaginationCursor cursor,
+    required int pageSize,
+    required CancelToken cancelToken,
+  });
+
   Future<Either<Failure, Response<dynamic>>> patchChatData({
     required Map<String, dynamic> data,
     required CancelToken cancelToken,

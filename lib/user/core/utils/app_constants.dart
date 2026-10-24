@@ -5,9 +5,12 @@ import 'package:shopping/user/core/features/user_data/domain/entities/user_entit
 import 'package:shopping/user/core/services/local/cache_helper.dart';
 import 'package:shopping/user/core/services/local/secure_storage_helper.dart';
 import 'package:shopping/user/injection_container.dart' as user_di;
+import 'package:sqflite/sqflite.dart';
 import 'package:video_player/video_player.dart';
 
 class AppConstants {
+  static Database? database;
+
   static double formFieldsAndButtonsHeight = 40.r;
 
   static bool? isIOS;
@@ -20,8 +23,8 @@ class AppConstants {
   static List<String> verifiedPhones = [];
   static List<String> verifiedEmails = [];
 
-  static Map<String,int> verifiedEmailTimes = {};
-  static Map<String,int> verifiedPhoneTimes = {};
+  static Map<String, int> verifiedEmailTimes = {};
+  static Map<String, int> verifiedPhoneTimes = {};
 
   static String expiredText = "Expired";
   static String untilStocksLastText = "Until stocks last";
@@ -30,7 +33,9 @@ class AppConstants {
   static late Future<void> splashVideoInitializationFuture;
 
   static Future<void> initializeGlobalVideoController() async {
-    splashVideoController = VideoPlayerController.asset('assets/videos/splash.mp4');
+    splashVideoController = VideoPlayerController.asset(
+      'assets/videos/splash.mp4',
+    );
     splashVideoInitializationFuture = splashVideoController.initialize();
     await splashVideoInitializationFuture;
   }
@@ -61,7 +66,7 @@ class LoadingButton extends LoadMoreButtonStatus {}
 class ErrorButton extends LoadMoreButtonStatus {
   final String message;
   final String? nextPageToken;
-  const ErrorButton(this.message,[this.nextPageToken]);
+  const ErrorButton(this.message, [this.nextPageToken]);
 
   @override
   List<Object?> get props => [];

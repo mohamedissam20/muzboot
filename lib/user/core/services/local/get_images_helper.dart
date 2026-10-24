@@ -4,7 +4,7 @@ import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import '../../failures/failure_mapper.dart';
-import '../../failures/media_failures/media_failures.dart';
+import '../../failures/media_failures/media_failure_mapper.dart';
 import 'permission_handler.dart';
 import 'package:flutter/material.dart';
 
@@ -48,7 +48,7 @@ class GetImagesHelper {
       final ImagePicker picker = ImagePicker();
       final XFile? pickedFile = await picker.pickImage(source: imageSource);
       if (pickedFile == null) {
-        return Left(MediaCancelledFailure(rawError: null, stackTrace: null));
+        return Left(MediaFailureMapper.fromPickerCancellation());
       }
       return Right(pickedFile);
     } catch (e, st) {
@@ -89,7 +89,7 @@ class GetImagesHelper {
       );
 
       if (result == null) {
-        return Left(MediaCancelledFailure(rawError: null, stackTrace: null));
+        return Left(MediaFailureMapper.fromPickerCancellation());
       }
       return Right(result);
     } catch (e, st) {

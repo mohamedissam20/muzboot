@@ -51,9 +51,9 @@ class ConversationsRemoteDataSourceImplementation
       options: Options(
         headers: {HttpHeaders.acceptHeader: 'text/event-stream'},
       ),
-      // createdAt lets the receiver discover messages before deliveredAt is set.
+      // submittedAt بوقت قبول الرسالة على الخادم، لذلك يكشف كل الجديد بعد الانقطاع.
       queryParameters: {
-        'orderBy': '"createdAt"',
+        'orderBy': '"submittedAt"',
         'limitToLast': '$defaultPageSize',
       },
       cancelToken: cancelToken,
@@ -161,6 +161,28 @@ class ConversationsRemoteDataSourceImplementation
           '$_baseUrl/chats/userChats/$messageOwnerId/$conversationId/messages/$senderId.json',
       accessToken: NoAccessToken(),
       queryParameters: queryParameters,
+      cancelToken: cancelToken,
+    );
+  }
+
+  @override
+  Future<Either<Failure, Response<dynamic>>> getNewerMessagesPage({
+    required String messageOwnerId,
+    required String conversationId,
+    required String senderId,
+    required ChatPaginationCursor cursor,
+    required int pageSize,
+    required CancelToken cancelToken,
+  }) {
+    return dioHelper.get(
+      url:
+          '$_baseUrl/chats/userChats/$messageOwnerId/$conversationId/messages/$senderId.json',
+      accessToken: NoAccessToken(),
+      queryParameters: {
+        'orderBy': '"submittedAt"',
+        'startAt': '${cursor.timestamp},"${cursor.key}"',
+        'limitToFirst': '${pageSize + 2}',
+      },
       cancelToken: cancelToken,
     );
   }

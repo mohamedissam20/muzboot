@@ -1,5 +1,8 @@
 import 'dart:async';
+
 import 'package:dio/dio.dart';
+import 'package:shopping/user/core/components/toast.dart';
+import 'package:shopping/user/core/failures/failure_mapper.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_entity.dart';
 import 'package:shopping/user/core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
@@ -8,88 +11,120 @@ import 'package:shopping/user/features/conversations/domain/entities/conversatio
 import 'package:shopping/user/features/conversations/domain/entities/page_cursor.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/get_older_conversations_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/listen_conversations_use_case.dart';
+
 import '../conversations_cubit.dart';
 
+/// مسؤول عن إدارة شاشة قائمة المحادثات:
+/// 1. الاستماع الحي لأحدث المحادثات عبر SSE.
+/// 2. تحميل المحادثات الأقدم (Pagination).
+/// 3. جلب وتخزين بيانات أطراف المحادثات (الاسم والصورة) بشكل غير متزامن على دفعات.
+/// 4. تصفية نتائج البحث.
 class ConversationsHandler {
-  final ConversationsCubit _cubit;
+  static const int pageSize = 50;
+
+  final ConversationsCubit cubit;
   final ListenConversationsUseCase listenConversationsUseCase;
   final GetOlderConversationsUseCase getOlderConversationsUseCase;
   final GetUserUseCase getUserUseCase;
 
   ConversationsHandler(
-    this._cubit, {
+    this.cubit, {
     required this.listenConversationsUseCase,
     required this.getOlderConversationsUseCase,
     required this.getUserUseCase,
   });
 
-  CancelToken? _listenCancelToken;
-  CancelToken? _paginationCancelToken;
-  StreamSubscription? _subscription;
-  bool _hasMore = false;
-  ChatPaginationCursor? _nextCursor;
-  final Map<String, CancelToken> _participantRequests = {};
-  final Set<String> _failedParticipantIds = {};
+  // رموز الإلغاء والاشتراكات
+  CancelToken? listenCancelToken;
+  CancelToken? paginationCancelToken;
+  StreamSubscription? subscription;
 
+  // مؤشرات التصفح وحالة البيانات
+  bool hasMore = false;
+  bool hasReceivedInitialSnapshot = false;
+  int startRequestId = 0;
+  ChatPaginationCursor? nextCursor;
+
+  // خريطة طلبات جلب بيانات المستخدمين النشطة ومجموعة المعرفات الفاشلة
+  final Map<String, CancelToken> participantRequests = {};
+  final Set<String> failedParticipantIds = {};
+
+  /// بدء الاستماع الحي لقائمة محادثات المستخدم الحالي
   Future<void> start() async {
-    if (_cubit.isClosed) return;
+    if (cubit.isClosed) return;
 
-    _listenCancelToken?.cancel();
-    await _subscription?.cancel();
+    final currentRequestId = ++startRequestId;
+    listenCancelToken?.cancel();
+    paginationCancelToken?.cancel();
+    final prevSubscription = subscription;
+    subscription = null;
+    await prevSubscription?.cancel();
+    if (cubit.isClosed || currentRequestId != startRequestId) return;
 
     final userId = AppConstants.user?.id;
     if (userId == null || userId.isEmpty) {
-      _cubit.emit(
-        _cubit.state.copyWith(
+      cubit.emit(
+        cubit.state.copyWith(
           loadingState: const FailureLoading('User is not authenticated'),
+          isLoadingMore: false,
         ),
       );
       return;
     }
 
-    _failedParticipantIds.clear();
-    _ensureParticipantProfiles(_cubit.state.summariesById.values);
+    failedParticipantIds.clear();
+    hasReceivedInitialSnapshot = false;
+    ensureParticipantProfiles(cubit.state.summariesById.values);
 
-    _cubit.emit(_cubit.state.copyWith(loadingState: Loading()));
+    cubit.emit(
+      cubit.state.copyWith(
+        loadingState: Loading(),
+        isLoadingMore: false,
+      ),
+    );
 
     final cancelToken = CancelToken();
-    _listenCancelToken = cancelToken;
+    listenCancelToken = cancelToken;
 
     final result = await listenConversationsUseCase.call(
       userId: userId,
       cancelToken: cancelToken,
     );
 
-    if (_cubit.isClosed) return;
+    if (cubit.isClosed || cancelToken.isCancelled || currentRequestId != startRequestId) {
+      return;
+    }
 
     result.fold(
       (failure) {
-        _cubit.emit(
-          _cubit.state.copyWith(loadingState: FailureLoading(failure.message)),
+        cubit.emit(
+          cubit.state.copyWith(loadingState: FailureLoading(failure.message)),
         );
       },
       (stream) {
-        _subscription = stream.listen(
+        subscription = stream.listen(
           (eitherSnapshot) {
-            if (_cubit.isClosed) return;
+            if (cubit.isClosed || cancelToken.isCancelled || currentRequestId != startRequestId) {
+              return;
+            }
             eitherSnapshot.fold(
               (failure) {
-                _cubit.emit(
-                  _cubit.state.copyWith(
-                    loadingState: FailureLoading(failure.message),
-                  ),
+                cubit.emit(
+                  cubit.state.copyWith(loadingState: FailureLoading(failure.message)),
                 );
               },
-              (snapshot) {
-                _handleConversationsSnapshot(snapshot);
-              },
+              handleConversationsSnapshot,
             );
           },
-          onError: (error) {
-            if (_cubit.isClosed) return;
-            _cubit.emit(
-              _cubit.state.copyWith(
-                loadingState: FailureLoading(error.toString()),
+          onError: (Object error, StackTrace stackTrace) {
+            if (cubit.isClosed || cancelToken.isCancelled || currentRequestId != startRequestId) {
+              return;
+            }
+            cubit.emit(
+              cubit.state.copyWith(
+                loadingState: FailureLoading(
+                  FailureMapper.fromObject(error, stackTrace).message,
+                ),
               ),
             );
           },
@@ -98,137 +133,163 @@ class ConversationsHandler {
     );
   }
 
-  void _handleConversationsSnapshot(Map<String, dynamic> snapshot) {
+  /// معالجة لقطة البيانات القادمة من الاستريم ودمجها مع المحادثات الحالية
+  void handleConversationsSnapshot(Map<String, dynamic> snapshot) {
     final snapshotSummaries = <String, ConversationSummaryEntity>{};
 
     for (final entry in snapshot.entries) {
-      final val = entry.value;
-      if (val is Map) {
-        final summary = ConversationSummaryModel.fromJson(
-          id: entry.key,
-          json: Map<String, dynamic>.from(val),
-        );
-        snapshotSummaries[entry.key] = summary;
+      final value = entry.value;
+      if (value is Map) {
+        try {
+          snapshotSummaries[entry.key] = ConversationSummaryModel.fromJson(
+            id: entry.key,
+            json: Map<String, dynamic>.from(value),
+          );
+        } catch (_) {
+          // تجاوز أي سجل غير صالح للاستمرار دون تعطيل باقي القائمة
+        }
       }
     }
 
-    // Keep summaries fetched by older-page requests while refreshing the
-    // realtime window, which only contains the latest 50 conversations.
-    final hadExistingSummaries = _cubit.state.summariesById.isNotEmpty;
+    // دمج النتائج الجديدة مع المحادثات المحملة مسبقاً للحفاظ على الصفحات القديمة
     final summaries = Map<String, ConversationSummaryEntity>.from(
-      _cubit.state.summariesById,
+      cubit.state.summariesById,
     )..addAll(snapshotSummaries);
 
     final sortedSummaries = summaries.values.toList()
       ..sort((a, b) => b.lastActivityAt.compareTo(a.lastActivityAt));
     final oldest = sortedSummaries.isEmpty ? null : sortedSummaries.last;
-    _hasMore = hadExistingSummaries ? _hasMore : snapshotSummaries.length >= 50;
-    _nextCursor = oldest == null
+
+    hasMore = hasReceivedInitialSnapshot ? hasMore : snapshot.length >= pageSize;
+    hasReceivedInitialSnapshot = true;
+    nextCursor = oldest == null
         ? null
         : ChatPaginationCursor(
             timestamp: oldest.lastActivityAt,
             key: oldest.id,
           );
 
-    _cubit.emit(
-      _cubit.state.copyWith(
+    cubit.emit(
+      cubit.state.copyWith(
         summariesById: summaries,
         loadingState: SuccessfulLoading(),
       ),
     );
-    _ensureParticipantProfiles(summaries.values);
+
+    // جلب ملفات تعريف المشاركين الجدد إن لم تكن متوفرة
+    ensureParticipantProfiles(summaries.values);
   }
 
+  /// تحميل دفعة أقدم من المحادثات السابقة عند التمرير لأسفل
   Future<void> loadOlderConversations() async {
-    if (_cubit.isClosed || _cubit.state.isLoadingMore || !_hasMore) {
+    if (cubit.isClosed ||
+        cubit.state.loadingState is Loading ||
+        cubit.state.isLoadingMore ||
+        !hasMore) {
       return;
     }
 
     final userId = AppConstants.user?.id;
-    final cursor = _nextCursor;
+    final cursor = nextCursor;
     if (userId == null || cursor == null) return;
 
-    _cubit.emit(_cubit.state.copyWith(isLoadingMore: true));
+    cubit.emit(cubit.state.copyWith(isLoadingMore: true));
 
-    _paginationCancelToken?.cancel();
-    _paginationCancelToken = CancelToken();
+    paginationCancelToken?.cancel();
+    final cancelToken = CancelToken();
+    paginationCancelToken = cancelToken;
 
-    final result = await getOlderConversationsUseCase.call(
-      userId: userId,
-      cursor: cursor,
-      cancelToken: _paginationCancelToken!,
-    );
+    try {
+      final result = await getOlderConversationsUseCase.call(
+        userId: userId,
+        cursor: cursor,
+        cancelToken: cancelToken,
+      );
 
-    if (_cubit.isClosed) return;
+      if (cubit.isClosed || cancelToken.isCancelled) return;
 
-    result.fold(
-      (failure) {
-        if (_cubit.isClosed) return;
-        _cubit.emit(_cubit.state.copyWith(isLoadingMore: false));
-      },
-      (chatPage) {
-        if (_cubit.isClosed) return;
-        final updatedSummaries = Map<String, ConversationSummaryEntity>.from(
-          _cubit.state.summariesById,
-        );
-        for (final item in chatPage.items) {
-          updatedSummaries[item.id] = ConversationSummaryModel.fromJson(
-            id: item.id,
-            json: item.data,
+      result.fold(
+        (failure) {
+          cubit.emit(cubit.state.copyWith(isLoadingMore: false));
+          showToast(text: failure.message, state: ToastStates.error);
+        },
+        (chatPage) {
+          final updatedSummaries = Map<String, ConversationSummaryEntity>.from(
+            cubit.state.summariesById,
           );
-        }
-        _hasMore = chatPage.hasMore;
-        _nextCursor = chatPage.nextCursor;
-        _cubit.emit(
-          _cubit.state.copyWith(
-            summariesById: updatedSummaries,
-            isLoadingMore: false,
-          ),
-        );
-        _ensureParticipantProfiles(updatedSummaries.values);
-      },
-    );
+          for (final item in chatPage.items) {
+            try {
+              updatedSummaries[item.id] = ConversationSummaryModel.fromJson(
+                id: item.id,
+                json: item.data,
+              );
+            } catch (_) {
+              // تجاوز أي عنصر غير صالح
+            }
+          }
+
+          hasMore = chatPage.hasMore;
+          nextCursor = chatPage.nextCursor;
+
+          cubit.emit(
+            cubit.state.copyWith(
+              summariesById: updatedSummaries,
+              isLoadingMore: false,
+            ),
+          );
+
+          ensureParticipantProfiles(updatedSummaries.values);
+        },
+      );
+    } catch (error, stackTrace) {
+      if (cubit.isClosed || cancelToken.isCancelled) return;
+      final message = FailureMapper.fromObject(error, stackTrace).message;
+      cubit.emit(cubit.state.copyWith(isLoadingMore: false));
+      showToast(text: message, state: ToastStates.error);
+    }
   }
 
-  void _ensureParticipantProfiles(
-    Iterable<ConversationSummaryEntity> summaries,
-  ) {
+  /// التأكد من تحميل بيانات أطراف المحادثات (الاسم والصورة) في الخلفية
+  void ensureParticipantProfiles(Iterable<ConversationSummaryEntity> summaries) {
     final accessToken = AppConstants.accessToken;
-    if (accessToken == null || accessToken.isEmpty || _cubit.isClosed) return;
+    if (accessToken == null || accessToken.isEmpty || cubit.isClosed) return;
 
     final participantIds = summaries
         .map((summary) => summary.otherUserId)
         .where(
           (id) =>
               id.isNotEmpty &&
-              !_cubit.state.participantsById.containsKey(id) &&
-              !_participantRequests.containsKey(id) &&
-              !_failedParticipantIds.contains(id),
+              !cubit.state.participantsById.containsKey(id) &&
+              !participantRequests.containsKey(id) &&
+              !failedParticipantIds.contains(id),
         )
         .toSet();
+
     if (participantIds.isEmpty) return;
 
-    _cubit.emit(
-      _cubit.state.copyWith(
+    cubit.emit(
+      cubit.state.copyWith(
         loadingParticipantIds: {
-          ..._cubit.state.loadingParticipantIds,
+          ...cubit.state.loadingParticipantIds,
           ...participantIds,
         },
       ),
     );
 
     for (final participantId in participantIds) {
-      _participantRequests[participantId] = CancelToken();
+      participantRequests[participantId] = CancelToken();
     }
+
     unawaited(
-      _loadParticipantProfiles(
+      loadParticipantProfiles(
         participantIds: participantIds.toList(),
         accessToken: accessToken,
       ),
     );
   }
 
-  Future<void> _loadParticipantProfiles({
+  /// تحميل ملفات المشاركين على دفعات (5 في كل دفعة لتجنب الضغط على الشبكة)
+  Future<void> loadParticipantProfiles({
     required List<String> participantIds,
     required String accessToken,
   }) async {
@@ -237,9 +298,11 @@ class ConversationsHandler {
       final batch = participantIds.skip(start).take(batchSize);
       await Future.wait(
         batch.map((participantId) {
-          final cancelToken = _participantRequests[participantId];
-          if (cancelToken == null) return Future<void>.value();
-          return _loadParticipantProfile(
+          final cancelToken = participantRequests[participantId];
+          if (cancelToken == null || cancelToken.isCancelled) {
+            return Future<void>.value();
+          }
+          return loadParticipantProfile(
             participantId: participantId,
             accessToken: accessToken,
             cancelToken: cancelToken,
@@ -249,7 +312,8 @@ class ConversationsHandler {
     }
   }
 
-  Future<void> _loadParticipantProfile({
+  /// جلب ملف تعريف مشارك مفرد وحفظه في الـ State
+  Future<void> loadParticipantProfile({
     required String participantId,
     required String accessToken,
     required CancelToken cancelToken,
@@ -261,26 +325,38 @@ class ConversationsHandler {
         userId: participantId,
         cancelToken: cancelToken,
       );
+
+      if (cubit.isClosed || cancelToken.isCancelled) return;
+
       if (result.isRight()) {
         participant = result.getOrElse(() => throw StateError('Missing user'));
       } else {
-        _failedParticipantIds.add(participantId);
+        failedParticipantIds.add(participantId);
       }
     } catch (_) {
-      _failedParticipantIds.add(participantId);
+      if (!cubit.isClosed && !cancelToken.isCancelled) {
+        failedParticipantIds.add(participantId);
+      }
     } finally {
-      _participantRequests.remove(participantId);
-      if (!_cubit.isClosed) {
-        final participants = Map<String, UserEntity>.from(
-          _cubit.state.participantsById,
-        );
-        if (participant != null) participants[participantId] = participant;
+      final isCurrentRequest = identical(
+        participantRequests[participantId],
+        cancelToken,
+      );
+      if (isCurrentRequest) participantRequests.remove(participantId);
 
-        final loadingIds = Set<String>.from(_cubit.state.loadingParticipantIds)
+      if (isCurrentRequest && !cubit.isClosed) {
+        final participants = Map<String, UserEntity>.from(
+          cubit.state.participantsById,
+        );
+        if (participant != null && !cancelToken.isCancelled) {
+          participants[participantId] = participant;
+        }
+
+        final loadingIds = Set<String>.from(cubit.state.loadingParticipantIds)
           ..remove(participantId);
 
-        _cubit.emit(
-          _cubit.state.copyWith(
+        cubit.emit(
+          cubit.state.copyWith(
             participantsById: participants,
             loadingParticipantIds: loadingIds,
           ),
@@ -289,18 +365,23 @@ class ConversationsHandler {
     }
   }
 
+  /// تحديث نص البحث لتصفية القائمة محلياً
   void updateSearch(String query) {
-    if (_cubit.isClosed) return;
-    _cubit.emit(_cubit.state.copyWith(searchQuery: query));
+    if (cubit.isClosed) return;
+    cubit.emit(cubit.state.copyWith(searchQuery: query));
   }
 
+  /// تنظيف الموارد وإلغاء جميع الطلبات عند إغلاق الشاشة
   Future<void> dispose() async {
-    await _subscription?.cancel();
-    _listenCancelToken?.cancel();
-    _paginationCancelToken?.cancel();
-    for (final cancelToken in _participantRequests.values) {
+    startRequestId++;
+    listenCancelToken?.cancel();
+    paginationCancelToken?.cancel();
+    for (final cancelToken in participantRequests.values) {
       cancelToken.cancel();
     }
-    _participantRequests.clear();
+    participantRequests.clear();
+    final prevSubscription = subscription;
+    subscription = null;
+    await prevSubscription?.cancel();
   }
 }

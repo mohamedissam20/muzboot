@@ -87,6 +87,7 @@ import 'package:shopping/user/features/cart/domain/use_cases/get_cart_products_u
 import 'package:shopping/user/features/cart/domain/use_cases/remove_item_from_cart_use_case.dart';
 import 'package:shopping/user/features/cart/presentation/controller/cart_cubit.dart';
 import 'package:shopping/user/features/conversations/data/data_source/conversations_remote_data_source_abstraction.dart';
+import 'package:shopping/user/features/conversations/data/data_source/pending_messages_local_data_source.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/listen_conversations_use_case.dart';
 import 'package:shopping/user/features/edit_profile/data/data_source/edit_profile_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/edit_profile/data/data_source/edit_profile_remote_data_source_implementation.dart';
@@ -133,6 +134,7 @@ import 'features/conversations/domain/entities/chat_parameters.dart';
 import 'features/conversations/domain/use_cases/listen_messages_use_case.dart';
 import 'features/conversations/domain/use_cases/get_older_conversations_use_case.dart';
 import 'features/conversations/domain/use_cases/get_older_massages_use_case.dart';
+import 'features/conversations/domain/use_cases/get_newer_messages_use_case.dart';
 import 'features/conversations/domain/use_cases/send_message_use_case.dart';
 import 'features/conversations/domain/use_cases/update_message_receipt_use_case.dart';
 import 'features/conversations/domain/use_cases/get_conversation_summary_use_case.dart';
@@ -839,8 +841,10 @@ Future<void> init() async {
       listenPresenceUseCase: sl<ListenPresenceUseCase>(),
       setTypingUseCase: sl<SetTypingUseCase>(),
       getOlderMessagesUseCase: sl<GetOlderMessagesUseCase>(),
+      getNewerMessagesUseCase: sl<GetNewerMessagesUseCase>(),
       sendMessageUseCase: sl<SendMessageUseCase>(),
       updateMessageReceiptUseCase: sl<UpdateMessageReceiptUseCase>(),
+      pendingMessagesLocalDataSource: sl<PendingMessagesLocalDataSource>(),
     ),
   );
 
@@ -891,6 +895,12 @@ Future<void> init() async {
     ),
   );
 
+  sl.registerLazySingleton<GetNewerMessagesUseCase>(
+    () => GetNewerMessagesUseCase(
+      repository: sl<ConversationsRepositoryAbstraction>(),
+    ),
+  );
+
   sl.registerLazySingleton<SendMessageUseCase>(
     () => SendMessageUseCase(
       repositoryAbstraction: sl<ConversationsRepositoryAbstraction>(),
@@ -918,6 +928,10 @@ Future<void> init() async {
   sl.registerLazySingleton<ConversationsRemoteDataSourceAbstraction>(
     () =>
         ConversationsRemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
+  );
+
+  sl.registerLazySingleton<PendingMessagesLocalDataSource>(
+    PendingMessagesLocalDataSourceImpl.new,
   );
 
   /// Core
