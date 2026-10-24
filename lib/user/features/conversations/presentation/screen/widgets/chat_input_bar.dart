@@ -6,8 +6,14 @@ import 'package:shopping/user/core/utils/text_styles.dart';
 class ChatInputBar extends StatefulWidget {
   final ValueChanged<String> onSend;
   final ValueChanged<String>? onChanged;
+  final FocusNode? focusNode;
 
-  const ChatInputBar({super.key, required this.onSend, this.onChanged});
+  const ChatInputBar({
+    super.key,
+    required this.onSend,
+    this.onChanged,
+    this.focusNode,
+  });
 
   @override
   State<ChatInputBar> createState() => _ChatInputBarState();
@@ -62,6 +68,7 @@ class _ChatInputBarState extends State<ChatInputBar> {
                 ),
                 child: TextField(
                   controller: _controller,
+                  focusNode: widget.focusNode,
                   maxLines: 4,
                   minLines: 1,
                   style: TextStyles.font14Regular(context: context),

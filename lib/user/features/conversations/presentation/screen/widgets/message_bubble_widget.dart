@@ -8,8 +8,14 @@ import 'package:shopping/user/features/conversations/domain/entities/message_ent
 class MessageBubbleWidget extends StatelessWidget {
   final MessageEntity message;
   final VoidCallback? onRetry;
+  final Key? bubbleKey;
 
-  const MessageBubbleWidget({super.key, required this.message, this.onRetry});
+  const MessageBubbleWidget({
+    super.key,
+    required this.message,
+    this.onRetry,
+    this.bubbleKey,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -29,6 +35,7 @@ class MessageBubbleWidget extends StatelessWidget {
               maxWidth: MediaQuery.of(context).size.width * 0.75,
             ),
             child: Container(
+              key: bubbleKey,
               padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
               decoration: BoxDecoration(
                 color: isMe

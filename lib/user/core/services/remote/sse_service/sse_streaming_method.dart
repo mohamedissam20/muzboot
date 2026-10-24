@@ -44,7 +44,10 @@ abstract final class SseStreamingMethod {
     CancelToken? activeAttemptToken;
     Completer<bool>? activeRetryCompleter;
     cancelToken.whenCancel.then<void>((reason) {
-      activeAttemptToken?.cancel(reason);
+      final attemptToken = activeAttemptToken;
+      if (attemptToken != null && !attemptToken.isCancelled) {
+        attemptToken.cancel(reason);
+      }
       final retryCompleter = activeRetryCompleter;
       if (retryCompleter != null && !retryCompleter.isCompleted) {
         retryCompleter.complete(false);
@@ -76,7 +79,9 @@ abstract final class SseStreamingMethod {
             connectivityInterrupted = true;
             networkAvailable = currentNetworkAvailability;
             // Abort a stale socket on both loss and return of connectivity.
-            attemptToken.cancel('Connectivity changed');
+            if (!attemptToken.isCancelled) {
+              attemptToken.cancel('Connectivity changed');
+            }
           });
 
       try {
@@ -145,7 +150,9 @@ abstract final class SseStreamingMethod {
         }
       } finally {
         await connectivitySubscription.cancel();
-        attemptToken.cancel('SSE attempt completed');
+        if (!attemptToken.isCancelled) {
+          attemptToken.cancel('SSE attempt completed');
+        }
         if (identical(activeAttemptToken, attemptToken)) {
           activeAttemptToken = null;
         }

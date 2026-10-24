@@ -16,6 +16,7 @@ class ChatConnectionBanner extends StatefulWidget {
 
 class _ChatConnectionBannerState extends State<ChatConnectionBanner> {
   ChatConnectionStatus? _previousStatus;
+  bool _showConnectionLifecycle = false;
   bool _showConnectedBriefly = false;
   Timer? _connectedTimer;
 
@@ -28,11 +29,23 @@ class _ChatConnectionBannerState extends State<ChatConnectionBanner> {
   void _handleStatusChange(ChatConnectionStatus currentStatus) {
     if (_previousStatus == currentStatus) return;
 
-    final wasUnconnected =
-        _previousStatus == ChatConnectionStatus.connecting ||
-        _previousStatus == ChatConnectionStatus.disconnected;
-
-    if (currentStatus == ChatConnectionStatus.connected && wasUnconnected) {
+    final previousStatus = _previousStatus;
+    if (currentStatus == ChatConnectionStatus.disconnected) {
+      // Show connection state after an initial failure or a later disconnect.
+      _showConnectionLifecycle = true;
+      _connectedTimer?.cancel();
+      _showConnectedBriefly = false;
+    } else if (currentStatus == ChatConnectionStatus.connecting) {
+      // The first connecting state belongs to normal chat startup and stays
+      // hidden. A later reconnect after failure/disconnection is visible.
+      if (previousStatus == ChatConnectionStatus.disconnected ||
+          previousStatus == ChatConnectionStatus.connected) {
+        _showConnectionLifecycle = true;
+      }
+      _connectedTimer?.cancel();
+      _showConnectedBriefly = false;
+    } else if (_showConnectionLifecycle) {
+      _showConnectionLifecycle = false;
       _connectedTimer?.cancel();
       _showConnectedBriefly = true;
       _connectedTimer = Timer(const Duration(milliseconds: 1800), () {
@@ -40,9 +53,6 @@ class _ChatConnectionBannerState extends State<ChatConnectionBanner> {
           setState(() => _showConnectedBriefly = false);
         }
       });
-    } else if (currentStatus != ChatConnectionStatus.connected) {
-      _connectedTimer?.cancel();
-      _showConnectedBriefly = false;
     }
 
     _previousStatus = currentStatus;
@@ -56,8 +66,9 @@ class _ChatConnectionBannerState extends State<ChatConnectionBanner> {
         _handleStatusChange(connectionStatus);
 
         final isVisible =
-            connectionStatus == ChatConnectionStatus.connecting ||
-            connectionStatus == ChatConnectionStatus.disconnected ||
+            (_showConnectionLifecycle &&
+                (connectionStatus == ChatConnectionStatus.connecting ||
+                    connectionStatus == ChatConnectionStatus.disconnected)) ||
             _showConnectedBriefly;
 
         return AnimatedSize(
@@ -97,8 +108,12 @@ class _ChatConnectionBannerState extends State<ChatConnectionBanner> {
     switch (status) {
       case ChatConnectionStatus.connecting:
         bgColor = isDark ? const Color(0xFF2B220B) : const Color(0xFFFFF8E1);
-        borderColor = isDark ? const Color(0xFF4A3B12) : const Color(0xFFFFECB3);
-        contentColor = isDark ? const Color(0xFFFFD54F) : const Color(0xFFE65100);
+        borderColor = isDark
+            ? const Color(0xFF4A3B12)
+            : const Color(0xFFFFECB3);
+        contentColor = isDark
+            ? const Color(0xFFFFD54F)
+            : const Color(0xFFE65100);
         leadingIcon = SizedBox(
           width: 12.r,
           height: 12.r,
@@ -113,8 +128,12 @@ class _ChatConnectionBannerState extends State<ChatConnectionBanner> {
 
       case ChatConnectionStatus.disconnected:
         bgColor = isDark ? const Color(0xFF331416) : const Color(0xFFFFEBEE);
-        borderColor = isDark ? const Color(0xFF5C2327) : const Color(0xFFFFCDD2);
-        contentColor = isDark ? const Color(0xFFEF5350) : const Color(0xFFC62828);
+        borderColor = isDark
+            ? const Color(0xFF5C2327)
+            : const Color(0xFFFFCDD2);
+        contentColor = isDark
+            ? const Color(0xFFEF5350)
+            : const Color(0xFFC62828);
         leadingIcon = Icon(
           Icons.wifi_off_rounded,
           size: 14.r,
@@ -126,8 +145,12 @@ class _ChatConnectionBannerState extends State<ChatConnectionBanner> {
 
       case ChatConnectionStatus.connected:
         bgColor = isDark ? const Color(0xFF102819) : const Color(0xFFE8F5E9);
-        borderColor = isDark ? const Color(0xFF1B4D2E) : const Color(0xFFC8E6C9);
-        contentColor = isDark ? const Color(0xFF66BB6A) : const Color(0xFF2E7D32);
+        borderColor = isDark
+            ? const Color(0xFF1B4D2E)
+            : const Color(0xFFC8E6C9);
+        contentColor = isDark
+            ? const Color(0xFF66BB6A)
+            : const Color(0xFF2E7D32);
         leadingIcon = Icon(
           Icons.check_circle_rounded,
           size: 14.r,
@@ -156,10 +179,9 @@ class _ChatConnectionBannerState extends State<ChatConnectionBanner> {
           Expanded(
             child: Text(
               label,
-              style: TextStyles.font12Medium(context: context).copyWith(
-                color: contentColor,
-                letterSpacing: 0.2,
-              ),
+              style: TextStyles.font12Medium(
+                context: context,
+              ).copyWith(color: contentColor, letterSpacing: 0.2),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -181,9 +203,9 @@ class _ChatConnectionBannerState extends State<ChatConnectionBanner> {
                     SizedBox(width: 4.w),
                     Text(
                       'Retry',
-                      style: TextStyles.font11Bold(context: context).copyWith(
-                        color: contentColor,
-                      ),
+                      style: TextStyles.font11Bold(
+                        context: context,
+                      ).copyWith(color: contentColor),
                     ),
                   ],
                 ),
