@@ -232,6 +232,19 @@ abstract final class SseStreamingMethod {
     });
 
     try {
+      // Close the small race between the initial check and stream subscription.
+      if (previousNetworkAvailability == false) {
+        try {
+          final isCurrentlyAvailable = _hasNetwork(
+            await _connectivity.checkConnectivity(),
+          );
+          if (isCurrentlyAvailable && !completer.isCompleted) {
+            completer.complete(true);
+          }
+        } catch (_) {
+          // The timer and connectivity stream remain the fallback.
+        }
+      }
       return await completer.future;
     } finally {
       timer.cancel();

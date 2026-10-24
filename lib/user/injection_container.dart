@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -418,7 +418,9 @@ Future<void> init() async {
       },
     );
 
-    final bool initialIsPhoneWidth = 1.sw < 528;
+    final view = WidgetsBinding.instance.platformDispatcher.views.first;
+    final screenWidth = view.physicalSize.width / view.devicePixelRatio;
+    final bool initialIsPhoneWidth = screenWidth < 528;
     return AppCubit(
       likeUseCase: sl<LikeUseCase>(),
       unlikeUseCase: sl<UnlikeUseCase>(),

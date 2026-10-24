@@ -156,7 +156,6 @@ class ConversationsRepositoryImplementation
   }) {
     const supportedFields = {
       MessageModel.createdAtEndPoint,
-      MessageModel.deliveredAtEndPoint,
       MessageModel.submittedAtEndPoint,
     };
     if (!supportedFields.contains(orderBy)) {
@@ -434,17 +433,13 @@ class ConversationsRepositoryImplementation
 
           final data = Map<String, dynamic>.from(entry.value as Map);
           final rawTimestamp = data[timestampField];
-          final isUndeliveredMessage =
-              timestampField == MessageModel.deliveredAtEndPoint &&
-              rawTimestamp == null;
-
-          if (rawTimestamp is! num && !isUndeliveredMessage) {
+          if (rawTimestamp is! num) {
             throw FormatException(
               'Missing or invalid $timestampField for item ${entry.key}.',
             );
           }
 
-          final timestamp = rawTimestamp is num ? rawTimestamp.toInt() : 0;
+          final timestamp = rawTimestamp.toInt();
           final key = entry.key.toString();
 
           // استعلام endAt يعيد عنصر المؤشر، لذلك نستبعده قبل تكوين الصفحة.
