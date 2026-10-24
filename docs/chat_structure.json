@@ -1,0 +1,65 @@
+{
+  "conversationsByUser": {
+    "USER_A": {
+      "CONVERSATION_ID": {
+        "otherUserId": "USER_B",
+        "lastActivityAt": 1792929600000,
+        "lastMessage": {
+          "content": "أهلًا",
+          "senderId": "USER_A",
+          "createdAt": 1792929600000
+        },
+        "unreadCount": 0
+      }
+    },
+    "USER_B": {
+      "CONVERSATION_ID": {
+        "otherUserId": "USER_A",
+        "lastActivityAt": 1792929600000,
+        "lastMessage": {
+          "content": "أهلًا",
+          "senderId": "USER_A",
+          "createdAt": 1792929600000
+        },
+        "unreadCount": 1
+      }
+    }
+  },
+  "userChats": {
+    "USER_B": {
+      "CONVERSATION_ID": {
+        "messages": {
+          "USER_A": {
+            "MESSAGE_ID": {
+              "content": "أهلًا",
+              "type": "text",
+              "senderId": "USER_A",
+              "createdAt": 1792929600000,
+              "submittedAt": 1792929600000,
+              "isSeen": false
+            }
+          }
+        }
+      }
+    }
+  },
+  "chats": {
+    "conversations": {
+      "CONVERSATION_ID": {
+        "typing": {
+          "USER_A": {
+            "lastTypingAt": 1792929600000
+          }
+        }
+      }
+    },
+    "presence": {
+      "USER_A": {
+        "lastSeen": 1792929600000
+      },
+      "USER_B": {
+        "lastSeen": 1792929600000
+      }
+    }
+  }
+}

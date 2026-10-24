@@ -10,14 +10,11 @@ Future<void> initializeChatStructure() async {
 
   final users = [user1, user2, user3];
   final now = DateTime.now().millisecondsSinceEpoch;
-  final conversations = <String, dynamic>{};
-  final conversationsByUser = <String, dynamic>{};
-  final userChats = <String, dynamic>{};
-  final presence = <String, dynamic>{};
+  final data = <String, dynamic>{};
+  var conversationCount = 0;
 
   for (final userId in users) {
-    conversationsByUser[userId] = <String, dynamic>{};
-    presence[userId] = {'lastSeen': 0};
+    data['chats/presence/$userId'] = {'lastSeen': 0};
   }
 
   void createConversation({
@@ -26,7 +23,7 @@ Future<void> initializeChatStructure() async {
     required String secondUser,
     required List<(String senderId, String content)> messages,
   }) {
-    final messagesByRecipient = <String, dynamic>{};
+    conversationCount++;
     final conversationCreatedAt = now - messages.length * 1000;
     final lastActivityAt = conversationCreatedAt + messages.length * 1000;
     final lastMessage = messages.isEmpty ? null : messages.last;
@@ -38,54 +35,29 @@ Future<void> initializeChatStructure() async {
       final recipientId = message.$1 == firstUser ? secondUser : firstUser;
       final messageId =
           '${conversationId}_message_${(i + 1).toString().padLeft(4, '0')}';
-      final recipientMessages =
-          messagesByRecipient.putIfAbsent(
-                recipientId,
-                () => <String, dynamic>{},
-              )
-              as Map<String, dynamic>;
-      final messagesBySender =
-          recipientMessages.putIfAbsent(message.$1, () => <String, dynamic>{})
-              as Map<String, dynamic>;
 
-      messagesBySender[messageId] = {
-        'isSeen': false,
-        'deliveredAt': messageTimestamp,
-        'content': message.$2,
-        'type': 'text',
-        'createdAt': messageTimestamp,
-        'submittedAt': messageTimestamp,
-        'senderId': message.$1,
-      };
+      data['userChats/$recipientId/$conversationId/messages/${message.$1}/$messageId'] =
+          {
+            'isSeen': false,
+            'deliveredAt': messageTimestamp,
+            'content': message.$2,
+            'type': 'text',
+            'createdAt': messageTimestamp,
+            'submittedAt': messageTimestamp,
+            'senderId': message.$1,
+          };
 
       unreadCounts[recipientId] = unreadCounts[recipientId]! + 1;
     }
 
-    conversations[conversationId] = {
-      'type': 'direct',
-      'createdAt': conversationCreatedAt,
-      'createdBy': firstUser,
-      'members': {
-        firstUser: {'role': 'member', 'joinedAt': conversationCreatedAt},
-        secondUser: {'role': 'member', 'joinedAt': conversationCreatedAt},
-      },
-      'typing': {
-        firstUser: {'lastTypingAt': 0},
-        secondUser: {'lastTypingAt': 0},
-      },
+    data['chats/conversations/$conversationId/typing'] = {
+      firstUser: {'lastTypingAt': 0},
+      secondUser: {'lastTypingAt': 0},
     };
-
-    for (final entry in messagesByRecipient.entries) {
-      final recipientConversations =
-          userChats.putIfAbsent(entry.key, () => <String, dynamic>{})
-              as Map<String, dynamic>;
-      recipientConversations[conversationId] = {'messages': entry.value};
-    }
 
     for (final userId in [firstUser, secondUser]) {
       final otherUserId = userId == firstUser ? secondUser : firstUser;
-      (conversationsByUser[userId] as Map<String, dynamic>)[conversationId] = {
-        'type': 'direct',
+      data['conversationsByUser/$userId/$conversationId'] = {
         'lastActivityAt': lastActivityAt,
         'otherUserId': otherUserId,
         'lastMessage': lastMessage == null
@@ -144,13 +116,6 @@ Future<void> initializeChatStructure() async {
     ],
   );
 
-  final data = {
-    'conversations': conversations,
-    'conversationsByUser': conversationsByUser,
-    'userChats': userChats,
-    'presence': presence,
-  };
-
   try {
     final response = await Dio().patch(
       '$baseUrl/chats.json',
@@ -159,7 +124,7 @@ Future<void> initializeChatStructure() async {
     );
 
     debugPrint('✅ Chat structure initialized');
-    debugPrint('Total conversations: ${conversations.length}');
+    debugPrint('Total conversations: $conversationCount');
     debugPrint(response.data.toString());
   } on DioException catch (error) {
     debugPrint('❌ Error: ${error.response?.statusCode}');

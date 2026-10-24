@@ -90,6 +90,10 @@ class ChatHandler {
   // خرائط تتبع العمليات قيد التنفيذ
   final Map<String, CancelToken> receiptTokens = {};
   final Map<String, CancelToken> sendCancelTokens = {};
+  // Reserve a message before the first await in attemptMessageSend. The
+  // CancelToken map is populated only after local persistence completes, so it
+  // cannot by itself prevent two rapid retry taps from racing each other.
+  final Set<String> sendInFlightKeys = {};
   final Map<String, Timer> sendFailureTimers = {};
   final Map<String, MessageEntity> loadedMessages = {};
   final LocalMessageTimelineClock localTimelineClock =
@@ -1242,8 +1246,16 @@ class ChatHandler {
   /// تنفيذ إرسال الرسالة إلى السيرفر مع مراقبة النتيجة والمهلة
   Future<void> attemptMessageSend(MessageEntity message) async {
     final key = cacheKey(message);
-    if (sendCancelTokens.containsKey(key)) return;
+    if (!sendInFlightKeys.add(key)) return;
 
+    try {
+      await _attemptMessageSend(message, key);
+    } finally {
+      sendInFlightKeys.remove(key);
+    }
+  }
+
+  Future<void> _attemptMessageSend(MessageEntity message, String key) async {
     final senderId = currentUserId;
     final recipientId = otherUserId;
     if (cubit.isClosed ||
@@ -1396,6 +1408,7 @@ class ChatHandler {
       token.cancel();
     }
     sendCancelTokens.clear();
+    // In-flight calls release their reservation in their finally block.
 
     for (final timer in sendFailureTimers.values) {
       timer.cancel();

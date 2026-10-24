@@ -226,61 +226,70 @@ void main() {
     expect(capturedRequest?.queryParameters['startAt'], '1');
   });
 
-  test('a failed send stays manual-retry only after reconnect', () async {
-    final previousUser = AppConstants.user;
-    AppConstants.user = _testUser('me');
-    final repository = _FakeConversationRepository();
-    final pendingMessages = _FakePendingMessagesLocalDataSource();
-    final cubit = ChatCubit(
-      conversationId: 'conversation',
-      otherUserId: 'them',
-      listenMessagesUseCase: ListenMessagesUseCase(
-        repositoryAbstraction: repository,
-      ),
-      getConversationSummaryUseCase: GetConversationSummaryUseCase(
-        repository: repository,
-      ),
-      listenTypingUseCase: ListenTypingUseCase(repository: repository),
-      listenPresenceUseCase: ListenPresenceUseCase(repository: repository),
-      setTypingUseCase: SetTypingUseCase(repository: repository),
-      getOlderMessagesUseCase: GetOlderMessagesUseCase(
-        repositoryAbstraction: repository,
-      ),
-      getNewerMessagesUseCase: GetNewerMessagesUseCase(repository: repository),
-      sendMessageUseCase: SendMessageUseCase(repositoryAbstraction: repository),
-      updateMessageReceiptUseCase: UpdateMessageReceiptUseCase(
-        repository: repository,
-      ),
-      pendingMessagesLocalDataSource: pendingMessages,
-    );
-
-    try {
-      await cubit.sendMessage(content: 'offline draft');
-      await _waitUntil(() => repository.sendCount == 1);
-      await _waitUntil(
-        () => cubit.state.messages.any((message) => message.isFailed),
-      );
-      expect(
-        pendingMessages.savedMessages.map((message) => message.id).toSet(),
-        hasLength(1),
-      );
-
-      await cubit.reconnect();
-      expect(repository.sendCount, 1);
-
-      cubit.retryMessage(cubit.state.messages.single);
-      await _waitUntil(() => repository.sendCount == 2);
-      await _waitUntil(
-        () => cubit.state.messages.any(
-          (message) => !message.isFailed && !message.isPending,
+  test(
+    'failed sends require manual retry and rapid taps send only once',
+    () async {
+      final previousUser = AppConstants.user;
+      AppConstants.user = _testUser('me');
+      final repository = _FakeConversationRepository();
+      final pendingMessages = _FakePendingMessagesLocalDataSource();
+      final cubit = ChatCubit(
+        conversationId: 'conversation',
+        otherUserId: 'them',
+        listenMessagesUseCase: ListenMessagesUseCase(
+          repositoryAbstraction: repository,
         ),
+        getConversationSummaryUseCase: GetConversationSummaryUseCase(
+          repository: repository,
+        ),
+        listenTypingUseCase: ListenTypingUseCase(repository: repository),
+        listenPresenceUseCase: ListenPresenceUseCase(repository: repository),
+        setTypingUseCase: SetTypingUseCase(repository: repository),
+        getOlderMessagesUseCase: GetOlderMessagesUseCase(
+          repositoryAbstraction: repository,
+        ),
+        getNewerMessagesUseCase: GetNewerMessagesUseCase(
+          repository: repository,
+        ),
+        sendMessageUseCase: SendMessageUseCase(
+          repositoryAbstraction: repository,
+        ),
+        updateMessageReceiptUseCase: UpdateMessageReceiptUseCase(
+          repository: repository,
+        ),
+        pendingMessagesLocalDataSource: pendingMessages,
       );
-      expect(repository.sendCount, 2);
-    } finally {
-      await cubit.close();
-      AppConstants.user = previousUser;
-    }
-  });
+
+      try {
+        await cubit.sendMessage(content: 'offline draft');
+        await _waitUntil(() => repository.sendCount == 1);
+        await _waitUntil(
+          () => cubit.state.messages.any((message) => message.isFailed),
+        );
+        expect(
+          pendingMessages.savedMessages.map((message) => message.id).toSet(),
+          hasLength(1),
+        );
+
+        await cubit.reconnect();
+        expect(repository.sendCount, 1);
+
+        cubit.retryMessage(cubit.state.messages.single);
+        cubit.retryMessage(cubit.state.messages.single);
+        await _waitUntil(() => repository.sendCount == 2);
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        await _waitUntil(
+          () => cubit.state.messages.any(
+            (message) => !message.isFailed && !message.isPending,
+          ),
+        );
+        expect(repository.sendCount, 2);
+      } finally {
+        await cubit.close();
+        AppConstants.user = previousUser;
+      }
+    },
+  );
 
   test(
     'start loads offline messages before stamping receipts for new arrivals',
@@ -345,6 +354,61 @@ void main() {
           'offline-before-reconnect',
           'sent-before-reconnect',
         ]);
+        expect(repository.clearUnreadCount, 1);
+      } finally {
+        await cubit.close();
+        await repository.dispose();
+        AppConstants.user = previousUser;
+      }
+    },
+  );
+
+  test(
+    'incoming messages stay hidden until deliveredAt and merge once',
+    () async {
+      final previousUser = AppConstants.user;
+      AppConstants.user = _testUser('me');
+      final repository = _FakeConversationRepository();
+      final cubit = _createChatCubit(
+        repository,
+        _FakePendingMessagesLocalDataSource(),
+      );
+      final createdAt = DateTime(2026, 10, 25, 12);
+      final submittedAt = createdAt.add(const Duration(seconds: 1));
+
+      Map<String, dynamic> snapshot({int? deliveredAt}) => {
+        'incoming-1': {
+          'senderId': 'them',
+          'content': 'hello',
+          'type': 'text',
+          'createdAt': createdAt.millisecondsSinceEpoch,
+          'submittedAt': submittedAt.millisecondsSinceEpoch,
+          if (deliveredAt != null) 'deliveredAt': deliveredAt,
+          'isSeen': false,
+        },
+      };
+
+      try {
+        await cubit.start();
+        expect(repository.clearUnreadCount, 1);
+
+        repository.incomingStream.add(Right(snapshot()));
+        await _waitUntil(() => repository.lastDeliveredAt != null);
+        expect(cubit.state.messages, isEmpty);
+
+        final deliveredAt = repository.lastDeliveredAt!.millisecondsSinceEpoch;
+        repository.incomingStream.add(
+          Right(snapshot(deliveredAt: deliveredAt)),
+        );
+        await _waitUntil(() => cubit.state.messages.length == 1);
+        repository.incomingStream.add(
+          Right(snapshot(deliveredAt: deliveredAt)),
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+
+        expect(cubit.state.messages, hasLength(1));
+        expect(cubit.state.messages.single.id, 'incoming-1');
+        expect(cubit.state.messages.single.deliveredAt, isNotNull);
       } finally {
         await cubit.close();
         await repository.dispose();
@@ -444,6 +508,7 @@ class _FakeConversationsRemoteDataSource
 class _FakeConversationRepository
     implements ConversationsRepositoryAbstraction {
   int sendCount = 0;
+  int clearUnreadCount = 0;
   DateTime? lastDeliveredAt;
   MessageEntity? incomingPageMessage;
   final StreamController<Either<Failure, Map<String, dynamic>>> incomingStream =
@@ -548,7 +613,10 @@ class _FakeConversationRepository
     required String viewerId,
     required String conversationId,
     required CancelToken cancelToken,
-  }) async => const Right(true);
+  }) async {
+    clearUnreadCount++;
+    return const Right(true);
+  }
 
   @override
   Future<Either<Failure, bool>> updateMessageReceipt({
