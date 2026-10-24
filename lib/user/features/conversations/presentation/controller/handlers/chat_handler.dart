@@ -113,7 +113,6 @@ class ChatHandler {
     final connectivity = Connectivity();
     try {
       isNetworkAvailable = _hasNetwork(await connectivity.checkConnectivity());
-      if (isNetworkAvailable == true) retryFailedOutgoingMessages();
     } catch (_) {
       // The SSE retry loop still works if the platform connectivity check fails.
     }
@@ -137,19 +136,6 @@ class ChatHandler {
 
     // Reopen the chat subscriptions and catch up messages missed while offline.
     await reconnect();
-    retryFailedOutgoingMessages();
-  }
-
-  void retryFailedOutgoingMessages() {
-    if (cubit.isClosed || isNetworkAvailable != true) return;
-    final failedOutgoingMessages = loadedMessages.values
-        .where(
-          (message) => message.senderId == currentUserId && message.isFailed,
-        )
-        .toList(growable: false);
-    for (final message in failedOutgoingMessages) {
-      retryMessage(message);
-    }
   }
 
   /// بدء جلسة المحادثة: تحميل أحدث صفحة من الرسائل وفتح التدفقات الحية
@@ -241,6 +227,27 @@ class ChatHandler {
     }
 
     cubit.emit(cubit.state.copyWith(otherUserId: resolvedPartnerId));
+
+    // Opening the conversation clears its list badge, even when no unread
+    // messages are present in the currently loaded page.
+    final clearUnreadToken = CancelToken();
+    summaryCancelToken = clearUnreadToken;
+    final clearUnreadResult = await updateMessageReceiptUseCase
+        .clearConversationUnreadCount(
+          viewerId: userId,
+          conversationId: cubit.conversationId,
+          cancelToken: clearUnreadToken,
+        );
+    if (cubit.isClosed ||
+        clearUnreadToken.isCancelled ||
+        currentRequestId != startRequestId) {
+      return;
+    }
+    clearUnreadResult.fold(
+      (failure) => showToast(text: failure.message, state: ToastStates.error),
+      (_) {},
+    );
+
     statusHandler.start(
       conversationId: cubit.conversationId,
       otherUserId: resolvedPartnerId,
@@ -315,7 +322,6 @@ class ChatHandler {
       userId,
       currentRequestId,
     );
-    retryFailedOutgoingMessages();
   }
 
   /// الاستماع الحي للرسائل الواردة من الطرف الآخر عبر SSE
@@ -323,6 +329,14 @@ class ChatHandler {
     String partnerId,
     int currentRequestId,
   ) async {
+    final previousToken = messageListenCancelToken;
+    final previousSubscription = messageSubscription;
+    messageListenCancelToken = null;
+    messageSubscription = null;
+    previousToken?.cancel('Replacing incoming message stream');
+    await previousSubscription?.cancel();
+    if (cubit.isClosed || currentRequestId != startRequestId) return;
+
     final cancelToken = CancelToken();
     messageListenCancelToken = cancelToken;
     final result = await listenMessagesUseCase.call(
@@ -927,7 +941,6 @@ class ChatHandler {
     if (failureMessage != null) {
       showToast(text: failureMessage!, state: ToastStates.error);
     }
-    retryFailedOutgoingMessages();
   }
 
   /// دمج عناصر الصفحة المحملة في خريطة الرسائل المحلية

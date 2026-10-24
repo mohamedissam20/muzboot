@@ -156,6 +156,7 @@ class ConversationsRepositoryImplementation
   }) {
     const supportedFields = {
       MessageModel.createdAtEndPoint,
+      MessageModel.deliveredAtEndPoint,
       MessageModel.submittedAtEndPoint,
     };
     if (!supportedFields.contains(orderBy)) {
@@ -229,6 +230,19 @@ class ConversationsRepositoryImplementation
       cancelToken: cancelToken,
     );
 
+    return result.fold(Left.new, (_) => const Right(true));
+  }
+
+  @override
+  Future<Either<Failure, bool>> clearConversationUnreadCount({
+    required String viewerId,
+    required String conversationId,
+    required CancelToken cancelToken,
+  }) async {
+    final result = await remoteDataSource.patchChatData(
+      data: {'conversationsByUser/$viewerId/$conversationId/unreadCount': 0},
+      cancelToken: cancelToken,
+    );
     return result.fold(Left.new, (_) => const Right(true));
   }
 

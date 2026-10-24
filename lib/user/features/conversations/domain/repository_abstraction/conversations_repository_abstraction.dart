@@ -79,6 +79,12 @@ abstract class ConversationsRepositoryAbstraction {
     required CancelToken cancelToken,
   });
 
+  Future<Either<Failure, bool>> clearConversationUnreadCount({
+    required String viewerId,
+    required String conversationId,
+    required CancelToken cancelToken,
+  });
+
   Future<Either<Failure, MessageEntity>> sendMessage({
     required String conversationId,
     required String senderId,

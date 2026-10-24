@@ -27,4 +27,16 @@ class UpdateMessageReceiptUseCase {
       cancelToken: cancelToken,
     );
   }
+
+  Future<Either<Failure, bool>> clearConversationUnreadCount({
+    required String viewerId,
+    required String conversationId,
+    required CancelToken cancelToken,
+  }) {
+    return repository.clearConversationUnreadCount(
+      viewerId: viewerId,
+      conversationId: conversationId,
+      cancelToken: cancelToken,
+    );
+  }
 }
