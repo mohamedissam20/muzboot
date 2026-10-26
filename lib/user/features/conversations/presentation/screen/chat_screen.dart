@@ -2,7 +2,6 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/utils/color_manager.dart';
 import 'package:shopping/user/core/utils/text_styles.dart';
 import 'package:shopping/user/features/conversations/domain/entities/message_entity.dart';
@@ -201,6 +200,13 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     _animateToLatestEdge();
   }
 
+  void _sendMessage(ChatCubit cubit, String text) {
+    cubit.sendMessage(content: text);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _animateToLatestEdge();
+    });
+  }
+
   Future<void> _animateToLatestEdge({int attempt = 0}) async {
     if (!mounted || !_scrollController.hasClients) return;
 
@@ -281,12 +287,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
           }
         }
 
-        final currentUserId = AppConstants.user?.id ?? '';
-        final isOwnMessage = state.messages.last.senderId == currentUserId;
         final isAtLatestEdge = _isAtLatestEdge;
 
-        // نحافظ على موضع القراءة أثناء تصفح القديم، ونتبع رسائل المستخدم نفسه.
-        if (isOwnMessage || isAtLatestEdge) {
+        // Keep the current reading position for incoming updates while browsing
+        // older messages. Explicit sends scroll in _sendMessage.
+        if (isAtLatestEdge) {
           _scrollToBottom();
         }
       },
@@ -331,7 +336,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             SizedBox(
               key: _composerLayoutKey,
               child: ChatInputBar(
-                onSend: (text) => cubit.sendMessage(content: text),
+                onSend: (text) => _sendMessage(cubit, text),
                 onChanged: cubit.updateTyping,
               ),
             ),
