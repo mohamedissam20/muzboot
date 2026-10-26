@@ -563,6 +563,7 @@ class _FakeConversationRepository
     required String senderId,
     required String orderBy,
     ChatPaginationCursor? cursor,
+    int pageSize = 50,
     required CancelToken cancelToken,
   }) async {
     final message = incomingPageMessage;

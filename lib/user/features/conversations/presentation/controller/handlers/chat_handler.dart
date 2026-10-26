@@ -150,11 +150,12 @@ class ChatHandler {
   Future<void> start() async {
     if (cubit.isClosed) return;
 
+    // because of retry method
     final currentRequestId = ++startRequestId;
     await cancelActiveWork();
     if (cubit.isClosed || currentRequestId != startRequestId) return;
-
     final userId = currentUserId;
+
     if (userId.isEmpty) {
       loadedMessages.clear();
       cubit.emit(
@@ -199,25 +200,20 @@ class ChatHandler {
     );
 
     // إذا لم يكن معرّف الطرف الآخر ممرراً مسبقاً، نجلبه من ملخص المحادثة
-    var partnerId = cubit.otherUserId;
+    String? partnerId = cubit.otherUserId;
     String? summaryFailure;
+    final otherUserIdGetterCancelToken = CancelToken();
+    summaryCancelToken = otherUserIdGetterCancelToken;
     if (partnerId == null || partnerId.isEmpty) {
-      final token = CancelToken();
-      summaryCancelToken = token;
-      final summaryResult = await getConversationSummaryUseCase.call(
-        userId: userId,
-        conversationId: cubit.conversationId,
-        cancelToken: token,
+      final Either<Failure, String> summaryResult = await otherUserIdGetter(
+        myId: userId,
+        currentRequestId: currentRequestId,
+        otherUserIdGetterCancelToken: otherUserIdGetterCancelToken,
       );
-      if (cubit.isClosed ||
-          token.isCancelled ||
-          currentRequestId != startRequestId) {
-        return;
-      }
 
       summaryResult.fold(
         (failure) => summaryFailure = failure.message,
-        (summary) => partnerId = summary.otherUserId,
+        (value) => partnerId = value,
       );
     }
 
@@ -331,6 +327,22 @@ class ChatHandler {
       resolvedPartnerId,
       userId,
       currentRequestId,
+    );
+  }
+
+  Future<Either<Failure, String>> otherUserIdGetter({required String myId,required int currentRequestId,required CancelToken otherUserIdGetterCancelToken})async{
+    final summaryResult = await getConversationSummaryUseCase.call(
+      userId: myId,
+      conversationId: cubit.conversationId,
+      cancelToken: otherUserIdGetterCancelToken,
+    );
+    if (cubit.isClosed || otherUserIdGetterCancelToken.isCancelled || currentRequestId != startRequestId) {
+      return Left(UnknownFailure(message: 'Failed to get other user ID'));
+    }
+
+    return summaryResult.fold(
+          (failure) => Left(failure),
+          (summary) => Right(summary.otherUserId),
     );
   }
 
@@ -854,26 +866,33 @@ class ChatHandler {
   /// تحميل دفعة سابقة من الرسائل القديمة (Pagination) عند السحب لأعلى
   Future<void> loadOlderMessages() async {
     final sortedLoaded = sortedLoadedMessages();
+    final hiddenCount = (sortedLoaded.length - visibleCount)
+        .clamp(0, sortedLoaded.length)
+        .toInt();
     if (cubit.isClosed ||
         cubit.state.isLoadingOlder ||
-        (sortedLoaded.length <= visibleCount &&
-            !hasMoreOwn &&
-            !hasMoreIncoming)) {
-      return;
-    }
-
-    // إذا كانت هناك رسائل محملة في الذاكرة ولكن لم تُعرض بعد، نعرضها أولاً
-    if (sortedLoaded.length > visibleCount) {
-      visibleCount = (visibleCount + pageSize)
-          .clamp(0, sortedLoaded.length)
-          .toInt();
-      emitMessages(isLoadingOlder: false);
+        (hiddenCount == 0 && !hasMoreOwn && !hasMoreIncoming)) {
       return;
     }
 
     final userId = currentUserId;
     final partnerId = otherUserId;
     if (userId.isEmpty || partnerId == null || partnerId.isEmpty) return;
+
+    final hiddenBySender = <String, int>{};
+    for (final message in sortedLoaded.take(hiddenCount)) {
+      hiddenBySender.update(
+        message.senderId,
+        (count) => count + 1,
+        ifAbsent: () => 1,
+      );
+    }
+    final ownPageSize = (pageSize - (hiddenBySender[userId] ?? 0))
+        .clamp(0, pageSize)
+        .toInt();
+    final incomingPageSize = (pageSize - (hiddenBySender[partnerId] ?? 0))
+        .clamp(0, pageSize)
+        .toInt();
 
     cubit.emit(cubit.state.copyWith(isLoadingOlder: true));
     olderCancelToken?.cancel();
@@ -884,25 +903,27 @@ class ChatHandler {
     if (cubit.isClosed || cancelToken.isCancelled) return;
 
     final Future<Either<Failure, ChatPage>?> ownFuture =
-        hasMoreOwn && ownCursor != null
+        hasMoreOwn && ownCursor != null && ownPageSize > 0
         ? getOlderMessagesUseCase.call(
             messageOwnerId: partnerId,
             conversationId: cubit.conversationId,
             senderId: userId,
             orderBy: MessageModel.createdAtEndPoint,
             cursor: ownCursor,
+            pageSize: ownPageSize,
             cancelToken: cancelToken,
           )
         : Future.value(null);
 
     final Future<Either<Failure, ChatPage>?> incomingFuture =
-        hasMoreIncoming && incomingCursor != null
+        hasMoreIncoming && incomingCursor != null && incomingPageSize > 0
         ? getOlderMessagesUseCase.call(
             messageOwnerId: userId,
             conversationId: cubit.conversationId,
             senderId: partnerId,
             orderBy: MessageModel.deliveredAtEndPoint,
             cursor: incomingCursor,
+            pageSize: incomingPageSize,
             cancelToken: cancelToken,
           )
         : Future.value(null);

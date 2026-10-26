@@ -152,6 +152,7 @@ class ConversationsRepositoryImplementation
     required String senderId,
     required String orderBy,
     ChatPaginationCursor? cursor,
+    int pageSize = _pageSize,
     required CancelToken cancelToken,
   }) {
     const supportedFields = {
@@ -166,14 +167,14 @@ class ConversationsRepositoryImplementation
     return _loadPage(
       cursor: cursor,
       timestampField: orderBy,
-      pageSize: _pageSize,
+      pageSize: pageSize,
       request: () => remoteDataSource.getMessagesPage(
         messageOwnerId: messageOwnerId,
         conversationId: conversationId,
         senderId: senderId,
         orderBy: orderBy,
         cursor: cursor,
-        pageSize: _pageSize,
+        pageSize: pageSize,
         cancelToken: cancelToken,
       ),
     );

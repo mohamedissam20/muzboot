@@ -16,6 +16,7 @@ class GetOlderMessagesUseCase {
     required String senderId,
     required String orderBy,
     ChatPaginationCursor? cursor,
+    int pageSize = 50,
     required CancelToken cancelToken,
   }) {
     return repositoryAbstraction.getMessagesPage(
@@ -24,6 +25,7 @@ class GetOlderMessagesUseCase {
       senderId: senderId,
       orderBy: orderBy,
       cursor: cursor,
+      pageSize: pageSize,
       cancelToken: cancelToken,
     );
   }

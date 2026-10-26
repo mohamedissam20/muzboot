@@ -47,6 +47,7 @@ abstract class ConversationsRepositoryAbstraction {
     required String senderId,
     required String orderBy,
     ChatPaginationCursor? cursor,
+    int pageSize = 50,
     required CancelToken cancelToken,
   });
 
