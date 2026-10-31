@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import '../../../../core/failures/failure.dart';
 import '../entities/conversation_summary_entity.dart';
+import '../entities/conversation_search_result_entity.dart';
 import '../entities/message_entity.dart';
 import '../entities/page_cursor.dart';
 
@@ -32,6 +33,13 @@ abstract class ConversationsRepositoryAbstraction {
   Future<Either<Failure, ConversationSummaryEntity>> getConversationSummary({
     required String userId,
     required String conversationId,
+    required CancelToken cancelToken,
+  });
+
+  Future<Either<Failure, List<ConversationSearchResultEntity>>>
+  searchConversationsByName({
+    required String userId,
+    required String searchText,
     required CancelToken cancelToken,
   });
 

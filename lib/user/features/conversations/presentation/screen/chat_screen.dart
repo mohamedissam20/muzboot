@@ -13,6 +13,7 @@ import 'package:shopping/user/features/conversations/presentation/controller/cha
 import 'widgets/chat_app_bar.dart';
 import 'widgets/chat_connection_banner.dart';
 import 'widgets/chat_input_bar.dart';
+import 'widgets/guest_conversations_view.dart';
 import 'widgets/message_bubble_widget.dart';
 import 'widgets/typing_indicator_bubble.dart';
 
@@ -228,6 +229,13 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<ChatCubit>();
+
+    if (AppConstants.user == null) {
+      return Scaffold(
+        appBar: _ChatAppBar(conversationId: cubit.conversationId),
+        body: const GuestConversationsView(),
+      );
+    }
 
     return BlocListener<ChatCubit, ChatStates>(
       listenWhen: (previous, current) =>

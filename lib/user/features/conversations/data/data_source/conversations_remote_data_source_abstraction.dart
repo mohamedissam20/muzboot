@@ -32,6 +32,17 @@ abstract class ConversationsRemoteDataSourceAbstraction {
     required CancelToken cancelToken,
   });
 
+  Future<Either<Failure, Response<dynamic>>> searchUsersByName({
+    required String searchText,
+    required String fieldPath,
+    required CancelToken cancelToken,
+  });
+
+  Future<Either<Failure, Response<dynamic>>> getConversationSummariesForUser({
+    required String userId,
+    required CancelToken cancelToken,
+  });
+
   Future<Either<Failure, Response<dynamic>>> getMessage({
     required String messageOwnerId,
     required String conversationId,

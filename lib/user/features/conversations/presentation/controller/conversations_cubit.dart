@@ -5,6 +5,7 @@ import 'package:shopping/user/core/features/user_data/domain/use_cases/get_user_
 import 'package:shopping/user/features/conversations/domain/use_cases/get_older_conversations_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/listen_conversations_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/listen_typing_use_case.dart';
+import 'package:shopping/user/features/conversations/domain/use_cases/search_conversations_by_name_use_case.dart';
 import 'package:shopping/user/features/conversations/presentation/controller/conversations_states.dart';
 import 'handlers/conversations_handler.dart';
 
@@ -15,6 +16,7 @@ class ConversationsCubit extends Cubit<ConversationsStates> {
     required ListenConversationsUseCase listenConversationsUseCase,
     required ListenTypingUseCase listenTypingUseCase,
     required GetOlderConversationsUseCase getOlderConversationsUseCase,
+    required SearchConversationsByNameUseCase searchConversationsByNameUseCase,
     required GetUserUseCase getUserUseCase,
   }) : _listenTypingUseCase = listenTypingUseCase,
        super(ConversationsStates.initial()) {
@@ -22,6 +24,7 @@ class ConversationsCubit extends Cubit<ConversationsStates> {
       this,
       listenConversationsUseCase: listenConversationsUseCase,
       getOlderConversationsUseCase: getOlderConversationsUseCase,
+      searchConversationsByNameUseCase: searchConversationsByNameUseCase,
       getUserUseCase: getUserUseCase,
     );
   }
@@ -60,6 +63,10 @@ class ConversationsCubit extends Cubit<ConversationsStates> {
       ),
     );
   }
+
+  void searchState() => handler.searchState();
+
+  void cancelSearchState() => handler.cancelSearchState();
 
   void updateSearch(String query) => handler.updateSearch(query);
 

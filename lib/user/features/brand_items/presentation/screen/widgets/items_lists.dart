@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:shopping/user/core/features/search_products/presentation/views/search_toggleable_view.dart';
+import 'package:shopping/user/core/features/search_products/presentation/views/search_products_builder.dart';
 import 'package:shopping/user/core/features/search_products/presentation/views/widgets/just_search_bar_text_form_field_ui.dart';
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_cubit.dart';
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_states.dart';
@@ -17,10 +17,10 @@ class ItemsLists extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     BrandItemsCubit cubit = context.read<BrandItemsCubit>();
-    return BlocSelector<BrandItemsCubit, BrandItemsStates,bool>(
+    return BlocSelector<BrandItemsCubit, BrandItemsStates, bool>(
       selector: (BrandItemsStates state) => state.isSearchState,
       builder: (BuildContext context, bool isSearchState) {
-        return SearchProductBuilder(
+        return SearchProductsBuilder(
           onCancelPressed: cubit.cancelSearchState,
           isSearchState: isSearchState,
           child: Stack(
@@ -54,7 +54,7 @@ class ItemsLists extends StatelessWidget {
                         ),
                         Categories(
                           itemsScreenParametersEntity:
-                          itemsScreenParametersEntity,
+                              itemsScreenParametersEntity,
                         ),
                       ],
                     ),

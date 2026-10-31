@@ -133,6 +133,7 @@ import 'core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
 import 'features/conversations/domain/entities/chat_parameters.dart';
 import 'features/conversations/domain/use_cases/listen_messages_use_case.dart';
 import 'features/conversations/domain/use_cases/get_older_conversations_use_case.dart';
+import 'features/conversations/domain/use_cases/search_conversations_by_name_use_case.dart';
 import 'features/conversations/domain/use_cases/get_older_massages_use_case.dart';
 import 'features/conversations/domain/use_cases/get_newer_messages_use_case.dart';
 import 'features/conversations/domain/use_cases/send_message_use_case.dart';
@@ -828,6 +829,7 @@ Future<void> init() async {
       listenConversationsUseCase: sl<ListenConversationsUseCase>(),
       listenTypingUseCase: sl<ListenTypingUseCase>(),
       getOlderConversationsUseCase: sl<GetOlderConversationsUseCase>(),
+      searchConversationsByNameUseCase: sl<SearchConversationsByNameUseCase>(),
       getUserUseCase: sl<GetUserUseCase>(),
     ),
   );
@@ -889,6 +891,12 @@ Future<void> init() async {
   sl.registerLazySingleton<GetOlderConversationsUseCase>(
     () => GetOlderConversationsUseCase(
       repositoryAbstraction: sl<ConversationsRepositoryAbstraction>(),
+    ),
+  );
+
+  sl.registerLazySingleton<SearchConversationsByNameUseCase>(
+    () => SearchConversationsByNameUseCase(
+      repository: sl<ConversationsRepositoryAbstraction>(),
     ),
   );
 

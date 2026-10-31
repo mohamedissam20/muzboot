@@ -6,18 +6,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shopping/user/core/features/search_products/presentation/views/search_toggleable_view.dart';
+import 'package:shopping/user/core/features/search_products/presentation/views/widgets/just_search_bar_text_form_field_ui.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_entity.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/utils/color_manager.dart';
 import 'package:shopping/user/core/utils/text_styles.dart';
 import 'package:shopping/user/features/conversations/domain/entities/chat_parameters.dart';
+import 'package:shopping/user/features/conversations/domain/entities/conversation_search_result_entity.dart';
 import 'package:shopping/user/features/conversations/domain/entities/conversation_summary_entity.dart';
 import 'package:shopping/user/features/conversations/presentation/controller/conversations_cubit.dart';
 import 'package:shopping/user/features/conversations/presentation/controller/conversations_states.dart';
 import '../../../../core/utils/app_constants.dart';
 import 'widgets/conversation_item_card.dart';
 import 'widgets/conversations_empty_view.dart';
-import 'widgets/conversations_search_bar.dart';
+import 'widgets/guest_conversations_view.dart';
 
 class ConversationsScreen extends StatefulWidget {
   const ConversationsScreen({super.key});
@@ -47,7 +50,8 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
   Future<void> _refreshConversations() async {
     _searchController.clear();
     FocusManager.instance.primaryFocus?.unfocus();
-    final refresh = context.read<ConversationsCubit>().start();
+    final cubit = context.read<ConversationsCubit>()..cancelSearchState();
+    final refresh = cubit.start();
     if (_scrollController.hasClients) _scrollController.jumpTo(0);
     await refresh;
   }
@@ -66,17 +70,11 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
 
     return Column(
       children: [
-        ConversationsSearchBar(
-          controller: _searchController,
-          onChanged: (query) => cubit.updateSearch(query),
-          onClear: () {
-            _searchController.clear();
-            cubit.updateSearch('');
-          },
-        ),
         Expanded(
-          child:
-              BlocSelector<
+          child: BlocSelector<ConversationsCubit, ConversationsStates, bool>(
+            selector: (state) => state.isSearchState,
+            builder: (context, isSearchState) {
+              return BlocSelector<
                 ConversationsCubit,
                 ConversationsStates,
                 _ConversationsListData
@@ -85,119 +83,155 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                   loadingState: state.loadingState,
                   summariesById: state.summariesById,
                   searchQuery: state.searchQuery,
+                  searchLoadingState: state.searchLoadingState,
+                  searchedConversations: state.searchedConversations,
                 ),
                 builder: (context, data) {
-                  if (data.loadingState is Loading &&
-                      data.summariesById.isEmpty) {
-                    return Center(
-                      child: SizedBox(
-                        width: 32.r,
-                        height: 32.r,
-                        child: CircularProgressIndicator(
-                          color: ColorManager.appMainColor(context: context),
-                          strokeWidth: 3,
-                        ),
-                      ),
-                    );
+                  if (AppConstants.user == null) {
+                    return const GuestConversationsView();
                   }
 
-                  if (data.loadingState is FailureLoading &&
-                      data.summariesById.isEmpty) {
-                    final msg = (data.loadingState as FailureLoading).message;
-                    return Center(
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 24.w),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.error_outline_rounded,
-                              size: 48.r,
-                              color: ColorManager.error(context: context),
-                            ),
-                            SizedBox(height: 12.h),
-                            Text(
-                              msg,
-                              style: TextStyles.font14Regular(context: context),
-                              textAlign: TextAlign.center,
-                            ),
-                            SizedBox(height: 16.h),
-                            OutlinedButton.icon(
-                              onPressed: _refreshConversations,
-                              icon: Icon(Icons.refresh_rounded, size: 18.r),
-                              label: Text(
-                                'Retry',
-                                style: TextStyles.font14Regular(
-                                  context: context,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  }
-
-                  // نعرض المحادثات المطابقة لنص البحث.
-                  final query = data.searchQuery.toLowerCase().trim();
-                  final sortedSummaries = data.summariesById.values.toList()
+                  final summaries = data.summariesById.values.toList()
                     ..sort(
                       (a, b) => b.lastActivityAt.compareTo(a.lastActivityAt),
                     );
-                  final displayedSummaries = sortedSummaries.where((summary) {
-                    if (query.isEmpty) return true;
-                    if (summary.id.toLowerCase().contains(query)) return true;
-                    if (summary.otherUserId.toLowerCase().contains(query)) {
-                      return true;
-                    }
-                    if (summary.lastMessageContent?.toLowerCase().contains(
-                          query,
-                        ) ==
-                        true) {
-                      return true;
-                    }
-                    return false;
-                  }).toList();
-
-                  if (displayedSummaries.isEmpty) {
-                    return ConversationsEmptyView(
-                      onRefresh: _refreshConversations,
-                    );
-                  }
-
-                  return RefreshIndicator(
-                    color: ColorManager.appMainColor(context: context),
-                    onRefresh: _refreshConversations,
-                    child: ListView.builder(
-                      controller: _scrollController,
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      padding: EdgeInsets.symmetric(vertical: 8.h),
-                      itemCount: displayedSummaries.length + 1,
-                      itemBuilder: (context, index) {
-                        if (index == displayedSummaries.length) {
-                          return const _ConversationsFooterLoader();
-                        }
-
-                        final summary = displayedSummaries[index];
-                        return _ConversationItem(
-                          key: ValueKey(summary.id),
-                          summary: summary,
-                        );
-                      },
+                  return SearchProductBuilder<ConversationSearchResultEntity>(
+                    onCancelPressed: () {
+                      _searchController.clear();
+                      cubit.cancelSearchState();
+                    },
+                    isSearchState: isSearchState,
+                    controller: _searchController,
+                    query: data.searchQuery,
+                    onQueryChanged: cubit.updateSearch,
+                    hintText: 'Search conversations by name',
+                    emptyHintText: 'Search conversations by name',
+                    notFoundHintText: 'No conversations found',
+                    results: data.searchedConversations,
+                    resultsLayout: SearchResultsLayout.verticalList,
+                    isLoading: data.searchLoadingState is Loading,
+                    failureMessage: data.searchLoadingState is FailureLoading
+                        ? (data.searchLoadingState as FailureLoading).message
+                        : null,
+                    onRetry: () => cubit.updateSearch(data.searchQuery),
+                    itemBuilder: (context, result) => _ConversationItem(
+                      key: ValueKey(result.summary.id),
+                      summary: result.summary,
+                      participant: result.participant,
+                    ),
+                    child: Column(
+                      children: [
+                        Padding(
+                          padding: EdgeInsetsDirectional.only(
+                            start: 8.r,
+                            end: 8.r,
+                          ),
+                          child: JustSearchBarTextFormFieldUI(
+                            setSearchState: cubit.searchState,
+                            hintText: 'Search conversations by name',
+                          ),
+                        ),
+                        Expanded(
+                          child: _buildConversationList(
+                            context,
+                            data,
+                            summaries,
+                          ),
+                        ),
+                      ],
                     ),
                   );
                 },
-              ),
+              );
+            },
+          ),
         ),
       ],
+    );
+  }
+
+  Widget _buildConversationList(
+    BuildContext context,
+    _ConversationsListData data,
+    List<ConversationSummaryEntity> summaries,
+  ) {
+    if (data.loadingState is Loading && summaries.isEmpty) {
+      return Center(
+        child: SizedBox(
+          width: 32.r,
+          height: 32.r,
+          child: CircularProgressIndicator(
+            color: ColorManager.appMainColor(context: context),
+            strokeWidth: 3,
+          ),
+        ),
+      );
+    }
+
+    if (data.loadingState is FailureLoading && summaries.isEmpty) {
+      final message = (data.loadingState as FailureLoading).message;
+      return Center(
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 24.w),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.error_outline_rounded,
+                size: 48.r,
+                color: ColorManager.error(context: context),
+              ),
+              SizedBox(height: 12.h),
+              Text(
+                message,
+                style: TextStyles.font14Regular(context: context),
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: 16.h),
+              OutlinedButton.icon(
+                onPressed: _refreshConversations,
+                icon: Icon(Icons.refresh_rounded, size: 18.r),
+                label: Text(
+                  'Retry',
+                  style: TextStyles.font14Regular(context: context),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (summaries.isEmpty) {
+      return ConversationsEmptyView(onRefresh: _refreshConversations);
+    }
+
+    return RefreshIndicator(
+      color: ColorManager.appMainColor(context: context),
+      onRefresh: _refreshConversations,
+      child: ListView.builder(
+        controller: _scrollController,
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.symmetric(vertical: 8.h),
+        itemCount: summaries.length + 1,
+        itemBuilder: (context, index) {
+          if (index == summaries.length) {
+            return const _ConversationsFooterLoader();
+          }
+
+          final summary = summaries[index];
+          return _ConversationItem(key: ValueKey(summary.id), summary: summary);
+        },
+      ),
     );
   }
 }
 
 class _ConversationItem extends StatefulWidget {
   final ConversationSummaryEntity summary;
+  final UserEntity? participant;
 
-  const _ConversationItem({super.key, required this.summary});
+  const _ConversationItem({super.key, required this.summary, this.participant});
 
   @override
   State<_ConversationItem> createState() => _ConversationItemState();
@@ -317,8 +351,11 @@ class _ConversationItemState extends State<_ConversationItem> {
       _ConversationCardData
     >(
       selector: (state) => _ConversationCardData(
-        participant: state.participantsById[summary.otherUserId],
-        isLoading: state.loadingParticipantIds.contains(summary.otherUserId),
+        participant:
+            widget.participant ?? state.participantsById[summary.otherUserId],
+        isLoading:
+            widget.participant == null &&
+            state.loadingParticipantIds.contains(summary.otherUserId),
       ),
       builder: (context, data) {
         final participant = data.participant;
@@ -377,28 +414,35 @@ class _ConversationsFooterLoader extends StatelessWidget {
 }
 
 class _ConversationsListData extends Equatable {
-  final dynamic loadingState;
+  final LoadingState loadingState;
   final Map<String, ConversationSummaryEntity> summariesById;
   final String searchQuery;
+  final LoadingState searchLoadingState;
+  final List<ConversationSearchResultEntity> searchedConversations;
 
   const _ConversationsListData({
     required this.loadingState,
     required this.summariesById,
     required this.searchQuery,
+    required this.searchLoadingState,
+    required this.searchedConversations,
   });
 
   @override
-  List<Object?> get props => [loadingState, summariesById, searchQuery];
+  List<Object?> get props => [
+    loadingState,
+    summariesById,
+    searchQuery,
+    searchLoadingState,
+    searchedConversations,
+  ];
 }
 
 class _ConversationCardData extends Equatable {
   final UserEntity? participant;
   final bool isLoading;
 
-  const _ConversationCardData({
-    this.participant,
-    required this.isLoading,
-  });
+  const _ConversationCardData({this.participant, required this.isLoading});
 
   @override
   List<Object?> get props => [participant, isLoading];

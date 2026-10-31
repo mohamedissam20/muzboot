@@ -6,7 +6,13 @@ import 'package:shopping/user/core/utils/text_styles.dart';
 
 class JustSearchBarTextFormFieldUI extends StatelessWidget {
   final void Function() setSearchState;
-  const JustSearchBarTextFormFieldUI({super.key, required this.setSearchState});
+  final String hintText;
+
+  const JustSearchBarTextFormFieldUI({
+    super.key,
+    required this.setSearchState,
+    this.hintText = 'Search products...',
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +41,7 @@ class JustSearchBarTextFormFieldUI extends StatelessWidget {
             SizedBox(width: 8.w),
             Expanded(
               child: Text(
-                'Search products...',
+                hintText,
                 style: TextStyles.font14Regular(context: context),
               ),
             ),

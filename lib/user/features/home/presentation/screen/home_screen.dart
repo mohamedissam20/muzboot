@@ -13,7 +13,7 @@ import 'package:shopping/user/core/app_cubit/controller/app_cubit.dart';
 import 'package:shopping/user/core/app_cubit/controller/app_states.dart';
 import 'package:shopping/user/core/components/if_text_big_then_slide.dart';
 import 'package:shopping/user/core/features/item/presentation/product/product_builder/product_builder.dart';
-import 'package:shopping/user/core/features/search_products/presentation/views/search_toggleable_view.dart';
+import 'package:shopping/user/core/features/search_products/presentation/views/search_products_builder.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 
@@ -70,7 +70,7 @@ class HomeScreen extends StatelessWidget with ProductBottomSheetMixin {
               child: BlocSelector<HomeCubit, HomeStates, bool>(
                 selector: (HomeStates state) => state.isSearchState,
                 builder: (context, isSearchState) {
-                  return SearchProductBuilder(
+                  return SearchProductsBuilder(
                     onCancelPressed: cubit.cancelSearchState,
                     isSearchState: isSearchState,
                     child: SingleChildScrollView(

@@ -4,6 +4,8 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
+import 'package:shopping/user/core/services/remote/server_end_points.dart';
+import 'package:shopping/user/core/features/user_data/data/models/user_model.dart';
 import 'package:shopping/user/features/conversations/data/data_source/conversations_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/conversations/data/models/message_model.dart';
 
@@ -99,6 +101,75 @@ class ConversationsRemoteDataSourceImplementation
   }) {
     return dioHelper.get(
       url: '$_baseUrl/chats/conversationsByUser/$userId/$conversationId.json',
+      accessToken: NoAccessToken(),
+      cancelToken: cancelToken,
+    );
+  }
+
+  @override
+  Future<Either<Failure, Response<dynamic>>> searchUsersByName({
+    required String searchText,
+    required String fieldPath,
+    required CancelToken cancelToken,
+  }) {
+    return dioHelper.post(
+      url:
+          'https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents:runQuery',
+      accessToken: UserAccessToken(),
+      cancelToken: cancelToken,
+      data: {
+        'structuredQuery': {
+          'from': [
+            {'collectionId': ServerEndPoints.usersCollection},
+          ],
+          'where': {
+            'compositeFilter': {
+              'op': 'AND',
+              'filters': [
+                {
+                  'fieldFilter': {
+                    'field': {'fieldPath': fieldPath},
+                    'op': 'GREATER_THAN_OR_EQUAL',
+                    'value': {'stringValue': searchText},
+                  },
+                },
+                {
+                  'fieldFilter': {
+                    'field': {'fieldPath': fieldPath},
+                    'op': 'LESS_THAN_OR_EQUAL',
+                    'value': {'stringValue': '$searchText\uf8ff'},
+                  },
+                },
+              ],
+            },
+          },
+          'orderBy': [
+            {
+              'field': {'fieldPath': fieldPath},
+              'direction': 'ASCENDING',
+            },
+          ],
+          'limit': 20,
+          'select': {
+            'fields': [
+              {'fieldPath': UserModel.idEndPoint},
+              {'fieldPath': UserModel.firstnameEndPoint},
+              {'fieldPath': UserModel.lastnameEndPoint},
+              {'fieldPath': UserModel.imageEndPoint},
+            ],
+          },
+        },
+      },
+    );
+  }
+
+  @override
+  Future<Either<Failure, Response<dynamic>>> getConversationSummariesForUser({
+    required String userId,
+    required CancelToken cancelToken,
+  }) {
+    return dioHelper.get(
+      url: '$_baseUrl/chats/conversationsByUser/$userId.json',
       accessToken: NoAccessToken(),
       cancelToken: cancelToken,
     );

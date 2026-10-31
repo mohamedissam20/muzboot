@@ -1,14 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:shopping/user/core/features/search_products/presentation/controller/search_products_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/shared_field_components.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/utils/color_manager.dart';
 import 'package:shopping/user/core/utils/text_styles.dart';
 
 class SearchBarTextFormField extends StatefulWidget {
-  const SearchBarTextFormField({super.key});
+  final TextEditingController controller;
+  final ValueChanged<String> onChanged;
+  final String hintText;
+
+  const SearchBarTextFormField({
+    super.key,
+    required this.controller,
+    required this.onChanged,
+    required this.hintText,
+  });
 
   @override
   State<SearchBarTextFormField> createState() => _SearchBarTextFormFieldState();
@@ -31,17 +38,14 @@ class _SearchBarTextFormFieldState extends State<SearchBarTextFormField> {
 
   @override
   Widget build(BuildContext context) {
-    final cubit = context.read<SearchProductsCubit>();
     return TextFormField(
       textAlignVertical: TextAlignVertical.center,
       enabled: true,
       style: TextStyles.font14Regular(context: context),
       cursorColor: ColorManager.appMainColor(context: context),
       keyboardType: TextInputType.text,
-      onChanged: (value) {
-        cubit.searchHandle(text: value.trim());
-      },
-      controller: cubit.controller,
+      onChanged: widget.onChanged,
+      controller: widget.controller,
       focusNode: _focusNode,
       decoration: InputDecoration(
         isDense: true,
@@ -71,7 +75,7 @@ class _SearchBarTextFormFieldState extends State<SearchBarTextFormField> {
           color: ColorManager.grey(context: context),
           size: 25.r,
         ),
-        labelText: 'Search products...',
+        labelText: widget.hintText,
         labelStyle: TextStyles.font14Regular(context: context),
       ),
     );

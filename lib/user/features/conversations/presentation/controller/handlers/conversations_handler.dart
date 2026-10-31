@@ -11,6 +11,7 @@ import 'package:shopping/user/features/conversations/domain/entities/conversatio
 import 'package:shopping/user/features/conversations/domain/entities/page_cursor.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/get_older_conversations_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/listen_conversations_use_case.dart';
+import 'package:shopping/user/features/conversations/domain/use_cases/search_conversations_by_name_use_case.dart';
 
 import '../conversations_cubit.dart';
 
@@ -25,18 +26,22 @@ class ConversationsHandler {
   final ConversationsCubit cubit;
   final ListenConversationsUseCase listenConversationsUseCase;
   final GetOlderConversationsUseCase getOlderConversationsUseCase;
+  final SearchConversationsByNameUseCase searchConversationsByNameUseCase;
   final GetUserUseCase getUserUseCase;
 
   ConversationsHandler(
     this.cubit, {
     required this.listenConversationsUseCase,
     required this.getOlderConversationsUseCase,
+    required this.searchConversationsByNameUseCase,
     required this.getUserUseCase,
   });
 
   // رموز الإلغاء والاشتراكات
   CancelToken? listenCancelToken;
   CancelToken? paginationCancelToken;
+  CancelToken? searchCancelToken;
+  Timer? searchDebounceTimer;
   StreamSubscription? subscription;
 
   // مؤشرات التصفح وحالة البيانات
@@ -52,6 +57,11 @@ class ConversationsHandler {
   /// بدء الاستماع الحي لقائمة محادثات المستخدم الحالي
   Future<void> start() async {
     if (cubit.isClosed) return;
+
+    searchDebounceTimer?.cancel();
+    searchDebounceTimer = null;
+    searchCancelToken?.cancel();
+    searchCancelToken = null;
 
     final currentRequestId = ++startRequestId;
     listenCancelToken?.cancel();
@@ -76,12 +86,25 @@ class ConversationsHandler {
         participantsById: const <String, UserEntity>{},
         loadingParticipantIds: const <String>{},
         isLoadingMore: false,
+        isSearchState: false,
         searchQuery: '',
+        searchLoadingState: SuccessfulLoading(),
+        searchedConversations: const [],
       ),
     );
 
     await prevSubscription?.cancel();
     if (cubit.isClosed || currentRequestId != startRequestId) return;
+
+    if (AppConstants.user == null) {
+      cubit.emit(
+        cubit.state.copyWith(
+          loadingState: SuccessfulLoading(),
+          isLoadingMore: false,
+        ),
+      );
+      return;
+    }
 
     final userId = AppConstants.user?.id;
     if (userId == null || userId.isEmpty) {
@@ -102,7 +125,9 @@ class ConversationsHandler {
       cancelToken: cancelToken,
     );
 
-    if (cubit.isClosed || cancelToken.isCancelled || currentRequestId != startRequestId) {
+    if (cubit.isClosed ||
+        cancelToken.isCancelled ||
+        currentRequestId != startRequestId) {
       return;
     }
 
@@ -115,20 +140,23 @@ class ConversationsHandler {
       (stream) {
         subscription = stream.listen(
           (eitherSnapshot) {
-            if (cubit.isClosed || cancelToken.isCancelled || currentRequestId != startRequestId) {
+            if (cubit.isClosed ||
+                cancelToken.isCancelled ||
+                currentRequestId != startRequestId) {
               return;
             }
-            eitherSnapshot.fold(
-              (failure) {
-                cubit.emit(
-                  cubit.state.copyWith(loadingState: FailureLoading(failure.message)),
-                );
-              },
-              handleConversationsSnapshot,
-            );
+            eitherSnapshot.fold((failure) {
+              cubit.emit(
+                cubit.state.copyWith(
+                  loadingState: FailureLoading(failure.message),
+                ),
+              );
+            }, handleConversationsSnapshot);
           },
           onError: (Object error, StackTrace stackTrace) {
-            if (cubit.isClosed || cancelToken.isCancelled || currentRequestId != startRequestId) {
+            if (cubit.isClosed ||
+                cancelToken.isCancelled ||
+                currentRequestId != startRequestId) {
               return;
             }
             cubit.emit(
@@ -171,7 +199,9 @@ class ConversationsHandler {
       ..sort((a, b) => b.lastActivityAt.compareTo(a.lastActivityAt));
     final oldest = sortedSummaries.isEmpty ? null : sortedSummaries.last;
 
-    hasMore = hasReceivedInitialSnapshot ? hasMore : snapshot.length >= pageSize;
+    hasMore = hasReceivedInitialSnapshot
+        ? hasMore
+        : snapshot.length >= pageSize;
     hasReceivedInitialSnapshot = true;
     nextCursor = oldest == null
         ? null
@@ -261,7 +291,9 @@ class ConversationsHandler {
   }
 
   /// التأكد من تحميل بيانات أطراف المحادثات (الاسم والصورة) في الخلفية
-  void ensureParticipantProfiles(Iterable<ConversationSummaryEntity> summaries) {
+  void ensureParticipantProfiles(
+    Iterable<ConversationSummaryEntity> summaries,
+  ) {
     final accessToken = AppConstants.accessToken;
     if (accessToken == null || accessToken.isEmpty || cubit.isClosed) return;
 
@@ -376,15 +408,98 @@ class ConversationsHandler {
     }
   }
 
-  /// تحديث نص البحث لتصفية القائمة محلياً
+  void searchState() {
+    if (!cubit.state.isSearchState) {
+      cubit.emit(cubit.state.copyWith(isSearchState: true));
+    }
+  }
+
+  void cancelSearchState() {
+    if (cubit.isClosed) return;
+    searchDebounceTimer?.cancel();
+    searchDebounceTimer = null;
+    searchCancelToken?.cancel();
+    searchCancelToken = null;
+    cubit.emit(
+      cubit.state.copyWith(
+        isSearchState: false,
+        searchQuery: '',
+        searchLoadingState: SuccessfulLoading(),
+        searchedConversations: const [],
+      ),
+    );
+  }
+
   void updateSearch(String query) {
     if (cubit.isClosed) return;
-    cubit.emit(cubit.state.copyWith(searchQuery: query));
+
+    searchDebounceTimer?.cancel();
+    searchDebounceTimer = null;
+    searchCancelToken?.cancel();
+    searchCancelToken = null;
+
+    final searchText = query.trim();
+    cubit.emit(
+      cubit.state.copyWith(
+        searchQuery: query,
+        searchLoadingState: searchText.isEmpty
+            ? SuccessfulLoading()
+            : Loading(),
+        searchedConversations: const [],
+      ),
+    );
+    if (searchText.isEmpty) return;
+
+    final userId = AppConstants.user?.id;
+    if (userId == null || userId.isEmpty) {
+      cubit.emit(
+        cubit.state.copyWith(
+          searchLoadingState: const FailureLoading('User is not authenticated'),
+        ),
+      );
+      return;
+    }
+
+    final cancelToken = CancelToken();
+    searchCancelToken = cancelToken;
+    searchDebounceTimer = Timer(const Duration(milliseconds: 250), () {
+      unawaited(_searchConversations(userId, searchText, cancelToken));
+    });
+  }
+
+  Future<void> _searchConversations(
+    String userId,
+    String searchText,
+    CancelToken cancelToken,
+  ) async {
+    final result = await searchConversationsByNameUseCase.call(
+      userId: userId,
+      searchText: searchText,
+      cancelToken: cancelToken,
+    );
+    if (cubit.isClosed || cancelToken.isCancelled) return;
+
+    result.fold(
+      (failure) => cubit.emit(
+        cubit.state.copyWith(
+          searchLoadingState: FailureLoading(failure.message),
+          searchedConversations: const [],
+        ),
+      ),
+      (results) => cubit.emit(
+        cubit.state.copyWith(
+          searchLoadingState: SuccessfulLoading(),
+          searchedConversations: results,
+        ),
+      ),
+    );
   }
 
   /// تنظيف الموارد وإلغاء جميع الطلبات عند إغلاق الشاشة
   Future<void> dispose() async {
     startRequestId++;
+    searchDebounceTimer?.cancel();
+    searchCancelToken?.cancel();
     listenCancelToken?.cancel();
     paginationCancelToken?.cancel();
     for (final cancelToken in participantRequests.values) {
