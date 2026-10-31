@@ -4,12 +4,12 @@ part of '../../chat_handler.dart';
 
 extension PrepareMessageForSendPart on ChatHandler {
   MessageEntity? _prepareMessageForSend(String senderId, String key) {
-    final latest = loadedMessages[key];
+    final latest = findStoredMessage(key);
     if (latest == null || latest.senderId != senderId) return null;
     sendFailureTimers.remove(key)?.cancel();
     sendCancelTokens.remove(key)?.cancel();
     final pending = latest.copyWith(isPending: true, isFailed: false);
-    loadedMessages[key] = pending;
+    storeMessage(pending);
     return pending;
   }
 }

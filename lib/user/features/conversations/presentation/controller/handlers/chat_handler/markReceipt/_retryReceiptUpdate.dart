@@ -34,8 +34,9 @@ extension RetryReceiptUpdatePart on ChatHandler {
         await Future<void>.delayed(Duration(seconds: 1 << attempt));
       }
     } finally {
-      if (identical(receiptTokens[actionKey], token))
+      if (identical(receiptTokens[actionKey], token)) {
         receiptTokens.remove(actionKey);
+      }
     }
   }
 }

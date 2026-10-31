@@ -1,13 +1,13 @@
 // شرح: يصفّر بيانات الجلسة السابقة قبل تحميل المحادثة من جديد.
-// يشمل الرسائل وعدد الظاهر منها ومؤشرات الاستريم والـpagination والـcursors، مع إبقاء الاعتماديات والاشتراكات في مكانها.
+// يفرغ الدفعة المخفية ومؤشرات الاستريم والـpagination والـcursors.
 part of '../../chat_handler.dart';
 
 extension ResetStartStatePart on ChatHandler {
   void _resetStartState() {
-    loadedMessages.clear();
-    visibleCount = ChatHandler.pageSize;
-    messageStreamReceivedInitialSnapshot = false;
-    ownStatusStreamReceivedInitialSnapshot = false;
+    isInitialStartSyncing = false;
+    initialPageFailureMessage = null;
+    olderPageFailureMessage = null;
+    paginationBuffer.clear();
     hasMoreOwn = false;
     hasMoreIncoming = false;
     isViewingLatest = true;
@@ -15,6 +15,5 @@ extension ResetStartStatePart on ChatHandler {
     incomingCursor = null;
     incomingStreamCursor = null;
     incomingCatchUpTarget = null;
-    countIncomingCatchUpAsLive = false;
   }
 }

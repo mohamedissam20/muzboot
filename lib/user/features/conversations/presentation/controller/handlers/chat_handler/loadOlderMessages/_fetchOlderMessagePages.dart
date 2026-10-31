@@ -18,12 +18,7 @@ extension FetchOlderMessagePagesPart on ChatHandler {
     } catch (error, stackTrace) {
       if (cubit.isClosed || token.isCancelled) return null;
       final message = FailureMapper.fromObject(error, stackTrace).message;
-      cubit.emit(
-        cubit.state.copyWith(
-          isLoadingOlder: false,
-          loadingState: FailureLoading(message),
-        ),
-      );
+      olderPageFailureMessage = message;
       showToast(text: message, state: ToastStates.error);
       return null;
     }

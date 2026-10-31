@@ -8,15 +8,17 @@ extension MarkMessageSendSucceededPart on ChatHandler {
     required String key,
     required MessageEntity message,
   }) {
-    final currentMessage = loadedMessages[key];
+    final currentMessage = findStoredMessage(key);
     if (currentMessage == null) return;
 
     sendFailureTimers.remove(key)?.cancel();
     sendCancelTokens.remove(key)?.cancel();
-    loadedMessages[key] = mergeMessage(
-      message,
-      currentMessage,
-    ).copyWith(isPending: false, isFailed: false);
+    storeMessage(
+      mergeMessage(
+        message,
+        currentMessage,
+      ).copyWith(isPending: false, isFailed: false),
+    );
     discardPendingMessages([message.id]);
     emitMessages(loadingState: SuccessfulLoading());
   }

@@ -1,12 +1,14 @@
-// شرح: هذا الملف ينسق دمج صفحة واحدة في مخزن الرسائل. يفوض معالجة كل سجل وترتيب الإيصالات إلى وظائف مستقلة.
-// يحتفظ برسائل الطرفين في المخزن، ويحسب الجديدة الواردة فقط حتى يحدّث العرض عند الحاجة.
+// شرح: هذا الملف ينسق دمج صفحة واحدة في قائمة المرشحين. يفوض كل سجل والإيصالات لوظائف مستقلة.
+// يدمج الصفحة في قائمة مؤقتة يملكها المستدعي، ويحسب الرسائل الواردة الجديدة.
 part of '../../chat_handler.dart';
 
 extension MergePagePart on ChatHandler {
   int mergePage(
     ChatPage page, {
     required String senderId,
-    bool countAsLive = false,
+    required List<MessageEntity> candidates,
+    required List<MessageEntity> presentationMessages,
+    bool showNewMessagesInPresentation = false,
   }) {
     final incoming = <MessageEntity>[];
     final confirmedOutgoingIds = <String>[];
@@ -17,11 +19,13 @@ extension MergePagePart on ChatHandler {
         senderId,
         incoming,
         confirmedOutgoingIds,
+        candidates,
+        presentationMessages,
+        showNewMessagesInPresentation,
       );
     }
     discardPendingMessages(confirmedOutgoingIds);
     _sortAndMarkPageIncoming(incoming);
-    if (countAsLive) visibleCount += addedCount;
     return addedCount;
   }
 }

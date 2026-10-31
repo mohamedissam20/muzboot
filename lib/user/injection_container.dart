@@ -826,6 +826,7 @@ Future<void> init() async {
   sl.registerFactory<ConversationsCubit>(
     () => ConversationsCubit(
       listenConversationsUseCase: sl<ListenConversationsUseCase>(),
+      listenTypingUseCase: sl<ListenTypingUseCase>(),
       getOlderConversationsUseCase: sl<GetOlderConversationsUseCase>(),
       getUserUseCase: sl<GetUserUseCase>(),
     ),

@@ -11,9 +11,15 @@ extension CatchUpIncomingMessagesPart on ChatHandler {
         userId.isEmpty ||
         partnerId == null ||
         partnerId.isEmpty ||
-        incomingStreamCursor == null)
+        incomingStreamCursor == null) {
       return;
+    }
+    if (isCatchingUpIncoming) {
+      return;
+    }
     isCatchingUpIncoming = true;
+    final completer = Completer<void>();
+    incomingCatchUpCompleter = completer;
     final token = CancelToken();
     incomingCatchUpCancelToken = token;
     var failed = false;
@@ -26,6 +32,10 @@ extension CatchUpIncomingMessagesPart on ChatHandler {
       );
     } finally {
       _finishIncomingCatchUp(requestId, token, failed);
+      if (identical(incomingCatchUpCompleter, completer)) {
+        incomingCatchUpCompleter = null;
+      }
+      if (!completer.isCompleted) completer.complete();
     }
   }
 }

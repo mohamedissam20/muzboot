@@ -6,13 +6,13 @@ part of '../../chat_handler.dart';
 extension MarkMessageSendFailedPart on ChatHandler {
   void markMessageSendFailed(String key) {
     if (cubit.isClosed) return;
-    final message = loadedMessages[key];
+    final message = findStoredMessage(key);
     if (message == null || !message.isPending) return;
 
     sendFailureTimers.remove(key)?.cancel();
     sendCancelTokens.remove(key)?.cancel();
     final failedMessage = message.copyWith(isPending: false, isFailed: true);
-    loadedMessages[key] = failedMessage;
+    storeMessage(failedMessage);
     final recipientId = otherUserId;
     if (recipientId != null && recipientId.isNotEmpty) {
       unawaited(() async {

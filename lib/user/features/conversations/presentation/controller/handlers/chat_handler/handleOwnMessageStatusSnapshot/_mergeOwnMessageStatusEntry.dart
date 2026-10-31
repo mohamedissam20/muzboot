@@ -6,6 +6,8 @@ extension MergeOwnMessageStatusEntryPart on ChatHandler {
   bool _mergeOwnMessageStatusEntry(
     MapEntry<String, dynamic> entry,
     List<String> confirmedIds,
+    List<MessageEntity> presentationMessages,
+    int? latestKnownOwnTimestamp,
   ) {
     if (entry.value is! Map) return false;
     try {
@@ -15,7 +17,19 @@ extension MergeOwnMessageStatusEntryPart on ChatHandler {
       final server = MessageModel.fromJson(data);
       final key = cacheKey(server);
       confirmedIds.add(server.id);
-      final current = loadedMessages[key];
+      final presentationIndex = presentationMessageIndex(
+        presentationMessages,
+        key,
+      );
+      final current = presentationIndex >= 0
+          ? presentationMessages[presentationIndex]
+          : paginationBuffer[key];
+      if (current == null &&
+          (latestKnownOwnTimestamp == null ||
+              server.createdAt.millisecondsSinceEpoch <=
+                  latestKnownOwnTimestamp)) {
+        return false;
+      }
       final merged = mergeMessage(server, current);
       final awaiting = current?.isPending == true || current?.isFailed == true;
       if (current != null &&
@@ -23,11 +37,16 @@ extension MergeOwnMessageStatusEntryPart on ChatHandler {
           merged.isSeen == current.isSeen &&
           !awaiting)
         return false;
-      loadedMessages[key] = merged.copyWith(isPending: false, isFailed: false);
+      final confirmed = merged.copyWith(isPending: false, isFailed: false);
+      if (presentationIndex >= 0) {
+        presentationMessages[presentationIndex] = confirmed;
+      } else if (paginationBuffer.containsKey(key)) {
+        paginationBuffer[key] = confirmed;
+      } else {
+        presentationMessages.add(confirmed);
+      }
       sendFailureTimers.remove(key)?.cancel();
       sendCancelTokens.remove(key)?.cancel();
-      if (current == null && !ownStatusStreamReceivedInitialSnapshot)
-        visibleCount++;
       return true;
     } catch (_) {
       return false;

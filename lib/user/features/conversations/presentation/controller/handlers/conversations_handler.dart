@@ -58,6 +58,28 @@ class ConversationsHandler {
     paginationCancelToken?.cancel();
     final prevSubscription = subscription;
     subscription = null;
+
+    // نلغي أي طلبات قديمة ونرجع المؤشرات والقائمة لحالة فتح الصفحة لأول مرة.
+    for (final cancelToken in participantRequests.values) {
+      cancelToken.cancel();
+    }
+    participantRequests.clear();
+    failedParticipantIds.clear();
+    hasMore = false;
+    hasReceivedInitialSnapshot = false;
+    nextCursor = null;
+
+    cubit.emit(
+      cubit.state.copyWith(
+        loadingState: Loading(),
+        summariesById: const <String, ConversationSummaryEntity>{},
+        participantsById: const <String, UserEntity>{},
+        loadingParticipantIds: const <String>{},
+        isLoadingMore: false,
+        searchQuery: '',
+      ),
+    );
+
     await prevSubscription?.cancel();
     if (cubit.isClosed || currentRequestId != startRequestId) return;
 
@@ -71,17 +93,6 @@ class ConversationsHandler {
       );
       return;
     }
-
-    failedParticipantIds.clear();
-    hasReceivedInitialSnapshot = false;
-    ensureParticipantProfiles(cubit.state.summariesById.values);
-
-    cubit.emit(
-      cubit.state.copyWith(
-        loadingState: Loading(),
-        isLoadingMore: false,
-      ),
-    );
 
     final cancelToken = CancelToken();
     listenCancelToken = cancelToken;

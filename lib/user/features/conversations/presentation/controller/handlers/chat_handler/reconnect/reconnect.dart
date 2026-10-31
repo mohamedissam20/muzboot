@@ -7,7 +7,7 @@ extension ReconnectPart on ChatHandler {
   Future<void> reconnect() async {
     if (cubit.isClosed) return;
 
-    if (loadedMessages.isEmpty) {
+    if (!hasRetainedMessages) {
       await start();
       return;
     }
@@ -37,7 +37,7 @@ extension ReconnectPart on ChatHandler {
 
     final latestCursor = latestIncomingSubmittedCursor();
     if (latestCursor != null) {
-      queueIncomingCatchUp(latestCursor, countAsLive: true);
+      queueIncomingCatchUp(latestCursor);
     }
   }
 }

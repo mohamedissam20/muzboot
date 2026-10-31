@@ -27,15 +27,26 @@ extension ConnectOwnMessageStatusStreamPart on ChatHandler {
       return;
     }
 
-    result.fold((_) {}, (stream) {
-      ownStatusSubscription = stream.listen((snapshotResult) {
-        if (cubit.isClosed ||
-            cancelToken.isCancelled ||
-            currentRequestId != startRequestId) {
-          return;
-        }
-        snapshotResult.fold((_) {}, handleOwnMessageStatusSnapshot);
-      }, onError: (_) {});
-    });
+    result.fold(
+      (_) {
+        completeInitialOwnStatusSnapshotReadiness(currentRequestId);
+      },
+      (stream) {
+        ownStatusSubscription = stream.listen(
+          (snapshotResult) {
+            if (cubit.isClosed ||
+                cancelToken.isCancelled ||
+                currentRequestId != startRequestId) {
+              return;
+            }
+            snapshotResult.fold((_) {}, handleOwnMessageStatusSnapshot);
+            completeInitialOwnStatusSnapshotReadiness(currentRequestId);
+          },
+          onError: (_) {
+            completeInitialOwnStatusSnapshotReadiness(currentRequestId);
+          },
+        );
+      },
+    );
   }
 }

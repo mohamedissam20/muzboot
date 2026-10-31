@@ -6,10 +6,10 @@ part of '../../chat_handler.dart';
 extension MarkMessageLocallySeenPart on ChatHandler {
   void markMessageLocallySeen(String key) {
     if (cubit.isClosed) return;
-    final message = loadedMessages[key];
+    final message = findStoredMessage(key);
     if (message == null || message.isSeen) return;
 
-    loadedMessages[key] = message.copyWith(isSeen: true);
+    storeMessage(message.copyWith(isSeen: true));
     emitMessages(loadingState: SuccessfulLoading());
   }
 }

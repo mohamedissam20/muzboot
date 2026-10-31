@@ -4,10 +4,12 @@
 part of '../../chat_handler.dart';
 
 extension LatestIncomingSubmittedCursorPart on ChatHandler {
-  ChatPaginationCursor? latestIncomingSubmittedCursor() {
-    final messages = loadedMessages.values
+  ChatPaginationCursor? latestIncomingSubmittedCursor({
+    Iterable<MessageEntity>? messages,
+  }) {
+    final incomingMessages = (messages ?? retainedMessages)
         .where((msg) => msg.senderId != currentUserId)
         .toList(growable: false);
-    return latestSubmittedCursor(messages);
+    return latestSubmittedCursor(incomingMessages);
   }
 }

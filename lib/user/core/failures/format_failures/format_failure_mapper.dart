@@ -10,6 +10,22 @@ class FormatFailureMapper {
   static Failure fromFormatException(FormatException e, StackTrace? st) {
     final message = e.message.toLowerCase();
 
+    if (message.contains('utf-8') || message.contains('utf8')) {
+      return TextDecodingFailure(
+        message: e.message,
+        rawError: e,
+        stackTrace: st,
+      );
+    }
+    if (message.contains('unsupported encoding') ||
+        message.contains('unknown encoding')) {
+      return UnsupportedEncodingFailure(
+        message: e.message,
+        rawError: e,
+        stackTrace: st,
+      );
+    }
+
     if (message.contains('xml')) {
       return XmlParseFailure(rawError: e, stackTrace: st);
     }
@@ -19,7 +35,7 @@ class FormatFailureMapper {
     if (message.contains('schema')) {
       return SchemaValidationFailure(rawError: e, stackTrace: st);
     }
-    if (message.contains('image') || message.contains('decode')) {
+    if (message.contains('image')) {
       return ImageDecodeFailure(rawError: e, stackTrace: st);
     }
     return JsonParseFailure(rawError: e, stackTrace: st);
@@ -27,9 +43,9 @@ class FormatFailureMapper {
 
   /// Maps FileSystemException to appropriate file failure
   static Failure fromFileSystemException(
-      FileSystemException e,
-      StackTrace? st,
-      ) {
+    FileSystemException e,
+    StackTrace? st,
+  ) {
     final msg = e.message.toLowerCase();
 
     if (msg.contains('no such file')) {

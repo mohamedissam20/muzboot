@@ -12,11 +12,16 @@ extension LoadPendingMessagesPart on ChatHandler {
         createdAtInclusive: createdAtInclusive,
       );
       final confirmedIds = <String>[];
+      final presentationMessages = cubit.state.messages.toList();
+      var presentationChanged = false;
 
       for (final localMessage in pendingMessages) {
         final message = localMessage.message;
         final key = cacheKey(message);
-        final currentMessage = loadedMessages[key];
+        final currentMessage = findStoredMessage(
+          key,
+          presentationMessages: presentationMessages,
+        );
 
         // The page or live status stream already confirmed this message.
         if (currentMessage != null &&
@@ -28,8 +33,19 @@ extension LoadPendingMessagesPart on ChatHandler {
         // Do not turn an active send in this chat into a retryable failure.
         if (currentMessage?.isPending == true) continue;
 
-        if (currentMessage == null) visibleCount++;
-        loadedMessages[key] = message;
+        final presentationIndex = presentationMessageIndex(
+          presentationMessages,
+          key,
+        );
+        if (presentationIndex >= 0) {
+          presentationMessages[presentationIndex] = message;
+          presentationChanged = true;
+        } else if (paginationBuffer.containsKey(key)) {
+          paginationBuffer[key] = message;
+        } else {
+          presentationMessages.add(message);
+          presentationChanged = true;
+        }
       }
 
       await pendingMessagesLocalDataSource.deleteMany(
@@ -37,6 +53,9 @@ extension LoadPendingMessagesPart on ChatHandler {
         conversationId: cubit.conversationId,
         messageIds: confirmedIds,
       );
+      if (presentationChanged) {
+        emitMessages(messages: presentationMessages);
+      }
       return null;
     } catch (error, stackTrace) {
       return FailureMapper.fromObject(error, stackTrace).message;

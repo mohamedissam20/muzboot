@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
@@ -30,12 +31,54 @@ class FailureMapper {
       return ErrorFailureMapper.fromDartError(error, st);
     }
 
-    return UnknownFailure(rawError: error, stackTrace: st);
+    return ThrownObjectFailure(rawError: error, stackTrace: st);
   }
 
   static Failure _fromException(Exception e, [StackTrace? st]) {
+    if (e is UnsupportedError) {
+      return UnsupportedOperationFailure(rawError: e, stackTrace: st);
+    }
+
+    if (e is ProcessException) {
+      return ErrorFailureMapper.fromProcessException(e, st);
+    }
+
+    if (e is SignalException) {
+      return ErrorFailureMapper.fromSignalException(e, st);
+    }
+
+    if (e is IsolateSpawnException) {
+      return ErrorFailureMapper.fromIsolateSpawnException(e, st);
+    }
+
     if (e is DioException) {
       return NetworkFailureMapper.fromDioException(e, st);
+    }
+
+    // SSE response streams can emit these dart:io exceptions directly,
+    // without Dio wrapping them in a DioException.
+    if (e is SocketException) {
+      return NetworkFailureMapper.fromSocketException(e, st);
+    }
+
+    if (e is CertificateException) {
+      return NetworkFailureMapper.fromTlsException(e, st);
+    }
+
+    if (e is HandshakeException) {
+      return NetworkFailureMapper.fromTlsException(e, st);
+    }
+
+    if (e is TlsException) {
+      return NetworkFailureMapper.fromTlsException(e, st);
+    }
+
+    if (e is RedirectException) {
+      return NetworkFailureMapper.fromRedirectException(e, st);
+    }
+
+    if (e is HttpException) {
+      return NetworkFailureMapper.fromHttpException(e, st);
     }
 
     if (e is KeyNotFoundException) {
@@ -70,6 +113,10 @@ class FailureMapper {
       return TimeoutFailureMapper.fromTimeoutException(e, st);
     }
 
+    if (e is IOException) {
+      return IoFailure(message: e.toString(), rawError: e, stackTrace: st);
+    }
+
     if (e is PermissionBaseException) {
       return PermissionFailureMapper.fromPermissionException(
         e,
@@ -86,6 +133,10 @@ class FailureMapper {
       );
     }
 
-    return UnknownFailure(rawError: e, stackTrace: st);
+    return UnhandledExceptionFailure(
+      message: e.toString(),
+      rawError: e,
+      stackTrace: st,
+    );
   }
 }

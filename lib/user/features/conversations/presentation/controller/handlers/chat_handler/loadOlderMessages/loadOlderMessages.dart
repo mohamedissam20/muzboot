@@ -1,29 +1,26 @@
-// شرح: هذا الملف ينسق طلب الصفحة الأقدم. يحسب ما هو مخفي، ويطلب فقط العدد الناقص لكل مرسل، ثم يدمج النتيجة ويحدّث العرض.
+// شرح: هذا الملف ينسق طلب الصفحة الأقدم. يكمل الـbuffer إلى 50 رسالة، ثم يعرضها.
 // تفاصيل الحساب والتحميل والدمج موجودة في ملفات صغيرة بجوار هذا الملف.
 part of '../../chat_handler.dart';
 
 extension LoadOlderMessagesPart on ChatHandler {
   Future<void> loadOlderMessages() async {
-    final messages = sortedLoadedMessages();
-    final hiddenCount = (messages.length - visibleCount)
-        .clamp(0, messages.length)
-        .toInt();
     if (cubit.isClosed ||
         cubit.state.isLoadingOlder ||
-        (hiddenCount == 0 && !hasMoreOwn && !hasMoreIncoming))
+        (paginationBuffer.isEmpty && !hasMoreOwn && !hasMoreIncoming)) {
       return;
+    }
     final userId = currentUserId;
     final partnerId = otherUserId;
     if (userId.isEmpty || partnerId == null || partnerId.isEmpty) return;
     final pageSizes = _getOlderPageSizes(
-      messages,
-      hiddenCount,
+      paginationBuffer.values.toList(growable: false),
       userId,
       partnerId,
     );
     final ownPageSize = pageSizes['own']!;
     final incomingPageSize = pageSizes['incoming']!;
     cubit.emit(cubit.state.copyWith(isLoadingOlder: true));
+    olderPageFailureMessage = null;
     olderCancelToken?.cancel();
     final token = CancelToken();
     olderCancelToken = token;
@@ -36,14 +33,55 @@ extension LoadOlderMessagesPart on ChatHandler {
       incomingPageSize: incomingPageSize,
       token: token,
     );
-    if (results == null || cubit.isClosed || token.isCancelled) return;
+
+    if (cubit.isClosed || token.isCancelled) return;
+
+    // انتظر أي catch-up نشط أو هدف وصل من الاستريم أثناء طلب الصفحة.
+    while (true) {
+      final catchUpSettled = await waitForIncomingCatchUpToSettle();
+      if (!catchUpSettled || !hasPendingIncomingCatchUp) break;
+    }
+    if (cubit.isClosed || token.isCancelled) return;
+
+    if (results == null) {
+      emitMessages(
+        isLoadingOlder: false,
+        loadingState: FailureLoading(
+          olderPageFailureMessage ?? 'Could not load older messages.',
+        ),
+      );
+      return;
+    }
+
+    final hasSuccessfulPage = results.any(
+      (result) => result?.isRight() ?? false,
+    );
+    final noRemoteRequest = results.every((result) => result == null);
+    final candidates = paginationBuffer.values.toList();
+    final presentationUpdates = cubit.state.messages.toList();
     failureMessage = _mergeOlderMessageResults(
       results,
       userId,
       partnerId,
       failureMessage,
+      candidates,
+      presentationUpdates,
     );
     if (cubit.isClosed || token.isCancelled) return;
-    _finishOlderPageLoad(failureMessage);
+    _finishOlderPageLoad(
+      failureMessage,
+      revealCachedMessages: noRemoteRequest && candidates.isNotEmpty,
+      pageLoaded: hasSuccessfulPage,
+      candidates: candidates,
+      presentationUpdates: presentationUpdates,
+    );
+
+    // انتظر أي catch-up وصل أثناء دمج الصفحة قبل إخفاء مؤشر التحميل.
+    while (hasPendingIncomingCatchUp) {
+      final catchUpSettled = await waitForIncomingCatchUpToSettle();
+      if (!catchUpSettled) break;
+    }
+
+    emitMessages(isLoadingOlder: false);
   }
 }

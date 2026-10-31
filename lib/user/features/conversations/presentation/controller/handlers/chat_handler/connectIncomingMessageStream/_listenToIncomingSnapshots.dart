@@ -10,14 +10,22 @@ extension ListenToIncomingSnapshotsPart on ChatHandler {
   ) {
     messageSubscription = stream.listen(
       (result) {
-        if (cubit.isClosed || token.isCancelled || requestId != startRequestId)
+        if (cubit.isClosed ||
+            token.isCancelled ||
+            requestId != startRequestId) {
           return;
+        }
         result.fold(_emitIncomingStreamFailure, handleIncomingSnapshot);
+        completeInitialIncomingSnapshotReadiness(requestId);
       },
       onError: (Object error, StackTrace stackTrace) {
-        if (cubit.isClosed || token.isCancelled || requestId != startRequestId)
+        if (cubit.isClosed ||
+            token.isCancelled ||
+            requestId != startRequestId) {
           return;
+        }
         _emitIncomingStreamFailure(FailureMapper.fromObject(error, stackTrace));
+        completeInitialIncomingSnapshotReadiness(requestId);
       },
     );
   }

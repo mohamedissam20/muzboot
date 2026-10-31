@@ -63,6 +63,7 @@ part 'chat_handler/catchUpIncomingMessages/_finishIncomingCatchUp.dart';
 part 'chat_handler/catchUpIncomingMessages/_processIncomingCatchUpPage.dart';
 part 'chat_handler/catchUpIncomingMessages/_emitIncomingCatchUpFailure.dart';
 part 'chat_handler/catchUpIncomingMessages/_fetchIncomingCatchUpPage.dart';
+part 'chat_handler/catchUpIncomingMessages/_waitForIncomingCatchUp.dart';
 part 'chat_handler/start/_isStartRequestCurrent.dart';
 part 'chat_handler/start/_failStartWithoutUser.dart';
 part 'chat_handler/start/_resetStartState.dart';
@@ -73,6 +74,7 @@ part 'chat_handler/start/_startPresenceAndTyping.dart';
 part 'chat_handler/start/_createStartLoadToken.dart';
 part 'chat_handler/start/_loadInitialStartPages.dart';
 part 'chat_handler/start/_connectStartStreams.dart';
+part 'chat_handler/start/_completeStartStreamReadiness.dart';
 part 'chat_handler/otherUserIdGetter/otherUserIdGetter.dart';
 part 'chat_handler/connectIncomingMessageStream/connectIncomingMessageStream.dart';
 part 'chat_handler/connectOwnMessageStatusStream/connectOwnMessageStatusStream.dart';
@@ -92,7 +94,7 @@ part 'chat_handler/loadOlderMessages/loadOlderMessages.dart';
 part 'chat_handler/mergePage/mergePage.dart';
 part 'chat_handler/loadPendingMessages/loadPendingMessages.dart';
 part 'chat_handler/discardPendingMessages/discardPendingMessages.dart';
-part 'chat_handler/sortedLoadedMessages/sortedLoadedMessages.dart';
+part 'chat_handler/messageStore/messageStore.dart';
 part 'chat_handler/displayOrder/displayOrder.dart';
 part 'chat_handler/_nextLocalTimelineTimestamp/_nextLocalTimelineTimestamp.dart';
 part 'chat_handler/mergeMessage/mergeMessage.dart';
@@ -169,6 +171,9 @@ class ChatHandler {
   StreamSubscription? ownStatusSubscription;
   StreamSubscription<List<ConnectivityResult>>? connectivitySubscription;
   Timer? incomingCatchUpRetryTimer;
+  Completer<void>? incomingCatchUpCompleter;
+  Completer<void>? initialIncomingSnapshotReady;
+  Completer<void>? initialOwnStatusSnapshotReady;
   bool? isNetworkAvailable;
 
   // خرائط تتبع العمليات قيد التنفيذ
@@ -179,16 +184,15 @@ class ChatHandler {
   // cannot by itself prevent two rapid retry taps from racing each other.
   final Set<String> sendInFlightKeys = {};
   final Map<String, Timer> sendFailureTimers = {};
-  final Map<String, MessageEntity> loadedMessages = {};
+  final Map<String, MessageEntity> paginationBuffer = {};
   final LocalMessageTimelineClock localTimelineClock =
       LocalMessageTimelineClock();
 
   // مؤشرات التصفح وعرض الرسائل
-  int visibleCount = pageSize;
-  bool messageStreamReceivedInitialSnapshot = false;
-  bool ownStatusStreamReceivedInitialSnapshot = false;
   bool isCatchingUpIncoming = false;
-  bool countIncomingCatchUpAsLive = false;
+  bool isInitialStartSyncing = false;
+  String? initialPageFailureMessage;
+  String? olderPageFailureMessage;
   bool hasMoreOwn = false;
   bool hasMoreIncoming = false;
   bool isViewingLatest = true;
@@ -230,16 +234,16 @@ class ChatHandler {
 
   /// تحميل دفعة سابقة من الرسائل القديمة (Pagination) عند السحب لأعلى
 
-  /// دمج عناصر الصفحة المحملة في خريطة الرسائل المحلية
+  /// دمج الصفحة المحملة في قائمة المرشحين ثم عرض أحدث 50 والاحتفاظ بالدفعة التالية.
 
   /// Loads locally queued outgoing messages newer than the current server-page
   /// boundary. Older pending messages are picked up as pagination moves back.
 
-  /// ترتيب الرسائل المحملة زمنياً للعرض الصحيح في القائمة
+  /// ترتيب رسائل العرض والدفعة المخفية حسب ترتيب كل طرف.
 
   /// دمج رسالة جديدة مع النسخة الموجودة في الذاكرة للحفاظ على أحدث الحالات
 
-  /// تحديث حالة الـ State بالرسائل المرئية الحالية
+  /// تحديث state.messages بقائمة العرض كاملة من دون قصّها بعدد إضافي.
 
   /// إرسال رسالة جديدة بنمط Optimistic UI فوري
 

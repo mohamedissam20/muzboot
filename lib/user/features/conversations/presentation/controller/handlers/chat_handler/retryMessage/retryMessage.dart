@@ -7,7 +7,7 @@ extension RetryMessagePart on ChatHandler {
   void retryMessage(MessageEntity message) {
     if (cubit.isClosed || !message.isFailed) return;
     final key = cacheKey(message);
-    final loadedMessage = loadedMessages[key];
+    final loadedMessage = findStoredMessage(key);
     if (loadedMessage == null || !loadedMessage.isFailed) return;
     unawaited(attemptMessageSend(loadedMessage));
   }

@@ -4,17 +4,16 @@ part of '../../chat_handler.dart';
 
 extension GetOlderPageSizesPart on ChatHandler {
   Map<String, int> _getOlderPageSizes(
-    List<MessageEntity> messages,
-    int hiddenCount,
+    List<MessageEntity> bufferedMessages,
     String userId,
     String partnerId,
   ) {
-    final hiddenBySender = _countHiddenMessagesBySender(messages, hiddenCount);
+    final bufferedBySender = _countHiddenMessagesBySender(bufferedMessages);
     return {
-      'own': (ChatHandler.pageSize - (hiddenBySender[userId] ?? 0))
+      'own': (ChatHandler.pageSize - (bufferedBySender[userId] ?? 0))
           .clamp(0, ChatHandler.pageSize)
           .toInt(),
-      'incoming': (ChatHandler.pageSize - (hiddenBySender[partnerId] ?? 0))
+      'incoming': (ChatHandler.pageSize - (bufferedBySender[partnerId] ?? 0))
           .clamp(0, ChatHandler.pageSize)
           .toInt(),
     };

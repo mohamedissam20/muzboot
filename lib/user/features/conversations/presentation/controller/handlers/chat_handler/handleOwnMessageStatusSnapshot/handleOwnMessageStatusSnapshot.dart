@@ -7,11 +7,29 @@ extension HandleOwnMessageStatusSnapshotPart on ChatHandler {
     if (cubit.isClosed) return;
     var hasUpdates = false;
     final confirmedIds = <String>[];
+    final presentationMessages = cubit.state.messages.toList();
+    final latestKnownOwnTimestamp = retainedMessages
+        .where((message) => message.senderId == currentUserId)
+        .map((message) => message.createdAt.millisecondsSinceEpoch)
+        .fold<int?>(null, (latest, timestamp) {
+          return latest == null || timestamp > latest ? timestamp : latest;
+        });
     for (final entry in snapshot.entries) {
-      if (_mergeOwnMessageStatusEntry(entry, confirmedIds)) hasUpdates = true;
+      if (_mergeOwnMessageStatusEntry(
+        entry,
+        confirmedIds,
+        presentationMessages,
+        latestKnownOwnTimestamp,
+      )) {
+        hasUpdates = true;
+      }
     }
     discardPendingMessages(confirmedIds);
-    ownStatusStreamReceivedInitialSnapshot = true;
-    if (hasUpdates) emitMessages(loadingState: SuccessfulLoading());
+    if (hasUpdates) {
+      emitMessages(
+        messages: presentationMessages,
+        loadingState: SuccessfulLoading(),
+      );
+    }
   }
 }

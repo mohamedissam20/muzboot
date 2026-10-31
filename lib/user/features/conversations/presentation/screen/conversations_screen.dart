@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -39,6 +42,14 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
             _scrollController.position.maxScrollExtent - 200) {
       context.read<ConversationsCubit>().loadOlderConversations();
     }
+  }
+
+  Future<void> _refreshConversations() async {
+    _searchController.clear();
+    FocusManager.instance.primaryFocus?.unfocus();
+    final refresh = context.read<ConversationsCubit>().start();
+    if (_scrollController.hasClients) _scrollController.jumpTo(0);
+    await refresh;
   }
 
   @override
@@ -112,7 +123,7 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
                             ),
                             SizedBox(height: 16.h),
                             OutlinedButton.icon(
-                              onPressed: () => cubit.start(),
+                              onPressed: _refreshConversations,
                               icon: Icon(Icons.refresh_rounded, size: 18.r),
                               label: Text(
                                 'Retry',
@@ -150,13 +161,13 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
 
                   if (displayedSummaries.isEmpty) {
                     return ConversationsEmptyView(
-                      onRefresh: () => cubit.start(),
+                      onRefresh: _refreshConversations,
                     );
                   }
 
                   return RefreshIndicator(
                     color: ColorManager.appMainColor(context: context),
-                    onRefresh: () => cubit.start(),
+                    onRefresh: _refreshConversations,
                     child: ListView.builder(
                       controller: _scrollController,
                       physics: const AlwaysScrollableScrollPhysics(),
@@ -183,13 +194,123 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
   }
 }
 
-class _ConversationItem extends StatelessWidget {
+class _ConversationItem extends StatefulWidget {
   final ConversationSummaryEntity summary;
 
   const _ConversationItem({super.key, required this.summary});
 
   @override
+  State<_ConversationItem> createState() => _ConversationItemState();
+}
+
+class _ConversationItemState extends State<_ConversationItem> {
+  static const _typingFreshness = Duration(seconds: 5);
+
+  CancelToken? _typingCancelToken;
+  StreamSubscription<Map<String, dynamic>>? _typingSubscription;
+  Timer? _typingExpiryTimer;
+  int? _lastTypingAt;
+  int _typingRequestId = 0;
+  bool _isOtherUserTyping = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _listenToTyping();
+  }
+
+  @override
+  void didUpdateWidget(covariant _ConversationItem oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.summary.id != widget.summary.id ||
+        oldWidget.summary.otherUserId != widget.summary.otherUserId) {
+      _listenToTyping();
+    }
+  }
+
+  Future<void> _listenToTyping() async {
+    final requestId = ++_typingRequestId;
+    _typingCancelToken?.cancel();
+    final previousSubscription = _typingSubscription;
+    _typingSubscription = null;
+    _typingExpiryTimer?.cancel();
+    _lastTypingAt = null;
+    _setTyping(false);
+    await previousSubscription?.cancel();
+    if (!mounted || requestId != _typingRequestId) return;
+
+    final cancelToken = CancelToken();
+    _typingCancelToken = cancelToken;
+    final stream = await context
+        .read<ConversationsCubit>()
+        .listenTypingSnapshots(
+          conversationId: widget.summary.id,
+          cancelToken: cancelToken,
+        );
+    if (!mounted ||
+        cancelToken.isCancelled ||
+        requestId != _typingRequestId ||
+        stream == null) {
+      return;
+    }
+
+    _typingSubscription = stream.listen(
+      _applyTypingSnapshot,
+      onError: (Object _, StackTrace __) => _setTyping(false),
+    );
+  }
+
+  void _applyTypingSnapshot(Map<String, dynamic> snapshot) {
+    final userTyping = snapshot[widget.summary.otherUserId];
+    final rawTimestamp = userTyping is Map ? userTyping['lastTypingAt'] : null;
+    if (rawTimestamp is! num) {
+      _lastTypingAt = null;
+      _typingExpiryTimer?.cancel();
+      _setTyping(false);
+      return;
+    }
+
+    final lastTypingAt = rawTimestamp.toInt();
+    if (lastTypingAt == _lastTypingAt) return;
+    _lastTypingAt = lastTypingAt;
+
+    final age = DateTime.now().millisecondsSinceEpoch - lastTypingAt;
+    if (age > _typingFreshness.inMilliseconds) {
+      _typingExpiryTimer?.cancel();
+      _setTyping(false);
+      return;
+    }
+
+    final remainingMilliseconds = age < 0
+        ? _typingFreshness.inMilliseconds
+        : _typingFreshness.inMilliseconds - age;
+    _typingExpiryTimer?.cancel();
+    _typingExpiryTimer = Timer(
+      Duration(
+        milliseconds: remainingMilliseconds > 0 ? remainingMilliseconds : 1,
+      ),
+      () => _setTyping(false),
+    );
+    _setTyping(true);
+  }
+
+  void _setTyping(bool isTyping) {
+    if (!mounted || _isOtherUserTyping == isTyping) return;
+    setState(() => _isOtherUserTyping = isTyping);
+  }
+
+  @override
+  void dispose() {
+    _typingRequestId++;
+    _typingCancelToken?.cancel();
+    _typingExpiryTimer?.cancel();
+    unawaited(_typingSubscription?.cancel());
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final summary = widget.summary;
     return BlocSelector<
       ConversationsCubit,
       ConversationsStates,
@@ -213,6 +334,7 @@ class _ConversationItem extends StatelessWidget {
           otherUserName: otherUserName,
           otherUserImage: participant?.image,
           isUserLoading: data.isLoading,
+          isOtherUserTyping: _isOtherUserTyping,
           onTap: () {
             context.push(
               Routes.chatDetailsScreen,

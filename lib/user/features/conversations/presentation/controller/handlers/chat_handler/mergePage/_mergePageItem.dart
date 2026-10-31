@@ -8,6 +8,9 @@ extension MergePageItemPart on ChatHandler {
     String senderId,
     List<MessageEntity> incoming,
     List<String> confirmedOutgoingIds,
+    List<MessageEntity> candidates,
+    List<MessageEntity> presentationMessages,
+    bool showNewMessagesInPresentation,
   ) {
     try {
       final data = Map<String, dynamic>.from(item.data)
@@ -15,13 +18,33 @@ extension MergePageItemPart on ChatHandler {
         ..putIfAbsent(MessageModel.senderIdEndPoint, () => senderId);
       final message = MessageModel.fromJson(data);
       final key = cacheKey(message);
-      final previous = loadedMessages[key];
+      final candidateIndex = candidates.indexWhere(
+        (current) => cacheKey(current) == key,
+      );
+      final presentationIndex = presentationMessages.indexWhere(
+        (current) => cacheKey(current) == key,
+      );
+      final previous = candidateIndex >= 0
+          ? candidates[candidateIndex]
+          : presentationIndex >= 0
+          ? presentationMessages[presentationIndex]
+          : paginationBuffer[key] ?? findStoredMessage(key);
       final merged = mergeMessage(message, previous);
       if (senderId != currentUserId && merged.deliveredAt == null) {
         updateIncomingReceipt(merged);
         return 0;
       }
-      loadedMessages[key] = merged;
+      if (presentationIndex >= 0) {
+        presentationMessages[presentationIndex] = merged;
+      } else if (candidateIndex >= 0) {
+        candidates[candidateIndex] = merged;
+      } else if (paginationBuffer.containsKey(key)) {
+        paginationBuffer[key] = merged;
+      } else if (showNewMessagesInPresentation) {
+        presentationMessages.add(merged);
+      } else {
+        candidates.add(merged);
+      }
       if (senderId == currentUserId) {
         confirmedOutgoingIds.add(message.id);
         if (previous?.isPending == true || previous?.isFailed == true) {

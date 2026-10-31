@@ -11,7 +11,7 @@ extension PersistOptimisticMessagePart on ChatHandler {
     final failure = await persistPendingMessage(message, recipientId);
     if (failure == null) return true;
     if (!cubit.isClosed) {
-      loadedMessages[key] = message.copyWith(isPending: false, isFailed: true);
+      storeMessage(message.copyWith(isPending: false, isFailed: true));
       emitMessages(loadingState: SuccessfulLoading());
       showToast(
         text: 'Could not save the message locally: $failure',

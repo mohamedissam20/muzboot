@@ -4,17 +4,21 @@ part of '../../chat_handler.dart';
 
 extension FinishIncomingCatchUpPart on ChatHandler {
   void _finishIncomingCatchUp(int requestId, CancelToken token, bool failed) {
-    if (identical(incomingCatchUpCancelToken, token))
+    if (identical(incomingCatchUpCancelToken, token)) {
       incomingCatchUpCancelToken = null;
-    if (requestId != startRequestId) return;
+    }
+    if (requestId != startRequestId) {
+      return;
+    }
     isCatchingUpIncoming = false;
     final cursor = incomingStreamCursor;
     final target = incomingCatchUpTarget;
     if (cubit.isClosed ||
         cursor == null ||
         target == null ||
-        compareCursors(target, cursor) <= 0)
+        compareCursors(target, cursor) <= 0) {
       return;
+    }
     if (failed) {
       incomingCatchUpRetryTimer?.cancel();
       incomingCatchUpRetryTimer = Timer(
@@ -23,6 +27,8 @@ extension FinishIncomingCatchUpPart on ChatHandler {
       );
       return;
     }
-    unawaited(catchUpIncomingMessages());
+    if (!cubit.state.isLoadingOlder) {
+      unawaited(catchUpIncomingMessages());
+    }
   }
 }

@@ -14,6 +14,7 @@ class ChatStatusHandler {
   // فترات الصلاحية الزمنية
   static const Duration presenceFreshness = Duration(seconds: 25);
   static const Duration typingFreshness = Duration(seconds: 5);
+  static const Duration typingAfterMessageDelay = Duration(seconds: 2);
   static const Duration typingHeartbeatInterval = Duration(seconds: 2);
   static const Duration typingIdleDelay = Duration(seconds: 2);
 
@@ -42,9 +43,13 @@ class ChatStatusHandler {
   Timer? typingIdleTimer;
   Timer? typingHeartbeatTimer;
   Timer? typingExpiryTimer;
+  Timer? typingAfterMessageTimer;
   Timer? presenceExpiryTimer;
 
   String? otherUserId;
+  int? lastObservedTypingTimestamp;
+  bool isWaitingAfterIncomingMessage = false;
+  bool requireFreshTypingAfterIncomingMessage = false;
   int requestId = 0;
   bool isTyping = false;
   bool isTypingWriteInFlight = false;
@@ -57,12 +62,22 @@ class ChatStatusHandler {
 
     final currentRequestId = ++requestId;
     this.otherUserId = otherUserId;
+    lastObservedTypingTimestamp = null;
+    typingExpiryTimer?.cancel();
+    typingExpiryTimer = null;
+    typingAfterMessageTimer?.cancel();
+    typingAfterMessageTimer = null;
+    isWaitingAfterIncomingMessage = false;
+    requireFreshTypingAfterIncomingMessage = false;
     unawaited(listenForTyping(conversationId, currentRequestId));
     unawaited(listenForPresence(otherUserId, currentRequestId));
   }
 
   /// الاستماع لمؤشر كتابة الطرف الآخر عبر SSE
-  Future<void> listenForTyping(String conversationId, int currentRequestId) async {
+  Future<void> listenForTyping(
+    String conversationId,
+    int currentRequestId,
+  ) async {
     final cancelToken = CancelToken();
     typingCancelToken = cancelToken;
 
@@ -73,59 +88,117 @@ class ChatStatusHandler {
 
     if (isStopped(currentRequestId, cancelToken)) return;
 
-    result.fold(
-      (_) => setOtherUserTyping(false),
-      (stream) {
-        typingSubscription = stream.listen(
-          (snapshotResult) {
-            if (isStopped(currentRequestId, cancelToken)) return;
-            snapshotResult.fold(
-              (_) => setOtherUserTyping(false),
-              (snapshot) {
-                final targetUserId = otherUserId;
-                if (targetUserId != null) {
-                  applyTypingSnapshot(snapshot, targetUserId);
-                }
-              },
-            );
-          },
-          onError: (Object _, StackTrace __) {
-            if (!isStopped(currentRequestId, cancelToken)) {
-              setOtherUserTyping(false);
+    result.fold((_) => setOtherUserTyping(false), (stream) {
+      typingSubscription = stream.listen(
+        (snapshotResult) {
+          if (isStopped(currentRequestId, cancelToken)) return;
+          snapshotResult.fold((_) => setOtherUserTyping(false), (snapshot) {
+            final targetUserId = otherUserId;
+            if (targetUserId != null) {
+              applyTypingSnapshot(snapshot, targetUserId);
             }
-          },
-        );
+          });
+        },
+        onError: (Object _, StackTrace __) {
+          if (!isStopped(currentRequestId, cancelToken)) {
+            setOtherUserTyping(false);
+          }
+        },
+      );
+    });
+  }
+
+  /// يفحص نبضة الكتابة، ويجعل صلاحيتها محدودة حتى لو انقطع الهاتف فجأة.
+  void applyTypingSnapshot(Map<String, dynamic> snapshot, String userId) {
+    final userTyping = snapshot[userId];
+    final rawTimestamp = userTyping is Map ? userTyping['lastTypingAt'] : null;
+    if (rawTimestamp is! num) {
+      lastObservedTypingTimestamp = null;
+      setOtherUserTyping(false);
+      return;
+    }
+
+    final lastTypingAt = rawTimestamp.toInt();
+    final previousTimestamp = lastObservedTypingTimestamp;
+    if (previousTimestamp != null && lastTypingAt <= previousTimestamp) return;
+    lastObservedTypingTimestamp = lastTypingAt;
+
+    if (isWaitingAfterIncomingMessage) {
+      setOtherUserTyping(false);
+      return;
+    }
+
+    if (requireFreshTypingAfterIncomingMessage) {
+      final age = DateTime.now().millisecondsSinceEpoch - lastTypingAt;
+      if (age > typingAfterMessageDelay.inMilliseconds) {
+        setOtherUserTyping(false);
+        return;
+      }
+      requireFreshTypingAfterIncomingMessage = false;
+    }
+
+    applyTypingTimestamp(lastTypingAt);
+  }
+
+  /// بعد وصول رسالة، يخفي typing لثانيتين ثم يقبله فقط إذا كانت نبضته حديثة.
+  void onIncomingMessageReceived() {
+    if (cubit.isClosed) return;
+    isWaitingAfterIncomingMessage = true;
+    requireFreshTypingAfterIncomingMessage = true;
+    typingAfterMessageTimer?.cancel();
+    typingExpiryTimer?.cancel();
+    typingExpiryTimer = null;
+    setOtherUserTyping(false);
+    typingAfterMessageTimer = Timer(typingAfterMessageDelay, () {
+      typingAfterMessageTimer = null;
+      isWaitingAfterIncomingMessage = false;
+      final lastTypingAt = lastObservedTypingTimestamp;
+      if (lastTypingAt == null) return;
+
+      final age = DateTime.now().millisecondsSinceEpoch - lastTypingAt;
+      if (age > typingAfterMessageDelay.inMilliseconds) {
+        setOtherUserTyping(false);
+        return;
+      }
+      requireFreshTypingAfterIncomingMessage = false;
+      applyTypingTimestamp(lastTypingAt);
+    });
+  }
+
+  void applyTypingTimestamp(int lastTypingAt) {
+    final age = DateTime.now().millisecondsSinceEpoch - lastTypingAt;
+    if (age > typingFreshness.inMilliseconds) {
+      setOtherUserTyping(false);
+      return;
+    }
+
+    // إذا كانت ساعة الهاتف متأخرة، لا نسمح لفرق الساعة أن يمدد الحالة؛
+    // أقصى مدة من استقبال النبضة هي خمس ثوانٍ.
+    final remainingMilliseconds = age < 0
+        ? typingFreshness.inMilliseconds
+        : typingFreshness.inMilliseconds - age;
+
+    typingExpiryTimer?.cancel();
+    setOtherUserTyping(true);
+    typingExpiryTimer = Timer(
+      Duration(
+        milliseconds: remainingMilliseconds > 0 ? remainingMilliseconds : 1,
+      ),
+      () {
+        typingExpiryTimer = null;
+        setOtherUserTyping(false);
       },
     );
   }
 
-  /// فحص آخر وقت كتابة وتحديث الحالة بناءً على فترة الصلاحية (5 ثوانٍ)
-  void applyTypingSnapshot(Map<String, dynamic> snapshot, String userId) {
-    final userTyping = snapshot[userId];
-    final rawTimestamp = userTyping is Map ? userTyping['lastTypingAt'] : null;
-    final lastTypingAt = rawTimestamp is num ? rawTimestamp.toInt() : null;
-    final now = DateTime.now().millisecondsSinceEpoch;
-    final isStillTyping =
-        lastTypingAt != null &&
-        now - lastTypingAt <= typingFreshness.inMilliseconds;
-
-    typingExpiryTimer?.cancel();
-    if (isStillTyping) {
-      // إيقاف مؤشر الكتابة تلقائياً بمجرد انتهاء المهلة
-      final expiresIn = lastTypingAt + typingFreshness.inMilliseconds - now + 1;
-      typingExpiryTimer = Timer(
-        Duration(milliseconds: expiresIn > 0 ? expiresIn : 1),
-        () => setOtherUserTyping(false),
-      );
-    }
-
-    setOtherUserTyping(isStillTyping);
-  }
-
   /// تحديث حالة كتابة الطرف الآخر في الـ State
   void setOtherUserTyping(bool isTypingValue) {
-    if (cubit.isClosed || cubit.state.isOtherUserTyping == isTypingValue) return;
-    typingExpiryTimer?.cancel();
+    if (cubit.isClosed) return;
+    if (!isTypingValue) {
+      typingExpiryTimer?.cancel();
+      typingExpiryTimer = null;
+    }
+    if (cubit.state.isOtherUserTyping == isTypingValue) return;
     cubit.emit(cubit.state.copyWith(isOtherUserTyping: isTypingValue));
   }
 
@@ -141,25 +214,22 @@ class ChatStatusHandler {
 
     if (isStopped(currentRequestId, cancelToken)) return;
 
-    result.fold(
-      (_) => setPresenceDisconnected(),
-      (stream) {
-        presenceSubscription = stream.listen(
-          (snapshotResult) {
-            if (isStopped(currentRequestId, cancelToken)) return;
-            snapshotResult.fold(
-              (_) => setPresenceDisconnected(),
-              applyPresenceSnapshot,
-            );
-          },
-          onError: (Object _, StackTrace __) {
-            if (!isStopped(currentRequestId, cancelToken)) {
-              setPresenceDisconnected();
-            }
-          },
-        );
-      },
-    );
+    result.fold((_) => setPresenceDisconnected(), (stream) {
+      presenceSubscription = stream.listen(
+        (snapshotResult) {
+          if (isStopped(currentRequestId, cancelToken)) return;
+          snapshotResult.fold(
+            (_) => setPresenceDisconnected(),
+            applyPresenceSnapshot,
+          );
+        },
+        onError: (Object _, StackTrace __) {
+          if (!isStopped(currentRequestId, cancelToken)) {
+            setPresenceDisconnected();
+          }
+        },
+      );
+    });
   }
 
   /// تحليل لقطة التواجد وتحديث حالة Online و Last Seen
@@ -236,7 +306,10 @@ class ChatStatusHandler {
   Future<void> writeTypingTimestamp() async {
     final userId = currentUserId;
     final conversationId = cubit.conversationId;
-    if (userId.isEmpty || cubit.isClosed || !isTyping || isTypingWriteInFlight) {
+    if (userId.isEmpty ||
+        cubit.isClosed ||
+        !isTyping ||
+        isTypingWriteInFlight) {
       return;
     }
 
@@ -259,15 +332,23 @@ class ChatStatusHandler {
 
   /// التحقق مما إذا تم إيقاف المعالج أو تغيير الطلب
   bool isStopped(int currentRequestId, CancelToken cancelToken) {
-    return cubit.isClosed || cancelToken.isCancelled || currentRequestId != requestId;
+    return cubit.isClosed ||
+        cancelToken.isCancelled ||
+        currentRequestId != requestId;
   }
 
   /// إيقاف كل الاشتراكات والمؤقتات وتنظيف الذاكرة
   Future<void> stop() async {
     requestId++;
     otherUserId = null;
+    lastObservedTypingTimestamp = null;
     stopTyping();
     typingExpiryTimer?.cancel();
+    typingExpiryTimer = null;
+    typingAfterMessageTimer?.cancel();
+    typingAfterMessageTimer = null;
+    isWaitingAfterIncomingMessage = false;
+    requireFreshTypingAfterIncomingMessage = false;
     presenceExpiryTimer?.cancel();
     typingCancelToken?.cancel();
     presenceCancelToken?.cancel();

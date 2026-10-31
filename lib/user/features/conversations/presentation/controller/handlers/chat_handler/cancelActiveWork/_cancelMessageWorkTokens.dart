@@ -4,6 +4,7 @@ part of '../../chat_handler.dart';
 
 extension CancelMessageWorkTokensPart on ChatHandler {
   void _cancelMessageWorkTokens() {
+    completeInitialStartStreamReadiness();
     summaryCancelToken?.cancel();
     messageListenCancelToken?.cancel();
     ownStatusListenCancelToken?.cancel();
@@ -12,7 +13,12 @@ extension CancelMessageWorkTokensPart on ChatHandler {
     incomingCatchUpCancelToken?.cancel();
     incomingCatchUpCancelToken = null;
     incomingCatchUpTarget = null;
-    countIncomingCatchUpAsLive = false;
     isCatchingUpIncoming = false;
+    isInitialStartSyncing = false;
+    final catchUpCompleter = incomingCatchUpCompleter;
+    if (catchUpCompleter != null && !catchUpCompleter.isCompleted) {
+      catchUpCompleter.complete();
+    }
+    incomingCatchUpCompleter = null;
   }
 }

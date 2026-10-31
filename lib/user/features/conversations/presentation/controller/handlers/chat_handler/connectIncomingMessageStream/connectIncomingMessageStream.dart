@@ -17,11 +17,12 @@ extension ConnectIncomingMessageStreamPart on ChatHandler {
       senderId: partnerId,
       cancelToken: token,
     );
-    if (cubit.isClosed || token.isCancelled || requestId != startRequestId)
+    if (cubit.isClosed || token.isCancelled || requestId != startRequestId) {
       return;
-    result.fold(
-      _emitIncomingStreamFailure,
-      (stream) => _listenToIncomingSnapshots(stream, token, requestId),
-    );
+    }
+    result.fold((failure) {
+      _emitIncomingStreamFailure(failure);
+      completeInitialIncomingSnapshotReadiness(requestId);
+    }, (stream) => _listenToIncomingSnapshots(stream, token, requestId));
   }
 }

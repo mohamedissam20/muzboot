@@ -4,18 +4,14 @@
 part of '../../chat_handler.dart';
 
 extension QueueIncomingCatchUpPart on ChatHandler {
-  void queueIncomingCatchUp(
-    ChatPaginationCursor target, {
-    required bool countAsLive,
-  }) {
+  void queueIncomingCatchUp(ChatPaginationCursor target) {
     incomingCatchUpRetryTimer?.cancel();
     incomingCatchUpRetryTimer = null;
     final current = incomingCatchUpTarget;
     if (current == null || compareCursors(target, current) > 0) {
       incomingCatchUpTarget = target;
     }
-    countIncomingCatchUpAsLive |= countAsLive;
-    if (!isCatchingUpIncoming) {
+    if (!isCatchingUpIncoming && !cubit.state.isLoadingOlder) {
       unawaited(catchUpIncomingMessages());
     }
   }

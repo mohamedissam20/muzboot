@@ -128,6 +128,15 @@ class UnauthorizedFailure extends NetworkFailure {
   });
 }
 
+class PaymentRequiredFailure extends NetworkFailure {
+  const PaymentRequiredFailure({
+    super.message = 'Payment is required to access this resource',
+    super.code = '402',
+    required super.rawError,
+    required super.stackTrace,
+  });
+}
+
 class ForbiddenFailure extends NetworkFailure {
   const ForbiddenFailure({
     super.message = 'Access forbidden',
@@ -145,8 +154,6 @@ class NotFoundFailure extends NetworkFailure {
     required super.stackTrace,
   });
 }
-
-
 
 class ConflictFailure extends NetworkFailure {
   const ConflictFailure({
@@ -226,11 +233,218 @@ class UnprocessableEntityFailure extends NetworkFailure {
   });
 }
 
+class FailedDependencyFailure extends NetworkFailure {
+  const FailedDependencyFailure({
+    super.message = 'The request failed because a dependent request failed',
+    super.code = '424',
+    required super.rawError,
+    required super.stackTrace,
+  });
+}
+
 class TooManyRequestsFailure extends NetworkFailure {
   const TooManyRequestsFailure({
     super.message = 'Too many attempts - try again later',
     required super.rawError,
-    required super.stackTrace
+    required super.stackTrace,
+  });
+}
+
+class MethodNotAllowedFailure extends NetworkFailure {
+  const MethodNotAllowedFailure({
+    super.message = 'Method not allowed',
+    super.code = '405',
+    required super.rawError,
+    required super.stackTrace,
+  });
+}
+
+class NotAcceptableFailure extends NetworkFailure {
+  const NotAcceptableFailure({
+    super.message = 'The server cannot provide an acceptable response',
+    super.code = '406',
+    required super.rawError,
+    required super.stackTrace,
+  });
+}
+
+class ProxyAuthenticationRequiredFailure extends NetworkFailure {
+  const ProxyAuthenticationRequiredFailure({
+    super.message = 'Proxy authentication is required',
+    super.code = '407',
+    required super.rawError,
+    required super.stackTrace,
+  });
+}
+
+class GoneFailure extends NetworkFailure {
+  const GoneFailure({
+    super.message = 'The requested resource is no longer available',
+    super.code = '410',
+    required super.rawError,
+    required super.stackTrace,
+  });
+}
+
+class LengthRequiredFailure extends NetworkFailure {
+  const LengthRequiredFailure({
+    super.message = 'The request must include a content length',
+    super.code = '411',
+    required super.rawError,
+    required super.stackTrace,
+  });
+}
+
+class PreconditionFailedFailure extends NetworkFailure {
+  const PreconditionFailedFailure({
+    super.message = 'The request precondition failed',
+    super.code = '412',
+    required super.rawError,
+    required super.stackTrace,
+  });
+}
+
+class UriTooLongFailure extends NetworkFailure {
+  const UriTooLongFailure({
+    super.message = 'The request URI is too long',
+    super.code = '414',
+    required super.rawError,
+    required super.stackTrace,
+  });
+}
+
+class RangeNotSatisfiableFailure extends NetworkFailure {
+  const RangeNotSatisfiableFailure({
+    super.message = 'The requested range cannot be served',
+    super.code = '416',
+    required super.rawError,
+    required super.stackTrace,
+  });
+}
+
+class ExpectationFailedFailure extends NetworkFailure {
+  const ExpectationFailedFailure({
+    super.message = 'The request expectation could not be met',
+    super.code = '417',
+    required super.rawError,
+    required super.stackTrace,
+  });
+}
+
+class MisdirectedRequestFailure extends NetworkFailure {
+  const MisdirectedRequestFailure({
+    super.message = 'The request was sent to the wrong server',
+    super.code = '421',
+    required super.rawError,
+    required super.stackTrace,
+  });
+}
+
+class TooEarlyFailure extends NetworkFailure {
+  const TooEarlyFailure({
+    super.message = 'The request was rejected because it may be replayed',
+    super.code = '425',
+    required super.rawError,
+    required super.stackTrace,
+  });
+}
+
+class UpgradeRequiredFailure extends NetworkFailure {
+  const UpgradeRequiredFailure({
+    super.message = 'The request requires a protocol upgrade',
+    super.code = '426',
+    required super.rawError,
+    required super.stackTrace,
+  });
+}
+
+class PreconditionRequiredFailure extends NetworkFailure {
+  const PreconditionRequiredFailure({
+    super.message = 'The request must include a precondition',
+    super.code = '428',
+    required super.rawError,
+    required super.stackTrace,
+  });
+}
+
+class RequestHeaderFieldsTooLargeFailure extends NetworkFailure {
+  const RequestHeaderFieldsTooLargeFailure({
+    super.message = 'The request headers are too large',
+    super.code = '431',
+    required super.rawError,
+    required super.stackTrace,
+  });
+}
+
+class UnavailableForLegalReasonsFailure extends NetworkFailure {
+  const UnavailableForLegalReasonsFailure({
+    super.message = 'The resource is unavailable for legal reasons',
+    super.code = '451',
+    required super.rawError,
+    required super.stackTrace,
+  });
+}
+
+class HttpNotImplementedFailure extends NetworkFailure {
+  const HttpNotImplementedFailure({
+    super.message = 'The server does not support this operation',
+    super.code = '501',
+    required super.rawError,
+    required super.stackTrace,
+  });
+}
+
+class HttpVersionNotSupportedFailure extends NetworkFailure {
+  const HttpVersionNotSupportedFailure({
+    super.message = 'The HTTP version is not supported',
+    super.code = '505',
+    required super.rawError,
+    required super.stackTrace,
+  });
+}
+
+class VariantAlsoNegotiatesFailure extends NetworkFailure {
+  const VariantAlsoNegotiatesFailure({
+    super.message = 'The server configuration has a negotiation error',
+    super.code = '506',
+    required super.rawError,
+    required super.stackTrace,
+  });
+}
+
+class LoopDetectedFailure extends NetworkFailure {
+  const LoopDetectedFailure({
+    super.message = 'The server detected an infinite request loop',
+    super.code = '508',
+    required super.rawError,
+    required super.stackTrace,
+  });
+}
+
+class BandwidthLimitExceededFailure extends NetworkFailure {
+  const BandwidthLimitExceededFailure({
+    super.message = 'The server bandwidth limit was exceeded',
+    super.code = '509',
+    required super.rawError,
+    required super.stackTrace,
+  });
+}
+
+class NotExtendedFailure extends NetworkFailure {
+  const NotExtendedFailure({
+    super.message = 'The request requires an unsupported extension',
+    super.code = '510',
+    required super.rawError,
+    required super.stackTrace,
+  });
+}
+
+class NetworkAuthenticationRequiredFailure extends NetworkFailure {
+  const NetworkAuthenticationRequiredFailure({
+    super.message = 'Network authentication is required',
+    super.code = '511',
+    required super.rawError,
+    required super.stackTrace,
   });
 }
 

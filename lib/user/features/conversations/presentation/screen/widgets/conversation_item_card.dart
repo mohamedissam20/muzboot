@@ -10,6 +10,7 @@ class ConversationItemCard extends StatelessWidget {
   final String? otherUserName;
   final String? otherUserImage;
   final bool isUserLoading;
+  final bool isOtherUserTyping;
   final VoidCallback onTap;
 
   const ConversationItemCard({
@@ -18,6 +19,7 @@ class ConversationItemCard extends StatelessWidget {
     this.otherUserName,
     this.otherUserImage,
     this.isUserLoading = false,
+    this.isOtherUserTyping = false,
     required this.onTap,
   });
 
@@ -40,7 +42,9 @@ class ConversationItemCard extends StatelessWidget {
     final timeStr = activityAt > 0
         ? _formatDateTime(DateTime.fromMillisecondsSinceEpoch(activityAt))
         : '';
-    final snippet = summary.lastMessageContent ?? 'No messages yet';
+    final snippet = isOtherUserTyping
+        ? 'Typing...'
+        : (summary.lastMessageContent ?? 'No messages yet');
 
     return InkWell(
       onTap: onTap,
@@ -124,9 +128,11 @@ class ConversationItemCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyles.font14Regular(context: context).copyWith(
-                      color: ColorManager.themeReverseColor(
-                        context: context,
-                      ).withValues(alpha: 0.7),
+                      color: isOtherUserTyping
+                          ? ColorManager.appMainColor(context: context)
+                          : ColorManager.themeReverseColor(
+                              context: context,
+                            ).withValues(alpha: 0.7),
                     ),
                   ),
                 ],

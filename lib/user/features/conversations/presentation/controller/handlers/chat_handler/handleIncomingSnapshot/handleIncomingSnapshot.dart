@@ -7,27 +7,47 @@ extension HandleIncomingSnapshotPart on ChatHandler {
     if (cubit.isClosed) return;
     final partnerId = otherUserId;
     if (partnerId == null || partnerId.isEmpty) return;
-    final messages = <MessageEntity>[];
-    var newCount = 0;
+    final presentationMessages = cubit.state.messages.toList();
+    final knownMessageKeys = <String>{
+      ...presentationMessages.map(cacheKey),
+      ...paginationBuffer.keys,
+    };
+    final receivedMessages = <MessageEntity>[];
+    final initialUnknownMessages = <MessageEntity>[];
     for (final entry in snapshot.entries) {
-      if (_mergeIncomingSnapshotEntry(
+      _mergeIncomingSnapshotEntry(
         entry.key,
         entry.value,
         partnerId,
-        messages,
-      ))
-        newCount++;
+        presentationMessages,
+        receivedMessages,
+        initialUnknownMessages,
+      );
     }
-    _sortAndMarkIncomingSnapshot(messages);
-    final isInitial = !messageStreamReceivedInitialSnapshot;
-    messageStreamReceivedInitialSnapshot = true;
-    if (!isInitial) visibleCount += newCount;
-    final latestCursor = latestSubmittedCursor(messages);
+    _sortAndMarkIncomingSnapshot(receivedMessages);
+    List<MessageEntity>? initialMessages;
+    if (incomingStreamCursor == null && initialUnknownMessages.isNotEmpty) {
+      initialMessages = storeInitialMessagePages([
+        ...presentationMessages,
+        ...paginationBuffer.values,
+        ...initialUnknownMessages,
+      ]);
+    }
+    final latestCursor = latestSubmittedCursor(receivedMessages);
+    final receivedNewMessage = receivedMessages.any(
+      (message) => !knownMessageKeys.contains(cacheKey(message)),
+    );
+    if (receivedNewMessage &&
+        !isInitialStartSyncing &&
+        initialIncomingSnapshotReady == null) {
+      statusHandler.onIncomingMessageReceived();
+    }
     if (incomingStreamCursor == null && latestCursor != null)
       incomingStreamCursor = latestCursor;
     else if (latestCursor != null)
-      queueIncomingCatchUp(latestCursor, countAsLive: !isInitial);
+      queueIncomingCatchUp(latestCursor);
     emitMessages(
+      messages: initialMessages ?? presentationMessages,
       loadingState: SuccessfulLoading(),
       connectionStatus: ChatConnectionStatus.connected,
     );

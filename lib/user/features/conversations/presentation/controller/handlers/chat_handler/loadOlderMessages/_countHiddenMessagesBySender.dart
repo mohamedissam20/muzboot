@@ -3,12 +3,9 @@
 part of '../../chat_handler.dart';
 
 extension CountHiddenMessagesBySenderPart on ChatHandler {
-  Map<String, int> _countHiddenMessagesBySender(
-    List<MessageEntity> messages,
-    int hiddenCount,
-  ) {
+  Map<String, int> _countHiddenMessagesBySender(List<MessageEntity> messages) {
     final counts = <String, int>{};
-    for (final message in messages.take(hiddenCount)) {
+    for (final message in messages) {
       counts.update(message.senderId, (count) => count + 1, ifAbsent: () => 1);
     }
     return counts;

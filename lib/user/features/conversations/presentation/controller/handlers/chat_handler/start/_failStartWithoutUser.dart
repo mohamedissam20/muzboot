@@ -4,7 +4,7 @@ part of '../../chat_handler.dart';
 
 extension FailStartWithoutUserPart on ChatHandler {
   void _failStartWithoutUser() {
-    loadedMessages.clear();
+    paginationBuffer.clear();
     cubit.emit(
       cubit.state.copyWith(
         loadingState: const FailureLoading('User is not authenticated'),

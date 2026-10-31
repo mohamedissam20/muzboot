@@ -9,25 +9,34 @@ extension ProcessIncomingCatchUpPagePart on ChatHandler {
     ChatPaginationCursor target,
     String partnerId,
   ) {
+    final presentationMessages = cubit.state.messages.toList();
     final addedCount = mergePage(
       page,
       senderId: partnerId,
-      countAsLive: countIncomingCatchUpAsLive,
+      candidates: <MessageEntity>[],
+      presentationMessages: presentationMessages,
+      showNewMessagesInPresentation: true,
     );
+    if (addedCount > 0 &&
+        !isInitialStartSyncing &&
+        initialIncomingSnapshotReady == null) {
+      statusHandler.onIncomingMessageReceived();
+    }
     if (page.nextCursor == null ||
         compareCursors(page.nextCursor!, cursor) <= 0) {
       incomingStreamCursor = target;
       incomingCatchUpTarget = null;
-      countIncomingCatchUpAsLive = false;
       emitMessages(
+        messages: presentationMessages,
         loadingState: SuccessfulLoading(),
         connectionStatus: ChatConnectionStatus.connected,
       );
       return true;
     }
     incomingStreamCursor = page.nextCursor;
-    if (addedCount > 0)
+    if (addedCount > 0 || page.items.isNotEmpty)
       emitMessages(
+        messages: presentationMessages,
         loadingState: SuccessfulLoading(),
         connectionStatus: ChatConnectionStatus.connected,
       );
@@ -36,7 +45,6 @@ extension ProcessIncomingCatchUpPagePart on ChatHandler {
       if (latestTarget == null ||
           compareCursors(latestTarget, incomingStreamCursor!) <= 0) {
         incomingCatchUpTarget = null;
-        countIncomingCatchUpAsLive = false;
         return true;
       }
     }

@@ -18,7 +18,6 @@ extension CatchUpIncomingUntilTargetPart on ChatHandler {
           target == null ||
           compareCursors(cursor, target) >= 0) {
         incomingCatchUpTarget = null;
-        countIncomingCatchUpAsLive = false;
         break;
       }
       final result = await _fetchIncomingCatchUpPage(

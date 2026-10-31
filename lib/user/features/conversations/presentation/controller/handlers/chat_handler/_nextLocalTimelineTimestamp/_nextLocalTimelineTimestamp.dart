@@ -5,7 +5,7 @@ part of '../../chat_handler.dart';
 
 extension NextLocalTimelineTimestampPart on ChatHandler {
   int _nextLocalTimelineTimestamp() {
-    final lowerBounds = loadedMessages.values.map((message) {
+    final lowerBounds = retainedMessages.map((message) {
       // Both timestamps are recorded on this device for this user's view:
       // createdAt for outgoing messages, deliveredAt for incoming ones.
       return message.senderId == currentUserId

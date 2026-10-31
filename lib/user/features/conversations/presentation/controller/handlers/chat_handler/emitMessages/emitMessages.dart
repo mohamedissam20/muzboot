@@ -5,20 +5,22 @@ part of '../../chat_handler.dart';
 
 extension EmitMessagesPart on ChatHandler {
   void emitMessages({
+    List<MessageEntity>? messages,
     LoadingState? loadingState,
     bool? isLoadingOlder,
     ChatConnectionStatus? connectionStatus,
   }) {
     if (cubit.isClosed) return;
-    final sorted = sortedLoadedMessages();
-    final startIndex = (sorted.length - visibleCount)
-        .clamp(0, sorted.length)
-        .toInt();
+    final sorted = sortMessages(messages ?? cubit.state.messages);
+    final effectiveLoadingState =
+        isInitialStartSyncing && loadingState is SuccessfulLoading
+        ? null
+        : loadingState;
 
     cubit.emit(
       cubit.state.copyWith(
-        messages: sorted.sublist(startIndex),
-        loadingState: loadingState,
+        messages: sorted,
+        loadingState: effectiveLoadingState,
         isLoadingOlder: isLoadingOlder,
         connectionStatus: connectionStatus ?? cubit.state.connectionStatus,
       ),

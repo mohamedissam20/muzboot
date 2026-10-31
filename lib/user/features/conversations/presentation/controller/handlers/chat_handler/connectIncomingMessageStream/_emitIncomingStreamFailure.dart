@@ -6,9 +6,9 @@ extension EmitIncomingStreamFailurePart on ChatHandler {
   void _emitIncomingStreamFailure(Failure failure) {
     cubit.emit(
       cubit.state.copyWith(
-        loadingState: loadedMessages.isEmpty
-            ? FailureLoading(failure.message)
-            : cubit.state.loadingState,
+        loadingState: isInitialStartSyncing || hasRetainedMessages
+            ? cubit.state.loadingState
+            : FailureLoading(failure.message),
         connectionStatus: isNetworkFailure(failure)
             ? ChatConnectionStatus.disconnected
             : ChatConnectionStatus.connecting,

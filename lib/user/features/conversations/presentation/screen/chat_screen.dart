@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -25,14 +27,16 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   static const double _latestEdgeTolerance = 0.5;
 
   final ScrollController _scrollController = ScrollController();
+  final GlobalKey _timelineCenterKey = GlobalKey();
   final GlobalKey _messagesViewportKey = GlobalKey();
   final GlobalKey _latestMessageKey = GlobalKey();
   final GlobalKey _composerLayoutKey = GlobalKey();
-  bool _hasPositionedAtLatestMessage = false;
+  String? _timelinePivotIdentity;
+  String? _lastObservedLatestIdentity;
+  bool _initialTimelineReady = false;
+  bool _hasObservedInitialLoad = false;
   bool _paginationBlockedUntilScroll = false;
-  int _messageCountBeforePagination = 0;
-  double? _scrollExtentBeforePagination;
-  double? _scrollPixelsBeforePagination;
+  bool _lastObservedTyping = false;
   double _lastKeyboardInset = 0;
   bool? _followLatestDuringKeyboardAnimation;
 
@@ -54,12 +58,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
     final keyboardInset = views.first.viewInsets.bottom;
     if (keyboardInset == _lastKeyboardInset) return;
+
     final keyboardIsOpening = keyboardInset > _lastKeyboardInset;
     final keyboardIsClosing = keyboardInset == 0;
-
-    // Capture visibility before Flutter lays out the resized chat viewport.
-    // Later keyboard animation frames reuse this decision, because the bubble
-    // may already have moved behind the composer by then.
     if (keyboardIsOpening && _lastKeyboardInset == 0) {
       _followLatestDuringKeyboardAnimation =
           _isAnyPartOfLatestMessageVisibleAboveComposer;
@@ -82,18 +83,11 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   }
 
   bool get _isAnyPartOfLatestMessageVisibleAboveComposer {
-    final messageContext = _latestMessageKey.currentContext;
-    final viewportContext = _messagesViewportKey.currentContext;
-    final composerContext = _composerLayoutKey.currentContext;
-    if (messageContext == null ||
-        viewportContext == null ||
-        composerContext == null) {
-      return false;
-    }
-
-    final messageObject = messageContext.findRenderObject();
-    final viewportObject = viewportContext.findRenderObject();
-    final composerObject = composerContext.findRenderObject();
+    final messageObject = _latestMessageKey.currentContext?.findRenderObject();
+    final viewportObject = _messagesViewportKey.currentContext
+        ?.findRenderObject();
+    final composerObject = _composerLayoutKey.currentContext
+        ?.findRenderObject();
     if (messageObject is! RenderBox ||
         viewportObject is! RenderBox ||
         composerObject is! RenderBox ||
@@ -114,27 +108,65 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
         : composerRect.top;
     if (visibleBottom <= viewportRect.top) return false;
 
-    final visibleArea = Rect.fromLTRB(
-      viewportRect.left,
-      viewportRect.top,
-      viewportRect.right,
-      visibleBottom,
+    final visiblePart = messageRect.intersect(
+      Rect.fromLTRB(
+        viewportRect.left,
+        viewportRect.top,
+        viewportRect.right,
+        visibleBottom,
+      ),
     );
-    final visiblePart = messageRect.intersect(visibleArea);
     return visiblePart.width > 0 && visiblePart.height > 0;
+  }
+
+  void _followLatestIfVisible() {
+    if (!_isAnyPartOfLatestMessageVisibleAboveComposer) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      // Let the new message or typing bubble finish layout before reading
+      // maxScrollExtent; otherwise this can target the previous content size.
+      await WidgetsBinding.instance.endOfFrame;
+      if (mounted) await _animateToLatestEdge();
+    });
+  }
+
+  void _observeLatestMessageAndTyping(ChatStates state) {
+    final latestIdentity = state.messages.isEmpty
+        ? null
+        : _messageIdentity(state.messages.last);
+
+    if (!_hasObservedInitialLoad) {
+      if (state.loadingState is Loading) {
+        _lastObservedLatestIdentity = latestIdentity;
+        _lastObservedTyping = state.isOtherUserTyping;
+        return;
+      }
+      _hasObservedInitialLoad = true;
+      _lastObservedLatestIdentity = latestIdentity;
+      _lastObservedTyping = state.isOtherUserTyping;
+      return;
+    }
+
+    final latestMessageChanged =
+        latestIdentity != null && latestIdentity != _lastObservedLatestIdentity;
+    final typingStarted = state.isOtherUserTyping && !_lastObservedTyping;
+    _lastObservedLatestIdentity = latestIdentity;
+    _lastObservedTyping = state.isOtherUserTyping;
+
+    if (latestMessageChanged || typingStarted) {
+      _followLatestIfVisible();
+    }
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    final chatCubit = context.read<ChatCubit>();
+    final cubit = context.read<ChatCubit>();
     if (state != AppLifecycleState.resumed) {
-      chatCubit.updateViewingLatest(false);
+      cubit.updateViewingLatest(false);
       return;
     }
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_scrollController.hasClients) return;
-      context.read<ChatCubit>().updateViewingLatest(_isAtLatestEdge);
+      if (mounted) cubit.updateViewingLatest(_isAtLatestEdge);
     });
   }
 
@@ -142,63 +174,23 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (!_scrollController.hasClients) return;
 
     final position = _scrollController.position;
-    final shouldShowJumpButton = !_isAtLatestEdge;
-    context.read<ChatCubit>().updateViewingLatest(!shouldShowJumpButton);
+    final cubit = context.read<ChatCubit>();
+    final isLoadingOlder = cubit.state.isLoadingOlder;
+    cubit.updateViewingLatest(_isAtLatestEdge);
 
-    if (_paginationBlockedUntilScroll && position.pixels > 150) {
+    if (_paginationBlockedUntilScroll &&
+        !isLoadingOlder &&
+        position.extentBefore > 150) {
       _paginationBlockedUntilScroll = false;
     }
 
-    if (_hasPositionedAtLatestMessage &&
+    if (_initialTimelineReady &&
         !_paginationBlockedUntilScroll &&
-        position.pixels <= 100) {
+        !isLoadingOlder &&
+        position.extentBefore <= 100) {
       _paginationBlockedUntilScroll = true;
-      _messageCountBeforePagination = context
-          .read<ChatCubit>()
-          .state
-          .messages
-          .length;
-      _scrollExtentBeforePagination = position.maxScrollExtent;
-      _scrollPixelsBeforePagination = position.pixels;
-      context.read<ChatCubit>().loadOlderMessages();
+      unawaited(cubit.loadOlderMessages());
     }
-  }
-
-  void _preservePositionAfterPagination(ChatStates state) {
-    if (!_paginationBlockedUntilScroll ||
-        state.isLoadingOlder ||
-        state.messages.length <= _messageCountBeforePagination) {
-      return;
-    }
-
-    final oldExtent = _scrollExtentBeforePagination;
-    final oldPixels = _scrollPixelsBeforePagination;
-    _scrollExtentBeforePagination = null;
-    _scrollPixelsBeforePagination = null;
-    if (oldExtent == null || oldPixels == null) return;
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_scrollController.hasClients) return;
-      final position = _scrollController.position;
-      final addedExtent = position.maxScrollExtent - oldExtent;
-      final target = (oldPixels + addedExtent)
-          .clamp(position.minScrollExtent, position.maxScrollExtent)
-          .toDouble();
-      position.jumpTo(target);
-    });
-  }
-
-  void _scrollToBottom({bool initialPosition = false}) {
-    if (initialPosition) {
-      _positionAtLatestMessage();
-      return;
-    }
-
-    if (_isAtLatestEdge) {
-      return;
-    }
-
-    _animateToLatestEdge();
   }
 
   void _sendMessage(ChatCubit cubit, String text) {
@@ -225,28 +217,6 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     await _animateToLatestEdge(attempt: attempt + 1);
   }
 
-  void _positionAtLatestMessage({int attempt = 0, double? previousExtent}) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_scrollController.hasClients) return;
-
-      final position = _scrollController.position;
-      final currentExtent = position.maxScrollExtent;
-      position.jumpTo(currentExtent);
-
-      final extentHasStabilized =
-          previousExtent != null && (currentExtent - previousExtent).abs() < 1;
-      if (!extentHasStabilized && attempt < 5) {
-        _positionAtLatestMessage(
-          attempt: attempt + 1,
-          previousExtent: currentExtent,
-        );
-        return;
-      }
-
-      _hasPositionedAtLatestMessage = true;
-    });
-  }
-
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
@@ -262,58 +232,54 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     return BlocListener<ChatCubit, ChatStates>(
       listenWhen: (previous, current) =>
           previous.messages.length != current.messages.length ||
+          previous.loadingState != current.loadingState ||
           previous.isLoadingOlder != current.isLoadingOlder ||
           previous.isOtherUserTyping != current.isOtherUserTyping ||
           (previous.messages.isNotEmpty &&
               current.messages.isNotEmpty &&
-              previous.messages.last.id != current.messages.last.id),
+              _messageIdentity(previous.messages.last) !=
+                  _messageIdentity(current.messages.last)),
       listener: (context, state) {
-        if (_paginationBlockedUntilScroll) {
-          _preservePositionAfterPagination(state);
-          return;
+        if (state.loadingState is Loading && state.messages.isEmpty) {
+          _timelinePivotIdentity = null;
+          _initialTimelineReady = false;
+          _paginationBlockedUntilScroll = false;
         }
 
-        if (state.messages.isEmpty) {
-          return;
+        _observeLatestMessageAndTyping(state);
+
+        if (_paginationBlockedUntilScroll &&
+            !state.isLoadingOlder &&
+            _scrollController.hasClients &&
+            _scrollController.position.extentBefore > 150) {
+          _paginationBlockedUntilScroll = false;
         }
 
-        if (!_hasPositionedAtLatestMessage) {
-          _scrollToBottom(initialPosition: true);
-          return;
-        }
-
-        if (state.isOtherUserTyping) {
-          if (_isAtLatestEdge) {
-            _scrollToBottom();
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            context.read<ChatCubit>().updateViewingLatest(_isAtLatestEdge);
           }
-        }
-
-        final isAtLatestEdge = _isAtLatestEdge;
-
-        // Keep the current reading position for incoming updates while browsing
-        // older messages. Explicit sends scroll in _sendMessage.
-        if (isAtLatestEdge) {
-          _scrollToBottom();
-        }
+        });
       },
       child: Scaffold(
         appBar: _ChatAppBar(conversationId: cubit.conversationId),
         body: Column(
           children: [
             const ChatConnectionBanner(),
-            BlocSelector<ChatCubit, ChatStates, bool>(
-              selector: (state) => state.isLoadingOlder,
-              builder: (context, isLoadingOlder) {
-                if (!isLoadingOlder) return const SizedBox.shrink();
-                return Padding(
-                  padding: EdgeInsets.symmetric(vertical: 8.h),
-                  child: SizedBox(
-                    height: 18.r,
-                    width: 18.r,
-                    child: const CircularProgressIndicator(strokeWidth: 2),
-                  ),
-                );
-              },
+            Center(
+              child: BlocSelector<ChatCubit, ChatStates, bool>(
+                selector: (state) => state.isLoadingOlder,
+                builder: (context, isLoading) {
+                  if (!isLoading) return const SizedBox.shrink();
+                  return IgnorePointer(
+                    child: SizedBox(
+                      height: 18.r,
+                      width: 18.r,
+                      child: const CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                  );
+                },
+              ),
             ),
             Expanded(
               child: BlocSelector<ChatCubit, ChatStates, _ChatMessagesData>(
@@ -353,6 +319,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     List<MessageEntity> messages,
     ChatCubit cubit,
   ) {
+    if (loadingState is! Loading) {
+      _initialTimelineReady = true;
+    }
+
     if (loadingState is Loading && messages.isEmpty) {
       return Center(
         child: SizedBox(
@@ -423,24 +393,83 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       );
     }
 
-    return ListView.builder(
+    final latestIdentity = _messageIdentity(messages.last);
+    final pivotIndex = messages.lastIndexWhere(
+      (message) => _messageIdentity(message) == _timelinePivotIdentity,
+    );
+    if (_timelinePivotIdentity == null ||
+        loadingState is Loading ||
+        pivotIndex == -1) {
+      _timelinePivotIdentity = latestIdentity;
+    }
+    final resolvedPivotIndex = messages.lastIndexWhere(
+      (message) => _messageIdentity(message) == _timelinePivotIdentity,
+    );
+    final messagesBeforeCenter = messages
+        .take(resolvedPivotIndex + 1)
+        .toList(growable: false)
+        .reversed
+        .toList(growable: false);
+    final messagesAfterCenter = messages
+        .skip(resolvedPivotIndex + 1)
+        .toList(growable: false);
+
+    return CustomScrollView(
       controller: _scrollController,
-      padding: EdgeInsets.symmetric(vertical: 12.h),
-      itemCount: messages.length + 1,
-      itemBuilder: (context, index) {
-        if (index == messages.length) {
-          return const TypingIndicatorBubble();
-        }
-        final message = messages[index];
-        return MessageBubbleWidget(
-          key: ValueKey('${message.senderId}/${message.id}'),
-          bubbleKey: index == messages.length - 1 ? _latestMessageKey : null,
-          message: message,
-          onRetry: () => cubit.retryMessage(message),
-        );
-      },
+      center: _timelineCenterKey,
+      anchor: 1,
+      slivers: [
+        _buildMessageSliver(
+          messagesBeforeCenter,
+          cubit,
+          latestIdentity: latestIdentity,
+        ),
+        SliverToBoxAdapter(
+          key: _timelineCenterKey,
+          child: const SizedBox.shrink(),
+        ),
+        _buildMessageSliver(
+          messagesAfterCenter,
+          cubit,
+          latestIdentity: latestIdentity,
+        ),
+        const SliverToBoxAdapter(child: TypingIndicatorBubble()),
+      ],
     );
   }
+
+  SliverList _buildMessageSliver(
+    List<MessageEntity> messages,
+    ChatCubit cubit, {
+    required String latestIdentity,
+  }) {
+    final childIndexByKey = <Key, int>{};
+    for (var index = 0; index < messages.length; index++) {
+      childIndexByKey[ValueKey<String>(_messageIdentity(messages[index]))] =
+          index;
+    }
+
+    return SliverList(
+      delegate: SliverChildBuilderDelegate(
+        (context, index) {
+          final message = messages[index];
+          return MessageBubbleWidget(
+            key: ValueKey<String>(_messageIdentity(message)),
+            bubbleKey: _messageIdentity(message) == latestIdentity
+                ? _latestMessageKey
+                : null,
+            message: message,
+            onRetry: () => cubit.retryMessage(message),
+          );
+        },
+        childCount: messages.length,
+        findChildIndexCallback: (key) => childIndexByKey[key],
+      ),
+    );
+  }
+
+  String _messageIdentity(MessageEntity message) =>
+      '${message.senderId}/${message.id}';
 }
 
 class _ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
