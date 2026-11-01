@@ -42,10 +42,11 @@ extension HandleIncomingSnapshotPart on ChatHandler {
         initialIncomingSnapshotReady == null) {
       statusHandler.onIncomingMessageReceived();
     }
-    if (incomingStreamCursor == null && latestCursor != null)
+    if (incomingStreamCursor == null && latestCursor != null) {
       incomingStreamCursor = latestCursor;
-    else if (latestCursor != null)
+    } else if (latestCursor != null) {
       queueIncomingCatchUp(latestCursor);
+    }
     emitMessages(
       messages: initialMessages ?? presentationMessages,
       loadingState: SuccessfulLoading(),

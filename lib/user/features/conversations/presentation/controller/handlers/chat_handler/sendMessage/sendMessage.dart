@@ -30,8 +30,9 @@ extension SendMessagePart on ChatHandler {
     );
     final key = _storeOptimisticMessage(message);
     if (!await _persistOptimisticMessage(message, recipientId, key) ||
-        cubit.isClosed)
+        cubit.isClosed) {
       return;
+    }
     unawaited(attemptMessageSend(message));
   }
 }

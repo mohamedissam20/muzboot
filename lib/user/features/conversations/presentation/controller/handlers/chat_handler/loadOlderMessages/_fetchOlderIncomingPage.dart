@@ -9,8 +9,9 @@ extension FetchOlderIncomingPagePart on ChatHandler {
     int pageSize,
     CancelToken token,
   ) {
-    if (!hasMoreIncoming || incomingCursor == null || pageSize == 0)
+    if (!hasMoreIncoming || incomingCursor == null || pageSize == 0) {
       return Future.value(null);
+    }
     return getOlderMessagesUseCase.call(
       messageOwnerId: userId,
       conversationId: cubit.conversationId,

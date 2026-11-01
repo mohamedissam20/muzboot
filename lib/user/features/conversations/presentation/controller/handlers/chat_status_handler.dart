@@ -13,7 +13,7 @@ import '../chat_cubit.dart';
 class ChatStatusHandler {
   // فترات الصلاحية الزمنية
   static const Duration presenceFreshness = Duration(seconds: 25);
-  static const Duration typingFreshness = Duration(seconds: 5);
+  static const Duration typingFreshness = Duration(seconds: 2);
   static const Duration typingAfterMessageDelay = Duration(seconds: 2);
   static const Duration typingHeartbeatInterval = Duration(seconds: 2);
   static const Duration typingIdleDelay = Duration(seconds: 2);
@@ -173,7 +173,7 @@ class ChatStatusHandler {
     }
 
     // إذا كانت ساعة الهاتف متأخرة، لا نسمح لفرق الساعة أن يمدد الحالة؛
-    // أقصى مدة من استقبال النبضة هي خمس ثوانٍ.
+    // أقصى مدة من استقبال النبضة هي ثانيتان.
     final remainingMilliseconds = age < 0
         ? typingFreshness.inMilliseconds
         : typingFreshness.inMilliseconds - age;

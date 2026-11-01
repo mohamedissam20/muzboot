@@ -238,7 +238,7 @@ class _ConversationItem extends StatefulWidget {
 }
 
 class _ConversationItemState extends State<_ConversationItem> {
-  static const _typingFreshness = Duration(seconds: 5);
+  static const _typingFreshness = Duration(seconds: 2);
 
   CancelToken? _typingCancelToken;
   StreamSubscription<Map<String, dynamic>>? _typingSubscription;

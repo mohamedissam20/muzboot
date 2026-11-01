@@ -11,8 +11,9 @@ extension PersistMessageBeforeSendPart on ChatHandler {
     final failure = await persistPendingMessage(message, recipientId);
     if (failure == null) return true;
     final current = findStoredMessage(key);
-    if (current != null)
+    if (current != null) {
       storeMessage(current.copyWith(isPending: false, isFailed: true));
+    }
     emitMessages(loadingState: SuccessfulLoading());
     showToast(
       text: 'Could not save the message locally: $failure',

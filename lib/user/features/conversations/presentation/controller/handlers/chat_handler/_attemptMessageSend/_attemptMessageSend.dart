@@ -9,13 +9,15 @@ extension PrivateAttemptMessageSendPart on ChatHandler {
     if (cubit.isClosed ||
         senderId.isEmpty ||
         recipientId == null ||
-        recipientId.isEmpty)
+        recipientId.isEmpty) {
       return;
+    }
     final pending = _prepareMessageForSend(senderId, key);
     if (pending == null) return;
     if (!await _persistMessageBeforeSend(pending, recipientId, key) ||
-        cubit.isClosed)
+        cubit.isClosed) {
       return;
+    }
     await _sendPreparedMessage(pending, recipientId, key);
   }
 }

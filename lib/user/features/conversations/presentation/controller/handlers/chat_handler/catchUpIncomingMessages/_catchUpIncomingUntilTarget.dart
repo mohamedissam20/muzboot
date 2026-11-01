@@ -26,8 +26,9 @@ extension CatchUpIncomingUntilTargetPart on ChatHandler {
         cursor,
         token,
       );
-      if (cubit.isClosed || token.isCancelled || requestId != startRequestId)
+      if (cubit.isClosed || token.isCancelled || requestId != startRequestId) {
         return false;
+      }
       if (result.isLeft()) {
         final failure = result.fold(
           (value) => value,

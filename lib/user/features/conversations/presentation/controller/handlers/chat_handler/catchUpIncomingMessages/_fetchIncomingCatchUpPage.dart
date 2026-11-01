@@ -11,8 +11,9 @@ extension FetchIncomingCatchUpPagePart on ChatHandler {
   ) async {
     late Either<Failure, ChatPage> result;
     for (var attempt = 0; attempt < 3; attempt++) {
-      if (token.isCancelled || cubit.isClosed)
+      if (token.isCancelled || cubit.isClosed) {
         return Left(UnknownFailure(message: 'Incoming catch-up was cancelled'));
+      }
       try {
         result = await getNewerMessagesUseCase.call(
           messageOwnerId: userId,

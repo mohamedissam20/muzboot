@@ -34,12 +34,13 @@ extension ProcessIncomingCatchUpPagePart on ChatHandler {
       return true;
     }
     incomingStreamCursor = page.nextCursor;
-    if (addedCount > 0 || page.items.isNotEmpty)
+    if (addedCount > 0 || page.items.isNotEmpty) {
       emitMessages(
         messages: presentationMessages,
         loadingState: SuccessfulLoading(),
         connectionStatus: ChatConnectionStatus.connected,
       );
+    }
     if (!page.hasMore) {
       final latestTarget = incomingCatchUpTarget;
       if (latestTarget == null ||

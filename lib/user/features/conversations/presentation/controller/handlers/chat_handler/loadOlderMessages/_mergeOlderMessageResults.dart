@@ -13,7 +13,7 @@ extension MergeOlderMessageResultsPart on ChatHandler {
   ) {
     String? failureMessage = initialFailure;
     final ownResult = results[0];
-    if (ownResult != null)
+    if (ownResult != null) {
       ownResult.fold((failure) => failureMessage = failure.message, (page) {
         mergePage(
           page,
@@ -24,8 +24,9 @@ extension MergeOlderMessageResultsPart on ChatHandler {
         ownCursor = page.nextCursor;
         hasMoreOwn = page.hasMore;
       });
+    }
     final incomingResult = results[1];
-    if (incomingResult != null)
+    if (incomingResult != null) {
       incomingResult.fold((failure) => failureMessage ??= failure.message, (
         page,
       ) {
@@ -38,6 +39,7 @@ extension MergeOlderMessageResultsPart on ChatHandler {
         incomingCursor = page.nextCursor;
         hasMoreIncoming = page.hasMore;
       });
+    }
     return failureMessage;
   }
 }

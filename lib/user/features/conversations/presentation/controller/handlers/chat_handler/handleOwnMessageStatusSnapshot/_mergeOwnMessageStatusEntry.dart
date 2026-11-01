@@ -35,8 +35,9 @@ extension MergeOwnMessageStatusEntryPart on ChatHandler {
       if (current != null &&
           merged.deliveredAt == current.deliveredAt &&
           merged.isSeen == current.isSeen &&
-          !awaiting)
+          !awaiting) {
         return false;
+      }
       final confirmed = merged.copyWith(isPending: false, isFailed: false);
       if (presentationIndex >= 0) {
         presentationMessages[presentationIndex] = confirmed;
