@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui' as ui;
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:conditional_builder_null_safety/conditional_builder_null_safety.dart';
 import 'package:equatable/equatable.dart';
@@ -8,6 +9,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:google_nav_bar/google_nav_bar.dart';
 import 'package:shopping/user/core/utils/color_manager.dart';
 import 'package:shopping/user/core/app_cubit/controller/app_cubit.dart';
 import 'package:shopping/user/core/app_cubit/controller/app_states.dart';
@@ -678,34 +680,85 @@ class HomeLayout extends StatelessWidget {
                   ),
                 ),
                 body: navigationShell,
-                bottomNavigationBar: BottomNavigationBar(
-                  currentIndex: currentIndex,
-                  onTap: (index) {
-                    navigationShell.goBranch(
-                      index,
-                      initialLocation: index == navigationShell.currentIndex,
-                    );
-                  },
-                  items: [
-                    BottomNavigationBarItem(
-                      icon: currentIndex == 0
-                          ? Icon(Icons.home)
-                          : Icon(Icons.home_outlined),
-                      label: "Home",
+                bottomNavigationBar: SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: EdgeInsetsDirectional.fromSTEB(
+                      16.w,
+                      8.h,
+                      16.w,
+                      10.h,
                     ),
-                    BottomNavigationBarItem(
-                      icon: currentIndex == 1
-                          ? Icon(Icons.favorite)
-                          : Icon(Icons.favorite_outline),
-                      label: "favorite",
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(28.r),
+                      child: BackdropFilter(
+                        filter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color:
+                                Theme.of(context).brightness == Brightness.dark
+                                ? Colors.white.withValues(alpha: .08)
+                                : Colors.white.withValues(alpha: .20),
+                            borderRadius: BorderRadius.circular(28.r),
+                            border: Border.all(
+                              color: Colors.white.withValues(
+                                alpha:
+                                    Theme.of(context).brightness ==
+                                        Brightness.dark
+                                    ? .18
+                                    : .48,
+                              ),
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: .10),
+                                blurRadius: 20.r,
+                                offset: Offset(0, 6.h),
+                              ),
+                            ],
+                          ),
+                          child: GNav(
+                            selectedIndex: currentIndex,
+                            onTabChange: _goToBranch,
+                            haptic: true,
+                            gap: 5.w,
+                            iconSize: 21.r,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 7.w,
+                              vertical: 13.h,
+                            ),
+                            duration: const Duration(milliseconds: 380),
+                            curve: Curves.easeOutCubic,
+                            color: ColorManager.themeReverseColor(
+                              context: context,
+                            ).withValues(alpha: .56),
+                            activeColor: ColorManager.appMainColor(
+                              context: context,
+                            ),
+                            tabBackgroundGradient: LinearGradient(
+                              begin: AlignmentDirectional.topStart,
+                              end: AlignmentDirectional.bottomEnd,
+                              colors: [
+                                Colors.white.withValues(alpha: .26),
+                                Colors.white.withValues(alpha: .10),
+                              ],
+                            ),
+                            tabBorderRadius: 22.r,
+                            tabShadow: [
+                              BoxShadow(
+                                color: Colors.white.withValues(alpha: .16),
+                                blurRadius: 10.r,
+                              ),
+                            ],
+                            mainAxisAlignment: MainAxisAlignment.spaceAround,
+                            tabs: _navigationTabs(
+                              navigationShell.route.branches.length,
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
-                    BottomNavigationBarItem(
-                      icon: currentIndex == 2
-                          ? Icon(Icons.chat)
-                          : Icon(Icons.chat_outlined),
-                      label: "Chats",
-                    ),
-                  ],
+                  ),
                 ),
               ),
               BlocSelector<HomeLayoutCubit, HomeLayoutStates, bool>(
@@ -753,6 +806,35 @@ class HomeLayout extends StatelessWidget {
         }
         return const SizedBox.shrink();
       },
+    );
+  }
+
+  void _goToBranch(int index) {
+    navigationShell.goBranch(
+      index,
+      initialLocation: index == navigationShell.currentIndex,
+    );
+  }
+
+  List<GButton> _navigationTabs(int branchCount) {
+    const icons = [
+      Icons.home_rounded,
+      Icons.favorite_rounded,
+      Icons.chat_bubble_rounded,
+      Icons.shopping_bag_rounded,
+      Icons.person_rounded,
+      Icons.grid_view_rounded,
+    ];
+    const labels = ['Home', 'Favorites', 'Chats', 'Orders', 'Profile', 'More'];
+    final compact = branchCount > 4;
+
+    return List.generate(
+      branchCount,
+      (index) => GButton(
+        icon: icons[index % icons.length],
+        text: compact ? '' : labels[index % labels.length],
+        semanticLabel: labels[index % labels.length],
+      ),
     );
   }
 }
