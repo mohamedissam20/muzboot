@@ -99,7 +99,7 @@ void main() {
             ),
             'me',
           ),
-          200,
+          300,
         );
         expect(
           MessageTimelineOrder.timestampFor(
@@ -111,7 +111,7 @@ void main() {
             ),
             'me',
           ),
-          300,
+          200,
         );
       },
     );
