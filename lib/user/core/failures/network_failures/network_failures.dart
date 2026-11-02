@@ -226,7 +226,8 @@ class ServiceBlockedFailure extends NetworkFailure {
 
 class UnprocessableEntityFailure extends NetworkFailure {
   const UnprocessableEntityFailure({
-    super.message = 'Unprocessable content',
+    super.message =
+        'We could not process that request. Please check your information and try again.',
     super.code = '422',
     required super.rawError,
     required super.stackTrace,

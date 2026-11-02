@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/components/toast.dart';
+import 'package:shopping/user/core/failures/bad_response/auth_failures/auth_failures.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
@@ -71,6 +72,7 @@ class RemindMeHandler {
       final Failure failure = refreshResult.swap().getOrElse(
         () => throw Exception(),
       );
+      if (failure is AuthFailure) await _clearInvalidSession();
       showToast(text: failure.message, state: ToastStates.error);
       _cubit.emit(FailureState(previousState: _cubit.state));
       return;
@@ -78,6 +80,7 @@ class RemindMeHandler {
 
     final resultEntity = refreshResult.getOrElse(() => throw Exception());
     AppConstants.accessToken = resultEntity.accessToken;
+    await AppConstants.updateRefreshTokenIfStored(resultEntity.refreshToken);
 
     getUserCancelToken?.cancel();
     getUserCancelToken = CancelToken();
@@ -92,6 +95,7 @@ class RemindMeHandler {
 
     if (getUserResult.isLeft()) {
       final failure = getUserResult.swap().getOrElse(() => throw Exception());
+      if (failure is AuthFailure) await _clearInvalidSession();
       showToast(text: failure.message, state: ToastStates.error);
       _cubit.emit(FailureState(previousState: _cubit.state));
       return;
@@ -112,6 +116,7 @@ class RemindMeHandler {
 
     if (getLikesResult.isLeft()) {
       final failure = getLikesResult.swap().getOrElse(() => throw Exception());
+      if (failure is AuthFailure) await _clearInvalidSession();
       showToast(text: failure.message, state: ToastStates.error);
       _cubit.emit(FailureState(previousState: _cubit.state));
       return;
@@ -132,5 +137,16 @@ class RemindMeHandler {
     refreshTokenCancelToken?.cancel();
     getUserCancelToken?.cancel();
     getLikesCancelToken?.cancel();
+  }
+
+  Future<void> _clearInvalidSession() async {
+    AppConstants.accessToken = null;
+    AppConstants.refreshToken = null;
+    await AppConstants.secureStorageHelper.removeData(
+      key: AppConstants.secureStorageHelper.refreshTokenEndPoint,
+    );
+    await AppConstants.cacheHelper.removeData(
+      key: AppConstants.cacheHelper.isLoggedIn,
+    );
   }
 }

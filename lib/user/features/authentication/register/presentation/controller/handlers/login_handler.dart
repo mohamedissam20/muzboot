@@ -93,6 +93,10 @@ class LoginHandler {
                 key: AppConstants.secureStorageHelper.refreshTokenEndPoint,
                 value: loginOrSignUpResultEntity.refreshToken,
               );
+            } else {
+              await AppConstants.secureStorageHelper.removeData(
+                key: AppConstants.secureStorageHelper.refreshTokenEndPoint,
+              );
             }
 
             await AppConstants.cacheHelper.saveData(

@@ -11,10 +11,10 @@ class CodeSubmitHandler {
     if (_cubit.isClosed) return;
 
     _cubit.emit(_cubit.state.copyWith(startLoading: true));
-    if (_cubit.smsCode == code) {
+    if (_cubit.verificationCodeChallenge.verify(code)) {
       _cubit.emit(SuccessfulState(previousState: _cubit.state));
     } else {
-      showToast(text: "Wrong code", state: ToastStates.error);
+      showToast(text: "Invalid or expired code", state: ToastStates.error);
       _cubit.myCode = null;
       _cubit.clearText = true;
       _cubit.emit(

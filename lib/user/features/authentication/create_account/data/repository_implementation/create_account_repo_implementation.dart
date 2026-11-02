@@ -1,6 +1,7 @@
 import 'package:shopping/user/core/failures/failure.dart';
 import 'dart:io';
 
+import 'package:path/path.dart' as path;
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
@@ -52,7 +53,7 @@ class CreateAccountRepoImplementation implements CreateAccountRepoAbstraction {
         final Either<Failure, String> uploadImageResult =
             await sharedRepositoryImplementationMethods.uploadImage(
           fullPath:
-              "${ServerEndPoints.userImageEndPoint}/${loginModel.createdId}/${ServerEndPoints.userImageFolder}/${image.path}",
+              "${ServerEndPoints.userImageEndPoint}/${loginModel.createdId}/${ServerEndPoints.userImageFolder}/${path.basename(image.path)}",
           image: image,
           cancelToken: cancelToken,
         );

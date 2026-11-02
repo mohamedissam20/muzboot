@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:shopping/user/core/failures/bad_response/auth_failures/auth_failures.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
@@ -86,18 +87,21 @@ class SplashHandler {
     if (_cubit.isClosed) return;
 
     if (refreshResult.isLeft()) {
+      final failure = refreshResult.swap().getOrElse(() => throw Exception());
+      if (failure is AuthFailure) await _clearInvalidSession();
       await startTheVideo();
       if (_cubit.isClosed) return;
-      if (isLoggedIn) {
-        _cubit.emit(NavigateTo(previousState: _cubit.state, route: Routes.homeScreen));
-      } else {
+      if (!isLoggedIn && failure is! AuthFailure) {
         _cubit.emit(NavigateTo(previousState: _cubit.state, route: Routes.remindMeScreen));
+      } else {
+        _cubit.emit(NavigateTo(previousState: _cubit.state, route: Routes.registerScreen));
       }
       return;
     }
 
     final resultEntity = refreshResult.getOrElse(() => throw Exception());
     AppConstants.accessToken = resultEntity.accessToken;
+    await AppConstants.updateRefreshTokenIfStored(resultEntity.refreshToken);
 
     getUserCancelToken?.cancel();
     getUserCancelToken = CancelToken();
@@ -111,12 +115,14 @@ class SplashHandler {
     if (_cubit.isClosed) return;
 
     if (getUserResult.isLeft()) {
+      final failure = getUserResult.swap().getOrElse(() => throw Exception());
+      if (failure is AuthFailure) await _clearInvalidSession();
       await startTheVideo();
       if (_cubit.isClosed) return;
-      if (isLoggedIn) {
-        _cubit.emit(NavigateTo(previousState: _cubit.state, route: Routes.homeScreen));
-      } else {
+      if (!isLoggedIn && failure is! AuthFailure) {
         _cubit.emit(NavigateTo(previousState: _cubit.state, route: Routes.remindMeScreen));
+      } else {
+        _cubit.emit(NavigateTo(previousState: _cubit.state, route: Routes.registerScreen));
       }
       return;
     }
@@ -135,12 +141,14 @@ class SplashHandler {
     if (_cubit.isClosed) return;
 
     if (getLikesResult.isLeft()) {
+      final failure = getLikesResult.swap().getOrElse(() => throw Exception());
+      if (failure is AuthFailure) await _clearInvalidSession();
       await startTheVideo();
       if (_cubit.isClosed) return;
-      if (isLoggedIn) {
-        _cubit.emit(NavigateTo(previousState: _cubit.state, route: Routes.homeScreen));
-      } else {
+      if (!isLoggedIn && failure is! AuthFailure) {
         _cubit.emit(NavigateTo(previousState: _cubit.state, route: Routes.remindMeScreen));
+      } else {
+        _cubit.emit(NavigateTo(previousState: _cubit.state, route: Routes.registerScreen));
       }
       return;
     }
@@ -177,5 +185,16 @@ class SplashHandler {
     refreshTokenCancelToken?.cancel();
     getUserCancelToken?.cancel();
     getLikesCancelToken?.cancel();
+  }
+
+  Future<void> _clearInvalidSession() async {
+    AppConstants.accessToken = null;
+    AppConstants.refreshToken = null;
+    await AppConstants.secureStorageHelper.removeData(
+      key: AppConstants.secureStorageHelper.refreshTokenEndPoint,
+    );
+    await AppConstants.cacheHelper.removeData(
+      key: AppConstants.cacheHelper.isLoggedIn,
+    );
   }
 }

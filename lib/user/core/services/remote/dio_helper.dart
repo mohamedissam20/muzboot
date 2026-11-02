@@ -22,6 +22,8 @@ class SpecialAccessToken extends AccessTokenType {
 class NoAccessToken extends AccessTokenType {}
 
 class DioHelper {
+  static const String userAccessTokenExtraKey = '__user_access_token__';
+
   final Dio dio;
 
   const DioHelper({required this.dio});
@@ -63,12 +65,23 @@ class DioHelper {
     final Map<String, dynamic> newHeaders = Map<String, dynamic>.from(
       options?.headers ?? {},
     );
+    final Map<String, dynamic> newExtra = Map<String, dynamic>.from(
+      options?.extra ?? {},
+    );
 
     if (bearerToken != null) {
       newHeaders["Authorization"] = 'Bearer $bearerToken';
     }
+    if (accessToken is UserAccessToken) {
+      newExtra[userAccessTokenExtraKey] = true;
+    } else {
+      newExtra.remove(userAccessTokenExtraKey);
+    }
 
-    return (options ?? Options()).copyWith(headers: newHeaders);
+    return (options ?? Options()).copyWith(
+      headers: newHeaders,
+      extra: newExtra,
+    );
   }
 
   /// Result-based GET request for migrated features.

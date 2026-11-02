@@ -46,6 +46,26 @@ class AppConstants {
   static AppCubit appCubit = user_di.sl<AppCubit>();
 
   static UserEntity? user;
+
+  static Future<void> updateRefreshTokenIfStored(
+    String? token, {
+    SecureStorageHelper? storage,
+  }) async {
+    if (token == null || token.isEmpty) return;
+
+    refreshToken = token;
+    final storageHelper = storage ?? secureStorageHelper;
+    final storedResult = await storageHelper.containsKey(
+      key: storageHelper.refreshTokenEndPoint,
+    );
+    final bool isStored = storedResult.fold((_) => false, (value) => value);
+    if (isStored) {
+      await storageHelper.saveData(
+        key: storageHelper.refreshTokenEndPoint,
+        value: token,
+      );
+    }
+  }
 }
 
 abstract class LoadMoreButtonStatus extends Equatable {

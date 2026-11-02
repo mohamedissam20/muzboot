@@ -89,6 +89,13 @@ class BadResponseFailureMapper {
   static bool isInvalidCredential(String message) =>
       _matches(_invalidCredentialPatterns, message);
 
+  static bool isRefreshTokenInvalid(String message) => _matches(const <Pattern>[
+    'INVALID_REFRESH_TOKEN',
+    'INVALID-REFRESH-TOKEN',
+    'REFRESH_TOKEN_REVOKED',
+    'REFRESH-TOKEN-REVOKED',
+  ], message);
+
   // ── User Disabled ─────────────────────────────────────────────────────
   // Firebase : USER_DISABLED · USER-DISABLED
   // Generic  : ACCOUNT_DISABLED · ACCOUNT_SUSPENDED · ACCOUNT_BLOCKED · ACCOUNT_BANNED
@@ -544,6 +551,8 @@ class BadResponseFailureMapper {
       return WeakPasswordFailure(rawError: e, stackTrace: st);
     } else if (isInvalidCredential(message)) {
       return InvalidCredentialFailure(rawError: e, stackTrace: st);
+    } else if (isRefreshTokenInvalid(message)) {
+      return RefreshTokenInvalidFailure(rawError: e, stackTrace: st);
     } else if (isUserDisabled(message)) {
       return UserDisabledFailure(rawError: e, stackTrace: st);
     } else if (isUserNotFound(message)) {

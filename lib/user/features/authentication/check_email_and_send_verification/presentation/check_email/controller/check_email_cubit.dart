@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shopping/user/core/utils/verification_code_challenge.dart';
 import '../../../domain/use_cases/send_email_verification_use_case.dart';
 import 'check_email_states.dart';
 import 'handlers/code_submit_handler.dart';
@@ -11,7 +12,8 @@ class CheckMailCubit extends Cubit<CheckMailStates> {
   // UI state variables (accessed by handlers)
   String? myCode;
   bool clearText = false;
-  String? smsCode;
+  final VerificationCodeChallenge verificationCodeChallenge =
+      VerificationCodeChallenge();
 
   late final VerificationTimerHandler verificationTimerHandler;
   late final SendEmailHandler sendEmailHandler;

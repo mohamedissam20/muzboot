@@ -62,7 +62,7 @@ class PhoneCheckAndSendVerificationRepositoryImplementation
     required String fullPhoneNumberWithPlusAndCountryKey,
     required CancelToken cancelToken,
   }) async {
-    final String smsCode = '${100000 + Random().nextInt(900000)}';
+    final String smsCode = '${100000 + Random.secure().nextInt(900000)}';
 
     final Map<String, dynamic> data = {
       'phone_number_or_group_id': fullPhoneNumberWithPlusAndCountryKey

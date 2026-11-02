@@ -54,7 +54,7 @@ class SendEmailHandler {
       },
       (String smsC) {
         showToast(text: smsC, state: ToastStates.success);
-        _cubit.smsCode = smsC;
+        _cubit.verificationCodeChallenge.issue(smsC);
         AppConstants.verifiedEmailTimes[email] =
             (AppConstants.verifiedEmailTimes[email] ?? 0) + 1;
         _cubit.emit(_cubit.state.copyWith(startLoading: false, seconds: 30));

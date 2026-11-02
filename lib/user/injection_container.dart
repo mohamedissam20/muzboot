@@ -975,9 +975,6 @@ Future<void> init() async {
         sl<AppCubit>().emit(
           TokenFailedState(previousState: sl<AppCubit>().state),
         );
-        sl<SecureStorageHelper>().removeData(
-          key: sl<SecureStorageHelper>().refreshTokenEndPoint,
-        );
       }, sl<SecureStorageHelper>()),
     ]);
     return dio;

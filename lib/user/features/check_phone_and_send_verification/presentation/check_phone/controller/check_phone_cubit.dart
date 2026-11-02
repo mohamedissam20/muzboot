@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shopping/user/core/utils/verification_code_challenge.dart';
 import 'package:shopping/user/features/check_phone_and_send_verification/domain/use_cases/send_phone_verification_use_case.dart';
 
 import 'check_phone_states.dart';
@@ -22,7 +23,8 @@ class CheckPhoneCubit extends Cubit<CheckPhoneStates> {
   String? myCode;
   bool clearText = false;
   Timer? timer;
-  String? smsCode;
+  final VerificationCodeChallenge verificationCodeChallenge =
+      VerificationCodeChallenge();
   CancelToken? cancelToken;
 
   @override

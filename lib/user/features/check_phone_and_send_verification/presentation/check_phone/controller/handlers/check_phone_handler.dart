@@ -73,7 +73,7 @@ class CheckPhoneHandler {
       },
       (String smsC) {
         showToast(text: smsC, state: ToastStates.success);
-        _cubit.smsCode = smsC;
+        _cubit.verificationCodeChallenge.issue(smsC);
         AppConstants.verifiedPhoneTimes[phone] =
             (AppConstants.verifiedPhoneTimes[phone] ?? 0) + 1;
         _cubit.emitCheckPhoneState(
@@ -88,10 +88,10 @@ class CheckPhoneHandler {
     if (_cubit.isClosed) return;
 
     _cubit.emitCheckPhoneState(_cubit.state.copyWith(startLoading: true));
-    if (_cubit.smsCode == code) {
+    if (_cubit.verificationCodeChallenge.verify(code)) {
       _cubit.emitSuccessState();
     } else {
-      showToast(text: 'Wrong code', state: ToastStates.error);
+      showToast(text: 'Invalid or expired code', state: ToastStates.error);
       _cubit.myCode = null;
       _cubit.clearText = true;
       _cubit.emitCheckPhoneState(

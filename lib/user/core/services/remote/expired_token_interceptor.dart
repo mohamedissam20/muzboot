@@ -12,11 +12,10 @@ import '../../failures/bad_response/auth_failures/auth_failures.dart';
 import '../../utils/app_constants.dart';
 import '../../failures/failure_mapper.dart';
 import '../local/secure_storage_helper.dart';
-import '../../components/toast.dart';
 
 class ExpiredTokenInterceptor extends Interceptor {
   final Dio dio;
-  final Function() logoutFunction;
+  final FutureOr<void> Function() logoutFunction;
   final SecureStorageHelper secureStorageHelper;
   ExpiredTokenInterceptor(
     this.dio,
@@ -39,6 +38,11 @@ class ExpiredTokenInterceptor extends Interceptor {
 
     // Don't intercept refresh call itself (avoid infinite loop)
     if (_isRefreshCall(err.requestOptions)) return handler.next(err);
+
+    // Only Firebase user-token requests can be refreshed with this token.
+    if (err.requestOptions.extra[DioHelper.userAccessTokenExtraKey] != true) {
+      return handler.next(err);
+    }
 
     // Already retried once -> don't loop forever
     if (err.requestOptions.extra[_kRetryKey] == true) return handler.next(err);
@@ -80,9 +84,20 @@ class ExpiredTokenInterceptor extends Interceptor {
 
   Future<void> _refreshAndReplay() async {
     try {
+      final refreshToken = AppConstants.refreshToken;
+      if (refreshToken == null || refreshToken.isEmpty) {
+        await _expireSession(
+          SessionExpiredFailure(
+            rawError: StateError('No refresh token is available'),
+            stackTrace: StackTrace.current,
+          ),
+        );
+        return;
+      }
+
       final Map<String, dynamic> data = {
         "grant_type": "refresh_token",
-        "refresh_token": AppConstants.refreshToken!,
+        "refresh_token": refreshToken,
       };
 
       final Either<Failure, Response> result = await DioHelper(dio: dio).post(
@@ -92,19 +107,15 @@ class ExpiredTokenInterceptor extends Interceptor {
         accessToken: NoAccessToken(),
         options: Options(
           headers: {"Content-Type": Headers.formUrlEncodedContentType},
+          extra: {_kIsRefreshCallKey: true},
         ),
         cancelToken: CancelToken(),
       );
 
       await result.fold(
         (failure) async {
-          // Unauthorized => logout immediately`
-          if (failure is UserDisabledFailure || failure is UserNotFoundFailure) {
-            showToast(text: 'Unauthorized', state: ToastStates.error);
-            await secureStorageHelper.removeData(
-              key: secureStorageHelper.refreshTokenEndPoint,
-            );
-            logoutFunction();
+          if (_isTerminalRefreshFailure(failure)) {
+            await _expireSession(failure);
           } else {
             _rejectAllWithFailure(failure);
           }
@@ -113,6 +124,10 @@ class ExpiredTokenInterceptor extends Interceptor {
           RefreshTokenResultModel refreshTokenResultModel =
               RefreshTokenResultModel.fromJson(token.data);
           AppConstants.accessToken = refreshTokenResultModel.accessToken;
+          await AppConstants.updateRefreshTokenIfStored(
+            refreshTokenResultModel.refreshToken,
+            storage: secureStorageHelper,
+          );
 
           while (_pending.isNotEmpty) {
             final p = _pending.removeFirst();
@@ -149,13 +164,40 @@ class ExpiredTokenInterceptor extends Interceptor {
           }
         },
       );
-    } on Exception catch (e, st) {
+    } catch (e, st) {
       // unexpected error during refresh pipeline
       final failure = FailureMapper.fromObject(e, st);
       _rejectAllWithFailure(failure);
     } finally {
       _refreshTask = null;
     }
+  }
+
+  bool _isTerminalRefreshFailure(Failure failure) {
+    return failure is InvalidCredentialFailure ||
+        failure is RefreshTokenInvalidFailure ||
+        failure is TokenExpiredFailure ||
+        failure is SessionExpiredFailure ||
+        failure is UnauthenticatedFailure ||
+        failure is UserDisabledFailure ||
+        failure is UserNotFoundFailure;
+  }
+
+  Future<void> _expireSession(Failure failure) async {
+    AppConstants.accessToken = null;
+    AppConstants.refreshToken = null;
+
+    await secureStorageHelper.removeData(
+      key: secureStorageHelper.refreshTokenEndPoint,
+    );
+
+    try {
+      await logoutFunction();
+    } catch (_) {
+      // Reject the requests even if the UI notification callback fails.
+    }
+
+    _rejectAllWithFailure(failure);
   }
 
   void _rejectAllWithFailure(Failure failure) {
@@ -191,9 +233,10 @@ class ExpiredTokenInterceptor extends Interceptor {
     extra[_kRetryKey] = true;
 
     final data = _cloneRequestData(requestOptions.data);
+    final retryUri = requestOptions.uri.replace(query: null, fragment: null);
 
     return dio.request<dynamic>(
-      requestOptions.path,
+      retryUri.toString(),
       data: data,
       queryParameters: requestOptions.queryParameters,
       options: Options(

@@ -62,7 +62,7 @@ class EmailCheckAndSendVerificationRepositoryImplementation
     final String serviceId = 'service_sdhe0vx';
     final String templateId = "template_wi5w5xw";
     final String publicKey = "LmR-tmIWPxtTS1ZuJ";
-    final String smsCode = '${100000 + Random().nextInt(900000)}';
+    final String smsCode = '${100000 + Random.secure().nextInt(900000)}';
 
     final Map<String, dynamic> data = {
       "service_id": serviceId,

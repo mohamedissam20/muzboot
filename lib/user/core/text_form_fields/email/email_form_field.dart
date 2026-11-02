@@ -54,7 +54,7 @@ class EmailFormField extends StatelessWidget {
                   if (value == null || value.isEmpty || value.trim().isEmpty) {
                     return "Email can't be empty";
                   }
-                  if (!EmailValidator.validate(value)) {
+                  if (!EmailValidator.validate(value.trim())) {
                     return "Wrong email format";
                   }
                   if (specialCondition != null && specialCondition!.condition) {
