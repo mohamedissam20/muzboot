@@ -28,6 +28,7 @@ class HomeLayoutHandler {
     if (_cubit.isClosed) return;
 
     if (userData != null) {
+      _cubit.guestMode = false;
       AppConstants.user = userData.userEntity;
       await AppConstants.appCubit.setPresenceUserId(userData.userEntity.id);
       AppConstants.appCubit.emit(
@@ -42,15 +43,11 @@ class HomeLayoutHandler {
       return;
     }
 
-    final isLoggedInResult = AppConstants.cacheHelper.getData(
-      key: AppConstants.cacheHelper.isLoggedIn,
-    );
-
-    final bool isLoggedIn = isLoggedInResult.fold((_) => false, (_) => true);
+    final bool isLoggedIn = AppConstants.cacheHelper.hasLoggedInSession;
 
     if (!isLoggedIn) {
-      await AppConstants.appCubit.setPresenceUserId(null);
       _cubit.guestMode = true;
+      await AppConstants.appCubit.setPresenceUserId(null);
       _cubit.emit(_cubit.state.copyWith(loadingState: SuccessfulLoading()));
       return;
     }

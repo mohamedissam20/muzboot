@@ -15,7 +15,9 @@ class EmailFormFieldWithVerificationButtonCubit
 
   EmailFormFieldWithVerificationButtonCubit({required this.emailFormFieldCubit})
     : super(EmailFormFieldWithVerificationButtonStates.initial()) {
-    _emailStateSubscription = emailFormFieldCubit.stream.listen(emailStateListener);
+    _emailStateSubscription = emailFormFieldCubit.stream.listen(
+      emailStateListener,
+    );
     emailFormFieldCubit.controller.addListener(emailControllerListener);
   }
 
@@ -67,40 +69,32 @@ class EmailFormFieldWithVerificationButtonCubit
   Future<void> verifyEmail({required bool isEmailShouldBeExists}) async {
     if (isClosed) return;
 
-    final bool isVerified = await emailFormFieldCubit.isEmailExists(
-      startVerifying: () {
-        if (isClosed) return;
-        emit(
-          state.copyWith(
-            emailVerificationStatus: EmailVerificationStatus.verifying,
-          ),
+    final EmailExistenceCheckResult checkResult = await emailFormFieldCubit
+        .isEmailExists(
+          startVerifying: () {
+            if (isClosed) return;
+            emit(
+              state.copyWith(
+                emailVerificationStatus: EmailVerificationStatus.verifying,
+              ),
+            );
+          },
+          isEmailShouldBeExists: isEmailShouldBeExists,
         );
-      },
-      isEmailShouldBeExists: isEmailShouldBeExists,
-    );
 
     if (isClosed) return;
 
-    if (isVerified) {
-      if (isEmailShouldBeExists) {
-        emit(VerifyEmailState(previousState: state));
-      } else {
-        emit(
-          state.copyWith(
-            emailVerificationStatus: EmailVerificationStatus.notVerified,
-          ),
-        );
-      }
+    if (shouldNavigateToEmailVerification(
+      checkResult: checkResult,
+      isEmailShouldBeExists: isEmailShouldBeExists,
+    )) {
+      emit(VerifyEmailState(previousState: state));
     } else {
-      if (isEmailShouldBeExists) {
-        emit(
-          state.copyWith(
-            emailVerificationStatus: EmailVerificationStatus.notVerified,
-          ),
-        );
-      } else {
-        emit(VerifyEmailState(previousState: state));
-      }
+      emit(
+        state.copyWith(
+          emailVerificationStatus: EmailVerificationStatus.notVerified,
+        ),
+      );
     }
   }
 

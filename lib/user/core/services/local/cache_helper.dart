@@ -16,6 +16,11 @@ class CacheHelper {
   final String isDarkKey = 'dark';
   final String isLoggedIn = 'isLoggedIn';
 
+  bool get hasLoggedInSession {
+    final result = getData(key: isLoggedIn);
+    return result.fold((_) => false, (value) => value == true);
+  }
+
   Either<Failure, dynamic> getData({required String key}) {
     try {
       final result = sharedPreferences.get(key);
@@ -30,7 +35,10 @@ class CacheHelper {
     }
   }
 
-  Future<Either<Failure, Unit>> saveData({required String key, required dynamic value}) async {
+  Future<Either<Failure, Unit>> saveData({
+    required String key,
+    required dynamic value,
+  }) async {
     if (value is String) {
       try {
         final bool result = await sharedPreferences.setString(key, value);
@@ -96,9 +104,13 @@ class CacheHelper {
         return Right(unit);
       }
       return Left(UnknownFailure());
-    } on PlatformException catch (e,st) {
+    } on PlatformException catch (e, st) {
       return Left(
-        PlatformFailure(message: e.message ?? 'Platform error', rawError: e, stackTrace: st),
+        PlatformFailure(
+          message: e.message ?? 'Platform error',
+          rawError: e,
+          stackTrace: st,
+        ),
       );
     } catch (e, st) {
       return Left(FailureMapper.fromObject(e, st));

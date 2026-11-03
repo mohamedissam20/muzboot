@@ -50,7 +50,9 @@ class SplashHandler {
     if (onBoardingResult.isLeft()) {
       await startTheVideo();
       if (_cubit.isClosed) return;
-      _cubit.emit(NavigateTo(previousState: _cubit.state, route: Routes.onBoardingScreen));
+      _cubit.emit(
+        NavigateTo(previousState: _cubit.state, route: Routes.onBoardingScreen),
+      );
       return;
     }
 
@@ -63,18 +65,16 @@ class SplashHandler {
     if (refreshTokenResult.isLeft()) {
       await startTheVideo();
       if (_cubit.isClosed) return;
-      _cubit.emit(NavigateTo(previousState: _cubit.state, route: Routes.registerScreen));
+      _cubit.emit(
+        NavigateTo(previousState: _cubit.state, route: Routes.registerScreen),
+      );
       return;
     }
 
     final refreshToken = refreshTokenResult.getOrElse(() => '');
     AppConstants.refreshToken = refreshToken;
 
-    final isLoggedInResult = AppConstants.cacheHelper.getData(
-      key: AppConstants.cacheHelper.isLoggedIn,
-    );
-
-    final bool isLoggedIn = isLoggedInResult.fold((_) => false, (_) => true);
+    final bool isLoggedIn = AppConstants.cacheHelper.hasLoggedInSession;
 
     refreshTokenCancelToken?.cancel();
     refreshTokenCancelToken = CancelToken();
@@ -92,9 +92,13 @@ class SplashHandler {
       await startTheVideo();
       if (_cubit.isClosed) return;
       if (!isLoggedIn && failure is! AuthFailure) {
-        _cubit.emit(NavigateTo(previousState: _cubit.state, route: Routes.remindMeScreen));
+        _cubit.emit(
+          NavigateTo(previousState: _cubit.state, route: Routes.remindMeScreen),
+        );
       } else {
-        _cubit.emit(NavigateTo(previousState: _cubit.state, route: Routes.registerScreen));
+        _cubit.emit(
+          NavigateTo(previousState: _cubit.state, route: Routes.registerScreen),
+        );
       }
       return;
     }
@@ -120,9 +124,13 @@ class SplashHandler {
       await startTheVideo();
       if (_cubit.isClosed) return;
       if (!isLoggedIn && failure is! AuthFailure) {
-        _cubit.emit(NavigateTo(previousState: _cubit.state, route: Routes.remindMeScreen));
+        _cubit.emit(
+          NavigateTo(previousState: _cubit.state, route: Routes.remindMeScreen),
+        );
       } else {
-        _cubit.emit(NavigateTo(previousState: _cubit.state, route: Routes.registerScreen));
+        _cubit.emit(
+          NavigateTo(previousState: _cubit.state, route: Routes.registerScreen),
+        );
       }
       return;
     }
@@ -146,9 +154,13 @@ class SplashHandler {
       await startTheVideo();
       if (_cubit.isClosed) return;
       if (!isLoggedIn && failure is! AuthFailure) {
-        _cubit.emit(NavigateTo(previousState: _cubit.state, route: Routes.remindMeScreen));
+        _cubit.emit(
+          NavigateTo(previousState: _cubit.state, route: Routes.remindMeScreen),
+        );
       } else {
-        _cubit.emit(NavigateTo(previousState: _cubit.state, route: Routes.registerScreen));
+        _cubit.emit(
+          NavigateTo(previousState: _cubit.state, route: Routes.registerScreen),
+        );
       }
       return;
     }

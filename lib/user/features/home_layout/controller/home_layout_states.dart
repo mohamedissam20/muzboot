@@ -3,14 +3,10 @@ import 'package:equatable/equatable.dart';
 import '../../../core/utils/app_constants.dart';
 
 class HomeLayoutStates extends Equatable {
-
   final LoadingState loadingState;
   final bool logOuting;
 
-  const HomeLayoutStates({
-    required this.loadingState,
-    required this.logOuting,
-  });
+  const HomeLayoutStates({required this.loadingState, required this.logOuting});
 
   factory HomeLayoutStates.initial() {
     return HomeLayoutStates(
@@ -19,10 +15,7 @@ class HomeLayoutStates extends Equatable {
     );
   }
 
-  HomeLayoutStates copyWith({
-    LoadingState? loadingState,
-    bool? logOuting,
-  }) {
+  HomeLayoutStates copyWith({LoadingState? loadingState, bool? logOuting}) {
     return HomeLayoutStates(
       loadingState: loadingState ?? this.loadingState,
       logOuting: logOuting ?? this.logOuting,
@@ -30,8 +23,5 @@ class HomeLayoutStates extends Equatable {
   }
 
   @override
-  List<Object?> get props => [
-    loadingState,
-    logOuting,
-  ];
+  List<Object?> get props => [loadingState, logOuting];
 }

@@ -6,6 +6,20 @@ import '../../../../features/authentication/check_email_and_send_verification/do
 import 'conditional_email_form_field_states.dart';
 import 'handlers/conditional_email_form_field_handler.dart';
 
+enum EmailExistenceCheckResult { exists, doesNotExist, invalid, failed }
+
+bool shouldNavigateToEmailVerification({
+  required EmailExistenceCheckResult checkResult,
+  required bool isEmailShouldBeExists,
+}) {
+  return switch (checkResult) {
+    EmailExistenceCheckResult.exists => isEmailShouldBeExists,
+    EmailExistenceCheckResult.doesNotExist => !isEmailShouldBeExists,
+    EmailExistenceCheckResult.invalid ||
+    EmailExistenceCheckResult.failed => false,
+  };
+}
+
 class ConditionalEmailFormFieldCubit
     extends Cubit<ConditionalEmailFormFieldStates> {
   final CheckEmailExistenceUseCase checkEmailExistenceUseCase;
@@ -45,9 +59,10 @@ class ConditionalEmailFormFieldCubit
 
   void onFieldChange() => conditionalEmailFormFieldHandler.onFieldChange();
 
-  void onSubmitInvalidForm() => conditionalEmailFormFieldHandler.onSubmitInvalidForm();
+  void onSubmitInvalidForm() =>
+      conditionalEmailFormFieldHandler.onSubmitInvalidForm();
 
-  Future<bool> isEmailExists({
+  Future<EmailExistenceCheckResult> isEmailExists({
     required VoidCallback startVerifying,
     required bool isEmailShouldBeExists,
   }) => conditionalEmailFormFieldHandler.isEmailExists(

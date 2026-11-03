@@ -85,7 +85,7 @@ class Routes {
   static bool
   _isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation =
       false;
-  static bool isGoingToGuestMode = false;
+  static bool isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations = false;
 
   static void resetTo(String location, {Object? extra, String? comingFrom}) {
     _isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation =
@@ -118,7 +118,7 @@ class Routes {
         authScreensWhichCanMoveFromItToRegisterScreen.contains(comingFrom) ||
         authScreensWhichCanMoveFromItToRegisterScreen.contains(goingTo);
 
-    return isGoingToGuestMode == false &&
+    return isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations == false &&
         !ifComingFromOrGoingToAuthScreens &&
         (goingTo == registerScreen || comingFrom == registerScreen) &&
         _isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation ==
@@ -184,12 +184,12 @@ class Routes {
   static bool _shouldResetNavigationFlags() =>
       _isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation ==
           true ||
-      isGoingToGuestMode == true;
+      isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations == true;
 
   static void _resetAnimationFlags() {
     _isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation =
         false;
-    isGoingToGuestMode = false;
+    isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations = false;
   }
 
   static void _resetFlagsAfterAnimation(

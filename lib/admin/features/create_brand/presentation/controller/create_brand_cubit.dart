@@ -238,14 +238,17 @@ class CreateBrandCubit extends Cubit<CreateBrandStates> {
   }
 
   Future<void> verifyEmail() async {
-    if (await brandEmailCubit.isEmailExists(
-      startVerifying: () =>
-          emit(state.copyWith(verifyingEmailState: VerifyingStates.verifying)),
-      isEmailShouldBeExists: false,
-    )) {
-      emit(state.copyWith(verifyingEmailState: VerifyingStates.notVerified));
-    } else {
+    final EmailExistenceCheckResult checkResult = await brandEmailCubit
+        .isEmailExists(
+          startVerifying: () => emit(
+            state.copyWith(verifyingEmailState: VerifyingStates.verifying),
+          ),
+          isEmailShouldBeExists: false,
+        );
+    if (checkResult == EmailExistenceCheckResult.doesNotExist) {
       emit(VerifyEmailState(previousState: state));
+    } else {
+      emit(state.copyWith(verifyingEmailState: VerifyingStates.notVerified));
     }
   }
 

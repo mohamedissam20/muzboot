@@ -23,10 +23,20 @@ class ContinueAsGuestButton extends StatelessWidget {
               child: ElevatedButton(
                 onPressed: startLoading
                     ? null
-                    : () {
-                  Routes.isGoingToGuestMode = true;
-                  context.go(Routes.homeScreen);
-                },
+                    : () async {
+                        AppConstants.appCubit.clearAppData();
+                        await AppConstants.cacheHelper.removeData(
+                          key: AppConstants.cacheHelper.isLoggedIn,
+                        );
+                        await AppConstants.secureStorageHelper.removeData(
+                          key: AppConstants
+                              .secureStorageHelper
+                              .refreshTokenEndPoint,
+                        );
+                        Routes.isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations = true;
+                        if (!context.mounted) return;
+                        context.go(Routes.homeScreen);
+                      },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: ColorManager.themeSameColor(
                     context: context,
