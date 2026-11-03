@@ -13,6 +13,7 @@ import 'package:shopping/user/features/authentication/register/domain/entities/l
 import 'package:shopping/user/features/authentication/register/domain/use_cases/login_with_email_and_password_use_case.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/login_without_document_use_case.dart';
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
+import 'remember_me_persistence.dart';
 import '../register_cubit.dart';
 import '../register_states.dart';
 
@@ -88,21 +89,21 @@ class LoginHandler {
               ),
             );
 
-            if (_cubit.state.remindMe) {
-              await AppConstants.secureStorageHelper.saveData(
-                key: AppConstants.secureStorageHelper.refreshTokenEndPoint,
-                value: loginOrSignUpResultEntity.refreshToken,
-              );
-            } else {
-              await AppConstants.secureStorageHelper.removeData(
-                key: AppConstants.secureStorageHelper.refreshTokenEndPoint,
+            final bool rememberMe = _cubit.state.remindMe;
+            final persistenceResult = await persistRememberMePreference(
+              rememberMe: rememberMe,
+              refreshToken: loginOrSignUpResultEntity.refreshToken,
+              secureStorageHelper: AppConstants.secureStorageHelper,
+              cacheHelper: AppConstants.cacheHelper,
+            );
+            if (persistenceResult.failures.isNotEmpty) {
+              showToast(
+                text: rememberMe
+                    ? 'Login succeeded, but automatic login could not be fully saved. You can still use the app.'
+                    : 'Login succeeded, but saved-account cleanup did not fully complete.',
+                state: ToastStates.warning,
               );
             }
-
-            await AppConstants.cacheHelper.saveData(
-              key: AppConstants.cacheHelper.isLoggedIn,
-              value: true,
-            );
             if (_cubit.isClosed) return;
             return _cubit.emit(
               NavigateToHomeScreen(
@@ -152,13 +153,14 @@ class LoginHandler {
         }
       },
       (UserEntity user) async {
-        final Either<Failure, List<ProductAddressHeadersEntity>> getLikesResult =
-            await _getLikes(loginOrSignUpResultEntity: loginOrSignUpResultEntity);
+        final Either<Failure, List<ProductAddressHeadersEntity>>
+        getLikesResult = await _getLikes(
+          loginOrSignUpResultEntity: loginOrSignUpResultEntity,
+        );
         return await getLikesResult.fold(
           (Failure failure) => Left(failure),
-          (List<ProductAddressHeadersEntity> likes) => Right(
-            UserDataEntity(userEntity: user, likes: likes),
-          ),
+          (List<ProductAddressHeadersEntity> likes) =>
+              Right(UserDataEntity(userEntity: user, likes: likes)),
         );
       },
     );
@@ -177,12 +179,11 @@ class LoginHandler {
           cancelToken: getLikesCancelToken!,
         );
 
-    return await getLikesResult.fold(
-      (Failure failure) => Left(failure),
-      (List<ProductAddressHeadersEntity> likes) async {
-        return Right(likes);
-      },
-    );
+    return await getLikesResult.fold((Failure failure) => Left(failure), (
+      List<ProductAddressHeadersEntity> likes,
+    ) async {
+      return Right(likes);
+    });
   }
 
   void dispose() {

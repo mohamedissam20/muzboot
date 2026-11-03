@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
+import 'package:shopping/user/core/services/local/cache_helper.dart';
+import 'package:shopping/user/core/services/local/secure_storage_helper.dart';
 
 import '../../../../core/features/refresh_token/domain/use_case/refresh_token_use_case.dart';
 import '../../../../core/features/user_data/domain/use_cases/get_likes_use_case.dart';
@@ -20,12 +21,16 @@ class RemindMeCubit extends Cubit<RemindMeStates> {
     required this.refreshTokenUseCase,
     required this.getUserUseCase,
     required this.getLikesUseCase,
+    CacheHelper? cacheHelper,
+    SecureStorageHelper? secureStorageHelper,
   }) : super(RemindMeStates.initial()) {
     remindMeHandler = RemindMeHandler(
       this,
       refreshTokenUseCase: refreshTokenUseCase,
       getUserUseCase: getUserUseCase,
       getLikesUseCase: getLikesUseCase,
+      cacheHelper: cacheHelper,
+      secureStorageHelper: secureStorageHelper,
     );
   }
 
@@ -45,10 +50,11 @@ class RemindMeCubit extends Cubit<RemindMeStates> {
   String? image;
   GlobalKey<FormState> key = GlobalKey<FormState>();
 
-  Failure? failure;
-
   UserDataEntity? navigationUserDataEntity;
 
   Future<void> getUserData({required UserDataEntity? userData}) =>
       remindMeHandler.getUserData(userData: userData);
+
+  Future<RemoveSavedAccountResult> removeSavedAccount() =>
+      remindMeHandler.removeSavedAccount();
 }
