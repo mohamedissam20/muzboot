@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../utils/color_manager.dart';
 import '../utils/text_styles.dart';
-import '../utils/app_constants.dart';
 
 class SharedFieldComponents {
   static TextAlignVertical textAlignVertical = TextAlignVertical.center;
@@ -32,9 +31,9 @@ class SharedFieldComponents {
       borderRadius: borderRadius,
       borderSide: BorderSide(
         color: isValidField
-            ? ColorManager.themeReverseColor(context: context).withValues(alpha: 0.1)
-            : ColorManager.error(context: context).withValues(alpha: 0.5),
-        width: 1,
+            ? Theme.of(context).colorScheme.outlineVariant
+            : ColorManager.error(context: context).withValues(alpha: 0.75),
+        width: isValidField ? 1 : 1.2,
       ),
     );
   }
@@ -62,22 +61,19 @@ class SharedFieldComponents {
     return OutlineInputBorder(
       borderRadius: borderRadius,
       borderSide: BorderSide(
-        color: ColorManager.themeReverseColor(
-          context: context,
-        ).withValues(alpha: 0.05),
+        color: Theme.of(context).colorScheme.outlineVariant,
       ),
     );
   }
 
-  static BorderRadius borderRadius = BorderRadius.circular(16.r);
+  static BorderRadius get borderRadius => BorderRadius.circular(16.r);
 
   static Color formFieldFillColor({
     required bool isEnabled,
     required BuildContext context,
   }) {
-    return isEnabled
-        ? ColorManager.appMainColorReverse(context: context).withValues(alpha: 0.4)
-        : ColorManager.grey(context: context).withValues(alpha: 0.1);
+    final colors = Theme.of(context).colorScheme;
+    return isEnabled ? colors.surfaceContainerLow : colors.surfaceContainer;
   }
 
   static InputDecoration decoration({
@@ -91,9 +87,9 @@ class SharedFieldComponents {
     Widget? suffixIcon,
     Widget? suffix,
     Widget? counter,
-    bool isDense = true,
+    bool isDense = false,
     bool filled = true,
-    bool isCollapsed = true,
+    bool isCollapsed = false,
     String counterText = "",
     BoxConstraints? prefixIconConstraints,
     BoxConstraints? suffixIconConstraints,
@@ -102,7 +98,7 @@ class SharedFieldComponents {
       isDense: isDense,
       filled: filled,
       isCollapsed: isCollapsed,
-      contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+      contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 17.h),
       fillColor: formFieldFillColor(isEnabled: isEnabled, context: context),
       enabledBorder: enableBorder(context: context, isValidField: isValidField),
       focusedBorder: focusedBorder(
@@ -114,17 +110,17 @@ class SharedFieldComponents {
       prefixIconConstraints:
           prefixIconConstraints ??
           BoxConstraints(
-            minHeight: AppConstants.formFieldsAndButtonsHeight,
+            minHeight: 52.h,
             minWidth: 44.r,
-            maxHeight: AppConstants.formFieldsAndButtonsHeight,
+            maxHeight: 52.h,
             maxWidth: 44.r,
           ),
       suffixIconConstraints:
           suffixIconConstraints ??
           BoxConstraints(
-            minHeight: AppConstants.formFieldsAndButtonsHeight,
+            minHeight: 52.h,
             minWidth: 44.r,
-            maxHeight: AppConstants.formFieldsAndButtonsHeight,
+            maxHeight: 52.h,
             maxWidth: 44.r,
           ),
       prefixIcon: prefixIcon,
@@ -138,17 +134,17 @@ class SharedFieldComponents {
       labelText: labelText,
       labelStyle: TextStyles.font14Regular(context: context).copyWith(
         color: isValidField
-            ? ColorManager.themeReverseColor(context: context).withValues(alpha: 0.6)
+            ? ColorManager.themeReverseColor(
+                context: context,
+              ).withValues(alpha: 0.6)
             : ColorManager.error(context: context),
       ),
       hintText: hintText,
       hintStyle:
           hintStyle ??
-          TextStyles.font14Regular(context: context).copyWith(
-            color: ColorManager.themeReverseColor(
-              context: context,
-            ).withValues(alpha: 0.4),
-          ),
+          TextStyles.font14Regular(
+            context: context,
+          ).copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
       suffix: suffix,
       counter: counter,
       counterText: counter == null ? counterText : null,

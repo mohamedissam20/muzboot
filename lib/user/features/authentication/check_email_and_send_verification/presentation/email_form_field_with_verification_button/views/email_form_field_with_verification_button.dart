@@ -86,8 +86,10 @@ class EmailFormFieldWithVerificationButton extends StatelessWidget {
                                         isEnabled:
                                             state.emailVerificationStatus !=
                                                 EmailVerificationStatus
-                                                    .verifying && !isStartLoadingPage,
-                                        isEmailMustBeExists: isEmailMustBeExists,
+                                                    .verifying &&
+                                            !isStartLoadingPage,
+                                        isEmailMustBeExists:
+                                            isEmailMustBeExists,
                                       ),
                                     ],
                                   ),
@@ -122,7 +124,7 @@ class EmailFormFieldWithVerificationButton extends StatelessWidget {
                                             "next",
                                           EmailVerificationStatus.notVerified =>
                                             state.disableEmailVerificationButton
-                                                ? "enter right email format"
+                                                ? 'Enter a valid email address'
                                                 : "verify",
                                           EmailVerificationStatus.verifying =>
                                             "Verifying...",

@@ -20,7 +20,7 @@ import 'package:shopping/user/features/authentication/register/data/data_source/
 import 'package:shopping/user/features/authentication/register/data/repository_implementation/login_with_email_and_password_repo_implementation.dart';
 import 'package:shopping/user/features/authentication/register/domain/repository_abstraction/login_with_email_and_password_repo_abstraction.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/login_with_email_and_password_use_case.dart';
-import 'package:shopping/user/features/authentication/register/domain/use_cases/login_without_document_use_case.dart';
+import 'package:shopping/user/features/authentication/register/domain/use_cases/cleanup_orphaned_auth_account_use_case.dart';
 import 'package:shopping/user/core/features/refresh_token/domain/use_case/refresh_token_use_case.dart';
 import 'package:shopping/user/core/services/remote/content_type_interceptor.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
@@ -229,8 +229,8 @@ Future<void> init() async {
     ),
   );
 
-  sl.registerLazySingleton<LoginWithoutDocumentUseCase>(
-    () => LoginWithoutDocumentUseCase(
+  sl.registerLazySingleton<CleanupOrphanedAuthAccountUseCase>(
+    () => CleanupOrphanedAuthAccountUseCase(
       repoAbstraction: sl<LoginWithEmailAndPasswordRepoAbstraction>(),
     ),
   );
@@ -557,7 +557,8 @@ Future<void> init() async {
       loginWithEmailAndPasswordUseCase: sl<LoginWithEmailAndPasswordUseCase>(),
       getUserUseCase: sl<GetUserUseCase>(),
       getLikesUseCase: sl<GetLikesUseCase>(),
-      loginWithoutDocumentUseCase: sl<LoginWithoutDocumentUseCase>(),
+      cleanupOrphanedAuthAccountUseCase:
+          sl<CleanupOrphanedAuthAccountUseCase>(),
     ),
   );
 

@@ -8,8 +8,6 @@ import 'package:go_router/go_router.dart';
 import '../../../../../../core/router/routes.dart';
 import '../../../../../../core/text_form_fields/email/email_form_field.dart';
 import '../../../../../../core/text_form_fields/password/password_form_field.dart';
-import '../../../../../../core/utils/color_manager.dart';
-import '../../../../../../core/utils/text_styles.dart';
 
 class LoginForm extends StatelessWidget {
   const LoginForm({super.key});
@@ -105,11 +103,10 @@ class RemindMe extends StatelessWidget {
                 final bool remindMe = remindMeModel.$1;
                 final bool startLoading = remindMeModel.$2;
                 return SizedBox(
-                  height: 20.r,
-                  width: 20.r,
+                  height: 24.r,
+                  width: 24.r,
                   child: Checkbox(
                     value: remindMe,
-                    activeColor: Colors.blue,
                     onChanged: startLoading
                         ? null
                         : (value) {
@@ -119,8 +116,13 @@ class RemindMe extends StatelessWidget {
                 );
               },
         ),
-        SizedBox(width: 5.w),
-        Text("Remember Me", style: TextStyles.font15Regular(context: context)),
+        SizedBox(width: 7.w),
+        Text(
+          'Remember me',
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
       ],
     );
   }
@@ -134,20 +136,18 @@ class ForgetPassword extends StatelessWidget {
     return BlocSelector<RegisterCubit, RegisterStates, bool>(
       selector: (RegisterStates state) => state.startLoading,
       builder: (_, startLoading) {
-        return GestureDetector(
-          onTap: startLoading
+        return TextButton(
+          onPressed: startLoading
               ? null
               : () {
                   context.push(Routes.forgetPasswordScreen);
                 },
-          child: Text(
-            "Forgot Password ?",
-            style: TextStyles.font15Regular(context: context).copyWith(
-              color: startLoading
-                  ? ColorManager.grey(context: context)
-                  : ColorManager.appMainColor(context: context),
-            ),
+          style: TextButton.styleFrom(
+            padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 8.h),
+            minimumSize: Size.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
+          child: const Text('Forgot password?'),
         );
       },
     );

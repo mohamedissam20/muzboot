@@ -1,67 +1,136 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:shopping/user/core/components/start_slide_fade_animation_component.dart';
 import 'package:shopping/user/features/authentication/register/presentation/controller/register_cubit.dart';
-
-import '../../../../../../core/utils/color_manager.dart';
-import '../../../../../../core/utils/text_styles.dart';
-import '../../controller/register_states.dart';
+import 'package:shopping/user/features/authentication/register/presentation/controller/register_states.dart';
 
 class LoginAndSignupTapBar extends StatelessWidget {
   const LoginAndSignupTapBar({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final RegisterCubit cubit = context.read<RegisterCubit>();
-    return BlocSelector<RegisterCubit, RegisterStates, bool>(
-      selector: (RegisterStates state) => state.startLoading,
-      builder: (BuildContext tabsContext, bool isLoading) => StartSlideFadeAnimationComponent(
-        widgetIndexInAllAnimatedComponents: 3,
-        slideVertically: false,
-        startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically: true,
-        performTheAnimation: cubit.performTheAnimation,
-        child: AbsorbPointer(
-          absorbing: isLoading,
-          child: TabBar(
-            onTap: isLoading
-                ? null
-                : (int selectedIndex) {
-              cubit.tapsToggle(selectedIndex: selectedIndex);
-            },
-            indicatorColor: ColorManager.appMainColor(context: tabsContext),
-            indicatorWeight: .1,
-            indicatorSize: TabBarIndicatorSize.tab,
-            tabs: [
-              Tab(
-                icon: Row(
-                  mainAxisSize: MainAxisSize.min,
+    final cubit = context.read<RegisterCubit>();
+    final colors = Theme.of(context).colorScheme;
+
+    return BlocSelector<
+      RegisterCubit,
+      RegisterStates,
+      (int selectedIndex, bool isLoading)
+    >(
+      selector: (state) => (state.selectedIndex, state.startLoading),
+      builder: (context, state) {
+        return Semantics(
+          label: 'Authentication method',
+          child: Container(
+            padding: EdgeInsets.all(4.r),
+            decoration: BoxDecoration(
+              color: colors.surfaceContainerHigh.withValues(alpha: 0.72),
+              borderRadius: BorderRadius.circular(18.r),
+              border: Border.all(color: colors.outlineVariant),
+            ),
+            child: Row(
+              children: [
+                _TabOption(
+                  label: 'Sign in',
+                  icon: Icons.login_rounded,
+                  selected: state.$1 == 0,
+                  enabled: !state.$2,
+                  onTap: () => cubit.tapsToggle(selectedIndex: 0),
+                ),
+                _TabOption(
+                  label: 'Create account',
+                  icon: Icons.person_add_alt_1_rounded,
+                  selected: state.$1 == 1,
+                  enabled: !state.$2,
+                  onTap: () => cubit.tapsToggle(selectedIndex: 1),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _TabOption extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final bool enabled;
+  final VoidCallback onTap;
+
+  const _TabOption({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.enabled,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Expanded(
+      child: Semantics(
+        button: true,
+        selected: selected,
+        enabled: enabled,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          decoration: BoxDecoration(
+            color: selected
+                ? colors.surfaceContainerLowest
+                : Colors.transparent,
+            borderRadius: BorderRadius.circular(14.r),
+            boxShadow: selected
+                ? [
+                    BoxShadow(
+                      color: colors.shadow.withValues(alpha: 0.08),
+                      blurRadius: 10.r,
+                      offset: Offset(0, 3.r),
+                    ),
+                  ]
+                : null,
+          ),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: enabled ? onTap : null,
+              borderRadius: BorderRadius.circular(14.r),
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 13.h, horizontal: 8.w),
+                child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(
-                      Icons.login,
-                      color: ColorManager.themeReverseColor(context: tabsContext),
-                      size: 24.r,
+                      icon,
+                      size: 18.r,
+                      color: selected
+                          ? colors.primary
+                          : colors.onSurfaceVariant,
                     ),
-                    Text(" Login", style: TextStyles.font20Medium(context: tabsContext)),
+                    SizedBox(width: 7.w),
+                    Flexible(
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          color: selected
+                              ? colors.onSurface
+                              : colors.onSurfaceVariant,
+                          fontWeight: selected
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
-              Tab(
-                icon: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.person_add_alt_1,
-                      color: ColorManager.themeReverseColor(context: tabsContext),
-                      size: 24.r,
-                    ),
-                    Text(" Sign up", style: TextStyles.font20Medium(context: tabsContext)),
-                  ],
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),

@@ -106,6 +106,82 @@ void main() {
     );
   });
 
+  test(
+    'image cleanup lists the user image folder through Storage API',
+    () async {
+      adapter.responseForRequest = [
+        {'name': 'avatar.png', 'id': 'image-1'},
+      ];
+      final dataSource =
+          LoginWithEmailAndPasswordRemoteDataSourceImplementation(
+            dioHelper: dioHelper,
+          );
+
+      final result = await dataSource.listImageFolderContents(
+        folderPath: 'users_images/user-1/profile_picture',
+        limit: 100,
+        offset: 0,
+        cancelToken: CancelToken(),
+      );
+
+      expect(result.isRight(), isTrue);
+      expect(
+        adapter.requests.single.uri.path,
+        contains('/storage/v1/object/list/'),
+      );
+      expect(adapter.requests.single.method, 'POST');
+      expect(adapter.requests.single.data, {
+        'prefix': 'users_images/user-1/profile_picture',
+        'limit': 100,
+        'offset': 0,
+      });
+      expect(adapter.requests.single.headers['Authorization'], isNotNull);
+    },
+  );
+
+  test('image cleanup deletes an exact object path', () async {
+    final dataSource = LoginWithEmailAndPasswordRemoteDataSourceImplementation(
+      dioHelper: dioHelper,
+    );
+
+    final result = await dataSource.deleteImage(
+      fullPath: 'users_images/user-1/profile_picture/avatar.png',
+      cancelToken: CancelToken(),
+    );
+
+    expect(result.isRight(), isTrue);
+    expect(adapter.requests.single.method, 'DELETE');
+    expect(
+      adapter.requests.single.uri.path,
+      endsWith('/users_images/user-1/profile_picture/avatar.png'),
+    );
+    expect(adapter.requests.single.headers['Authorization'], isNotNull);
+  });
+
+  test(
+    'Storage listing server failures are returned to the cleanup flow',
+    () async {
+      adapter.statusForRequest = 503;
+      adapter.responseForRequest = {
+        'statusCode': '503',
+        'error': 'storage unavailable',
+      };
+      final dataSource =
+          LoginWithEmailAndPasswordRemoteDataSourceImplementation(
+            dioHelper: dioHelper,
+          );
+
+      final result = await dataSource.listImageFolderContents(
+        folderPath: 'users_images/user-1/profile_picture',
+        limit: 100,
+        offset: 0,
+        cancelToken: CancelToken(),
+      );
+
+      expect(result.isLeft(), isTrue);
+    },
+  );
+
   test('password reset sends only the email and reset request type', () async {
     final dataSource =
         EmailCheckAndSendVerificationRemoteDataSourceImplementation(

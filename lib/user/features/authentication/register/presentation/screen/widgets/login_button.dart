@@ -12,18 +12,22 @@ class LoginButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final RegisterCubit cubit = context.read<RegisterCubit>();
-    return BlocSelector<RegisterCubit,RegisterStates,bool>(
-      selector: (RegisterStates state)=> state.startLoading,
+    return BlocSelector<RegisterCubit, RegisterStates, bool>(
+      selector: (RegisterStates state) => state.startLoading,
       builder: (_, bool startLoading) {
         return StartSlideFadeAnimationComponent(
           widgetIndexInAllAnimatedComponents: 6,
           slideVertically: true,
-          startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically: true,
+          startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
+              true,
           performTheAnimation: cubit.performTheAnimation,
-          isLastComponent: (bool newPerformTheAnimationValue)=> cubit.performTheAnimation = newPerformTheAnimationValue,
-          child: SharedButton(text: "Login", func: startLoading ? null : cubit.login),
+          child: SharedButton(
+            text: 'Sign in',
+            icon: Icons.arrow_forward_rounded,
+            func: startLoading ? null : cubit.login,
+          ),
         );
-      }
+      },
     );
   }
 }

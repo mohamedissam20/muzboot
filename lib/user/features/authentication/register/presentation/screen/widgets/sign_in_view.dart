@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/user/features/authentication/register/presentation/controller/register_cubit.dart';
 import 'package:shopping/user/features/authentication/register/presentation/controller/register_states.dart';
-import 'package:shopping/user/features/authentication/register/presentation/screen/widgets/title_and_body.dart';
 
 import 'login_button.dart';
 import 'login_form.dart';
@@ -17,10 +16,8 @@ class SignInView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const TitleAndBody(titleText: "Welcome back", bodyText: "Login to your account to continue shopping"),
-        separator(),
         const LoginForm(),
-        separator(),
+        SizedBox(height: 18.h),
         BlocSelector<RegisterCubit, RegisterStates, bool>(
           selector: (RegisterStates state) => state.startLoading,
           builder: (_, bool startLoading) {
@@ -32,7 +29,18 @@ class SignInView extends StatelessWidget {
                   child: ScaleTransition(scale: animation, child: child),
                 );
               },
-              child: startLoading ? const SizedBox(key: ValueKey('loading'), child: CircularProgressIndicator()) : const SizedBox(key: ValueKey('button'), child: LoginButton()),
+              child: startLoading
+                  ? SizedBox(
+                      key: const ValueKey('loading'),
+                      height: 54.h,
+                      child: const Center(
+                        child: CircularProgressIndicator(strokeWidth: 2.5),
+                      ),
+                    )
+                  : const SizedBox(
+                      key: ValueKey('button'),
+                      child: LoginButton(),
+                    ),
             );
           },
         ),

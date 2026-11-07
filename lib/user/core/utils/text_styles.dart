@@ -5,9 +5,7 @@ import 'fonts_weight_helper.dart';
 
 class TextStyles {
   static Color _getColor(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.light
-      ? Colors.black
-      : Colors.white;
+      Theme.of(context).colorScheme.onSurface;
 
   static TextStyle _base({
     required double size,
