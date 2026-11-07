@@ -68,8 +68,6 @@ class RegisterScreen extends StatelessWidget {
             top: false,
             child: LayoutBuilder(
               builder: (context, constraints) => SingleChildScrollView(
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
                 padding: EdgeInsetsDirectional.fromSTEB(20.w, 12.h, 20.w, 32.h),
                 child: Center(
                   child: ConstrainedBox(

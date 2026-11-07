@@ -269,10 +269,10 @@ void main() {
       await tester.pump();
 
       expect(find.text('storage unavailable'), findsOneWidget);
-      expect(find.byTooltip('Try again'), findsOneWidget);
+      expect(find.text('Try again'), findsOneWidget);
       expect(storage.readCount, 1);
 
-      await tester.tap(find.byTooltip('Try again'));
+      await tester.tap(find.text('Try again'));
       await tester.pump();
       expect(storage.readCount, 2);
 

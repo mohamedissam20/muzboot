@@ -2,7 +2,6 @@ import 'package:equatable/equatable.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
 
 class RegisterStates extends Equatable {
-
   final bool startLoading;
   final int selectedIndex;
   final bool remindMe;
@@ -25,7 +24,7 @@ class RegisterStates extends Equatable {
     bool? startLoading,
     int? selectedIndex,
     bool? remindMe,
-  }){
+  }) {
     return RegisterStates(
       startLoading: startLoading ?? this.startLoading,
       selectedIndex: selectedIndex ?? this.selectedIndex,
@@ -34,18 +33,21 @@ class RegisterStates extends Equatable {
   }
 
   @override
-  List<Object?> get props => [
-    startLoading,
-    selectedIndex,
-    remindMe,
-  ];
+  List<Object?> get props => [startLoading, selectedIndex, remindMe];
 }
 
 class NavigateToHomeScreen extends RegisterStates {
   final UserDataEntity userDataEntity;
-  NavigateToHomeScreen({required RegisterStates previousState,required this.userDataEntity}) : super(
-    startLoading: previousState.startLoading,
-    selectedIndex: previousState.selectedIndex,
-    remindMe: previousState.remindMe,
-  );
+
+  NavigateToHomeScreen({
+    required RegisterStates previousState,
+    required this.userDataEntity,
+  }) : super(
+         startLoading: previousState.startLoading,
+         selectedIndex: previousState.selectedIndex,
+         remindMe: previousState.remindMe,
+       );
+
+  @override
+  List<Object?> get props => [...super.props, userDataEntity];
 }

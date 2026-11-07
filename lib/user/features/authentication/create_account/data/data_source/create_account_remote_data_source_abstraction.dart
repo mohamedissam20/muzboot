@@ -17,4 +17,9 @@ abstract class CreateAccountRemoteDataSourceAbstraction {
     required Map<String, dynamic> data,
     required CancelToken cancelToken,
   });
+
+  Future<Either<Failure, Response>> deleteAuthAccount({
+    required String accessToken,
+    required CancelToken cancelToken,
+  });
 }

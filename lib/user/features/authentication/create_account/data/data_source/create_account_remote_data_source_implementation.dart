@@ -52,4 +52,18 @@ class CreateAccountRemoteDataSourceImplementation
       cancelToken: cancelToken,
     );
   }
+
+  @override
+  Future<Either<Failure, Response>> deleteAuthAccount({
+    required String accessToken,
+    required CancelToken cancelToken,
+  }) async {
+    return dioHelper.post(
+      url: 'https://identitytoolkit.googleapis.com/v1/accounts:delete',
+      data: {'idToken': accessToken},
+      queryParameters: {'key': SecureApiKeys.wepApiKey},
+      accessToken: NoAccessToken(),
+      cancelToken: cancelToken,
+    );
+  }
 }

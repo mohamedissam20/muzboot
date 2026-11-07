@@ -16,11 +16,13 @@ class LoginForm extends StatelessWidget {
   Widget build(BuildContext context) {
     final RegisterCubit cubit = context.read<RegisterCubit>();
     Widget itemBuilder({
+      required String animationKey,
       required Widget child,
       required bool
       startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically,
     }) {
       return StartSlideFadeAnimationComponent(
+        key: ValueKey('$animationKey-${cubit.state.selectedIndex}'),
         widgetIndexInAllAnimatedComponents: 5,
         slideVertically: false,
         startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
@@ -37,6 +39,7 @@ class LoginForm extends StatelessWidget {
         return Column(
           children: [
             itemBuilder(
+              animationKey: 'signin-email',
               child: EmailFormField(
                 cubit: cubit.emailFormFieldCubit,
                 isEnabled: !startLoading,
@@ -47,6 +50,7 @@ class LoginForm extends StatelessWidget {
             ),
             separatorBuilder(),
             itemBuilder(
+              animationKey: 'signin-password',
               child: PasswordFormField(
                 cubit: cubit.passwordFormFieldCubit,
                 isEnabled: !startLoading,
@@ -58,6 +62,7 @@ class LoginForm extends StatelessWidget {
             ),
             separatorBuilder(),
             itemBuilder(
+              animationKey: 'signin-options',
               child: const RemindMeAndForgetPassword(),
               startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
                   true,

@@ -16,6 +16,7 @@ class LoginButton extends StatelessWidget {
       selector: (RegisterStates state) => state.startLoading,
       builder: (_, bool startLoading) {
         return StartSlideFadeAnimationComponent(
+          key: ValueKey('signin-button-${cubit.state.selectedIndex}'),
           widgetIndexInAllAnimatedComponents: 6,
           slideVertically: true,
           startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:

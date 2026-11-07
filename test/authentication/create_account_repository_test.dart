@@ -4,6 +4,7 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shopping/user/core/failures/failure.dart';
+import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_entity.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/firebase_helpers.dart';
@@ -19,7 +20,7 @@ void main() {
 
   setUp(() {
     remote = _RecordingCreateAccountRemoteDataSource();
-    sharedRepository = _RecordingSharedRepository();
+    sharedRepository = _RecordingSharedRepository(events: remote.events);
     repository = CreateAccountRepoImplementation(
       remoteDataSourceAbstraction: remote,
       sharedRepositoryImplementationMethods: sharedRepository,
@@ -74,6 +75,7 @@ void main() {
         '${ServerEndPoints.userImageFolder}/avatar image.png',
       );
       expect(sharedRepository.uploadedPath, isNot(contains(r'C:\fake')));
+      expect(sharedRepository.uploadedAccessToken, 'auth-access-token');
     },
   );
 
@@ -91,6 +93,94 @@ void main() {
 
       expect(result.isLeft(), isTrue);
       expect(remote.documentData, isNull);
+    },
+  );
+
+  test('rolls back Firebase auth if the avatar upload fails', () async {
+    final uploadFailure = UnknownFailure(message: 'upload failed');
+    sharedRepository.uploadFailure = uploadFailure;
+
+    final result = await repository.createAccount(
+      user: _user(),
+      password: 'local-test-password',
+      image: File(r'C:\fake\avatar.png'),
+      cancelToken: CancelToken(),
+    );
+
+    expect(result.isLeft(), isTrue);
+    expect(sharedRepository.deletedPath, sharedRepository.uploadedPath);
+    expect(remote.accountDeleted, isTrue);
+    expect(remote.events, ['upload', 'delete-image', 'delete-auth']);
+    expect(remote.documentData, isNull);
+  });
+
+  test(
+    'deletes avatar before Firebase auth if profile creation fails',
+    () async {
+      remote.documentFailure = UnknownFailure(message: 'Firestore failed');
+
+      final result = await repository.createAccount(
+        user: _user(),
+        password: 'local-test-password',
+        image: File(r'C:\fake\avatar.png'),
+        cancelToken: CancelToken(),
+      );
+
+      expect(result.isLeft(), isTrue);
+      expect(remote.events, [
+        'upload',
+        'write-document',
+        'delete-image',
+        'delete-auth',
+      ]);
+      expect(remote.accountDeleted, isTrue);
+    },
+  );
+
+  test('keeps Firebase auth if avatar cleanup fails', () async {
+    remote.documentFailure = UnknownFailure(message: 'Firestore failed');
+    sharedRepository.deleteFailure = UnknownFailure(
+      message: 'Storage cleanup failed',
+    );
+
+    final result = await repository.createAccount(
+      user: _user(),
+      password: 'local-test-password',
+      image: File(r'C:\fake\avatar.png'),
+      cancelToken: CancelToken(),
+    );
+
+    expect(result.isLeft(), isTrue);
+    expect(remote.accountDeleted, isFalse);
+    expect(remote.events, ['upload', 'write-document', 'delete-image']);
+    expect(
+      result
+          .swap()
+          .getOrElse(() => throw StateError('expected failure'))
+          .message,
+      contains('Automatic account cleanup did not finish'),
+    );
+  });
+
+  test(
+    'reports malformed Firebase signup responses as typed failures',
+    () async {
+      remote.authResponse = {'localId': 'user-without-tokens'};
+
+      final result = await repository.createAccount(
+        user: _user(),
+        password: 'local-test-password',
+        image: null,
+        cancelToken: CancelToken(),
+      );
+
+      expect(result.isLeft(), isTrue);
+      expect(
+        result.swap().getOrElse(() => throw StateError('expected failure')),
+        isA<InvalidResponseFailure>(),
+      );
+      expect(remote.documentData, isNull);
+      expect(remote.accountDeleted, isFalse);
     },
   );
 }
@@ -118,11 +208,16 @@ Response _response(Object? data) => Response<dynamic>(
 
 class _RecordingCreateAccountRemoteDataSource
     implements CreateAccountRemoteDataSourceAbstraction {
+  final events = <String>[];
   Map<String, dynamic>? authData;
   Map<String, dynamic>? documentData;
+  Map<String, dynamic>? authResponse;
   String? documentUserId;
   String? documentAccessToken;
   Failure? authFailure;
+  Failure? documentFailure;
+  Failure? authDeleteFailure;
+  bool accountDeleted = false;
 
   @override
   Future<Either<Failure, Response>> createAccount({
@@ -134,11 +229,14 @@ class _RecordingCreateAccountRemoteDataSource
     final failure = authFailure;
     if (failure != null) return Left(failure);
     return Right(
-      _response({
-        'idToken': 'auth-access-token',
-        'refreshToken': 'auth-refresh-token',
-        'localId': 'created-user-id',
-      }),
+      _response(
+        authResponse ??
+            {
+              'idToken': 'auth-access-token',
+              'refreshToken': 'auth-refresh-token',
+              'localId': 'created-user-id',
+            },
+      ),
     );
   }
 
@@ -149,30 +247,65 @@ class _RecordingCreateAccountRemoteDataSource
     required Map<String, dynamic> data,
     required CancelToken cancelToken,
   }) async {
+    events.add('write-document');
     documentAccessToken = accessToken;
     documentUserId = userId;
     documentData = data;
+    final failure = documentFailure;
+    if (failure != null) return Left(failure);
+    return Right(_response(<String, Object?>{}));
+  }
+
+  @override
+  Future<Either<Failure, Response>> deleteAuthAccount({
+    required String accessToken,
+    required CancelToken cancelToken,
+  }) async {
+    events.add('delete-auth');
+    if (authDeleteFailure != null) return Left(authDeleteFailure!);
+    accountDeleted = true;
     return Right(_response(<String, Object?>{}));
   }
 }
 
 class _RecordingSharedRepository extends SharedRepositoryImplementationMethods {
-  _RecordingSharedRepository()
+  _RecordingSharedRepository({required this.events})
     : super(
         firebaseSharedHelper: FirebaseSharedHelper(
           dioHelper: DioHelper(dio: Dio()),
         ),
       );
 
+  final List<String> events;
   String? uploadedPath;
+  String? uploadedAccessToken;
+  String? deletedPath;
+  Failure? uploadFailure;
+  Failure? deleteFailure;
 
   @override
   Future<Either<Failure, String>> uploadImage({
     required String fullPath,
     required File image,
     required CancelToken cancelToken,
+    required String accessToken,
   }) async {
+    events.add('upload');
     uploadedPath = fullPath;
+    uploadedAccessToken = accessToken;
+    if (uploadFailure != null) return Left(uploadFailure!);
     return const Right('https://images.example.test/avatar.png');
+  }
+
+  @override
+  Future<Either<Failure, Unit>> deleteImage({
+    required String fullPath,
+    required String accessToken,
+    required CancelToken cancelToken,
+  }) async {
+    events.add('delete-image');
+    deletedPath = fullPath;
+    if (deleteFailure != null) return Left(deleteFailure!);
+    return const Right(unit);
   }
 }

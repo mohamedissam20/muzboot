@@ -12,13 +12,15 @@ class SignupFieldAndButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final RegisterCubit cubit = context.read<RegisterCubit>();
-    return BlocSelector<RegisterCubit,RegisterStates,bool>(
+    return BlocSelector<RegisterCubit, RegisterStates, bool>(
       selector: (RegisterStates state) => state.startLoading,
       builder: (_, bool startLoading) {
         return StartSlideFadeAnimationComponent(
+          key: ValueKey('signup-email-${cubit.state.selectedIndex}'),
           widgetIndexInAllAnimatedComponents: 5,
           slideVertically: false,
-          startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically: true,
+          startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
+              true,
           performTheAnimation: cubit.performTheAnimation,
           child: EmailFormFieldWithVerificationButton(
             cubit: cubit.emailFormFieldWithVerificationButtonCubit,
@@ -26,7 +28,7 @@ class SignupFieldAndButton extends StatelessWidget {
             isStartLoadingPage: startLoading,
           ),
         );
-      }
+      },
     );
   }
 }

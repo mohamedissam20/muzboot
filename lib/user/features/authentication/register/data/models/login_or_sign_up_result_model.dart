@@ -14,10 +14,18 @@ class LoginOrSignUpResultModel extends LoginOrSignUpResultEntity {
 
   factory LoginOrSignUpResultModel.fromJson(Map<String, dynamic> json) {
     return LoginOrSignUpResultModel(
-      accessToken: json[accessTokenEndPoint],
-      refreshToken: json[refreshTokenEndPoint],
-      createdId: json[createdIdEndPoint],
+      accessToken: _requiredString(json, accessTokenEndPoint),
+      refreshToken: _requiredString(json, refreshTokenEndPoint),
+      createdId: _requiredString(json, createdIdEndPoint),
     );
+  }
+
+  static String _requiredString(Map<String, dynamic> json, String key) {
+    final value = json[key];
+    if (value is! String || value.trim().isEmpty) {
+      throw FormatException('Firebase response is missing $key');
+    }
+    return value.trim();
   }
 
   LoginOrSignUpResultEntity toEntity() {

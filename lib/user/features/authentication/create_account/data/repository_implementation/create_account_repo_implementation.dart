@@ -1,4 +1,5 @@
 import 'package:shopping/user/core/failures/failure.dart';
+import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
 import 'dart:io';
 
 import 'package:path/path.dart' as path;
@@ -25,6 +26,56 @@ class CreateAccountRepoImplementation implements CreateAccountRepoAbstraction {
     required this.sharedRepositoryImplementationMethods,
   });
 
+  Future<Failure> _compensateCreatedAccount({
+    required LoginOrSignUpResultModel loginModel,
+    required String? imagePath,
+    required Failure originalFailure,
+  }) async {
+    final cleanupCancelToken = CancelToken();
+
+    if (imagePath != null) {
+      final imageCleanupResult = await sharedRepositoryImplementationMethods
+          .deleteImage(
+            fullPath: imagePath,
+            accessToken: loginModel.accessToken,
+            cancelToken: cleanupCancelToken,
+          );
+      if (imageCleanupResult.isLeft()) {
+        final cleanupFailure = imageCleanupResult.swap().getOrElse(
+          () => throw StateError('Expected an image cleanup failure'),
+        );
+        return _compensationFailure(originalFailure, cleanupFailure);
+      }
+    }
+
+    final authCleanupResult = await remoteDataSourceAbstraction
+        .deleteAuthAccount(
+          accessToken: loginModel.accessToken,
+          cancelToken: cleanupCancelToken,
+        );
+    if (authCleanupResult.isLeft()) {
+      final cleanupFailure = authCleanupResult.swap().getOrElse(
+        () => throw StateError('Expected an auth cleanup failure'),
+      );
+      return _compensationFailure(originalFailure, cleanupFailure);
+    }
+
+    return originalFailure;
+  }
+
+  Failure _compensationFailure(
+    Failure originalFailure,
+    Failure cleanupFailure,
+  ) => UnknownFailure(
+    message:
+        '${originalFailure.message} Automatic account cleanup did not finish; please contact support.',
+    rawError: <String, Object?>{
+      'originalError': originalFailure.rawError,
+      'cleanupError': cleanupFailure.rawError,
+    },
+    stackTrace: cleanupFailure.stackTrace,
+  );
+
   @override
   Future<Either<Failure, LoginOrSignUpResultEntity>> createAccount({
     required UserEntity user,
@@ -44,43 +95,64 @@ class CreateAccountRepoImplementation implements CreateAccountRepoAbstraction {
       cancelToken: cancelToken,
     );
     return result.fold((error) => Left(error), (Response response) async {
-      final LoginOrSignUpResultModel loginModel =
-          LoginOrSignUpResultModel.fromJson(response.data);
+      late final LoginOrSignUpResultModel loginModel;
+      try {
+        final responseData = response.data;
+        if (responseData is! Map<String, dynamic>) {
+          throw const FormatException(
+            'Firebase returned a non-object response',
+          );
+        }
+        loginModel = LoginOrSignUpResultModel.fromJson(responseData);
+      } catch (error, stackTrace) {
+        return Left(
+          InvalidResponseFailure(
+            message: 'Firebase returned an invalid account creation response',
+            rawError: error,
+            stackTrace: stackTrace,
+          ),
+        );
+      }
 
       String? imageUrl;
+      String? imagePath;
 
       if (image != null) {
+        imagePath =
+            '${ServerEndPoints.userImageEndPoint}/${loginModel.createdId}/${ServerEndPoints.userImageFolder}/${path.basename(image.path)}';
         final Either<Failure, String> uploadImageResult =
             await sharedRepositoryImplementationMethods.uploadImage(
-          fullPath:
-              "${ServerEndPoints.userImageEndPoint}/${loginModel.createdId}/${ServerEndPoints.userImageFolder}/${path.basename(image.path)}",
-          image: image,
-          cancelToken: cancelToken,
-        );
+              fullPath: imagePath,
+              image: image,
+              cancelToken: cancelToken,
+              accessToken: loginModel.accessToken,
+            );
 
         if (uploadImageResult.isLeft()) {
           final Failure failure = uploadImageResult.swap().getOrElse(
             () => throw Exception(),
           );
-          return Left(failure);
+          return Left(
+            await _compensateCreatedAccount(
+              loginModel: loginModel,
+              imagePath: imagePath,
+              originalFailure: failure,
+            ),
+          );
         }
         imageUrl = uploadImageResult.getOrElse(() => "");
       }
 
       final Map<String, dynamic> firestoreData = {
         "fields": {
-          UserModel.emailEndPoint: FirestoreMapper.firestoreValue(
-            user.email,
-          ),
+          UserModel.emailEndPoint: FirestoreMapper.firestoreValue(user.email),
           UserModel.firstnameEndPoint: FirestoreMapper.firestoreValue(
             user.firstname,
           ),
           UserModel.lastnameEndPoint: FirestoreMapper.firestoreValue(
             user.lastname,
           ),
-          UserModel.phoneEndPoint: FirestoreMapper.firestoreValue(
-            user.phone,
-          ),
+          UserModel.phoneEndPoint: FirestoreMapper.firestoreValue(user.phone),
           UserModel.idEndPoint: FirestoreMapper.firestoreValue(
             loginModel.createdId,
           ),
@@ -102,22 +174,30 @@ class CreateAccountRepoImplementation implements CreateAccountRepoAbstraction {
 
       final Either<Failure, Response> createDocumentResult =
           await remoteDataSourceAbstraction.createDocumentUser(
-        accessToken: loginModel.accessToken,
-        userId: loginModel.createdId,
-        data: firestoreData,
-        cancelToken: cancelToken,
-      );
+            accessToken: loginModel.accessToken,
+            userId: loginModel.createdId,
+            data: firestoreData,
+            cancelToken: cancelToken,
+          );
 
       return createDocumentResult.fold(
-        (Failure failure) => Left(failure),
+        (Failure failure) async {
+          return Left(
+            await _compensateCreatedAccount(
+              loginModel: loginModel,
+              imagePath: imagePath,
+              originalFailure: failure,
+            ),
+          );
+        },
         (_) {
           final LoginOrSignUpResultEntity loginOrSignUpResultEntity =
               LoginOrSignUpResultEntity(
-            accessToken: loginModel.accessToken,
-            refreshToken: loginModel.refreshToken,
-            createdId: loginModel.createdId,
-            imageUrl: imageUrl,
-          );
+                accessToken: loginModel.accessToken,
+                refreshToken: loginModel.refreshToken,
+                createdId: loginModel.createdId,
+                imageUrl: imageUrl,
+              );
 
           return Right(loginOrSignUpResultEntity);
         },

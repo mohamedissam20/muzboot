@@ -1,9 +1,11 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shopping/user/core/failures/bad_response/auth_failures/auth_failures.dart';
+import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/firebase_helpers.dart';
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
@@ -81,6 +83,28 @@ void main() {
     });
   });
 
+  test(
+    'account rollback posts its Firebase ID token to the delete endpoint',
+    () async {
+      final dataSource = CreateAccountRemoteDataSourceImplementation(
+        dioHelper: dioHelper,
+        sharedRepo: SharedRepositoryImplementationMethods(
+          firebaseSharedHelper: FirebaseSharedHelper(dioHelper: dioHelper),
+        ),
+      );
+
+      final result = await dataSource.deleteAuthAccount(
+        accessToken: 'firebase-id-token',
+        cancelToken: CancelToken(),
+      );
+
+      expect(result.isRight(), isTrue);
+      expect(adapter.requests.single.uri.path, contains('accounts:delete'));
+      expect(adapter.requests.single.data, {'idToken': 'firebase-id-token'});
+      expect(adapter.requests.single.headers['Authorization'], isNull);
+    },
+  );
+
   test('bad credentials are returned as a typed auth failure', () async {
     adapter.statusForRequest = 400;
     adapter.responseForRequest = {
@@ -106,6 +130,54 @@ void main() {
     );
   });
 
+  test('connection timeouts are returned as a typed network failure', () async {
+    adapter.exceptionForRequest = DioException(
+      requestOptions: RequestOptions(path: '/sign-in'),
+      type: DioExceptionType.connectionTimeout,
+    );
+    final dataSource = LoginWithEmailAndPasswordRemoteDataSourceImplementation(
+      dioHelper: dioHelper,
+    );
+
+    final result = await dataSource.loginWithEmailAndPassword(
+      data: {
+        'email': 'person@example.test',
+        'password': 'local-test-password',
+        'returnSecureToken': true,
+      },
+      cancelToken: CancelToken(),
+    );
+
+    expect(result.isLeft(), isTrue);
+    expect(
+      result.swap().getOrElse(() => throw StateError('expected failure')),
+      isA<ConnectionTimeoutFailure>(),
+    );
+  });
+
+  test('cancelled requests never reach the network adapter', () async {
+    final cancelToken = CancelToken()..cancel('cancelled by test');
+    final dataSource = LoginWithEmailAndPasswordRemoteDataSourceImplementation(
+      dioHelper: dioHelper,
+    );
+
+    final result = await dataSource.loginWithEmailAndPassword(
+      data: {
+        'email': 'person@example.test',
+        'password': 'local-test-password',
+        'returnSecureToken': true,
+      },
+      cancelToken: cancelToken,
+    );
+
+    expect(result.isLeft(), isTrue);
+    expect(
+      result.swap().getOrElse(() => throw StateError('expected failure')),
+      isA<CancelledRequestFailure>(),
+    );
+    expect(adapter.requests, isEmpty);
+  });
+
   test(
     'image cleanup lists the user image folder through Storage API',
     () async {
@@ -115,12 +187,14 @@ void main() {
       final dataSource =
           LoginWithEmailAndPasswordRemoteDataSourceImplementation(
             dioHelper: dioHelper,
+            supabasePublishableKey: 'test-publishable-key',
           );
 
       final result = await dataSource.listImageFolderContents(
         folderPath: 'users_images/user-1/profile_picture',
         limit: 100,
         offset: 0,
+        accessToken: 'firebase-id-token',
         cancelToken: CancelToken(),
       );
 
@@ -135,17 +209,23 @@ void main() {
         'limit': 100,
         'offset': 0,
       });
-      expect(adapter.requests.single.headers['Authorization'], isNotNull);
+      expect(
+        adapter.requests.single.headers['Authorization'],
+        'Bearer firebase-id-token',
+      );
+      expect(adapter.requests.single.headers['apikey'], 'test-publishable-key');
     },
   );
 
   test('image cleanup deletes an exact object path', () async {
     final dataSource = LoginWithEmailAndPasswordRemoteDataSourceImplementation(
       dioHelper: dioHelper,
+      supabasePublishableKey: 'test-publishable-key',
     );
 
     final result = await dataSource.deleteImage(
       fullPath: 'users_images/user-1/profile_picture/avatar.png',
+      accessToken: 'firebase-id-token',
       cancelToken: CancelToken(),
     );
 
@@ -155,7 +235,119 @@ void main() {
       adapter.requests.single.uri.path,
       endsWith('/users_images/user-1/profile_picture/avatar.png'),
     );
-    expect(adapter.requests.single.headers['Authorization'], isNotNull);
+    expect(
+      adapter.requests.single.headers['Authorization'],
+      'Bearer firebase-id-token',
+    );
+    expect(adapter.requests.single.headers['apikey'], 'test-publishable-key');
+  });
+
+  test(
+    'image cleanup safely encodes reserved characters in object names',
+    () async {
+      final dataSource =
+          LoginWithEmailAndPasswordRemoteDataSourceImplementation(
+            dioHelper: dioHelper,
+            supabasePublishableKey: 'test-publishable-key',
+          );
+
+      final result = await dataSource.deleteImage(
+        fullPath: 'users_images/user-1/profile_picture/avatar #1?.png',
+        accessToken: 'firebase-id-token',
+        cancelToken: CancelToken(),
+      );
+
+      expect(result.isRight(), isTrue);
+      expect(adapter.requests.single.uri.query, isEmpty);
+      expect(
+        adapter.requests.single.uri.toString(),
+        contains('avatar%20%231%3F.png'),
+      );
+    },
+  );
+
+  test(
+    'account rollback removes a Storage object with authenticated access',
+    () async {
+      final helper = FirebaseSharedHelper(
+        dioHelper: dioHelper,
+        supabasePublishableKey: 'test-publishable-key',
+      );
+
+      final result = await helper.deleteImage(
+        fullPath: 'users_images/user-1/profile_picture/avatar.png',
+        accessToken: 'firebase-id-token',
+        cancelToken: CancelToken(),
+      );
+
+      expect(result.isRight(), isTrue);
+      expect(adapter.requests.single.method, 'DELETE');
+      expect(adapter.requests.single.headers['apikey'], 'test-publishable-key');
+      expect(
+        adapter.requests.single.headers['Authorization'],
+        'Bearer firebase-id-token',
+      );
+    },
+  );
+
+  test(
+    'storage cleanup fails closed when the public key is not configured',
+    () async {
+      final dataSource =
+          LoginWithEmailAndPasswordRemoteDataSourceImplementation(
+            dioHelper: dioHelper,
+          );
+
+      final result = await dataSource.listImageFolderContents(
+        folderPath: 'users_images/user-1/profile_picture',
+        limit: 100,
+        offset: 0,
+        accessToken: 'firebase-id-token',
+        cancelToken: CancelToken(),
+      );
+
+      expect(result.isLeft(), isTrue);
+      expect(adapter.requests, isEmpty);
+    },
+  );
+
+  test(
+    'avatar upload sends a public key and does not rely on a service key',
+    () async {
+      final sharedHelper = FirebaseSharedHelper(
+        dioHelper: dioHelper,
+        supabasePublishableKey: 'test-publishable-key',
+      );
+
+      final result = await sharedHelper.uploadImage(
+        fullPath: 'users_images/user-1/profile_picture/avatar.png',
+        image: File('avatar.png'),
+        cancelToken: CancelToken(),
+        data: Uint8List.fromList([1, 2, 3]),
+        accessToken: 'firebase-id-token',
+      );
+
+      expect(result.isRight(), isTrue);
+      expect(adapter.requests.single.method, 'POST');
+      expect(
+        adapter.requests.single.headers['Authorization'],
+        'Bearer firebase-id-token',
+      );
+      expect(adapter.requests.single.headers['apikey'], 'test-publishable-key');
+    },
+  );
+
+  test('avatar upload fails locally when the public key is missing', () async {
+    final result = await FirebaseSharedHelper(dioHelper: dioHelper).uploadImage(
+      fullPath: 'users_images/user-1/profile_picture/avatar.png',
+      image: File('avatar.png'),
+      cancelToken: CancelToken(),
+      data: Uint8List.fromList([1, 2, 3]),
+      accessToken: 'firebase-id-token',
+    );
+
+    expect(result.isLeft(), isTrue);
+    expect(adapter.requests, isEmpty);
   });
 
   test(
@@ -169,18 +361,51 @@ void main() {
       final dataSource =
           LoginWithEmailAndPasswordRemoteDataSourceImplementation(
             dioHelper: dioHelper,
+            supabasePublishableKey: 'test-publishable-key',
           );
 
       final result = await dataSource.listImageFolderContents(
         folderPath: 'users_images/user-1/profile_picture',
         limit: 100,
         offset: 0,
+        accessToken: 'firebase-id-token',
         cancelToken: CancelToken(),
       );
 
       expect(result.isLeft(), isTrue);
+      expect(
+        result.swap().getOrElse(() => throw StateError('expected failure')),
+        isA<ServiceUnavailableFailure>(),
+      );
     },
   );
+
+  test('Storage RLS denials remain a typed authorization failure', () async {
+    adapter.statusForRequest = 403;
+    adapter.responseForRequest = {
+      'statusCode': '403',
+      'error': 'Unauthorized',
+      'message': 'new row violates row-level security policy',
+    };
+    final dataSource = LoginWithEmailAndPasswordRemoteDataSourceImplementation(
+      dioHelper: dioHelper,
+      supabasePublishableKey: 'test-publishable-key',
+    );
+
+    final result = await dataSource.listImageFolderContents(
+      folderPath: 'users_images/user-1/profile_picture',
+      limit: 100,
+      offset: 0,
+      accessToken: 'firebase-id-token',
+      cancelToken: CancelToken(),
+    );
+
+    expect(result.isLeft(), isTrue);
+    expect(
+      result.swap().getOrElse(() => throw StateError('expected failure')),
+      isA<ForbiddenFailure>(),
+    );
+  });
 
   test('password reset sends only the email and reset request type', () async {
     final dataSource =
@@ -205,6 +430,7 @@ void main() {
 class _RecordingAdapter implements HttpClientAdapter {
   final requests = <RequestOptions>[];
   int statusForRequest = 200;
+  DioException? exceptionForRequest;
   Object? responseForRequest = {
     'idToken': 'id-token',
     'refreshToken': 'refresh-token',
@@ -218,6 +444,8 @@ class _RecordingAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     requests.add(options);
+    final exception = exceptionForRequest;
+    if (exception != null) throw exception;
     return ResponseBody.fromString(
       jsonEncode(responseForRequest),
       statusForRequest,

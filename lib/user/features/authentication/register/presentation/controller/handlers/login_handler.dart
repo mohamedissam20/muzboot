@@ -11,7 +11,7 @@ import 'package:shopping/user/core/features/user_data/domain/use_cases/get_user_
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/authentication/register/domain/entities/login_or_sign_up_result_entity.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/login_with_email_and_password_use_case.dart';
-import 'package:shopping/user/features/authentication/register/domain/use_cases/login_without_document_use_case.dart';
+import 'package:shopping/user/features/authentication/register/domain/use_cases/cleanup_orphaned_auth_account_use_case.dart';
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
 import 'remember_me_persistence.dart';
 import '../register_cubit.dart';
@@ -22,7 +22,7 @@ class LoginHandler {
   final LoginWithEmailAndPasswordUseCase loginWithEmailAndPasswordUseCase;
   final GetUserUseCase getUserUseCase;
   final GetLikesUseCase getLikesUseCase;
-  final LoginWithoutDocumentUseCase loginWithoutDocumentUseCase;
+  final CleanupOrphanedAuthAccountUseCase cleanupOrphanedAuthAccountUseCase;
 
   CancelToken? cancelLoginToken;
   CancelToken? getUserCancelToken;
@@ -33,18 +33,23 @@ class LoginHandler {
     required this.loginWithEmailAndPasswordUseCase,
     required this.getUserUseCase,
     required this.getLikesUseCase,
-    required this.loginWithoutDocumentUseCase,
+    required this.cleanupOrphanedAuthAccountUseCase,
   });
 
   Future<void> login() async {
-    if (_cubit.isClosed) return;
+    if (_cubit.isClosed || _cubit.state.startLoading) return;
+
+    final emailFormState = _cubit.emailFormFieldCubit.formKey.currentState;
+    final passwordFormState =
+        _cubit.passwordFormFieldCubit.formKey.currentState;
+    if (emailFormState == null || passwordFormState == null) return;
 
     bool isAllFieldsValid = true;
-    if (!_cubit.emailFormFieldCubit.formKey.currentState!.validate()) {
+    if (!emailFormState.validate()) {
       _cubit.emailFormFieldCubit.onSubmitInvalidForm();
       isAllFieldsValid = false;
     }
-    if (!_cubit.passwordFormFieldCubit.formKey.currentState!.validate()) {
+    if (!passwordFormState.validate()) {
       _cubit.passwordFormFieldCubit.onSubmitInvalidForm();
       isAllFieldsValid = false;
     }
@@ -132,14 +137,14 @@ class LoginHandler {
     return await getUserResult.fold(
       (Failure failure) async {
         if (failure is NotFoundFailure) {
-          final Either<Failure, Unit> loginWithoutDocumentResult =
-              await loginWithoutDocumentUseCase.call(
+          final Either<Failure, Unit> cleanupResult =
+              await cleanupOrphanedAuthAccountUseCase.call(
                 accessToken: loginOrSignUpResultEntity.accessToken,
                 userId: loginOrSignUpResultEntity.createdId,
-                cancelToken: getUserCancelToken!,
+                cancelToken: CancelToken(),
               );
 
-          return await loginWithoutDocumentResult.fold(
+          return await cleanupResult.fold(
             (Failure failure) => Left(failure),
             (_) => Left(
               InvalidCredentialFailure(
