@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shopping/user/core/components/verification_screen_body.dart';
+import 'package:shopping/user/core/utils/handle_back.dart';
 
 import '../controller/check_phone_cubit.dart';
 import '../controller/check_phone_states.dart';
@@ -19,44 +20,51 @@ class CheckPhoneScreen extends StatelessWidget {
       listener: (BuildContext listenerContext, CheckPhoneStates state) {
         if (state is SuccessfulState) {
           navigationContext.pop(true);
-        } else if (state is FailToSendPhone) {
-          navigationContext.pop();
         }
       },
-      child: BlocSelector<CheckPhoneCubit, CheckPhoneStates,
-          ({bool startLoading, int seconds, bool activeContinueButton})>(
-        selector: (state) => (
-          startLoading: state.startLoading,
-          seconds: state.seconds,
-          activeContinueButton: state.activeContinueButton,
-        ),
-        builder: (context, data) {
-          return VerificationScreenBody(
-            navigationContext: navigationContext,
-            startLoading: data.startLoading,
-            seconds: data.seconds,
-            activeContinueButton: data.activeContinueButton,
-            clearText: cubit.clearText,
-            lottieName: 'phoneVerificationLottie',
-            title: "Check Phone",
-            bodyText: "We have sent code verification to $phone",
-            changeText: "Change Phone ?",
-            onCodeChanged: (value) {
-              if (cubit.clearText) cubit.clearText = false;
-              if (value.isEmpty) {
-                cubit.myCode = null;
-                cubit.enableOrDisableContinueButton(false);
-              }
+      child:
+          BlocSelector<
+            CheckPhoneCubit,
+            CheckPhoneStates,
+            ({
+              bool startLoading,
+              int seconds,
+              bool activeContinueButton,
+              String? errorMessage,
+            })
+          >(
+            selector: (state) => (
+              startLoading: state.startLoading,
+              seconds: state.seconds,
+              activeContinueButton: state.activeContinueButton,
+              errorMessage: state.errorMessage,
+            ),
+            builder: (context, data) {
+              return VerificationScreenBody(
+                navigationContext: navigationContext,
+                startLoading: data.startLoading,
+                seconds: data.seconds,
+                activeContinueButton: data.activeContinueButton,
+                errorMessage: data.errorMessage,
+                clearText: cubit.clearText,
+                lottieName: 'phoneVerificationLottie',
+                title: 'Verify your phone',
+                bodyText: 'Enter the 6-digit code sent to $phone.',
+                changeText: 'Change phone',
+                onChangeTap: () => handleBack(
+                  showBackDialog: true,
+                  navigationContext: navigationContext,
+                ),
+                onCodeChanged: (_) => cubit.handleCodeChanged(),
+                onCodeComplete: cubit.handleCodeComplete,
+                onContinueTap: () {
+                  final code = cubit.myCode;
+                  if (code != null) cubit.submitCode(code);
+                },
+                onResendTap: () => cubit.sendMessage(phone: phone),
+              );
             },
-            onCodeComplete: (code) {
-              cubit.myCode = code;
-              cubit.enableOrDisableContinueButton(true);
-            },
-            onContinueTap: () => cubit.submitCode(cubit.myCode!),
-            onResendTap: () => cubit.sendMessage(phone: phone),
-          );
-        },
-      ),
+          ),
     );
   }
 }

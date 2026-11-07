@@ -4,16 +4,18 @@ class CheckPhoneStates extends Equatable {
   final bool startLoading;
   final int seconds;
   final bool activeContinueButton;
+  final String? errorMessage;
 
   const CheckPhoneStates({
     required this.seconds,
     required this.startLoading,
     required this.activeContinueButton,
+    this.errorMessage,
   });
 
   factory CheckPhoneStates.initial() {
     return CheckPhoneStates(
-      seconds: 30,
+      seconds: 0,
       startLoading: true,
       activeContinueButton: false,
     );
@@ -22,12 +24,15 @@ class CheckPhoneStates extends Equatable {
   CheckPhoneStates copyWith({
     int? seconds,
     bool? startLoading,
-    bool? activeContinueButton
+    bool? activeContinueButton,
+    String? errorMessage,
+    bool clearError = false,
   }) {
     return CheckPhoneStates(
       seconds: seconds ?? this.seconds,
       startLoading: startLoading ?? this.startLoading,
       activeContinueButton: activeContinueButton ?? this.activeContinueButton,
+      errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
     );
   }
 
@@ -36,25 +41,15 @@ class CheckPhoneStates extends Equatable {
     seconds,
     startLoading,
     activeContinueButton,
+    errorMessage,
   ];
 }
 
 class SuccessfulState extends CheckPhoneStates {
-  SuccessfulState({
-    required CheckPhoneStates previousState,
-  }) : super(
-    seconds: previousState.seconds,
-    startLoading: false,
-    activeContinueButton : previousState.activeContinueButton,
-  );
-}
-
-class FailToSendPhone extends CheckPhoneStates {
-  FailToSendPhone({
-    required CheckPhoneStates previousState,
-  }) : super(
-    seconds: previousState.seconds,
-    startLoading: false,
-    activeContinueButton : previousState.activeContinueButton,
-  );
+  SuccessfulState({required CheckPhoneStates previousState})
+    : super(
+        seconds: previousState.seconds,
+        startLoading: false,
+        activeContinueButton: previousState.activeContinueButton,
+      );
 }

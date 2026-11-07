@@ -12,6 +12,7 @@ import 'package:shopping/user/core/services/remote/shared_repository_implementat
 import 'package:shopping/user/features/authentication/check_email_and_send_verification/data/data_source/email_check_and_send_verification_remote_data_source_implementation.dart';
 import 'package:shopping/user/features/authentication/create_account/data/data_source/create_account_remote_data_source_implementation.dart';
 import 'package:shopping/user/features/authentication/register/data/data_source/login_with_email_and_password_remote_data_source_implementation.dart';
+import 'package:shopping/user/features/check_phone_and_send_verification/data/data_source/phone_check_and_send_verification_remote_data_source_implementation.dart';
 
 void main() {
   late Dio dio;
@@ -425,6 +426,116 @@ void main() {
       'email': 'person@example.test',
     });
   });
+
+  test('email verification posts its template to EmailJS', () async {
+    final dataSource =
+        EmailCheckAndSendVerificationRemoteDataSourceImplementation(
+          dioHelper: dioHelper,
+        );
+    final data = {
+      'service_id': 'service-test',
+      'template_id': 'template-test',
+      'user_id': 'public-key',
+      'template_params': {
+        'to_email': 'person@example.test',
+        'message': '123456',
+      },
+    };
+
+    final result = await dataSource.sendEmailVerification(
+      data: data,
+      cancelToken: CancelToken(),
+    );
+
+    expect(result.isRight(), isTrue);
+    expect(adapter.requests.single.uri.host, 'api.emailjs.com');
+    expect(adapter.requests.single.uri.path, '/api/v1.0/email/send');
+    expect(adapter.requests.single.method, 'POST');
+    expect(adapter.requests.single.data, data);
+  });
+
+  test('phone verification posts to its configured provider', () async {
+    final dataSource =
+        PhoneCheckAndSendVerificationRemoteDataSourceImplementation(
+          dioHelper: dioHelper,
+        );
+    final data = {
+      'phone_number_or_group_id': '201069784231',
+      'is_group': false,
+      'message': 'the code is -> 123456',
+    };
+
+    final result = await dataSource.sendPhoneVerification(
+      fullPhoneNumberWithPlusAndCountryKey: '+201069784231',
+      smsCode: '123456',
+      data: data,
+      cancelToken: CancelToken(),
+    );
+
+    expect(result.isRight(), isTrue);
+    expect(adapter.requests.single.uri.host, 'mywhinlite.p.rapidapi.com');
+    expect(adapter.requests.single.uri.path, '/sendmsg');
+    expect(adapter.requests.single.method, 'POST');
+    expect(adapter.requests.single.data, data);
+    expect(
+      adapter.requests.single.headers['x-rapidapi-host'],
+      'mywhinlite.p.rapidapi.com',
+    );
+    expect(
+      adapter.requests.single.headers.containsKey('x-rapidapi-key'),
+      isTrue,
+    );
+  });
+
+  test(
+    'email verification maps provider server errors to a network failure',
+    () async {
+      adapter.statusForRequest = 503;
+      adapter.responseForRequest = {'error': 'provider unavailable'};
+      final dataSource =
+          EmailCheckAndSendVerificationRemoteDataSourceImplementation(
+            dioHelper: dioHelper,
+          );
+
+      final result = await dataSource.sendEmailVerification(
+        data: {
+          'template_params': {'to_email': 'person@example.test'},
+        },
+        cancelToken: CancelToken(),
+      );
+
+      expect(result.isLeft(), isTrue);
+      expect(
+        result.swap().getOrElse(() => throw StateError('expected failure')),
+        isA<ServiceUnavailableFailure>(),
+      );
+    },
+  );
+
+  test(
+    'phone verification maps provider server errors to a network failure',
+    () async {
+      adapter.statusForRequest = 503;
+      adapter.responseForRequest = {'error': 'provider unavailable'};
+      final dataSource =
+          PhoneCheckAndSendVerificationRemoteDataSourceImplementation(
+            dioHelper: dioHelper,
+          );
+
+      final result = await dataSource.sendPhoneVerification(
+        fullPhoneNumberWithPlusAndCountryKey: '+201069784231',
+        smsCode: '123456',
+        data: {'message': 'the code is -> 123456'},
+        cancelToken: CancelToken(),
+      );
+
+      expect(result.isLeft(), isTrue);
+      expect(
+        result.swap().getOrElse(() => throw StateError('expected failure')),
+        isA<ServiceUnavailableFailure>(),
+      );
+    },
+  );
 }
 
 class _RecordingAdapter implements HttpClientAdapter {

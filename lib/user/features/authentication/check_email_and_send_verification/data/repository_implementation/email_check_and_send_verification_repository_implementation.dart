@@ -6,6 +6,7 @@ import 'package:shopping/user/core/features/user_data/data/models/user_model.dar
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
 
 import '../../../../../core/failures/failure.dart';
+import '../../../../../core/failures/network_failures/network_failures.dart';
 import '../../domain/repository_abstraction/email_check_and_send_verification_repository_abstraction.dart';
 import '../data_source/email_check_and_send_verification_remote_data_source_abstraction.dart';
 
@@ -42,10 +43,18 @@ class EmailCheckAndSendVerificationRepositoryImplementation
         .checkEmailExistence(data: data, cancelToken: cancelToken);
 
     return result.fold((failure) => Left(failure), (response) {
-      final dataList = response.data as List<dynamic>? ?? [];
+      final rawData = response.data;
+      if (rawData is! List || rawData.any((item) => item is! Map)) {
+        return Left(
+          InvalidResponseFailure(
+            rawError: rawData,
+            stackTrace: StackTrace.current,
+          ),
+        );
+      }
 
-      final bool exists = dataList.any((e) {
-        return e is Map<String, dynamic> && e.containsKey('document');
+      final bool exists = rawData.any((item) {
+        return item.containsKey('document');
       });
 
       return Right(exists);

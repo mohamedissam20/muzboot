@@ -4,16 +4,18 @@ class CheckMailStates extends Equatable {
   final bool startLoading;
   final int seconds;
   final bool activeContinueButton;
+  final String? errorMessage;
 
   const CheckMailStates({
     required this.seconds,
     required this.startLoading,
     required this.activeContinueButton,
+    this.errorMessage,
   });
 
   factory CheckMailStates.initial() {
     return CheckMailStates(
-      seconds: 30,
+      seconds: 0,
       startLoading: true,
       activeContinueButton: false,
     );
@@ -22,12 +24,15 @@ class CheckMailStates extends Equatable {
   CheckMailStates copyWith({
     int? seconds,
     bool? startLoading,
-    bool? activeContinueButton
+    bool? activeContinueButton,
+    String? errorMessage,
+    bool clearError = false,
   }) {
     return CheckMailStates(
       seconds: seconds ?? this.seconds,
       startLoading: startLoading ?? this.startLoading,
       activeContinueButton: activeContinueButton ?? this.activeContinueButton,
+      errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
     );
   }
 
@@ -36,25 +41,15 @@ class CheckMailStates extends Equatable {
     seconds,
     startLoading,
     activeContinueButton,
+    errorMessage,
   ];
 }
 
 class SuccessfulState extends CheckMailStates {
-  SuccessfulState({
-    required CheckMailStates previousState,
-  }) : super(
-    seconds: previousState.seconds,
-    startLoading: false,
-    activeContinueButton : previousState.activeContinueButton,
-  );
-}
-
-class FailToSendEmail extends CheckMailStates {
-  FailToSendEmail({
-    required CheckMailStates previousState,
-  }) : super(
-    seconds: previousState.seconds,
-    startLoading: false,
-    activeContinueButton : previousState.activeContinueButton,
-  );
+  SuccessfulState({required CheckMailStates previousState})
+    : super(
+        seconds: previousState.seconds,
+        startLoading: false,
+        activeContinueButton: previousState.activeContinueButton,
+      );
 }

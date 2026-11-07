@@ -51,6 +51,22 @@ class CheckMailCubit extends Cubit<CheckMailStates> {
 
   void submitCode(String code) => codeSubmitHandler.submitCode(code);
 
+  void handleCodeChanged() {
+    if (clearText) clearText = false;
+    myCode = null;
+    enableOrDisableContinueButton(false);
+  }
+
+  void handleCodeComplete(String code) {
+    if (!RegExp(r'^\d{6}$').hasMatch(code)) {
+      myCode = null;
+      enableOrDisableContinueButton(false);
+      return;
+    }
+    myCode = code;
+    enableOrDisableContinueButton(true);
+  }
+
   void enableOrDisableContinueButton(bool activeContinueButton) =>
       codeSubmitHandler.enableOrDisableContinueButton(activeContinueButton);
 }

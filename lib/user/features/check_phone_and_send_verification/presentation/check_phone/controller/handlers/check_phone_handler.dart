@@ -1,8 +1,11 @@
 import 'dart:async';
+
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/failures/failure.dart';
+import 'package:shopping/user/core/failures/failure_mapper.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/check_phone_and_send_verification/domain/use_cases/send_phone_verification_use_case.dart';
 
@@ -14,6 +17,7 @@ class CheckPhoneHandler {
 
   Timer? timer;
   CancelToken? cancelToken;
+  bool _isSending = false;
 
   CheckPhoneHandler(
     this._cubit, {
@@ -40,62 +44,101 @@ class CheckPhoneHandler {
   }
 
   Future<void> sendMessage({required String phone}) async {
-    if (_cubit.isClosed) return;
-
-    _cubit.emitCheckPhoneState(_cubit.state.copyWith(startLoading: true));
-    await Future.delayed(const Duration(milliseconds: 100));
-    if (_cubit.isClosed) return;
-
-    if (AppConstants.verifiedPhoneTimes[phone] != null &&
-        AppConstants.verifiedPhoneTimes[phone]! >= 5) {
-      showToast(
-        text: 'You have sent 5 verification codes to this phone',
-        state: ToastStates.error,
-      );
-      _cubit.emitFailToSendPhone();
+    final normalizedPhone = phone.trim();
+    if (_cubit.isClosed ||
+        _isSending ||
+        normalizedPhone.isEmpty ||
+        _cubit.state.seconds > 0) {
       return;
     }
 
-    cancelToken?.cancel();
-    cancelToken = CancelToken();
-
-    final Either<Failure, String> result = await sendWhatsappVerificationUseCase.call(
-      fullPhoneNumberWithPlusAndCountryKey: phone,
-      cancelToken: cancelToken!,
+    _isSending = true;
+    _cubit.emitCheckPhoneState(
+      _cubit.state.copyWith(
+        startLoading: true,
+        activeContinueButton: false,
+        clearError: true,
+      ),
     );
 
-    if (_cubit.isClosed) return;
+    final sentCount = AppConstants.verifiedPhoneTimes[normalizedPhone] ?? 0;
+    if (sentCount >= 5) {
+      _fail('You have sent 5 verification codes to this phone');
+      _isSending = false;
+      return;
+    }
 
-    result.fold(
-      (Failure failure) {
-        showToast(text: failure.message, state: ToastStates.error);
-        _cubit.emitFailToSendPhone();
-      },
-      (String smsC) {
-        showToast(text: smsC, state: ToastStates.success);
-        _cubit.verificationCodeChallenge.issue(smsC);
-        AppConstants.verifiedPhoneTimes[phone] =
-            (AppConstants.verifiedPhoneTimes[phone] ?? 0) + 1;
+    final requestToken = CancelToken();
+    cancelToken = requestToken;
+
+    try {
+      final Either<Failure, String> result =
+          await sendWhatsappVerificationUseCase.call(
+            fullPhoneNumberWithPlusAndCountryKey: normalizedPhone,
+            cancelToken: requestToken,
+          );
+
+      if (_cubit.isClosed || requestToken.isCancelled) return;
+
+      result.fold((failure) => _fail(failure.message), (code) {
+        _cubit.verificationCodeChallenge.issue(code);
+        _cubit.myCode = null;
+        _cubit.clearText = true;
+        AppConstants.verifiedPhoneTimes[normalizedPhone] = sentCount + 1;
+        showToast(
+          text: kDebugMode ? code : 'Verification code sent',
+          state: ToastStates.success,
+        );
         _cubit.emitCheckPhoneState(
-          _cubit.state.copyWith(startLoading: false, seconds: 30),
+          _cubit.state.copyWith(
+            startLoading: false,
+            seconds: 30,
+            activeContinueButton: false,
+            clearError: true,
+          ),
         );
         startTimer();
-      },
+      });
+    } catch (error, stackTrace) {
+      if (!_cubit.isClosed && !requestToken.isCancelled) {
+        _fail(FailureMapper.fromObject(error, stackTrace).message);
+      }
+    } finally {
+      _isSending = false;
+    }
+  }
+
+  void _fail(String message) {
+    if (_cubit.isClosed) return;
+    showToast(text: message, state: ToastStates.error);
+    _cubit.emitCheckPhoneState(
+      _cubit.state.copyWith(
+        startLoading: false,
+        seconds: 0,
+        errorMessage: message,
+      ),
     );
   }
 
   void submitCode(String code) {
-    if (_cubit.isClosed) return;
+    if (_cubit.isClosed || _cubit.state.startLoading) return;
 
-    _cubit.emitCheckPhoneState(_cubit.state.copyWith(startLoading: true));
+    _cubit.emitCheckPhoneState(
+      _cubit.state.copyWith(startLoading: true, clearError: true),
+    );
     if (_cubit.verificationCodeChallenge.verify(code)) {
       _cubit.emitSuccessState();
     } else {
-      showToast(text: 'Invalid or expired code', state: ToastStates.error);
+      const message = 'Invalid or expired code';
+      showToast(text: message, state: ToastStates.error);
       _cubit.myCode = null;
       _cubit.clearText = true;
       _cubit.emitCheckPhoneState(
-        _cubit.state.copyWith(startLoading: false, activeContinueButton: false),
+        _cubit.state.copyWith(
+          startLoading: false,
+          activeContinueButton: false,
+          errorMessage: message,
+        ),
       );
     }
   }
@@ -103,12 +146,15 @@ class CheckPhoneHandler {
   void enableOrDisableContinueButton(bool activeContinueButton) {
     if (_cubit.isClosed) return;
     _cubit.emitCheckPhoneState(
-      _cubit.state.copyWith(activeContinueButton: activeContinueButton),
+      _cubit.state.copyWith(
+        activeContinueButton: activeContinueButton,
+        clearError: true,
+      ),
     );
   }
 
   void dispose() {
     timer?.cancel();
-    cancelToken?.cancel();
+    cancelToken?.cancel('Verification screen closed');
   }
 }

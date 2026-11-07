@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure.dart';
+import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
 import 'package:shopping/user/core/features/user_data/data/models/user_model.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
 
@@ -47,10 +48,18 @@ class PhoneCheckAndSendVerificationRepositoryImplementation
         );
 
     return result.fold((failure) => Left(failure), (response) {
-      final dataList = response.data as List<dynamic>? ?? [];
+      final rawData = response.data;
+      if (rawData is! List || rawData.any((item) => item is! Map)) {
+        return Left(
+          InvalidResponseFailure(
+            rawError: rawData,
+            stackTrace: StackTrace.current,
+          ),
+        );
+      }
 
-      final bool exists = dataList.any((e) {
-        return e is Map<String, dynamic> && e.containsKey('document');
+      final bool exists = rawData.any((item) {
+        return item.containsKey('document');
       });
 
       return Right(exists);

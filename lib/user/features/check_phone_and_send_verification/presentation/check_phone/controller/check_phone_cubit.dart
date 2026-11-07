@@ -1,5 +1,3 @@
-import 'dart:async';
-import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/core/utils/verification_code_challenge.dart';
 import 'package:shopping/user/features/check_phone_and_send_verification/domain/use_cases/send_phone_verification_use_case.dart';
@@ -22,10 +20,8 @@ class CheckPhoneCubit extends Cubit<CheckPhoneStates> {
 
   String? myCode;
   bool clearText = false;
-  Timer? timer;
   final VerificationCodeChallenge verificationCodeChallenge =
       VerificationCodeChallenge();
-  CancelToken? cancelToken;
 
   @override
   void emit(CheckPhoneStates state) {
@@ -35,10 +31,6 @@ class CheckPhoneCubit extends Cubit<CheckPhoneStates> {
 
   void emitCheckPhoneState(CheckPhoneStates nextState) {
     emit(nextState);
-  }
-
-  void emitFailToSendPhone() {
-    emit(FailToSendPhone(previousState: state));
   }
 
   void emitSuccessState() {
@@ -57,6 +49,22 @@ class CheckPhoneCubit extends Cubit<CheckPhoneStates> {
       checkPhoneHandler.sendMessage(phone: phone);
 
   void submitCode(String code) => checkPhoneHandler.submitCode(code);
+
+  void handleCodeChanged() {
+    if (clearText) clearText = false;
+    myCode = null;
+    enableOrDisableContinueButton(false);
+  }
+
+  void handleCodeComplete(String code) {
+    if (!RegExp(r'^\d{6}$').hasMatch(code)) {
+      myCode = null;
+      enableOrDisableContinueButton(false);
+      return;
+    }
+    myCode = code;
+    enableOrDisableContinueButton(true);
+  }
 
   void enableOrDisableContinueButton(bool activeContinueButton) =>
       checkPhoneHandler.enableOrDisableContinueButton(activeContinueButton);
