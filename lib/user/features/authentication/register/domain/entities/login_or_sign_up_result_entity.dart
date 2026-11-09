@@ -1,4 +1,4 @@
-class LoginOrSignUpResultEntity{
+class LoginOrSignUpResultEntity {
   final String accessToken;
   final String refreshToken;
   final String createdId;
@@ -9,6 +9,5 @@ class LoginOrSignUpResultEntity{
     required this.refreshToken,
     required this.createdId,
     this.imageUrl,
-  
   });
 }

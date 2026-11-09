@@ -8,14 +8,25 @@ class TitleAndBody extends StatelessWidget {
   final String titleText;
   final String bodyText;
 
-  const TitleAndBody({super.key, required this.titleText, required this.bodyText});
+  const TitleAndBody({
+    super.key,
+    required this.titleText,
+    required this.bodyText,
+  });
 
   @override
   Widget build(BuildContext context) {
     final RegisterCubit cubit = context.read<RegisterCubit>();
 
     Widget buildTitleAndBody({required Widget child}) {
-      return StartSlideFadeAnimationComponent(widgetIndexInAllAnimatedComponents: 4, slideVertically: false, startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically: true, performTheAnimation: cubit.performTheAnimation, child: child);
+      return StartSlideFadeAnimationComponent(
+        widgetIndexInAllAnimatedComponents: 4,
+        slideVertically: false,
+        startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
+            true,
+        performTheAnimation: cubit.performTheAnimation,
+        child: child,
+      );
     }
 
     return Column(

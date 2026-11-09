@@ -15,12 +15,7 @@ import 'package:shopping/user/core/features/item/presentation/widgets/images_bui
 import 'package:shopping/user/core/features/search_products/presentation/controller/search_products_cubit.dart';
 import 'package:shopping/user/core/features/user_data/data/repository_implementation/get_user_data_repository_implementation.dart';
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
-import 'package:shopping/user/features/authentication/register/data/data_source/login_with_email_and_password_remote_data_source_abstraction.dart';
-import 'package:shopping/user/features/authentication/register/data/data_source/login_with_email_and_password_remote_data_source_implementation.dart';
-import 'package:shopping/user/features/authentication/register/data/repository_implementation/login_with_email_and_password_repo_implementation.dart';
-import 'package:shopping/user/features/authentication/register/domain/repository_abstraction/login_with_email_and_password_repo_abstraction.dart';
-import 'package:shopping/user/features/authentication/register/domain/use_cases/login_with_email_and_password_use_case.dart';
-import 'package:shopping/user/features/authentication/register/domain/use_cases/cleanup_orphaned_auth_account_use_case.dart';
+import 'package:shopping/user/features/authentication/register/register_dependency_injection.dart';
 import 'package:shopping/user/core/features/refresh_token/domain/use_case/refresh_token_use_case.dart';
 import 'package:shopping/user/core/services/remote/content_type_interceptor.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
@@ -69,7 +64,6 @@ import 'package:shopping/user/features/authentication/payment_pin/data/repositor
 import 'package:shopping/user/features/authentication/payment_pin/domain/repository_abstraction/set_pin_repo_abstraction.dart';
 import 'package:shopping/user/features/authentication/payment_pin/domain/use_cases/set_pin_use_case.dart';
 import 'package:shopping/user/features/authentication/payment_pin/presentation/controller/payment_pin_cubit.dart';
-import 'package:shopping/user/features/authentication/register/presentation/controller/register_cubit.dart';
 import 'package:shopping/user/features/authentication/remind_me/controller/remind_me_cubit.dart';
 import 'package:shopping/user/features/authentication/reset_password/controller/reset_password_cubit.dart';
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_cubit.dart';
@@ -221,34 +215,7 @@ Future<void> init() async {
     ),
   );
 
-  /// 2-Login With Email And Password
-
-  sl.registerLazySingleton<LoginWithEmailAndPasswordUseCase>(
-    () => LoginWithEmailAndPasswordUseCase(
-      repoAbstraction: sl<LoginWithEmailAndPasswordRepoAbstraction>(),
-    ),
-  );
-
-  sl.registerLazySingleton<CleanupOrphanedAuthAccountUseCase>(
-    () => CleanupOrphanedAuthAccountUseCase(
-      repoAbstraction: sl<LoginWithEmailAndPasswordRepoAbstraction>(),
-    ),
-  );
-
-  sl.registerLazySingleton<LoginWithEmailAndPasswordRepoAbstraction>(
-    () => LoginWithEmailAndPasswordRepoImplementation(
-      remoteDataSourceAbstraction:
-          sl<LoginWithEmailAndPasswordRemoteDataSourceAbstraction>(),
-    ),
-  );
-
-  sl.registerLazySingleton<
-    LoginWithEmailAndPasswordRemoteDataSourceAbstraction
-  >(
-    () => LoginWithEmailAndPasswordRemoteDataSourceImplementation(
-      dioHelper: sl<DioHelper>(),
-    ),
-  );
+  registerRegisterFeatureDependencies(serviceLocator: sl);
 
   /// 4-Phone Check And Send Verification
 
@@ -551,16 +518,6 @@ Future<void> init() async {
   );
 
   // 2- register cubit
-
-  sl.registerFactory<RegisterCubit>(
-    () => RegisterCubit(
-      loginWithEmailAndPasswordUseCase: sl<LoginWithEmailAndPasswordUseCase>(),
-      getUserUseCase: sl<GetUserUseCase>(),
-      getLikesUseCase: sl<GetLikesUseCase>(),
-      cleanupOrphanedAuthAccountUseCase:
-          sl<CleanupOrphanedAuthAccountUseCase>(),
-    ),
-  );
 
   sl.registerFactory<CreateAccountCubit>(
     () => CreateAccountCubit(createAccountUseCase: sl<CreateAccountUseCase>()),

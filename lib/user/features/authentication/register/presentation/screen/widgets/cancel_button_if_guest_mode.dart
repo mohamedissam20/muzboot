@@ -7,7 +7,10 @@ import '../../../../../../core/utils/color_manager.dart';
 import '../../controller/register_cubit.dart';
 import '../../controller/register_states.dart';
 
-List<Widget>? cancelButtonIfGuestMode({required bool isGuestMode, required BuildContext navigationContext}) {
+List<Widget>? cancelButtonIfGuestMode({
+  required bool isGuestMode,
+  required BuildContext navigationContext,
+}) {
   if (isGuestMode) {
     return [
       BlocSelector<RegisterCubit, RegisterStates, bool>(
@@ -16,13 +19,15 @@ List<Widget>? cancelButtonIfGuestMode({required bool isGuestMode, required Build
           onPressed: isLoading
               ? null
               : () {
-            navigationContext.pop();
-          },
+                  navigationContext.pop();
+                },
           padding: EdgeInsetsDirectional.zero,
           icon: Icon(
             Icons.cancel_outlined,
             size: 24.r,
-            color: isLoading ? ColorManager.grey(context: navigationContext) : ColorManager.appMainColor(context: navigationContext),
+            color: isLoading
+                ? ColorManager.grey(context: navigationContext)
+                : ColorManager.appMainColor(context: navigationContext),
           ),
         ),
       ),

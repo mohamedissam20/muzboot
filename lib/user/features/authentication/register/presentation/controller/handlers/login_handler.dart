@@ -12,8 +12,8 @@ import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/authentication/register/domain/entities/login_or_sign_up_result_entity.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/login_with_email_and_password_use_case.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/cleanup_orphaned_auth_account_use_case.dart';
+import 'package:shopping/user/features/authentication/register/domain/use_cases/persist_remember_me_preference_use_case.dart';
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
-import 'remember_me_persistence.dart';
 import '../register_cubit.dart';
 import '../register_states.dart';
 
@@ -23,10 +23,12 @@ class LoginHandler {
   final GetUserUseCase getUserUseCase;
   final GetLikesUseCase getLikesUseCase;
   final CleanupOrphanedAuthAccountUseCase cleanupOrphanedAuthAccountUseCase;
+  final PersistRememberMePreferenceUseCase persistRememberMePreferenceUseCase;
 
   CancelToken? cancelLoginToken;
   CancelToken? getUserCancelToken;
   CancelToken? getLikesCancelToken;
+  CancelToken? cleanupAuthAccountCancelToken;
 
   LoginHandler(
     this._cubit, {
@@ -34,6 +36,7 @@ class LoginHandler {
     required this.getUserUseCase,
     required this.getLikesUseCase,
     required this.cleanupOrphanedAuthAccountUseCase,
+    required this.persistRememberMePreferenceUseCase,
   });
 
   Future<void> login() async {
@@ -86,8 +89,6 @@ class LoginHandler {
             return _cubit.emit(_cubit.state.copyWith(startLoading: false));
           },
           (UserDataEntity userData) async {
-            AppConstants.accessToken = loginOrSignUpResultEntity.accessToken;
-            AppConstants.refreshToken = loginOrSignUpResultEntity.refreshToken;
             userData = userData.copyWith(
               userEntity: userData.userEntity.copyWith(
                 id: loginOrSignUpResultEntity.createdId,
@@ -95,12 +96,21 @@ class LoginHandler {
             );
 
             final bool rememberMe = _cubit.state.remindMe;
-            final persistenceResult = await persistRememberMePreference(
-              rememberMe: rememberMe,
-              refreshToken: loginOrSignUpResultEntity.refreshToken,
-              secureStorageHelper: AppConstants.secureStorageHelper,
-              cacheHelper: AppConstants.cacheHelper,
-            );
+            final persistenceResult = await persistRememberMePreferenceUseCase
+                .call(
+                  rememberMe: rememberMe,
+                  refreshToken: loginOrSignUpResultEntity.refreshToken,
+                );
+            if (_cubit.isClosed) {
+              await persistRememberMePreferenceUseCase.call(
+                rememberMe: false,
+                refreshToken: '',
+              );
+              return;
+            }
+
+            AppConstants.accessToken = loginOrSignUpResultEntity.accessToken;
+            AppConstants.refreshToken = loginOrSignUpResultEntity.refreshToken;
             if (persistenceResult.failures.isNotEmpty) {
               showToast(
                 text: rememberMe
@@ -134,15 +144,48 @@ class LoginHandler {
       cancelToken: getUserCancelToken!,
     );
 
+    if (_cubit.isClosed) {
+      return Left(
+        CancelledRequestFailure(
+          rawError: StateError('Register screen was closed during sign-in'),
+          stackTrace: StackTrace.current,
+        ),
+      );
+    }
+
     return await getUserResult.fold(
       (Failure failure) async {
         if (failure is NotFoundFailure) {
+          if (_cubit.isClosed) {
+            return Left(
+              CancelledRequestFailure(
+                rawError: StateError(
+                  'Register screen was closed before account cleanup',
+                ),
+                stackTrace: StackTrace.current,
+              ),
+            );
+          }
+
+          cleanupAuthAccountCancelToken?.cancel();
+          cleanupAuthAccountCancelToken = CancelToken();
           final Either<Failure, Unit> cleanupResult =
               await cleanupOrphanedAuthAccountUseCase.call(
                 accessToken: loginOrSignUpResultEntity.accessToken,
                 userId: loginOrSignUpResultEntity.createdId,
-                cancelToken: CancelToken(),
+                cancelToken: cleanupAuthAccountCancelToken!,
               );
+
+          if (_cubit.isClosed) {
+            return Left(
+              CancelledRequestFailure(
+                rawError: StateError(
+                  'Register screen was closed during account cleanup',
+                ),
+                stackTrace: StackTrace.current,
+              ),
+            );
+          }
 
           return await cleanupResult.fold(
             (Failure failure) => Left(failure),
@@ -195,5 +238,6 @@ class LoginHandler {
     cancelLoginToken?.cancel();
     getUserCancelToken?.cancel();
     getLikesCancelToken?.cancel();
+    cleanupAuthAccountCancelToken?.cancel();
   }
 }

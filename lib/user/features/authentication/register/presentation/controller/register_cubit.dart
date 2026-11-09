@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shopping/user/core/app_cubit/controller/app_cubit.dart';
 import 'package:shopping/user/core/features/user_data/domain/use_cases/get_likes_use_case.dart';
 import 'package:shopping/user/core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
 import 'package:shopping/user/core/text_form_fields/email/cubit/email_form_field_cubit.dart';
@@ -9,8 +10,9 @@ import 'package:shopping/user/features/authentication/check_email_and_send_verif
 import 'package:shopping/user/features/authentication/check_email_and_send_verification/presentation/email_form_field_with_verification_button/controller/email_form_field_with_verification_button_states.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/login_with_email_and_password_use_case.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/cleanup_orphaned_auth_account_use_case.dart';
-import 'package:shopping/user/injection_container.dart' as user_di;
+import 'package:shopping/user/features/authentication/register/domain/use_cases/persist_remember_me_preference_use_case.dart';
 import 'handlers/login_handler.dart';
+import 'handlers/continue_as_guest_handler.dart';
 import 'register_states.dart';
 
 class RegisterCubit extends Cubit<RegisterStates> {
@@ -18,28 +20,33 @@ class RegisterCubit extends Cubit<RegisterStates> {
   final GetUserUseCase getUserUseCase;
   final GetLikesUseCase getLikesUseCase;
   final CleanupOrphanedAuthAccountUseCase cleanupOrphanedAuthAccountUseCase;
+  final PersistRememberMePreferenceUseCase persistRememberMePreferenceUseCase;
+  final AppCubit appCubit;
 
   StreamSubscription<EmailFormFieldWithVerificationButtonStates>?
   _emailStateSubscription;
 
   // Child Cubits (accessed by handlers)
-  final EmailFormFieldCubit emailFormFieldCubit = user_di
-      .sl<EmailFormFieldCubit>();
-  final PasswordFormFieldCubit passwordFormFieldCubit = user_di
-      .sl<PasswordFormFieldCubit>();
+  final EmailFormFieldCubit emailFormFieldCubit;
+  final PasswordFormFieldCubit passwordFormFieldCubit;
   final EmailFormFieldWithVerificationButtonCubit
-  emailFormFieldWithVerificationButtonCubit = user_di
-      .sl<EmailFormFieldWithVerificationButtonCubit>();
+  emailFormFieldWithVerificationButtonCubit;
 
   bool performTheAnimation = true;
 
   late final LoginHandler loginHandler;
+  late final ContinueAsGuestHandler continueAsGuestHandler;
 
   RegisterCubit({
     required this.loginWithEmailAndPasswordUseCase,
     required this.getUserUseCase,
     required this.getLikesUseCase,
     required this.cleanupOrphanedAuthAccountUseCase,
+    required this.persistRememberMePreferenceUseCase,
+    required this.appCubit,
+    required this.emailFormFieldCubit,
+    required this.passwordFormFieldCubit,
+    required this.emailFormFieldWithVerificationButtonCubit,
   }) : super(RegisterStates.initial()) {
     loginHandler = LoginHandler(
       this,
@@ -47,6 +54,12 @@ class RegisterCubit extends Cubit<RegisterStates> {
       getUserUseCase: getUserUseCase,
       getLikesUseCase: getLikesUseCase,
       cleanupOrphanedAuthAccountUseCase: cleanupOrphanedAuthAccountUseCase,
+      persistRememberMePreferenceUseCase: persistRememberMePreferenceUseCase,
+    );
+    continueAsGuestHandler = ContinueAsGuestHandler(
+      this,
+      appCubit: appCubit,
+      persistRememberMePreferenceUseCase: persistRememberMePreferenceUseCase,
     );
     _emailStateSubscription = emailFormFieldWithVerificationButtonCubit.stream
         .listen(_emailStateListener);
@@ -60,13 +73,14 @@ class RegisterCubit extends Cubit<RegisterStates> {
 
   @override
   Future<void> close() async {
+    loginHandler.dispose();
+    final closeFuture = super.close();
     await _emailStateSubscription?.cancel();
     _emailStateSubscription = null;
-    loginHandler.dispose();
     await emailFormFieldCubit.close();
     await passwordFormFieldCubit.close();
     await emailFormFieldWithVerificationButtonCubit.close();
-    await super.close();
+    await closeFuture;
   }
 
   void _emailStateListener(
@@ -102,4 +116,6 @@ class RegisterCubit extends Cubit<RegisterStates> {
   }
 
   Future<void> login() => loginHandler.login();
+
+  Future<void> continueAsGuest() => continueAsGuestHandler.continueAsGuest();
 }

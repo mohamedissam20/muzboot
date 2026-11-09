@@ -14,7 +14,14 @@ class AppBarTitle extends StatelessWidget {
     return BlocSelector<RegisterCubit, RegisterStates, int>(
       selector: (RegisterStates state) => state.selectedIndex,
       builder: (BuildContext appBarContext, int selectedIndex) {
-        return StartSlideFadeAnimationComponent(widgetIndexInAllAnimatedComponents: 1, slideVertically: false, startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically: true, performTheAnimation: cubit.performTheAnimation, child: Text(selectedIndex == 0 ? "Login" : "Sign Up"));
+        return StartSlideFadeAnimationComponent(
+          widgetIndexInAllAnimatedComponents: 1,
+          slideVertically: false,
+          startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
+              true,
+          performTheAnimation: cubit.performTheAnimation,
+          child: Text(selectedIndex == 0 ? "Login" : "Sign Up"),
+        );
       },
     );
   }

@@ -51,3 +51,12 @@ class NavigateToHomeScreen extends RegisterStates {
   @override
   List<Object?> get props => [...super.props, userDataEntity];
 }
+
+class NavigateToGuestHomeScreen extends RegisterStates {
+  NavigateToGuestHomeScreen({required RegisterStates previousState})
+    : super(
+        startLoading: previousState.startLoading,
+        selectedIndex: previousState.selectedIndex,
+        remindMe: previousState.remindMe,
+      );
+}

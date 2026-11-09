@@ -7,8 +7,7 @@ import 'package:shopping/user/features/authentication/forget_password/controller
 import 'package:shopping/user/features/authentication/forget_password/screen/forget_password_screen.dart';
 import 'package:shopping/user/features/authentication/payment_pin/presentation/controller/payment_pin_cubit.dart';
 import 'package:shopping/user/features/authentication/payment_pin/presentation/screen/payment_pin_screen.dart';
-import 'package:shopping/user/features/authentication/register/presentation/controller/register_cubit.dart';
-import 'package:shopping/user/features/authentication/register/presentation/screen/register_screen.dart';
+import 'package:shopping/user/features/authentication/register/register.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';

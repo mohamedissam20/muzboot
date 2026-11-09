@@ -84,6 +84,7 @@ States should normally be immutable and contain:
 - factory constructors when useful
 
 Navigation states should normally extend the base state.
+Use one state file per feature or Cubit by default, keeping its base and navigation states together. State files follow the feature/Cubit boundary, not the handler or view boundary. Do not create a separate state file just because behavior has a separate handler or view. Split only when independent state families make the shared file hard to navigate, or when the user explicitly requests a split.
 
 Example:
 

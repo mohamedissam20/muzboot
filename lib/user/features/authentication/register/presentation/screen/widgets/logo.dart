@@ -14,7 +14,8 @@ class Logo extends StatelessWidget {
     return StartSlideFadeAnimationComponent(
       widgetIndexInAllAnimatedComponents: 2,
       slideVertically: false,
-      startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically: false,
+      startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
+          false,
       performTheAnimation: cubit.performTheAnimation,
       child: AuthenticationWidgets.logo(lottieName: 'signUpLottie'),
     );

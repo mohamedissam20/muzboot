@@ -26,6 +26,7 @@ Reuse existing project infrastructure before introducing new abstractions. Do no
 Prefer BlocSelector for selective rebuilds.
 States normally use immutable variables + Equatable + constructor + copyWith + factory constructors when useful.
 Navigation states normally inherit from the base state. A centralized BlocListener near the beginning of the UI handles navigation; the Cubit describes what happened and the UI performs navigation.
+Use one state file per feature or Cubit by default, with its base and navigation states together. State files follow the feature/Cubit boundary, not the handler or view boundary. Split only when independent state families make the shared file hard to navigate, or when I explicitly ask for it.
 
 ## Cubit lifecycle
 Every Cubit must consider cleanup/cancellation in close/onClose as appropriate:
