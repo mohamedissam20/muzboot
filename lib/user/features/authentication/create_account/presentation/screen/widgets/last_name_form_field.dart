@@ -16,7 +16,7 @@ class LastNameFormField extends StatelessWidget {
     child: (startLoading) => NameFormField(
       cubit: context.read<CreateAccountCubit>().lastNameCubit,
       isEnabled: !startLoading,
-      fieldLabel: "lastname",
+      fieldLabel: 'Last name',
     ),
   );
 }

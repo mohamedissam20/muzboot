@@ -6,7 +6,7 @@ import '../utils/text_styles.dart';
 class SharedFieldComponents {
   static TextAlignVertical textAlignVertical = TextAlignVertical.center;
 
-  static double cursorHeight = 15.r;
+  static double cursorHeight = 18.r;
 
   static Color cursorColor({required BuildContext context}) {
     return ColorManager.appMainColor(context: context);
@@ -16,11 +16,10 @@ class SharedFieldComponents {
     required BuildContext context,
     required bool isValidField,
   }) {
-    return TextStyles.font14Regular(context: context).copyWith(
-      color: isValidField
-          ? ColorManager.themeReverseColor(context: context)
-          : ColorManager.error(context: context),
-    );
+    final colors = Theme.of(context).colorScheme;
+    return TextStyles.font14Regular(
+      context: context,
+    ).copyWith(color: colors.onSurface, height: 1.35);
   }
 
   static InputBorder enableBorder({
@@ -33,7 +32,7 @@ class SharedFieldComponents {
         color: isValidField
             ? Theme.of(context).colorScheme.outlineVariant
             : ColorManager.error(context: context).withValues(alpha: 0.75),
-        width: isValidField ? 1 : 1.2,
+        width: isValidField ? 1 : 1.4,
       ),
     );
   }
@@ -73,7 +72,7 @@ class SharedFieldComponents {
     required BuildContext context,
   }) {
     final colors = Theme.of(context).colorScheme;
-    return isEnabled ? colors.surfaceContainerLow : colors.surfaceContainer;
+    return isEnabled ? colors.surfaceContainerLow : colors.surfaceContainerHigh;
   }
 
   static InputDecoration decoration({
@@ -98,7 +97,11 @@ class SharedFieldComponents {
       isDense: isDense,
       filled: filled,
       isCollapsed: isCollapsed,
-      contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 17.h),
+      alignLabelWithHint: true,
+      floatingLabelBehavior: FloatingLabelBehavior.auto,
+      errorMaxLines: 2,
+      helperMaxLines: 2,
+      contentPadding: EdgeInsetsDirectional.fromSTEB(17.w, 16.h, 17.w, 16.h),
       fillColor: formFieldFillColor(isEnabled: isEnabled, context: context),
       enabledBorder: enableBorder(context: context, isValidField: isValidField),
       focusedBorder: focusedBorder(

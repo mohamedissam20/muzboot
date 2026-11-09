@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/utils/text_styles.dart';
-import '../utils/color_manager.dart';
-import '../utils/app_constants.dart';
 
 class DropDownMenuHelper extends StatelessWidget {
   final bool enable;
-  final BuildContext context;
   final List dropdownList;
   final void Function(String) onSelectedFunction;
   final String? initialSelection;
@@ -18,7 +16,6 @@ class DropDownMenuHelper extends StatelessWidget {
   const DropDownMenuHelper({
     super.key,
     required this.enable,
-    required this.context,
     required this.dropdownList,
     required this.onSelectedFunction,
     required this.initialSelection,
@@ -30,124 +27,118 @@ class DropDownMenuHelper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DropdownMenu(
-      enabled: enable,
-      initialSelection: initialSelection,
-      width: isFullWidth
-          ? MediaQuery.sizeOf(context).width
-          : (MediaQuery.sizeOf(context).width / 2) - (3.w),
-      inputDecorationTheme: InputDecorationTheme(
-        isDense: true,
-        filled: true,
-        fillColor: enable
-            ? ColorManager.appMainColorReverse(context: context)
-            : ColorManager.grey(context: context),
-        border: OutlineInputBorder(borderSide: BorderSide(width: 1.5.r)),
-        enabledBorder: OutlineInputBorder(
-          borderSide: BorderSide(
-            width: 1.5.r,
-            color: successColor == false
-                ? enable
-                      ? ColorManager.error(context: context)
-                      : ColorManager.themeReverseColor(context: context)
-                : ColorManager.themeReverseColor(context: context),
-          ),
-          borderRadius: BorderRadius.circular(10.r),
-        ),
-        disabledBorder: OutlineInputBorder(
-          borderSide: BorderSide(
-            width: 1.5.r,
-            color: ColorManager.grey(context: context),
-          ),
-          borderRadius: BorderRadius.circular(10.r),
-        ),
-        suffixIconConstraints: BoxConstraints(
-          minHeight: AppConstants.formFieldsAndButtonsHeight,
-          minWidth: AppConstants.formFieldsAndButtonsHeight,
-          maxHeight: AppConstants.formFieldsAndButtonsHeight,
-          maxWidth: AppConstants.formFieldsAndButtonsHeight,
-        ),
-        constraints: BoxConstraints(
-          minHeight: AppConstants.formFieldsAndButtonsHeight,
-          maxHeight: AppConstants.formFieldsAndButtonsHeight,
-        ),
-      ),
-      label: Text(
-        label,
-        style: TextStyles.font13Regular(context: context).copyWith(
-          color: successColor == false
-              ? enable
-                    ? Colors.red
-                    : ColorManager.themeReverseColor(context: context)
-              : ColorManager.themeReverseColor(context: context),
-        ),
-      ),
-      trailingIcon: Icon(
-        Icons.arrow_drop_down,
-        color: successColor == false
-            ? enable
-                  ? ColorManager.error(context: context)
-                  : ColorManager.themeReverseColor(context: context)
-            : enable
-            ? ColorManager.themeReverseColor(context: context)
-            : ColorManager.grey(context: context),
-        size: 14.r,
-      ),
-      menuHeight: MediaQuery.sizeOf(context).height / 4,
-      menuStyle: MenuStyle(
-        backgroundColor: WidgetStateProperty.all(
-          ColorManager.appMainColorReverse(context: context),
-        ),
-        padding: WidgetStateProperty.all(EdgeInsets.zero),
-        visualDensity: VisualDensity.compact,
-      ),
-      textStyle: TextStyles.font13Regular(context: context).copyWith(
-        color: successColor == false
-            ? enable
-                  ? Colors.red
-                  : ColorManager.themeReverseColor(context: context)
-            : ColorManager.themeReverseColor(context: context),
-      ),
-      enableSearch: false,
-      dropdownMenuEntries: [
-        ...dropdownList.map(
-          (item) => DropdownMenuEntry<String>(
-            value: item,
-            label: item.toString(),
-            labelWidget: Text(
-              item.toString(),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyles.font13Regular(context: context).copyWith(
-                color: successColor == false
-                    ? enable
-                          ? Colors.red
-                          : ColorManager.themeReverseColor(context: context)
-                    : ColorManager.themeReverseColor(context: context),
+    final colors = Theme.of(context).colorScheme;
+    final borderRadius = BorderRadius.circular(16.r);
+    final fieldHeight = AppConstants.formFieldsAndButtonsHeight;
+    final borderColor = successColor ? colors.outlineVariant : colors.error;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final availableWidth = constraints.maxWidth.isFinite
+            ? constraints.maxWidth
+            : MediaQuery.sizeOf(context).width;
+        final menuWidth = isFullWidth
+            ? availableWidth
+            : ((availableWidth - 3.w) / 2)
+                  .clamp(0.0, availableWidth)
+                  .toDouble();
+
+        return DropdownMenu<String>(
+          enabled: enable,
+          initialSelection: initialSelection,
+          width: menuWidth,
+          inputDecorationTheme: InputDecorationTheme(
+            isDense: false,
+            filled: true,
+            fillColor: enable
+                ? colors.surfaceContainerLow
+                : colors.surfaceContainerHigh,
+            contentPadding: EdgeInsetsDirectional.fromSTEB(
+              17.w,
+              15.h,
+              12.w,
+              15.h,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: borderRadius,
+              borderSide: BorderSide(color: colors.outlineVariant),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: borderRadius,
+              borderSide: BorderSide(
+                color: enable ? borderColor : colors.outlineVariant,
+                width: !successColor && enable ? 1.4 : 1,
               ),
             ),
-          ),
-        ),
-        if (hasOtherString)
-          DropdownMenuEntry<String>(
-            value: "",
-            label: "other",
-            labelWidget: Text(
-              "other",
-              style: TextStyles.font13Regular(context: context).copyWith(
-                color: successColor == false
-                    ? enable
-                          ? Colors.red
-                          : ColorManager.themeReverseColor(context: context)
-                    : enable
-                    ? ColorManager.themeReverseColor(context: context)
-                    : ColorManager.grey(context: context),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: borderRadius,
+              borderSide: BorderSide(
+                color: !successColor && enable ? colors.error : colors.primary,
+                width: 1.8,
               ),
             ),
+            disabledBorder: OutlineInputBorder(
+              borderRadius: borderRadius,
+              borderSide: BorderSide(color: colors.outlineVariant),
+            ),
+            constraints: BoxConstraints(
+              minHeight: fieldHeight,
+              maxHeight: fieldHeight,
+            ),
           ),
-      ],
-      onSelected: (value) {
-        onSelectedFunction(value!);
+          label: Text(label),
+          trailingIcon: Icon(
+            Icons.keyboard_arrow_down_rounded,
+            color: enable ? colors.onSurfaceVariant : colors.outline,
+            size: 21.r,
+          ),
+          menuHeight: (MediaQuery.sizeOf(context).height * 0.42)
+              .clamp(220.h, 420.h)
+              .toDouble(),
+          menuStyle: MenuStyle(
+            backgroundColor: WidgetStatePropertyAll(colors.surfaceContainerLow),
+            padding: const WidgetStatePropertyAll(EdgeInsets.zero),
+            visualDensity: VisualDensity.compact,
+            shape: WidgetStatePropertyAll(
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(18.r)),
+            ),
+            elevation: const WidgetStatePropertyAll(8),
+          ),
+          textStyle: TextStyles.font14Regular(
+            context: context,
+          ).copyWith(color: colors.onSurface),
+          enableSearch: false,
+          dropdownMenuEntries: [
+            ...dropdownList.map(
+              (item) => DropdownMenuEntry<String>(
+                value: item.toString(),
+                label: item.toString(),
+                labelWidget: Text(
+                  item.toString(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyles.font14Regular(
+                    context: context,
+                  ).copyWith(color: colors.onSurface),
+                ),
+              ),
+            ),
+            if (hasOtherString)
+              DropdownMenuEntry<String>(
+                value: '',
+                label: 'Other',
+                labelWidget: Text(
+                  'Other',
+                  style: TextStyles.font14Regular(
+                    context: context,
+                  ).copyWith(color: colors.onSurface),
+                ),
+              ),
+          ],
+          onSelected: (value) {
+            if (value != null) onSelectedFunction(value);
+          },
+        );
       },
     );
   }

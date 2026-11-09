@@ -1,0 +1,67 @@
+# Feature Package Workflow
+
+This is the default workflow for every feature the user explicitly selects. Work only on the selected feature; leave other features untouched until the user asks to move to them.
+
+## Goal
+
+Treat the selected feature as a reusable, self-contained package that can be lifted into another application with its domain behavior and infrastructure intact. UI styling and project-specific endpoints may be adapted by the consuming app. Follow the project's existing Dart style and conventions; do not introduce a different coding style without the user's agreement.
+
+## Stage 1: Structure the feature
+
+Before editing, inspect the feature, its dependencies, project rules, and nearby implementations. Preserve existing behavior unless a concrete defect is found.
+
+Organize the feature using the project's Clean Architecture conventions:
+
+- **Data:** data sources and contracts, DTOs/models, repository implementations.
+- **Domain:** entities, repository contracts, and use cases. Keep the expected layer/file seams even when a use case currently forwards a simple operation; keep the implementation small and explicit.
+- **Presentation:** coordinator Cubit, immutable states, screens/views, and focused handlers.
+- **Shared/package API:** dependency registration, exports/barrel files, and a clear integration entry point where the project architecture supports them.
+
+Keep code grouped by meaningful user-facing or business workflow clusters. Use one handler for a coherent cluster (for example, sign-in or account creation); do not split tiny controls or individual buttons into handlers. Prefer one view file per coherent cluster and a corresponding state file when it makes the cluster easier to understand and reuse. Keep Cubits as coordinators, delegate cluster behavior to handlers, and keep navigation effects in the view/listener layer.
+
+Follow established project patterns: Cubit + handler, child Cubits for fields that own validation, Equatable/copyWith states, BlocSelector for narrow rebuilds, centralized Dio/error handling, dependency injection, go_router, ColorManager/TextStyles, and ScreenUtil. Clean up owned controllers, streams, timers, subscriptions, and CancelTokens. Do not change an endpoint or embedded key that the user has reserved; record the integration seam and its constraints.
+
+At the end of this stage, report the structure and files changed, behavior preserved or intentionally corrected, unresolved decisions, and any integration steps. Give the user a chance to correct the structure before continuing when the correction would affect the next stage.
+
+## Stage 2: Test the feature
+
+Build a feature-specific test matrix and exercise every relevant layer. Use deterministic fakes/mocks for external services and cover realistic success, invalid input, boundary, error, cancellation, concurrency, lifecycle, retry, and stale-result cases.
+
+Include applicable tests for:
+
+- domain rules and use-case outcomes;
+- repository mapping, malformed payloads, and error conversion;
+- data-source request shape, cancellation, timeout, and server failures;
+- Cubit/handler state transitions, duplicate calls, retries, and disposal;
+- widgets, navigation effects, accessibility, small screens, and light/dark themes;
+- offline/reconnect behavior and permission failures for platform capabilities.
+
+Do not send real messages, use real credentials, charge accounts, or mutate production data unless the user has explicitly authorized that exact live action. Do not call endpoints or expose keys the user has reserved. Clearly distinguish mocked coverage from live-service coverage. Never claim literal 100% correctness; report the evidence, coverage, known gaps, causes, and practical alternatives.
+
+At the end of this stage, report the test matrix and exact results, failures fixed, untested cases, and any remaining access or service constraints before moving to device validation.
+
+## Stage 3: Validate on a real device
+
+Use the user's connected device when available and authorized. Exercise the ordinary user journey and relevant device states, including permissions, network loss/recovery, app backgrounding/resume, retries, and failure recovery when applicable. Avoid entering personal data or triggering external side effects beyond what the user authorized.
+
+Report what was physically exercised, what was simulated, what required a live external service, and the final device state. Do not create accounts or send messages unless specifically authorized.
+
+## Phase reports and handoff
+
+After each stage, give a detailed checkpoint:
+
+1. what changed or was exercised;
+2. what passed and the evidence;
+3. what could not be completed and why;
+4. remaining work and proposed alternatives.
+
+Keep the feature's package boundary explicit. Do not silently carry unrelated cleanup into the selected feature.
+
+## Implementation and collaboration preferences
+
+- Use `docs/DEVELOPMENT_STANDARDS.md`, the applicable `.agents/rules/`, and nearby feature code as the source of truth for the user's Dart style. Inspect representative files before editing and match their naming, file placement, Cubit/handler/state patterns, imports, formatting, and comment language. Do not substitute a personal style or add a new pattern just because it is familiar.
+- Favor code that is straightforward to follow and refactor. Keep related behavior together at the functional-cluster level; avoid both a monolithic handler and handlers for individual buttons or fields.
+- Keep the selected scope narrow. Do not change neighboring features or shared infrastructure unless the selected feature requires it; if shared code must change, identify its consumers and explain the effect.
+- Be precise about verification: distinguish what was inspected, statically checked, automated with fakes, and exercised against a real service or device. Give exact outcomes and known gaps; do not invent percentages or call a feature flawless without evidence.
+- When the user asks for an explanation or an understanding check before implementation, explain the interpretation first and wait for their correction/confirmation. If the user explicitly asks to stop or undo a specific change, stop that work immediately and inspect the diff before reverting only that change.
+- Keep stage checkpoints in plain language and include file links, concrete evidence, blockers, alternatives, and the next stage. A project-level record cannot guarantee memory in a different repository or account; copy these standards and workflow files into another project when they should apply there too.

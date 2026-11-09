@@ -25,7 +25,6 @@ class CountriesDropDown extends StatelessWidget {
                 shake: cubit.countryShake,
                 child: DropDownMenuHelper(
                   enable: !startLoading,
-                  context: countryBuilderContext,
                   dropdownList: cubit.countries,
                   onSelectedFunction: (String selectedOption) {
                     cubit.selectCountry(country: selectedOption);

@@ -18,13 +18,15 @@ class CustomCountryPickerHandler {
 
     List<Country> filtered;
     if (query.isEmpty) {
-      filtered = countries.toList();
+      filtered = countriesWithPhoneMetadata.toList();
     } else {
-      filtered = countries.stringSearch(query).toList();
+      filtered = countriesWithPhoneMetadata.stringSearch(query).toList();
     }
 
     filtered.sort(
-      (a, b) => a.localizedName(languageCode).compareTo(b.localizedName(languageCode)),
+      (a, b) => a
+          .localizedName(languageCode)
+          .compareTo(b.localizedName(languageCode)),
     );
 
     _cubit.applySearch(query, filtered);
@@ -32,6 +34,6 @@ class CustomCountryPickerHandler {
 
   void resetSearch() {
     if (_cubit.isClosed) return;
-    _cubit.applyResetSearch();
+    _cubit.applySearch('', countriesWithPhoneMetadata);
   }
 }

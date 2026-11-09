@@ -1,6 +1,7 @@
 import 'package:shopping/user/core/text_form_fields/shake.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/user/core/text_form_fields/shared_field_components.dart';
 import '../../utils/color_manager.dart';
 import 'cubit/password_form_field_cubit.dart';
@@ -61,6 +62,9 @@ class PasswordFormField extends StatelessWidget {
                           ),
                           cursorHeight: SharedFieldComponents.cursorHeight,
                           keyboardType: TextInputType.visiblePassword,
+                          textCapitalization: TextCapitalization.none,
+                          autocorrect: false,
+                          enableSuggestions: false,
                           obscureText: !isVisiblePassword,
                           textInputAction: TextInputAction.next,
                           validator: (String? value) {
@@ -88,8 +92,8 @@ class PasswordFormField extends StatelessWidget {
                             isEnabled: isEnabled,
                             labelText: hasLabel
                                 ? isConfirmPassword
-                                      ? "confirm password"
-                                      : "password"
+                                      ? 'Confirm password'
+                                      : 'Password'
                                 : null,
                             prefixIcon: Icon(
                               Icons.lock_outline,
@@ -101,14 +105,16 @@ class PasswordFormField extends StatelessWidget {
                                       context: visibilityIconBuilderContext,
                                     ),
                             ),
-                            suffixIcon: GestureDetector(
-                              onTap: () {
-                                cubit.passwordVisibilityToggle();
-                              },
-                              child: Icon(
+                            suffixIcon: IconButton(
+                              tooltip: isVisiblePassword
+                                  ? 'Hide password'
+                                  : 'Show password',
+                              onPressed: cubit.passwordVisibilityToggle,
+                              icon: Icon(
                                 isVisiblePassword
                                     ? Icons.visibility_off_outlined
                                     : Icons.visibility_outlined,
+                                size: 20.r,
                                 color: isValidField
                                     ? ColorManager.themeReverseColor(
                                         context: visibilityIconBuilderContext,

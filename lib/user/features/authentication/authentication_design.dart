@@ -24,12 +24,12 @@ class AuthenticationBackdrop extends StatelessWidget {
                 height: 300.r,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  // gradient: RadialGradient(
-                  //   colors: [
-                  //     colors.primary.withValues(alpha: 0.16),
-                  //     colors.primary.withValues(alpha: 0),
-                  //   ],
-                  // ),
+                  gradient: RadialGradient(
+                    colors: [
+                      colors.primary.withValues(alpha: 0.13),
+                      colors.primary.withValues(alpha: 0),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -60,6 +60,53 @@ class AuthenticationBackdrop extends StatelessWidget {
   }
 }
 
+/// Shared responsive content frame for authentication screens.
+///
+/// Keeping scrolling, safe-area handling, and form width in one place makes
+/// registration, verification, and recovery screens behave consistently.
+class AuthenticationPageContent extends StatelessWidget {
+  final Widget child;
+  final EdgeInsetsGeometry? padding;
+  final ScrollPhysics? physics;
+  final ScrollViewKeyboardDismissBehavior keyboardDismissBehavior;
+
+  const AuthenticationPageContent({
+    super.key,
+    required this.child,
+    this.padding,
+    this.physics,
+    this.keyboardDismissBehavior = ScrollViewKeyboardDismissBehavior.onDrag,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AuthenticationBackdrop(
+      child: SafeArea(
+        top: false,
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            physics: physics ?? const BouncingScrollPhysics(),
+            keyboardDismissBehavior: keyboardDismissBehavior,
+            padding:
+                padding ??
+                EdgeInsetsDirectional.fromSTEB(20.w, 14.h, 20.w, 28.h),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: constraints.maxWidth > 540
+                      ? 500
+                      : constraints.maxWidth,
+                ),
+                child: child,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class AuthenticationMotionBadge extends StatelessWidget {
   final String lottieName;
 
@@ -68,9 +115,12 @@ class AuthenticationMotionBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0.92, end: 1),
-      duration: const Duration(milliseconds: 520),
+      duration: reduceMotion
+          ? Duration.zero
+          : const Duration(milliseconds: 520),
       curve: Curves.easeOutBack,
       builder: (context, scale, child) =>
           Transform.scale(scale: scale, child: child),
@@ -93,7 +143,7 @@ class AuthenticationMotionBadge extends StatelessWidget {
         child: Lottie.asset(
           'assets/lotties/$lottieName.json',
           fit: BoxFit.contain,
-          repeat: true,
+          repeat: !reduceMotion,
         ),
       ),
     );
@@ -110,7 +160,6 @@ class AuthenticationPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Container(
-      width: double.infinity,
       padding: padding ?? EdgeInsets.all(22.r),
       decoration: BoxDecoration(
         color: colors.surfaceContainerLowest,

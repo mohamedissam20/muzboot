@@ -49,6 +49,8 @@ class EmailFormField extends StatelessWidget {
                 ),
                 cursorHeight: SharedFieldComponents.cursorHeight,
                 keyboardType: TextInputType.emailAddress,
+                autocorrect: false,
+                enableSuggestions: false,
                 textInputAction: TextInputAction.next,
                 validator: (String? value) {
                   if (value == null || value.isEmpty || value.trim().isEmpty) {

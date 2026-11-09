@@ -17,14 +17,14 @@ class CityDropDown extends StatelessWidget {
       slideVertically: false,
       startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
           true,
-      child: (startLoading) => BlocSelector<CreateAccountCubit, CreateAccountStates, bool>(
+      child: (startLoading) =>
+          BlocSelector<CreateAccountCubit, CreateAccountStates, bool>(
             selector: (CreateAccountStates state) => state.isValidCity,
             builder: (BuildContext cityBuilderContext, bool isValidCity) {
               return ShakeWidget(
                 shake: cubit.cityShake,
                 child: DropDownMenuHelper(
                   enable: !startLoading,
-                  context: cityBuilderContext,
                   dropdownList: cubit.cities,
                   onSelectedFunction: (String selectedOption) {
                     cubit.selectCity(city: selectedOption);

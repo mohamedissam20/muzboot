@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:shopping/user/core/utils/color_manager.dart';
+
 import '../../cubit/countries.dart';
 import '../../cubit/custom_country_picker_cubit.dart';
 import '../../cubit/custom_country_picker_states.dart';
+import '../../cubit/helpers.dart';
 import 'custom_country_picker_dialog.dart';
 
 class CustomCountryPickerButton extends StatelessWidget {
@@ -25,96 +26,96 @@ class CustomCountryPickerButton extends StatelessWidget {
       create: (context) {
         final cubit = CustomCountryPickerCubit();
         if (initialCountryCode != null) {
-          final initialCountry = countries.firstWhere(
-            (c) => c.code == initialCountryCode,
-            orElse: () => countries.firstWhere((c) => c.code == 'EG'),
+          final initialCountry = countriesWithPhoneMetadata.firstWhere(
+            (country) => country.code == initialCountryCode,
+            orElse: () => countriesWithPhoneMetadata.firstWhere(
+              (country) => country.code == 'EG',
+            ),
           );
           cubit.selectCountry(initialCountry);
         }
         return cubit;
       },
       child: BlocConsumer<CustomCountryPickerCubit, CustomCountryPickerStates>(
-        listener: (context, state) {
-          if (onCountryChanged != null) {
-            onCountryChanged!(state.selectedCountry);
-          }
-        },
+        listenWhen: (previous, current) =>
+            previous.selectedCountry.code != current.selectedCountry.code,
+        listener: (context, state) =>
+            onCountryChanged?.call(state.selectedCountry),
         builder: (context, state) {
-          return InkWell(
-            onTap: () async {
-              // Always start the picker from the default unfiltered state.
-              context.read<CustomCountryPickerCubit>().resetSearch();
+          final colors = Theme.of(context).colorScheme;
+          final country = state.selectedCountry;
+          final borderRadius = BorderRadius.circular(12.r);
 
-              final selected = await showDialog<Country>(
-                context: context,
-                builder: (dialogContext) => BlocProvider.value(
-                  value: context.read<CustomCountryPickerCubit>(),
-                  child: CustomCountryPickerDialog(languageCode: languageCode),
-                ),
-              );
-              if (selected != null && onCountryChanged != null) {
-                // The selectCountry call is already handled inside the dialog if we pass the same cubit
-              }
-            },
-            child: Container(
-              padding: EdgeInsets.only(left: 5.w),
-              decoration: BoxDecoration(
-                color: ColorManager.appMainColor(
-                  context: context,
-                ).withValues(alpha: 0.06),
-                borderRadius: BorderRadius.circular(12.r),
-                border: Border.all(
-                  color: ColorManager.appMainColor(
+          return Semantics(
+            button: true,
+            label:
+                'Country calling code ${country.localizedName(languageCode)}, +${country.phoneCallingCode}',
+            child: Material(
+              color: Colors.transparent,
+              borderRadius: borderRadius,
+              child: InkWell(
+                borderRadius: borderRadius,
+                onTap: () async {
+                  context.read<CustomCountryPickerCubit>().resetSearch();
+                  await showDialog<Country>(
                     context: context,
-                  ).withValues(alpha: 0.12),
-                  width: 1.2,
-                ),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Circular Flag with subtle glow/shadow
-                  Container(
-                    width: 24.r,
-                    height: 24.r,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.1),
-                          blurRadius: 6,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                      border: Border.all(color: Colors.white, width: 2),
-                    ),
-                    child: ClipOval(
-                      child: Image.asset(
-                        'assets/flags/${state.selectedCountry.code.toLowerCase()}.png',
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) =>
-                            const Icon(Icons.flag, size: 14),
+                    builder: (dialogContext) => BlocProvider.value(
+                      value: context.read<CustomCountryPickerCubit>(),
+                      child: CustomCountryPickerDialog(
+                        languageCode: languageCode,
                       ),
                     ),
+                  );
+                },
+                child: Container(
+                  constraints: BoxConstraints(minHeight: 52.h),
+                  padding: EdgeInsetsDirectional.fromSTEB(7.w, 4.h, 8.w, 4.h),
+                  decoration: BoxDecoration(
+                    color: colors.surfaceContainerLow,
+                    borderRadius: borderRadius,
+                    border: Border.all(color: colors.outlineVariant),
                   ),
-                  SizedBox(width: 8.w),
-                  Text(
-                    "+${state.selectedCountry.dialCode}",
-                    style: TextStyle(
-                      fontWeight: FontWeight.w900, // Ultra-premium bold
-                      fontSize: 15.sp,
-                      letterSpacing: 0.5,
-                      color: ColorManager.themeReverseColor(context: context),
-                    ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 27.r,
+                        height: 27.r,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: colors.outlineVariant,
+                            width: 1,
+                          ),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: Image.asset(
+                          'assets/flags/${country.code.toLowerCase()}.png',
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) => Icon(
+                            Icons.flag_rounded,
+                            size: 15.r,
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 7.w),
+                      Text(
+                        '+${country.phoneCallingCode}',
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          color: colors.onSurface,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      SizedBox(width: 3.w),
+                      Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        color: colors.onSurfaceVariant,
+                        size: 20.r,
+                      ),
+                    ],
                   ),
-                  SizedBox(width: 4.w),
-                  Icon(
-                    Icons.keyboard_arrow_down_rounded,
-                    color: ColorManager.appMainColor(context: context),
-                    size: 20.r,
-                  ),
-                ],
+                ),
               ),
             ),
           );

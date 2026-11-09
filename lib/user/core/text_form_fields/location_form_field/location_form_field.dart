@@ -43,6 +43,7 @@ class LocationFormField extends StatelessWidget {
                         ),
                         cursorHeight: SharedFieldComponents.cursorHeight,
                         keyboardType: TextInputType.text,
+                        textCapitalization: TextCapitalization.sentences,
                         textInputAction: TextInputAction.next,
                         validator: (String? value) {
                           if (value == null ||

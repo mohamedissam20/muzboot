@@ -197,21 +197,24 @@ void main() {
       },
     );
 
-    test('a valid email code consumes the challenge and emits success', () async {
-      final cubit = CheckMailCubit(
-        sendEmailVerificationUseCase: SendEmailVerificationUseCase(
-          repoAbstraction: _EmailRepository(),
-        ),
-      );
-      addTearDown(cubit.close);
-      await cubit.sendMessage(email: 'person@example.test');
+    test(
+      'a valid email code consumes the challenge and emits success',
+      () async {
+        final cubit = CheckMailCubit(
+          sendEmailVerificationUseCase: SendEmailVerificationUseCase(
+            repoAbstraction: _EmailRepository(),
+          ),
+        );
+        addTearDown(cubit.close);
+        await cubit.sendMessage(email: 'person@example.test');
 
-      cubit.handleCodeComplete('123456');
-      cubit.submitCode('123456');
+        cubit.handleCodeComplete('123456');
+        cubit.submitCode('123456');
 
-      expect(cubit.state, isA<email_states.SuccessfulState>());
-      expect(cubit.verificationCodeChallenge.isActive, isFalse);
-    });
+        expect(cubit.state, isA<email_states.SuccessfulState>());
+        expect(cubit.verificationCodeChallenge.isActive, isFalse);
+      },
+    );
   });
 
   group('phone verification handler', () {
@@ -278,6 +281,67 @@ void main() {
       expect(cubit.state.errorMessage, contains('5 verification codes'));
     });
 
+    test('concurrent calls send only one phone code', () async {
+      final repository = _PhoneRepository();
+      final pending = Completer<Either<Failure, String>>();
+      repository.pendingResult = pending;
+      final cubit = CheckPhoneCubit(
+        sendWhatsappVerificationUseCase: SendPhoneVerificationUseCase(
+          repoAbstraction: repository,
+        ),
+      );
+      addTearDown(cubit.close);
+
+      final first = cubit.sendMessage(phone: '+201069784231');
+      await Future<void>.delayed(Duration.zero);
+      await cubit.sendMessage(phone: '+201069784231');
+      pending.complete(Right('123456'));
+      await first;
+
+      expect(repository.sentPhones, ['+201069784231']);
+      expect(cubit.state.seconds, 30);
+    });
+
+    test('a phone resend call during cooldown is ignored', () async {
+      final repository = _PhoneRepository();
+      final cubit = CheckPhoneCubit(
+        sendWhatsappVerificationUseCase: SendPhoneVerificationUseCase(
+          repoAbstraction: repository,
+        ),
+      );
+      addTearDown(cubit.close);
+
+      await cubit.sendMessage(phone: '+201069784231');
+      await cubit.sendMessage(phone: '+201069784231');
+
+      expect(repository.sentPhones, hasLength(1));
+    });
+
+    test(
+      'closing cancels a pending phone request and discards its code',
+      () async {
+        final repository = _PhoneRepository();
+        final pending = Completer<Either<Failure, String>>();
+        repository.pendingResult = pending;
+        final cubit = CheckPhoneCubit(
+          sendWhatsappVerificationUseCase: SendPhoneVerificationUseCase(
+            repoAbstraction: repository,
+          ),
+        );
+
+        final send = cubit.sendMessage(phone: '+201069784231');
+        await Future<void>.delayed(Duration.zero);
+        final token = cubit.checkPhoneHandler.cancelToken!;
+        await cubit.close();
+        expect(token.isCancelled, isTrue);
+
+        pending.complete(Right('123456'));
+        await send;
+        expect(cubit.verificationCodeChallenge.isActive, isFalse);
+        expect(AppConstants.verifiedPhoneTimes, isEmpty);
+      },
+    );
+
     test(
       'invalid code disables Continue and exposes an inline error',
       () async {
@@ -324,21 +388,24 @@ void main() {
       },
     );
 
-    test('a valid phone code consumes the challenge and emits success', () async {
-      final cubit = CheckPhoneCubit(
-        sendWhatsappVerificationUseCase: SendPhoneVerificationUseCase(
-          repoAbstraction: _PhoneRepository(),
-        ),
-      );
-      addTearDown(cubit.close);
-      await cubit.sendMessage(phone: '+201069784231');
+    test(
+      'a valid phone code consumes the challenge and emits success',
+      () async {
+        final cubit = CheckPhoneCubit(
+          sendWhatsappVerificationUseCase: SendPhoneVerificationUseCase(
+            repoAbstraction: _PhoneRepository(),
+          ),
+        );
+        addTearDown(cubit.close);
+        await cubit.sendMessage(phone: '+201069784231');
 
-      cubit.handleCodeComplete('123456');
-      cubit.submitCode('123456');
+        cubit.handleCodeComplete('123456');
+        cubit.submitCode('123456');
 
-      expect(cubit.state, isA<phone_states.SuccessfulState>());
-      expect(cubit.verificationCodeChallenge.isActive, isFalse);
-    });
+        expect(cubit.state, isA<phone_states.SuccessfulState>());
+        expect(cubit.verificationCodeChallenge.isActive, isFalse);
+      },
+    );
   });
 }
 
@@ -374,6 +441,7 @@ class _PhoneRepository
     extends PhoneCheckAndSendVerificationRepositoryAbstraction {
   final List<String> sentPhones = [];
   Either<Failure, String> sendResult = Right('123456');
+  Completer<Either<Failure, String>>? pendingResult;
 
   @override
   Future<Either<Failure, bool>> checkPhoneExistence({
@@ -387,6 +455,6 @@ class _PhoneRepository
     required CancelToken cancelToken,
   }) {
     sentPhones.add(fullPhoneNumberWithPlusAndCountryKey);
-    return Future.value(sendResult);
+    return pendingResult?.future ?? Future.value(sendResult);
   }
 }

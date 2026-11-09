@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'countries.dart';
 import 'custom_country_picker_states.dart';
 import 'handlers/custom_country_picker_handler.dart';
+import 'helpers.dart';
 
 class CustomCountryPickerCubit extends Cubit<CustomCountryPickerStates> {
   late final CustomCountryPickerHandler customCountryPickerHandler;
@@ -20,14 +21,22 @@ class CustomCountryPickerCubit extends Cubit<CustomCountryPickerStates> {
   }
 
   void applyResetSearch() {
-    emit(state.copyWith(searchQuery: '', filteredCountries: countries));
+    emit(
+      state.copyWith(
+        searchQuery: '',
+        filteredCountries: countriesWithPhoneMetadata,
+      ),
+    );
   }
 
   void selectCountry(Country country) =>
       customCountryPickerHandler.selectCountry(country);
 
   void searchCountry(String query, {String languageCode = 'en'}) =>
-      customCountryPickerHandler.searchCountry(query, languageCode: languageCode);
+      customCountryPickerHandler.searchCountry(
+        query,
+        languageCode: languageCode,
+      );
 
   void resetSearch() => customCountryPickerHandler.resetSearch();
 }

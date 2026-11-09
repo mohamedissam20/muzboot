@@ -1,8 +1,11 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:phone_numbers_parser/metadata.dart';
+import 'package:phone_numbers_parser/phone_numbers_parser.dart';
 import 'package:shopping/user/features/check_phone_and_send_verification/domain/use_cases/check_phone_existence_use_case.dart';
 import 'package:shopping/user/features/check_phone_and_send_verification/presentation/custom_country_picker/cubit/countries.dart';
+import 'package:shopping/user/core/utils/international_phone_number.dart';
 
 import 'handlers/phone_form_field_handler.dart';
 import 'phone_form_field_states.dart';
@@ -35,37 +38,51 @@ class PhoneFormFieldCubit extends Cubit<PhoneFormFieldStates> {
     super.emit(state);
   }
 
-  bool isValidPhoneNumber({required String countryCode}) {
-    final RegExp regExp = RegExp(r'^(010|011|012|015)[0-9]{8}$');
+  PhoneNumber? parsedPhoneNumber({required String countryCode}) =>
+      InternationalPhoneNumber.parseMobile(
+        value: controller.text.trim(),
+        countryCode: countryCode,
+      );
 
-    if (countryCode == "EG") {
-      return regExp.hasMatch(controller.text.trim());
-    }
-    return true;
+  bool isValidPhoneNumber({required String countryCode}) =>
+      parsedPhoneNumber(countryCode: countryCode) != null;
+
+  int maxInputLengthForCountry(String countryCode) {
+    final isoCode = isoCodeConversionMap[countryCode.toUpperCase()];
+    final lengths = isoCode == null ? null : metadataLengthsByIsoCode[isoCode];
+    if (isoCode == null || lengths == null || lengths.mobile.isEmpty) return 16;
+
+    final nationalPrefixLength =
+        (metadataByIsoCode[isoCode]?.nationalPrefix ?? '')
+            .replaceAll(RegExp(r'\D'), '')
+            .length;
+    final longestMobileNumber = lengths.mobile.reduce(
+      (longest, length) => length > longest ? length : longest,
+    );
+
+    // Allow a national trunk prefix when the user enters one. The parser still
+    // performs the authoritative validation after formatting.
+    return (longestMobileNumber + nationalPrefixLength).clamp(1, 16);
   }
 
-  Map<String, List<int>> countriesAndLengths = {
-    "EG": [11],
-    "SE": [7, 9],
-    "LR": [7],
-    "LB": [7, 8],
-    "GA": [7],
-    "SB": [7],
-    "MV": [7],
-    "BZ": [7],
-    "FM": [7],
-    "AW": [7],
-    "MH": [7],
-    "PW": [7],
-    "TZ": [6, 9],
-    "PF": [6],
-    "NC": [6],
-    "GL": [6],
-    "WS": [3, 7],
-    "FO": [3, 6],
-    "CK": [3, 6],
-    "NU": [3, 4],
-  };
+  List<int> numberLengthRangeForCountry(String countryCode) {
+    final isoCode = isoCodeConversionMap[countryCode.toUpperCase()];
+    final lengths = isoCode == null ? null : metadataLengthsByIsoCode[isoCode];
+    if (isoCode == null || lengths == null || lengths.mobile.isEmpty) {
+      return const [1, 15];
+    }
+
+    final nationalPrefixLength =
+        (metadataByIsoCode[isoCode]?.nationalPrefix ?? '')
+            .replaceAll(RegExp(r'\D'), '')
+            .length;
+    final acceptedNationalLengths = <int>{
+      ...lengths.mobile,
+      ...lengths.mobile.map((length) => length + nationalPrefixLength),
+    }.toList()..sort();
+
+    return [acceptedNationalLengths.first, acceptedNationalLengths.last];
+  }
 
   @override
   Future<void> close() async {
@@ -85,6 +102,10 @@ class PhoneFormFieldCubit extends Cubit<PhoneFormFieldStates> {
 
   void onSubmitInvalidForm() => phoneFormFieldHandler.onSubmitInvalidForm();
 
+  Future<bool> isPhoneAvailable({required VoidCallback startLoading}) =>
+      phoneFormFieldHandler.isPhoneAvailable(startLoading: startLoading);
+
+  /// Legacy name retained for the admin app; true means the number is unused.
   Future<bool> isPhoneExists({required VoidCallback startLoading}) =>
-      phoneFormFieldHandler.isPhoneExists(startLoading: startLoading);
+      isPhoneAvailable(startLoading: startLoading);
 }

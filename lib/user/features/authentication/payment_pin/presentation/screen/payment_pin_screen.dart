@@ -1,144 +1,158 @@
-import 'package:conditional_builder_null_safety/conditional_builder_null_safety.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_otp_text_field/flutter_otp_text_field.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
+import 'package:shopping/user/core/components/shared_button.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
 import 'package:shopping/user/core/router/routes.dart';
-import 'package:shopping/user/core/components/shared_button.dart';
-import 'package:go_router/go_router.dart';
-import '../../../../../core/utils/text_styles.dart';
-import '../../../widgets.dart';
+import 'package:shopping/user/features/authentication/authentication_design.dart';
+
 import '../controller/payment_pin_cubit.dart';
 import '../controller/payment_pin_states.dart';
 
 class PaymentPinScreen extends StatelessWidget {
   final UserDataEntity userDataEntity;
-  const PaymentPinScreen({super.key,required this.userDataEntity});
+
+  const PaymentPinScreen({super.key, required this.userDataEntity});
 
   @override
   Widget build(BuildContext navigationContext) {
-    final PaymentPinCubit cubit = navigationContext.read<PaymentPinCubit>();
+    final cubit = navigationContext.read<PaymentPinCubit>();
 
     return BlocListener<PaymentPinCubit, PaymentPinStates>(
-      listener: (BuildContext listenerContext, PaymentPinStates state) {
+      listener: (context, state) {
         if (state is SuccessfulState) {
-          listenerContext.go(
-            Routes.homeScreen,
-            extra: state.userDataEntity,
-          );
+          context.go(Routes.homeScreen, extra: state.userDataEntity);
         }
       },
       child: Scaffold(
-        appBar: AppBar(title: Text("Payment pin")),
-        body: SingleChildScrollView(
-          child: Padding(
-            padding: EdgeInsets.all(8.0.r),
-            child: Column(
-              children: [
-                BlocSelector<PaymentPinCubit, PaymentPinStates, bool>(
-                  selector: (PaymentPinStates state) => state.startLoading,
-                  builder: (BuildContext selectorContext, bool startLoading) {
-                    return Column(
+        appBar: AppBar(title: const Text('Payment PIN')),
+        body: BlocSelector<PaymentPinCubit, PaymentPinStates, bool>(
+          selector: (state) => state.startLoading,
+          builder: (context, startLoading) {
+            final colors = Theme.of(context).colorScheme;
+            return AuthenticationPageContent(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (startLoading) ...[
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(99.r),
+                      child: const LinearProgressIndicator(minHeight: 3),
+                    ),
+                    SizedBox(height: 14.h),
+                  ],
+                  const Center(
+                    child: AuthenticationMotionBadge(lottieName: 'pinLottie'),
+                  ),
+                  SizedBox(height: 22.h),
+                  const AuthenticationIntro(
+                    title: 'Secure your payments',
+                    subtitle:
+                        'Create a six-digit PIN to confirm payments later. You can also skip this for now.',
+                  ),
+                  SizedBox(height: 20.h),
+                  AuthenticationPanel(
+                    padding: EdgeInsets.all(20.r),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        ConditionalBuilder(
-                          condition: startLoading,
-                          builder: (_) => const LinearProgressIndicator(),
-                          fallback: (_) => const SizedBox.shrink(),
-                        ),
-                        AuthenticationWidgets.logo(lottieName: 'pinLottie'),
-                        AuthenticationWidgets.title(
-                          context: selectorContext,
-                          text: "Payments Pin",
-                        ),
-                        AuthenticationWidgets.body(
-                          context: selectorContext,
-                          text: "Set secure pin to perform your payments later",
-                        ),
-                        OtpTextField(
-                          obscureText: true,
-                          clearText: false,
-                          enabled: !startLoading,
-                          numberOfFields: 6,
-                          borderColor: Colors.grey,
-                          disabledBorderColor: Colors.grey,
-                          enabledBorderColor: Colors.grey,
-                          focusedBorderColor: Colors.green,
-                          borderWidth: 1,
-                          fieldWidth: 46.r,
-                          fieldHeight: 50.r,
-                          borderRadius: BorderRadius.circular(10.r),
-                          textStyle: TextStyles.font14Regular(
-                            context: selectorContext,
-                          ),
-                          showFieldAsBox: true,
-                          inputFormatters: [
-                            // FilteringTextInputFormatter.digitsOnly,
-                          ],
-                          onCodeChanged: (value) {
-                            if (value.isEmpty) {
-                              cubit.myCode = null;
-                              cubit.enableOrDisableContinueButton(false);
-                            }
-                          },
-                          onSubmit: (code) {
-                            cubit.myCode = code;
-                            cubit.enableOrDisableContinueButton(true);
-                          },
-                        ),
-                        SizedBox(height: 16.h),
-                        Row(
-                          children: [
-                            Expanded(
-                              child:
-                                  BlocSelector<
-                                    PaymentPinCubit,
-                                    PaymentPinStates,
-                                    bool
-                                  >(
-                                    selector: (state) =>
-                                        state.activeContinueButton,
-                                    builder:
-                                        (
-                                          BuildContext continueButtonContext,
-                                          bool activeContinueButton,
-                                        ) {
-                                          return SharedButton(
-                                            text: "Continue",
-                                            func:
-                                                startLoading ||
-                                                    !activeContinueButton
-                                                ? null
-                                                : () {
-                                                    cubit.createUserPinCaller(
-                                                      pin: cubit.myCode,
-                                                      userData: userDataEntity,
-                                                    );
-                                                  },
-                                          );
-                                        },
-                                  ),
-                            ),
-                            SizedBox(width: 8.w),
-                            Expanded(
-                              child: SharedButton(
-                                text: "Skip",
-                                func: startLoading
-                                    ? null
-                                    : () {
-                                        cubit.createUserPinCaller(pin: null,userData: userDataEntity);
-                                      },
+                        LayoutBuilder(
+                          builder: (context, constraints) {
+                            final fieldMargin = 2.w;
+                            final fieldWidth =
+                                ((constraints.maxWidth - 12 * fieldMargin) / 6)
+                                    .clamp(34.r, 50.r)
+                                    .toDouble();
+
+                            return OtpTextField(
+                              obscureText: true,
+                              clearText: false,
+                              enabled: !startLoading,
+                              numberOfFields: 6,
+                              keyboardType: TextInputType.number,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                              ],
+                              borderColor: colors.outlineVariant,
+                              disabledBorderColor: colors.outlineVariant,
+                              enabledBorderColor: colors.outlineVariant,
+                              focusedBorderColor: colors.primary,
+                              cursorColor: colors.primary,
+                              fillColor: colors.surfaceContainerLow,
+                              filled: true,
+                              borderWidth: 1.2,
+                              margin: EdgeInsets.symmetric(
+                                horizontal: fieldMargin,
                               ),
-                            ),
-                          ],
+                              fieldWidth: fieldWidth,
+                              fieldHeight: 52.h,
+                              borderRadius: BorderRadius.circular(14.r),
+                              contentPadding: EdgeInsets.zero,
+                              textStyle: Theme.of(context).textTheme.titleLarge
+                                  ?.copyWith(
+                                    color: colors.onSurface,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                              showFieldAsBox: true,
+                              onCodeChanged: (value) {
+                                if (value.isEmpty) {
+                                  cubit.myCode = null;
+                                  cubit.enableOrDisableContinueButton(false);
+                                }
+                              },
+                              onSubmit: (code) {
+                                cubit.myCode = code;
+                                cubit.enableOrDisableContinueButton(true);
+                              },
+                            );
+                          },
+                        ),
+                        SizedBox(height: 20.h),
+                        BlocSelector<PaymentPinCubit, PaymentPinStates, bool>(
+                          selector: (state) => state.activeContinueButton,
+                          builder: (context, activeContinueButton) => Row(
+                            children: [
+                              Expanded(
+                                child: SharedButton(
+                                  text: 'Continue',
+                                  icon: Icons.arrow_forward_rounded,
+                                  func: startLoading || !activeContinueButton
+                                      ? null
+                                      : () => cubit.createUserPinCaller(
+                                          pin: cubit.myCode,
+                                          userData: userDataEntity,
+                                        ),
+                                ),
+                              ),
+                              SizedBox(width: 10.w),
+                              Expanded(
+                                child: OutlinedButton.icon(
+                                  onPressed: startLoading
+                                      ? null
+                                      : () => cubit.createUserPinCaller(
+                                          pin: null,
+                                          userData: userDataEntity,
+                                        ),
+                                  icon: const Icon(Icons.skip_next_rounded),
+                                  label: const Text('Skip'),
+                                  style: OutlinedButton.styleFrom(
+                                    minimumSize: Size.fromHeight(54.h),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
-                    );
-                  },
-                ),
-              ],
-            ),
-          ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
         ),
       ),
     );

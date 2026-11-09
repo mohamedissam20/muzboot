@@ -26,6 +26,10 @@ class NameFormField extends StatelessWidget {
       child: BlocSelector<NameFormFieldCubit, NameFormFieldStates, bool>(
         selector: (NameFormFieldStates state) => state.isValidField,
         builder: (BuildContext nameFormBuilderContext, bool isValidField) {
+          final normalizedLabel = fieldLabel.toLowerCase().replaceAll(
+            RegExp(r'[^a-z]'),
+            '',
+          );
           return ShakeWidget(
             shake: cubit.shake,
             child: Form(
@@ -43,6 +47,7 @@ class NameFormField extends StatelessWidget {
                 ),
                 cursorHeight: SharedFieldComponents.cursorHeight,
                 keyboardType: TextInputType.name,
+                textCapitalization: TextCapitalization.words,
                 textInputAction: TextInputAction.next,
                 validator: (String? value) {
                   if (value == null || value.isEmpty || value.trim().isEmpty) {
@@ -61,9 +66,9 @@ class NameFormField extends StatelessWidget {
                   isEnabled: isEnabled,
                   labelText: fieldLabel,
                   prefixIcon: Icon(
-                    fieldLabel == "firstname"
+                    normalizedLabel == 'firstname'
                         ? Icons.person
-                        : fieldLabel == "lastname"
+                        : normalizedLabel == 'lastname'
                         ? Icons.family_restroom
                         : Icons.type_specimen,
                     color: isValidField

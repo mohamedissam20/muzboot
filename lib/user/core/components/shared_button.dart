@@ -7,12 +7,16 @@ class SharedButton extends StatelessWidget {
   final String text;
   final void Function()? func;
   final IconData? icon;
+  final bool isLoading;
+  final bool isSuccess;
 
   const SharedButton({
     super.key,
     required this.text,
     required this.func,
     this.icon,
+    this.isLoading = false,
+    this.isSuccess = false,
   });
 
   @override
@@ -27,10 +31,22 @@ class SharedButton extends StatelessWidget {
       child: ElevatedButton(
         onPressed: func,
         style: ElevatedButton.styleFrom(
-          backgroundColor: colors.primary,
-          foregroundColor: colors.onPrimary,
-          disabledBackgroundColor: colors.surfaceContainerHigh,
-          disabledForegroundColor: colors.onSurfaceVariant,
+          backgroundColor: isSuccess
+              ? colors.secondaryContainer
+              : colors.primary,
+          foregroundColor: isSuccess
+              ? colors.onSecondaryContainer
+              : colors.onPrimary,
+          disabledBackgroundColor: isSuccess
+              ? colors.secondaryContainer
+              : isLoading
+              ? colors.primary
+              : colors.surfaceContainerHigh,
+          disabledForegroundColor: isSuccess
+              ? colors.onSecondaryContainer
+              : isLoading
+              ? colors.onPrimary
+              : colors.onSurfaceVariant,
           minimumSize: Size.fromHeight(minimumHeight),
           padding: EdgeInsets.symmetric(horizontal: 22.w, vertical: 14.h),
           shape: RoundedRectangleBorder(
@@ -42,15 +58,29 @@ class SharedButton extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (icon != null) ...[Icon(icon, size: 19.r), SizedBox(width: 9.w)],
+            if (isLoading) ...[
+              SizedBox.square(
+                dimension: 19.r,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.2,
+                  color: colors.onPrimary,
+                ),
+              ),
+              SizedBox(width: 8.w),
+            ] else if (icon != null) ...[
+              Icon(icon, size: 20.r),
+              SizedBox(width: 8.w),
+            ],
             Flexible(
               child: Text(
                 text,
                 textAlign: TextAlign.center,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: func == null
+                  color: isSuccess
+                      ? colors.onSecondaryContainer
+                      : func == null && !isLoading
                       ? colors.onSurfaceVariant
                       : colors.onPrimary,
                   fontWeight: FontWeight.w700,

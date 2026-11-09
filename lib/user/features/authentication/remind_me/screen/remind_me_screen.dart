@@ -31,134 +31,114 @@ class RemindMeScreen extends StatelessWidget {
       },
       child: Scaffold(
         appBar: AppBar(title: const Text('Your account')),
-        body: AuthenticationBackdrop(
-          child: SafeArea(
-            top: false,
-            child:
-                BlocSelector<
-                  RemindMeCubit,
-                  RemindMeStates,
-                  (bool isLoading, String? failureMessage)
-                >(
-                  selector: (state) => (
-                    state.startLoading,
-                    state is FailureState ? state.failure.message : null,
-                  ),
-                  builder: (context, state) {
-                    if (state.$1) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
-
-                    final savedUser =
-                        cubit.navigationUserDataEntity?.userEntity;
-                    final displayName = cubit.name?.trim().isNotEmpty == true
-                        ? cubit.name!.trim()
-                        : 'Saved account';
-                    final email = savedUser?.email.trim();
-                    final hasSavedAccount = savedUser != null;
-
-                    return LayoutBuilder(
-                      builder: (context, constraints) => SingleChildScrollView(
-                        keyboardDismissBehavior:
-                            ScrollViewKeyboardDismissBehavior.onDrag,
-                        padding: EdgeInsetsDirectional.fromSTEB(
-                          20.w,
-                          14.h,
-                          20.w,
-                          28.h,
-                        ),
-                        child: Center(
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(
-                              maxWidth: constraints.maxWidth > 540
-                                  ? 500
-                                  : constraints.maxWidth,
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Center(
-                                  child: AuthenticationMotionBadge(
-                                    lottieName: 'remindMeLottie',
-                                  ),
-                                ),
-                                SizedBox(height: 26.h),
-                                AuthenticationIntro(
-                                  textAlign: TextAlign.center,
-                                  title: hasSavedAccount
-                                      ? 'Welcome back'
-                                      : 'Let’s get you signed in',
-                                  subtitle: hasSavedAccount
-                                      ? 'Your saved account is ready whenever you are.'
-                                      : 'We couldn’t load your saved account. You can try again or sign in with another account.',
-                                ),
-                                SizedBox(height: 24.h),
-                                AuthenticationPanel(
-                                  padding: EdgeInsets.all(20.r),
-                                  child: hasSavedAccount
-                                      ? Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.stretch,
-                                          children: [
-                                            _SavedAccountCard(
-                                              name: displayName,
-                                              email: email?.isNotEmpty == true
-                                                  ? email!
-                                                  : null,
-                                              imageUrl: cubit.image,
-                                              onRemove: () =>
-                                                  _confirmAndRemoveSavedAccount(
-                                                    navigationContext,
-                                                    cubit,
-                                                  ),
-                                            ),
-                                            SizedBox(height: 20.h),
-                                            SharedButton(
-                                              text:
-                                                  'Continue as ${_firstName(displayName)}',
-                                              icon: Icons.arrow_forward_rounded,
-                                              func: () =>
-                                                  _continueWithSavedAccount(
-                                                    context,
-                                                    navigationContext,
-                                                    cubit,
-                                                  ),
-                                            ),
-                                          ],
-                                        )
-                                      : _SavedAccountUnavailable(
-                                          message:
-                                              state.$2 ??
-                                              'Unable to load your saved account.',
-                                          onRetry: () =>
-                                              cubit.getUserData(userData: null),
-                                        ),
-                                ),
-                                SizedBox(height: 16.h),
-                                OutlinedButton.icon(
-                                  onPressed: () {
-                                    AppConstants.appCubit.clearAppData();
-                                    navigationContext.go(Routes.registerScreen);
-                                  },
-                                  icon: const Icon(
-                                    Icons.switch_account_outlined,
-                                  ),
-                                  label: Text(
-                                    hasSavedAccount
-                                        ? 'Use another account'
-                                        : 'Go to sign in',
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+        body:
+            BlocSelector<
+              RemindMeCubit,
+              RemindMeStates,
+              (bool isLoading, String? failureMessage)
+            >(
+              selector: (state) => (
+                state.startLoading,
+                state is FailureState ? state.failure.message : null,
+              ),
+              builder: (context, state) {
+                if (state.$1) {
+                  return AuthenticationBackdrop(
+                    child: SafeArea(
+                      top: false,
+                      child: Center(
+                        child: CircularProgressIndicator(
+                          color: Theme.of(context).colorScheme.primary,
                         ),
                       ),
-                    );
-                  },
-                ),
-          ),
-        ),
+                    ),
+                  );
+                }
+
+                final savedUser = cubit.navigationUserDataEntity?.userEntity;
+                final displayName = cubit.name?.trim().isNotEmpty == true
+                    ? cubit.name!.trim()
+                    : 'Saved account';
+                final email = savedUser?.email.trim();
+                final hasSavedAccount = savedUser != null;
+
+                return AuthenticationPageContent(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Center(
+                        child: AuthenticationMotionBadge(
+                          lottieName: 'remindMeLottie',
+                        ),
+                      ),
+                      SizedBox(height: 26.h),
+                      AuthenticationIntro(
+                        textAlign: TextAlign.center,
+                        title: hasSavedAccount
+                            ? 'Welcome back'
+                            : 'Let’s get you signed in',
+                        subtitle: hasSavedAccount
+                            ? 'Your saved account is ready whenever you are.'
+                            : 'We couldn’t load your saved account. You can try again or sign in with another account.',
+                      ),
+                      SizedBox(height: 24.h),
+                      AuthenticationPanel(
+                        padding: EdgeInsets.all(20.r),
+                        child: hasSavedAccount
+                            ? Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  _SavedAccountCard(
+                                    name: displayName,
+                                    email: email?.isNotEmpty == true
+                                        ? email!
+                                        : null,
+                                    imageUrl: cubit.image,
+                                    onRemove: () =>
+                                        _confirmAndRemoveSavedAccount(
+                                          navigationContext,
+                                          cubit,
+                                        ),
+                                  ),
+                                  SizedBox(height: 20.h),
+                                  SharedButton(
+                                    text:
+                                        'Continue as ${_firstName(displayName)}',
+                                    icon: Icons.arrow_forward_rounded,
+                                    func: () => _continueWithSavedAccount(
+                                      context,
+                                      navigationContext,
+                                      cubit,
+                                    ),
+                                  ),
+                                ],
+                              )
+                            : _SavedAccountUnavailable(
+                                message:
+                                    state.$2 ??
+                                    'Unable to load your saved account.',
+                                onRetry: () =>
+                                    cubit.getUserData(userData: null),
+                              ),
+                      ),
+                      SizedBox(height: 16.h),
+                      OutlinedButton.icon(
+                        onPressed: () {
+                          AppConstants.appCubit.clearAppData();
+                          navigationContext.go(Routes.registerScreen);
+                        },
+                        icon: const Icon(Icons.switch_account_outlined),
+                        label: Text(
+                          hasSavedAccount
+                              ? 'Use another account'
+                              : 'Go to sign in',
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
       ),
     );
   }

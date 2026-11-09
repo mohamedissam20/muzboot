@@ -91,7 +91,9 @@ class PriceFormField extends StatelessWidget {
                                   ? ColorManager.themeReverseColor(
                                       context: priceFormBuilderContext,
                                     )
-                                  : Colors.red,
+                                  : ColorManager.error(
+                                      context: priceFormBuilderContext,
+                                    ),
                               fontSize:
                                   (AppConstants.formFieldsAndButtonsHeight.r /
                                       2) +

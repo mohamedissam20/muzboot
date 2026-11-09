@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/user/core/components/back_screen.dart';
 import 'package:shopping/user/core/router/routes.dart';
+import 'package:shopping/user/features/authentication/authentication_design.dart';
 import 'package:shopping/user/features/authentication/create_account/presentation/screen/widgets/city_drop_down.dart';
 import 'package:shopping/user/features/authentication/create_account/presentation/screen/widgets/confirm_password_form_field.dart';
 import 'package:shopping/user/features/authentication/create_account/presentation/screen/widgets/countries_drop_down.dart';
@@ -48,16 +49,20 @@ class CreateAccountScreen extends StatelessWidget {
                 startLoading: startLoading,
                 context: blocSelectorContext,
               ),
-              body: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
+              body: AuthenticationPageContent(
+                padding: EdgeInsetsDirectional.fromSTEB(20.w, 14.h, 20.w, 28.h),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Padding(
-                      padding: EdgeInsetsDirectional.all(8.r),
+                    const LogoAndTitleAndBody(),
+                    SizedBox(height: 22.h),
+                    _VerifiedEmailCard(email: email),
+                    SizedBox(height: 15.h),
+                    AuthenticationPanel(
+                      padding: EdgeInsets.all(20.r),
                       child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          const LogoAndTitleAndBody(),
-                          SizedBox(height: 16.h),
                           const FirstNameFormField(),
                           _separator(),
                           const LastNameFormField(),
@@ -73,9 +78,8 @@ class CreateAccountScreen extends StatelessWidget {
                           const CityDropDown(),
                           _separator(),
                           const LocationButtonAndFormField(),
-                          _separator(),
+                          SizedBox(height: 20.h),
                           NextButton(email: email),
-                          SizedBox(height: 16.h),
                         ],
                       ),
                     ),
@@ -85,6 +89,56 @@ class CreateAccountScreen extends StatelessWidget {
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+class _VerifiedEmailCard extends StatelessWidget {
+  final String email;
+
+  const _VerifiedEmailCard({required this.email});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 12.h),
+      decoration: BoxDecoration(
+        color: colors.secondaryContainer.withValues(alpha: 0.55),
+        borderRadius: BorderRadius.circular(17.r),
+        border: Border.all(color: colors.secondary.withValues(alpha: 0.20)),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.mark_email_read_rounded, color: colors.secondary),
+          SizedBox(width: 11.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Email verified',
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    color: colors.onSecondaryContainer,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                SizedBox(height: 2.h),
+                Text(
+                  email,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: colors.onSecondaryContainer,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(width: 6.w),
+          Icon(Icons.check_circle_rounded, color: colors.secondary, size: 20.r),
+        ],
       ),
     );
   }

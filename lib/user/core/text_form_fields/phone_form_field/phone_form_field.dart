@@ -38,7 +38,6 @@ class PhoneFormField extends StatelessWidget {
               isValidField: state.isValidField,
               countryCode: state.countryCode,
               writtenPhoneLength: state.writtenPhoneLength,
-              finalNumberLength: state.finalNumberLength,
               countryKey: state.countryKey,
             ),
             builder:
@@ -65,18 +64,17 @@ class PhoneFormField extends StatelessWidget {
                           context: phoneFormBuilderContext,
                         ),
                         cursorHeight: SharedFieldComponents.cursorHeight,
+                        autocorrect: false,
+                        enableSuggestions: false,
                         textInputAction: TextInputAction.next,
                         validator: (String? value) {
                           if (value == null || value.isEmpty) {
                             return "Phone number can't be empty";
                           }
-                          if (!cubit.isValidPhoneLength) {
-                            return "Invalid phone number length";
-                          }
                           if (!cubit.isValidPhoneNumber(
                             countryCode: phoneBlocSelectorModel.countryCode,
                           )) {
-                            return "Invalid phone number";
+                            return "Enter a valid mobile number for the selected country";
                           }
                           if (cubit.isExistsPhone == true) {
                             return "This phone already exists";
@@ -89,18 +87,10 @@ class PhoneFormField extends StatelessWidget {
                         enabled: isEnabled,
                         inputFormatters: [
                           OnlyEnglishDigitsForPhone(
-                            maxValue:
-                                cubit.countriesAndLengths[phoneBlocSelectorModel
-                                        .countryCode] ==
-                                    null
-                                ? 10
-                                : cubit
-                                      .countriesAndLengths[phoneBlocSelectorModel
-                                      .countryCode]![cubit
-                                          .countriesAndLengths[phoneBlocSelectorModel
-                                              .countryCode]!
-                                          .length -
-                                      1],
+                            maxValue: cubit.maxInputLengthForCountry(
+                              phoneBlocSelectorModel.countryCode,
+                            ),
+                            countryDialCode: phoneBlocSelectorModel.countryKey,
                           ),
                         ],
                         decoration: SharedFieldComponents.decoration(
@@ -114,7 +104,9 @@ class PhoneFormField extends StatelessWidget {
                             maxHeight: AppConstants.formFieldsAndButtonsHeight,
                           ),
                           prefixIcon: CustomCountryPickerButton(
-                            languageCode: 'en', // Can be dynamic if needed
+                            languageCode: Localizations.localeOf(
+                              phoneFormBuilderContext,
+                            ).languageCode,
                             initialCountryCode:
                                 phoneBlocSelectorModel.countryCode,
                             onCountryChanged: (Country country) {
@@ -122,7 +114,7 @@ class PhoneFormField extends StatelessWidget {
                             },
                           ),
                           counter: Text(
-                            "${phoneBlocSelectorModel.writtenPhoneLength}/${phoneBlocSelectorModel.finalNumberLength} ",
+                            "${phoneBlocSelectorModel.writtenPhoneLength} digits",
                             style: SharedFieldComponents.fieldStyle(
                               context: phoneFormBuilderContext,
                               isValidField: phoneBlocSelectorModel.isValidField,
@@ -142,14 +134,12 @@ class PhoneBlocSelectorModel extends Equatable {
   final bool isValidField;
   final String countryCode;
   final String writtenPhoneLength;
-  final String finalNumberLength;
   final String countryKey;
 
   const PhoneBlocSelectorModel({
     required this.isValidField,
     required this.countryCode,
     required this.writtenPhoneLength,
-    required this.finalNumberLength,
     required this.countryKey,
   });
 
@@ -158,7 +148,6 @@ class PhoneBlocSelectorModel extends Equatable {
     isValidField,
     countryCode,
     writtenPhoneLength,
-    finalNumberLength,
     countryKey,
   ];
 }

@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'countries.dart';
+import 'helpers.dart';
 
 class CustomCountryPickerStates extends Equatable {
   final Country selectedCountry;
@@ -21,7 +22,7 @@ class CustomCountryPickerStates extends Equatable {
     return CustomCountryPickerStates(
       selectedCountry: defaultCountry,
       searchQuery: "",
-      filteredCountries: countries,
+      filteredCountries: countriesWithPhoneMetadata,
     );
   }
 

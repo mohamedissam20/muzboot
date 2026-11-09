@@ -12,7 +12,11 @@ class PhoneFormFieldWithVerificationButton extends StatelessWidget {
   final bool startLoading;
   final PhoneFormFieldWithVerificationButtonCubit cubit;
 
-  const PhoneFormFieldWithVerificationButton({super.key, required this.cubit, required this.startLoading});
+  const PhoneFormFieldWithVerificationButton({
+    super.key,
+    required this.cubit,
+    required this.startLoading,
+  });
 
   @override
   Widget build(BuildContext navigatorContext) {
@@ -77,7 +81,9 @@ class PhoneFormFieldWithVerificationButton extends StatelessWidget {
                                         cubit: cubit.phoneFormFieldCubit,
                                         isEnabled:
                                             state.phoneVerificationStatus !=
-                                            PhoneVerificationStatus.verifying && !startLoading,
+                                                PhoneVerificationStatus
+                                                    .verifying &&
+                                            !startLoading,
                                       ),
                                     ],
                                   ),
@@ -85,25 +91,43 @@ class PhoneFormFieldWithVerificationButton extends StatelessWidget {
                               ],
                             ),
                             SizedBox(height: 5.h),
-                            SharedButton(
-                              text: switch (state.phoneVerificationStatus) {
-                                PhoneVerificationStatus.verified => "Verified",
-                                PhoneVerificationStatus.notVerified =>
-                                  state.disablePhoneVerificationButton
-                                      ? "enter right phone format"
-                                      : "verify",
-                                PhoneVerificationStatus.verifying =>
-                                  "Verifying...",
-                              },
-                              func:
-                                  state.phoneVerificationStatus ==
-                                          PhoneVerificationStatus.verifying ||
-                                      state.disablePhoneVerificationButton
-                                  ? null
-                                  : () async {
-                                      FocusScope.of(context).unfocus();
-                                      await cubit.verifyPhone();
-                                    },
+                            AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 220),
+                              child: SharedButton(
+                                key: ValueKey(state.phoneVerificationStatus),
+                                text: switch (state.phoneVerificationStatus) {
+                                  PhoneVerificationStatus.verified =>
+                                    'Phone verified',
+                                  PhoneVerificationStatus.notVerified =>
+                                    state.disablePhoneVerificationButton
+                                        ? 'Enter a valid mobile number'
+                                        : 'Send SMS code',
+                                  PhoneVerificationStatus.verifying =>
+                                    'Checking number…',
+                                },
+                                icon: switch (state.phoneVerificationStatus) {
+                                  PhoneVerificationStatus.verified =>
+                                    Icons.check_circle_outline_rounded,
+                                  PhoneVerificationStatus.notVerified =>
+                                    Icons.sms_outlined,
+                                  PhoneVerificationStatus.verifying => null,
+                                },
+                                isLoading:
+                                    state.phoneVerificationStatus ==
+                                    PhoneVerificationStatus.verifying,
+                                isSuccess:
+                                    state.phoneVerificationStatus ==
+                                    PhoneVerificationStatus.verified,
+                                func:
+                                    state.phoneVerificationStatus ==
+                                            PhoneVerificationStatus.verifying ||
+                                        state.disablePhoneVerificationButton
+                                    ? null
+                                    : () async {
+                                        FocusScope.of(context).unfocus();
+                                        await cubit.verifyPhone();
+                                      },
+                              ),
                             ),
                           ],
                         );

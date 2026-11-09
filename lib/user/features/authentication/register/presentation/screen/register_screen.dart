@@ -63,115 +63,88 @@ class RegisterScreen extends StatelessWidget {
             navigationContext: navigationContext,
           ),
         ),
-        body: AuthenticationBackdrop(
-          child: SafeArea(
-            top: false,
-            child: LayoutBuilder(
-              builder: (context, constraints) => SingleChildScrollView(
-                padding: EdgeInsetsDirectional.fromSTEB(20.w, 12.h, 20.w, 32.h),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: constraints.maxWidth > 540
-                          ? 500
-                          : constraints.maxWidth,
+        body: AuthenticationPageContent(
+          padding: EdgeInsetsDirectional.fromSTEB(20.w, 12.h, 20.w, 32.h),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: AuthenticationMotionBadge(lottieName: 'signUpLottie'),
+              ),
+              SizedBox(height: 17.h),
+              Text(
+                'SHOPPING, MADE SIMPLE',
+                textAlign: TextAlign.center,
+                style: Theme.of(navigationContext).textTheme.labelMedium
+                    ?.copyWith(
+                      color: colors.primary,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1.35,
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+              ),
+              SizedBox(height: 23.h),
+              BlocSelector<RegisterCubit, RegisterStates, int>(
+                selector: (state) => state.selectedIndex,
+                builder: (context, selectedIndex) {
+                  final isLogin = selectedIndex == 0;
+                  return AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 280),
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeInCubic,
+                    transitionBuilder: (child, animation) => FadeTransition(
+                      opacity: animation,
+                      child: SlideTransition(
+                        position: Tween<Offset>(
+                          begin: const Offset(0, 0.06),
+                          end: Offset.zero,
+                        ).animate(animation),
+                        child: child,
+                      ),
+                    ),
+                    child: AuthenticationIntro(
+                      key: ValueKey(selectedIndex),
+                      title: isLogin ? 'Welcome back' : 'Create your account',
+                      subtitle: isLogin
+                          ? 'Sign in and get back to the things you love.'
+                          : 'Start with your email. It only takes a minute.',
+                    ),
+                  );
+                },
+              ),
+              SizedBox(height: 20.h),
+              const LoginAndSignupTapBar(),
+              SizedBox(height: 16.h),
+              AuthenticationPanel(
+                padding: EdgeInsets.all(20.r),
+                child: BlocSelector<RegisterCubit, RegisterStates, int>(
+                  selector: (state) => state.selectedIndex,
+                  builder: (context, selectedIndex) => AnimatedSize(
+                    duration: const Duration(milliseconds: 260),
+                    curve: Curves.easeInOutCubic,
+                    alignment: Alignment.topCenter,
+                    child: Stack(
+                      alignment: Alignment.topCenter,
                       children: [
-                        Center(
-                          child: AuthenticationMotionBadge(
-                            lottieName: 'signUpLottie',
+                        Offstage(
+                          offstage: selectedIndex != 0,
+                          child: TickerMode(
+                            enabled: selectedIndex == 0,
+                            child: const SignInView(),
                           ),
                         ),
-                        SizedBox(height: 17.h),
-                        Text(
-                          'SHOPPING, MADE SIMPLE',
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.labelMedium
-                              ?.copyWith(
-                                color: colors.primary,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 1.35,
-                              ),
-                        ),
-                        SizedBox(height: 23.h),
-                        BlocSelector<RegisterCubit, RegisterStates, int>(
-                          selector: (state) => state.selectedIndex,
-                          builder: (context, selectedIndex) {
-                            final isLogin = selectedIndex == 0;
-                            return AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 280),
-                              switchInCurve: Curves.easeOutCubic,
-                              switchOutCurve: Curves.easeInCubic,
-                              transitionBuilder: (child, animation) =>
-                                  FadeTransition(
-                                    opacity: animation,
-                                    child: SlideTransition(
-                                      position: Tween<Offset>(
-                                        begin: const Offset(0, 0.06),
-                                        end: Offset.zero,
-                                      ).animate(animation),
-                                      child: child,
-                                    ),
-                                  ),
-                              child: AuthenticationIntro(
-                                key: ValueKey(selectedIndex),
-                                title: isLogin
-                                    ? 'Welcome back'
-                                    : 'Create your account',
-                                subtitle: isLogin
-                                    ? 'Sign in and get back to the things you love.'
-                                    : 'Start with your email. It only takes a minute.',
-                              ),
-                            );
-                          },
-                        ),
-                        SizedBox(height: 20.h),
-                        const LoginAndSignupTapBar(),
-                        SizedBox(height: 16.h),
-                        AuthenticationPanel(
-                          padding: EdgeInsets.all(20.r),
-                          child:
-                              BlocSelector<RegisterCubit, RegisterStates, int>(
-                                selector: (state) => state.selectedIndex,
-                                builder: (context, selectedIndex) =>
-                                    AnimatedSize(
-                                      duration: const Duration(
-                                        milliseconds: 260,
-                                      ),
-                                      curve: Curves.easeInOutCubic,
-                                      alignment: Alignment.topCenter,
-                                      child: Stack(
-                                        alignment: Alignment.topCenter,
-                                        children: [
-                                          Offstage(
-                                            offstage: selectedIndex != 0,
-                                            child: TickerMode(
-                                              enabled: selectedIndex == 0,
-                                              child: const SignInView(),
-                                            ),
-                                          ),
-                                          Offstage(
-                                            offstage: selectedIndex != 1,
-                                            child: TickerMode(
-                                              enabled: selectedIndex == 1,
-                                              child: SignUpView(
-                                                isGuestMode: isGuestMode,
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                              ),
+                        Offstage(
+                          offstage: selectedIndex != 1,
+                          child: TickerMode(
+                            enabled: selectedIndex == 1,
+                            child: SignUpView(isGuestMode: isGuestMode),
+                          ),
                         ),
                       ],
                     ),
                   ),
                 ),
               ),
-            ),
+            ],
           ),
         ),
       ),

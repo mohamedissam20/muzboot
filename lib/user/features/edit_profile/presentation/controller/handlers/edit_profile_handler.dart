@@ -11,6 +11,7 @@ import 'package:shopping/user/features/edit_profile/domain/use_case/submit_edit_
 import 'package:shopping/user/features/edit_profile/presentation/controller/edit_profile_states.dart';
 import 'package:shopping/user/features/edit_profile/presentation/screen/edit_profile_screen.dart';
 import 'package:shopping/user/features/check_phone_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_states.dart';
+import 'package:shopping/user/features/check_phone_and_send_verification/presentation/custom_country_picker/cubit/helpers.dart';
 
 import '../edit_profile_cubit.dart';
 
@@ -20,51 +21,53 @@ class EditProfileHandler {
 
   CancelToken? submitEditCancelToken;
 
-  EditProfileHandler(
-    this._cubit, {
-    required this.submitEditUseCase,
-  });
+  EditProfileHandler(this._cubit, {required this.submitEditUseCase});
 
   void start() {
     if (_cubit.isClosed) return;
 
-    _cubit.firstnameFormFieldCubit.controller.text = AppConstants.user!.firstname;
+    _cubit.firstnameFormFieldCubit.controller.text =
+        AppConstants.user!.firstname;
     _cubit.lastnameFormFieldCubit.controller.text = AppConstants.user!.lastname;
-    _cubit.phoneFormFieldWithVerificationButtonCubit.phoneFormFieldCubit.controller.text =
-        AppConstants.user!.countryCode == 'EG'
-            ? AppConstants.user!.phone.replaceAll('+2', '')
-            : AppConstants.user!.phone.replaceAll(
-                AppConstants.user!.countryKey,
-                '',
-              );
+    final user = AppConstants.user!;
+    final phoneCubit =
+        _cubit.phoneFormFieldWithVerificationButtonCubit.phoneFormFieldCubit;
+    final lengthRange = phoneCubit.numberLengthRangeForCountry(
+      user.countryCode,
+    );
+    final lengthLabel = lengthRange.length == 1
+        ? '${lengthRange.first}'
+        : '${lengthRange.first} - ${lengthRange.last}';
+    final supportedCountries = countriesWithPhoneMetadata
+        .where((country) => country.code == user.countryCode)
+        .toList();
+    final selectedCountry = supportedCountries.isEmpty
+        ? null
+        : supportedCountries.first;
+    final dialDigits =
+        selectedCountry?.phoneCallingCode ??
+        user.countryKey.replaceAll(RegExp(r'\D'), '');
+    final phoneDigits = user.phone.replaceAll(RegExp(r'\D'), '');
+    final nationalNumber = phoneDigits.startsWith(dialDigits)
+        ? phoneDigits.substring(dialDigits.length)
+        : phoneDigits;
 
-    _cubit.phoneFormFieldWithVerificationButtonCubit.phoneFormFieldCubit
-        .theCompletePhoneNumber = AppConstants.user!.countryCode == 'EG'
-            ? '${AppConstants.user!.countryKey}${_cubit.phoneFormFieldWithVerificationButtonCubit.phoneFormFieldCubit.controller.text}'
-                .replaceFirst('0', '')
-            : '${AppConstants.user!.countryKey}${_cubit.phoneFormFieldWithVerificationButtonCubit.phoneFormFieldCubit.controller.text}';
-
-    _cubit.phoneFormFieldWithVerificationButtonCubit.phoneFormFieldCubit
-        .isValidPhoneLength = true;
-
-    AppConstants.verifiedPhones.add(AppConstants.user!.phone);
-
-    _cubit.phoneFormFieldWithVerificationButtonCubit.phoneFormFieldCubit.emit(
-      _cubit.phoneFormFieldWithVerificationButtonCubit.phoneFormFieldCubit.state
-          .copyWith(
-        countryCode: AppConstants.user!.countryCode,
-        writtenPhoneLength:
-            '${_cubit.phoneFormFieldWithVerificationButtonCubit.phoneFormFieldCubit.controller.text.length}',
-        finalNumberLength:
-            _cubit.phoneFormFieldWithVerificationButtonCubit.phoneFormFieldCubit
-                    .countriesAndLengths[AppConstants.user!.countryCode]!
-                    .length !=
-                1
-            ? '${_cubit.phoneFormFieldWithVerificationButtonCubit.phoneFormFieldCubit.countriesAndLengths[AppConstants.user!.countryCode]![0]} - ${_cubit.phoneFormFieldWithVerificationButtonCubit.phoneFormFieldCubit.countriesAndLengths[AppConstants.user!.countryCode]![1]}'
-            : '${_cubit.phoneFormFieldWithVerificationButtonCubit.phoneFormFieldCubit.countriesAndLengths[AppConstants.user!.countryCode]![0]}',
-        countryKey: AppConstants.user!.countryKey,
+    phoneCubit.emit(
+      phoneCubit.state.copyWith(
+        countryCode: user.countryCode,
+        countryKey: selectedCountry == null ? user.countryKey : '+$dialDigits',
+        writtenPhoneLength: '${nationalNumber.length}',
+        finalNumberLength: lengthLabel,
       ),
     );
+    phoneCubit.controller.text = nationalNumber;
+    phoneCubit.theCompletePhoneNumber =
+        phoneCubit
+            .parsedPhoneNumber(countryCode: user.countryCode)
+            ?.international ??
+        user.phone;
+    phoneCubit.isValidPhoneLength = true;
+    AppConstants.verifiedPhones.add(phoneCubit.theCompletePhoneNumber);
   }
 
   bool canNotSaveCheck() {
@@ -77,7 +80,9 @@ class EditProfileHandler {
         AppConstants.user!.lastname) {
       x = false;
     }
-    if (_cubit.phoneFormFieldWithVerificationButtonCubit.phoneFormFieldCubit
+    if (_cubit
+            .phoneFormFieldWithVerificationButtonCubit
+            .phoneFormFieldCubit
             .theCompletePhoneNumber !=
         AppConstants.user!.phone) {
       x = false;
@@ -104,7 +109,9 @@ class EditProfileHandler {
     _cubit.emit(_cubit.state.copyWith(canSave: !canNotSaveCheck()));
   }
 
-  void phoneStateListener(PhoneFormFieldWithVerificationButtonStates phoneState) {
+  void phoneStateListener(
+    PhoneFormFieldWithVerificationButtonStates phoneState,
+  ) {
     if (_cubit.isClosed) return;
 
     if (phoneState.phoneVerificationStatus ==
@@ -155,7 +162,9 @@ class EditProfileHandler {
   void onChangeTheNewPin() {
     if (_cubit.isClosed) return;
     _cubit.newPin = null;
-    _cubit.emit(_cubit.state.copyWith(wrongNewPin: null, canSave: !canNotSaveCheck()));
+    _cubit.emit(
+      _cubit.state.copyWith(wrongNewPin: null, canSave: !canNotSaveCheck()),
+    );
   }
 
   Future<void> submitEdit() async {
@@ -171,7 +180,9 @@ class EditProfileHandler {
       isAllFieldsValid = false;
     }
 
-    if (_cubit.phoneFormFieldWithVerificationButtonCubit.state
+    if (_cubit
+            .phoneFormFieldWithVerificationButtonCubit
+            .state
             .disablePhoneVerificationButton ==
         false) {
       showToast(text: 'Please, verify whatsapp', state: ToastStates.error);
@@ -187,20 +198,28 @@ class EditProfileHandler {
       editProfileEntity: EditProfileEntity(
         firstname: _cubit.firstnameFormFieldCubit.controller.text.trim(),
         lastname: _cubit.lastnameFormFieldCubit.controller.text.trim(),
-        countryCode: _cubit.phoneFormFieldWithVerificationButtonCubit
-            .phoneFormFieldCubit.state.countryCode,
-        countryKey: _cubit.phoneFormFieldWithVerificationButtonCubit
-            .phoneFormFieldCubit.state.countryKey,
-        phone: _cubit.phoneFormFieldWithVerificationButtonCubit
-            .phoneFormFieldCubit.theCompletePhoneNumber,
+        countryCode: _cubit
+            .phoneFormFieldWithVerificationButtonCubit
+            .phoneFormFieldCubit
+            .state
+            .countryCode,
+        countryKey: _cubit
+            .phoneFormFieldWithVerificationButtonCubit
+            .phoneFormFieldCubit
+            .state
+            .countryKey,
+        phone: _cubit
+            .phoneFormFieldWithVerificationButtonCubit
+            .phoneFormFieldCubit
+            .theCompletePhoneNumber,
         pin: _cubit.newPin ?? AppConstants.user!.pin,
         id: AppConstants.user!.id!,
       ),
       image: _cubit.state.croppedImage != null
           ? NewImage(croppedImage: _cubit.state.croppedImage!)
           : _cubit.image == null
-              ? RemoveImage()
-              : OldImage(oldImage: AppConstants.user!.image!),
+          ? RemoveImage()
+          : OldImage(oldImage: AppConstants.user!.image!),
       cancelToken: submitEditCancelToken!,
     );
 
@@ -215,12 +234,20 @@ class EditProfileHandler {
         AppConstants.user = AppConstants.user!.copyWith(
           firstname: _cubit.firstnameFormFieldCubit.controller.text.trim(),
           lastname: _cubit.lastnameFormFieldCubit.controller.text.trim(),
-          countryCode: _cubit.phoneFormFieldWithVerificationButtonCubit
-              .phoneFormFieldCubit.state.countryCode,
-          countryKey: _cubit.phoneFormFieldWithVerificationButtonCubit
-              .phoneFormFieldCubit.state.countryKey,
-          phone: _cubit.phoneFormFieldWithVerificationButtonCubit
-              .phoneFormFieldCubit.theCompletePhoneNumber,
+          countryCode: _cubit
+              .phoneFormFieldWithVerificationButtonCubit
+              .phoneFormFieldCubit
+              .state
+              .countryCode,
+          countryKey: _cubit
+              .phoneFormFieldWithVerificationButtonCubit
+              .phoneFormFieldCubit
+              .state
+              .countryKey,
+          phone: _cubit
+              .phoneFormFieldWithVerificationButtonCubit
+              .phoneFormFieldCubit
+              .theCompletePhoneNumber,
           pin: _cubit.newPin ?? AppConstants.user!.pin,
           image: imageUrl,
         );

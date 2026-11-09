@@ -63,21 +63,18 @@ class LocationButtonAndFormField extends StatelessWidget {
                           children: [
                             Text(
                               'Location',
-                              style:
-                                  TextStyles.font17Regular(
-                                    context: locationBuilderContext,
-                                  ).copyWith(
-                                    color: isVerifiedLocation
-                                        ? ColorManager.themeReverseColor(
-                                            context: locationBuilderContext,
-                                          )
-                                        : startLoading
+                              style: Theme.of(locationBuilderContext)
+                                  .textTheme
+                                  .titleSmall
+                                  ?.copyWith(
+                                    color: isVerifiedLocation || startLoading
                                         ? ColorManager.themeReverseColor(
                                             context: locationBuilderContext,
                                           )
                                         : ColorManager.error(
                                             context: locationBuilderContext,
                                           ),
+                                    fontWeight: FontWeight.w700,
                                   ),
                             ),
                           ],
@@ -90,9 +87,12 @@ class LocationButtonAndFormField extends StatelessWidget {
                             child: SharedButton(
                               text: cubit.userLocation == null
                                   ? isPreferToWriteState
-                                        ? 'Set Now'
-                                        : 'Set Now'
-                                  : "Successfully selected",
+                                        ? 'Using written address'
+                                        : 'Choose on map'
+                                  : 'Location selected',
+                              icon: cubit.userLocation == null
+                                  ? Icons.location_on_outlined
+                                  : Icons.check_circle_outline_rounded,
                               func: startLoading
                                   ? null
                                   : cubit.userLocation == null
@@ -141,12 +141,12 @@ class LocationButtonAndFormField extends StatelessWidget {
                                           },
                                   ),
                                 ),
-                                SizedBox(width: 2),
+                                SizedBox(width: 4.w),
                                 Text(
                                   "Prefer to write",
-                                  style: TextStyles.font18Regular(
-                                    context: locationBuilderContext,
-                                  ),
+                                  style: Theme.of(
+                                    locationBuilderContext,
+                                  ).textTheme.bodyMedium,
                                 ),
                               ],
                             )
@@ -177,7 +177,7 @@ class LocationButtonAndFormField extends StatelessWidget {
                                     ),
                                   ),
                                 ),
-                                SizedBox(width: 2),
+                                SizedBox(width: 4.w),
                                 Expanded(
                                   child: SizedBox(
                                     height: 40.h,

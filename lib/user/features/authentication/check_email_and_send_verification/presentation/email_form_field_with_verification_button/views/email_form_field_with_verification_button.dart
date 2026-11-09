@@ -108,72 +108,69 @@ class EmailFormFieldWithVerificationButton extends StatelessWidget {
                                   ),
                                 );
                               },
-                              child:
-                                  state.emailVerificationStatus ==
-                                      EmailVerificationStatus.verifying
-                                  ? const SizedBox(
-                                      key: ValueKey('loading'),
-                                      child: CircularProgressIndicator(),
-                                    )
-                                  : SizedBox(
-                                      key: ValueKey('button'),
-                                      child: SharedButton(
-                                        text: switch (state
-                                            .emailVerificationStatus) {
-                                          EmailVerificationStatus.verified =>
-                                            "next",
-                                          EmailVerificationStatus.notVerified =>
-                                            state.disableEmailVerificationButton
-                                                ? 'Enter a valid email address'
-                                                : "verify",
-                                          EmailVerificationStatus.verifying =>
-                                            "Verifying...",
-                                        },
-                                        func:
-                                            state.emailVerificationStatus ==
-                                                EmailVerificationStatus
-                                                    .verifying
-                                            ? null
-                                            : state
-                                                  .disableEmailVerificationButton
-                                            ? state.emailVerificationStatus ==
-                                                      EmailVerificationStatus
-                                                          .notVerified
-                                                  ? null
-                                                  : () {
-                                                      if (isEmailMustBeExists) {
-                                                        navigatorContext.push(
-                                                          Routes
-                                                              .resetPasswordScreen,
-                                                          extra: cubit
-                                                              .emailFormFieldCubit
-                                                              .controller
-                                                              .text
-                                                              .trim(),
-                                                        );
-                                                      } else {
-                                                        navigatorContext.push(
-                                                          Routes
-                                                              .createAccountScreen,
-                                                          extra: cubit
-                                                              .emailFormFieldCubit
-                                                              .controller
-                                                              .text
-                                                              .trim(),
-                                                        );
-                                                      }
-                                                    }
-                                            : () async {
-                                                FocusScope.of(
-                                                  context,
-                                                ).unfocus();
-                                                await cubit.verifyEmail(
-                                                  isEmailShouldBeExists:
-                                                      isEmailMustBeExists,
+                              child: SharedButton(
+                                key: ValueKey(state.emailVerificationStatus),
+                                text: switch (state.emailVerificationStatus) {
+                                  EmailVerificationStatus.verified =>
+                                    'Continue',
+                                  EmailVerificationStatus.notVerified =>
+                                    state.disableEmailVerificationButton
+                                        ? 'Enter a valid email address'
+                                        : 'Send verification code',
+                                  EmailVerificationStatus.verifying =>
+                                    'Checking email…',
+                                },
+                                icon: switch (state.emailVerificationStatus) {
+                                  EmailVerificationStatus.verified =>
+                                    Icons.arrow_forward_rounded,
+                                  EmailVerificationStatus.notVerified =>
+                                    Icons.mark_email_read_outlined,
+                                  EmailVerificationStatus.verifying => null,
+                                },
+                                isLoading:
+                                    state.emailVerificationStatus ==
+                                    EmailVerificationStatus.verifying,
+                                isSuccess:
+                                    state.emailVerificationStatus ==
+                                    EmailVerificationStatus.verified,
+                                func:
+                                    state.emailVerificationStatus ==
+                                        EmailVerificationStatus.verifying
+                                    ? null
+                                    : state.disableEmailVerificationButton
+                                    ? state.emailVerificationStatus ==
+                                              EmailVerificationStatus
+                                                  .notVerified
+                                          ? null
+                                          : () {
+                                              if (isEmailMustBeExists) {
+                                                navigatorContext.push(
+                                                  Routes.resetPasswordScreen,
+                                                  extra: cubit
+                                                      .emailFormFieldCubit
+                                                      .controller
+                                                      .text
+                                                      .trim(),
                                                 );
-                                              },
-                                      ),
-                                    ),
+                                              } else {
+                                                navigatorContext.push(
+                                                  Routes.createAccountScreen,
+                                                  extra: cubit
+                                                      .emailFormFieldCubit
+                                                      .controller
+                                                      .text
+                                                      .trim(),
+                                                );
+                                              }
+                                            }
+                                    : () async {
+                                        FocusScope.of(context).unfocus();
+                                        await cubit.verifyEmail(
+                                          isEmailShouldBeExists:
+                                              isEmailMustBeExists,
+                                        );
+                                      },
+                              ),
                             ),
                           ],
                         );
