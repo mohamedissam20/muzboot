@@ -59,7 +59,7 @@ class SendEmailHandler {
         _cubit.clearText = true;
         AppConstants.verifiedEmailTimes[rateLimitKey] = sentCount + 1;
         showToast(
-          text: kDebugMode ? code : 'Verification code sent',
+          text: /*kDebugMode ? code : 'Verification code sent'*/ code,
           state: ToastStates.success,
         );
         _cubit.emit(
