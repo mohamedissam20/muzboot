@@ -40,8 +40,7 @@ import 'package:shopping/user/injection_container.dart' as user_di;
 
 import '../../features/home_layout/controller/home_layout_cubit.dart';
 import '../../features/home_layout/screen/home_layout.dart';
-import '../../features/authentication/check_email_and_send_verification/presentation/check_email/controller/check_email_cubit.dart';
-import '../../features/authentication/check_email_and_send_verification/presentation/check_email/screen/check_mail_screen.dart';
+import '../../features/authentication/check_email_and_send_verification/presentation/presentation.dart';
 import '../../features/google_maps/presentation/map/controller/google_maps_cubit.dart';
 import '../../features/google_maps/presentation/map/screen/map_screen.dart';
 import '../../features/google_maps/presentation/search/controller/search_location_cubit.dart';

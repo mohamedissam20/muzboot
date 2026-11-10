@@ -8,12 +8,11 @@ import 'package:shopping/user/core/services/remote/server_end_points.dart';
 import '../../../../../core/failures/failure.dart';
 import '../../../../../core/failures/network_failures/network_failures.dart';
 import '../../domain/repository_abstraction/email_check_and_send_verification_repository_abstraction.dart';
-import '../data_source/email_check_and_send_verification_remote_data_source_abstraction.dart';
+import '../data_source/remote/remote_data_source_abstraction.dart';
 
 class EmailCheckAndSendVerificationRepositoryImplementation
     extends EmailCheckAndSendVerificationRepositoryAbstraction {
-  final EmailCheckAndSendVerificationRemoteDataSourceAbstraction
-  remoteDataSourceAbstraction;
+  final RemoteDataSourceAbstraction remoteDataSourceAbstraction;
 
   EmailCheckAndSendVerificationRepositoryImplementation({
     required this.remoteDataSourceAbstraction,
@@ -53,9 +52,20 @@ class EmailCheckAndSendVerificationRepositoryImplementation
         );
       }
 
-      final bool exists = rawData.any((item) {
-        return item.containsKey('document');
-      });
+      var exists = false;
+      for (final item in rawData) {
+        if (item.containsKey('document')) {
+          if (item['document'] is! Map) {
+            return Left(
+              InvalidResponseFailure(
+                rawError: rawData,
+                stackTrace: StackTrace.current,
+              ),
+            );
+          }
+          exists = true;
+        }
+      }
 
       return Right(exists);
     });

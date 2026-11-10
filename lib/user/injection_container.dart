@@ -111,17 +111,10 @@ import 'core/features/refresh_token/data/data_source/refresh_token_remote_data_s
 import 'core/features/refresh_token/data/repository_implementation/check_and_get_user_data_repository_implementation.dart';
 import 'core/features/user_data/data/data_source/get_user_data_remote_data_source_abstraction.dart';
 import 'core/features/user_data/data/data_source/get_user_data_remote_data_source_implementation.dart';
-import 'features/authentication/check_email_and_send_verification/data/data_source/email_check_and_send_verification_remote_data_source_abstraction.dart';
-import 'features/authentication/check_email_and_send_verification/data/data_source/email_check_and_send_verification_remote_data_source_implementation.dart';
-import 'features/authentication/check_email_and_send_verification/data/repository_implementation/email_check_and_send_verification_repository_implementation.dart';
-import 'features/authentication/check_email_and_send_verification/domain/repository_abstraction/email_check_and_send_verification_repository_abstraction.dart';
-import 'features/authentication/check_email_and_send_verification/domain/use_cases/check_email_existence_use_case.dart';
-import 'features/authentication/check_email_and_send_verification/domain/use_cases/send_email_verification_use_case.dart';
-import 'features/authentication/check_email_and_send_verification/domain/use_cases/send_reset_password_email_use_case.dart';
-import 'features/authentication/check_email_and_send_verification/presentation/check_email/controller/check_email_cubit.dart';
+import 'features/authentication/check_email_and_send_verification/domain/domain.dart';
+import 'features/authentication/check_email_and_send_verification/feature_dependency_injection.dart';
 import 'core/features/user_data/domain/repository_abstraction/get_user_data_repository_abstraction.dart';
 import 'core/text_form_fields/conditional_email_form_field/controller/conditional_email_form_field_cubit.dart';
-import 'features/authentication/check_email_and_send_verification/presentation/email_form_field_with_verification_button/controller/email_form_field_with_verification_button_cubit.dart';
 import 'core/features/user_data/domain/use_cases/get_likes_use_case.dart';
 import 'core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
 import 'features/conversations/domain/entities/chat_parameters.dart';
@@ -176,44 +169,7 @@ Future<void> init() async {
 
   /// 1- Email Check And Send Verification
 
-  sl.registerFactory<CheckMailCubit>(
-    () => CheckMailCubit(
-      sendEmailVerificationUseCase: sl<SendEmailVerificationUseCase>(),
-    ),
-  );
-
-  sl.registerLazySingleton<CheckEmailExistenceUseCase>(
-    () => CheckEmailExistenceUseCase(
-      repoAbstraction: sl<EmailCheckAndSendVerificationRepositoryAbstraction>(),
-    ),
-  );
-
-  sl.registerLazySingleton<SendEmailVerificationUseCase>(
-    () => SendEmailVerificationUseCase(
-      repoAbstraction: sl<EmailCheckAndSendVerificationRepositoryAbstraction>(),
-    ),
-  );
-
-  sl.registerLazySingleton<SendResetPasswordEmailUseCase>(
-    () => SendResetPasswordEmailUseCase(
-      repoAbstraction: sl<EmailCheckAndSendVerificationRepositoryAbstraction>(),
-    ),
-  );
-
-  sl.registerLazySingleton<EmailCheckAndSendVerificationRepositoryAbstraction>(
-    () => EmailCheckAndSendVerificationRepositoryImplementation(
-      remoteDataSourceAbstraction:
-          sl<EmailCheckAndSendVerificationRemoteDataSourceAbstraction>(),
-    ),
-  );
-
-  sl.registerLazySingleton<
-    EmailCheckAndSendVerificationRemoteDataSourceAbstraction
-  >(
-    () => EmailCheckAndSendVerificationRemoteDataSourceImplementation(
-      dioHelper: sl<DioHelper>(),
-    ),
-  );
+  registerCheckEmailAndSendVerificationFeatureDependencies(serviceLocator: sl);
 
   registerRegisterFeatureDependencies(serviceLocator: sl);
 
@@ -963,12 +919,6 @@ Future<void> init() async {
   sl.registerFactory<PhoneFormFieldWithVerificationButtonCubit>(
     () => PhoneFormFieldWithVerificationButtonCubit(
       phoneFormFieldCubit: sl<PhoneFormFieldCubit>(),
-    ),
-  );
-
-  sl.registerFactory<EmailFormFieldWithVerificationButtonCubit>(
-    () => EmailFormFieldWithVerificationButtonCubit(
-      emailFormFieldCubit: sl<ConditionalEmailFormFieldCubit>(),
     ),
   );
 

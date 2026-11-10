@@ -6,8 +6,8 @@ import 'package:shopping/user/core/components/back_screen.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/utils/handle_back.dart';
 import 'package:shopping/user/features/authentication/authentication_design.dart';
-import 'package:shopping/user/features/authentication/check_email_and_send_verification/presentation/check_email/screen/check_mail_screen.dart';
-import 'package:shopping/user/features/authentication/check_email_and_send_verification/presentation/email_form_field_with_verification_button/views/email_form_field_with_verification_button.dart';
+import 'package:shopping/user/features/authentication/check_email_and_send_verification/presentation/presentation.dart'
+    show EmailFormFieldWithVerificationButton, EmailParametersModel;
 
 import '../controller/forget_password_cubit.dart';
 import '../controller/forget_password_states.dart';

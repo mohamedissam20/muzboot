@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../features/authentication/check_email_and_send_verification/domain/use_cases/check_email_existence_use_case.dart';
+import '../../../../features/authentication/check_email_and_send_verification/domain/domain.dart';
 import 'conditional_email_form_field_states.dart';
 import 'handlers/conditional_email_form_field_handler.dart';
 

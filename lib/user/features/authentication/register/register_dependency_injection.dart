@@ -7,7 +7,7 @@ import 'package:shopping/user/core/services/local/secure_storage_helper.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/text_form_fields/email/cubit/email_form_field_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/password/cubit/password_form_field_cubit.dart';
-import 'package:shopping/user/features/authentication/check_email_and_send_verification/presentation/email_form_field_with_verification_button/controller/email_form_field_with_verification_button_cubit.dart';
+import 'package:shopping/user/features/authentication/check_email_and_send_verification/presentation/presentation.dart';
 import 'package:shopping/user/features/authentication/register/data/data_source/remote/remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/authentication/register/data/data_source/remote/remote_data_source_implementation.dart';
 import 'package:shopping/user/features/authentication/register/data/data_source/local/local_data_source_abstraction.dart';

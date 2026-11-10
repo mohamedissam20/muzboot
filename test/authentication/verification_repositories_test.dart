@@ -3,13 +3,73 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
-import 'package:shopping/user/features/authentication/check_email_and_send_verification/data/repository_implementation/email_check_and_send_verification_repository_implementation.dart';
-import 'package:shopping/user/features/authentication/check_email_and_send_verification/data/data_source/email_check_and_send_verification_remote_data_source_abstraction.dart';
+import 'package:shopping/user/core/features/user_data/data/models/user_model.dart';
+import 'package:shopping/user/core/services/remote/server_end_points.dart';
+import 'package:shopping/user/features/authentication/check_email_and_send_verification/data/data.dart';
 import 'package:shopping/user/features/check_phone_and_send_verification/data/data_source/phone_check_and_send_verification_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/check_phone_and_send_verification/data/repository_implementation/phone_check_and_send_verification_repository_implementation.dart';
 
 void main() {
   group('email verification repository', () {
+    test('checks existence with the configured Firestore query', () async {
+      final remote = _EmailRemoteDataSource();
+      final repository = EmailCheckAndSendVerificationRepositoryImplementation(
+        remoteDataSourceAbstraction: remote,
+      );
+
+      final result = await repository.checkEmailExistence(
+        email: 'person@example.test',
+        cancelToken: CancelToken(),
+      );
+
+      expect(
+        result.getOrElse(() => throw StateError('expected result')),
+        isFalse,
+      );
+      expect(remote.existenceData, {
+        'structuredQuery': {
+          'from': [
+            {'collectionId': ServerEndPoints.usersCollection},
+          ],
+          'where': {
+            'fieldFilter': {
+              'field': {'fieldPath': UserModel.emailEndPoint},
+              'op': 'EQUAL',
+              'value': {'stringValue': 'person@example.test'},
+            },
+          },
+        },
+      });
+    });
+
+    test(
+      'reports an email as existing when Firestore returns a document',
+      () async {
+        final remote = _EmailRemoteDataSource()
+          ..existenceResult = Right(
+            _response([
+              {
+                'document': {'name': 'users/user-1'},
+              },
+            ]),
+          );
+        final repository =
+            EmailCheckAndSendVerificationRepositoryImplementation(
+              remoteDataSourceAbstraction: remote,
+            );
+
+        final result = await repository.checkEmailExistence(
+          email: 'person@example.test',
+          cancelToken: CancelToken(),
+        );
+
+        expect(
+          result.getOrElse(() => throw StateError('expected result')),
+          isTrue,
+        );
+      },
+    );
+
     test(
       'creates a six-digit code and maps it into the email template',
       () async {
@@ -35,7 +95,7 @@ void main() {
 
     test('malformed Firestore payload returns a typed failure', () async {
       final remote = _EmailRemoteDataSource()
-        ..existenceResponseData = {'unexpected': true};
+        ..existenceResult = Right(_response({'unexpected': true}));
       final repository = EmailCheckAndSendVerificationRepositoryImplementation(
         remoteDataSourceAbstraction: remote,
       );
@@ -49,6 +109,160 @@ void main() {
       expect(
         result.swap().getOrElse(() => throw StateError('expected failure')),
         isA<InvalidResponseFailure>(),
+      );
+    });
+
+    test('malformed Firestore list entries return a typed failure', () async {
+      final remote = _EmailRemoteDataSource()
+        ..existenceResult = Right(_response(['invalid']));
+      final repository = EmailCheckAndSendVerificationRepositoryImplementation(
+        remoteDataSourceAbstraction: remote,
+      );
+
+      final result = await repository.checkEmailExistence(
+        email: 'person@example.test',
+        cancelToken: CancelToken(),
+      );
+
+      expect(result.isLeft(), isTrue);
+      expect(
+        result.swap().getOrElse(() => throw StateError('expected failure')),
+        isA<InvalidResponseFailure>(),
+      );
+    });
+
+    test('a malformed Firestore document returns a typed failure', () async {
+      final remote = _EmailRemoteDataSource()
+        ..existenceResult = Right(
+          _response([
+            {'document': null},
+          ]),
+        );
+      final repository = EmailCheckAndSendVerificationRepositoryImplementation(
+        remoteDataSourceAbstraction: remote,
+      );
+
+      final result = await repository.checkEmailExistence(
+        email: 'person@example.test',
+        cancelToken: CancelToken(),
+      );
+
+      expect(result.isLeft(), isTrue);
+      expect(
+        result.swap().getOrElse(() => throw StateError('expected failure')),
+        isA<InvalidResponseFailure>(),
+      );
+    });
+
+    test(
+      'valid document entries do not hide later malformed entries',
+      () async {
+        final remote = _EmailRemoteDataSource()
+          ..existenceResult = Right(
+            _response([
+              {
+                'document': {'name': 'users/user-1'},
+              },
+              {'document': null},
+            ]),
+          );
+        final repository =
+            EmailCheckAndSendVerificationRepositoryImplementation(
+              remoteDataSourceAbstraction: remote,
+            );
+
+        final result = await repository.checkEmailExistence(
+          email: 'person@example.test',
+          cancelToken: CancelToken(),
+        );
+
+        expect(result.isLeft(), isTrue);
+        expect(
+          result.swap().getOrElse(() => throw StateError('expected failure')),
+          isA<InvalidResponseFailure>(),
+        );
+      },
+    );
+
+    test('preserves a remote existence-check failure', () async {
+      const failure = UnknownFailure(message: 'offline');
+      final remote = _EmailRemoteDataSource()
+        ..existenceResult = const Left(failure);
+      final repository = EmailCheckAndSendVerificationRepositoryImplementation(
+        remoteDataSourceAbstraction: remote,
+      );
+
+      final result = await repository.checkEmailExistence(
+        email: 'person@example.test',
+        cancelToken: CancelToken(),
+      );
+
+      expect(
+        result.swap().getOrElse(() => throw StateError('expected failure')),
+        same(failure),
+      );
+    });
+
+    test('preserves an EmailJS send failure', () async {
+      const failure = UnknownFailure(message: 'provider unavailable');
+      final remote = _EmailRemoteDataSource()
+        ..sendEmailResult = const Left(failure);
+      final repository = EmailCheckAndSendVerificationRepositoryImplementation(
+        remoteDataSourceAbstraction: remote,
+      );
+
+      final result = await repository.sendEmailVerification(
+        email: 'person@example.test',
+        cancelToken: CancelToken(),
+      );
+
+      expect(
+        result.swap().getOrElse(() => throw StateError('expected failure')),
+        same(failure),
+      );
+    });
+
+    test(
+      'sends the Firebase password-reset request and returns Unit',
+      () async {
+        final remote = _EmailRemoteDataSource();
+        final repository =
+            EmailCheckAndSendVerificationRepositoryImplementation(
+              remoteDataSourceAbstraction: remote,
+            );
+
+        final result = await repository.sendResetPasswordEmail(
+          email: 'person@example.test',
+          cancelToken: CancelToken(),
+        );
+
+        expect(
+          result.getOrElse(() => throw StateError('expected result')),
+          unit,
+        );
+        expect(remote.resetPasswordData, {
+          'requestType': 'PASSWORD_RESET',
+          'email': 'person@example.test',
+        });
+      },
+    );
+
+    test('preserves a Firebase password-reset failure', () async {
+      const failure = UnknownFailure(message: 'Firebase unavailable');
+      final remote = _EmailRemoteDataSource()
+        ..resetPasswordResult = const Left(failure);
+      final repository = EmailCheckAndSendVerificationRepositoryImplementation(
+        remoteDataSourceAbstraction: remote,
+      );
+
+      final result = await repository.sendResetPasswordEmail(
+        email: 'person@example.test',
+        cancelToken: CancelToken(),
+      );
+
+      expect(
+        result.swap().getOrElse(() => throw StateError('expected failure')),
+        same(failure),
       );
     });
   });
@@ -103,16 +317,22 @@ Response _response(Object? data) => Response(
   data: data,
 );
 
-class _EmailRemoteDataSource
-    extends EmailCheckAndSendVerificationRemoteDataSourceAbstraction {
-  Object? existenceResponseData = <dynamic>[];
+class _EmailRemoteDataSource extends RemoteDataSourceAbstraction {
+  Either<Failure, Response> existenceResult = Right(_response(<dynamic>[]));
+  Either<Failure, Response> sendEmailResult = Right(_response('OK'));
+  Either<Failure, Response> resetPasswordResult = Right(_response('OK'));
+  Map<String, dynamic>? existenceData;
   Map<String, dynamic>? sentData;
+  Map<String, dynamic>? resetPasswordData;
 
   @override
   Future<Either<Failure, Response>> checkEmailExistence({
     required Map<String, dynamic> data,
     required CancelToken cancelToken,
-  }) async => Right(_response(existenceResponseData));
+  }) async {
+    existenceData = data;
+    return existenceResult;
+  }
 
   @override
   Future<Either<Failure, Response>> sendEmailVerification({
@@ -120,14 +340,17 @@ class _EmailRemoteDataSource
     required CancelToken cancelToken,
   }) async {
     sentData = data;
-    return Right(_response('OK'));
+    return sendEmailResult;
   }
 
   @override
   Future<Either<Failure, Response>> sendResetPasswordEmail({
     required Map<String, dynamic> data,
     required CancelToken cancelToken,
-  }) async => Right(_response('OK'));
+  }) async {
+    resetPasswordData = data;
+    return resetPasswordResult;
+  }
 }
 
 class _PhoneRemoteDataSource

@@ -36,13 +36,8 @@ import '../user/core/services/remote/expired_token_interceptor.dart';
 import '../user/core/services/local/permission_handler.dart';
 import '../user/core/services/local/secure_storage_helper.dart';
 import '../user/core/text_form_fields/price/cubit/price_form_field_cubit.dart';
-import '../user/features/authentication/check_email_and_send_verification/data/data_source/email_check_and_send_verification_remote_data_source_abstraction.dart';
-import '../user/features/authentication/check_email_and_send_verification/data/repository_implementation/email_check_and_send_verification_repository_implementation.dart';
-import '../user/features/authentication/check_email_and_send_verification/domain/repository_abstraction/email_check_and_send_verification_repository_abstraction.dart';
-import '../user/features/authentication/check_email_and_send_verification/domain/use_cases/check_email_existence_use_case.dart';
-import '../user/features/authentication/check_email_and_send_verification/domain/use_cases/send_email_verification_use_case.dart';
-import '../user/features/authentication/check_email_and_send_verification/domain/use_cases/send_reset_password_email_use_case.dart';
-import '../user/features/authentication/check_email_and_send_verification/presentation/check_email/controller/check_email_cubit.dart';
+import '../user/features/authentication/check_email_and_send_verification/domain/domain.dart';
+import '../user/features/authentication/check_email_and_send_verification/feature_dependency_injection.dart';
 import '../user/core/text_form_fields/conditional_email_form_field/controller/conditional_email_form_field_cubit.dart';
 import '../user/features/google_maps/data/data_source/google_maps_remote_data_source_abstraction.dart';
 import '../user/features/google_maps/data/repository_implementation/google_maps_repo_implementation.dart';
@@ -80,48 +75,7 @@ Future<void> init() async {
 
   /// 1- Email Check And Send Verification
 
-  sl.registerFactory<CheckMailCubit>(
-    () => CheckMailCubit(
-      sendEmailVerificationUseCase: sl<SendEmailVerificationUseCase>(),
-    ),
-  );
-
-  sl.registerLazySingleton<CheckEmailExistenceUseCase>(
-    () => CheckEmailExistenceUseCase(
-      repoAbstraction: sl<EmailCheckAndSendVerificationRepositoryAbstraction>(),
-    ),
-  );
-
-  sl.registerLazySingleton<SendEmailVerificationUseCase>(
-    () => SendEmailVerificationUseCase(
-      repoAbstraction: sl<EmailCheckAndSendVerificationRepositoryAbstraction>(),
-    ),
-  );
-
-  sl.registerLazySingleton<SendResetPasswordEmailUseCase>(
-    () => SendResetPasswordEmailUseCase(
-      repoAbstraction: sl<EmailCheckAndSendVerificationRepositoryAbstraction>(),
-    ),
-  );
-
-  sl.registerLazySingleton<EmailCheckAndSendVerificationRepositoryAbstraction>(
-    () => EmailCheckAndSendVerificationRepositoryImplementation(
-      remoteDataSourceAbstraction:
-          sl<EmailCheckAndSendVerificationRemoteDataSourceAbstraction>(),
-    ),
-  );
-
-  // sl.registerLazySingleton<
-  //   EmailCheckAndSendVerificationRemoteDataSourceAbstraction
-  // >(
-  //   () => EmailCheckAndSendVerificationRemoteDataSourceImplementation(
-  //     helper: sl<EmailCheckAndSendVerificationHelper>(),
-  //   ),
-  // );
-
-  // sl.registerLazySingleton<EmailCheckAndSendVerificationHelper>(
-  //   () => EmailCheckAndSendVerificationHelper(dio: sl<Dio>()),
-  // );
+  registerCheckEmailAndSendVerificationFeatureDependencies(serviceLocator: sl);
 
   /// 2-Login With Email And Password
 

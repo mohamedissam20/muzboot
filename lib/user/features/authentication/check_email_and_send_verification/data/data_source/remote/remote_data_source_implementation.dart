@@ -3,16 +3,13 @@ import 'package:dio/dio.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/secure_api_keys.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
-import '../../../../../core/failures/failure.dart';
-import 'email_check_and_send_verification_remote_data_source_abstraction.dart';
+import 'package:shopping/user/core/failures/failure.dart';
+import 'remote_data_source_abstraction.dart';
 
-class EmailCheckAndSendVerificationRemoteDataSourceImplementation
-    extends EmailCheckAndSendVerificationRemoteDataSourceAbstraction {
+class RemoteDataSourceImplementation extends RemoteDataSourceAbstraction {
   final DioHelper dioHelper;
 
-  EmailCheckAndSendVerificationRemoteDataSourceImplementation({
-    required this.dioHelper,
-  });
+  RemoteDataSourceImplementation({required this.dioHelper});
 
   @override
   Future<Either<Failure, Response>> checkEmailExistence({

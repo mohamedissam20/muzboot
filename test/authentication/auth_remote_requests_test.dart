@@ -9,7 +9,8 @@ import 'package:shopping/user/core/failures/network_failures/network_failures.da
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/firebase_helpers.dart';
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
-import 'package:shopping/user/features/authentication/check_email_and_send_verification/data/data_source/email_check_and_send_verification_remote_data_source_implementation.dart';
+import 'package:shopping/user/features/authentication/check_email_and_send_verification/data/data_source/remote/remote_data_source_implementation.dart'
+    as email_verification;
 import 'package:shopping/user/features/authentication/create_account/data/data_source/create_account_remote_data_source_implementation.dart';
 import 'package:shopping/user/features/authentication/register/data/data_source/remote/remote_data_source_implementation.dart';
 import 'package:shopping/user/features/check_phone_and_send_verification/data/data_source/phone_check_and_send_verification_remote_data_source_implementation.dart';
@@ -409,10 +410,9 @@ void main() {
   });
 
   test('password reset sends only the email and reset request type', () async {
-    final dataSource =
-        EmailCheckAndSendVerificationRemoteDataSourceImplementation(
-          dioHelper: dioHelper,
-        );
+    final dataSource = email_verification.RemoteDataSourceImplementation(
+      dioHelper: dioHelper,
+    );
 
     final result = await dataSource.sendResetPasswordEmail(
       data: {'requestType': 'PASSWORD_RESET', 'email': 'person@example.test'},
@@ -428,10 +428,9 @@ void main() {
   });
 
   test('email verification posts its template to EmailJS', () async {
-    final dataSource =
-        EmailCheckAndSendVerificationRemoteDataSourceImplementation(
-          dioHelper: dioHelper,
-        );
+    final dataSource = email_verification.RemoteDataSourceImplementation(
+      dioHelper: dioHelper,
+    );
     final data = {
       'service_id': 'service-test',
       'template_id': 'template-test',
@@ -492,10 +491,9 @@ void main() {
     () async {
       adapter.statusForRequest = 503;
       adapter.responseForRequest = {'error': 'provider unavailable'};
-      final dataSource =
-          EmailCheckAndSendVerificationRemoteDataSourceImplementation(
-            dioHelper: dioHelper,
-          );
+      final dataSource = email_verification.RemoteDataSourceImplementation(
+        dioHelper: dioHelper,
+      );
 
       final result = await dataSource.sendEmailVerification(
         data: {

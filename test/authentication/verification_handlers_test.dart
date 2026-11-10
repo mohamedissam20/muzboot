@@ -133,6 +133,21 @@ void main() {
       expect(repository.sentEmails, hasLength(1));
     });
 
+    test('blank email is ignored without making a repository call', () async {
+      final repository = _EmailRepository();
+      final cubit = CheckMailCubit(
+        sendEmailVerificationUseCase: SendEmailVerificationUseCase(
+          repoAbstraction: repository,
+        ),
+      );
+      addTearDown(cubit.close);
+
+      await cubit.sendMessage(email: '   ');
+
+      expect(repository.sentEmails, isEmpty);
+      expect(cubit.verificationCodeChallenge.isActive, isFalse);
+    });
+
     test('the local send limit blocks a sixth successful send', () async {
       const recipient = 'person@example.test';
       AppConstants.verifiedEmailTimes[recipient] = 5;
@@ -215,6 +230,47 @@ void main() {
         expect(cubit.verificationCodeChallenge.isActive, isFalse);
       },
     );
+
+    test(
+      'an incorrect email code shows an error and preserves the challenge',
+      () async {
+        final cubit = CheckMailCubit(
+          sendEmailVerificationUseCase: SendEmailVerificationUseCase(
+            repoAbstraction: _EmailRepository(),
+          ),
+        );
+        addTearDown(cubit.close);
+        await cubit.sendMessage(email: 'person@example.test');
+
+        cubit.handleCodeComplete('123456');
+        cubit.submitCode('000000');
+
+        expect(cubit.state, isA<email_states.CheckMailStates>());
+        expect(cubit.state, isNot(isA<email_states.SuccessfulState>()));
+        expect(cubit.state.errorMessage, 'Invalid or expired code');
+        expect(cubit.state.activeContinueButton, isFalse);
+        expect(cubit.verificationCodeChallenge.isActive, isTrue);
+      },
+    );
+
+    testWidgets('the resend countdown ticks and stops when the Cubit closes', (
+      tester,
+    ) async {
+      final cubit = CheckMailCubit(
+        sendEmailVerificationUseCase: SendEmailVerificationUseCase(
+          repoAbstraction: _EmailRepository(),
+        ),
+      );
+      await cubit.sendMessage(email: 'person@example.test');
+      expect(cubit.state.seconds, 30);
+
+      await tester.pump(const Duration(seconds: 1));
+      expect(cubit.state.seconds, 29);
+
+      await cubit.close();
+      await tester.pump(const Duration(seconds: 5));
+      expect(cubit.state.seconds, 29);
+    });
   });
 
   group('phone verification handler', () {

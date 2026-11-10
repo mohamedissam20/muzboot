@@ -3,7 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 
-import '../../../check_email_and_send_verification/domain/use_cases/send_reset_password_email_use_case.dart';
+import '../../../check_email_and_send_verification/domain/domain.dart';
 import '../reset_password_cubit.dart';
 
 class ResetPasswordHandler {
