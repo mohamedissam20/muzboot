@@ -2,17 +2,16 @@ import 'package:shopping/user/core/failures/failure.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
-import 'package:shopping/user/features/authentication/register/data/data_source/login_with_email_and_password_remote_data_source_abstraction.dart';
+import 'package:shopping/user/features/authentication/register/data/data_source/remote/remote_data_source_abstraction.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/secure_api_keys.dart';
 import 'package:shopping/user/core/services/remote/storage_path_encoding.dart';
 
-class LoginWithEmailAndPasswordRemoteDataSourceImplementation
-    implements LoginWithEmailAndPasswordRemoteDataSourceAbstraction {
+class RemoteDataSourceImplementation implements RemoteDataSourceAbstraction {
   final DioHelper dioHelper;
   final String supabasePublishableKey;
 
-  LoginWithEmailAndPasswordRemoteDataSourceImplementation({
+  RemoteDataSourceImplementation({
     required this.dioHelper,
     this.supabasePublishableKey = SecureApiKeys.supabasePublishableKey,
   });

@@ -11,7 +11,7 @@ import 'package:shopping/user/core/services/remote/firebase_helpers.dart';
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
 import 'package:shopping/user/features/authentication/check_email_and_send_verification/data/data_source/email_check_and_send_verification_remote_data_source_implementation.dart';
 import 'package:shopping/user/features/authentication/create_account/data/data_source/create_account_remote_data_source_implementation.dart';
-import 'package:shopping/user/features/authentication/register/data/data_source/login_with_email_and_password_remote_data_source_implementation.dart';
+import 'package:shopping/user/features/authentication/register/data/data_source/remote/remote_data_source_implementation.dart';
 import 'package:shopping/user/features/check_phone_and_send_verification/data/data_source/phone_check_and_send_verification_remote_data_source_implementation.dart';
 
 void main() {
@@ -28,7 +28,7 @@ void main() {
   tearDown(() => dio.close(force: true));
 
   test('sign in posts credentials to Firebase Authentication', () async {
-    final dataSource = LoginWithEmailAndPasswordRemoteDataSourceImplementation(
+    final dataSource = RemoteDataSourceImplementation(
       dioHelper: dioHelper,
     );
 
@@ -111,7 +111,7 @@ void main() {
     adapter.responseForRequest = {
       'error': {'code': 400, 'message': 'INVALID_LOGIN_CREDENTIALS'},
     };
-    final dataSource = LoginWithEmailAndPasswordRemoteDataSourceImplementation(
+    final dataSource = RemoteDataSourceImplementation(
       dioHelper: dioHelper,
     );
 
@@ -136,7 +136,7 @@ void main() {
       requestOptions: RequestOptions(path: '/sign-in'),
       type: DioExceptionType.connectionTimeout,
     );
-    final dataSource = LoginWithEmailAndPasswordRemoteDataSourceImplementation(
+    final dataSource = RemoteDataSourceImplementation(
       dioHelper: dioHelper,
     );
 
@@ -158,7 +158,7 @@ void main() {
 
   test('cancelled requests never reach the network adapter', () async {
     final cancelToken = CancelToken()..cancel('cancelled by test');
-    final dataSource = LoginWithEmailAndPasswordRemoteDataSourceImplementation(
+    final dataSource = RemoteDataSourceImplementation(
       dioHelper: dioHelper,
     );
 
@@ -186,7 +186,7 @@ void main() {
         {'name': 'avatar.png', 'id': 'image-1'},
       ];
       final dataSource =
-          LoginWithEmailAndPasswordRemoteDataSourceImplementation(
+          RemoteDataSourceImplementation(
             dioHelper: dioHelper,
             supabasePublishableKey: 'test-publishable-key',
           );
@@ -219,7 +219,7 @@ void main() {
   );
 
   test('image cleanup deletes an exact object path', () async {
-    final dataSource = LoginWithEmailAndPasswordRemoteDataSourceImplementation(
+    final dataSource = RemoteDataSourceImplementation(
       dioHelper: dioHelper,
       supabasePublishableKey: 'test-publishable-key',
     );
@@ -247,7 +247,7 @@ void main() {
     'image cleanup safely encodes reserved characters in object names',
     () async {
       final dataSource =
-          LoginWithEmailAndPasswordRemoteDataSourceImplementation(
+          RemoteDataSourceImplementation(
             dioHelper: dioHelper,
             supabasePublishableKey: 'test-publishable-key',
           );
@@ -295,7 +295,7 @@ void main() {
     'storage cleanup fails closed when the public key is not configured',
     () async {
       final dataSource =
-          LoginWithEmailAndPasswordRemoteDataSourceImplementation(
+          RemoteDataSourceImplementation(
             dioHelper: dioHelper,
           );
 
@@ -360,7 +360,7 @@ void main() {
         'error': 'storage unavailable',
       };
       final dataSource =
-          LoginWithEmailAndPasswordRemoteDataSourceImplementation(
+          RemoteDataSourceImplementation(
             dioHelper: dioHelper,
             supabasePublishableKey: 'test-publishable-key',
           );
@@ -388,7 +388,7 @@ void main() {
       'error': 'Unauthorized',
       'message': 'new row violates row-level security policy',
     };
-    final dataSource = LoginWithEmailAndPasswordRemoteDataSourceImplementation(
+    final dataSource = RemoteDataSourceImplementation(
       dioHelper: dioHelper,
       supabasePublishableKey: 'test-publishable-key',
     );

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
-import 'package:shopping/user/features/authentication/register/data/data_source/login_with_email_and_password_remote_data_source_abstraction.dart';
-import 'package:shopping/user/features/authentication/register/data/data_source/remember_me_local_data_source_abstraction.dart';
+import 'package:shopping/user/features/authentication/register/data/data_source/remote/remote_data_source_abstraction.dart';
+import 'package:shopping/user/features/authentication/register/data/data_source/local/local_data_source_abstraction.dart';
 import 'package:shopping/user/features/authentication/register/domain/repository_abstraction/login_with_email_and_password_repo_abstraction.dart';
 import 'package:shopping/user/features/authentication/register/domain/repository_abstraction/remember_me_repository_abstraction.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/cleanup_orphaned_auth_account_use_case.dart';
@@ -17,11 +17,11 @@ void main() {
 
     expect(
       serviceLocator
-          .isRegistered<LoginWithEmailAndPasswordRemoteDataSourceAbstraction>(),
+          .isRegistered<RemoteDataSourceAbstraction>(),
       isTrue,
     );
     expect(
-      serviceLocator.isRegistered<RememberMeLocalDataSourceAbstraction>(),
+      serviceLocator.isRegistered<LocalDataSourceAbstraction>(),
       isTrue,
     );
     expect(

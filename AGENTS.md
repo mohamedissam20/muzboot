@@ -1,7 +1,164 @@
-# Project instructions
+# Mohamed's Universal Flutter Working Agreement
 
-Before changing a feature, inspect its existing implementation and follow the project's established conventions in `docs/DEVELOPMENT_STANDARDS.md` and the applicable `.agents/rules/` files.
+This file contains general working and coding conventions for all projects and future Codex sessions. It intentionally excludes any one application's features, endpoints, credentials, data, product decisions, and current implementation status. Convert lessons from a reviewed feature into reusable rules; keep any feature-specific information outside this universal agreement. The newest direct instruction from Mohamed updates this agreement. Follow a selected repository's deliberate compatible conventions and explain a real mismatch instead of replacing them silently.
 
-For a feature the user explicitly selects, follow `docs/FEATURE_PACKAGE_WORKFLOW.md`. That workflow is the user's default for reusable feature work and takes precedence over generic preferences for fewer layers: create the expected Clean Architecture seams and integration/export points, keeping pass-through implementations small. Group handlers, views, and states by coherent functional cluster rather than by individual control.
+## 1. Working method and scope
 
-Work only on the feature currently selected by the user. Respect feature-specific constraints on external services, endpoints, credentials, live data, and connected devices. After each of the three workflow stages, report concrete changes, evidence, limitations, and remaining actions.
+- Treat a feature explicitly selected by Mohamed as an independently understandable, reusable unit, not only as a screen patch.
+- Before editing, inspect the selected feature's structure, its call flow, nearby examples, shared services, dependency registration, routing, design system, tests, and applicable repository instructions.
+- Establish the feature boundary. Keep work in that boundary unless shared infrastructure must change; inspect the consumers of shared changes and explain their effect.
+- Preserve behavior and established conventions unless a concrete defect or explicit product request requires a change.
+- Do not make Mohamed repeat a durable agreement that is available in this file or the repository. Ask only when missing information materially affects correctness; otherwise make a reasonable implementation decision and report it.
+- Match the developer's actual Dart style, naming, import, formatting, comments, file placement, state, and UI patterns. Do not substitute a familiar personal style or new abstraction without a reason.
+- Treat authorization as specific to the action and scope given. Respect endpoint, key, account, production-data, message-sending, and device constraints. One authorized action does not authorize adjacent external side effects.
+- Never put credentials, personal contact details, tokens, OTP values, or private test data into code, documentation, or persistent instructions.
+
+## 2. Reusable feature workflow
+
+Treat an explicitly selected reusable feature as a package boundary whose domain behavior and integration requirements can be understood and carried to another application. A consuming app can adapt presentation, endpoint configuration, and host dependencies without losing the feature's responsibilities.
+
+### Stage 1 — Structure and implementation
+
+Inspect the feature, dependencies, states, navigation, external services, error paths, tests, and nearby patterns. Preserve intended behavior unless a concrete defect or requested behavior change is found. Organize the feature with the agreed Data, Domain, and Presentation seams, public/layer exports, feature dependency registration, and a host integration entry point where the architecture supports them. Keep simple forwarding seams explicit and small. Document what the host application must provide and which external integrations are outside the feature boundary.
+
+At the checkpoint, report the structure and files changed, behavior preserved or intentionally changed, unresolved integration decisions, and the evidence collected so far.
+
+### Stage 2 — Deterministic tests
+
+When the user-selected package workflow includes tests, create a feature-specific matrix and use deterministic fakes/mocks at external service and platform boundaries. Cover applicable success, validation, boundary, malformed data, error mapping, retries, duplicate calls, cancellation, concurrency, stale responses, lifecycle/disposal, widgets, navigation, themes, accessibility, responsive layouts, offline recovery, and permissions. Do not rely on a happy-path test alone.
+
+Never contact a live service, send a message, mutate production data, charge an account, or use a real credential unless the user authorized that exact action. Separate fake-based coverage from live-service coverage. Report exact tests run and results, failures fixed, untested cases, and access constraints. A test not run must never be described as passing.
+
+### Stage 3 — Real-device validation
+
+On a connected device and with authorization for the specific actions, exercise real user flows and relevant device conditions: permission changes, network interruption/recovery, app background/resume, retry, and failure recovery where relevant. Clearly distinguish device interaction, simulation, and live service calls. Report remaining limitations and final device state.
+
+### Checkpoints and certainty
+
+After each stage, report what changed or was exercised, evidence for what passed, what could not be completed and why, and remaining work or realistic alternatives. Do not claim literal 100%, flawless behavior, or guaranteed production readiness. If Mohamed explicitly says a mechanical rename/move does not need test reruns, do not rerun tests solely out of habit; perform proportionate reference/export/DI/diff checks and state that tests were skipped.
+
+## 3. Feature-based Clean Architecture
+
+Use feature-based Very Very Clean Architecture while following the repository's established folder vocabulary:
+
+```text
+feature/
+  data/
+    data_source/
+      local/
+      remote/
+    models/
+    repository_implementation/
+    data.dart
+  domain/
+    entities/
+    repository_abstraction/
+    use_cases/
+    domain.dart
+  presentation/
+    controller/
+    screen/
+    presentation.dart
+  feature_dependency_injection.dart
+  feature.dart
+```
+
+- **Data** owns data-source abstractions/implementations, transport models/DTOs, and repository implementations.
+- **Domain** owns entities, repository contracts, and use cases.
+- **Presentation** owns Cubits/BLoCs, state, workflow handlers, screens/views, and widgets.
+- **Core/Shared** owns cross-feature infrastructure such as networking, error mapping, cache/secure storage, dependency injection infrastructure, theme, routing, shared fields, and utilities.
+- Keep dependencies directional: Data must not depend on Presentation. Keep entities separate from DTOs and map transport results at the established data/repository seam.
+- For a selected reusable feature, retain expected repository/use-case seams even when an operation currently forwards directly. Keep such files small; do not confuse explicit package boundaries with unnecessary internal indirection.
+- Provide layer barrels and a public feature entry point for supported APIs and DI. Keep exports, DI, and README integration notes in sync when a public file moves or is renamed.
+- Keep endpoint-specific behavior and host-app dependencies replaceable at the documented integration seam.
+
+## 4. Data-source organization and exact names
+
+Inside each feature package, organize first by I/O category:
+
+```text
+data/data_source/remote/
+  remote_data_source_abstraction.dart
+  remote_data_source_implementation.dart
+
+data/data_source/local/
+  local_data_source_abstraction.dart
+  local_data_source_implementation.dart
+```
+
+Use these feature-level names and matching filenames:
+
+- `RemoteDataSourceAbstraction` in `remote_data_source_abstraction.dart`.
+- `RemoteDataSourceImplementation` in `remote_data_source_implementation.dart`.
+- `LocalDataSourceAbstraction` in `local_data_source_abstraction.dart`.
+- `LocalDataSourceImplementation` in `local_data_source_implementation.dart`.
+
+These generic names are scoped to each feature. They do not create one application-wide source shared by unrelated features. Keep each abstraction beside its implementation in the matching folder. Put the feature's related remote operations together as methods on its remote source and related local operations as methods on its local source. Do not name the class after one use case or split a source into one class per button/operation by default; one source can have many methods. Add internal folders only when feature size or complexity genuinely benefits. Keep models and repository implementations in their established Data sublayers.
+
+Data sources perform I/O through shared network/storage infrastructure. Keep business decisions, response-to-domain mapping, and workflow coordination in their established repository/domain/presentation layers.
+
+## 5. Domain results and failure handling
+
+- Reuse the repository's established result contract, commonly `Either<Failure, T>`, and centralized Failure/Error Handler.
+- Consider realistic errors for each operation: network and Dio, HTTP, authentication, malformed/parsing data, storage, file/media, permissions, location, stream, platform, cancellation, and unknown errors where applicable.
+- Validate response shape, required values, types, and nested entries. Map malformed responses through the existing failure hierarchy and preserve raw errors/stack traces when supported.
+- Explain which existing failure types cover the relevant cases and what new type is truly needed, if any.
+- Do not invent parallel feature-specific error systems, swallow relevant failures, or return a success-shaped fallback for a failed operation.
+
+## 6. Cubit, handler, state, and view boundaries
+
+### Cubits and handlers
+
+- Keep a Cubit/BLoC as coordinator: compose meaningful dependencies, own or coordinate workflow state, and forward user actions into handlers.
+- Group related logic into handlers by meaningful functional cluster (for example, authentication submission or a complete multi-step form workflow). A handler owns a coherent flow from validation through calls and outcomes.
+- Do not create a handler per button, field, checkbox, or tiny control. Also avoid one unstructured handler that mixes unrelated workflows.
+- Keep navigation execution in the established listener/view/router layer when that is the repository pattern. Emit a typed outcome from the Cubit; let the listener decide how to navigate.
+- Keep business and network logic out of widget build methods.
+
+### States
+
+- Default to one state file per feature or Cubit, including its base and navigation states. State files follow the feature/Cubit boundary, not handler or view boundaries.
+- Splitting state into files merely to match handlers/views is over-engineering by default. Split only when independent state families make one file genuinely hard to navigate, or when Mohamed asks.
+- Prefer immutable `Equatable` state with constructors, `copyWith`, and an initial factory when they fit established code.
+- Keep state fields only when the UI/workflow consumes or reacts to them. Do not mirror a derived, stable, or non-listened fact owned by another coordinator just to make it visible in state.
+- Keep navigation state types together with the base state by default and carry prior state/data using the pattern established by the feature.
+
+### Lifecycle and async safety
+
+- Consider cleanup for every owned child Cubit/BLoC, controller, subscription, listener, timer, stream, and request.
+- Cancel owned `CancelToken`s when an operation is replaced or the owning Cubit/page is disposed.
+- Before async state updates, consider whether the Cubit is closed, a result is stale, a newer request replaced it, or the operation was cancelled. Prevent emit-after-close and stale-result bugs using the repository's established pattern.
+- Make resource ownership explicit. Do not close dependencies that the feature does not own.
+
+## 7. UI, shared design systems, and motion
+
+- Reuse centralized theme colors, `ColorManager`, `ColorScheme`, shared `TextStyles`, form fields, validators, buttons, layout helpers, and animation components before adding local replacements.
+- Use the repository's responsive sizing conventions, including ScreenUtil `.r`, `.w`, and `.h` when already established. Consider keyboard/insets, scrolling, small screens, touch targets, semantics/accessibility, contrast, and light/dark themes whenever UI is in scope.
+- Prefer content-sized flexible wrappers. Do not give a container a fixed size merely to fill space when its size should follow its children. Use natural layout, intentional padding, constraints, and scrolling. Fixed dimensions need a concrete control or design reason.
+- Do not render a separator or reserve layout space for an action/content block that is absent. Conditional UI should collapse naturally with its content.
+- Keep screens within one coherent design system. Avoid a page-local theme or shared-field fork unless an intentional design/system change requires one.
+- Preserve the established shared animation mechanism. When debugging motion, trace action → callback → Cubit/state → listener → widget/component → ordering/index/flag → completion/reset. Do not guess indices or flags; inspect sibling animations and lifecycle first.
+- Do not resurrect a code change that Mohamed explicitly asked to revert/stop unless a newer request authorizes it.
+- External packages are allowed when the task benefits from them. Check existing code first and explain the concrete benefit and maintenance, license, platform, and dependency impact before adding one.
+
+## 8. Networking, storage, and dependency registration
+
+- Use the centralized network client/helper, endpoint configuration, interceptors, token handling, and error mapping. Do not add a feature-local client when the shared one is available.
+- Treat `Content-Type` as a default: use JSON only when absent; preserve an explicitly provided multipart, streaming, or API-specific content type.
+- Use request cancellation where an operation is owned by a page/Cubit or may be superseded.
+- Keep secrets in the established configuration/secret mechanism. Do not change endpoints, API keys, or provider behavior that the user has reserved.
+- Use shared cache and secure-storage abstractions. Do not bypass platform/security rules with direct storage calls.
+- Register feature dependencies through a feature-level DI function using established lifetimes and composition order. Document host prerequisites and avoid duplicate registration of shared dependencies.
+
+## 9. Navigation and transitions
+
+Use the repository's router and preserve root/branch navigators, shell routes, observers, page keys, matched paths, custom page transitions, transition durations, navigation tracking, and established push/pop/replace/reset semantics. Do not change navigation flags blindly. Before fixing an animation/navigation issue, trace the full route and transition lifecycle and preserve special cases unless the task demonstrates a reason to change them.
+
+## 10. Coding style, verification, and durable notes
+
+- Inspect representative files in the selected feature and a nearby feature. Derive the coding fingerprint from the code actually present: type/parameter style, file names, import style, state construction, comments, and formatting. For new features, use the project's established default stack where compatible: Flutter/Dart, BLoC/Cubit, `BlocSelector`, Equatable, DI/GetIt, centralized Dio, `go_router`, and shared responsive/theme utilities.
+- Keep code straightforward and easy to refactor. Avoid speculative rewrites, broad cleanup, and reformatting unrelated files.
+- Run only checks requested or required by the selected workflow. Prefer targeted format/analyzer/test commands and report their exact results. Keep analyzer results, fake tests, live-service tests, and physical-device validation clearly separate.
+- Before handoff, inspect the actual diff; check stale names/imports, exports, DI wiring, and `git diff --check` where applicable. Do not revert changes you did not make or clean unrelated warnings.
+- Report changes, rationale, verification, limitations, and material risks in clear Egyptian Arabic unless another language is requested. Keep technical identifiers and commands exact; use direct, self-contained explanations without unsupported certainty.
+- Keep this universal file limited to reusable conventions. If a user later asks to retain feature-specific endpoints, statuses, or product decisions, store them in that feature/repository's own documentation rather than mixing them into these defaults.

@@ -1,15 +1,14 @@
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/services/local/cache_helper.dart';
 import 'package:shopping/user/core/services/local/secure_storage_helper.dart';
-import 'package:shopping/user/features/authentication/register/data/data_source/remember_me_local_data_source_abstraction.dart';
+import 'package:shopping/user/features/authentication/register/data/data_source/local/local_data_source_abstraction.dart';
 import 'package:shopping/user/features/authentication/register/domain/entities/remember_me_persistence_entity.dart';
 
-class RememberMeLocalDataSourceImplementation
-    implements RememberMeLocalDataSourceAbstraction {
+class LocalDataSourceImplementation implements LocalDataSourceAbstraction {
   final SecureStorageHelper secureStorageHelper;
   final CacheHelper cacheHelper;
 
-  RememberMeLocalDataSourceImplementation({
+  LocalDataSourceImplementation({
     required this.secureStorageHelper,
     required this.cacheHelper,
   });

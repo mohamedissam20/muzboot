@@ -3,7 +3,7 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
-import 'package:shopping/user/features/authentication/register/data/data_source/login_with_email_and_password_remote_data_source_abstraction.dart';
+import 'package:shopping/user/features/authentication/register/data/data_source/remote/remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/authentication/register/data/models/login_or_sign_up_result_model.dart';
 import 'package:shopping/user/features/authentication/register/domain/repository_abstraction/login_with_email_and_password_repo_abstraction.dart';
 import 'package:shopping/user/features/authentication/register/domain/entities/login_or_sign_up_result_entity.dart';
@@ -12,8 +12,7 @@ class LoginWithEmailAndPasswordRepoImplementation
     implements LoginWithEmailAndPasswordRepoAbstraction {
   static const int _storageListingLimit = 100;
 
-  final LoginWithEmailAndPasswordRemoteDataSourceAbstraction
-  remoteDataSourceAbstraction;
+  final RemoteDataSourceAbstraction remoteDataSourceAbstraction;
 
   LoginWithEmailAndPasswordRepoImplementation({
     required this.remoteDataSourceAbstraction,

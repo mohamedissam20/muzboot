@@ -20,7 +20,7 @@ import 'package:shopping/user/core/features/user_data/domain/use_cases/get_likes
 import 'package:shopping/user/core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
 import 'package:shopping/user/core/services/local/cache_helper.dart';
 import 'package:shopping/user/core/services/local/secure_storage_helper.dart';
-import 'package:shopping/user/features/authentication/register/data/data_source/remember_me_local_data_source_implementation.dart';
+import 'package:shopping/user/features/authentication/register/data/data_source/local/local_data_source_implementation.dart';
 import 'package:shopping/user/features/authentication/register/domain/entities/remember_me_persistence_entity.dart';
 import 'package:shopping/user/features/authentication/remind_me/controller/remind_me_cubit.dart';
 import 'package:shopping/user/features/authentication/remind_me/controller/remind_me_states.dart';
@@ -35,7 +35,7 @@ void main() {
     required SecureStorageHelper secureStorageHelper,
     required CacheHelper cacheHelper,
   }) {
-    return RememberMeLocalDataSourceImplementation(
+      return LocalDataSourceImplementation(
       secureStorageHelper: secureStorageHelper,
       cacheHelper: cacheHelper,
     ).persistPreference(rememberMe: rememberMe, refreshToken: refreshToken);

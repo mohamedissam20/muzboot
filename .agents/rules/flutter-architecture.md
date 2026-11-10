@@ -11,7 +11,9 @@ Preferred feature structure:
 
 Feature
 ├── Data
-│   ├── DataSources
+│   ├── data_source
+│   │   ├── remote (abstractions and implementations)
+│   │   └── local (abstractions and implementations)
 │   ├── Models
 │   └── Repository Implementations
 ├── Domain
@@ -43,3 +45,5 @@ Rules:
 7. Prefer feature-based organization.
 8. Keep Data, Domain, Presentation responsibilities explicit.
 9. Before writing code, inspect the existing architecture and follow its conventions.
+
+Place remote data-source abstractions and implementations together under `data/data_source/remote/`, and local ones under `data/data_source/local/`. Name the feature-level types `RemoteDataSourceAbstraction` / `RemoteDataSourceImplementation` and `LocalDataSourceAbstraction` / `LocalDataSourceImplementation`, with matching generic filenames. Keep related operations together as methods on the corresponding feature-level source; add internal organization only when the feature benefits from it.

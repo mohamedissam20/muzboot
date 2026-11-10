@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
-import 'package:shopping/user/features/authentication/register/data/data_source/login_with_email_and_password_remote_data_source_abstraction.dart';
+import 'package:shopping/user/features/authentication/register/data/data_source/remote/remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/authentication/register/data/repository_implementation/login_with_email_and_password_repo_implementation.dart';
 
 void main() {
@@ -260,7 +260,7 @@ Response _response(Object? data) => Response<dynamic>(
 );
 
 class _RecordingRemoteDataSource
-    implements LoginWithEmailAndPasswordRemoteDataSourceAbstraction {
+    implements RemoteDataSourceAbstraction {
   Map<String, dynamic> loginResponse = {
     'idToken': 'firebase-id-token',
     'refreshToken': 'firebase-refresh-token',

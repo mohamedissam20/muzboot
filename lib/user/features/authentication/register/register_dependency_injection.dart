@@ -8,10 +8,10 @@ import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/text_form_fields/email/cubit/email_form_field_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/password/cubit/password_form_field_cubit.dart';
 import 'package:shopping/user/features/authentication/check_email_and_send_verification/presentation/email_form_field_with_verification_button/controller/email_form_field_with_verification_button_cubit.dart';
-import 'package:shopping/user/features/authentication/register/data/data_source/login_with_email_and_password_remote_data_source_abstraction.dart';
-import 'package:shopping/user/features/authentication/register/data/data_source/login_with_email_and_password_remote_data_source_implementation.dart';
-import 'package:shopping/user/features/authentication/register/data/data_source/remember_me_local_data_source_abstraction.dart';
-import 'package:shopping/user/features/authentication/register/data/data_source/remember_me_local_data_source_implementation.dart';
+import 'package:shopping/user/features/authentication/register/data/data_source/remote/remote_data_source_abstraction.dart';
+import 'package:shopping/user/features/authentication/register/data/data_source/remote/remote_data_source_implementation.dart';
+import 'package:shopping/user/features/authentication/register/data/data_source/local/local_data_source_abstraction.dart';
+import 'package:shopping/user/features/authentication/register/data/data_source/local/local_data_source_implementation.dart';
 import 'package:shopping/user/features/authentication/register/data/repository_implementation/login_with_email_and_password_repo_implementation.dart';
 import 'package:shopping/user/features/authentication/register/data/repository_implementation/remember_me_repository_implementation.dart';
 import 'package:shopping/user/features/authentication/register/domain/repository_abstraction/login_with_email_and_password_repo_abstraction.dart';
@@ -41,15 +41,15 @@ void registerRegisterFeatureDependencies({required GetIt serviceLocator}) {
         () => LoginWithEmailAndPasswordRepoImplementation(
           remoteDataSourceAbstraction:
               serviceLocator<
-                LoginWithEmailAndPasswordRemoteDataSourceAbstraction
+                RemoteDataSourceAbstraction
               >(),
         ),
       );
 
   serviceLocator.registerLazySingleton<
-    LoginWithEmailAndPasswordRemoteDataSourceAbstraction
+    RemoteDataSourceAbstraction
   >(
-    () => LoginWithEmailAndPasswordRemoteDataSourceImplementation(
+    () => RemoteDataSourceImplementation(
       dioHelper: serviceLocator<DioHelper>(),
     ),
   );
@@ -63,12 +63,12 @@ void registerRegisterFeatureDependencies({required GetIt serviceLocator}) {
   serviceLocator.registerLazySingleton<RememberMeRepositoryAbstraction>(
     () => RememberMeRepositoryImplementation(
       localDataSourceAbstraction:
-          serviceLocator<RememberMeLocalDataSourceAbstraction>(),
+          serviceLocator<LocalDataSourceAbstraction>(),
     ),
   );
 
-  serviceLocator.registerLazySingleton<RememberMeLocalDataSourceAbstraction>(
-    () => RememberMeLocalDataSourceImplementation(
+  serviceLocator.registerLazySingleton<LocalDataSourceAbstraction>(
+    () => LocalDataSourceImplementation(
       secureStorageHelper: serviceLocator<SecureStorageHelper>(),
       cacheHelper: serviceLocator<CacheHelper>(),
     ),

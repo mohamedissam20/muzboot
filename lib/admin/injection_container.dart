@@ -11,7 +11,7 @@ import 'package:shopping/admin/features/add_product/presentation/controller/add_
 import 'package:shopping/admin/features/create_brand/domain/use_cases/create_brand_use_case.dart';
 import 'package:shopping/admin/features/create_brand/presentation/controller/create_brand_cubit.dart';
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
-import 'package:shopping/user/features/authentication/register/data/data_source/login_with_email_and_password_remote_data_source_abstraction.dart';
+import 'package:shopping/user/features/authentication/register/data/data_source/remote/remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/authentication/register/data/repository_implementation/login_with_email_and_password_repo_implementation.dart';
 import 'package:shopping/user/features/authentication/register/domain/repository_abstraction/login_with_email_and_password_repo_abstraction.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/login_with_email_and_password_use_case.dart';
@@ -134,14 +134,14 @@ Future<void> init() async {
   sl.registerLazySingleton<LoginWithEmailAndPasswordRepoAbstraction>(
     () => LoginWithEmailAndPasswordRepoImplementation(
       remoteDataSourceAbstraction:
-          sl<LoginWithEmailAndPasswordRemoteDataSourceAbstraction>(),
+          sl<RemoteDataSourceAbstraction>(),
     ),
   );
 
   // sl.registerLazySingleton<
-  //   LoginWithEmailAndPasswordRemoteDataSourceAbstraction
+  //   RemoteDataSourceAbstraction
   // >(
-  //   () => LoginWithEmailAndPasswordRemoteDataSourceImplementation(
+  //   () => RemoteDataSourceImplementation(
   //     loginHelper: sl<LoginHelper>(),
   //   ),
   // );
