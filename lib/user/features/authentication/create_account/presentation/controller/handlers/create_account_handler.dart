@@ -5,9 +5,9 @@ import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/failure_mapper.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_entity.dart';
-import 'package:shopping/user/core/utils/app_constants.dart';
+import 'package:shopping/user/features/authentication/create_account/domain/entities/create_account_result_entity.dart';
+import 'package:shopping/user/features/authentication/create_account/domain/integration/create_account_session_writer.dart';
 import 'package:shopping/user/features/authentication/create_account/domain/use_cases/create_account_use_case.dart';
-import 'package:shopping/user/features/authentication/register/domain/entities/login_or_sign_up_result_entity.dart';
 import '../../../../../check_phone_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_states.dart';
 import '../create_account_cubit.dart';
 import '../create_account_states.dart';
@@ -15,11 +15,16 @@ import '../create_account_states.dart';
 class CreateAccountHandler {
   final CreateAccountCubit _cubit;
   final CreateAccountUseCase createAccountUseCase;
+  final CreateAccountSessionWriter persistSession;
 
   CancelToken? cancelCreationToken;
   bool _isCreatingAccount = false;
 
-  CreateAccountHandler(this._cubit, {required this.createAccountUseCase});
+  CreateAccountHandler(
+    this._cubit, {
+    required this.createAccountUseCase,
+    required this.persistSession,
+  });
 
   Future<void> nextButton({required String email}) async {
     if (_cubit.isClosed || _cubit.state.startLoading || _isCreatingAccount) {
@@ -28,19 +33,19 @@ class CreateAccountHandler {
 
     bool isAllFieldsValid = true;
 
-    if (!_cubit.firstNameCubit.formKey.currentState!.validate()) {
+    if (_cubit.firstNameCubit.formKey.currentState?.validate() != true) {
       _cubit.firstNameCubit.onSubmitInvalidForm();
       isAllFieldsValid = false;
     }
-    if (!_cubit.lastNameCubit.formKey.currentState!.validate()) {
+    if (_cubit.lastNameCubit.formKey.currentState?.validate() != true) {
       _cubit.lastNameCubit.onSubmitInvalidForm();
       isAllFieldsValid = false;
     }
-    if (!_cubit.passwordCubit.formKey.currentState!.validate()) {
+    if (_cubit.passwordCubit.formKey.currentState?.validate() != true) {
       _cubit.passwordCubit.onSubmitInvalidForm();
       isAllFieldsValid = false;
     }
-    if (!_cubit.confirmPasswordCubit.formKey.currentState!.validate()) {
+    if (_cubit.confirmPasswordCubit.formKey.currentState?.validate() != true) {
       _cubit.confirmPasswordCubit.onSubmitInvalidForm();
       isAllFieldsValid = false;
     }
@@ -52,19 +57,20 @@ class CreateAccountHandler {
       _cubit.locationAndAddressHandler.submitWithUnVerifiedPhone();
       isAllFieldsValid = false;
     }
-    if (_cubit.selectedCountry == null) {
+    if (_cubit.selectedCountry?.trim().isNotEmpty != true) {
       _cubit.locationAndAddressHandler.submitWithUnselectedCountry();
       isAllFieldsValid = false;
     }
-    if (_cubit.selectedCity == null) {
+    if (_cubit.selectedCity?.trim().isNotEmpty != true) {
       _cubit.locationAndAddressHandler.submitWithUnselectedCity();
       isAllFieldsValid = false;
     }
-    if (_cubit.userLocation == null &&
-        (_cubit.locationCubit.controller.text.isEmpty ||
-            _cubit.locationCubit.controller.text.trim().isEmpty)) {
-      _cubit.locationAndAddressHandler.submitWithUnselectedLocation();
-      isAllFieldsValid = false;
+    if (_cubit.userLocation == null) {
+      if (!_cubit.state.isPreferToWriteState ||
+          _cubit.locationCubit.controller.text.trim().isEmpty) {
+        _cubit.locationAndAddressHandler.submitWithUnselectedLocation();
+        isAllFieldsValid = false;
+      }
     }
 
     if (isAllFieldsValid) {
@@ -88,7 +94,7 @@ class CreateAccountHandler {
           id: null,
           writtenLocation: _cubit.userLocation == null
               ? _cubit.locationCubit.controller.text.trim()
-              : _cubit.state.userTextLocation!,
+              : _cubit.userLocation!.displayName,
           image: null,
           pin: null,
           countryKey: _cubit
@@ -101,12 +107,14 @@ class CreateAccountHandler {
               .phoneFormFieldCubit
               .state
               .countryCode,
+          country: _cubit.selectedCountry!.trim(),
+          city: _cubit.selectedCity!.trim(),
         ),
         likes: [],
       );
 
       try {
-        final Either<Failure, LoginOrSignUpResultEntity> result =
+        final Either<Failure, CreateAccountResultEntity> result =
             await createAccountUseCase.call(
               user: userData.userEntity,
               password: _cubit.passwordCubit.controller.text,
@@ -121,22 +129,27 @@ class CreateAccountHandler {
             _cubit.emit(_cubit.state.copyWith(startLoading: false));
             showToast(text: failure.message, state: ToastStates.error);
           },
-          (LoginOrSignUpResultEntity loginOrSignUpResultEntity) async {
-            await AppConstants.secureStorageHelper.saveData(
-              key: AppConstants.secureStorageHelper.refreshTokenEndPoint,
-              value: loginOrSignUpResultEntity.refreshToken,
+          (CreateAccountResultEntity result) async {
+            Either<Failure, Unit> sessionResult;
+            try {
+              sessionResult = await persistSession(result);
+            } catch (error, stackTrace) {
+              sessionResult = Left(FailureMapper.fromObject(error, stackTrace));
+            }
+            sessionResult.fold(
+              (Failure failure) => showToast(
+                text:
+                    'Account created, but the login session could not be saved. '
+                    'You may need to sign in again after restarting the app. '
+                    '${failure.message}',
+                state: ToastStates.error,
+              ),
+              (_) {},
             );
-            await AppConstants.cacheHelper.saveData(
-              key: AppConstants.cacheHelper.isLoggedIn,
-              value: true,
-            );
-
-            AppConstants.accessToken = loginOrSignUpResultEntity.accessToken;
-            AppConstants.refreshToken = loginOrSignUpResultEntity.refreshToken;
             userData = userData.copyWith(
               userEntity: userData.userEntity.copyWith(
-                id: loginOrSignUpResultEntity.createdId,
-                image: loginOrSignUpResultEntity.imageUrl,
+                id: result.createdId,
+                image: result.imageUrl,
               ),
             );
             _cubit.emit(

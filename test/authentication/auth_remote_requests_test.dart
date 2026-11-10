@@ -11,9 +11,11 @@ import 'package:shopping/user/core/services/remote/firebase_helpers.dart';
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
 import 'package:shopping/user/features/authentication/check_email_and_send_verification/data/data_source/remote/remote_data_source_implementation.dart'
     as email_verification;
-import 'package:shopping/user/features/authentication/create_account/data/data_source/create_account_remote_data_source_implementation.dart';
+import 'package:shopping/user/features/authentication/create_account/data/data_source/remote/remote_data_source_implementation.dart'
+    as create_account;
 import 'package:shopping/user/features/authentication/register/data/data_source/remote/remote_data_source_implementation.dart';
-import 'package:shopping/user/features/check_phone_and_send_verification/data/data_source/phone_check_and_send_verification_remote_data_source_implementation.dart';
+import 'package:shopping/user/features/check_phone_and_send_verification/data/data_source/remote/remote_data_source_implementation.dart'
+    as phone_check;
 
 void main() {
   late Dio dio;
@@ -29,9 +31,7 @@ void main() {
   tearDown(() => dio.close(force: true));
 
   test('sign in posts credentials to Firebase Authentication', () async {
-    final dataSource = RemoteDataSourceImplementation(
-      dioHelper: dioHelper,
-    );
+    final dataSource = RemoteDataSourceImplementation(dioHelper: dioHelper);
 
     final result = await dataSource.loginWithEmailAndPassword(
       data: {
@@ -59,9 +59,9 @@ void main() {
   });
 
   test('sign up posts credentials to the account creation endpoint', () async {
-    final dataSource = CreateAccountRemoteDataSourceImplementation(
+    final dataSource = create_account.RemoteDataSourceImplementation(
       dioHelper: dioHelper,
-      sharedRepo: SharedRepositoryImplementationMethods(
+      sharedRepository: SharedRepositoryImplementationMethods(
         firebaseSharedHelper: FirebaseSharedHelper(dioHelper: dioHelper),
       ),
     );
@@ -72,7 +72,6 @@ void main() {
         'password': 'local-test-password',
         'returnSecureToken': true,
       },
-      image: null,
       cancelToken: CancelToken(),
     );
 
@@ -88,9 +87,9 @@ void main() {
   test(
     'account rollback posts its Firebase ID token to the delete endpoint',
     () async {
-      final dataSource = CreateAccountRemoteDataSourceImplementation(
+      final dataSource = create_account.RemoteDataSourceImplementation(
         dioHelper: dioHelper,
-        sharedRepo: SharedRepositoryImplementationMethods(
+        sharedRepository: SharedRepositoryImplementationMethods(
           firebaseSharedHelper: FirebaseSharedHelper(dioHelper: dioHelper),
         ),
       );
@@ -112,9 +111,7 @@ void main() {
     adapter.responseForRequest = {
       'error': {'code': 400, 'message': 'INVALID_LOGIN_CREDENTIALS'},
     };
-    final dataSource = RemoteDataSourceImplementation(
-      dioHelper: dioHelper,
-    );
+    final dataSource = RemoteDataSourceImplementation(dioHelper: dioHelper);
 
     final result = await dataSource.loginWithEmailAndPassword(
       data: {
@@ -137,9 +134,7 @@ void main() {
       requestOptions: RequestOptions(path: '/sign-in'),
       type: DioExceptionType.connectionTimeout,
     );
-    final dataSource = RemoteDataSourceImplementation(
-      dioHelper: dioHelper,
-    );
+    final dataSource = RemoteDataSourceImplementation(dioHelper: dioHelper);
 
     final result = await dataSource.loginWithEmailAndPassword(
       data: {
@@ -159,9 +154,7 @@ void main() {
 
   test('cancelled requests never reach the network adapter', () async {
     final cancelToken = CancelToken()..cancel('cancelled by test');
-    final dataSource = RemoteDataSourceImplementation(
-      dioHelper: dioHelper,
-    );
+    final dataSource = RemoteDataSourceImplementation(dioHelper: dioHelper);
 
     final result = await dataSource.loginWithEmailAndPassword(
       data: {
@@ -186,11 +179,10 @@ void main() {
       adapter.responseForRequest = [
         {'name': 'avatar.png', 'id': 'image-1'},
       ];
-      final dataSource =
-          RemoteDataSourceImplementation(
-            dioHelper: dioHelper,
-            supabasePublishableKey: 'test-publishable-key',
-          );
+      final dataSource = RemoteDataSourceImplementation(
+        dioHelper: dioHelper,
+        supabasePublishableKey: 'test-publishable-key',
+      );
 
       final result = await dataSource.listImageFolderContents(
         folderPath: 'users_images/user-1/profile_picture',
@@ -247,11 +239,10 @@ void main() {
   test(
     'image cleanup safely encodes reserved characters in object names',
     () async {
-      final dataSource =
-          RemoteDataSourceImplementation(
-            dioHelper: dioHelper,
-            supabasePublishableKey: 'test-publishable-key',
-          );
+      final dataSource = RemoteDataSourceImplementation(
+        dioHelper: dioHelper,
+        supabasePublishableKey: 'test-publishable-key',
+      );
 
       final result = await dataSource.deleteImage(
         fullPath: 'users_images/user-1/profile_picture/avatar #1?.png',
@@ -295,10 +286,7 @@ void main() {
   test(
     'storage cleanup fails closed when the public key is not configured',
     () async {
-      final dataSource =
-          RemoteDataSourceImplementation(
-            dioHelper: dioHelper,
-          );
+      final dataSource = RemoteDataSourceImplementation(dioHelper: dioHelper);
 
       final result = await dataSource.listImageFolderContents(
         folderPath: 'users_images/user-1/profile_picture',
@@ -360,11 +348,10 @@ void main() {
         'statusCode': '503',
         'error': 'storage unavailable',
       };
-      final dataSource =
-          RemoteDataSourceImplementation(
-            dioHelper: dioHelper,
-            supabasePublishableKey: 'test-publishable-key',
-          );
+      final dataSource = RemoteDataSourceImplementation(
+        dioHelper: dioHelper,
+        supabasePublishableKey: 'test-publishable-key',
+      );
 
       final result = await dataSource.listImageFolderContents(
         folderPath: 'users_images/user-1/profile_picture',
@@ -454,10 +441,9 @@ void main() {
   });
 
   test('phone verification posts to its configured provider', () async {
-    final dataSource =
-        PhoneCheckAndSendVerificationRemoteDataSourceImplementation(
-          dioHelper: dioHelper,
-        );
+    final dataSource = phone_check.RemoteDataSourceImplementation(
+      dioHelper: dioHelper,
+    );
     final data = {
       'phone_number_or_group_id': '201069784231',
       'is_group': false,
@@ -515,10 +501,9 @@ void main() {
     () async {
       adapter.statusForRequest = 503;
       adapter.responseForRequest = {'error': 'provider unavailable'};
-      final dataSource =
-          PhoneCheckAndSendVerificationRemoteDataSourceImplementation(
-            dioHelper: dioHelper,
-          );
+      final dataSource = phone_check.RemoteDataSourceImplementation(
+        dioHelper: dioHelper,
+      );
 
       final result = await dataSource.sendPhoneVerification(
         fullPhoneNumberWithPlusAndCountryKey: '+201069784231',

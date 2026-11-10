@@ -10,8 +10,12 @@ class CheckPhoneCubit extends Cubit<CheckPhoneStates> {
 
   late final CheckPhoneHandler checkPhoneHandler;
 
-  CheckPhoneCubit({required this.sendWhatsappVerificationUseCase})
-    : super(CheckPhoneStates.initial()) {
+  CheckPhoneCubit({
+    required this.sendWhatsappVerificationUseCase,
+    VerificationCodeChallenge? verificationCodeChallenge,
+  }) : verificationCodeChallenge =
+           verificationCodeChallenge ?? VerificationCodeChallenge(),
+       super(CheckPhoneStates.initial()) {
     checkPhoneHandler = CheckPhoneHandler(
       this,
       sendWhatsappVerificationUseCase: sendWhatsappVerificationUseCase,
@@ -20,8 +24,7 @@ class CheckPhoneCubit extends Cubit<CheckPhoneStates> {
 
   String? myCode;
   bool clearText = false;
-  final VerificationCodeChallenge verificationCodeChallenge =
-      VerificationCodeChallenge();
+  final VerificationCodeChallenge verificationCodeChallenge;
 
   @override
   void emit(CheckPhoneStates state) {

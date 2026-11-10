@@ -2,19 +2,19 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:shopping/user/features/google_maps/domain/entities/move_place_entity.dart';
 import 'package:shopping/user/features/google_maps/domain/entities/searched_location_entity.dart';
 import 'package:shopping/user/core/features/user_data/data/models/user_model.dart';
+import 'package:shopping/user/core/failures/failure_mapper.dart';
 import 'package:shopping/user/core/services/local/permission_handler.dart';
 import 'package:shopping/user/core/utils/firestore_mapper.dart';
 
 import '../../../../core/failures/failure.dart';
 import '../../domain/repository_abstraction/google_maps_repo_abstraction.dart';
-import '../data_source/google_maps_remote_data_source_abstraction.dart';
+import '../data_source/remote/remote_data_source_abstraction.dart';
 import '../models/location_lat_lng_and_display_name_model.dart';
 
 class GoogleMapsRepoImplementation implements GoogleMapsRepoAbstraction {
-  final GoogleMapsRemoteDataSourceAbstraction remoteDataSourceAbstraction;
+  final RemoteDataSourceAbstraction remoteDataSourceAbstraction;
   final PermissionHandlerService permissionHandler;
 
   GoogleMapsRepoImplementation({
@@ -34,12 +34,43 @@ class GoogleMapsRepoImplementation implements GoogleMapsRepoAbstraction {
         );
 
     return result.fold((failure) => Left(failure), (response) {
-      PlacesAddresses address = PlacesAddresses.fromJson(
-        response.data!['address'],
-      );
-      return Right(
-        "${address.road ?? ""}? ${address.village ?? ""}? ${address.state ?? ""}",
-      );
+      try {
+        final Map<String, dynamic> payload = _requireStringKeyedMap(
+          response.data,
+          description: 'reverse geocoding response',
+        );
+        final Map<String, dynamic>? addressValue = payload['address'] is Map
+            ? _requireStringKeyedMap(
+                payload['address'],
+                description: 'reverse geocoding address',
+              )
+            : null;
+        final List<String> addressParts = <String?>[
+          _nonEmptyString(addressValue?['house_number']),
+          _nonEmptyString(addressValue?['road']) ??
+              _nonEmptyString(addressValue?['pedestrian']),
+          _nonEmptyString(addressValue?['village']) ??
+              _nonEmptyString(addressValue?['town']) ??
+              _nonEmptyString(addressValue?['city']) ??
+              _nonEmptyString(addressValue?['municipality']),
+          _nonEmptyString(addressValue?['state']),
+          _nonEmptyString(addressValue?['country']),
+        ].whereType<String>().toSet().toList();
+        final String? displayName = _nonEmptyString(payload['display_name']);
+        final String placeName = addressParts.isNotEmpty
+            ? addressParts.join(', ')
+            : displayName ?? '';
+
+        if (placeName.isEmpty) {
+          throw const FormatException(
+            'Schema validation failed: reverse geocoding response has no address.',
+          );
+        }
+
+        return Right(placeName);
+      } on FormatException catch (error, stackTrace) {
+        return Left(FailureMapper.fromObject(error, stackTrace));
+      }
     });
   }
 
@@ -53,14 +84,30 @@ class GoogleMapsRepoImplementation implements GoogleMapsRepoAbstraction {
         .getSearchedPlaces(searchText: searchText, cancelToken: cancelToken);
 
     return result.fold((failure) => Left(failure), (response) {
-      final List data = response.data;
+      try {
+        final Object? responseData = response.data;
+        if (responseData is! List) {
+          throw const FormatException(
+            'Schema validation failed: place search response must be a list.',
+          );
+        }
 
-      final List<LocationLatLngAndDisplayNameEntity> locations = data
-          .whereType<Map<String, dynamic>>()
-          .map((x) => LocationLatLngAndDisplayNameModel.fromJson(x).toEntity())
-          .toList();
+        final List<LocationLatLngAndDisplayNameEntity> locations =
+            <LocationLatLngAndDisplayNameEntity>[];
+        for (final Object? item in responseData) {
+          final Map<String, dynamic> place = _requireStringKeyedMap(
+            item,
+            description: 'place search result',
+          );
+          locations.add(
+            LocationLatLngAndDisplayNameModel.fromJson(place).toEntity(),
+          );
+        }
 
-      return Right(locations);
+        return Right(locations);
+      } on FormatException catch (error, stackTrace) {
+        return Left(FailureMapper.fromObject(error, stackTrace));
+      }
     });
   }
 
@@ -111,5 +158,33 @@ class GoogleMapsRepoImplementation implements GoogleMapsRepoAbstraction {
         (Position position) => Right(position),
       );
     });
+  }
+
+  Map<String, dynamic> _requireStringKeyedMap(
+    Object? value, {
+    required String description,
+  }) {
+    if (value is! Map) {
+      throw FormatException(
+        'Schema validation failed: $description is invalid.',
+      );
+    }
+
+    final Map<String, dynamic> result = <String, dynamic>{};
+    for (final Object? key in value.keys) {
+      if (key is! String) {
+        throw FormatException(
+          'Schema validation failed: $description contains a non-string key.',
+        );
+      }
+      result[key] = value[key];
+    }
+    return result;
+  }
+
+  String? _nonEmptyString(Object? value) {
+    if (value is! String) return null;
+    final String normalizedValue = value.trim();
+    return normalizedValue.isEmpty ? null : normalizedValue;
   }
 }

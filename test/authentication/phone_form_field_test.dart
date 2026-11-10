@@ -9,7 +9,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/text_form_fields/phone_form_field/cubit/phone_form_field_cubit.dart';
 import 'package:shopping/user/features/check_phone_and_send_verification/domain/repository_abstraction/phone_check_and_send_verification_repository_abstraction.dart';
-import 'package:shopping/user/features/check_phone_and_send_verification/domain/use_cases/check_phone_existence_use_case.dart';
 import 'package:shopping/user/features/check_phone_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_cubit.dart';
 import 'package:shopping/user/features/check_phone_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_states.dart';
 
@@ -133,11 +132,7 @@ void main() {
 }
 
 PhoneFormFieldCubit _phoneCubit(_PhoneRepository repository) =>
-    PhoneFormFieldCubit(
-      checkPhoneExistenceUseCase: CheckPhoneExistenceUseCase(
-        repoAbstraction: repository,
-      ),
-    );
+    PhoneFormFieldCubit(checkPhoneAvailability: repository.checkPhoneExistence);
 
 Widget _testForm(PhoneFormFieldCubit phoneCubit) => MaterialApp(
   home: Scaffold(

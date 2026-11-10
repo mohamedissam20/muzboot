@@ -12,7 +12,6 @@ import 'package:shopping/user/core/text_form_fields/password/cubit/password_form
 import 'package:shopping/user/core/text_form_fields/password/password_form_field.dart';
 import 'package:shopping/user/core/text_form_fields/phone_form_field/cubit/phone_form_field_cubit.dart';
 import 'package:shopping/user/features/check_phone_and_send_verification/domain/repository_abstraction/phone_check_and_send_verification_repository_abstraction.dart';
-import 'package:shopping/user/features/check_phone_and_send_verification/domain/use_cases/check_phone_existence_use_case.dart';
 
 void main() {
   testWidgets(
@@ -126,9 +125,7 @@ void main() {
     'Egyptian mobile numbers require a supported prefix and 11 digits',
     () async {
       final phoneCubit = PhoneFormFieldCubit(
-        checkPhoneExistenceUseCase: CheckPhoneExistenceUseCase(
-          repoAbstraction: _NoOpPhoneRepository(),
-        ),
+        checkPhoneAvailability: _NoOpPhoneRepository().checkPhoneExistence,
       );
       addTearDown(phoneCubit.close);
 

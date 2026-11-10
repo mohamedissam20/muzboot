@@ -6,7 +6,8 @@ import 'package:shopping/user/core/failures/network_failures/network_failures.da
 import 'package:shopping/user/core/features/user_data/data/models/user_model.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
 import 'package:shopping/user/features/authentication/check_email_and_send_verification/data/data.dart';
-import 'package:shopping/user/features/check_phone_and_send_verification/data/data_source/phone_check_and_send_verification_remote_data_source_abstraction.dart';
+import 'package:shopping/user/features/check_phone_and_send_verification/data/data_source/remote/remote_data_source_abstraction.dart'
+    as phone_data;
 import 'package:shopping/user/features/check_phone_and_send_verification/data/repository_implementation/phone_check_and_send_verification_repository_implementation.dart';
 
 void main() {
@@ -353,8 +354,7 @@ class _EmailRemoteDataSource extends RemoteDataSourceAbstraction {
   }
 }
 
-class _PhoneRemoteDataSource
-    extends PhoneCheckAndSendVerificationRemoteDataSourceAbstraction {
+class _PhoneRemoteDataSource implements phone_data.RemoteDataSourceAbstraction {
   Object? existenceResponseData = <dynamic>[];
   Map<String, dynamic>? sentData;
 

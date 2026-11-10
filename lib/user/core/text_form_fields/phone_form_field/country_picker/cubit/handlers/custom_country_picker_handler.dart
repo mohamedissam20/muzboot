@@ -1,6 +1,5 @@
-import 'package:shopping/user/features/check_phone_and_send_verification/presentation/custom_country_picker/cubit/countries.dart';
-import 'package:shopping/user/features/check_phone_and_send_verification/presentation/custom_country_picker/cubit/custom_country_picker_cubit.dart';
-
+import '../countries.dart';
+import '../custom_country_picker_cubit.dart';
 import '../helpers.dart';
 
 class CustomCountryPickerHandler {

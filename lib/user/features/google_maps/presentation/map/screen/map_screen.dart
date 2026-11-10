@@ -68,11 +68,25 @@ class MapScreen extends StatelessWidget {
             await Geolocator.openLocationSettings();
           }
         } else if (state is ShowPermissionDeniedDialog) {
-          final bool? permissionDenied = await permissionDeniedDialog(
-            listenerContext,
-          );
-          if (permissionDenied == true) {
-            await app_settings.openAppSettings();
+          if (state.permanentlyDenied) {
+            final bool? permissionDenied = await permissionDeniedDialog(
+              listenerContext,
+            );
+            if (permissionDenied == true) {
+              await app_settings.openAppSettings();
+            }
+          } else {
+            final bool? retryPermission = await showAppDialog(
+              context: listenerContext,
+              title: 'Location Permission Required',
+              content:
+                  'Allow location access to move the map to your current position.',
+              confirmText: 'Try Again',
+              type: DialogType.warning,
+            );
+            if (retryPermission == true) {
+              await cubit.getCurrentLocation();
+            }
           }
         } else if (state is SetUserLocation) {
           listenerContext.pop(
@@ -240,7 +254,7 @@ class MapScreen extends StatelessWidget {
                                           final result = await navigationContext
                                               .push(Routes.searchPlacesScreen);
 
-                                          if (result != null) {
+                                          if (result is LatLng) {
                                             cubit.handleBackFromSearch(result);
                                           }
                                         },
@@ -307,6 +321,19 @@ class MapScreen extends StatelessWidget {
                                                             TextPositionIfNotSliding
                                                                 .center,
                                                       ),
+                                                Text(
+                                                  'Address data © OpenStreetMap contributors',
+                                                  style:
+                                                      TextStyles.font12Regular(
+                                                        context:
+                                                            movingPlaceManeBuilderState,
+                                                      ).copyWith(
+                                                        color: ColorManager.grey(
+                                                          context:
+                                                              movingPlaceManeBuilderState,
+                                                        ),
+                                                      ),
+                                                ),
                                               ],
                                             );
                                           },

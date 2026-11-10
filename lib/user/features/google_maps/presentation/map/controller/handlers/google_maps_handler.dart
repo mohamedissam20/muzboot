@@ -23,20 +23,25 @@ class GoogleMapsHandler {
   final GetPlaceNameUseCase getPlaceNameUseCase;
   final GetUserCurrentPositionUseCase getUserCurrentPositionUseCase;
   final UpdateUserLocationUseCase updateUserLocationUseCase;
+  final bool selectionOnly;
 
   GoogleMapsHandler(
     this._cubit, {
     required this.getPlaceNameUseCase,
     required this.getUserCurrentPositionUseCase,
     required this.updateUserLocationUseCase,
+    required this.selectionOnly,
   });
 
   CancelToken? updateLocationCancelToken;
+  int _currentLocationRequestId = 0;
 
   void onCameraMove(CameraPosition position) {
     if (_cubit.isClosed) return;
 
-    _cubit.currentCancelMoveToken?.cancel('Request canceled due to a new call.');
+    _cubit.currentCancelMoveToken?.cancel(
+      'Request canceled due to a new call.',
+    );
     _cubit.zoom = position.zoom;
     _cubit.currentLocation = position.target;
     _cubit.emit(
@@ -74,6 +79,10 @@ class GoogleMapsHandler {
 
   Future<void> onCameraIdle({LatLng? initialLocation}) async {
     if (_cubit.isClosed) return;
+
+    _cubit.currentCancelMoveToken?.cancel(
+      'Request canceled because the map became idle again.',
+    );
 
     if (_cubit.currentLocation == null) {
       if (initialLocation != null) {
@@ -118,17 +127,27 @@ class GoogleMapsHandler {
   Future<void> getCurrentLocation() async {
     if (_cubit.isClosed) return;
 
-    final Either<Failure, Position> result = await getUserCurrentPositionUseCase.call();
+    final int requestId = ++_currentLocationRequestId;
 
-    if (_cubit.isClosed) return;
+    final Either<Failure, Position> result = await getUserCurrentPositionUseCase
+        .call();
+
+    if (_cubit.isClosed || requestId != _currentLocationRequestId) return;
 
     result.fold(
       (Failure failure) {
         if (failure is! CancelledRequestFailure) {
           if (failure is LocationServiceDisabledFailure) {
             _cubit.emit(ShowEnableLocationDialog(previousState: _cubit.state));
-          } else if (failure is LocationPermissionFailure) {
-            _cubit.emit(ShowPermissionDeniedDialog(previousState: _cubit.state));
+          } else if (failure is LocationPermissionFailure ||
+              failure is LocationPermissionPermanentlyDeniedFailure) {
+            _cubit.emit(
+              ShowPermissionDeniedDialog(
+                previousState: _cubit.state,
+                permanentlyDenied:
+                    failure is LocationPermissionPermanentlyDeniedFailure,
+              ),
+            );
           } else {
             showToast(text: failure.message, state: ToastStates.error);
           }
@@ -164,14 +183,27 @@ class GoogleMapsHandler {
   Future<void> getPlaceName() async {
     if (_cubit.isClosed) return;
 
+    final LatLng? currentLocation = _cubit.currentLocation;
+    final CancelToken? cancelToken = _cubit.currentCancelMoveToken;
+    if (currentLocation == null ||
+        cancelToken == null ||
+        cancelToken.isCancelled) {
+      return;
+    }
+
     _cubit.emit(_cubit.state.copyWith(loadingPlaceName: true));
 
     final Either<Failure, String> result = await getPlaceNameUseCase.call(
-      latLng: _cubit.currentLocation!,
-      currentCancelMoveToken: _cubit.currentCancelMoveToken!,
+      latLng: currentLocation,
+      currentCancelMoveToken: cancelToken,
     );
 
-    if (_cubit.isClosed) return;
+    if (_cubit.isClosed ||
+        cancelToken.isCancelled ||
+        !identical(cancelToken, _cubit.currentCancelMoveToken) ||
+        currentLocation != _cubit.currentLocation) {
+      return;
+    }
 
     result.fold(
       (Failure failure) {
@@ -186,9 +218,20 @@ class GoogleMapsHandler {
         }
       },
       (String placeName) {
+        final String normalizedPlaceName = placeName.trim();
+        if (normalizedPlaceName.isEmpty) {
+          _cubit.emit(
+            _cubit.state.copyWith(
+              hintText: 'Could not detect this address',
+              canSetLocation: false,
+              loadingPlaceName: false,
+            ),
+          );
+          return;
+        }
         _cubit.emit(
           _cubit.state.copyWith(
-            hintText: placeName,
+            hintText: normalizedPlaceName,
             canSetLocation: true,
             loadingPlaceName: false,
           ),
@@ -198,19 +241,18 @@ class GoogleMapsHandler {
   }
 
   Future<void> setLocation({
-    required LocationLatLngAndDisplayNameEntity locationLatLngAndDisplayNameEntity,
+    required LocationLatLngAndDisplayNameEntity
+    locationLatLngAndDisplayNameEntity,
   }) async {
     if (_cubit.isClosed) return;
 
-    final bool isCreateAccount = AppConstants.user == null;
-
-    if (isCreateAccount) {
+    if (selectionOnly) {
       _cubit.emit(
         SetUserLocation(
           previousState: _cubit.state,
           userLocation: LatLng(
-            locationLatLngAndDisplayNameEntity.lat as double,
-            locationLatLngAndDisplayNameEntity.lon as double,
+            locationLatLngAndDisplayNameEntity.lat.toDouble(),
+            locationLatLngAndDisplayNameEntity.lon.toDouble(),
           ),
           userTextLocation: locationLatLngAndDisplayNameEntity.displayName,
         ),
@@ -218,19 +260,42 @@ class GoogleMapsHandler {
       return;
     }
 
+    final String? userId = AppConstants.user?.id;
+    if (userId == null || userId.isEmpty) {
+      showToast(
+        text: 'Sign in is required to save this location.',
+        state: ToastStates.error,
+      );
+      return;
+    }
+
     _cubit.emit(_cubit.state.copyWith(isSettingLocation: true));
 
-    updateLocationCancelToken?.cancel();
-    updateLocationCancelToken = CancelToken();
+    updateLocationCancelToken?.cancel('Location update replaced.');
+    final CancelToken requestToken = CancelToken();
+    updateLocationCancelToken = requestToken;
 
     final Either<Failure, Unit> settingUserLocationResult =
         await updateUserLocationUseCase.call(
-          locationLatLngAndDisplayNameEntity: locationLatLngAndDisplayNameEntity,
-          userId: AppConstants.user!.id!,
-          cancelToken: updateLocationCancelToken!,
+          locationLatLngAndDisplayNameEntity:
+              locationLatLngAndDisplayNameEntity,
+          userId: userId,
+          cancelToken: requestToken,
         );
 
-    if (_cubit.isClosed) return;
+    if (_cubit.isClosed ||
+        requestToken.isCancelled ||
+        !identical(updateLocationCancelToken, requestToken)) {
+      return;
+    }
+    if (AppConstants.user?.id != userId) {
+      _cubit.emit(_cubit.state.copyWith(isSettingLocation: false));
+      showToast(
+        text: 'The signed-in account changed before the location was saved.',
+        state: ToastStates.error,
+      );
+      return;
+    }
 
     settingUserLocationResult.fold(
       (Failure failure) {
@@ -240,15 +305,15 @@ class GoogleMapsHandler {
       (_) {
         AppConstants.user = AppConstants.user?.copyWith(
           writtenLocation: locationLatLngAndDisplayNameEntity.displayName,
-          lat: locationLatLngAndDisplayNameEntity.lat as double,
-          lng: locationLatLngAndDisplayNameEntity.lon as double,
+          lat: locationLatLngAndDisplayNameEntity.lat.toDouble(),
+          lng: locationLatLngAndDisplayNameEntity.lon.toDouble(),
         );
         _cubit.emit(
           SetUserLocation(
             previousState: _cubit.state,
             userLocation: LatLng(
-              locationLatLngAndDisplayNameEntity.lat as double,
-              locationLatLngAndDisplayNameEntity.lon as double,
+              locationLatLngAndDisplayNameEntity.lat.toDouble(),
+              locationLatLngAndDisplayNameEntity.lon.toDouble(),
             ),
             userTextLocation: locationLatLngAndDisplayNameEntity.displayName,
           ),
@@ -258,7 +323,8 @@ class GoogleMapsHandler {
   }
 
   void dispose() {
+    _currentLocationRequestId++;
     _cubit.currentCancelMoveToken?.cancel();
-    updateLocationCancelToken?.cancel();
+    updateLocationCancelToken?.cancel('Map feature disposed.');
   }
 }

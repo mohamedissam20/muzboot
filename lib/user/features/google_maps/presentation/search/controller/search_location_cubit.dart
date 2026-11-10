@@ -39,6 +39,8 @@ class SearchLocationCubit extends Cubit<SearchLocationStates> {
   Future<void> searchHandle({required String text}) =>
       searchLocationHandler.searchHandle(text: text);
 
+  void clearSearchResults() => searchLocationHandler.clearSearchResults();
+
   Future<void> goToSearchedPlace({
     required LocationLatLngAndDisplayNameEntity searchedPlace,
   }) => searchLocationHandler.goToSearchedPlace(searchedPlace: searchedPlace);

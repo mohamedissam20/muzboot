@@ -10,12 +10,11 @@ class LocationHelper {
       final bool enabled = await Geolocator.isLocationServiceEnabled();
 
       if (!enabled) {
-        final bool dialogResult = await Geolocator.openLocationSettings();
-        if (!dialogResult) {
-          throw LocationServiceDisabledException();
-        }
+        throw LocationServiceDisabledException();
       }
-      final Position position = await Geolocator.getCurrentPosition().timeout(const Duration(seconds: 25));
+      final Position position = await Geolocator.getCurrentPosition().timeout(
+        const Duration(seconds: 25),
+      );
       return Right(position);
     } catch (e, st) {
       return Left(FailureMapper.fromObject(e, st));

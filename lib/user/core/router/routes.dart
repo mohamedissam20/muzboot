@@ -1,8 +1,7 @@
 import 'dart:math';
 
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:shopping/user/features/authentication/create_account/presentation/controller/create_account_cubit.dart';
-import 'package:shopping/user/features/authentication/create_account/presentation/screen/create_account_screen.dart';
+import 'package:shopping/user/features/authentication/create_account/feature.dart';
 import 'package:shopping/user/features/authentication/forget_password/controller/forget_password_cubit.dart';
 import 'package:shopping/user/features/authentication/forget_password/screen/forget_password_screen.dart';
 import 'package:shopping/user/features/authentication/payment_pin/presentation/controller/payment_pin_cubit.dart';
@@ -45,6 +44,7 @@ import '../../features/google_maps/presentation/map/controller/google_maps_cubit
 import '../../features/google_maps/presentation/map/screen/map_screen.dart';
 import '../../features/google_maps/presentation/search/controller/search_location_cubit.dart';
 import '../../features/google_maps/presentation/search/screen/search_location_screen.dart';
+import '../../features/google_maps/domain/entities/searched_location_entity.dart';
 import '../../features/check_phone_and_send_verification/presentation/check_phone/controller/check_phone_cubit.dart';
 import '../../features/check_phone_and_send_verification/presentation/check_phone/screen/check_phone_screen.dart';
 import '../features/user_data/domain/entities/user_data_entity.dart';
@@ -416,7 +416,28 @@ class Routes {
               state: state,
               child: BlocProvider(
                 create: (_) => user_di.sl<CreateAccountCubit>(),
-                child: CreateAccountScreen(email: email),
+                child: CreateAccountScreen(
+                  email: email,
+                  onSelectLocation: (mapContext) async {
+                    final result = await mapContext.push(
+                      Routes.mapScreen,
+                      extra: {'initialLocation': null, 'selectionOnly': true},
+                    );
+                    if (result is LocationLatLngAndDisplayNameEntity) {
+                      return CreateAccountLocationEntity(
+                        latitude: result.lat,
+                        longitude: result.lon,
+                        displayName: result.displayName,
+                      );
+                    }
+                    return null;
+                  },
+                  onSuccess: (userDataEntity) => Routes.resetTo(
+                    Routes.paymentPinScreen,
+                    comingFrom: Routes.createAccountScreen,
+                    extra: userDataEntity,
+                  ),
+                ),
               ),
             );
           },
@@ -428,11 +449,12 @@ class Routes {
           pageBuilder: (context, state) {
             final map = state.extra as Map<String, dynamic>;
             final LatLng? initialLocation = map['initialLocation'] as LatLng?;
+            final bool selectionOnly = map['selectionOnly'] as bool? ?? false;
             return _page(
               state: state,
               child: BlocProvider(
                 create: (_) =>
-                    user_di.sl<GoogleMapsCubit>()
+                    user_di.sl<GoogleMapsCubit>(param1: selectionOnly)
                       ..onCameraIdle(initialLocation: initialLocation),
                 child: MapScreen(initialLocation: initialLocation),
               ),

@@ -341,6 +341,7 @@ class HomeLayout extends StatelessWidget {
                                                   await navigationContext.push(
                                                     Routes.mapScreen,
                                                     extra: {
+                                                      'selectionOnly': false,
                                                       "initialLocation":
                                                           AppConstants
                                                                       .user!

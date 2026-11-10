@@ -9,7 +9,7 @@ class PhoneFormFieldWithVerificationButtonCubit
   final PhoneFormFieldCubit phoneFormFieldCubit;
 
   late final PhoneFormFieldWithVerificationButtonHandler
-      phoneFormFieldWithVerificationButtonHandler;
+  phoneFormFieldWithVerificationButtonHandler;
 
   PhoneFormFieldWithVerificationButtonCubit({required this.phoneFormFieldCubit})
     : super(PhoneFormFieldWithVerificationButtonStates.initial()) {
@@ -46,7 +46,7 @@ class PhoneFormFieldWithVerificationButtonCubit
 
   @override
   Future<void> close() async {
-    phoneFormFieldWithVerificationButtonHandler.dispose();
+    await phoneFormFieldWithVerificationButtonHandler.dispose();
     await phoneFormFieldCubit.close();
     await super.close();
   }
@@ -59,7 +59,8 @@ class PhoneFormFieldWithVerificationButtonCubit
     phoneFormFieldWithVerificationButtonHandler.phoneListener();
   }
 
-  void phoneListener() => phoneFormFieldWithVerificationButtonHandler.phoneListener();
+  void phoneListener() =>
+      phoneFormFieldWithVerificationButtonHandler.phoneListener();
 
   Future<void> verifyPhone() =>
       phoneFormFieldWithVerificationButtonHandler.verifyPhone();

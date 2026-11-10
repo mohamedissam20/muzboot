@@ -5,8 +5,8 @@ import 'package:equatable/equatable.dart';
 import '../shake.dart';
 import '../shared_field_components.dart';
 import '../../utils/only_english_digits_for_phone.dart';
-import '../../../features/check_phone_and_send_verification/presentation/custom_country_picker/cubit/countries.dart';
-import '../../../features/check_phone_and_send_verification/presentation/custom_country_picker/presentation/widgets/custom_country_picker_button.dart';
+import 'country_picker/cubit/countries.dart';
+import 'country_picker/presentation/widgets/custom_country_picker_button.dart';
 import 'cubit/phone_form_field_cubit.dart';
 import 'cubit/phone_form_field_states.dart';
 

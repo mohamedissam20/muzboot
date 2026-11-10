@@ -114,12 +114,14 @@ class PhoneFormFieldWithVerificationButtonHandler {
     );
   }
 
-  void dispose() {
-    phoneStateSubscription?.cancel();
+  Future<void> dispose() async {
+    final subscription = phoneStateSubscription;
+    phoneStateSubscription = null;
     if (phoneControllerListener != null) {
       _cubit.phoneFormFieldCubit.controller.removeListener(
         phoneControllerListener!,
       );
     }
+    await subscription?.cancel();
   }
 }

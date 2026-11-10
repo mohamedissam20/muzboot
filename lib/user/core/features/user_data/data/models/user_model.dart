@@ -13,6 +13,8 @@ class UserModel extends UserEntity {
   static const String pinEndPoint = "user_pin";
   static const String countryKeyEndPoint = "user_countryKey"; //+20
   static const String countryCodeEndPoint = "user_countryCode"; //EG
+  static const String countryEndPoint = "user_country";
+  static const String cityEndPoint = "user_city";
 
   const UserModel({
     required super.firstname,
@@ -27,6 +29,8 @@ class UserModel extends UserEntity {
     required super.pin,
     required super.countryKey,
     required super.countryCode,
+    super.country,
+    super.city,
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
@@ -43,6 +47,8 @@ class UserModel extends UserEntity {
       pin: json[pinEndPoint],
       countryKey: json[countryKeyEndPoint],
       countryCode: json[countryCodeEndPoint],
+      country: json[countryEndPoint],
+      city: json[cityEndPoint],
     );
   }
 
@@ -60,6 +66,8 @@ class UserModel extends UserEntity {
       pinEndPoint: pin,
       countryKeyEndPoint: countryKey,
       countryCodeEndPoint: countryCode,
+      countryEndPoint: country,
+      cityEndPoint: city,
     };
   }
 
@@ -77,6 +85,8 @@ class UserModel extends UserEntity {
       pin: pin,
       countryKey: countryKey,
       countryCode: countryCode,
+      country: country,
+      city: city,
     );
   }
 }

@@ -2,8 +2,8 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../../features/check_phone_and_send_verification/presentation/custom_country_picker/cubit/countries.dart';
-import '../../../../../features/check_phone_and_send_verification/presentation/custom_country_picker/cubit/helpers.dart';
+import '../../country_picker/cubit/countries.dart';
+import '../../country_picker/cubit/helpers.dart';
 import '../../../../components/toast.dart';
 import '../../../../failures/failure.dart';
 import '../../../../failures/failure_mapper.dart';
@@ -97,12 +97,10 @@ class PhoneFormFieldHandler {
     startLoading();
 
     try {
-      final Either<Failure, bool> result = await _cubit
-          .checkPhoneExistenceUseCase
-          .call(
-            fullPhoneNumberWithPlusAndCountryKey: _cubit.theCompletePhoneNumber,
-            cancelToken: token,
-          );
+      final Either<Failure, bool> result = await _cubit.checkPhoneAvailability(
+        fullPhoneNumberWithPlusAndCountryKey: _cubit.theCompletePhoneNumber,
+        cancelToken: token,
+      );
 
       if (_cubit.isClosed || token.isCancelled) return false;
 

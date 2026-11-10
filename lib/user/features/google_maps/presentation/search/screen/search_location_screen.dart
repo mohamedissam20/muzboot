@@ -71,8 +71,8 @@ class SearchLocationScreen extends StatelessWidget {
                   context: navigationContext,
                 ),
                 keyboardType: TextInputType.text,
-                onChanged: (value) {
-                  cubit.searchHandle(text: value);
+                onChanged: (_) {
+                  cubit.clearSearchResults();
                 },
                 controller: cubit.controller,
                 autofocus: false,
@@ -109,9 +109,34 @@ class SearchLocationScreen extends StatelessWidget {
                   labelStyle: TextStyles.font14Regular(
                     context: navigationContext,
                   ),
+                  suffixIcon: IconButton(
+                    tooltip: 'Search places',
+                    onPressed: () =>
+                        cubit.searchHandle(text: cubit.controller.text),
+                    icon: Icon(
+                      Icons.search,
+                      color: ColorManager.appMainColor(
+                        context: navigationContext,
+                      ),
+                    ),
+                  ),
                 ),
+                onFieldSubmitted: (value) => cubit.searchHandle(text: value),
               ),
               SizedBox(height: 8.h),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Padding(
+                  padding: EdgeInsetsDirectional.only(start: 8.w, bottom: 4.h),
+                  child: Text(
+                    'Search data © OpenStreetMap contributors',
+                    style: TextStyles.font12Regular(context: navigationContext)
+                        .copyWith(
+                          color: ColorManager.grey(context: navigationContext),
+                        ),
+                  ),
+                ),
+              ),
               BlocSelector<
                 SearchLocationCubit,
                 SearchLocationStates,

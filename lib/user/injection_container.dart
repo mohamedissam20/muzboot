@@ -6,6 +6,7 @@ import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shopping/user/core/app_cubit/controller/app_cubit.dart';
 import 'package:shopping/user/core/app_cubit/controller/app_states.dart';
+import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/features/refresh_token/domain/repository_abstraction/check_and_get_user_data_repository_abstraction.dart';
 import 'package:shopping/user/core/features/item/data/data_source/add_to_cart_remote_data_source_abstraction.dart';
@@ -16,6 +17,7 @@ import 'package:shopping/user/core/features/search_products/presentation/control
 import 'package:shopping/user/core/features/user_data/data/repository_implementation/get_user_data_repository_implementation.dart';
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
 import 'package:shopping/user/features/authentication/register/register_dependency_injection.dart';
+import 'package:shopping/user/features/authentication/create_account/feature.dart';
 import 'package:shopping/user/core/features/refresh_token/domain/use_case/refresh_token_use_case.dart';
 import 'package:shopping/user/core/services/remote/content_type_interceptor.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
@@ -51,12 +53,6 @@ import 'package:shopping/user/core/app_cubit/data/repository_implementation/like
 import 'package:shopping/user/core/app_cubit/domain/repository_abstraction/like_and_dislike_repository_abstraction.dart';
 import 'package:shopping/user/core/app_cubit/domain/use_cases/like_use_case.dart';
 import 'package:shopping/user/core/app_cubit/domain/use_cases/unlike_use_case.dart';
-import 'package:shopping/user/features/authentication/create_account/data/data_source/create_account_remote_data_source_abstraction.dart';
-import 'package:shopping/user/features/authentication/create_account/data/data_source/create_account_remote_data_source_implementation.dart';
-import 'package:shopping/user/features/authentication/create_account/data/repository_implementation/create_account_repo_implementation.dart';
-import 'package:shopping/user/features/authentication/create_account/domain/repository_abstraction/create_account_repo_abstraction.dart';
-import 'package:shopping/user/features/authentication/create_account/domain/use_cases/create_account_use_case.dart';
-import 'package:shopping/user/features/authentication/create_account/presentation/controller/create_account_cubit.dart';
 import 'package:shopping/user/features/authentication/forget_password/controller/forget_password_cubit.dart';
 import 'package:shopping/user/features/authentication/payment_pin/data/data_source/set_pin_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/authentication/payment_pin/data/data_source/set_pin_remote_data_source_implementation.dart';
@@ -131,24 +127,9 @@ import 'features/conversations/domain/use_cases/listen_presence_use_case.dart';
 import 'features/conversations/domain/use_cases/set_typing_use_case.dart';
 import 'features/conversations/domain/use_cases/update_presence_use_case.dart';
 import 'features/conversations/presentation/controller/chat_cubit.dart';
-import 'features/google_maps/data/data_source/google_maps_remote_data_source_abstraction.dart';
-import 'features/google_maps/data/data_source/google_maps_remote_data_source_implementation.dart';
-import 'features/google_maps/data/repository_implementation/google_maps_repo_implementation.dart';
-import 'features/google_maps/domain/repository_abstraction/google_maps_repo_abstraction.dart';
-import 'features/google_maps/domain/use_cases/get_place_name_use_case.dart';
-import 'features/google_maps/domain/use_cases/get_searched_places_use_case.dart';
-import 'features/google_maps/domain/use_cases/get_user_current_position_use_case.dart';
-import 'features/google_maps/domain/use_cases/set_user_location_use_case.dart';
-import 'core/services/local/location_helper.dart';
-import 'features/google_maps/presentation/map/controller/google_maps_cubit.dart';
-import 'features/google_maps/presentation/search/controller/search_location_cubit.dart';
-import 'features/check_phone_and_send_verification/data/data_source/phone_check_and_send_verification_remote_data_source_abstraction.dart';
-import 'features/check_phone_and_send_verification/data/data_source/phone_check_and_send_verification_remote_data_source_implementation.dart';
-import 'features/check_phone_and_send_verification/data/repository_implementation/phone_check_and_send_verification_repository_implementation.dart';
-import 'features/check_phone_and_send_verification/domain/repository_abstraction/phone_check_and_send_verification_repository_abstraction.dart';
+import 'features/google_maps/feature_dependency_injection.dart';
+import 'features/check_phone_and_send_verification/feature_dependency_injection.dart';
 import 'features/check_phone_and_send_verification/domain/use_cases/check_phone_existence_use_case.dart';
-import 'features/check_phone_and_send_verification/domain/use_cases/send_phone_verification_use_case.dart';
-import 'features/check_phone_and_send_verification/presentation/check_phone/controller/check_phone_cubit.dart';
 import 'core/text_form_fields/phone_form_field/cubit/phone_form_field_cubit.dart';
 import 'features/check_phone_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_cubit.dart';
 import 'features/brand_items/data/data_source/brand_items_remote_data_source_abstraction.dart';
@@ -173,39 +154,64 @@ Future<void> init() async {
 
   registerRegisterFeatureDependencies(serviceLocator: sl);
 
+  registerCreateAccountFeatureDependencies(
+    serviceLocator: sl,
+    persistSession: (result) async {
+      AppConstants.accessToken = result.accessToken;
+      AppConstants.refreshToken = result.refreshToken;
+
+      final refreshTokenSaveResult = await AppConstants.secureStorageHelper
+          .saveData(
+            key: AppConstants.secureStorageHelper.refreshTokenEndPoint,
+            value: result.refreshToken,
+          );
+      final refreshTokenSaveFailure = refreshTokenSaveResult.fold<Failure?>(
+        (failure) => failure,
+        (_) => null,
+      );
+      if (refreshTokenSaveFailure != null) {
+        return Left(refreshTokenSaveFailure);
+      }
+
+      final loginFlagSaveResult = await AppConstants.cacheHelper.saveData(
+        key: AppConstants.cacheHelper.isLoggedIn,
+        value: true,
+      );
+      final loginFlagSaveFailure = loginFlagSaveResult.fold<Failure?>(
+        (failure) => failure,
+        (_) => null,
+      );
+      if (loginFlagSaveFailure == null) return const Right(unit);
+
+      final refreshTokenRollbackResult = await AppConstants.secureStorageHelper
+          .removeData(
+            key: AppConstants.secureStorageHelper.refreshTokenEndPoint,
+          );
+      final rollbackFailure = refreshTokenRollbackResult.fold<Failure?>(
+        (failure) => failure,
+        (_) => null,
+      );
+      if (rollbackFailure != null) {
+        return Left(
+          UnknownFailure(
+            message:
+                'Could not finish saving the login session or roll back its refresh token.',
+            rawError: <String, Object?>{
+              'loginFlagFailure': loginFlagSaveFailure.rawError,
+              'refreshTokenRollbackFailure': rollbackFailure.rawError,
+            },
+            stackTrace: rollbackFailure.stackTrace,
+          ),
+        );
+      }
+
+      return Left(loginFlagSaveFailure);
+    },
+  );
+
   /// 4-Phone Check And Send Verification
 
-  sl.registerFactory<CheckPhoneCubit>(
-    () => CheckPhoneCubit(
-      sendWhatsappVerificationUseCase: sl<SendPhoneVerificationUseCase>(),
-    ),
-  );
-
-  sl.registerLazySingleton<SendPhoneVerificationUseCase>(
-    () => SendPhoneVerificationUseCase(
-      repoAbstraction: sl<PhoneCheckAndSendVerificationRepositoryAbstraction>(),
-    ),
-  );
-  sl.registerLazySingleton<CheckPhoneExistenceUseCase>(
-    () => CheckPhoneExistenceUseCase(
-      repoAbstraction: sl<PhoneCheckAndSendVerificationRepositoryAbstraction>(),
-    ),
-  );
-
-  sl.registerLazySingleton<PhoneCheckAndSendVerificationRepositoryAbstraction>(
-    () => PhoneCheckAndSendVerificationRepositoryImplementation(
-      remoteDataSourceAbstraction:
-          sl<PhoneCheckAndSendVerificationRemoteDataSourceAbstraction>(),
-    ),
-  );
-
-  sl.registerLazySingleton<
-    PhoneCheckAndSendVerificationRemoteDataSourceAbstraction
-  >(
-    () => PhoneCheckAndSendVerificationRemoteDataSourceImplementation(
-      dioHelper: sl<DioHelper>(),
-    ),
-  );
+  registerCheckPhoneAndSendVerificationFeatureDependencies(serviceLocator: sl);
 
   /// BRAND METHODS
 
@@ -270,59 +276,7 @@ Future<void> init() async {
     ),
   );
 
-  /// GOOGLE MAPS METHODS
-
-  // Blocs
-  sl.registerFactory<GoogleMapsCubit>(
-    () => GoogleMapsCubit(
-      getPlaceNameUseCase: sl<GetPlaceNameUseCase>(),
-      getUserCurrentPositionUseCase: sl<GetUserCurrentPositionUseCase>(),
-      updateUserLocationUseCase: sl<UpdateUserLocationUseCase>(),
-    ),
-  );
-  sl.registerFactory<SearchLocationCubit>(
-    () => SearchLocationCubit(
-      getSearchedPlacesUseCase: sl<GetSearchedPlacesUseCase>(),
-    ),
-  );
-
-  // UseCases
-  sl.registerLazySingleton<GetPlaceNameUseCase>(
-    () => GetPlaceNameUseCase(repoAbstraction: sl<GoogleMapsRepoAbstraction>()),
-  );
-  sl.registerLazySingleton<GetSearchedPlacesUseCase>(
-    () => GetSearchedPlacesUseCase(
-      repoAbstraction: sl<GoogleMapsRepoAbstraction>(),
-    ),
-  );
-  sl.registerLazySingleton<GetUserCurrentPositionUseCase>(
-    () => GetUserCurrentPositionUseCase(
-      repoAbstraction: sl<GoogleMapsRepoAbstraction>(),
-    ),
-  );
-  sl.registerLazySingleton<UpdateUserLocationUseCase>(
-    () => UpdateUserLocationUseCase(
-      repoAbstraction: sl<GoogleMapsRepoAbstraction>(),
-    ),
-  );
-
-  // Repository
-  sl.registerLazySingleton<GoogleMapsRepoAbstraction>(
-    () => GoogleMapsRepoImplementation(
-      remoteDataSourceAbstraction: sl<GoogleMapsRemoteDataSourceAbstraction>(),
-      permissionHandler: sl<PermissionHandlerService>(),
-    ),
-  );
-
-  // DataSources
-  sl.registerLazySingleton<GoogleMapsRemoteDataSourceAbstraction>(
-    () => GoogleMapsRemoteDataSourceImplementation(
-      dioHelper: sl<DioHelper>(),
-      locationHelper: sl<LocationHelper>(),
-    ),
-  );
-
-  sl.registerLazySingleton<LocationHelper>(() => LocationHelper());
+  registerGoogleMapsFeatureDependencies(serviceLocator: sl);
 
   /// 0- App cubit
 
@@ -470,37 +424,6 @@ Future<void> init() async {
   sl.registerLazySingleton<RefreshTokenDataRemoteDataSourceAbstraction>(
     () => RefreshTokenDataRemoteDataSourceImplementation(
       dioHelper: sl<DioHelper>(),
-    ),
-  );
-
-  // 2- register cubit
-
-  sl.registerFactory<CreateAccountCubit>(
-    () => CreateAccountCubit(createAccountUseCase: sl<CreateAccountUseCase>()),
-  );
-
-  // UseCases
-  sl.registerLazySingleton<CreateAccountUseCase>(
-    () => CreateAccountUseCase(
-      repoAbstraction: sl<CreateAccountRepoAbstraction>(),
-    ),
-  );
-
-  // Repository
-  sl.registerLazySingleton<CreateAccountRepoAbstraction>(
-    () => CreateAccountRepoImplementation(
-      remoteDataSourceAbstraction:
-          sl<CreateAccountRemoteDataSourceAbstraction>(),
-      sharedRepositoryImplementationMethods:
-          sl<SharedRepositoryImplementationMethods>(),
-    ),
-  );
-
-  // DataSources
-  sl.registerLazySingleton<CreateAccountRemoteDataSourceAbstraction>(
-    () => CreateAccountRemoteDataSourceImplementation(
-      dioHelper: sl<DioHelper>(),
-      sharedRepo: sl<SharedRepositoryImplementationMethods>(),
     ),
   );
 
@@ -913,7 +836,15 @@ Future<void> init() async {
   );
   sl.registerFactory<PhoneFormFieldCubit>(
     () => PhoneFormFieldCubit(
-      checkPhoneExistenceUseCase: sl<CheckPhoneExistenceUseCase>(),
+      checkPhoneAvailability:
+          ({
+            required String fullPhoneNumberWithPlusAndCountryKey,
+            required CancelToken cancelToken,
+          }) => sl<CheckPhoneExistenceUseCase>().call(
+            fullPhoneNumberWithPlusAndCountryKey:
+                fullPhoneNumberWithPlusAndCountryKey,
+            cancelToken: cancelToken,
+          ),
     ),
   );
   sl.registerFactory<PhoneFormFieldWithVerificationButtonCubit>(

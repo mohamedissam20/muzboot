@@ -11,7 +11,7 @@ import 'package:shopping/user/features/edit_profile/domain/use_case/submit_edit_
 import 'package:shopping/user/features/edit_profile/presentation/controller/edit_profile_states.dart';
 import 'package:shopping/user/features/edit_profile/presentation/screen/edit_profile_screen.dart';
 import 'package:shopping/user/features/check_phone_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_states.dart';
-import 'package:shopping/user/features/check_phone_and_send_verification/presentation/custom_country_picker/cubit/helpers.dart';
+import 'package:shopping/user/core/text_form_fields/phone_form_field/country_picker/cubit/helpers.dart';
 
 import '../edit_profile_cubit.dart';
 

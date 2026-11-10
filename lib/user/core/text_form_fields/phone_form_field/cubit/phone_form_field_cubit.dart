@@ -1,20 +1,27 @@
 import 'package:dio/dio.dart';
+import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:phone_numbers_parser/metadata.dart';
 import 'package:phone_numbers_parser/phone_numbers_parser.dart';
-import 'package:shopping/user/features/check_phone_and_send_verification/domain/use_cases/check_phone_existence_use_case.dart';
-import 'package:shopping/user/features/check_phone_and_send_verification/presentation/custom_country_picker/cubit/countries.dart';
+import 'package:shopping/user/core/text_form_fields/phone_form_field/country_picker/cubit/countries.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/utils/international_phone_number.dart';
 
 import 'handlers/phone_form_field_handler.dart';
 import 'phone_form_field_states.dart';
 
+typedef PhoneAvailabilityChecker =
+    Future<Either<Failure, bool>> Function({
+      required String fullPhoneNumberWithPlusAndCountryKey,
+      required CancelToken cancelToken,
+    });
+
 class PhoneFormFieldCubit extends Cubit<PhoneFormFieldStates> {
-  final CheckPhoneExistenceUseCase checkPhoneExistenceUseCase;
+  final PhoneAvailabilityChecker checkPhoneAvailability;
   late final PhoneFormFieldHandler phoneFormFieldHandler;
 
-  PhoneFormFieldCubit({required this.checkPhoneExistenceUseCase})
+  PhoneFormFieldCubit({required this.checkPhoneAvailability})
     : super(PhoneFormFieldStates.initial()) {
     phoneFormFieldHandler = PhoneFormFieldHandler(this);
   }

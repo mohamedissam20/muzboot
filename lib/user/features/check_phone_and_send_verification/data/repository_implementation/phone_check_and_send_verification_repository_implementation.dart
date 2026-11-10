@@ -8,12 +8,11 @@ import 'package:shopping/user/core/features/user_data/data/models/user_model.dar
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
 
 import '../../domain/repository_abstraction/phone_check_and_send_verification_repository_abstraction.dart';
-import '../data_source/phone_check_and_send_verification_remote_data_source_abstraction.dart';
+import '../data_source/remote/remote_data_source_abstraction.dart';
 
 class PhoneCheckAndSendVerificationRepositoryImplementation
     extends PhoneCheckAndSendVerificationRepositoryAbstraction {
-  final PhoneCheckAndSendVerificationRemoteDataSourceAbstraction
-  remoteDataSourceAbstraction;
+  final RemoteDataSourceAbstraction remoteDataSourceAbstraction;
 
   PhoneCheckAndSendVerificationRepositoryImplementation({
     required this.remoteDataSourceAbstraction,
@@ -58,9 +57,29 @@ class PhoneCheckAndSendVerificationRepositoryImplementation
         );
       }
 
-      final bool exists = rawData.any((item) {
-        return item.containsKey('document');
-      });
+      var exists = false;
+      for (final item in rawData.cast<Map<dynamic, dynamic>>()) {
+        if (item.containsKey('error')) {
+          return Left(
+            InvalidResponseFailure(
+              rawError: item,
+              stackTrace: StackTrace.current,
+            ),
+          );
+        }
+
+        if (!item.containsKey('document')) continue;
+        final document = item['document'];
+        if (document is! Map || document['name'] is! String) {
+          return Left(
+            InvalidResponseFailure(
+              rawError: item,
+              stackTrace: StackTrace.current,
+            ),
+          );
+        }
+        exists = true;
+      }
 
       return Right(exists);
     });

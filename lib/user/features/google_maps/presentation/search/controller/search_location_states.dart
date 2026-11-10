@@ -47,4 +47,7 @@ class GoToSearchedPlace extends SearchLocationStates {
          loadingSearchList: previousState.loadingSearchList,
          resultText: previousState.resultText,
        );
+
+  @override
+  List<Object?> get props => super.props + [searchedPlacePosition];
 }

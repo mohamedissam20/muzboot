@@ -13,35 +13,52 @@ import '../search_location_states.dart';
 class SearchLocationHandler {
   final SearchLocationCubit _cubit;
   final GetSearchedPlacesUseCase getSearchedPlacesUseCase;
+  int _requestId = 0;
 
-  SearchLocationHandler(
-    this._cubit, {
-    required this.getSearchedPlacesUseCase,
-  });
+  SearchLocationHandler(this._cubit, {required this.getSearchedPlacesUseCase});
 
   Future<void> searchHandle({required String text}) async {
     if (_cubit.isClosed) return;
 
-    if (!_cubit.cancelToken.isCancelled) {
-      _cubit.cancelToken.cancel('Cancelled due to new request.');
-    }
-    _cubit.cancelToken = CancelToken();
+    final String searchText = text.trim();
+    _cancelCurrentRequest();
+    final int requestId = ++_requestId;
 
-    if (text.trim().isEmpty || text.trim().length < 3) {
-      if (_cubit.cancelToken.isCancelled) return;
-      _cubit.emit(_cubit.state.copyWith(loadingSearchList: false, searchedPlaces: []));
+    if (searchText.length < 3) {
+      _cubit.emit(
+        _cubit.state.copyWith(
+          loadingSearchList: false,
+          searchedPlaces: [],
+          resultText: searchText.isEmpty
+              ? 'type to get places'
+              : 'type at least 3 characters',
+        ),
+      );
       return;
     }
 
-    _cubit.emit(_cubit.state.copyWith(loadingSearchList: true, searchedPlaces: []));
+    final CancelToken requestToken = CancelToken();
+    _cubit.cancelToken = requestToken;
+    _cubit.emit(
+      _cubit.state.copyWith(
+        loadingSearchList: true,
+        searchedPlaces: [],
+        resultText: 'searching...',
+      ),
+    );
 
     final Either<Failure, List<LocationLatLngAndDisplayNameEntity>> result =
         await getSearchedPlacesUseCase.call(
-          searchText: text,
-          cancelToken: _cubit.cancelToken,
+          searchText: searchText,
+          cancelToken: requestToken,
         );
 
-    if (_cubit.isClosed) return;
+    if (_cubit.isClosed ||
+        requestToken.isCancelled ||
+        requestId != _requestId ||
+        !identical(requestToken, _cubit.cancelToken)) {
+      return;
+    }
 
     result.fold(
       (Failure failure) {
@@ -60,10 +77,29 @@ class SearchLocationHandler {
           _cubit.state.copyWith(
             searchedPlaces: places,
             loadingSearchList: false,
-            resultText: 'no results found',
+            resultText: places.isEmpty ? 'no results found' : '',
           ),
         );
       },
+    );
+  }
+
+  void clearSearchResults() {
+    if (_cubit.isClosed) return;
+
+    _cancelCurrentRequest();
+    _requestId++;
+    final String searchText = _cubit.controller.text.trim();
+    _cubit.emit(
+      _cubit.state.copyWith(
+        searchedPlaces: [],
+        loadingSearchList: false,
+        resultText: searchText.isEmpty
+            ? 'type to get places'
+            : searchText.length < 3
+            ? 'type at least 3 characters'
+            : 'press search to find places',
+      ),
     );
   }
 
@@ -84,6 +120,13 @@ class SearchLocationHandler {
   }
 
   void dispose() {
-    _cubit.cancelToken.cancel();
+    _requestId++;
+    _cancelCurrentRequest();
+  }
+
+  void _cancelCurrentRequest() {
+    if (!_cubit.cancelToken.isCancelled) {
+      _cubit.cancelToken.cancel('Cancelled because the search changed.');
+    }
   }
 }

@@ -13,7 +13,7 @@ class CityDropDown extends StatelessWidget {
   Widget build(BuildContext context) {
     final CreateAccountCubit cubit = context.read<CreateAccountCubit>();
     return CreateAccountWidgetBuilder(
-      widgetIndexInAllAnimatedComponents: 7,
+      widgetIndexInAllAnimatedComponents: 8,
       slideVertically: false,
       startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
           true,

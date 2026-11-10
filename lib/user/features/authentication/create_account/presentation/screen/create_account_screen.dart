@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/user/core/components/back_screen.dart';
-import 'package:shopping/user/core/router/routes.dart';
+import 'package:shopping/user/features/authentication/create_account/presentation/create_account_presentation_contracts.dart';
 import 'package:shopping/user/features/authentication/authentication_design.dart';
 import 'package:shopping/user/features/authentication/create_account/presentation/screen/widgets/city_drop_down.dart';
 import 'package:shopping/user/features/authentication/create_account/presentation/screen/widgets/confirm_password_form_field.dart';
@@ -20,8 +20,15 @@ import '../controller/create_account_states.dart';
 
 class CreateAccountScreen extends StatelessWidget {
   final String email;
+  final CreateAccountLocationPicker onSelectLocation;
+  final CreateAccountSuccessListener onSuccess;
 
-  const CreateAccountScreen({super.key, required this.email});
+  const CreateAccountScreen({
+    super.key,
+    required this.email,
+    required this.onSelectLocation,
+    required this.onSuccess,
+  });
 
   Widget _separator() => SizedBox(height: 8.h);
 
@@ -31,11 +38,7 @@ class CreateAccountScreen extends StatelessWidget {
       listener:
           (BuildContext listenerContext, CreateAccountStates state) async {
             if (state is SuccessCreation) {
-              Routes.resetTo(
-                Routes.paymentPinScreen,
-                comingFrom: Routes.createAccountScreen,
-                extra: state.userDataEntity,
-              );
+              onSuccess(state.userDataEntity);
             }
           },
       child: BlocSelector<CreateAccountCubit, CreateAccountStates, bool>(
@@ -77,7 +80,9 @@ class CreateAccountScreen extends StatelessWidget {
                           _separator(),
                           const CityDropDown(),
                           _separator(),
-                          const LocationButtonAndFormField(),
+                          LocationButtonAndFormField(
+                            onSelectLocation: onSelectLocation,
+                          ),
                           SizedBox(height: 20.h),
                           NextButton(email: email),
                         ],

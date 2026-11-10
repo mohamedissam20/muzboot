@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:shopping/user/features/authentication/create_account/domain/entities/create_account_location_entity.dart';
+
 import '../create_account_cubit.dart';
 
 class LocationAndAddressHandler {
@@ -21,15 +22,13 @@ class LocationAndAddressHandler {
     _cubit.emit(_cubit.state.copyWith(isValidCity: true));
   }
 
-  void selectLocation({
-    required LatLng selectedLocation,
-    required String selectedTextLocation,
-  }) {
-    _cubit.userLocation = selectedLocation;
+  void selectLocation({required CreateAccountLocationEntity location}) {
+    _cubit.userLocation = location;
+    _cubit.locationCubit.correctFormFieldColor();
     _cubit.emit(
       _cubit.state.copyWith(
         isVerifiedLocation: true,
-        userTextLocation: selectedTextLocation,
+        userTextLocation: location.displayName,
       ),
     );
   }

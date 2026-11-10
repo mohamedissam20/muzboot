@@ -46,40 +46,22 @@ class PermissionHandlerService {
     try {
       final ph.Permission permission = ph.Permission.locationWhenInUse;
 
-      ph.PermissionStatus status = await permission.status;
-      final bool rationale = await permission.shouldShowRequestRationale;
+      final ph.PermissionStatus status = await permission.status;
 
-      // Permanently denied
       if (status.isPermanentlyDenied) {
         throw const LocationPermissionPermanentlyDeniedException();
       }
 
-      // Ask every time (denied but cannot show rationale and not permanently denied)
-      if (status.isDenied && !rationale) {
-        final newStatus = await permission.request();
+      if (status.isGranted) return const Right(unit);
 
-        if (!newStatus.isGranted) {
-          throw const LocationPermissionException();
-        }
-
-        return const Right(unit);
+      final ph.PermissionStatus requestedStatus = await permission.request();
+      if (requestedStatus.isPermanentlyDenied) {
+        throw const LocationPermissionPermanentlyDeniedException();
       }
-
-      // Rationale (user needs explanation)
-      if (rationale) {
+      if (!requestedStatus.isGranted) {
         throw const LocationPermissionException();
       }
 
-      // Normal first-time request
-      if (!status.isGranted) {
-        final req = await permission.request();
-
-        if (!req.isGranted) {
-          throw const LocationPermissionException();
-        }
-      }
-
-      // Granted
       return const Right(unit);
     } catch (e, st) {
       return Left(FailureMapper.fromObject(e, st));

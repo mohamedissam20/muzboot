@@ -7,7 +7,6 @@ class CreateAccountStates extends Equatable {
   static const _unset = Object();
 
   final bool startLoading;
-  final bool isLocationSet;
   final File? croppedImage;
   final bool isValidPhone;
   final bool isValidCountry;
@@ -18,7 +17,6 @@ class CreateAccountStates extends Equatable {
 
   const CreateAccountStates({
     required this.startLoading,
-    required this.isLocationSet,
     required this.croppedImage,
     required this.isValidPhone,
     required this.isValidCountry,
@@ -31,7 +29,6 @@ class CreateAccountStates extends Equatable {
   factory CreateAccountStates.initial() {
     return CreateAccountStates(
       startLoading: false,
-      isLocationSet: false,
       croppedImage: null,
       isValidPhone: true,
       isValidCountry: true,
@@ -44,7 +41,6 @@ class CreateAccountStates extends Equatable {
 
   CreateAccountStates copyWith({
     bool? startLoading,
-    bool? isLocationSet,
     Object? croppedImage = _unset,
     bool? isValidPhone,
     bool? isValidCountry,
@@ -55,7 +51,6 @@ class CreateAccountStates extends Equatable {
   }) {
     return CreateAccountStates(
       startLoading: startLoading ?? this.startLoading,
-      isLocationSet: isLocationSet ?? this.isLocationSet,
       croppedImage: croppedImage == _unset
           ? this.croppedImage
           : croppedImage as File?,
@@ -73,7 +68,6 @@ class CreateAccountStates extends Equatable {
   @override
   List<Object?> get props => [
     startLoading,
-    isLocationSet,
     croppedImage,
     isValidPhone,
     isValidCountry,
@@ -86,16 +80,20 @@ class CreateAccountStates extends Equatable {
 
 class SuccessCreation extends CreateAccountStates {
   final UserDataEntity userDataEntity;
-  SuccessCreation({required CreateAccountStates previousState,required this.userDataEntity})
-    : super(
-        startLoading: previousState.startLoading,
-        isLocationSet: previousState.isLocationSet,
-        croppedImage: previousState.croppedImage,
-        isValidPhone: previousState.isValidPhone,
-        isValidCountry: previousState.isValidCountry,
-        isValidCity: previousState.isValidCity,
-        isPreferToWriteState: previousState.isPreferToWriteState,
-        userTextLocation: previousState.userTextLocation,
-        isVerifiedLocation: previousState.isVerifiedLocation,
-      );
+  SuccessCreation({
+    required CreateAccountStates previousState,
+    required this.userDataEntity,
+  }) : super(
+         startLoading: previousState.startLoading,
+         croppedImage: previousState.croppedImage,
+         isValidPhone: previousState.isValidPhone,
+         isValidCountry: previousState.isValidCountry,
+         isValidCity: previousState.isValidCity,
+         isPreferToWriteState: previousState.isPreferToWriteState,
+         userTextLocation: previousState.userTextLocation,
+         isVerifiedLocation: previousState.isVerifiedLocation,
+       );
+
+  @override
+  List<Object?> get props => [...super.props, userDataEntity];
 }

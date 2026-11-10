@@ -39,22 +39,16 @@ import '../user/core/text_form_fields/price/cubit/price_form_field_cubit.dart';
 import '../user/features/authentication/check_email_and_send_verification/domain/domain.dart';
 import '../user/features/authentication/check_email_and_send_verification/feature_dependency_injection.dart';
 import '../user/core/text_form_fields/conditional_email_form_field/controller/conditional_email_form_field_cubit.dart';
-import '../user/features/google_maps/data/data_source/google_maps_remote_data_source_abstraction.dart';
+import '../user/features/google_maps/data/data_source/remote/remote_data_source_abstraction.dart'
+    as google_maps_remote;
 import '../user/features/google_maps/data/repository_implementation/google_maps_repo_implementation.dart';
 import '../user/features/google_maps/domain/repository_abstraction/google_maps_repo_abstraction.dart';
 import '../user/features/google_maps/domain/use_cases/get_place_name_use_case.dart';
 import '../user/features/google_maps/domain/use_cases/get_searched_places_use_case.dart';
 import '../user/features/google_maps/domain/use_cases/get_user_current_position_use_case.dart';
-import '../user/features/google_maps/domain/use_cases/set_user_location_use_case.dart';
 import '../user/core/services/local/location_helper.dart';
-import '../user/features/google_maps/presentation/map/controller/google_maps_cubit.dart';
-import '../user/features/google_maps/presentation/search/controller/search_location_cubit.dart';
-import '../user/features/check_phone_and_send_verification/data/data_source/phone_check_and_send_verification_remote_data_source_abstraction.dart';
-import '../user/features/check_phone_and_send_verification/data/repository_implementation/phone_check_and_send_verification_repository_implementation.dart';
-import '../user/features/check_phone_and_send_verification/domain/repository_abstraction/phone_check_and_send_verification_repository_abstraction.dart';
+import '../user/features/check_phone_and_send_verification/feature_dependency_injection.dart';
 import '../user/features/check_phone_and_send_verification/domain/use_cases/check_phone_existence_use_case.dart';
-import '../user/features/check_phone_and_send_verification/domain/use_cases/send_phone_verification_use_case.dart';
-import '../user/features/check_phone_and_send_verification/presentation/check_phone/controller/check_phone_cubit.dart';
 import '../user/core/text_form_fields/phone_form_field/cubit/phone_form_field_cubit.dart';
 import '../user/features/brand_items/data/data_source/brand_items_remote_data_source_abstraction.dart';
 import '../user/features/brand_items/data/repository_implementation/brand_items_repository_implementation.dart';
@@ -128,42 +122,7 @@ Future<void> init() async {
 
   /// 4-Phone Check And Send Verification
 
-  sl.registerFactory<CheckPhoneCubit>(
-    () => CheckPhoneCubit(
-      sendWhatsappVerificationUseCase: sl<SendPhoneVerificationUseCase>(),
-    ),
-  );
-
-  sl.registerLazySingleton<SendPhoneVerificationUseCase>(
-    () => SendPhoneVerificationUseCase(
-      repoAbstraction: sl<PhoneCheckAndSendVerificationRepositoryAbstraction>(),
-    ),
-  );
-  sl.registerLazySingleton<CheckPhoneExistenceUseCase>(
-    () => CheckPhoneExistenceUseCase(
-      repoAbstraction: sl<PhoneCheckAndSendVerificationRepositoryAbstraction>(),
-    ),
-  );
-
-  sl.registerLazySingleton<PhoneCheckAndSendVerificationRepositoryAbstraction>(
-    () => PhoneCheckAndSendVerificationRepositoryImplementation(
-      remoteDataSourceAbstraction:
-          sl<PhoneCheckAndSendVerificationRemoteDataSourceAbstraction>(),
-    ),
-  );
-
-  // sl.registerLazySingleton<
-  //   PhoneCheckAndSendVerificationRemoteDataSourceAbstraction
-  // >(
-  //   () => PhoneCheckAndSendVerificationRemoteDataSourceImplementation(
-  //     phoneCheckAndSendVerificationHelper:
-  //         sl<PhoneCheckAndSendVerificationHelper>(),
-  //   ),
-  // );
-
-  // sl.registerLazySingleton<PhoneCheckAndSendVerificationHelper>(
-  //   () => PhoneCheckAndSendVerificationHelper(dio: sl<Dio>()),
-  // );
+  registerCheckPhoneAndSendVerificationFeatureDependencies(serviceLocator: sl);
 
   /// 5- Deletes
 
@@ -313,19 +272,13 @@ Future<void> init() async {
   // Repository
   sl.registerLazySingleton<GoogleMapsRepoAbstraction>(
     () => GoogleMapsRepoImplementation(
-      remoteDataSourceAbstraction: sl<GoogleMapsRemoteDataSourceAbstraction>(),
+      remoteDataSourceAbstraction:
+          sl<google_maps_remote.RemoteDataSourceAbstraction>(),
       permissionHandler: sl<PermissionHandlerService>(),
     ),
   );
 
   // DataSources
-  // sl.registerLazySingleton<GoogleMapsRemoteDataSourceAbstraction>(
-  //   () => GoogleMapsRemoteDataSourceImplementation(
-  //     googleMapsHelper: sl<GoogleMapsHelper>(),
-  //     getUserCurrentPositionHelper: sl<GetUserCurrentPositionHelper>(),
-  //   ),
-  // );
-
   // sl.registerLazySingleton<GoogleMapsHelper>(
   //   () => GoogleMapsHelper(dio: sl<Dio>()),
   // );
@@ -520,7 +473,15 @@ Future<void> init() async {
   sl.registerFactory<EmailFormFieldCubit>(() => EmailFormFieldCubit());
   sl.registerFactory<PhoneFormFieldCubit>(
     () => PhoneFormFieldCubit(
-      checkPhoneExistenceUseCase: sl<CheckPhoneExistenceUseCase>(),
+      checkPhoneAvailability:
+          ({
+            required String fullPhoneNumberWithPlusAndCountryKey,
+            required CancelToken cancelToken,
+          }) => sl<CheckPhoneExistenceUseCase>().call(
+            fullPhoneNumberWithPlusAndCountryKey:
+                fullPhoneNumberWithPlusAndCountryKey,
+            cancelToken: cancelToken,
+          ),
     ),
   );
   sl.registerFactory<LocationFormFieldCubit>(() => LocationFormFieldCubit());

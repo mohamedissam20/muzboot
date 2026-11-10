@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/user/core/components/if_text_big_then_slide.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
-import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/text_form_fields/location_form_field/location_form_field.dart';
 import 'package:shopping/user/core/text_form_fields/shake.dart';
 import 'package:shopping/user/core/utils/color_manager.dart';
@@ -12,17 +10,18 @@ import 'package:shopping/user/core/utils/text_styles.dart';
 import 'package:shopping/user/features/authentication/create_account/presentation/controller/create_account_cubit.dart';
 import 'package:shopping/user/features/authentication/create_account/presentation/controller/create_account_states.dart';
 import 'package:shopping/user/features/authentication/create_account/presentation/screen/widgets/create_account_widget_builder.dart';
-import 'package:go_router/go_router.dart';
-import 'package:shopping/user/features/google_maps/domain/entities/searched_location_entity.dart';
+import 'package:shopping/user/features/authentication/create_account/presentation/create_account_presentation_contracts.dart';
 
 class LocationButtonAndFormField extends StatelessWidget {
-  const LocationButtonAndFormField({super.key});
+  final CreateAccountLocationPicker onSelectLocation;
+
+  const LocationButtonAndFormField({super.key, required this.onSelectLocation});
 
   @override
   Widget build(BuildContext context) {
     final CreateAccountCubit cubit = context.read<CreateAccountCubit>();
     return CreateAccountWidgetBuilder(
-      widgetIndexInAllAnimatedComponents: 10,
+      widgetIndexInAllAnimatedComponents: 9,
       slideVertically: false,
       startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
           true,
@@ -99,21 +98,15 @@ class LocationButtonAndFormField extends StatelessWidget {
                                   ? isPreferToWriteState
                                         ? null
                                         : () async {
-                                            final result = await context.push(
-                                              Routes.mapScreen,
-                                              extra: {"initialLocation": null},
-                                            );
+                                            final location =
+                                                await onSelectLocation(
+                                                  locationBuilderContext,
+                                                );
 
-                                            if (result != null &&
-                                                result
-                                                    is LocationLatLngAndDisplayNameEntity) {
+                                            if (location != null &&
+                                                !cubit.isClosed) {
                                               cubit.selectLocation(
-                                                selectedLocation: LatLng(
-                                                  result.lat as double,
-                                                  result.lon as double,
-                                                ),
-                                                selectedTextLocation:
-                                                    result.displayName,
+                                                location: location,
                                               );
                                             }
                                           }

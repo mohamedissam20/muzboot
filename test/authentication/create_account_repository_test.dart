@@ -6,24 +6,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_entity.dart';
-import 'package:shopping/user/core/services/remote/dio_helper.dart';
-import 'package:shopping/user/core/services/remote/firebase_helpers.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
-import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
-import 'package:shopping/user/features/authentication/create_account/data/data_source/create_account_remote_data_source_abstraction.dart';
+import 'package:shopping/user/features/authentication/create_account/data/data_source/remote/remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/authentication/create_account/data/repository_implementation/create_account_repo_implementation.dart';
 
 void main() {
   late _RecordingCreateAccountRemoteDataSource remote;
-  late _RecordingSharedRepository sharedRepository;
   late CreateAccountRepoImplementation repository;
 
   setUp(() {
     remote = _RecordingCreateAccountRemoteDataSource();
-    sharedRepository = _RecordingSharedRepository(events: remote.events);
     repository = CreateAccountRepoImplementation(
       remoteDataSourceAbstraction: remote,
-      sharedRepositoryImplementationMethods: sharedRepository,
     );
   });
 
@@ -52,6 +46,8 @@ void main() {
       'user_pin': {'nullValue': null},
       'user_countryKey': {'stringValue': '+20'},
       'user_countryCode': {'stringValue': 'EG'},
+      'user_country': {'stringValue': 'Egypt'},
+      'user_city': {'stringValue': 'Fayoum'},
       'user_image': {'nullValue': null},
       'user_lat': {'doubleValue': 30.1},
       'user_lng': {'doubleValue': 31.2},
@@ -70,12 +66,12 @@ void main() {
       );
 
       expect(
-        sharedRepository.uploadedPath,
+        remote.uploadedPath,
         '${ServerEndPoints.userImageEndPoint}/created-user-id/'
         '${ServerEndPoints.userImageFolder}/avatar image.png',
       );
-      expect(sharedRepository.uploadedPath, isNot(contains(r'C:\fake')));
-      expect(sharedRepository.uploadedAccessToken, 'auth-access-token');
+      expect(remote.uploadedPath, isNot(contains(r'C:\fake')));
+      expect(remote.uploadedAccessToken, 'auth-access-token');
     },
   );
 
@@ -98,7 +94,7 @@ void main() {
 
   test('rolls back Firebase auth if the avatar upload fails', () async {
     final uploadFailure = UnknownFailure(message: 'upload failed');
-    sharedRepository.uploadFailure = uploadFailure;
+    remote.imageUploadFailure = uploadFailure;
 
     final result = await repository.createAccount(
       user: _user(),
@@ -108,14 +104,33 @@ void main() {
     );
 
     expect(result.isLeft(), isTrue);
-    expect(sharedRepository.deletedPath, sharedRepository.uploadedPath);
+    expect(remote.deletedPath, remote.uploadedPath);
     expect(remote.accountDeleted, isTrue);
     expect(remote.events, ['upload', 'delete-image', 'delete-auth']);
     expect(remote.documentData, isNull);
   });
 
   test(
-    'deletes avatar before Firebase auth if profile creation fails',
+    'rolls back Firebase auth when avatar upload returns an empty URL',
+    () async {
+      remote.uploadedImageUrl = '  ';
+
+      final result = await repository.createAccount(
+        user: _user(),
+        password: 'local-test-password',
+        image: File(r'C:\fake\avatar.png'),
+        cancelToken: CancelToken(),
+      );
+
+      expect(result.isLeft(), isTrue);
+      expect(remote.documentData, isNull);
+      expect(remote.accountDeleted, isTrue);
+      expect(remote.events, ['upload', 'delete-image', 'delete-auth']);
+    },
+  );
+
+  test(
+    'removes uncertain profile and avatar before deleting Firebase auth',
     () async {
       remote.documentFailure = UnknownFailure(message: 'Firestore failed');
 
@@ -130,16 +145,18 @@ void main() {
       expect(remote.events, [
         'upload',
         'write-document',
+        'delete-document',
         'delete-image',
         'delete-auth',
       ]);
       expect(remote.accountDeleted, isTrue);
+      expect(remote.documentData, isNull);
     },
   );
 
-  test('keeps Firebase auth if avatar cleanup fails', () async {
+  test('continues account cleanup if avatar cleanup fails', () async {
     remote.documentFailure = UnknownFailure(message: 'Firestore failed');
-    sharedRepository.deleteFailure = UnknownFailure(
+    remote.imageDeleteFailure = UnknownFailure(
       message: 'Storage cleanup failed',
     );
 
@@ -151,8 +168,14 @@ void main() {
     );
 
     expect(result.isLeft(), isTrue);
-    expect(remote.accountDeleted, isFalse);
-    expect(remote.events, ['upload', 'write-document', 'delete-image']);
+    expect(remote.accountDeleted, isTrue);
+    expect(remote.events, [
+      'upload',
+      'write-document',
+      'delete-document',
+      'delete-image',
+      'delete-auth',
+    ]);
     expect(
       result
           .swap()
@@ -183,6 +206,37 @@ void main() {
       expect(remote.accountDeleted, isFalse);
     },
   );
+
+  test('cleans up a partial auth account when a token was returned', () async {
+    remote.authResponse = {'idToken': 'partial-auth-token'};
+
+    final result = await repository.createAccount(
+      user: _user(),
+      password: 'local-test-password',
+      image: null,
+      cancelToken: CancelToken(),
+    );
+
+    expect(result.isLeft(), isTrue);
+    expect(remote.accountDeleted, isTrue);
+    expect(remote.events, ['delete-auth']);
+    expect(remote.documentData, isNull);
+  });
+
+  test('maps a thrown authentication transport call into a failure', () async {
+    remote.throwOnCreateAccount = true;
+
+    final result = await repository.createAccount(
+      user: _user(),
+      password: 'local-test-password',
+      image: null,
+      cancelToken: CancelToken(),
+    );
+
+    expect(result.isLeft(), isTrue);
+    expect(remote.documentData, isNull);
+    expect(remote.events, isEmpty);
+  });
 }
 
 UserEntity _user() => const UserEntity(
@@ -198,6 +252,8 @@ UserEntity _user() => const UserEntity(
   pin: null,
   countryKey: '+20',
   countryCode: 'EG',
+  country: 'Egypt',
+  city: 'Fayoum',
 );
 
 Response _response(Object? data) => Response<dynamic>(
@@ -207,7 +263,7 @@ Response _response(Object? data) => Response<dynamic>(
 );
 
 class _RecordingCreateAccountRemoteDataSource
-    implements CreateAccountRemoteDataSourceAbstraction {
+    implements RemoteDataSourceAbstraction {
   final events = <String>[];
   Map<String, dynamic>? authData;
   Map<String, dynamic>? documentData;
@@ -216,16 +272,23 @@ class _RecordingCreateAccountRemoteDataSource
   String? documentAccessToken;
   Failure? authFailure;
   Failure? documentFailure;
+  Failure? imageUploadFailure;
+  Failure? imageDeleteFailure;
   Failure? authDeleteFailure;
+  String? uploadedPath;
+  String? uploadedAccessToken;
+  String uploadedImageUrl = 'https://images.example.test/avatar.png';
+  bool throwOnCreateAccount = false;
+  String? deletedPath;
   bool accountDeleted = false;
 
   @override
   Future<Either<Failure, Response>> createAccount({
     required Map<String, dynamic> data,
-    required File? image,
     required CancelToken cancelToken,
   }) async {
     authData = data;
+    if (throwOnCreateAccount) throw StateError('fake transport exception');
     final failure = authFailure;
     if (failure != null) return Left(failure);
     return Right(
@@ -266,46 +329,41 @@ class _RecordingCreateAccountRemoteDataSource
     accountDeleted = true;
     return Right(_response(<String, Object?>{}));
   }
-}
-
-class _RecordingSharedRepository extends SharedRepositoryImplementationMethods {
-  _RecordingSharedRepository({required this.events})
-    : super(
-        firebaseSharedHelper: FirebaseSharedHelper(
-          dioHelper: DioHelper(dio: Dio()),
-        ),
-      );
-
-  final List<String> events;
-  String? uploadedPath;
-  String? uploadedAccessToken;
-  String? deletedPath;
-  Failure? uploadFailure;
-  Failure? deleteFailure;
 
   @override
-  Future<Either<Failure, String>> uploadImage({
+  Future<Either<Failure, Response>> deleteDocumentUser({
+    required String accessToken,
+    required String userId,
+    required CancelToken cancelToken,
+  }) async {
+    events.add('delete-document');
+    documentData = null;
+    return Right(_response(<String, Object?>{}));
+  }
+
+  @override
+  Future<Either<Failure, String>> uploadUserImage({
     required String fullPath,
     required File image,
-    required CancelToken cancelToken,
     required String accessToken,
+    required CancelToken cancelToken,
   }) async {
     events.add('upload');
     uploadedPath = fullPath;
     uploadedAccessToken = accessToken;
-    if (uploadFailure != null) return Left(uploadFailure!);
-    return const Right('https://images.example.test/avatar.png');
+    if (imageUploadFailure != null) return Left(imageUploadFailure!);
+    return Right(uploadedImageUrl);
   }
 
   @override
-  Future<Either<Failure, Unit>> deleteImage({
+  Future<Either<Failure, Unit>> deleteUserImage({
     required String fullPath,
     required String accessToken,
     required CancelToken cancelToken,
   }) async {
     events.add('delete-image');
     deletedPath = fullPath;
-    if (deleteFailure != null) return Left(deleteFailure!);
+    if (imageDeleteFailure != null) return Left(imageDeleteFailure!);
     return const Right(unit);
   }
 }

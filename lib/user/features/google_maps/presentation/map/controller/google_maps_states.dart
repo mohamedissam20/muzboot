@@ -54,17 +54,21 @@ class GoogleMapsStates extends Equatable {
 
 class ShowPermissionDeniedDialog extends GoogleMapsStates {
   final DateTime timestamp = DateTime.now();
-  ShowPermissionDeniedDialog({required GoogleMapsStates previousState})
-    : super(
-        canSetLocation: previousState.canSetLocation,
-        hintText: previousState.hintText,
-        mapType: previousState.mapType,
-        loadingPlaceName: false,
-        isSettingLocation: previousState.isSettingLocation,
-      );
+  final bool permanentlyDenied;
+
+  ShowPermissionDeniedDialog({
+    required GoogleMapsStates previousState,
+    required this.permanentlyDenied,
+  }) : super(
+         canSetLocation: previousState.canSetLocation,
+         hintText: previousState.hintText,
+         mapType: previousState.mapType,
+         loadingPlaceName: false,
+         isSettingLocation: previousState.isSettingLocation,
+       );
 
   @override
-  List<Object?> get props => super.props + [timestamp];
+  List<Object?> get props => super.props + [timestamp, permanentlyDenied];
 }
 
 class ShowEnableLocationDialog extends GoogleMapsStates {
@@ -94,6 +98,9 @@ class SetUserLocation extends GoogleMapsStates {
          hintText: previousState.hintText,
          mapType: previousState.mapType,
          loadingPlaceName: previousState.loadingPlaceName,
-         isSettingLocation: previousState.isSettingLocation,
+         isSettingLocation: false,
        );
+
+  @override
+  List<Object?> get props => super.props + [userLocation, userTextLocation];
 }

@@ -4,7 +4,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:dartz/dartz.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 
-abstract class GoogleMapsRemoteDataSourceAbstraction {
+abstract class RemoteDataSourceAbstraction {
   Future<Either<Failure, Response>> getPlaceName({
     required LatLng currentLocation,
     required CancelToken cancelToken,

@@ -13,6 +13,7 @@ class GoogleMapsCubit extends Cubit<GoogleMapsStates> {
   final GetPlaceNameUseCase getPlaceNameUseCase;
   final GetUserCurrentPositionUseCase getUserCurrentPositionUseCase;
   final UpdateUserLocationUseCase updateUserLocationUseCase;
+  final bool selectionOnly;
 
   late final GoogleMapsHandler googleMapsHandler;
 
@@ -20,16 +21,16 @@ class GoogleMapsCubit extends Cubit<GoogleMapsStates> {
     required this.getPlaceNameUseCase,
     required this.getUserCurrentPositionUseCase,
     required this.updateUserLocationUseCase,
+    required this.selectionOnly,
   }) : super(GoogleMapsStates.initial()) {
     googleMapsHandler = GoogleMapsHandler(
       this,
       getPlaceNameUseCase: getPlaceNameUseCase,
       getUserCurrentPositionUseCase: getUserCurrentPositionUseCase,
       updateUserLocationUseCase: updateUserLocationUseCase,
+      selectionOnly: selectionOnly,
     );
   }
-
-  CancelToken? updateLocationCancelToken;
 
   @override
   void emit(GoogleMapsStates state) {
@@ -66,7 +67,8 @@ class GoogleMapsCubit extends Cubit<GoogleMapsStates> {
 
   CameraPosition? initialCameraPosition;
 
-  void onMapCreated(GoogleMapController controller) => mapController = controller;
+  void onMapCreated(GoogleMapController controller) =>
+      mapController = controller;
 
   void onCameraMove(CameraPosition position) =>
       googleMapsHandler.onCameraMove(position);
@@ -80,13 +82,19 @@ class GoogleMapsCubit extends Cubit<GoogleMapsStates> {
 
   Future<void> getPlaceName() => googleMapsHandler.getPlaceName();
 
-  void handleBackFromSearch(selectedPlacePosition) => mapController!
-      .animateCamera(CameraUpdate.newLatLngZoom(selectedPlacePosition, 18));
+  void handleBackFromSearch(LatLng? selectedPlacePosition) {
+    final GoogleMapController? controller = mapController;
+    if (controller == null || selectedPlacePosition == null) return;
+
+    controller.animateCamera(
+      CameraUpdate.newLatLngZoom(selectedPlacePosition, 18),
+    );
+  }
 
   Future<void> setLocation({
-    required LocationLatLngAndDisplayNameEntity locationLatLngAndDisplayNameEntity,
-  }) =>
-      googleMapsHandler.setLocation(
-        locationLatLngAndDisplayNameEntity: locationLatLngAndDisplayNameEntity,
-      );
+    required LocationLatLngAndDisplayNameEntity
+    locationLatLngAndDisplayNameEntity,
+  }) => googleMapsHandler.setLocation(
+    locationLatLngAndDisplayNameEntity: locationLatLngAndDisplayNameEntity,
+  );
 }

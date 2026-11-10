@@ -15,6 +15,8 @@ class UserEntity extends Equatable {
   final String? pin;
   final String countryKey;
   final String countryCode;
+  final String? country;
+  final String? city;
 
   const UserEntity({
     required this.firstname,
@@ -29,6 +31,8 @@ class UserEntity extends Equatable {
     required this.pin,
     required this.countryKey,
     required this.countryCode,
+    this.country,
+    this.city,
   });
 
   UserEntity copyWith({
@@ -44,6 +48,8 @@ class UserEntity extends Equatable {
     Object? pin = _unset,
     String? countryKey,
     String? countryCode,
+    Object? country = _unset,
+    Object? city = _unset,
   }) {
     return UserEntity(
       firstname: firstname ?? this.firstname,
@@ -58,6 +64,8 @@ class UserEntity extends Equatable {
       pin: pin == _unset ? this.pin : pin as String?,
       countryKey: countryKey ?? this.countryKey,
       countryCode: countryCode ?? this.countryCode,
+      country: country == _unset ? this.country : country as String?,
+      city: city == _unset ? this.city : city as String?,
     );
   }
 
@@ -75,5 +83,7 @@ class UserEntity extends Equatable {
     pin,
     countryKey,
     countryCode,
+    country,
+    city,
   ];
 }

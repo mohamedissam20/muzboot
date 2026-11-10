@@ -1,18 +1,15 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/features/check_phone_and_send_verification/data/data_source/phone_check_and_send_verification_remote_data_source_abstraction.dart';
+import 'package:shopping/user/features/check_phone_and_send_verification/data/data_source/remote/remote_data_source_abstraction.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
 
-import '../../../../core/services/remote/dio_helper.dart';
+import '../../../../../core/services/remote/dio_helper.dart';
 
-class PhoneCheckAndSendVerificationRemoteDataSourceImplementation
-    extends PhoneCheckAndSendVerificationRemoteDataSourceAbstraction {
+class RemoteDataSourceImplementation implements RemoteDataSourceAbstraction {
   final DioHelper dioHelper;
 
-  PhoneCheckAndSendVerificationRemoteDataSourceImplementation({
-    required this.dioHelper,
-  });
+  RemoteDataSourceImplementation({required this.dioHelper});
 
   @override
   Future<Either<Failure, Response>> checkPhoneExistence({
