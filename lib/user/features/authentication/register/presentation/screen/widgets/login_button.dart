@@ -14,7 +14,7 @@ class LoginButton extends StatelessWidget {
     final RegisterCubit cubit = context.read<RegisterCubit>();
     return BlocSelector<RegisterCubit, RegisterStates, bool>(
       selector: (RegisterStates state) => state.startLoading,
-      builder: (_, bool startLoading) {
+      builder: (buildContext, bool startLoading) {
         return StartSlideFadeAnimationComponent(
           key: ValueKey('signin-button-${cubit.state.selectedIndex}'),
           widgetIndexInAllAnimatedComponents: 6,

@@ -6,7 +6,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/authentication/register/domain/entities/remember_me_persistence_entity.dart';
-import 'package:shopping/user/features/authentication/register/presentation/controller/register_states.dart';
 
 import 'register_test_fixture.dart';
 
@@ -19,7 +18,7 @@ void main() {
 
   setUp(() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(toastChannel, (_) async => null);
+        .setMockMethodCallHandler(toastChannel, (ignoredValue) async => null);
   });
 
   tearDown(() {
@@ -27,30 +26,30 @@ void main() {
         .setMockMethodCallHandler(toastChannel, null);
   });
 
-  testWidgets('clears the signed-in session and emits guest navigation', (
+  testWidgets('clears the signed-in session and reports guest readiness', (
     tester,
   ) async {
-    await _initializeScreenUtil(tester);
+    await initializeScreenUtil(tester);
     final fixture = RegisterTestFixture();
     addTearDown(fixture.close);
     AppConstants.accessToken = 'old-access-token';
     AppConstants.refreshToken = 'old-refresh-token';
 
-    await fixture.cubit.continueAsGuest();
+    final bool isReady = await fixture.cubit.continueAsGuest();
 
     expect(fixture.rememberMeRepository.calls, [
       (rememberMe: false, refreshToken: ''),
     ]);
     expect(AppConstants.accessToken, isNull);
     expect(AppConstants.refreshToken, isNull);
-    expect(fixture.cubit.state, isA<NavigateToGuestHomeScreen>());
-    expect(fixture.cubit.state.startLoading, isTrue);
+    expect(isReady, isTrue);
+    expect(fixture.cubit.state.startLoading, isFalse);
   });
 
   testWidgets('does not navigate if the signed-in marker cannot be cleared', (
     tester,
   ) async {
-    await _initializeScreenUtil(tester);
+    await initializeScreenUtil(tester);
     final fixture = RegisterTestFixture();
     addTearDown(fixture.close);
     fixture.rememberMeRepository.persistCall =
@@ -61,10 +60,9 @@ void main() {
               failures: const [],
             );
 
-    await fixture.cubit.continueAsGuest();
+    final bool isReady = await fixture.cubit.continueAsGuest();
 
-    expect(fixture.cubit.state, isA<RegisterStates>());
-    expect(fixture.cubit.state, isNot(isA<NavigateToGuestHomeScreen>()));
+    expect(isReady, isFalse);
     expect(fixture.cubit.state.startLoading, isFalse);
     await tester.pump(const Duration(seconds: 5));
   });
@@ -72,7 +70,7 @@ void main() {
   testWidgets(
     'stops after the screen closes while clearing guest persistence',
     (tester) async {
-      await _initializeScreenUtil(tester);
+      await initializeScreenUtil(tester);
       final fixture = RegisterTestFixture();
       final completer = Completer<RememberMePersistenceEntity>();
       fixture.rememberMeRepository.persistCall =
@@ -89,11 +87,11 @@ void main() {
           failures: const [],
         ),
       );
-      await continueAsGuest;
+      final bool isReady = await continueAsGuest;
       await tester.runAsync(() => Future<void>.delayed(Duration.zero));
       await close;
 
-      expect(fixture.cubit.state, isNot(isA<NavigateToGuestHomeScreen>()));
+      expect(isReady, isFalse);
       expect(fixture.appCubit.state.firstName, isNull);
     },
   );
@@ -101,7 +99,7 @@ void main() {
   testWidgets('ignores a repeated guest action while storage is pending', (
     tester,
   ) async {
-    await _initializeScreenUtil(tester);
+    await initializeScreenUtil(tester);
     final fixture = RegisterTestFixture();
     addTearDown(fixture.close);
     final completer = Completer<RememberMePersistenceEntity>();
@@ -109,9 +107,10 @@ void main() {
         ({required rememberMe, required refreshToken}) => completer.future;
 
     final first = fixture.cubit.continueAsGuest();
-    await fixture.cubit.continueAsGuest();
+    final bool secondResult = await fixture.cubit.continueAsGuest();
 
     expect(fixture.rememberMeRepository.calls, hasLength(1));
+    expect(secondResult, isFalse);
     completer.complete(
       RememberMePersistenceEntity(
         refreshTokenStored: false,
@@ -119,12 +118,12 @@ void main() {
         failures: const [],
       ),
     );
-    await first;
-    expect(fixture.cubit.state, isA<NavigateToGuestHomeScreen>());
+    expect(await first, isTrue);
+    expect(fixture.cubit.state.startLoading, isFalse);
   });
 }
 
-Future<void> _initializeScreenUtil(WidgetTester tester) async {
+Future<void> initializeScreenUtil(WidgetTester tester) async {
   await tester.pumpWidget(
     ScreenUtilInit(
       designSize: const Size(390, 844),

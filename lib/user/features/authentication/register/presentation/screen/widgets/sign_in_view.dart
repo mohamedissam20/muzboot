@@ -20,7 +20,7 @@ class SignInView extends StatelessWidget {
         SizedBox(height: 18.h),
         BlocSelector<RegisterCubit, RegisterStates, bool>(
           selector: (RegisterStates state) => state.startLoading,
-          builder: (_, bool startLoading) {
+          builder: (buildContext, bool startLoading) {
             return AnimatedSwitcher(
               duration: const Duration(milliseconds: 300),
               transitionBuilder: (child, animation) {

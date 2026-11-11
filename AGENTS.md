@@ -8,11 +8,16 @@ This file contains general working and coding conventions for all projects and f
 - Read every applicable `AGENTS.md` in full before editing; reconcile its rules with the selected feature and the newest direct instruction. Do not skim past workflow, security, provider, or verification requirements.
 - Before editing, inspect the selected feature's structure, its call flow, nearby examples, shared services, dependency registration, routing, design system, tests, and applicable repository instructions.
 - Work one selected feature scope at a time. Finish and explain its concrete checkpoint before broadening to another feature; change shared infrastructure only when the reviewed flow requires it, then inspect affected consumers.
+- Read every in-scope file fully and trace each meaningful branch of the algorithm; do not stop at folder organization or a superficial pass. Compare the current behavior to the appropriate professional pattern, fix concrete defects, and explain the reasoning in beginner-friendly terms.
 - In beginner-facing reviews, explain each important algorithm decision in a small numbered sequence: what the current code did, why that is incorrect or limited (if it is), the professional pattern and reason, and exactly what changed. Clearly separate what the available client services can safely do today from what requires a trusted server; teach the trade-offs in plain language instead of only reporting file movements or jargon.
+- Use a feature completion gate: before moving to the next selected feature, finish the selected feature's algorithm review, Data/Domain/Presentation behavior, UI review and styling, dependency wiring, errors and lifecycle, applicable tests, and integration notes. Record any work that cannot be completed and why. Reopen a completed feature only for a concrete defect, regression, or newly authorized change, and explain that reason.
+- Ask Mohamed concise questions during active work when a product or architecture decision materially affects correctness. Continue independent work while waiting; do not stop unrelated review or make him repeat an answer already available in the session or repository.
 - Establish the feature boundary. Keep work in that boundary unless shared infrastructure must change; inspect the consumers of shared changes and explain their effect.
 - Preserve behavior and established conventions unless a concrete defect or explicit product request requires a change.
 - Do not make Mohamed repeat a durable agreement that is available in this file or the repository. Ask only when missing information materially affects correctness; otherwise make a reasonable implementation decision and report it.
 - Match the developer's actual Dart style, naming, import, formatting, comments, file placement, state, and UI patterns. Do not substitute a familiar personal style or new abstraction without a reason.
+- Prefer straightforward code that a beginner can follow. Mohamed does not want underscores (`_`) in Dart identifiers: do not use them in fields, methods, local variables, parameters, or type names, including private identifiers; write identifiers in camelCase. Apply this rule to production code and its tests. Keep established file and directory names unchanged unless he explicitly asks to rename them, since filenames are a separate repository convention. Mohamed also dislikes `typedef` and generalized wrappers that hide ordinary operations; avoid `typedef` by default.
+- Do not extract several ordinary `Future<Either<Failure, T>>` operations into one generic helper merely to make their signatures or error handling look uniform. Keep each operation's success, failure, and cleanup path visible at its call site. Add a shared helper only when it removes real duplicated behavior without hiding the algorithm.
 - Treat authorization as specific to the action and scope given. Respect endpoint, key, account, production-data, message-sending, and device constraints. One authorized action does not authorize adjacent external side effects.
 - Never put credentials, personal contact details, tokens, OTP values, or private test data into code, documentation, or persistent instructions.
 
@@ -112,34 +117,40 @@ Data sources perform I/O through shared network/storage infrastructure. Keep bus
 - Validate response shape, required values, types, and nested entries. Map malformed responses through the existing failure hierarchy and preserve raw errors/stack traces when supported.
 - Explain which existing failure types cover the relevant cases and what new type is truly needed, if any.
 - Do not invent parallel feature-specific error systems, swallow relevant failures, or return a success-shaped fallback for a failed operation.
+- Do not use `Either.fold` for feature flow. Keep both branches easy to read: check `result.isLeft()`, extract the failure with `final Failure failure = result.swap().getOrElse(() => throw Exception());`, handle it, and return; on the success path extract the value with `result.getOrElse(() => throw Exception())`. Keep the repository's result type; this is a control-flow preference, not a reason to replace `Either`.
 
 ## 6. Cubit, handler, state, and view boundaries
 
 ### Cubits and handlers
 
 - Keep a Cubit/BLoC as coordinator: compose meaningful dependencies, own or coordinate workflow state, and forward user actions into handlers.
-- Group related logic into handlers by meaningful functional cluster (for example, authentication submission or a complete multi-step form workflow). A handler owns a coherent flow from validation through calls and outcomes.
-- Do not create a handler per button, field, checkbox, or tiny control. Also avoid one unstructured handler that mixes unrelated workflows.
-- Keep navigation execution in the established listener/view/router layer when that is the repository pattern. Emit a typed outcome from the Cubit; let the listener decide how to navigate.
+- Give each distinct workflow or functional responsibility its own small handler. A handler owns one coherent algorithm from validation through calls and outcomes; the Cubit coordinates the handlers. Do not dump unrelated feature workflows into one mega-handler.
+- Do not create a handler per button, field, checkbox, or tiny control. Split by meaningful behavior, not by widget count.
+- Use a distinct typed state and the page's `BlocListener` when navigation depends on a completed workflow, such as successful sign-in with loaded user data. Keep simple user-triggered routes and pops in their UI action callbacks instead of adding navigation-only states. If a simple action must finish async work first, return success or failure from that action and let the callback navigate only after success. Do not navigate from a Cubit, handler, or during `build`.
 - Keep business and network logic out of widget build methods.
+- Prefer `BlocSelector` for state-driven UI updates. Do not default to `BlocBuilder` or `BlocConsumer`; use either only when the same behavior cannot stay clear with `BlocSelector` plus a separate `BlocListener`, and state the concrete reason.
 
 ### States
 
-- Default to one state file per feature or Cubit, including its base and navigation states. State files follow the feature/Cubit boundary, not handler or view boundaries.
+- Default to one state file per feature or Cubit, including its base and workflow-driven navigation states. State files follow the feature/Cubit boundary, not handler or view boundaries.
 - Splitting state into files merely to match handlers/views is over-engineering by default. Split only when independent state families make one file genuinely hard to navigate, or when Mohamed asks.
 - Prefer immutable `Equatable` state with constructors, `copyWith`, and an initial factory when they fit established code.
 - Keep state fields only when the UI/workflow consumes or reacts to them. Do not mirror a derived, stable, or non-listened fact owned by another coordinator just to make it visible in state.
-- Keep navigation state types together with the base state by default and carry prior state/data using the pattern established by the feature.
+- Keep workflow-driven navigation state types together with the base state by default and carry prior state/data using the pattern established by the feature.
+- Keep workflow-driven navigation as its own state subtype even when it stays in the same state file. A listener must be able to recognize the transition without inferring it from loading or form fields.
 
 ### Lifecycle and async safety
 
 - Consider cleanup for every owned child Cubit/BLoC, controller, subscription, listener, timer, stream, and request.
-- Cancel owned `CancelToken`s when an operation is replaced or the owning Cubit/page is disposed.
+- Give each active request its own `CancelToken`. Before replacing/retrying a request, cancel the previous active token and create a fresh token for the new request. After the request and its result handling finish, cancel that owned token in `finally` and clear the active reference only if it still refers to that token. Also cancel it when its owning Cubit/page is disposed. Never cancel a token owned by another layer or caller.
 - Before async state updates, consider whether the Cubit is closed, a result is stale, a newer request replaced it, or the operation was cancelled. Prevent emit-after-close and stale-result bugs using the repository's established pattern.
 - Make resource ownership explicit. Do not close dependencies that the feature does not own.
 
 ## 7. UI, shared design systems, and motion
 
+- Treat UI quality as part of feature completion, not optional polish after the logic. Review the real screens and all relevant states while reviewing the feature algorithm; update their behavior and presentation together, including loading, validation, empty, error, success, navigation, and permission states where applicable.
+- At the start of UI work in a project with no agreed or documented design system, inspect representative app screens and establish a consistent modern direction before building feature screens. Decide shared color and theme tokens, typography, spacing, shape, elevation, components, motion, responsive behavior, and accessibility. Record that app-specific design system in project documentation, implement it through shared theme/components, and apply it consistently to later features. Do not put one app's visual choices in this universal `AGENTS.md`.
+- When a project already has a documented or user-agreed visual direction, preserve it and bring the selected feature into that system. Do not invent a page-local style or ask Mohamed to define every routine visual choice.
 - Reuse centralized theme colors, `ColorManager`, `ColorScheme`, shared `TextStyles`, form fields, validators, buttons, layout helpers, and animation components before adding local replacements.
 - Use the repository's responsive sizing conventions, including ScreenUtil `.r`, `.w`, and `.h` when already established. Consider keyboard/insets, scrolling, small screens, touch targets, semantics/accessibility, contrast, and light/dark themes whenever UI is in scope.
 - Prefer content-sized flexible wrappers. Do not give a container a fixed size merely to fill space when its size should follow its children. Use natural layout, intentional padding, constraints, and scrolling. Fixed dimensions need a concrete control or design reason.

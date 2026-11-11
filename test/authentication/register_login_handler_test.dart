@@ -25,7 +25,7 @@ void main() {
 
   setUp(() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(toastChannel, (_) async => null);
+        .setMockMethodCallHandler(toastChannel, (ignoredValue) async => null);
   });
 
   tearDown(() {
@@ -43,7 +43,7 @@ void main() {
       await fixture.cubit.login();
       expect(fixture.loginRepository.loginCalls, 0);
 
-      await _pumpLoginForms(tester, fixture);
+      await pumpLoginForms(tester, fixture);
       fixture.cubit.emailFormFieldCubit.controller.text = 'not-an-email';
       fixture.cubit.passwordFormFieldCubit.controller.text = '12345';
 
@@ -60,7 +60,7 @@ void main() {
     ) async {
       final fixture = RegisterTestFixture();
       addTearDown(fixture.close);
-      await _pumpLoginForms(tester, fixture);
+      await pumpLoginForms(tester, fixture);
       fixture.cubit.emailFormFieldCubit.controller.text =
           '  test@example.test  ';
       fixture.cubit.passwordFormFieldCubit.controller.text = 'secret1';
@@ -96,7 +96,7 @@ void main() {
     ) async {
       final fixture = RegisterTestFixture();
       addTearDown(fixture.close);
-      await _pumpLoginForms(tester, fixture);
+      await pumpLoginForms(tester, fixture);
       fixture.cubit.emailFormFieldCubit.controller.text = 'test@example.test';
       fixture.cubit.passwordFormFieldCubit.controller.text = 'secret1';
 
@@ -111,7 +111,7 @@ void main() {
     testWidgets('resets loading after invalid credentials', (tester) async {
       final fixture = RegisterTestFixture();
       addTearDown(fixture.close);
-      await _pumpLoginForms(tester, fixture);
+      await pumpLoginForms(tester, fixture);
       fixture.cubit.emailFormFieldCubit.controller.text = 'test@example.test';
       fixture.cubit.passwordFormFieldCubit.controller.text = 'secret1';
       fixture.loginRepository.loginCall = () async => Left(
@@ -127,7 +127,7 @@ void main() {
       expect(fixture.cubit.state, isNot(isA<NavigateToHomeScreen>()));
       expect(fixture.userRepository.getUserCalls, 0);
       expect(fixture.rememberMeRepository.calls, isEmpty);
-      await _pumpToastTimer(tester);
+      await pumpToastTimer(tester);
     });
 
     testWidgets('does not continue when loading the profile fails', (
@@ -135,7 +135,7 @@ void main() {
     ) async {
       final fixture = RegisterTestFixture();
       addTearDown(fixture.close);
-      await _pumpLoginForms(tester, fixture);
+      await pumpLoginForms(tester, fixture);
       fixture.cubit.emailFormFieldCubit.controller.text = 'test@example.test';
       fixture.cubit.passwordFormFieldCubit.controller.text = 'secret1';
       fixture.userRepository.getUserCall = () async => Left(
@@ -152,7 +152,7 @@ void main() {
       expect(fixture.rememberMeRepository.calls, isEmpty);
       expect(fixture.cubit.state.startLoading, isFalse);
       expect(fixture.cubit.state, isNot(isA<NavigateToHomeScreen>()));
-      await _pumpToastTimer(tester);
+      await pumpToastTimer(tester);
     });
 
     testWidgets('cleans an orphaned auth account after a missing profile', (
@@ -160,7 +160,7 @@ void main() {
     ) async {
       final fixture = RegisterTestFixture();
       addTearDown(fixture.close);
-      await _pumpLoginForms(tester, fixture);
+      await pumpLoginForms(tester, fixture);
       fixture.cubit.emailFormFieldCubit.controller.text = 'test@example.test';
       fixture.cubit.passwordFormFieldCubit.controller.text = 'secret1';
       fixture.userRepository.getUserCall = () async => Left(
@@ -179,13 +179,13 @@ void main() {
       expect(fixture.rememberMeRepository.calls, isEmpty);
       expect(fixture.cubit.state.startLoading, isFalse);
       expect(fixture.cubit.state, isNot(isA<NavigateToHomeScreen>()));
-      await _pumpToastTimer(tester);
+      await pumpToastTimer(tester);
     });
 
     testWidgets('surfaces cleanup failure without navigating', (tester) async {
       final fixture = RegisterTestFixture();
       addTearDown(fixture.close);
-      await _pumpLoginForms(tester, fixture);
+      await pumpLoginForms(tester, fixture);
       fixture.cubit.emailFormFieldCubit.controller.text = 'test@example.test';
       fixture.cubit.passwordFormFieldCubit.controller.text = 'secret1';
       fixture.userRepository.getUserCall = () async => Left(
@@ -206,13 +206,13 @@ void main() {
       expect(fixture.loginRepository.cleanupCalls, 1);
       expect(fixture.cubit.state.startLoading, isFalse);
       expect(fixture.cubit.state, isNot(isA<NavigateToHomeScreen>()));
-      await _pumpToastTimer(tester);
+      await pumpToastTimer(tester);
     });
 
     testWidgets('does not persist the session when likes fail', (tester) async {
       final fixture = RegisterTestFixture();
       addTearDown(fixture.close);
-      await _pumpLoginForms(tester, fixture);
+      await pumpLoginForms(tester, fixture);
       fixture.cubit.emailFormFieldCubit.controller.text = 'test@example.test';
       fixture.cubit.passwordFormFieldCubit.controller.text = 'secret1';
       fixture.userRepository.getLikesCall = () async => Left(
@@ -227,7 +227,7 @@ void main() {
       expect(fixture.rememberMeRepository.calls, isEmpty);
       expect(fixture.cubit.state.startLoading, isFalse);
       expect(fixture.cubit.state, isNot(isA<NavigateToHomeScreen>()));
-      await _pumpToastTimer(tester);
+      await pumpToastTimer(tester);
     });
 
     testWidgets('ignores repeated taps while a login request is pending', (
@@ -235,7 +235,7 @@ void main() {
     ) async {
       final fixture = RegisterTestFixture();
       addTearDown(fixture.close);
-      await _pumpLoginForms(tester, fixture);
+      await pumpLoginForms(tester, fixture);
       fixture.cubit.emailFormFieldCubit.controller.text = 'test@example.test';
       fixture.cubit.passwordFormFieldCubit.controller.text = 'secret1';
       final completer = Completer<Either<Failure, LoginOrSignUpResultEntity>>();
@@ -265,12 +265,14 @@ void main() {
       tester,
     ) async {
       final fixture = RegisterTestFixture();
-      await _pumpLoginForms(tester, fixture);
+      await pumpLoginForms(tester, fixture);
       fixture.cubit.emailFormFieldCubit.controller.text = 'test@example.test';
       fixture.cubit.passwordFormFieldCubit.controller.text = 'secret1';
       final completer = Completer<Either<Failure, LoginOrSignUpResultEntity>>();
       fixture.loginRepository.loginCall = () {
-        fixture.loginRepository.loginCancelToken!.whenCancel.then((_) {
+        fixture.loginRepository.loginCancelToken!.whenCancel.then((
+          ignoredValue,
+        ) {
           if (completer.isCompleted) return;
           completer.complete(
             Left(
@@ -291,8 +293,8 @@ void main() {
       await tester.pump();
       expect(cancelToken?.isCancelled, isTrue);
       await login;
-      await _pumpClose(tester);
-      await _waitForCubitClose(tester, close);
+      await pumpClose(tester);
+      await waitForCubitClose(tester, close);
 
       expect(cancelToken?.isCancelled, isTrue);
       expect(fixture.userRepository.getUserCalls, 0);
@@ -302,12 +304,14 @@ void main() {
       'does not persist when the profile request resolves after close',
       (tester) async {
         final fixture = RegisterTestFixture();
-        await _pumpLoginForms(tester, fixture);
+        await pumpLoginForms(tester, fixture);
         fixture.cubit.emailFormFieldCubit.controller.text = 'test@example.test';
         fixture.cubit.passwordFormFieldCubit.controller.text = 'secret1';
         final completer = Completer<Either<Failure, UserEntity>>();
         fixture.userRepository.getUserCall = () {
-          fixture.userRepository.getUserCancelToken!.whenCancel.then((_) {
+          fixture.userRepository.getUserCancelToken!.whenCancel.then((
+            ignoredValue,
+          ) {
             completer.complete(
               Left(
                 CancelledRequestFailure(
@@ -328,8 +332,8 @@ void main() {
         await tester.pump();
         expect(cancelToken?.isCancelled, isTrue);
         await login;
-        await _pumpClose(tester);
-        await _waitForCubitClose(tester, close);
+        await pumpClose(tester);
+        await waitForCubitClose(tester, close);
 
         expect(cancelToken?.isCancelled, isTrue);
         expect(fixture.rememberMeRepository.calls, isEmpty);
@@ -341,7 +345,7 @@ void main() {
     ) async {
       final fixture = RegisterTestFixture();
       addTearDown(fixture.close);
-      await _pumpLoginForms(tester, fixture);
+      await pumpLoginForms(tester, fixture);
       fixture.cubit.emailFormFieldCubit.controller.text = 'test@example.test';
       fixture.cubit.passwordFormFieldCubit.controller.text = 'secret1';
       fixture.cubit.remindMeLater(true);
@@ -359,12 +363,12 @@ void main() {
 
       expect(fixture.cubit.state, isA<NavigateToHomeScreen>());
       expect(fixture.cubit.state.startLoading, isTrue);
-      await _pumpToastTimer(tester);
+      await pumpToastTimer(tester);
     });
   });
 }
 
-Future<void> _pumpLoginForms(
+Future<void> pumpLoginForms(
   WidgetTester tester,
   RegisterTestFixture fixture,
 ) async {
@@ -403,17 +407,17 @@ Future<void> _pumpLoginForms(
   );
 }
 
-Future<void> _pumpToastTimer(WidgetTester tester) async {
+Future<void> pumpToastTimer(WidgetTester tester) async {
   await tester.pump(const Duration(seconds: 5));
 }
 
-Future<void> _pumpClose(WidgetTester tester) async {
+Future<void> pumpClose(WidgetTester tester) async {
   await tester.pump();
   await tester.pump();
   await tester.pump();
 }
 
-Future<void> _waitForCubitClose(WidgetTester tester, Future<void> close) async {
+Future<void> waitForCubitClose(WidgetTester tester, Future<void> close) async {
   await tester.runAsync(() => Future<void>.delayed(Duration.zero));
   await close;
 }

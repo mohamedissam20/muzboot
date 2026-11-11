@@ -23,7 +23,7 @@ class RegisterCubit extends Cubit<RegisterStates> {
   final AppCubit appCubit;
 
   StreamSubscription<EmailFormFieldWithVerificationButtonStates>?
-  _emailStateSubscription;
+  emailStateSubscription;
 
   // Child Cubits (accessed by handlers)
   final EmailFormFieldCubit emailFormFieldCubit;
@@ -60,8 +60,8 @@ class RegisterCubit extends Cubit<RegisterStates> {
       appCubit: appCubit,
       persistRememberMePreferenceUseCase: persistRememberMePreferenceUseCase,
     );
-    _emailStateSubscription = emailFormFieldWithVerificationButtonCubit.stream
-        .listen(_emailStateListener);
+    emailStateSubscription = emailFormFieldWithVerificationButtonCubit.stream
+        .listen(emailStateListener);
   }
 
   @override
@@ -74,15 +74,15 @@ class RegisterCubit extends Cubit<RegisterStates> {
   Future<void> close() async {
     loginHandler.dispose();
     final closeFuture = super.close();
-    await _emailStateSubscription?.cancel();
-    _emailStateSubscription = null;
+    await emailStateSubscription?.cancel();
+    emailStateSubscription = null;
     await emailFormFieldCubit.close();
     await passwordFormFieldCubit.close();
     await emailFormFieldWithVerificationButtonCubit.close();
     await closeFuture;
   }
 
-  void _emailStateListener(
+  void emailStateListener(
     EmailFormFieldWithVerificationButtonStates emailState,
   ) {
     if (isClosed) return;
@@ -116,5 +116,5 @@ class RegisterCubit extends Cubit<RegisterStates> {
 
   Future<void> login() => loginHandler.login();
 
-  Future<void> continueAsGuest() => continueAsGuestHandler.continueAsGuest();
+  Future<bool> continueAsGuest() => continueAsGuestHandler.continueAsGuest();
 }

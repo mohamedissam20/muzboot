@@ -18,26 +18,53 @@ class LocalDataSourceImplementation implements LocalDataSourceAbstraction {
     required bool rememberMe,
     required String refreshToken,
   }) async {
-    final tokenResult = rememberMe
-        ? await secureStorageHelper.saveData(
-            key: secureStorageHelper.refreshTokenEndPoint,
-            value: refreshToken,
-          )
-        : await secureStorageHelper.removeData(
-            key: secureStorageHelper.refreshTokenEndPoint,
-          );
-
     final List<Failure> failures = [];
-    final bool refreshTokenStored = tokenResult.fold((failure) {
-      failures.add(failure);
-      return false;
-    }, (_) => rememberMe);
+    bool refreshTokenStored = false;
+    bool refreshTokenRemoved = false;
 
-    if (rememberMe && !refreshTokenStored) {
-      final cleanupResult = await secureStorageHelper.removeData(
+    if (rememberMe) {
+      final tokenResult = await secureStorageHelper.saveData(
+        key: secureStorageHelper.refreshTokenEndPoint,
+        value: refreshToken,
+      );
+      if (tokenResult.isLeft()) {
+        failures.add(
+          tokenResult.swap().getOrElse(
+            () => throw StateError('Expected a refresh token save failure'),
+          ),
+        );
+      } else {
+        refreshTokenStored = true;
+      }
+
+      if (!refreshTokenStored) {
+        final cleanupResult = await secureStorageHelper.removeData(
+          key: secureStorageHelper.refreshTokenEndPoint,
+        );
+        if (cleanupResult.isLeft()) {
+          failures.add(
+            cleanupResult.swap().getOrElse(
+              () =>
+                  throw StateError('Expected a refresh token cleanup failure'),
+            ),
+          );
+        } else {
+          refreshTokenRemoved = true;
+        }
+      }
+    } else {
+      final tokenResult = await secureStorageHelper.removeData(
         key: secureStorageHelper.refreshTokenEndPoint,
       );
-      cleanupResult.fold(failures.add, (_) {});
+      if (tokenResult.isLeft()) {
+        failures.add(
+          tokenResult.swap().getOrElse(
+            () => throw StateError('Expected a refresh token removal failure'),
+          ),
+        );
+      } else {
+        refreshTokenRemoved = true;
+      }
     }
 
     final bool shouldMarkSessionLoggedIn = rememberMe && refreshTokenStored;
@@ -45,21 +72,53 @@ class LocalDataSourceImplementation implements LocalDataSourceAbstraction {
       key: cacheHelper.isLoggedIn,
       value: shouldMarkSessionLoggedIn,
     );
-    bool sessionFlagStored = sessionResult.fold((failure) {
-      failures.add(failure);
-      return false;
-    }, (_) => true);
+    bool sessionFlagStored = false;
+    bool sessionFlagCleared = false;
+    if (sessionResult.isLeft()) {
+      failures.add(
+        sessionResult.swap().getOrElse(
+          () => throw StateError('Expected a session marker save failure'),
+        ),
+      );
 
-    if (!shouldMarkSessionLoggedIn && !sessionFlagStored) {
-      final cleanupResult = await cacheHelper.removeData(
+      if (shouldMarkSessionLoggedIn) {
+        final tokenCleanupResult = await secureStorageHelper.removeData(
+          key: secureStorageHelper.refreshTokenEndPoint,
+        );
+        if (tokenCleanupResult.isLeft()) {
+          failures.add(
+            tokenCleanupResult.swap().getOrElse(
+              () => throw StateError('Expected a saved token cleanup failure'),
+            ),
+          );
+        } else {
+          refreshTokenStored = false;
+          refreshTokenRemoved = true;
+        }
+      }
+
+      final sessionCleanupResult = await cacheHelper.removeData(
         key: cacheHelper.isLoggedIn,
       );
-      cleanupResult.fold(failures.add, (_) => sessionFlagStored = true);
+      if (sessionCleanupResult.isLeft()) {
+        failures.add(
+          sessionCleanupResult.swap().getOrElse(
+            () => throw StateError('Expected a session marker cleanup failure'),
+          ),
+        );
+      } else {
+        sessionFlagCleared = true;
+      }
+    } else {
+      sessionFlagStored = shouldMarkSessionLoggedIn;
+      sessionFlagCleared = !shouldMarkSessionLoggedIn;
     }
 
     return RememberMePersistenceEntity(
       refreshTokenStored: refreshTokenStored,
+      refreshTokenRemoved: refreshTokenRemoved,
       sessionFlagStored: sessionFlagStored,
+      sessionFlagCleared: sessionFlagCleared,
       failures: failures,
     );
   }

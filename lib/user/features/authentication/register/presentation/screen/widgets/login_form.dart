@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 import 'package:shopping/user/core/components/start_slide_fade_animation_component.dart';
+import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/features/authentication/register/presentation/controller/register_cubit.dart';
 import 'package:shopping/user/features/authentication/register/presentation/controller/register_states.dart';
-import 'package:go_router/go_router.dart';
-import '../../../../../../core/router/routes.dart';
 import '../../../../../../core/text_form_fields/email/email_form_field.dart';
 import '../../../../../../core/text_form_fields/password/password_form_field.dart';
 
@@ -35,7 +35,7 @@ class LoginForm extends StatelessWidget {
     Widget separatorBuilder() => SizedBox(height: 8.h);
     return BlocSelector<RegisterCubit, RegisterStates, bool>(
       selector: (RegisterStates state) => state.startLoading,
-      builder: (_, bool startLoading) {
+      builder: (buildContext, bool startLoading) {
         return Column(
           children: [
             itemBuilder(
@@ -140,13 +140,11 @@ class ForgetPassword extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocSelector<RegisterCubit, RegisterStates, bool>(
       selector: (RegisterStates state) => state.startLoading,
-      builder: (_, startLoading) {
+      builder: (buildContext, startLoading) {
         return TextButton(
           onPressed: startLoading
               ? null
-              : () {
-                  context.push(Routes.forgetPasswordScreen);
-                },
+              : () => context.push(Routes.forgetPasswordScreen),
           style: TextButton.styleFrom(
             padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 8.h),
             minimumSize: Size.zero,

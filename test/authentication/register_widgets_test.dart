@@ -12,7 +12,7 @@ void main() {
   testWidgets('switches tabs and blocks changes while loading', (tester) async {
     final fixture = RegisterTestFixture();
     addTearDown(fixture.close);
-    await _pumpRegisterControls(tester, fixture);
+    await pumpRegisterControls(tester, fixture);
 
     expect(fixture.cubit.state.selectedIndex, 0);
     await tester.tap(find.text('Create account'));
@@ -37,7 +37,7 @@ void main() {
 
     final fixture = RegisterTestFixture();
     addTearDown(fixture.close);
-    await _pumpRegisterControls(tester, fixture, brightness: Brightness.dark);
+    await pumpRegisterControls(tester, fixture, brightness: Brightness.dark);
 
     expect(tester.takeException(), isNull);
     expect(find.text('Create account'), findsOneWidget);
@@ -47,7 +47,7 @@ void main() {
   testWidgets('renders controls in light mode', (tester) async {
     final fixture = RegisterTestFixture();
     addTearDown(fixture.close);
-    await _pumpRegisterControls(tester, fixture, brightness: Brightness.light);
+    await pumpRegisterControls(tester, fixture, brightness: Brightness.light);
 
     expect(find.text('Sign in'), findsOneWidget);
     expect(find.text('Create account'), findsOneWidget);
@@ -91,7 +91,7 @@ void main() {
   );
 }
 
-Future<void> _pumpRegisterControls(
+Future<void> pumpRegisterControls(
   WidgetTester tester,
   RegisterTestFixture fixture, {
   Brightness brightness = Brightness.light,

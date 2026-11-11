@@ -42,7 +42,7 @@ typedef RememberMePersistCall =
     });
 
 class RegisterTestFixture {
-  final List<StreamSubscription<dynamic>> _stateSubscriptions = [];
+  final List<StreamSubscription<dynamic>> stateSubscriptions = [];
   late final FakeLoginWithEmailAndPasswordRepository loginRepository;
   late final FakeGetUserDataRepository userRepository;
   late final FakeRememberMeRepository rememberMeRepository;
@@ -55,12 +55,12 @@ class RegisterTestFixture {
     rememberMeRepository = FakeRememberMeRepository();
 
     appCubit = AppCubit(
-      likeUseCase: LikeUseCase(repositoryAbstraction: _UnusedLikeRepository()),
+      likeUseCase: LikeUseCase(repositoryAbstraction: UnusedLikeRepository()),
       unlikeUseCase: UnlikeUseCase(
-        repositoryAbstraction: _UnusedLikeRepository(),
+        repositoryAbstraction: UnusedLikeRepository(),
       ),
       updatePresenceUseCase: UpdatePresenceUseCase(
-        repository: _UnusedConversationsRepository(),
+        repository: UnusedConversationsRepository(),
       ),
       initialIsDarkTheme: false,
       initialIsPhoneWidth: true,
@@ -68,27 +68,33 @@ class RegisterTestFixture {
 
     final conditionalEmailFormFieldCubit = ConditionalEmailFormFieldCubit(
       checkEmailExistenceUseCase: CheckEmailExistenceUseCase(
-        repoAbstraction: _UnusedEmailVerificationRepository(),
+        repoAbstraction: UnusedEmailVerificationRepository(),
       ),
     );
     final emailVerificationCubit = EmailFormFieldWithVerificationButtonCubit(
       emailFormFieldCubit: conditionalEmailFormFieldCubit,
     );
 
-    cubit = _createCubit(emailVerificationCubit);
+    cubit = createCubit(emailVerificationCubit);
 
-    _stateSubscriptions.add(cubit.stream.listen((_) {}));
-    _stateSubscriptions.add(cubit.emailFormFieldCubit.stream.listen((_) {}));
-    _stateSubscriptions.add(cubit.passwordFormFieldCubit.stream.listen((_) {}));
-    _stateSubscriptions.add(
-      cubit.emailFormFieldWithVerificationButtonCubit.stream.listen((_) {}),
+    stateSubscriptions.add(cubit.stream.listen((ignoredValue) {}));
+    stateSubscriptions.add(
+      cubit.emailFormFieldCubit.stream.listen((ignoredValue) {}),
     );
-    _stateSubscriptions.add(
-      conditionalEmailFormFieldCubit.stream.listen((_) {}),
+    stateSubscriptions.add(
+      cubit.passwordFormFieldCubit.stream.listen((ignoredValue) {}),
+    );
+    stateSubscriptions.add(
+      cubit.emailFormFieldWithVerificationButtonCubit.stream.listen(
+        (ignoredValue) {},
+      ),
+    );
+    stateSubscriptions.add(
+      conditionalEmailFormFieldCubit.stream.listen((ignoredValue) {}),
     );
   }
 
-  RegisterCubit _createCubit(
+  RegisterCubit createCubit(
     EmailFormFieldWithVerificationButtonCubit emailVerificationCubit,
   ) {
     return RegisterCubit(
@@ -112,10 +118,10 @@ class RegisterTestFixture {
 
   Future<void> close() async {
     if (!cubit.isClosed) await cubit.close();
-    for (final subscription in _stateSubscriptions) {
+    for (final subscription in stateSubscriptions) {
       await subscription.cancel();
     }
-    _stateSubscriptions.clear();
+    stateSubscriptions.clear();
   }
 }
 
@@ -238,25 +244,27 @@ class FakeRememberMeRepository implements RememberMeRepositoryAbstraction {
         Future.value(
           RememberMePersistenceEntity(
             refreshTokenStored: rememberMe,
-            sessionFlagStored: true,
+            refreshTokenRemoved: !rememberMe,
+            sessionFlagStored: rememberMe,
+            sessionFlagCleared: !rememberMe,
             failures: const [],
           ),
         );
   }
 }
 
-class _UnusedLikeRepository implements LikeAndDislikeRepositoryAbstraction {
+class UnusedLikeRepository implements LikeAndDislikeRepositoryAbstraction {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _UnusedConversationsRepository
+class UnusedConversationsRepository
     implements ConversationsRepositoryAbstraction {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-class _UnusedEmailVerificationRepository
+class UnusedEmailVerificationRepository
     implements EmailCheckAndSendVerificationRepositoryAbstraction {
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

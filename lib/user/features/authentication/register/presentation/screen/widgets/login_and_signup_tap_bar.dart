@@ -30,14 +30,14 @@ class LoginAndSignupTapBar extends StatelessWidget {
             ),
             child: Row(
               children: [
-                _TabOption(
+                RegisterTabOption(
                   label: 'Sign in',
                   icon: Icons.login_rounded,
                   selected: state.$1 == 0,
                   enabled: !state.$2,
                   onTap: () => cubit.tapsToggle(selectedIndex: 0),
                 ),
-                _TabOption(
+                RegisterTabOption(
                   label: 'Create account',
                   icon: Icons.person_add_alt_1_rounded,
                   selected: state.$1 == 1,
@@ -53,14 +53,15 @@ class LoginAndSignupTapBar extends StatelessWidget {
   }
 }
 
-class _TabOption extends StatelessWidget {
+class RegisterTabOption extends StatelessWidget {
   final String label;
   final IconData icon;
   final bool selected;
   final bool enabled;
   final VoidCallback onTap;
 
-  const _TabOption({
+  const RegisterTabOption({
+    super.key,
     required this.label,
     required this.icon,
     required this.selected,

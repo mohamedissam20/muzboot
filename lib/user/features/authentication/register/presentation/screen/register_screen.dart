@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart' hide Title;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:go_router/go_router.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/features/authentication/authentication_design.dart';
 import 'package:shopping/user/features/authentication/register/presentation/controller/register_cubit.dart';
@@ -18,21 +17,17 @@ class RegisterScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext navigationContext) {
-    final bool isGuestMode = guestMode != null;
+    final bool isGuestMode = guestMode == true;
     final colors = Theme.of(navigationContext).colorScheme;
 
     return BlocListener<RegisterCubit, RegisterStates>(
-      listener: (BuildContext listenerContext, RegisterStates state) {
+      listener: (buildContext, RegisterStates state) {
         if (state is NavigateToHomeScreen) {
           Routes.resetTo(
             Routes.homeScreen,
             comingFrom: Routes.registerScreen,
             extra: state.userDataEntity,
           );
-        } else if (state is NavigateToGuestHomeScreen) {
-          Routes.isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations =
-              true;
-          listenerContext.go(Routes.homeScreen);
         }
       },
       child: Scaffold(

@@ -52,10 +52,10 @@ class RemoteDataSourceImplementation implements RemoteDataSourceAbstraction {
     required CancelToken cancelToken,
   }) async {
     if (supabasePublishableKey.isEmpty) {
-      return Left(_missingSupabasePublicKeyFailure());
+      return Left(missingSupabasePublicKeyFailure());
     }
     if (accessToken.trim().isEmpty) {
-      return Left(_missingStorageAccessTokenFailure());
+      return Left(missingStorageAccessTokenFailure());
     }
 
     return await dioHelper.delete(
@@ -76,10 +76,10 @@ class RemoteDataSourceImplementation implements RemoteDataSourceAbstraction {
     required CancelToken cancelToken,
   }) async {
     if (supabasePublishableKey.isEmpty) {
-      return Left(_missingSupabasePublicKeyFailure());
+      return Left(missingSupabasePublicKeyFailure());
     }
     if (accessToken.trim().isEmpty) {
-      return Left(_missingStorageAccessTokenFailure());
+      return Left(missingStorageAccessTokenFailure());
     }
 
     return dioHelper.post(
@@ -92,13 +92,13 @@ class RemoteDataSourceImplementation implements RemoteDataSourceAbstraction {
     );
   }
 
-  UnknownFailure _missingSupabasePublicKeyFailure() => UnknownFailure(
+  UnknownFailure missingSupabasePublicKeyFailure() => UnknownFailure(
     message: 'Supabase public key is not configured',
     rawError: StateError('SUPABASE_PUBLISHABLE_KEY is missing'),
     stackTrace: StackTrace.current,
   );
 
-  UnknownFailure _missingStorageAccessTokenFailure() => UnknownFailure(
+  UnknownFailure missingStorageAccessTokenFailure() => UnknownFailure(
     message: 'Authenticated storage access is not available',
     rawError: StateError('Firebase ID token is missing'),
     stackTrace: StackTrace.current,

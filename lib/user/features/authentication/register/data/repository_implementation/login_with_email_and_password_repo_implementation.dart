@@ -10,7 +10,7 @@ import 'package:shopping/user/features/authentication/register/domain/entities/l
 
 class LoginWithEmailAndPasswordRepoImplementation
     implements LoginWithEmailAndPasswordRepoAbstraction {
-  static const int _storageListingLimit = 100;
+  static const int storageListingLimit = 100;
 
   final RemoteDataSourceAbstraction remoteDataSourceAbstraction;
 
@@ -35,28 +35,39 @@ class LoginWithEmailAndPasswordRepoImplementation
       cancelToken: cancelToken,
     );
 
-    return result.fold((error) => Left(error), (response) {
-      try {
-        final data = response.data;
-        if (data is! Map<String, dynamic>) {
-          throw const FormatException(
-            'Firebase returned a non-object response',
-          );
-        }
-        return Right(LoginOrSignUpResultModel.fromJson(data).toEntity());
-      } catch (error, stackTrace) {
-        return Left(
-          InvalidResponseFailure(
-            message: 'Firebase returned an invalid sign-in response',
-            rawError: error,
-            stackTrace: stackTrace,
-          ),
-        );
+    if (result.isLeft()) {
+      return Left(
+        result.swap().getOrElse(
+          () => throw StateError('Expected a sign-in response failure'),
+        ),
+      );
+    }
+
+    final Response response = result.getOrElse(
+      () => throw StateError('Expected a sign-in response'),
+    );
+    try {
+      final Object? responseData = response.data;
+      if (responseData is! Map) {
+        throw const FormatException('Firebase returned a non-object response');
       }
-    });
+      return Right(
+        LoginOrSignUpResultModel.fromJson(
+          Map<String, dynamic>.from(responseData),
+        ).toEntity(),
+      );
+    } catch (error, stackTrace) {
+      return Left(
+        InvalidResponseFailure(
+          message: 'Firebase returned an invalid sign-in response',
+          rawError: error,
+          stackTrace: stackTrace,
+        ),
+      );
+    }
   }
 
-  Future<Either<Failure, List<String>>> _listImageFiles({
+  Future<Either<Failure, List<String>>> listImageFiles({
     required String folderPath,
     required String accessToken,
     required CancelToken cancelToken,
@@ -80,7 +91,7 @@ class LoginWithEmailAndPasswordRepoImplementation
       final listingResult = await remoteDataSourceAbstraction
           .listImageFolderContents(
             folderPath: folderPath,
-            limit: _storageListingLimit,
+            limit: storageListingLimit,
             offset: offset,
             accessToken: accessToken,
             cancelToken: cancelToken,
@@ -148,12 +159,12 @@ class LoginWithEmailAndPasswordRepoImplementation
         }
       }
 
-      if (data.length < _storageListingLimit) break;
+      if (data.length < storageListingLimit) break;
       offset += data.length;
     }
 
     for (final String folder in folders) {
-      final nestedFolderResult = await _listImageFiles(
+      final nestedFolderResult = await listImageFiles(
         folderPath: '$folderPath/$folder',
         accessToken: accessToken,
         cancelToken: cancelToken,
@@ -172,12 +183,12 @@ class LoginWithEmailAndPasswordRepoImplementation
     return Right(files);
   }
 
-  Future<Either<Failure, Unit>> _deleteImageFolder({
+  Future<Either<Failure, Unit>> deleteImageFolder({
     required String folderPath,
     required String accessToken,
     required CancelToken cancelToken,
   }) async {
-    final listingResult = await _listImageFiles(
+    final listingResult = await listImageFiles(
       folderPath: folderPath,
       accessToken: accessToken,
       cancelToken: cancelToken,
@@ -211,19 +222,25 @@ class LoginWithEmailAndPasswordRepoImplementation
     return const Right(unit);
   }
 
-  Future<Either<Failure, Unit>> _deleteFakeAuthAccount({
+  Future<Either<Failure, Unit>> deleteAuthAccount({
     required String accessToken,
     required CancelToken cancelToken,
   }) async {
-    final Either<Failure, Response> deleteFakeAuthAccountResult =
+    final Either<Failure, Response> deleteAuthAccountResult =
         await remoteDataSourceAbstraction.deleteAuthAccount(
           accessToken: accessToken,
           cancelToken: cancelToken,
         );
 
-    return deleteFakeAuthAccountResult.fold((error) async {
-      return Left(error);
-    }, (response) => Right(unit));
+    if (deleteAuthAccountResult.isLeft()) {
+      return Left(
+        deleteAuthAccountResult.swap().getOrElse(
+          () => throw StateError('Expected an auth account deletion failure'),
+        ),
+      );
+    }
+
+    return const Right(unit);
   }
 
   @override
@@ -232,7 +249,17 @@ class LoginWithEmailAndPasswordRepoImplementation
     required String userId,
     required CancelToken cancelToken,
   }) async {
-    final imageCleanupResult = await _deleteImageFolder(
+    if (userId.trim().isEmpty) {
+      return Left(
+        InvalidResponseFailure(
+          message: 'Cannot clean up an account without a user id',
+          rawError: StateError('The authenticated user id is empty'),
+          stackTrace: StackTrace.current,
+        ),
+      );
+    }
+
+    final imageCleanupResult = await deleteImageFolder(
       folderPath:
           '${ServerEndPoints.userImageEndPoint}/$userId/${ServerEndPoints.userImageFolder}',
       accessToken: accessToken,
@@ -240,7 +267,7 @@ class LoginWithEmailAndPasswordRepoImplementation
     );
     if (imageCleanupResult.isLeft()) return imageCleanupResult;
 
-    return _deleteFakeAuthAccount(
+    return deleteAuthAccount(
       accessToken: accessToken,
       cancelToken: cancelToken,
     );

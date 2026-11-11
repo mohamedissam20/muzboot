@@ -15,12 +15,8 @@ List<Widget>? cancelButtonIfGuestMode({
     return [
       BlocSelector<RegisterCubit, RegisterStates, bool>(
         selector: (RegisterStates state) => state.startLoading,
-        builder: (_, bool isLoading) => IconButton(
-          onPressed: isLoading
-              ? null
-              : () {
-                  navigationContext.pop();
-                },
+        builder: (buildContext, bool isLoading) => IconButton(
+          onPressed: isLoading ? null : navigationContext.pop,
           padding: EdgeInsetsDirectional.zero,
           icon: Icon(
             Icons.cancel_outlined,
