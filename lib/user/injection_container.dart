@@ -160,52 +160,40 @@ Future<void> init() async {
       AppConstants.accessToken = result.accessToken;
       AppConstants.refreshToken = result.refreshToken;
 
-      final refreshTokenSaveResult = await AppConstants.secureStorageHelper
+      final Either<Failure, Unit> rememberMeSaveResult = await AppConstants
+          .cacheHelper
+          .saveData(key: AppConstants.cacheHelper.wasRememberMe, value: false);
+      if (rememberMeSaveResult.isLeft()) {
+        final Failure failure = rememberMeSaveResult.swap().getOrElse(
+          () => throw StateError('Expected a Remember Me preference failure'),
+        );
+        return Left(failure);
+      }
+
+      final Either<Failure, Unit> refreshTokenSaveResult = await AppConstants
+          .secureStorageHelper
           .saveData(
             key: AppConstants.secureStorageHelper.refreshTokenEndPoint,
             value: result.refreshToken,
           );
-      final refreshTokenSaveFailure = refreshTokenSaveResult.fold<Failure?>(
-        (failure) => failure,
-        (_) => null,
-      );
-      if (refreshTokenSaveFailure != null) {
-        return Left(refreshTokenSaveFailure);
-      }
-
-      final loginFlagSaveResult = await AppConstants.cacheHelper.saveData(
-        key: AppConstants.cacheHelper.isLoggedIn,
-        value: true,
-      );
-      final loginFlagSaveFailure = loginFlagSaveResult.fold<Failure?>(
-        (failure) => failure,
-        (_) => null,
-      );
-      if (loginFlagSaveFailure == null) return const Right(unit);
-
-      final refreshTokenRollbackResult = await AppConstants.secureStorageHelper
-          .removeData(
-            key: AppConstants.secureStorageHelper.refreshTokenEndPoint,
-          );
-      final rollbackFailure = refreshTokenRollbackResult.fold<Failure?>(
-        (failure) => failure,
-        (_) => null,
-      );
-      if (rollbackFailure != null) {
-        return Left(
-          UnknownFailure(
-            message:
-                'Could not finish saving the login session or roll back its refresh token.',
-            rawError: <String, Object?>{
-              'loginFlagFailure': loginFlagSaveFailure.rawError,
-              'refreshTokenRollbackFailure': rollbackFailure.rawError,
-            },
-            stackTrace: rollbackFailure.stackTrace,
-          ),
+      if (refreshTokenSaveResult.isLeft()) {
+        final Failure failure = refreshTokenSaveResult.swap().getOrElse(
+          () => throw StateError('Expected a refresh-token storage failure'),
         );
+        return Left(failure);
       }
 
-      return Left(loginFlagSaveFailure);
+      final Either<Failure, Unit> loginFlagSaveResult = await AppConstants
+          .cacheHelper
+          .saveData(key: AppConstants.cacheHelper.isLoggedIn, value: true);
+      if (loginFlagSaveResult.isLeft()) {
+        final Failure failure = loginFlagSaveResult.swap().getOrElse(
+          () => throw StateError('Expected a session-marker storage failure'),
+        );
+        return Left(failure);
+      }
+
+      return const Right(unit);
     },
   );
 

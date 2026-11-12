@@ -17,6 +17,7 @@ import 'package:shopping/user/features/authentication/register/domain/repository
 import 'package:shopping/user/features/authentication/register/domain/use_cases/cleanup_orphaned_auth_account_use_case.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/login_with_email_and_password_use_case.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/persist_remember_me_preference_use_case.dart';
+import 'package:shopping/user/features/authentication/register/domain/use_cases/persist_guest_session_use_case.dart';
 import 'package:shopping/user/features/authentication/register/presentation/controller/register_cubit.dart';
 
 void registerRegisterFeatureDependencies({required GetIt serviceLocator}) {
@@ -51,6 +52,12 @@ void registerRegisterFeatureDependencies({required GetIt serviceLocator}) {
     ),
   );
 
+  serviceLocator.registerLazySingleton<PersistGuestSessionUseCase>(
+    () => PersistGuestSessionUseCase(
+      repositoryAbstraction: serviceLocator<RegisterRepositoryAbstraction>(),
+    ),
+  );
+
   serviceLocator.registerLazySingleton<LocalDataSourceAbstraction>(
     () => LocalDataSourceImplementation(
       secureStorageHelper: serviceLocator<SecureStorageHelper>(),
@@ -68,6 +75,7 @@ void registerRegisterFeatureDependencies({required GetIt serviceLocator}) {
           serviceLocator<CleanupOrphanedAuthAccountUseCase>(),
       persistRememberMePreferenceUseCase:
           serviceLocator<PersistRememberMePreferenceUseCase>(),
+      persistGuestSessionUseCase: serviceLocator<PersistGuestSessionUseCase>(),
       appCubit: serviceLocator<AppCubit>(),
       emailFormFieldCubit: serviceLocator<EmailFormFieldCubit>(),
       passwordFormFieldCubit: serviceLocator<PasswordFormFieldCubit>(),

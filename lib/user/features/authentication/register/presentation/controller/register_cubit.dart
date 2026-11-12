@@ -10,6 +10,7 @@ import 'package:shopping/user/features/authentication/check_email_and_send_verif
 import 'package:shopping/user/features/authentication/register/domain/use_cases/login_with_email_and_password_use_case.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/cleanup_orphaned_auth_account_use_case.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/persist_remember_me_preference_use_case.dart';
+import 'package:shopping/user/features/authentication/register/domain/use_cases/persist_guest_session_use_case.dart';
 import 'handlers/login_handler.dart';
 import 'handlers/continue_as_guest_handler.dart';
 import 'register_states.dart';
@@ -20,6 +21,7 @@ class RegisterCubit extends Cubit<RegisterStates> {
   final GetLikesUseCase getLikesUseCase;
   final CleanupOrphanedAuthAccountUseCase cleanupOrphanedAuthAccountUseCase;
   final PersistRememberMePreferenceUseCase persistRememberMePreferenceUseCase;
+  final PersistGuestSessionUseCase persistGuestSessionUseCase;
   final AppCubit appCubit;
 
   StreamSubscription<EmailFormFieldWithVerificationButtonStates>?
@@ -42,6 +44,7 @@ class RegisterCubit extends Cubit<RegisterStates> {
     required this.getLikesUseCase,
     required this.cleanupOrphanedAuthAccountUseCase,
     required this.persistRememberMePreferenceUseCase,
+    required this.persistGuestSessionUseCase,
     required this.appCubit,
     required this.emailFormFieldCubit,
     required this.passwordFormFieldCubit,
@@ -58,7 +61,7 @@ class RegisterCubit extends Cubit<RegisterStates> {
     continueAsGuestHandler = ContinueAsGuestHandler(
       this,
       appCubit: appCubit,
-      persistRememberMePreferenceUseCase: persistRememberMePreferenceUseCase,
+      persistGuestSessionUseCase: persistGuestSessionUseCase,
     );
     emailStateSubscription = emailFormFieldWithVerificationButtonCubit.stream
         .listen(emailStateListener);

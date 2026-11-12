@@ -55,7 +55,7 @@ void main() {
 
   group('Remember-me persistence', () {
     test(
-      'stores the refresh token and active-session marker when enabled',
+      'stores the refresh token, Remember Me choice, and active session when enabled',
       () async {
         final FakeSecureStorage secureStorage = FakeSecureStorage();
         final FakeCacheHelper cache = await FakeCacheHelper.create();
@@ -69,12 +69,13 @@ void main() {
 
         expect(result.isRight(), isTrue);
         expect(secureStorage.values['refresh_token'], 'new-refresh-token');
+        expect(cache.values['wasRememberMe'], isTrue);
         expect(cache.values['isLoggedIn'], isTrue);
       },
     );
 
     test(
-      'removes the saved token and records the active session when remember-me is off',
+      'stores the refresh token and false Remember Me choice when disabled',
       () async {
         final FakeSecureStorage secureStorage = FakeSecureStorage()
           ..values['refresh_token'] = 'old-account-token';
@@ -88,7 +89,8 @@ void main() {
         );
 
         expect(result.isRight(), isTrue);
-        expect(secureStorage.values, isEmpty);
+        expect(secureStorage.values['refresh_token'], 'new-account-token');
+        expect(cache.values['wasRememberMe'], isFalse);
         expect(cache.values['isLoggedIn'], isTrue);
       },
     );
@@ -109,7 +111,7 @@ void main() {
         );
 
         expect(result.isLeft(), isTrue);
-        expect(secureStorage.values, isEmpty);
+        expect(secureStorage.values['refresh_token'], 'old-account-token');
         expect(cache.values, isEmpty);
       },
     );
@@ -120,6 +122,7 @@ void main() {
         final FakeSecureStorage secureStorage = FakeSecureStorage();
         final FakeCacheHelper cache = await FakeCacheHelper.create();
         cache.saveFailure = const UnknownFailure(message: 'cache write failed');
+        cache.saveFailureKey = 'isLoggedIn';
 
         final Either<Failure, Unit> result = await persistRememberMePreference(
           rememberMe: true,
@@ -130,7 +133,8 @@ void main() {
 
         expect(result.isLeft(), isTrue);
         expect(secureStorage.values['refresh_token'], 'new-refresh-token');
-        expect(cache.values, isEmpty);
+        expect(cache.values['wasRememberMe'], isTrue);
+        expect(cache.values.containsKey('isLoggedIn'), isFalse);
       },
     );
 
@@ -141,6 +145,7 @@ void main() {
           ..values['refresh_token'] = 'old-account-token';
         final FakeCacheHelper cache = await FakeCacheHelper.create();
         cache.saveFailure = const UnknownFailure(message: 'cache write failed');
+        cache.saveFailureKey = 'isLoggedIn';
 
         final Either<Failure, Unit> result = await persistRememberMePreference(
           rememberMe: false,
@@ -150,8 +155,9 @@ void main() {
         );
 
         expect(result.isLeft(), isTrue);
-        expect(secureStorage.values['refresh_token'], 'old-account-token');
-        expect(cache.values, isEmpty);
+        expect(secureStorage.values['refresh_token'], 'unused-refresh-token');
+        expect(cache.values['wasRememberMe'], isFalse);
+        expect(cache.values.containsKey('isLoggedIn'), isFalse);
       },
     );
   });
@@ -188,6 +194,7 @@ void main() {
           ..values['refresh_token'] = 'revoked-token';
         final FakeCacheHelper cache = await FakeCacheHelper.create();
         cache.values['isLoggedIn'] = true;
+        cache.values['wasRememberMe'] = true;
         final RemindMeCubit cubit = createCubit(
           secureStorage: storage,
           cache: cache,
@@ -200,7 +207,8 @@ void main() {
 
         expect((cubit.state as FailureState).shouldGoToLogin, isTrue);
         expect(storage.values, isEmpty);
-        expect(cache.values, isEmpty);
+        expect(cache.values['isLoggedIn'], isFalse);
+        expect(cache.values['wasRememberMe'], isFalse);
         expect(AppConstants.accessToken, isNull);
         expect(AppConstants.refreshToken, isNull);
         await cubit.close();
@@ -330,9 +338,8 @@ void main() {
       final FakeSecureStorage storage = FakeSecureStorage()
         ..values['refresh_token'] = 'saved-token';
       final FakeCacheHelper cache = await FakeCacheHelper.create();
-      cache.removeFailure = const UnknownFailure(
-        message: 'cache delete failed',
-      );
+      cache.saveFailure = const UnknownFailure(message: 'cache delete failed');
+      cache.saveFailureKey = 'isLoggedIn';
       final RemindMeCubit cubit = createCubit(
         secureStorage: storage,
         cache: cache,
@@ -453,6 +460,7 @@ class FakeCacheHelper extends CacheHelper {
 
   final Map<String, dynamic> values = {};
   Failure? saveFailure;
+  String? saveFailureKey;
   Failure? removeFailure;
 
   @override
@@ -460,7 +468,9 @@ class FakeCacheHelper extends CacheHelper {
     required String key,
     required dynamic value,
   }) async {
-    if (saveFailure case final failure?) return Left(failure);
+    if (saveFailure case final Failure failure?) {
+      if (saveFailureKey == null || saveFailureKey == key) return Left(failure);
+    }
     values[key] = value;
     return const Right(unit);
   }

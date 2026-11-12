@@ -3,18 +3,18 @@ import 'package:shopping/user/core/components/toast.dart';
 import 'package:dartz/dartz.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/failure_mapper.dart';
-import 'package:shopping/user/features/authentication/register/domain/use_cases/persist_remember_me_preference_use_case.dart';
+import 'package:shopping/user/features/authentication/register/domain/use_cases/persist_guest_session_use_case.dart';
 import 'package:shopping/user/features/authentication/register/presentation/controller/register_cubit.dart';
 
 class ContinueAsGuestHandler {
   final RegisterCubit cubit;
   final AppCubit appCubit;
-  final PersistRememberMePreferenceUseCase persistRememberMePreferenceUseCase;
+  final PersistGuestSessionUseCase persistGuestSessionUseCase;
 
   ContinueAsGuestHandler(
     this.cubit, {
     required this.appCubit,
-    required this.persistRememberMePreferenceUseCase,
+    required this.persistGuestSessionUseCase,
   });
 
   Future<bool> continueAsGuest() async {
@@ -24,10 +24,7 @@ class ContinueAsGuestHandler {
 
     try {
       final Either<Failure, Unit> persistenceResult =
-          await persistRememberMePreferenceUseCase.call(
-            rememberMe: false,
-            refreshToken: '',
-          );
+          await persistGuestSessionUseCase.call();
 
       if (cubit.isClosed) return false;
 

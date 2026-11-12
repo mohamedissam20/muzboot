@@ -59,7 +59,11 @@ class _MuzbootAppState extends State<MuzbootApp> with WidgetsBindingObserver {
         title: 'WARNING',
         content: 'UnAuthorized token:\nlogout',
         type: DialogType.warning,
-        onOk: () => AppConstants.appCubit.logout(),
+        onOk: () async {
+          final String? logoutRoute = await AppConstants.appCubit.logout();
+          if (logoutRoute == null) return;
+          Routes.resetTo(logoutRoute);
+        },
       );
     }
   }

@@ -8,5 +8,7 @@ abstract class LocalDataSourceAbstraction {
     required String refreshToken,
   });
 
+  Future<Either<Failure, Unit>> setWasRememberMe({required bool wasRememberMe});
+
   Future<Either<Failure, Unit>> setSessionLoggedIn({required bool isLoggedIn});
 }

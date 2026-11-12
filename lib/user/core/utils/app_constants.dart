@@ -1,6 +1,8 @@
+import 'package:dartz/dartz.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:equatable/equatable.dart';
 import 'package:shopping/user/core/app_cubit/controller/app_cubit.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_entity.dart';
 import 'package:shopping/user/core/services/local/cache_helper.dart';
 import 'package:shopping/user/core/services/local/secure_storage_helper.dart';
@@ -47,24 +49,39 @@ class AppConstants {
 
   static UserEntity? user;
 
-  static Future<void> updateRefreshTokenIfStored(
+  static Future<Either<Failure, Unit>> saveRefreshedToken(
     String? token, {
     SecureStorageHelper? storage,
   }) async {
-    if (token == null || token.isEmpty) return;
+    if (token == null || token.isEmpty) return const Right(unit);
 
-    refreshToken = token;
-    final storageHelper = storage ?? secureStorageHelper;
-    final storedResult = await storageHelper.containsKey(
+    final SecureStorageHelper storageHelper = storage ?? secureStorageHelper;
+    final Either<Failure, bool> storedResult = await storageHelper.containsKey(
       key: storageHelper.refreshTokenEndPoint,
     );
-    final bool isStored = storedResult.fold((_) => false, (value) => value);
+    if (storedResult.isLeft()) {
+      final Failure failure = storedResult.swap().getOrElse(
+        () => throw StateError('Expected a refresh-token lookup failure'),
+      );
+      return Left(failure);
+    }
+
+    final bool isStored = storedResult.getOrElse(() => false);
     if (isStored) {
-      await storageHelper.saveData(
+      final Either<Failure, Unit> saveResult = await storageHelper.saveData(
         key: storageHelper.refreshTokenEndPoint,
         value: token,
       );
+      if (saveResult.isLeft()) {
+        final Failure failure = saveResult.swap().getOrElse(
+          () => throw StateError('Expected a refreshed-token storage failure'),
+        );
+        return Left(failure);
+      }
     }
+
+    refreshToken = token;
+    return const Right(unit);
   }
 }
 

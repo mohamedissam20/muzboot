@@ -648,12 +648,18 @@ class HomeLayout extends StatelessWidget {
                                                 ),
                                                 SizedBox(width: 5),
                                                 GestureDetector(
-                                                  onTap: () {
+                                                  onTap: () async {
                                                     Navigator.pop(
                                                       dialogBuilderContext,
                                                     );
-                                                    AppConstants.appCubit
-                                                        .logout();
+                                                    final String? logoutRoute =
+                                                        await AppConstants
+                                                            .appCubit
+                                                            .logout();
+                                                    if (logoutRoute == null) {
+                                                      return;
+                                                    }
+                                                    Routes.resetTo(logoutRoute);
                                                   },
                                                   child: Text(
                                                     'yes',

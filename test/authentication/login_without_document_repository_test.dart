@@ -281,6 +281,11 @@ class TestLocalDataSource implements LocalDataSourceAbstraction {
   }) async => const Right(unit);
 
   @override
+  Future<Either<Failure, Unit>> setWasRememberMe({
+    required bool wasRememberMe,
+  }) async => const Right(unit);
+
+  @override
   Future<Either<Failure, Unit>> setSessionLoggedIn({
     required bool isLoggedIn,
   }) async => const Right(unit);

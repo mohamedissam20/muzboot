@@ -31,6 +31,16 @@ class LocalDataSourceImplementation implements LocalDataSourceAbstraction {
   }
 
   @override
+  Future<Either<Failure, Unit>> setWasRememberMe({
+    required bool wasRememberMe,
+  }) {
+    return cacheHelper.saveData(
+      key: cacheHelper.wasRememberMe,
+      value: wasRememberMe,
+    );
+  }
+
+  @override
   Future<Either<Failure, Unit>> setSessionLoggedIn({required bool isLoggedIn}) {
     return cacheHelper.saveData(key: cacheHelper.isLoggedIn, value: isLoggedIn);
   }

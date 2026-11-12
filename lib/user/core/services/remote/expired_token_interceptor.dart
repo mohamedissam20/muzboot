@@ -121,13 +121,22 @@ class ExpiredTokenInterceptor extends Interceptor {
           }
         },
         (token) async {
-          RefreshTokenResultModel refreshTokenResultModel =
+          final RefreshTokenResultModel refreshTokenResultModel =
               RefreshTokenResultModel.fromJson(token.data);
+          final Either<Failure, Unit> tokenSaveResult =
+              await AppConstants.saveRefreshedToken(
+                refreshTokenResultModel.refreshToken,
+                storage: secureStorageHelper,
+              );
+          if (tokenSaveResult.isLeft()) {
+            final Failure failure = tokenSaveResult.swap().getOrElse(
+              () => throw StateError('Expected a refreshed-token save failure'),
+            );
+            _rejectAllWithFailure(failure);
+            return;
+          }
+
           AppConstants.accessToken = refreshTokenResultModel.accessToken;
-          await AppConstants.updateRefreshTokenIfStored(
-            refreshTokenResultModel.refreshToken,
-            storage: secureStorageHelper,
-          );
 
           while (_pending.isNotEmpty) {
             final p = _pending.removeFirst();
@@ -190,7 +199,6 @@ class ExpiredTokenInterceptor extends Interceptor {
     await secureStorageHelper.removeData(
       key: secureStorageHelper.refreshTokenEndPoint,
     );
-
     try {
       await logoutFunction();
     } catch (_) {

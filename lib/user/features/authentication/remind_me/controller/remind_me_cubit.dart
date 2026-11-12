@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:dartz/dartz.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
 import 'package:shopping/user/core/services/local/cache_helper.dart';
 import 'package:shopping/user/core/services/local/secure_storage_helper.dart';
@@ -57,4 +59,7 @@ class RemindMeCubit extends Cubit<RemindMeStates> {
 
   Future<RemoveSavedAccountResult> removeSavedAccount() =>
       remindMeHandler.removeSavedAccount();
+
+  Future<Either<Failure, Unit>> activateSavedAccount() =>
+      remindMeHandler.activateSavedAccount();
 }

@@ -20,6 +20,7 @@ import 'package:shopping/user/features/authentication/register/domain/repository
 import 'package:shopping/user/features/authentication/register/domain/use_cases/cleanup_orphaned_auth_account_use_case.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/login_with_email_and_password_use_case.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/persist_remember_me_preference_use_case.dart';
+import 'package:shopping/user/features/authentication/register/domain/use_cases/persist_guest_session_use_case.dart';
 import 'package:shopping/user/features/authentication/register/presentation/controller/register_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/conditional_email_form_field/controller/conditional_email_form_field_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/email/cubit/email_form_field_cubit.dart';
@@ -95,6 +96,9 @@ class RegisterTestFixture {
       persistRememberMePreferenceUseCase: PersistRememberMePreferenceUseCase(
         repositoryAbstraction: repository,
       ),
+      persistGuestSessionUseCase: PersistGuestSessionUseCase(
+        repositoryAbstraction: repository,
+      ),
       appCubit: appCubit,
       emailFormFieldCubit: EmailFormFieldCubit(),
       passwordFormFieldCubit: PasswordFormFieldCubit(),
@@ -120,12 +124,14 @@ class FakeRegisterRepository implements RegisterRepositoryAbstraction {
   String? cleanupUserId;
   int loginCalls = 0;
   int cleanupCalls = 0;
+  int guestSessionCalls = 0;
   final List<({bool rememberMe, String refreshToken})> calls = [];
   Future<Either<Failure, Unit>> Function({
     required bool rememberMe,
     required String refreshToken,
   })?
   persistCall;
+  Future<Either<Failure, Unit>> Function()? persistGuestCall;
 
   Future<Either<Failure, LoginOrSignUpResultEntity>> Function() loginCall =
       () async => const Right(
@@ -174,6 +180,13 @@ class FakeRegisterRepository implements RegisterRepositoryAbstraction {
           rememberMe: rememberMe,
           refreshToken: refreshToken,
         ) ??
+        Future<Either<Failure, Unit>>.value(const Right(unit));
+  }
+
+  @override
+  Future<Either<Failure, Unit>> persistGuestSession() {
+    guestSessionCalls++;
+    return persistGuestCall?.call() ??
         Future<Either<Failure, Unit>>.value(const Right(unit));
   }
 }

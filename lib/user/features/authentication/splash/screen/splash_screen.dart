@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:video_player/video_player.dart';
 import 'package:shopping/user/features/authentication/splash/controller/splash_cubit.dart';
@@ -18,13 +17,10 @@ class SplashScreen extends StatelessWidget {
     return BlocListener<SplashCubit, SplashStates>(
       listener: (BuildContext listenerContext, SplashStates state) {
         if (state is NavigateTo) {
-          if (state.route == Routes.homeScreen) {
-            navigationContext.go(
-              state.route,
-              extra: state.extra != null ? UserDataEntity(userEntity: state.extra!.userEntity, likes: state.extra!.likes) : null,
-            );
-          }
-          else{
+          if (state.route == Routes.homeScreen ||
+              state.route == Routes.remindMeScreen) {
+            navigationContext.go(state.route, extra: state.extra);
+          } else {
             navigationContext.go(state.route);
           }
         }
@@ -35,7 +31,17 @@ class SplashScreen extends StatelessWidget {
           preferredSize: const Size.fromHeight(0),
           child: AppBar(
             backgroundColor: Colors.transparent,
-            systemOverlayStyle: SystemUiOverlayStyle(statusBarColor: Colors.transparent, statusBarIconBrightness: Theme.of(navigationContext).brightness == Brightness.dark ? Brightness.light : Brightness.dark, statusBarBrightness: Theme.of(navigationContext).brightness == Brightness.dark ? Brightness.dark : Brightness.light),
+            systemOverlayStyle: SystemUiOverlayStyle(
+              statusBarColor: Colors.transparent,
+              statusBarIconBrightness:
+                  Theme.of(navigationContext).brightness == Brightness.dark
+                  ? Brightness.light
+                  : Brightness.dark,
+              statusBarBrightness:
+                  Theme.of(navigationContext).brightness == Brightness.dark
+                  ? Brightness.dark
+                  : Brightness.light,
+            ),
           ),
         ),
         body: BlocSelector<SplashCubit, SplashStates, bool>(
@@ -47,8 +53,14 @@ class SplashScreen extends StatelessWidget {
               color: Color(0xff0187dc),
               child: Center(
                 child: AspectRatio(
-                  aspectRatio: AppConstants.splashVideoController.value.aspectRatio,
-                  child: VideoPlayerWidget(controller: AppConstants.splashVideoController, initializationFuture: AppConstants.splashVideoInitializationFuture, autoPlay: startIndicator),
+                  aspectRatio:
+                      AppConstants.splashVideoController.value.aspectRatio,
+                  child: VideoPlayerWidget(
+                    controller: AppConstants.splashVideoController,
+                    initializationFuture:
+                        AppConstants.splashVideoInitializationFuture,
+                    autoPlay: startIndicator,
+                  ),
                 ),
               ),
             );
@@ -64,13 +76,18 @@ class VideoPlayerWidget extends StatefulWidget {
   final Future<void> initializationFuture;
   final bool autoPlay;
 
-  const VideoPlayerWidget({required this.controller, required this.initializationFuture, this.autoPlay = false, super.key});
+  const VideoPlayerWidget({
+    required this.controller,
+    required this.initializationFuture,
+    this.autoPlay = false,
+    super.key,
+  });
 
   @override
-  State<VideoPlayerWidget> createState() => _VideoPlayerWidgetState();
+  State<VideoPlayerWidget> createState() => VideoPlayerWidgetState();
 }
 
-class _VideoPlayerWidgetState extends State<VideoPlayerWidget> {
+class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
   @override
   void didUpdateWidget(covariant VideoPlayerWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -93,7 +110,8 @@ class _VideoPlayerWidgetState extends State<VideoPlayerWidget> {
           return const Center(child: Text('خطأ في تحميل الفيديو'));
         }
 
-        if (snapshot.connectionState != ConnectionState.done || !widget.controller.value.isInitialized) {
+        if (snapshot.connectionState != ConnectionState.done ||
+            !widget.controller.value.isInitialized) {
           return const Center(child: CircularProgressIndicator());
         }
 

@@ -1,10 +1,14 @@
+import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/failures/bad_response/auth_failures/auth_failures.dart';
 import 'package:shopping/user/core/failures/cache_failures/cache_failures.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/failure_mapper.dart';
+import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_address_headers_entity.dart';
+import 'package:shopping/user/core/features/refresh_token/domain/entity/refresh_token_result_entity.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
+import 'package:shopping/user/core/features/user_data/domain/entities/user_entity.dart';
 import 'package:shopping/user/core/services/local/cache_helper.dart';
 import 'package:shopping/user/core/services/local/secure_storage_helper.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
@@ -28,7 +32,7 @@ class RemoveSavedAccountResult {
 }
 
 class RemindMeHandler {
-  final RemindMeCubit _cubit;
+  final RemindMeCubit cubit;
   final RefreshTokenUseCase refreshTokenUseCase;
   final GetUserUseCase getUserUseCase;
   final GetLikesUseCase getLikesUseCase;
@@ -40,7 +44,7 @@ class RemindMeHandler {
   CancelToken? getLikesCancelToken;
 
   RemindMeHandler(
-    this._cubit, {
+    this.cubit, {
     required this.refreshTokenUseCase,
     required this.getUserUseCase,
     required this.getLikesUseCase,
@@ -51,120 +55,237 @@ class RemindMeHandler {
            secureStorageHelper ?? AppConstants.secureStorageHelper;
 
   Future<void> getUserData({required UserDataEntity? userData}) async {
-    if (_cubit.isClosed) return;
+    if (cubit.isClosed) return;
 
     if (userData != null) {
-      _cubit.name =
+      cubit.name =
           '${userData.userEntity.firstname} ${userData.userEntity.lastname}';
-      _cubit.image = userData.userEntity.image;
-      _cubit.navigationUserDataEntity = userData;
+      cubit.image = userData.userEntity.image;
+      cubit.navigationUserDataEntity = userData;
       return;
     }
 
-    if (_cubit.state.startLoading) return;
+    if (cubit.state.startLoading) return;
 
-    _cubit.emit(_cubit.state.copyWith(startLoading: true));
+    cubit.emit(cubit.state.copyWith(startLoading: true));
 
     try {
-      final refreshTokenResult = await secureStorageHelper.getData(
-        key: secureStorageHelper.refreshTokenEndPoint,
-      );
+      final Either<Failure, String> refreshTokenResult =
+          await secureStorageHelper.getData(
+            key: secureStorageHelper.refreshTokenEndPoint,
+          );
 
-      if (_cubit.isClosed) return;
+      if (cubit.isClosed) return;
 
       if (refreshTokenResult.isLeft()) {
-        final failure = refreshTokenResult.swap().getOrElse(
-          () => throw Exception(),
+        final Failure failure = refreshTokenResult.swap().getOrElse(
+          () => throw StateError('Expected a saved refresh-token failure'),
         );
-        _emitFailure(
-          failure,
-          shouldGoToLogin: failure is CacheKeyNotFoundFailure,
-        );
+        final bool shouldGoToLogin =
+            failure is CacheKeyNotFoundFailure || failure is AuthFailure;
+        if (shouldGoToLogin) await clearInvalidSession();
+        emitFailure(failure, shouldGoToLogin: shouldGoToLogin);
         return;
       }
 
-      final refreshToken = refreshTokenResult.getOrElse(() => '');
+      final String refreshToken = refreshTokenResult.getOrElse(
+        () => throw StateError('Expected a saved refresh token'),
+      );
+      if (refreshToken.trim().isEmpty) {
+        final Failure failure = SessionExpiredFailure(
+          rawError: StateError('The saved refresh token is empty'),
+          stackTrace: StackTrace.current,
+        );
+        await clearInvalidSession();
+        emitFailure(failure, shouldGoToLogin: true);
+        return;
+      }
+
       AppConstants.refreshToken = refreshToken;
 
       refreshTokenCancelToken?.cancel();
       refreshTokenCancelToken = CancelToken();
+      final Either<Failure, RefreshTokenResultEntity> refreshResult;
+      try {
+        refreshResult = await refreshTokenUseCase.call(
+          refreshToken: refreshToken,
+          cancelToken: refreshTokenCancelToken!,
+        );
+      } finally {
+        refreshTokenCancelToken?.cancel();
+        refreshTokenCancelToken = null;
+      }
 
-      final refreshResult = await refreshTokenUseCase.call(
-        refreshToken: refreshToken,
-        cancelToken: refreshTokenCancelToken!,
-      );
-
-      if (_cubit.isClosed) return;
+      if (cubit.isClosed) return;
 
       if (refreshResult.isLeft()) {
         final Failure failure = refreshResult.swap().getOrElse(
-          () => throw Exception(),
+          () => throw StateError('Expected a refresh-token failure'),
         );
-        if (failure is AuthFailure) await _clearInvalidSession();
-        _emitFailure(failure, shouldGoToLogin: failure is AuthFailure);
+        final bool shouldGoToLogin = failure is AuthFailure;
+        if (shouldGoToLogin) await clearInvalidSession();
+        emitFailure(failure, shouldGoToLogin: shouldGoToLogin);
         return;
       }
 
-      final resultEntity = refreshResult.getOrElse(() => throw Exception());
+      final RefreshTokenResultEntity resultEntity = refreshResult.getOrElse(
+        () => throw StateError('Expected refreshed session data'),
+      );
+      final Either<Failure, Unit> refreshedTokenSaveResult =
+          await AppConstants.saveRefreshedToken(
+            resultEntity.refreshToken,
+            storage: secureStorageHelper,
+          );
+      if (refreshedTokenSaveResult.isLeft()) {
+        final Failure failure = refreshedTokenSaveResult.swap().getOrElse(
+          () => throw StateError('Expected a refreshed-token save failure'),
+        );
+        emitFailure(failure, shouldGoToLogin: false);
+        return;
+      }
+
       AppConstants.accessToken = resultEntity.accessToken;
-      await _updateStoredRefreshToken(resultEntity.refreshToken);
-      if (_cubit.isClosed) return;
 
       getUserCancelToken?.cancel();
       getUserCancelToken = CancelToken();
-
-      final getUserResult = await getUserUseCase.call(
-        userId: resultEntity.userId,
-        accessToken: resultEntity.accessToken,
-        cancelToken: getUserCancelToken!,
-      );
-
-      if (_cubit.isClosed) return;
-
-      if (getUserResult.isLeft()) {
-        final failure = getUserResult.swap().getOrElse(() => throw Exception());
-        if (failure is AuthFailure) await _clearInvalidSession();
-        _emitFailure(failure, shouldGoToLogin: failure is AuthFailure);
-        return;
-      }
-
-      final userEntity = getUserResult.getOrElse(() => throw Exception());
-
       getLikesCancelToken?.cancel();
       getLikesCancelToken = CancelToken();
 
-      final getLikesResult = await getLikesUseCase.call(
-        userId: resultEntity.userId,
-        accessToken: resultEntity.accessToken,
-        cancelToken: getLikesCancelToken!,
-      );
+      final Future<UserEntity> userRequest = getUserUseCase
+          .call(
+            userId: resultEntity.userId,
+            accessToken: resultEntity.accessToken,
+            cancelToken: getUserCancelToken!,
+          )
+          .then<UserEntity>((Either<Failure, UserEntity> result) {
+            if (result.isLeft()) {
+              final Failure failure = result.swap().getOrElse(
+                () => throw StateError('Expected a user-profile failure'),
+              );
+              getLikesCancelToken?.cancel();
+              throw failure;
+            }
+            return result.getOrElse(
+              () => throw StateError('Expected a user profile'),
+            );
+          });
 
-      if (_cubit.isClosed) return;
+      final Future<List<ProductAddressHeadersEntity>> likesRequest =
+          getLikesUseCase
+              .call(
+                userId: resultEntity.userId,
+                accessToken: resultEntity.accessToken,
+                cancelToken: getLikesCancelToken!,
+              )
+              .then<List<ProductAddressHeadersEntity>>((
+                Either<Failure, List<ProductAddressHeadersEntity>> result,
+              ) {
+                if (result.isLeft()) {
+                  final Failure failure = result.swap().getOrElse(
+                    () => throw StateError(
+                      'Expected a favorites loading failure',
+                    ),
+                  );
+                  getUserCancelToken?.cancel();
+                  throw failure;
+                }
+                return result.getOrElse(
+                  () => throw StateError('Expected favorite data'),
+                );
+              });
 
-      if (getLikesResult.isLeft()) {
-        final failure = getLikesResult.swap().getOrElse(
-          () => throw Exception(),
-        );
-        if (failure is AuthFailure) await _clearInvalidSession();
-        _emitFailure(failure, shouldGoToLogin: failure is AuthFailure);
-        return;
+      final List<Object> getResults;
+      try {
+        getResults = await Future.wait<Object>(<Future<Object>>[
+          userRequest,
+          likesRequest,
+        ], eagerError: true);
+      } catch (error) {
+        getUserCancelToken?.cancel();
+        getLikesCancelToken?.cancel();
+        rethrow;
+      } finally {
+        getUserCancelToken?.cancel();
+        getUserCancelToken = null;
+        getLikesCancelToken?.cancel();
+        getLikesCancelToken = null;
       }
 
-      final likes = getLikesResult.getOrElse(() => []);
+      if (cubit.isClosed) return;
 
-      _cubit.name = '${userEntity.firstname} ${userEntity.lastname}';
-      _cubit.image = userEntity.image;
-      _cubit.navigationUserDataEntity = UserDataEntity(
+      final UserEntity userEntity = getResults[0] as UserEntity;
+      final List<ProductAddressHeadersEntity> likes =
+          getResults[1] as List<ProductAddressHeadersEntity>;
+
+      cubit.name = '${userEntity.firstname} ${userEntity.lastname}';
+      cubit.image = userEntity.image;
+      cubit.navigationUserDataEntity = UserDataEntity(
         userEntity: userEntity,
         likes: likes,
       );
-      _cubit.emit(_cubit.state.copyWith(startLoading: false));
+      cubit.emit(cubit.state.copyWith(startLoading: false));
     } catch (error, stackTrace) {
-      _emitFailure(
-        FailureMapper.fromObject(error, stackTrace),
-        shouldGoToLogin: false,
+      final Failure failure = error is Failure
+          ? error
+          : FailureMapper.fromObject(error, stackTrace);
+      final bool shouldGoToLogin = failure is AuthFailure;
+      if (shouldGoToLogin) await clearInvalidSession();
+      emitFailure(failure, shouldGoToLogin: shouldGoToLogin);
+    }
+  }
+
+  Future<Either<Failure, Unit>> activateSavedAccount() {
+    return cacheHelper.saveData(key: cacheHelper.isLoggedIn, value: true);
+  }
+
+  Future<RemoveSavedAccountResult> removeSavedAccount() async {
+    final Either<Failure, Unit> tokenRemovalResult = await secureStorageHelper
+        .removeData(key: secureStorageHelper.refreshTokenEndPoint);
+    if (tokenRemovalResult.isLeft()) {
+      final Failure failure = tokenRemovalResult.swap().getOrElse(
+        () => throw StateError('Expected a saved-token removal failure'),
+      );
+      return RemoveSavedAccountResult(
+        savedAccountRemoved: false,
+        savedAccountRemovalFailure: failure,
       );
     }
+
+    AppConstants.accessToken = null;
+    AppConstants.refreshToken = null;
+
+    Failure? sessionCleanupFailure;
+    final Either<Failure, Unit> sessionResult = await cacheHelper.saveData(
+      key: cacheHelper.isLoggedIn,
+      value: false,
+    );
+    if (sessionResult.isLeft()) {
+      sessionCleanupFailure = sessionResult.swap().getOrElse(
+        () => throw StateError('Expected a session-marker cleanup failure'),
+      );
+    }
+
+    final Either<Failure, Unit> rememberMeResult = await cacheHelper.saveData(
+      key: cacheHelper.wasRememberMe,
+      value: false,
+    );
+    if (rememberMeResult.isLeft() && sessionCleanupFailure == null) {
+      sessionCleanupFailure = rememberMeResult.swap().getOrElse(
+        () => throw StateError('Expected a Remember Me cleanup failure'),
+      );
+    }
+
+    return RemoveSavedAccountResult(
+      savedAccountRemoved: true,
+      sessionCleanupFailure: sessionCleanupFailure,
+    );
+  }
+
+  void emitFailure(Failure failure, {required bool shouldGoToLogin}) {
+    if (cubit.isClosed) return;
+    cubit.emit(
+      FailureState(failure: failure, shouldGoToLogin: shouldGoToLogin),
+    );
   }
 
   void dispose() {
@@ -173,85 +294,39 @@ class RemindMeHandler {
     getLikesCancelToken?.cancel();
   }
 
-  Future<RemoveSavedAccountResult> removeSavedAccount() async {
-    final tokenResult = await secureStorageHelper.removeData(
-      key: secureStorageHelper.refreshTokenEndPoint,
-    );
-    final Failure? tokenFailure = tokenResult.fold(
-      (failure) => failure,
-      (_) => null,
-    );
-    if (tokenFailure != null) {
-      return RemoveSavedAccountResult(
-        savedAccountRemoved: false,
-        savedAccountRemovalFailure: tokenFailure,
-      );
-    }
-
+  Future<void> clearInvalidSession() async {
     AppConstants.accessToken = null;
     AppConstants.refreshToken = null;
 
-    final sessionResult = await cacheHelper.removeData(
-      key: cacheHelper.isLoggedIn,
-    );
-    return RemoveSavedAccountResult(
-      savedAccountRemoved: true,
-      sessionCleanupFailure: sessionResult.fold(
-        (failure) => failure,
-        (_) => null,
-      ),
-    );
-  }
-
-  void _emitFailure(Failure failure, {required bool shouldGoToLogin}) {
-    if (_cubit.isClosed) return;
-    _cubit.emit(
-      FailureState(failure: failure, shouldGoToLogin: shouldGoToLogin),
-    );
-  }
-
-  Future<void> _updateStoredRefreshToken(String? refreshToken) async {
-    if (refreshToken == null || refreshToken.isEmpty) return;
-
-    AppConstants.refreshToken = refreshToken;
-    final containsResult = await secureStorageHelper.containsKey(
-      key: secureStorageHelper.refreshTokenEndPoint,
-    );
-    final Failure? persistenceFailure = await containsResult
-        .fold<Future<Failure?>>((failure) async => failure, (
-          bool isStored,
-        ) async {
-          if (!isStored) return null;
-          final saveResult = await secureStorageHelper.saveData(
-            key: secureStorageHelper.refreshTokenEndPoint,
-            value: refreshToken,
-          );
-          return saveResult.fold<Failure?>((failure) => failure, (_) => null);
-        });
-
-    if (persistenceFailure != null) {
-      showToast(
-        text:
-            'The refreshed login could not be saved. You may need to log in again next time.',
-        state: ToastStates.warning,
+    Failure? cleanupFailure;
+    final Either<Failure, Unit> tokenRemovalResult = await secureStorageHelper
+        .removeData(key: secureStorageHelper.refreshTokenEndPoint);
+    if (tokenRemovalResult.isLeft()) {
+      cleanupFailure = tokenRemovalResult.swap().getOrElse(
+        () => throw StateError('Expected an invalid-token cleanup failure'),
       );
     }
-  }
 
-  Future<void> _clearInvalidSession() async {
-    AppConstants.accessToken = null;
-    AppConstants.refreshToken = null;
-    final refreshTokenResult = await secureStorageHelper.removeData(
-      key: secureStorageHelper.refreshTokenEndPoint,
-    );
-    final loggedInResult = await cacheHelper.removeData(
+    final Either<Failure, Unit> sessionResult = await cacheHelper.saveData(
       key: cacheHelper.isLoggedIn,
+      value: false,
     );
+    if (sessionResult.isLeft() && cleanupFailure == null) {
+      cleanupFailure = sessionResult.swap().getOrElse(
+        () => throw StateError('Expected a session-marker cleanup failure'),
+      );
+    }
 
-    final cleanupFailure = refreshTokenResult.fold<Failure?>(
-      (failure) => failure,
-      (_) => loggedInResult.fold<Failure?>((failure) => failure, (_) => null),
+    final Either<Failure, Unit> rememberMeResult = await cacheHelper.saveData(
+      key: cacheHelper.wasRememberMe,
+      value: false,
     );
+    if (rememberMeResult.isLeft() && cleanupFailure == null) {
+      cleanupFailure = rememberMeResult.swap().getOrElse(
+        () => throw StateError('Expected a Remember Me cleanup failure'),
+      );
+    }
+
     if (cleanupFailure != null) {
       showToast(
         text: 'Could not clear the saved login: ${cleanupFailure.message}',

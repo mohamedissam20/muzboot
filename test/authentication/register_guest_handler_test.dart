@@ -27,7 +27,7 @@ void main() {
         .setMockMethodCallHandler(toastChannel, null);
   });
 
-  testWidgets('records the active session and reports guest readiness', (
+  testWidgets('clears the account session and reports guest readiness', (
     tester,
   ) async {
     await initializeScreenUtil(tester);
@@ -38,7 +38,7 @@ void main() {
 
     final bool isReady = await fixture.cubit.continueAsGuest();
 
-    expect(fixture.repository.calls, [(rememberMe: false, refreshToken: '')]);
+    expect(fixture.repository.guestSessionCalls, 1);
     expect(AppConstants.accessToken, isNull);
     expect(AppConstants.refreshToken, isNull);
     expect(isReady, isTrue);
@@ -51,9 +51,8 @@ void main() {
     await initializeScreenUtil(tester);
     final RegisterTestFixture fixture = RegisterTestFixture();
     addTearDown(fixture.close);
-    fixture.repository.persistCall =
-        ({required rememberMe, required refreshToken}) async =>
-            const Left(UnknownFailure(message: 'session cleanup failed'));
+    fixture.repository.persistGuestCall = () async =>
+        const Left(UnknownFailure(message: 'session persistence failed'));
 
     final bool isReady = await fixture.cubit.continueAsGuest();
 
@@ -69,8 +68,7 @@ void main() {
       final RegisterTestFixture fixture = RegisterTestFixture();
       final Completer<Either<Failure, Unit>> completer =
           Completer<Either<Failure, Unit>>();
-      fixture.repository.persistCall =
-          ({required rememberMe, required refreshToken}) => completer.future;
+      fixture.repository.persistGuestCall = () => completer.future;
 
       final Future<bool> continueAsGuest = fixture.cubit.continueAsGuest();
       await tester.pump();
@@ -94,13 +92,12 @@ void main() {
     addTearDown(fixture.close);
     final Completer<Either<Failure, Unit>> completer =
         Completer<Either<Failure, Unit>>();
-    fixture.repository.persistCall =
-        ({required rememberMe, required refreshToken}) => completer.future;
+    fixture.repository.persistGuestCall = () => completer.future;
 
     final Future<bool> first = fixture.cubit.continueAsGuest();
     final bool secondResult = await fixture.cubit.continueAsGuest();
 
-    expect(fixture.repository.calls, hasLength(1));
+    expect(fixture.repository.guestSessionCalls, 1);
     expect(secondResult, isFalse);
     completer.complete(const Right(unit));
     expect(await first, isTrue);

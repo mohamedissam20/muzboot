@@ -1,3 +1,4 @@
+import 'package:dartz/dartz.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -5,13 +6,16 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
 import 'package:shopping/user/core/components/toast.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
+import 'package:shopping/user/core/features/user_data/domain/entities/user_entity.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/authentication/authentication_design.dart';
 
 import '../controller/remind_me_cubit.dart';
 import '../controller/remind_me_states.dart';
+import '../controller/handlers/remind_me_handler.dart';
 
 class RemindMeScreen extends StatelessWidget {
   final UserDataEntity? userDataEntity;
@@ -20,7 +24,7 @@ class RemindMeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext navigationContext) {
-    final cubit = navigationContext.read<RemindMeCubit>();
+    final RemindMeCubit cubit = navigationContext.read<RemindMeCubit>();
 
     return BlocListener<RemindMeCubit, RemindMeStates>(
       listener: (context, state) {
@@ -55,12 +59,13 @@ class RemindMeScreen extends StatelessWidget {
                   );
                 }
 
-                final savedUser = cubit.navigationUserDataEntity?.userEntity;
-                final displayName = cubit.name?.trim().isNotEmpty == true
+                final UserEntity? savedUser =
+                    cubit.navigationUserDataEntity?.userEntity;
+                final String displayName = cubit.name?.trim().isNotEmpty == true
                     ? cubit.name!.trim()
                     : 'Saved account';
-                final email = savedUser?.email.trim();
-                final hasSavedAccount = savedUser != null;
+                final String? email = savedUser?.email.trim();
+                final bool hasSavedAccount = savedUser != null;
 
                 return AuthenticationPageContent(
                   child: Column(
@@ -88,14 +93,14 @@ class RemindMeScreen extends StatelessWidget {
                             ? Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  _SavedAccountCard(
+                                  SavedAccountCard(
                                     name: displayName,
                                     email: email?.isNotEmpty == true
                                         ? email!
                                         : null,
                                     imageUrl: cubit.image,
                                     onRemove: () =>
-                                        _confirmAndRemoveSavedAccount(
+                                        confirmAndRemoveSavedAccount(
                                           navigationContext,
                                           cubit,
                                         ),
@@ -103,9 +108,9 @@ class RemindMeScreen extends StatelessWidget {
                                   SizedBox(height: 20.h),
                                   SharedButton(
                                     text:
-                                        'Continue as ${_firstName(displayName)}',
+                                        'Continue as ${firstName(displayName)}',
                                     icon: Icons.arrow_forward_rounded,
-                                    func: () => _continueWithSavedAccount(
+                                    func: () => continueWithSavedAccount(
                                       context,
                                       navigationContext,
                                       cubit,
@@ -113,7 +118,7 @@ class RemindMeScreen extends StatelessWidget {
                                   ),
                                 ],
                               )
-                            : _SavedAccountUnavailable(
+                            : SavedAccountUnavailable(
                                 message:
                                     state.$2 ??
                                     'Unable to load your saved account.',
@@ -143,25 +148,23 @@ class RemindMeScreen extends StatelessWidget {
     );
   }
 
-  Future<void> _continueWithSavedAccount(
+  Future<void> continueWithSavedAccount(
     BuildContext context,
     BuildContext navigationContext,
     RemindMeCubit cubit,
   ) async {
     FocusScope.of(context).unfocus();
-    final saveSessionResult = await AppConstants.cacheHelper.saveData(
-      key: AppConstants.cacheHelper.isLoggedIn,
-      value: true,
-    );
+    final Either<Failure, Unit> saveSessionResult = await cubit
+        .activateSavedAccount();
     if (saveSessionResult.isLeft()) {
-      final failure = saveSessionResult.swap().getOrElse(
-        () => throw Exception(),
+      final Failure failure = saveSessionResult.swap().getOrElse(
+        () => throw StateError('Expected a saved-session failure'),
       );
       showToast(
-        text:
-            'Login succeeded, but this session could not be saved: ${failure.message}',
-        state: ToastStates.warning,
+        text: 'This saved account could not be opened: ${failure.message}',
+        state: ToastStates.error,
       );
+      return;
     }
     if (!navigationContext.mounted) return;
     navigationContext.go(
@@ -170,11 +173,11 @@ class RemindMeScreen extends StatelessWidget {
     );
   }
 
-  Future<void> _confirmAndRemoveSavedAccount(
+  Future<void> confirmAndRemoveSavedAccount(
     BuildContext context,
     RemindMeCubit cubit,
   ) async {
-    final confirmed = await showDialog<bool>(
+    final bool? confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         icon: Icon(
@@ -199,7 +202,7 @@ class RemindMeScreen extends StatelessWidget {
     );
     if (confirmed != true) return;
 
-    final result = await cubit.removeSavedAccount();
+    final RemoveSavedAccountResult result = await cubit.removeSavedAccount();
     if (!result.savedAccountRemoved) {
       showToast(
         text:
@@ -222,19 +225,20 @@ class RemindMeScreen extends StatelessWidget {
     context.go(Routes.registerScreen);
   }
 
-  static String _firstName(String displayName) {
-    final firstName = displayName.split(RegExp(r'\s+')).first;
+  static String firstName(String displayName) {
+    final String firstName = displayName.split(RegExp(r'\s+')).first;
     return firstName.isEmpty ? 'your account' : firstName;
   }
 }
 
-class _SavedAccountCard extends StatelessWidget {
+class SavedAccountCard extends StatelessWidget {
   final String name;
   final String? email;
   final String? imageUrl;
   final VoidCallback onRemove;
 
-  const _SavedAccountCard({
+  const SavedAccountCard({
+    super.key,
     required this.name,
     required this.email,
     required this.imageUrl,
@@ -243,7 +247,7 @@ class _SavedAccountCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final ColorScheme colors = Theme.of(context).colorScheme;
     return Container(
       padding: EdgeInsetsDirectional.fromSTEB(14.w, 12.h, 6.w, 12.h),
       decoration: BoxDecoration(
@@ -253,7 +257,7 @@ class _SavedAccountCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          _AccountAvatar(name: name, imageUrl: imageUrl),
+          AccountAvatar(name: name, imageUrl: imageUrl),
           SizedBox(width: 13.w),
           Expanded(
             child: Column(
@@ -316,22 +320,22 @@ class _SavedAccountCard extends StatelessWidget {
   }
 }
 
-class _AccountAvatar extends StatelessWidget {
+class AccountAvatar extends StatelessWidget {
   final String name;
   final String? imageUrl;
 
-  const _AccountAvatar({required this.name, required this.imageUrl});
+  const AccountAvatar({super.key, required this.name, required this.imageUrl});
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final initials = name
+    final ColorScheme colors = Theme.of(context).colorScheme;
+    final String initials = name
         .split(RegExp(r'\s+'))
         .where((part) => part.isNotEmpty)
         .take(2)
         .map((part) => part[0].toUpperCase())
         .join();
-    final fallback = CircleAvatar(
+    final CircleAvatar fallback = CircleAvatar(
       radius: 29.r,
       backgroundColor: colors.primaryContainer,
       child: Text(
@@ -357,18 +361,19 @@ class _AccountAvatar extends StatelessWidget {
   }
 }
 
-class _SavedAccountUnavailable extends StatelessWidget {
+class SavedAccountUnavailable extends StatelessWidget {
   final String message;
   final VoidCallback onRetry;
 
-  const _SavedAccountUnavailable({
+  const SavedAccountUnavailable({
+    super.key,
     required this.message,
     required this.onRetry,
   });
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final ColorScheme colors = Theme.of(context).colorScheme;
     return Column(
       children: [
         Container(

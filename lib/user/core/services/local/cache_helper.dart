@@ -15,15 +15,25 @@ class CacheHelper {
   final String onBoardingSkipKey = 'onBoardingSkip';
   final String isDarkKey = 'dark';
   final String isLoggedIn = 'isLoggedIn';
+  final String wasRememberMe = 'wasRememberMe';
 
   bool get hasLoggedInSession {
-    final result = getData(key: isLoggedIn);
-    return result.fold((_) => false, (value) => value == true);
+    final Either<Failure, dynamic> result = getData(key: isLoggedIn);
+    if (result.isLeft()) return false;
+    final dynamic isLoggedInValue = result.getOrElse(() => false);
+    return isLoggedInValue == true;
+  }
+
+  bool get wasRememberMeEnabled {
+    final Either<Failure, dynamic> result = getData(key: wasRememberMe);
+    if (result.isLeft()) return false;
+    final dynamic wasRememberMeValue = result.getOrElse(() => false);
+    return wasRememberMeValue == true;
   }
 
   Either<Failure, dynamic> getData({required String key}) {
     try {
-      final result = sharedPreferences.get(key);
+      final Object? result = sharedPreferences.get(key);
 
       if (result == null) {
         throw KeyNotFoundException(key);

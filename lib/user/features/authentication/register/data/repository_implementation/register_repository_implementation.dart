@@ -281,20 +281,6 @@ class RegisterRepositoryImplementation
     required bool rememberMe,
     required String refreshToken,
   }) async {
-    if (!rememberMe) {
-      final Either<Failure, Unit> refreshTokenRemovalResult =
-          await localDataSourceAbstraction.removeRefreshToken();
-
-      if (refreshTokenRemovalResult.isLeft()) {
-        final Failure failure = refreshTokenRemovalResult.swap().getOrElse(
-          () => throw StateError('Expected a refresh-token removal failure'),
-        );
-        return Left(failure);
-      }
-
-      return localDataSourceAbstraction.setSessionLoggedIn(isLoggedIn: true);
-    }
-
     final Either<Failure, Unit> refreshTokenResult =
         await localDataSourceAbstraction.saveRefreshToken(
           refreshToken: refreshToken,
@@ -303,6 +289,18 @@ class RegisterRepositoryImplementation
     if (refreshTokenResult.isLeft()) {
       final Failure failure = refreshTokenResult.swap().getOrElse(
         () => throw StateError('Expected a refresh-token storage failure'),
+      );
+      return Left(failure);
+    }
+
+    final Either<Failure, Unit> rememberMeResult =
+        await localDataSourceAbstraction.setWasRememberMe(
+          wasRememberMe: rememberMe,
+        );
+
+    if (rememberMeResult.isLeft()) {
+      final Failure failure = rememberMeResult.swap().getOrElse(
+        () => throw StateError('Expected a Remember Me preference failure'),
       );
       return Left(failure);
     }
@@ -318,5 +316,31 @@ class RegisterRepositoryImplementation
     }
 
     return const Right(unit);
+  }
+
+  @override
+  Future<Either<Failure, Unit>> persistGuestSession() async {
+    final Either<Failure, Unit> refreshTokenRemovalResult =
+        await localDataSourceAbstraction.removeRefreshToken();
+
+    if (refreshTokenRemovalResult.isLeft()) {
+      final Failure failure = refreshTokenRemovalResult.swap().getOrElse(
+        () =>
+            throw StateError('Expected a guest refresh-token removal failure'),
+      );
+      return Left(failure);
+    }
+
+    final Either<Failure, Unit> rememberMeResult =
+        await localDataSourceAbstraction.setWasRememberMe(wasRememberMe: false);
+
+    if (rememberMeResult.isLeft()) {
+      final Failure failure = rememberMeResult.swap().getOrElse(
+        () => throw StateError('Expected a guest Remember Me reset failure'),
+      );
+      return Left(failure);
+    }
+
+    return localDataSourceAbstraction.setSessionLoggedIn(isLoggedIn: false);
   }
 }

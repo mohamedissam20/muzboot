@@ -32,3 +32,27 @@ tokens. Storage uploads, listing, and deletion require narrowly scoped
 user-folder policies; do not grant broad anonymous delete access to make the
 client calls succeed. Without this project setup, the authenticated Storage
 requests intentionally fail closed.
+
+## Account session behavior
+
+- Every successful account login stores its Firebase refresh token, whether or
+  not the user selected Remember Me. The token restores the authenticated
+  account after the app process closes; it does not represent the Remember Me
+  choice.
+- `isLoggedIn` records whether an authenticated account session is active;
+  guest browsing leaves it false. `wasRememberMe` records the choice from the
+  last successful account login.
+- On startup, an active session refreshes its token and loads the account before
+  opening Home. A logged-out session with `wasRememberMe == true` refreshes the
+  stored token and opens the Remember Me screen. A logged-out session with
+  `wasRememberMe == false` opens Register.
+- Logging out always sets `isLoggedIn` to false. If Remember Me was selected,
+  the refresh token remains on the device and the app opens Remember Me. If it
+  was not selected, the token is removed and the app opens Register.
+- Continuing as a guest removes any old account refresh token and does not
+  create one. The guest remains unauthenticated in the current app run and
+  returns to Register after a process restart.
+- These writes span secure storage and local preferences, so the client cannot
+  make them one atomic transaction. Each write is performed sequentially and a
+  failure is returned to the caller; server-backed session coordination can
+  replace this client workflow later.

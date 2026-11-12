@@ -98,7 +98,7 @@ class AppCubit extends Cubit<AppStates> {
 
   void clearAppData() => updateUserDataHandler.clearAppData();
 
-  Future<void> logout() => logoutHandler.logout();
+  Future<String?> logout() => logoutHandler.logout();
 
   Future<void> setPresenceUserId(String? userId) =>
       userPresenceHandler.setUserId(userId);
