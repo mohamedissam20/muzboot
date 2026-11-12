@@ -1,11 +1,12 @@
 import 'dart:async';
 
+import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
-import 'package:shopping/user/features/authentication/register/domain/entities/remember_me_persistence_entity.dart';
 
 import 'register_test_fixture.dart';
 
@@ -26,20 +27,18 @@ void main() {
         .setMockMethodCallHandler(toastChannel, null);
   });
 
-  testWidgets('clears the signed-in session and reports guest readiness', (
+  testWidgets('records the active session and reports guest readiness', (
     tester,
   ) async {
     await initializeScreenUtil(tester);
-    final fixture = RegisterTestFixture();
+    final RegisterTestFixture fixture = RegisterTestFixture();
     addTearDown(fixture.close);
     AppConstants.accessToken = 'old-access-token';
     AppConstants.refreshToken = 'old-refresh-token';
 
     final bool isReady = await fixture.cubit.continueAsGuest();
 
-    expect(fixture.rememberMeRepository.calls, [
-      (rememberMe: false, refreshToken: ''),
-    ]);
+    expect(fixture.repository.calls, [(rememberMe: false, refreshToken: '')]);
     expect(AppConstants.accessToken, isNull);
     expect(AppConstants.refreshToken, isNull);
     expect(isReady, isTrue);
@@ -50,15 +49,11 @@ void main() {
     tester,
   ) async {
     await initializeScreenUtil(tester);
-    final fixture = RegisterTestFixture();
+    final RegisterTestFixture fixture = RegisterTestFixture();
     addTearDown(fixture.close);
-    fixture.rememberMeRepository.persistCall =
+    fixture.repository.persistCall =
         ({required rememberMe, required refreshToken}) async =>
-            RememberMePersistenceEntity(
-              refreshTokenStored: false,
-              sessionFlagStored: false,
-              failures: const [],
-            );
+            const Left(UnknownFailure(message: 'session cleanup failed'));
 
     final bool isReady = await fixture.cubit.continueAsGuest();
 
@@ -71,22 +66,17 @@ void main() {
     'stops after the screen closes while clearing guest persistence',
     (tester) async {
       await initializeScreenUtil(tester);
-      final fixture = RegisterTestFixture();
-      final completer = Completer<RememberMePersistenceEntity>();
-      fixture.rememberMeRepository.persistCall =
+      final RegisterTestFixture fixture = RegisterTestFixture();
+      final Completer<Either<Failure, Unit>> completer =
+          Completer<Either<Failure, Unit>>();
+      fixture.repository.persistCall =
           ({required rememberMe, required refreshToken}) => completer.future;
 
-      final continueAsGuest = fixture.cubit.continueAsGuest();
+      final Future<bool> continueAsGuest = fixture.cubit.continueAsGuest();
       await tester.pump();
-      final close = fixture.cubit.close();
+      final Future<void> close = fixture.cubit.close();
       await tester.pump();
-      completer.complete(
-        RememberMePersistenceEntity(
-          refreshTokenStored: false,
-          sessionFlagStored: true,
-          failures: const [],
-        ),
-      );
+      completer.complete(const Right(unit));
       final bool isReady = await continueAsGuest;
       await tester.runAsync(() => Future<void>.delayed(Duration.zero));
       await close;
@@ -100,24 +90,19 @@ void main() {
     tester,
   ) async {
     await initializeScreenUtil(tester);
-    final fixture = RegisterTestFixture();
+    final RegisterTestFixture fixture = RegisterTestFixture();
     addTearDown(fixture.close);
-    final completer = Completer<RememberMePersistenceEntity>();
-    fixture.rememberMeRepository.persistCall =
+    final Completer<Either<Failure, Unit>> completer =
+        Completer<Either<Failure, Unit>>();
+    fixture.repository.persistCall =
         ({required rememberMe, required refreshToken}) => completer.future;
 
-    final first = fixture.cubit.continueAsGuest();
+    final Future<bool> first = fixture.cubit.continueAsGuest();
     final bool secondResult = await fixture.cubit.continueAsGuest();
 
-    expect(fixture.rememberMeRepository.calls, hasLength(1));
+    expect(fixture.repository.calls, hasLength(1));
     expect(secondResult, isFalse);
-    completer.complete(
-      RememberMePersistenceEntity(
-        refreshTokenStored: false,
-        sessionFlagStored: true,
-        failures: const [],
-      ),
-    );
+    completer.complete(const Right(unit));
     expect(await first, isTrue);
     expect(fixture.cubit.state.startLoading, isFalse);
   });

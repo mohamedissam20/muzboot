@@ -3,19 +3,22 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
+import 'package:shopping/user/features/authentication/register/data/data_source/local/local_data_source_abstraction.dart';
 import 'package:shopping/user/features/authentication/register/data/data_source/remote/remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/authentication/register/data/models/login_or_sign_up_result_model.dart';
-import 'package:shopping/user/features/authentication/register/domain/repository_abstraction/login_with_email_and_password_repo_abstraction.dart';
 import 'package:shopping/user/features/authentication/register/domain/entities/login_or_sign_up_result_entity.dart';
+import 'package:shopping/user/features/authentication/register/domain/repository_abstraction/register_repository_abstraction.dart';
 
-class LoginWithEmailAndPasswordRepoImplementation
-    implements LoginWithEmailAndPasswordRepoAbstraction {
+class RegisterRepositoryImplementation
+    implements RegisterRepositoryAbstraction {
   static const int storageListingLimit = 100;
 
   final RemoteDataSourceAbstraction remoteDataSourceAbstraction;
+  final LocalDataSourceAbstraction localDataSourceAbstraction;
 
-  LoginWithEmailAndPasswordRepoImplementation({
+  RegisterRepositoryImplementation({
     required this.remoteDataSourceAbstraction,
+    required this.localDataSourceAbstraction,
   });
 
   @override
@@ -30,10 +33,8 @@ class LoginWithEmailAndPasswordRepoImplementation
       "returnSecureToken": true,
     };
 
-    final result = await remoteDataSourceAbstraction.loginWithEmailAndPassword(
-      data: data,
-      cancelToken: cancelToken,
-    );
+    final Either<Failure, Response> result = await remoteDataSourceAbstraction
+        .loginWithEmailAndPassword(data: data, cancelToken: cancelToken);
 
     if (result.isLeft()) {
       return Left(
@@ -83,13 +84,13 @@ class LoginWithEmailAndPasswordRepoImplementation
       );
     }
 
-    final files = <String>[];
-    final folders = <String>{};
-    final listedNames = <String>{};
-    var offset = 0;
+    final List<String> files = <String>[];
+    final Set<String> folders = <String>{};
+    final Set<String> listedNames = <String>{};
+    int offset = 0;
     while (true) {
-      final listingResult = await remoteDataSourceAbstraction
-          .listImageFolderContents(
+      final Either<Failure, Response> listingResult =
+          await remoteDataSourceAbstraction.listImageFolderContents(
             folderPath: folderPath,
             limit: storageListingLimit,
             offset: offset,
@@ -117,7 +118,7 @@ class LoginWithEmailAndPasswordRepoImplementation
           ),
         );
       }
-      for (final item in data) {
+      for (final Object? item in data) {
         if (item is! Map || item['name'] is! String) {
           return Left(
             InvalidResponseFailure(
@@ -164,12 +165,13 @@ class LoginWithEmailAndPasswordRepoImplementation
     }
 
     for (final String folder in folders) {
-      final nestedFolderResult = await listImageFiles(
-        folderPath: '$folderPath/$folder',
-        accessToken: accessToken,
-        cancelToken: cancelToken,
-        visitedFolders: visitedFolders,
-      );
+      final Either<Failure, List<String>> nestedFolderResult =
+          await listImageFiles(
+            folderPath: '$folderPath/$folder',
+            accessToken: accessToken,
+            cancelToken: cancelToken,
+            visitedFolders: visitedFolders,
+          );
       if (nestedFolderResult.isLeft()) {
         return Left(
           nestedFolderResult.swap().getOrElse(
@@ -188,7 +190,7 @@ class LoginWithEmailAndPasswordRepoImplementation
     required String accessToken,
     required CancelToken cancelToken,
   }) async {
-    final listingResult = await listImageFiles(
+    final Either<Failure, List<String>> listingResult = await listImageFiles(
       folderPath: folderPath,
       accessToken: accessToken,
       cancelToken: cancelToken,
@@ -205,11 +207,12 @@ class LoginWithEmailAndPasswordRepoImplementation
     for (final String imagePath in listingResult.getOrElse(
       () => const <String>[],
     )) {
-      final result = await remoteDataSourceAbstraction.deleteImage(
-        fullPath: imagePath,
-        accessToken: accessToken,
-        cancelToken: cancelToken,
-      );
+      final Either<Failure, Response> result = await remoteDataSourceAbstraction
+          .deleteImage(
+            fullPath: imagePath,
+            accessToken: accessToken,
+            cancelToken: cancelToken,
+          );
       if (result.isLeft()) {
         final Failure failure = result.swap().getOrElse(
           () => throw StateError('Expected an image deletion failure'),
@@ -259,7 +262,7 @@ class LoginWithEmailAndPasswordRepoImplementation
       );
     }
 
-    final imageCleanupResult = await deleteImageFolder(
+    final Either<Failure, Unit> imageCleanupResult = await deleteImageFolder(
       folderPath:
           '${ServerEndPoints.userImageEndPoint}/$userId/${ServerEndPoints.userImageFolder}',
       accessToken: accessToken,
@@ -271,5 +274,49 @@ class LoginWithEmailAndPasswordRepoImplementation
       accessToken: accessToken,
       cancelToken: cancelToken,
     );
+  }
+
+  @override
+  Future<Either<Failure, Unit>> persistPreference({
+    required bool rememberMe,
+    required String refreshToken,
+  }) async {
+    if (!rememberMe) {
+      final Either<Failure, Unit> refreshTokenRemovalResult =
+          await localDataSourceAbstraction.removeRefreshToken();
+
+      if (refreshTokenRemovalResult.isLeft()) {
+        final Failure failure = refreshTokenRemovalResult.swap().getOrElse(
+          () => throw StateError('Expected a refresh-token removal failure'),
+        );
+        return Left(failure);
+      }
+
+      return localDataSourceAbstraction.setSessionLoggedIn(isLoggedIn: true);
+    }
+
+    final Either<Failure, Unit> refreshTokenResult =
+        await localDataSourceAbstraction.saveRefreshToken(
+          refreshToken: refreshToken,
+        );
+
+    if (refreshTokenResult.isLeft()) {
+      final Failure failure = refreshTokenResult.swap().getOrElse(
+        () => throw StateError('Expected a refresh-token storage failure'),
+      );
+      return Left(failure);
+    }
+
+    final Either<Failure, Unit> sessionMarkerResult =
+        await localDataSourceAbstraction.setSessionLoggedIn(isLoggedIn: true);
+
+    if (sessionMarkerResult.isLeft()) {
+      final Failure failure = sessionMarkerResult.swap().getOrElse(
+        () => throw StateError('Expected a session-marker storage failure'),
+      );
+      return Left(failure);
+    }
+
+    return const Right(unit);
   }
 }

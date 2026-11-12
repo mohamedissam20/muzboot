@@ -18,7 +18,7 @@ class RegisterScreen extends StatelessWidget {
   @override
   Widget build(BuildContext navigationContext) {
     final bool isGuestMode = guestMode == true;
-    final colors = Theme.of(navigationContext).colorScheme;
+    final ColorScheme colors = Theme.of(navigationContext).colorScheme;
 
     return BlocListener<RegisterCubit, RegisterStates>(
       listener: (buildContext, RegisterStates state) {
@@ -86,7 +86,7 @@ class RegisterScreen extends StatelessWidget {
               BlocSelector<RegisterCubit, RegisterStates, int>(
                 selector: (state) => state.selectedIndex,
                 builder: (context, selectedIndex) {
-                  final isLogin = selectedIndex == 0;
+                  final bool isLogin = selectedIndex == 0;
                   return AnimatedSwitcher(
                     duration: const Duration(milliseconds: 280),
                     switchInCurve: Curves.easeOutCubic,

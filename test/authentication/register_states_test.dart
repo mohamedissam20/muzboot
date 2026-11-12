@@ -28,7 +28,7 @@ void main() {
       likes: [],
     );
 
-    final navigationState = NavigateToHomeScreen(
+    final NavigateToHomeScreen navigationState = NavigateToHomeScreen(
       previousState: previousState,
       userDataEntity: userData,
     );

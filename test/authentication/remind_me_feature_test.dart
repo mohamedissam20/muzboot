@@ -21,132 +21,144 @@ import 'package:shopping/user/core/features/user_data/domain/use_cases/get_user_
 import 'package:shopping/user/core/services/local/cache_helper.dart';
 import 'package:shopping/user/core/services/local/secure_storage_helper.dart';
 import 'package:shopping/user/features/authentication/register/data/data_source/local/local_data_source_implementation.dart';
-import 'package:shopping/user/features/authentication/register/domain/entities/remember_me_persistence_entity.dart';
+import 'package:shopping/user/features/authentication/register/data/data_source/remote/remote_data_source_abstraction.dart';
+import 'package:shopping/user/features/authentication/register/data/repository_implementation/register_repository_implementation.dart';
 import 'package:shopping/user/features/authentication/remind_me/controller/remind_me_cubit.dart';
 import 'package:shopping/user/features/authentication/remind_me/controller/remind_me_states.dart';
+import 'package:shopping/user/features/authentication/remind_me/controller/handlers/remind_me_handler.dart';
 import 'package:shopping/user/features/authentication/remind_me/screen/remind_me_screen.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  Future<RememberMePersistenceEntity> persistRememberMePreference({
+  Future<Either<Failure, Unit>> persistRememberMePreference({
     required bool rememberMe,
     required String refreshToken,
     required SecureStorageHelper secureStorageHelper,
     required CacheHelper cacheHelper,
   }) {
-      return LocalDataSourceImplementation(
-      secureStorageHelper: secureStorageHelper,
-      cacheHelper: cacheHelper,
-    ).persistPreference(rememberMe: rememberMe, refreshToken: refreshToken);
+    final LocalDataSourceImplementation localDataSource =
+        LocalDataSourceImplementation(
+          secureStorageHelper: secureStorageHelper,
+          cacheHelper: cacheHelper,
+        );
+    final RegisterRepositoryImplementation repository =
+        RegisterRepositoryImplementation(
+          remoteDataSourceAbstraction: UnusedRegisterRemoteDataSource(),
+          localDataSourceAbstraction: localDataSource,
+        );
+    return repository.persistPreference(
+      rememberMe: rememberMe,
+      refreshToken: refreshToken,
+    );
   }
 
   group('Remember-me persistence', () {
     test(
-      'stores the refresh token and auto-login marker when enabled',
+      'stores the refresh token and active-session marker when enabled',
       () async {
-        final secureStorage = _FakeSecureStorage();
-        final cache = await _FakeCacheHelper.create();
+        final FakeSecureStorage secureStorage = FakeSecureStorage();
+        final FakeCacheHelper cache = await FakeCacheHelper.create();
 
-        final result = await persistRememberMePreference(
+        final Either<Failure, Unit> result = await persistRememberMePreference(
           rememberMe: true,
           refreshToken: 'new-refresh-token',
           secureStorageHelper: secureStorage,
           cacheHelper: cache,
         );
 
-        expect(result.automaticLoginEnabled, isTrue);
-        expect(result.failures, isEmpty);
+        expect(result.isRight(), isTrue);
         expect(secureStorage.values['refresh_token'], 'new-refresh-token');
         expect(cache.values['isLoggedIn'], isTrue);
       },
     );
 
     test(
-      'does not auto-login with an old token when unchecking fails',
+      'removes the saved token and records the active session when remember-me is off',
       () async {
-        final secureStorage = _FakeSecureStorage()
-          ..values['refresh_token'] = 'old-account-token'
-          ..removeFailure = const UnknownFailure(
-            message: 'secure delete failed',
-          );
-        final cache = await _FakeCacheHelper.create();
+        final FakeSecureStorage secureStorage = FakeSecureStorage()
+          ..values['refresh_token'] = 'old-account-token';
+        final FakeCacheHelper cache = await FakeCacheHelper.create();
 
-        final result = await persistRememberMePreference(
+        final Either<Failure, Unit> result = await persistRememberMePreference(
           rememberMe: false,
           refreshToken: 'new-account-token',
           secureStorageHelper: secureStorage,
           cacheHelper: cache,
         );
 
-        expect(result.automaticLoginEnabled, isFalse);
-        expect(result.failures, hasLength(1));
-        expect(cache.values['isLoggedIn'], isFalse);
-        expect(secureStorage.values['refresh_token'], 'old-account-token');
+        expect(result.isRight(), isTrue);
+        expect(secureStorage.values, isEmpty);
+        expect(cache.values['isLoggedIn'], isTrue);
       },
     );
 
     test(
-      'removes the old token and disables automatic login when unchecked',
+      'rejects remember-me when saving the token fails without deleting old data',
       () async {
-        final secureStorage = _FakeSecureStorage()
-          ..values['refresh_token'] = 'old-account-token';
-        final cache = await _FakeCacheHelper.create();
+        final FakeSecureStorage secureStorage = FakeSecureStorage()
+          ..values['refresh_token'] = 'old-account-token'
+          ..saveFailure = const UnknownFailure(message: 'secure write failed');
+        final FakeCacheHelper cache = await FakeCacheHelper.create();
 
-        final result = await persistRememberMePreference(
-          rememberMe: false,
+        final Either<Failure, Unit> result = await persistRememberMePreference(
+          rememberMe: true,
           refreshToken: 'new-account-token',
           secureStorageHelper: secureStorage,
           cacheHelper: cache,
         );
 
-        expect(result.automaticLoginEnabled, isFalse);
-        expect(result.failures, isEmpty);
+        expect(result.isLeft(), isTrue);
         expect(secureStorage.values, isEmpty);
-        expect(cache.values['isLoggedIn'], isFalse);
+        expect(cache.values, isEmpty);
       },
     );
 
-    test('clears a previous token if saving the new one fails', () async {
-      final secureStorage = _FakeSecureStorage()
-        ..values['refresh_token'] = 'old-account-token'
-        ..saveFailure = const UnknownFailure(message: 'secure write failed');
-      final cache = await _FakeCacheHelper.create();
+    test(
+      'rejects remember-me when saving the active-session marker fails',
+      () async {
+        final FakeSecureStorage secureStorage = FakeSecureStorage();
+        final FakeCacheHelper cache = await FakeCacheHelper.create();
+        cache.saveFailure = const UnknownFailure(message: 'cache write failed');
 
-      final result = await persistRememberMePreference(
-        rememberMe: true,
-        refreshToken: 'new-account-token',
-        secureStorageHelper: secureStorage,
-        cacheHelper: cache,
-      );
+        final Either<Failure, Unit> result = await persistRememberMePreference(
+          rememberMe: true,
+          refreshToken: 'new-refresh-token',
+          secureStorageHelper: secureStorage,
+          cacheHelper: cache,
+        );
 
-      expect(result.automaticLoginEnabled, isFalse);
-      expect(result.failures, hasLength(1));
-      expect(secureStorage.values, isEmpty);
-      expect(cache.values['isLoggedIn'], isFalse);
-    });
+        expect(result.isLeft(), isTrue);
+        expect(secureStorage.values['refresh_token'], 'new-refresh-token');
+        expect(cache.values, isEmpty);
+      },
+    );
 
-    test('reports failure to persist the auto-login marker', () async {
-      final secureStorage = _FakeSecureStorage();
-      final cache = await _FakeCacheHelper.create();
-      cache.saveFailure = const UnknownFailure(message: 'cache write failed');
+    test(
+      'rejects remember-me off when writing the active-session marker fails',
+      () async {
+        final FakeSecureStorage secureStorage = FakeSecureStorage()
+          ..values['refresh_token'] = 'old-account-token';
+        final FakeCacheHelper cache = await FakeCacheHelper.create();
+        cache.saveFailure = const UnknownFailure(message: 'cache write failed');
 
-      final result = await persistRememberMePreference(
-        rememberMe: true,
-        refreshToken: 'new-refresh-token',
-        secureStorageHelper: secureStorage,
-        cacheHelper: cache,
-      );
+        final Either<Failure, Unit> result = await persistRememberMePreference(
+          rememberMe: false,
+          refreshToken: 'unused-refresh-token',
+          secureStorageHelper: secureStorage,
+          cacheHelper: cache,
+        );
 
-      expect(result.automaticLoginEnabled, isFalse);
-      expect(result.failures, hasLength(1));
-      expect(secureStorage.values['refresh_token'], 'new-refresh-token');
-    });
+        expect(result.isLeft(), isTrue);
+        expect(secureStorage.values['refresh_token'], 'old-account-token');
+        expect(cache.values, isEmpty);
+      },
+    );
   });
 
   group('RemindMe recoverable failures', () {
     test('a missing saved token routes back to registration', () async {
-      final storage = _FakeSecureStorage()
+      final FakeSecureStorage storage = FakeSecureStorage()
         ..readResult = Left(
           const CacheKeyNotFoundFailure(
             key: 'refresh_token',
@@ -154,8 +166,8 @@ void main() {
             stackTrace: null,
           ),
         );
-      final cache = await _FakeCacheHelper.create();
-      final cubit = _createCubit(
+      final FakeCacheHelper cache = await FakeCacheHelper.create();
+      final RemindMeCubit cubit = createCubit(
         secureStorage: storage,
         cache: cache,
         refreshResult: Left(const UnknownFailure()),
@@ -172,11 +184,11 @@ void main() {
     test(
       'an invalid refresh token clears the saved session and routes to login',
       () async {
-        final storage = _FakeSecureStorage()
+        final FakeSecureStorage storage = FakeSecureStorage()
           ..values['refresh_token'] = 'revoked-token';
-        final cache = await _FakeCacheHelper.create();
+        final FakeCacheHelper cache = await FakeCacheHelper.create();
         cache.values['isLoggedIn'] = true;
-        final cubit = _createCubit(
+        final RemindMeCubit cubit = createCubit(
           secureStorage: storage,
           cache: cache,
           refreshResult: const Left(
@@ -196,11 +208,11 @@ void main() {
     );
 
     test('loads the saved user and persists a rotated token', () async {
-      final storage = _FakeSecureStorage()
+      final FakeSecureStorage storage = FakeSecureStorage()
         ..values['refresh_token'] = 'old-refresh-token';
-      final cache = await _FakeCacheHelper.create();
-      final userDataRepository = _FakeUserDataRepository(
-        userResult: Right(_user()),
+      final FakeCacheHelper cache = await FakeCacheHelper.create();
+      final FakeUserDataRepository userDataRepository = FakeUserDataRepository(
+        userResult: Right(createUser()),
         likesResult: const Right([
           ProductAddressHeadersEntity(
             productPartition: 'partition',
@@ -210,9 +222,9 @@ void main() {
           ),
         ]),
       );
-      final cubit = RemindMeCubit(
+      final RemindMeCubit cubit = RemindMeCubit(
         refreshTokenUseCase: RefreshTokenUseCase(
-          repoAbstraction: _FakeRefreshRepository(
+          repoAbstraction: FakeRefreshRepository(
             const Right(
               RefreshTokenResultEntity(
                 accessToken: 'access-token',
@@ -242,12 +254,12 @@ void main() {
     });
 
     test('shows a storage error as a retryable, non-loading state', () async {
-      final storage = _FakeSecureStorage()
+      final FakeSecureStorage storage = FakeSecureStorage()
         ..readResult = Left(
           const UnknownFailure(message: 'storage unavailable'),
         );
-      final cache = await _FakeCacheHelper.create();
-      final cubit = _createCubit(
+      final FakeCacheHelper cache = await FakeCacheHelper.create();
+      final RemindMeCubit cubit = createCubit(
         secureStorage: storage,
         cache: cache,
         refreshResult: Left(const UnknownFailure()),
@@ -256,7 +268,7 @@ void main() {
       await cubit.getUserData(userData: null);
 
       expect(cubit.state, isA<FailureState>());
-      final state = cubit.state as FailureState;
+      final FailureState state = cubit.state as FailureState;
       expect(state.startLoading, isFalse);
       expect(state.failure.message, 'storage unavailable');
       expect(state.shouldGoToLogin, isFalse);
@@ -266,19 +278,19 @@ void main() {
     testWidgets('renders the error and a working retry control', (
       tester,
     ) async {
-      final storage = _FakeSecureStorage()
+      final FakeSecureStorage storage = FakeSecureStorage()
         ..readResult = Left(
           const UnknownFailure(message: 'storage unavailable'),
         );
-      final cache = await _FakeCacheHelper.create();
-      final cubit = _createCubit(
+      final FakeCacheHelper cache = await FakeCacheHelper.create();
+      final RemindMeCubit cubit = createCubit(
         secureStorage: storage,
         cache: cache,
         refreshResult: Left(const UnknownFailure()),
       );
 
       await cubit.getUserData(userData: null);
-      await tester.pumpWidget(_remindMeScreen(cubit));
+      await tester.pumpWidget(remindMeScreen(cubit));
       await tester.pump();
 
       expect(find.text('storage unavailable'), findsOneWidget);
@@ -294,18 +306,18 @@ void main() {
     });
 
     test('preserves the saved account if token deletion fails', () async {
-      final storage = _FakeSecureStorage()
+      final FakeSecureStorage storage = FakeSecureStorage()
         ..values['refresh_token'] = 'saved-token'
         ..removeFailure = const UnknownFailure(message: 'secure delete failed');
-      final cache = await _FakeCacheHelper.create();
+      final FakeCacheHelper cache = await FakeCacheHelper.create();
       cache.values['isLoggedIn'] = true;
-      final cubit = _createCubit(
+      final RemindMeCubit cubit = createCubit(
         secureStorage: storage,
         cache: cache,
         refreshResult: Left(const UnknownFailure()),
       );
 
-      final result = await cubit.removeSavedAccount();
+      final RemoveSavedAccountResult result = await cubit.removeSavedAccount();
 
       expect(result.savedAccountRemoved, isFalse);
       expect(result.sessionCleanupFailure, isNull);
@@ -315,19 +327,19 @@ void main() {
     });
 
     test('reports cache cleanup failure after deleting the token', () async {
-      final storage = _FakeSecureStorage()
+      final FakeSecureStorage storage = FakeSecureStorage()
         ..values['refresh_token'] = 'saved-token';
-      final cache = await _FakeCacheHelper.create();
+      final FakeCacheHelper cache = await FakeCacheHelper.create();
       cache.removeFailure = const UnknownFailure(
         message: 'cache delete failed',
       );
-      final cubit = _createCubit(
+      final RemindMeCubit cubit = createCubit(
         secureStorage: storage,
         cache: cache,
         refreshResult: Left(const UnknownFailure()),
       );
 
-      final result = await cubit.removeSavedAccount();
+      final RemoveSavedAccountResult result = await cubit.removeSavedAccount();
 
       expect(result.savedAccountRemoved, isTrue);
       expect(result.sessionCleanupFailure?.message, 'cache delete failed');
@@ -338,10 +350,10 @@ void main() {
     test(
       'keeps the saved account available after a refresh network error',
       () async {
-        final storage = _FakeSecureStorage()
+        final FakeSecureStorage storage = FakeSecureStorage()
           ..values['refresh_token'] = 'refresh-token';
-        final cache = await _FakeCacheHelper.create();
-        final cubit = _createCubit(
+        final FakeCacheHelper cache = await FakeCacheHelper.create();
+        final RemindMeCubit cubit = createCubit(
           secureStorage: storage,
           cache: cache,
           refreshResult: Left(
@@ -352,7 +364,7 @@ void main() {
         await cubit.getUserData(userData: null);
 
         expect(cubit.state, isA<FailureState>());
-        final state = cubit.state as FailureState;
+        final FailureState state = cubit.state as FailureState;
         expect(state.startLoading, isFalse);
         expect(state.failure.message, 'network unavailable');
         expect(state.shouldGoToLogin, isFalse);
@@ -363,7 +375,7 @@ void main() {
   });
 }
 
-Widget _remindMeScreen(RemindMeCubit cubit) => ScreenUtilInit(
+Widget remindMeScreen(RemindMeCubit cubit) => ScreenUtilInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
     home: BlocProvider.value(
@@ -373,26 +385,24 @@ Widget _remindMeScreen(RemindMeCubit cubit) => ScreenUtilInit(
   ),
 );
 
-RemindMeCubit _createCubit({
-  required _FakeSecureStorage secureStorage,
-  required _FakeCacheHelper cache,
+RemindMeCubit createCubit({
+  required FakeSecureStorage secureStorage,
+  required FakeCacheHelper cache,
   required Either<Failure, RefreshTokenResultEntity> refreshResult,
 }) {
   return RemindMeCubit(
     refreshTokenUseCase: RefreshTokenUseCase(
-      repoAbstraction: _FakeRefreshRepository(refreshResult),
+      repoAbstraction: FakeRefreshRepository(refreshResult),
     ),
-    getUserUseCase: GetUserUseCase(repoAbstraction: _FakeUserDataRepository()),
-    getLikesUseCase: GetLikesUseCase(
-      repoAbstraction: _FakeUserDataRepository(),
-    ),
+    getUserUseCase: GetUserUseCase(repoAbstraction: FakeUserDataRepository()),
+    getLikesUseCase: GetLikesUseCase(repoAbstraction: FakeUserDataRepository()),
     secureStorageHelper: secureStorage,
     cacheHelper: cache,
   );
 }
 
-class _FakeSecureStorage extends SecureStorageHelper {
-  _FakeSecureStorage() : super(flutterSecureStorage: FlutterSecureStorage());
+class FakeSecureStorage extends SecureStorageHelper {
+  FakeSecureStorage() : super(flutterSecureStorage: FlutterSecureStorage());
 
   final Map<String, String> values = {};
   Either<Failure, String> readResult = const Left(
@@ -414,14 +424,14 @@ class _FakeSecureStorage extends SecureStorageHelper {
     required String key,
     required dynamic value,
   }) async {
-    if (saveFailure case final failure?) return Left(failure);
+    if (saveFailure case final Failure failure?) return Left(failure);
     values[key] = value.toString();
     return const Right(unit);
   }
 
   @override
   Future<Either<Failure, Unit>> removeData({required String key}) async {
-    if (removeFailure case final failure?) return Left(failure);
+    if (removeFailure case final Failure failure?) return Left(failure);
     values.remove(key);
     return const Right(unit);
   }
@@ -431,12 +441,12 @@ class _FakeSecureStorage extends SecureStorageHelper {
       Right(values.containsKey(key));
 }
 
-class _FakeCacheHelper extends CacheHelper {
-  _FakeCacheHelper({required super.sharedPreferences});
+class FakeCacheHelper extends CacheHelper {
+  FakeCacheHelper({required super.sharedPreferences});
 
-  static Future<_FakeCacheHelper> create() async {
+  static Future<FakeCacheHelper> create() async {
     SharedPreferences.setMockInitialValues({});
-    return _FakeCacheHelper(
+    return FakeCacheHelper(
       sharedPreferences: await SharedPreferences.getInstance(),
     );
   }
@@ -463,8 +473,8 @@ class _FakeCacheHelper extends CacheHelper {
   }
 }
 
-class _FakeRefreshRepository implements RefreshTokenDataRepositoryAbstraction {
-  const _FakeRefreshRepository(this.result);
+class FakeRefreshRepository implements RefreshTokenDataRepositoryAbstraction {
+  const FakeRefreshRepository(this.result);
 
   final Either<Failure, RefreshTokenResultEntity> result;
 
@@ -475,11 +485,11 @@ class _FakeRefreshRepository implements RefreshTokenDataRepositoryAbstraction {
   }) async => result;
 }
 
-class _FakeUserDataRepository implements GetUserDataRepositoryAbstraction {
+class FakeUserDataRepository implements GetUserDataRepositoryAbstraction {
   final Either<Failure, UserEntity>? userResult;
   final Either<Failure, List<ProductAddressHeadersEntity>>? likesResult;
 
-  const _FakeUserDataRepository({this.userResult, this.likesResult});
+  const FakeUserDataRepository({this.userResult, this.likesResult});
 
   @override
   Future<Either<Failure, List<ProductAddressHeadersEntity>>> getLikes({
@@ -499,7 +509,7 @@ class _FakeUserDataRepository implements GetUserDataRepositoryAbstraction {
       userResult ?? (throw UnimplementedError('getUser should not be called'));
 }
 
-UserEntity _user() => const UserEntity(
+UserEntity createUser() => const UserEntity(
   firstname: 'Ada',
   lastname: 'Lovelace',
   phone: '+201000000000',
@@ -513,3 +523,8 @@ UserEntity _user() => const UserEntity(
   countryKey: 'EG',
   countryCode: '+20',
 );
+
+class UnusedRegisterRemoteDataSource implements RemoteDataSourceAbstraction {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}

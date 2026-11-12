@@ -1,8 +1,12 @@
-import 'package:shopping/user/features/authentication/register/domain/entities/remember_me_persistence_entity.dart';
+import 'package:dartz/dartz.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 
 abstract class LocalDataSourceAbstraction {
-  Future<RememberMePersistenceEntity> persistPreference({
-    required bool rememberMe,
+  Future<Either<Failure, Unit>> removeRefreshToken();
+
+  Future<Either<Failure, Unit>> saveRefreshToken({
     required String refreshToken,
   });
+
+  Future<Either<Failure, Unit>> setSessionLoggedIn({required bool isLoggedIn});
 }

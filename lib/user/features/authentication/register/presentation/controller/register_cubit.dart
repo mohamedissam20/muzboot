@@ -73,7 +73,7 @@ class RegisterCubit extends Cubit<RegisterStates> {
   @override
   Future<void> close() async {
     loginHandler.dispose();
-    final closeFuture = super.close();
+    final Future<void> closeFuture = super.close();
     await emailStateSubscription?.cancel();
     emailStateSubscription = null;
     await emailFormFieldCubit.close();

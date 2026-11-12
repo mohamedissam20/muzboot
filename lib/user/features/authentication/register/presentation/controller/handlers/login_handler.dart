@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/failure_mapper.dart';
@@ -42,8 +43,10 @@ class LoginHandler {
   Future<void> login() async {
     if (cubit.isClosed || cubit.state.startLoading) return;
 
-    final emailFormState = cubit.emailFormFieldCubit.formKey.currentState;
-    final passwordFormState = cubit.passwordFormFieldCubit.formKey.currentState;
+    final FormState? emailFormState =
+        cubit.emailFormFieldCubit.formKey.currentState;
+    final FormState? passwordFormState =
+        cubit.passwordFormFieldCubit.formKey.currentState;
     if (emailFormState == null || passwordFormState == null) return;
 
     bool areAllFieldsValid = true;
@@ -61,14 +64,18 @@ class LoginHandler {
 
     try {
       loginCancelToken?.cancel();
-      final CancelToken loginToken = CancelToken();
-      loginCancelToken = loginToken;
-      final Either<Failure, LoginOrSignUpResultEntity> loginResult =
-          await loginWithEmailAndPasswordUseCase.call(
-            email: cubit.emailFormFieldCubit.controller.text.trim(),
-            password: cubit.passwordFormFieldCubit.controller.text,
-            cancelToken: loginToken,
-          );
+      loginCancelToken = CancelToken();
+      final Either<Failure, LoginOrSignUpResultEntity> loginResult;
+      try {
+        loginResult = await loginWithEmailAndPasswordUseCase.call(
+          email: cubit.emailFormFieldCubit.controller.text.trim(),
+          password: cubit.passwordFormFieldCubit.controller.text,
+          cancelToken: loginCancelToken!,
+        );
+      } finally {
+        loginCancelToken?.cancel();
+        loginCancelToken = null;
+      }
 
       if (cubit.isClosed) return;
 
@@ -83,9 +90,6 @@ class LoginHandler {
       final LoginOrSignUpResultEntity loginData = loginResult.getOrElse(
         () => throw StateError('Expected sign-in data'),
       );
-      loginToken.cancel();
-      if (identical(loginCancelToken, loginToken)) loginCancelToken = null;
-
       final Either<Failure, UserEntity> userResult = await getUserAfterLogin(
         loginData: loginData,
       );
@@ -104,14 +108,18 @@ class LoginHandler {
       );
 
       getLikesCancelToken?.cancel();
-      final CancelToken likesToken = CancelToken();
-      getLikesCancelToken = likesToken;
-      final Either<Failure, List<ProductAddressHeadersEntity>> likesResult =
-          await getLikesUseCase.call(
-            accessToken: loginData.accessToken,
-            userId: loginData.createdId,
-            cancelToken: likesToken,
-          );
+      getLikesCancelToken = CancelToken();
+      final Either<Failure, List<ProductAddressHeadersEntity>> likesResult;
+      try {
+        likesResult = await getLikesUseCase.call(
+          accessToken: loginData.accessToken,
+          userId: loginData.createdId,
+          cancelToken: getLikesCancelToken!,
+        );
+      } finally {
+        getLikesCancelToken?.cancel();
+        getLikesCancelToken = null;
+      }
 
       if (cubit.isClosed) return;
 
@@ -126,53 +134,29 @@ class LoginHandler {
       final List<ProductAddressHeadersEntity> likes = likesResult.getOrElse(
         () => throw StateError('Expected favorite data'),
       );
-      likesToken.cancel();
-      if (identical(getLikesCancelToken, likesToken)) {
-        getLikesCancelToken = null;
-      }
-
       final UserDataEntity userData = UserDataEntity(
         userEntity: user.copyWith(id: loginData.createdId),
         likes: likes,
       );
       final bool rememberMe = cubit.state.remindMe;
-      final persistenceResult = await persistRememberMePreferenceUseCase.call(
-        rememberMe: rememberMe,
-        refreshToken: loginData.refreshToken,
-      );
+      final Either<Failure, Unit> persistenceResult =
+          await persistRememberMePreferenceUseCase.call(
+            rememberMe: rememberMe,
+            refreshToken: loginData.refreshToken,
+          );
 
-      if (cubit.isClosed) {
-        await persistRememberMePreferenceUseCase.call(
-          rememberMe: false,
-          refreshToken: '',
+      if (cubit.isClosed) return;
+
+      if (persistenceResult.isLeft()) {
+        final Failure failure = persistenceResult.swap().getOrElse(
+          () => throw StateError('Expected a saved-session failure'),
         );
-        return;
-      }
-
-      final bool canStartSession = rememberMe
-          ? persistenceResult.refreshTokenStored ||
-                persistenceResult.refreshTokenRemoved
-          : persistenceResult.refreshTokenRemoved;
-      if (!canStartSession) {
-        final String message = persistenceResult.failures.isEmpty
-            ? 'The saved sign-in could not be safely updated. Please try again.'
-            : persistenceResult.failures.first.message;
-        showToast(text: message, state: ToastStates.error);
+        showToast(text: failure.message, state: ToastStates.error);
         return;
       }
 
       AppConstants.accessToken = loginData.accessToken;
       AppConstants.refreshToken = loginData.refreshToken;
-
-      if (persistenceResult.failures.isNotEmpty ||
-          (rememberMe && !persistenceResult.automaticLoginEnabled)) {
-        showToast(
-          text: rememberMe
-              ? 'You are signed in, but automatic sign-in could not be saved.'
-              : 'You are signed in, but saved-account cleanup needed recovery.',
-          state: ToastStates.warning,
-        );
-      }
 
       if (cubit.isClosed) return;
       cubit.emit(
@@ -186,7 +170,6 @@ class LoginHandler {
       final Failure failure = FailureMapper.fromObject(error, stackTrace);
       showToast(text: failure.message, state: ToastStates.error);
     } finally {
-      cancelActiveRequests();
       if (!cubit.isClosed &&
           cubit.state is! NavigateToHomeScreen &&
           cubit.state.startLoading) {
@@ -199,13 +182,18 @@ class LoginHandler {
     required LoginOrSignUpResultEntity loginData,
   }) async {
     getUserCancelToken?.cancel();
-    final CancelToken userToken = CancelToken();
-    getUserCancelToken = userToken;
-    final Either<Failure, UserEntity> userResult = await getUserUseCase.call(
-      userId: loginData.createdId,
-      accessToken: loginData.accessToken,
-      cancelToken: userToken,
-    );
+    getUserCancelToken = CancelToken();
+    final Either<Failure, UserEntity> userResult;
+    try {
+      userResult = await getUserUseCase.call(
+        userId: loginData.createdId,
+        accessToken: loginData.accessToken,
+        cancelToken: getUserCancelToken!,
+      );
+    } finally {
+      getUserCancelToken?.cancel();
+      getUserCancelToken = null;
+    }
 
     if (cubit.isClosed) {
       return Left(
@@ -220,20 +208,21 @@ class LoginHandler {
       final Failure failure = userResult.swap().getOrElse(
         () => throw StateError('Expected a profile loading failure'),
       );
-      userToken.cancel();
-      if (identical(getUserCancelToken, userToken)) getUserCancelToken = null;
-
       if (failure is! NotFoundFailure) return Left(failure);
 
       cleanupAuthAccountCancelToken?.cancel();
-      final CancelToken cleanupToken = CancelToken();
-      cleanupAuthAccountCancelToken = cleanupToken;
-      final Either<Failure, Unit> cleanupResult =
-          await cleanupOrphanedAuthAccountUseCase.call(
-            accessToken: loginData.accessToken,
-            userId: loginData.createdId,
-            cancelToken: cleanupToken,
-          );
+      cleanupAuthAccountCancelToken = CancelToken();
+      final Either<Failure, Unit> cleanupResult;
+      try {
+        cleanupResult = await cleanupOrphanedAuthAccountUseCase.call(
+          accessToken: loginData.accessToken,
+          userId: loginData.createdId,
+          cancelToken: cleanupAuthAccountCancelToken!,
+        );
+      } finally {
+        cleanupAuthAccountCancelToken?.cancel();
+        cleanupAuthAccountCancelToken = null;
+      }
 
       if (cubit.isClosed) {
         return Left(
@@ -267,8 +256,6 @@ class LoginHandler {
     final UserEntity user = userResult.getOrElse(
       () => throw StateError('Expected a user profile'),
     );
-    userToken.cancel();
-    if (identical(getUserCancelToken, userToken)) getUserCancelToken = null;
     return Right(user);
   }
 

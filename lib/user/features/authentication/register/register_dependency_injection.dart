@@ -12,10 +12,8 @@ import 'package:shopping/user/features/authentication/register/data/data_source/
 import 'package:shopping/user/features/authentication/register/data/data_source/remote/remote_data_source_implementation.dart';
 import 'package:shopping/user/features/authentication/register/data/data_source/local/local_data_source_abstraction.dart';
 import 'package:shopping/user/features/authentication/register/data/data_source/local/local_data_source_implementation.dart';
-import 'package:shopping/user/features/authentication/register/data/repository_implementation/login_with_email_and_password_repo_implementation.dart';
-import 'package:shopping/user/features/authentication/register/data/repository_implementation/remember_me_repository_implementation.dart';
-import 'package:shopping/user/features/authentication/register/domain/repository_abstraction/login_with_email_and_password_repo_abstraction.dart';
-import 'package:shopping/user/features/authentication/register/domain/repository_abstraction/remember_me_repository_abstraction.dart';
+import 'package:shopping/user/features/authentication/register/data/repository_implementation/register_repository_implementation.dart';
+import 'package:shopping/user/features/authentication/register/domain/repository_abstraction/register_repository_abstraction.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/cleanup_orphaned_auth_account_use_case.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/login_with_email_and_password_use_case.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/persist_remember_me_preference_use_case.dart';
@@ -24,46 +22,32 @@ import 'package:shopping/user/features/authentication/register/presentation/cont
 void registerRegisterFeatureDependencies({required GetIt serviceLocator}) {
   serviceLocator.registerLazySingleton<LoginWithEmailAndPasswordUseCase>(
     () => LoginWithEmailAndPasswordUseCase(
-      repoAbstraction:
-          serviceLocator<LoginWithEmailAndPasswordRepoAbstraction>(),
+      repoAbstraction: serviceLocator<RegisterRepositoryAbstraction>(),
     ),
   );
 
   serviceLocator.registerLazySingleton<CleanupOrphanedAuthAccountUseCase>(
     () => CleanupOrphanedAuthAccountUseCase(
-      repoAbstraction:
-          serviceLocator<LoginWithEmailAndPasswordRepoAbstraction>(),
+      repoAbstraction: serviceLocator<RegisterRepositoryAbstraction>(),
     ),
   );
 
-  serviceLocator
-      .registerLazySingleton<LoginWithEmailAndPasswordRepoAbstraction>(
-        () => LoginWithEmailAndPasswordRepoImplementation(
-          remoteDataSourceAbstraction:
-              serviceLocator<
-                RemoteDataSourceAbstraction
-              >(),
-        ),
-      );
-
-  serviceLocator.registerLazySingleton<
-    RemoteDataSourceAbstraction
-  >(
-    () => RemoteDataSourceImplementation(
-      dioHelper: serviceLocator<DioHelper>(),
+  serviceLocator.registerLazySingleton<RegisterRepositoryAbstraction>(
+    () => RegisterRepositoryImplementation(
+      remoteDataSourceAbstraction:
+          serviceLocator<RemoteDataSourceAbstraction>(),
+      localDataSourceAbstraction: serviceLocator<LocalDataSourceAbstraction>(),
     ),
+  );
+
+  serviceLocator.registerLazySingleton<RemoteDataSourceAbstraction>(
+    () =>
+        RemoteDataSourceImplementation(dioHelper: serviceLocator<DioHelper>()),
   );
 
   serviceLocator.registerLazySingleton<PersistRememberMePreferenceUseCase>(
     () => PersistRememberMePreferenceUseCase(
-      repositoryAbstraction: serviceLocator<RememberMeRepositoryAbstraction>(),
-    ),
-  );
-
-  serviceLocator.registerLazySingleton<RememberMeRepositoryAbstraction>(
-    () => RememberMeRepositoryImplementation(
-      localDataSourceAbstraction:
-          serviceLocator<LocalDataSourceAbstraction>(),
+      repositoryAbstraction: serviceLocator<RegisterRepositoryAbstraction>(),
     ),
   );
 

@@ -4,17 +4,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
+import 'package:shopping/user/features/authentication/register/data/data_source/local/local_data_source_abstraction.dart';
 import 'package:shopping/user/features/authentication/register/data/data_source/remote/remote_data_source_abstraction.dart';
-import 'package:shopping/user/features/authentication/register/data/repository_implementation/login_with_email_and_password_repo_implementation.dart';
+import 'package:shopping/user/features/authentication/register/data/repository_implementation/register_repository_implementation.dart';
+import 'package:shopping/user/features/authentication/register/domain/entities/login_or_sign_up_result_entity.dart';
 
 void main() {
-  late _RecordingRemoteDataSource remote;
-  late LoginWithEmailAndPasswordRepoImplementation repository;
+  late RecordingRemoteDataSource remote;
+  late RegisterRepositoryImplementation repository;
 
   setUp(() {
-    remote = _RecordingRemoteDataSource();
-    repository = LoginWithEmailAndPasswordRepoImplementation(
+    remote = RecordingRemoteDataSource();
+    repository = RegisterRepositoryImplementation(
       remoteDataSourceAbstraction: remote,
+      localDataSourceAbstraction: TestLocalDataSource(),
     );
   });
 
@@ -27,14 +30,15 @@ void main() {
         'localId': 'user-123',
       };
 
-      final result = await repository.loginWithEmailAndPassword(
-        email: 'person@example.test',
-        password: 'valid-password',
-        cancelToken: CancelToken(),
-      );
+      final Either<Failure, LoginOrSignUpResultEntity> result = await repository
+          .loginWithEmailAndPassword(
+            email: 'person@example.test',
+            password: 'valid-password',
+            cancelToken: CancelToken(),
+          );
 
       expect(result.isRight(), isTrue);
-      final entity = result.getOrElse(
+      final LoginOrSignUpResultEntity entity = result.getOrElse(
         () => throw StateError('expected login result'),
       );
       expect(entity.accessToken, 'firebase-id-token');
@@ -48,11 +52,12 @@ void main() {
     () async {
       remote.loginResponse = {'localId': 'user-123'};
 
-      final result = await repository.loginWithEmailAndPassword(
-        email: 'person@example.test',
-        password: 'valid-password',
-        cancelToken: CancelToken(),
-      );
+      final Either<Failure, LoginOrSignUpResultEntity> result = await repository
+          .loginWithEmailAndPassword(
+            email: 'person@example.test',
+            password: 'valid-password',
+            cancelToken: CancelToken(),
+          );
 
       expect(result.isLeft(), isTrue);
       expect(
@@ -65,7 +70,7 @@ void main() {
   test(
     'deletes each user image before deleting the orphaned auth account',
     () async {
-      final rootPath =
+      final String rootPath =
           '${ServerEndPoints.userImageEndPoint}/user-123/${ServerEndPoints.userImageFolder}';
       remote.listings[rootPath] = [
         {'name': 'avatar.png', 'id': 'image-1'},
@@ -75,11 +80,12 @@ void main() {
         {'name': 'previous-avatar.webp', 'id': 'image-2'},
       ];
 
-      final result = await repository.cleanupOrphanedAuthAccount(
-        accessToken: 'firebase-id-token',
-        userId: 'user-123',
-        cancelToken: CancelToken(),
-      );
+      final Either<Failure, Unit> result = await repository
+          .cleanupOrphanedAuthAccount(
+            accessToken: 'firebase-id-token',
+            userId: 'user-123',
+            cancelToken: CancelToken(),
+          );
 
       expect(result.isRight(), isTrue);
       expect(remote.deletedImagePaths, [
@@ -94,14 +100,17 @@ void main() {
   );
 
   test('does not delete the auth account when image listing fails', () async {
-    final failure = UnknownFailure(message: 'storage unavailable');
+    final UnknownFailure failure = UnknownFailure(
+      message: 'storage unavailable',
+    );
     remote.listingFailure = failure;
 
-    final result = await repository.cleanupOrphanedAuthAccount(
-      accessToken: 'firebase-id-token',
-      userId: 'user-123',
-      cancelToken: CancelToken(),
-    );
+    final Either<Failure, Unit> result = await repository
+        .cleanupOrphanedAuthAccount(
+          accessToken: 'firebase-id-token',
+          userId: 'user-123',
+          cancelToken: CancelToken(),
+        );
 
     expect(result.isLeft(), isTrue);
     expect(
@@ -114,18 +123,21 @@ void main() {
   test(
     'does not delete the auth account when deleting an image fails',
     () async {
-      final failure = UnknownFailure(message: 'image deletion failed');
+      final UnknownFailure failure = UnknownFailure(
+        message: 'image deletion failed',
+      );
       remote.listings['${ServerEndPoints.userImageEndPoint}/user-123/'
           '${ServerEndPoints.userImageFolder}'] = [
         {'name': 'avatar.png', 'id': 'image-1'},
       ];
       remote.imageDeleteFailure = failure;
 
-      final result = await repository.cleanupOrphanedAuthAccount(
-        accessToken: 'firebase-id-token',
-        userId: 'user-123',
-        cancelToken: CancelToken(),
-      );
+      final Either<Failure, Unit> result = await repository
+          .cleanupOrphanedAuthAccount(
+            accessToken: 'firebase-id-token',
+            userId: 'user-123',
+            cancelToken: CancelToken(),
+          );
 
       expect(result.isLeft(), isTrue);
       expect(remote.authAccountDeleted, isFalse);
@@ -135,7 +147,7 @@ void main() {
   test(
     'deleting an image that disappeared after listing is idempotent',
     () async {
-      final rootPath =
+      final String rootPath =
           '${ServerEndPoints.userImageEndPoint}/user-123/${ServerEndPoints.userImageFolder}';
       remote.listings[rootPath] = [
         {'name': 'avatar.png', 'id': 'image-1'},
@@ -145,11 +157,12 @@ void main() {
         stackTrace: StackTrace.current,
       );
 
-      final result = await repository.cleanupOrphanedAuthAccount(
-        accessToken: 'firebase-id-token',
-        userId: 'user-123',
-        cancelToken: CancelToken(),
-      );
+      final Either<Failure, Unit> result = await repository
+          .cleanupOrphanedAuthAccount(
+            accessToken: 'firebase-id-token',
+            userId: 'user-123',
+            cancelToken: CancelToken(),
+          );
 
       expect(result.isRight(), isTrue);
       expect(remote.authAccountDeleted, isTrue);
@@ -157,7 +170,7 @@ void main() {
   );
 
   test('storage pagination advances by the returned page size', () async {
-    final rootPath =
+    final String rootPath =
         '${ServerEndPoints.userImageEndPoint}/user-123/${ServerEndPoints.userImageFolder}';
     remote.pages[rootPath] = {
       0: List.generate(
@@ -169,11 +182,12 @@ void main() {
       ],
     };
 
-    final result = await repository.cleanupOrphanedAuthAccount(
-      accessToken: 'firebase-id-token',
-      userId: 'user-123',
-      cancelToken: CancelToken(),
-    );
+    final Either<Failure, Unit> result = await repository
+        .cleanupOrphanedAuthAccount(
+          accessToken: 'firebase-id-token',
+          userId: 'user-123',
+          cancelToken: CancelToken(),
+        );
 
     expect(result.isRight(), isTrue);
     expect(remote.listingOffsets, [(rootPath, 0), (rootPath, 100)]);
@@ -182,15 +196,16 @@ void main() {
   });
 
   test('an empty image folder is an idempotent cleanup success', () async {
-    final rootPath =
+    final String rootPath =
         '${ServerEndPoints.userImageEndPoint}/user-123/${ServerEndPoints.userImageFolder}';
     remote.listings[rootPath] = const [];
 
-    final result = await repository.cleanupOrphanedAuthAccount(
-      accessToken: 'firebase-id-token',
-      userId: 'user-123',
-      cancelToken: CancelToken(),
-    );
+    final Either<Failure, Unit> result = await repository
+        .cleanupOrphanedAuthAccount(
+          accessToken: 'firebase-id-token',
+          userId: 'user-123',
+          cancelToken: CancelToken(),
+        );
 
     expect(result.isRight(), isTrue);
     expect(remote.authAccountDeleted, isTrue);
@@ -202,30 +217,32 @@ void main() {
       stackTrace: StackTrace.current,
     );
 
-    final result = await repository.cleanupOrphanedAuthAccount(
-      accessToken: 'firebase-id-token',
-      userId: 'user-123',
-      cancelToken: CancelToken(),
-    );
+    final Either<Failure, Unit> result = await repository
+        .cleanupOrphanedAuthAccount(
+          accessToken: 'firebase-id-token',
+          userId: 'user-123',
+          cancelToken: CancelToken(),
+        );
 
     expect(result.isLeft(), isTrue);
     expect(remote.authAccountDeleted, isFalse);
   });
 
   test('repeated storage pages block account deletion', () async {
-    final rootPath =
+    final String rootPath =
         '${ServerEndPoints.userImageEndPoint}/user-123/${ServerEndPoints.userImageFolder}';
-    final repeatedPage = List.generate(
+    final List<Map<String, Object?>> repeatedPage = List.generate(
       100,
       (index) => {'name': 'avatar-$index.png', 'id': 'image-$index'},
     );
     remote.pages[rootPath] = {0: repeatedPage, 100: repeatedPage};
 
-    final result = await repository.cleanupOrphanedAuthAccount(
-      accessToken: 'firebase-id-token',
-      userId: 'user-123',
-      cancelToken: CancelToken(),
-    );
+    final Either<Failure, Unit> result = await repository
+        .cleanupOrphanedAuthAccount(
+          accessToken: 'firebase-id-token',
+          userId: 'user-123',
+          cancelToken: CancelToken(),
+        );
 
     expect(result.isLeft(), isTrue);
     expect(
@@ -238,11 +255,12 @@ void main() {
   test('malformed storage listing blocks account deletion', () async {
     remote.invalidListing = true;
 
-    final result = await repository.cleanupOrphanedAuthAccount(
-      accessToken: 'firebase-id-token',
-      userId: 'user-123',
-      cancelToken: CancelToken(),
-    );
+    final Either<Failure, Unit> result = await repository
+        .cleanupOrphanedAuthAccount(
+          accessToken: 'firebase-id-token',
+          userId: 'user-123',
+          cancelToken: CancelToken(),
+        );
 
     expect(result.isLeft(), isTrue);
     expect(
@@ -253,14 +271,28 @@ void main() {
   });
 }
 
-Response _response(Object? data) => Response<dynamic>(
+class TestLocalDataSource implements LocalDataSourceAbstraction {
+  @override
+  Future<Either<Failure, Unit>> removeRefreshToken() async => const Right(unit);
+
+  @override
+  Future<Either<Failure, Unit>> saveRefreshToken({
+    required String refreshToken,
+  }) async => const Right(unit);
+
+  @override
+  Future<Either<Failure, Unit>> setSessionLoggedIn({
+    required bool isLoggedIn,
+  }) async => const Right(unit);
+}
+
+Response responseForTest(Object? data) => Response<dynamic>(
   requestOptions: RequestOptions(path: '/test'),
   data: data,
   statusCode: 200,
 );
 
-class _RecordingRemoteDataSource
-    implements RemoteDataSourceAbstraction {
+class RecordingRemoteDataSource implements RemoteDataSourceAbstraction {
   Map<String, dynamic> loginResponse = {
     'idToken': 'firebase-id-token',
     'refreshToken': 'firebase-refresh-token',
@@ -283,7 +315,7 @@ class _RecordingRemoteDataSource
   Future<Either<Failure, Response>> loginWithEmailAndPassword({
     required Map<String, dynamic> data,
     required CancelToken cancelToken,
-  }) async => Right(_response(loginResponse));
+  }) async => Right(responseForTest(loginResponse));
 
   @override
   Future<Either<Failure, Response>> deleteAuthAccount({
@@ -292,7 +324,7 @@ class _RecordingRemoteDataSource
   }) async {
     authAccountDeleted = true;
     deletedAuthToken = accessToken;
-    return Right(_response({}));
+    return Right(responseForTest({}));
   }
 
   @override
@@ -303,9 +335,9 @@ class _RecordingRemoteDataSource
   }) async {
     deletedImagePaths.add(fullPath);
     storageAccessTokens.add(accessToken);
-    final failure = imageDeleteFailure;
+    final Failure? failure = imageDeleteFailure;
     if (failure != null) return Left(failure);
-    return Right(_response({}));
+    return Right(responseForTest({}));
   }
 
   @override
@@ -319,13 +351,13 @@ class _RecordingRemoteDataSource
     listedFolders.add(folderPath);
     storageAccessTokens.add(accessToken);
     listingOffsets.add((folderPath, offset));
-    final failure = listingFailure;
+    final Failure? failure = listingFailure;
     if (failure != null) return Left(failure);
-    if (invalidListing) return Right(_response({'unexpected': 'object'}));
-    final folderPages = pages[folderPath];
+    if (invalidListing) return Right(responseForTest({'unexpected': 'object'}));
+    final Map<int, List<dynamic>>? folderPages = pages[folderPath];
     if (folderPages != null) {
-      return Right(_response(folderPages[offset] ?? const []));
+      return Right(responseForTest(folderPages[offset] ?? const []));
     }
-    return Right(_response(listings[folderPath] ?? const []));
+    return Right(responseForTest(listings[folderPath] ?? const []));
   }
 }

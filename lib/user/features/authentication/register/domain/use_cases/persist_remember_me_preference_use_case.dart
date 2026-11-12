@@ -1,12 +1,13 @@
-import 'package:shopping/user/features/authentication/register/domain/entities/remember_me_persistence_entity.dart';
-import 'package:shopping/user/features/authentication/register/domain/repository_abstraction/remember_me_repository_abstraction.dart';
+import 'package:dartz/dartz.dart';
+import 'package:shopping/user/core/failures/failure.dart';
+import 'package:shopping/user/features/authentication/register/domain/repository_abstraction/register_repository_abstraction.dart';
 
 class PersistRememberMePreferenceUseCase {
-  final RememberMeRepositoryAbstraction repositoryAbstraction;
+  final RegisterRepositoryAbstraction repositoryAbstraction;
 
   PersistRememberMePreferenceUseCase({required this.repositoryAbstraction});
 
-  Future<RememberMePersistenceEntity> call({
+  Future<Either<Failure, Unit>> call({
     required bool rememberMe,
     required String refreshToken,
   }) {

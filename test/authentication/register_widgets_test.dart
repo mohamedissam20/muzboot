@@ -10,7 +10,7 @@ import 'register_test_fixture.dart';
 
 void main() {
   testWidgets('switches tabs and blocks changes while loading', (tester) async {
-    final fixture = RegisterTestFixture();
+    final RegisterTestFixture fixture = RegisterTestFixture();
     addTearDown(fixture.close);
     await pumpRegisterControls(tester, fixture);
 
@@ -26,7 +26,7 @@ void main() {
 
     await tester.tap(find.text('Continue as guest'));
     await tester.pump();
-    expect(fixture.rememberMeRepository.calls, isEmpty);
+    expect(fixture.repository.calls, isEmpty);
   });
 
   testWidgets('remains within a narrow dark-mode viewport', (tester) async {
@@ -35,7 +35,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    final fixture = RegisterTestFixture();
+    final RegisterTestFixture fixture = RegisterTestFixture();
     addTearDown(fixture.close);
     await pumpRegisterControls(tester, fixture, brightness: Brightness.dark);
 
@@ -45,7 +45,7 @@ void main() {
   });
 
   testWidgets('renders controls in light mode', (tester) async {
-    final fixture = RegisterTestFixture();
+    final RegisterTestFixture fixture = RegisterTestFixture();
     addTearDown(fixture.close);
     await pumpRegisterControls(tester, fixture, brightness: Brightness.light);
 
@@ -57,7 +57,7 @@ void main() {
   testWidgets(
     'enables the create-account verification control for a valid email without sending',
     (tester) async {
-      final fixture = RegisterTestFixture();
+      final RegisterTestFixture fixture = RegisterTestFixture();
       addTearDown(fixture.close);
       addTearDown(() => tester.pumpWidget(const SizedBox.shrink()));
 
@@ -86,7 +86,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Send verification code'), findsOneWidget);
-      expect(fixture.rememberMeRepository.calls, isEmpty);
+      expect(fixture.repository.calls, isEmpty);
     },
   );
 }

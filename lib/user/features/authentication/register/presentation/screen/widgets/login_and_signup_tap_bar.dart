@@ -9,8 +9,8 @@ class LoginAndSignupTapBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cubit = context.read<RegisterCubit>();
-    final colors = Theme.of(context).colorScheme;
+    final RegisterCubit cubit = context.read<RegisterCubit>();
+    final ColorScheme colors = Theme.of(context).colorScheme;
 
     return BlocSelector<
       RegisterCubit,
@@ -71,7 +71,7 @@ class RegisterTabOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final ColorScheme colors = Theme.of(context).colorScheme;
     return Expanded(
       child: Semantics(
         button: true,

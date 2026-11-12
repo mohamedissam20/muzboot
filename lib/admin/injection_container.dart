@@ -1,22 +1,21 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shopping/admin/features/add_product/data/data_source/add_product_remote_data_source_implementation.dart';
 import 'package:shopping/admin/features/add_product/data/repository_implementation/add_product_repository_implementation.dart';
 import 'package:shopping/admin/features/add_product/domain/repository_abstraction/add_product_repository_abstraction.dart';
-import 'package:shopping/admin/features/add_product/domain/use_cases/submit_product_use_case.dart';
-import 'package:shopping/admin/features/add_product/presentation/controller/add_product_cubit.dart';
 import 'package:shopping/admin/features/create_brand/domain/use_cases/create_brand_use_case.dart';
 import 'package:shopping/admin/features/create_brand/presentation/controller/create_brand_cubit.dart';
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
+import 'package:shopping/user/features/authentication/register/data/data_source/local/local_data_source_abstraction.dart';
+import 'package:shopping/user/features/authentication/register/data/data_source/local/local_data_source_implementation.dart';
 import 'package:shopping/user/features/authentication/register/data/data_source/remote/remote_data_source_abstraction.dart';
-import 'package:shopping/user/features/authentication/register/data/repository_implementation/login_with_email_and_password_repo_implementation.dart';
-import 'package:shopping/user/features/authentication/register/domain/repository_abstraction/login_with_email_and_password_repo_abstraction.dart';
+import 'package:shopping/user/features/authentication/register/data/data_source/remote/remote_data_source_implementation.dart';
+import 'package:shopping/user/features/authentication/register/data/repository_implementation/register_repository_implementation.dart';
+import 'package:shopping/user/features/authentication/register/domain/repository_abstraction/register_repository_abstraction.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/login_with_email_and_password_use_case.dart';
 
-import 'package:shopping/user/features/brand_items/domain/use_cases/get_category_use_case.dart';
 import 'package:shopping/user/features/brand_items/domain/use_cases/load_more_category_products_use_case.dart';
 import 'package:shopping/user/core/features/search_products/data/data_source/get_searched_products_remote_data_source_abstraction.dart';
 import 'package:shopping/user/core/features/search_products/data/repository_implementation/get_searched_products_repo_implementation.dart';
@@ -35,6 +34,7 @@ import '../user/core/components/loading_dialog.dart';
 import '../user/core/services/remote/expired_token_interceptor.dart';
 import '../user/core/services/local/permission_handler.dart';
 import '../user/core/services/local/secure_storage_helper.dart';
+import '../user/core/services/remote/dio_helper.dart';
 import '../user/core/text_form_fields/price/cubit/price_form_field_cubit.dart';
 import '../user/features/authentication/check_email_and_send_verification/domain/domain.dart';
 import '../user/features/authentication/check_email_and_send_verification/feature_dependency_injection.dart';
@@ -75,26 +75,23 @@ Future<void> init() async {
 
   sl.registerLazySingleton<LoginWithEmailAndPasswordUseCase>(
     () => LoginWithEmailAndPasswordUseCase(
-      repoAbstraction: sl<LoginWithEmailAndPasswordRepoAbstraction>(),
+      repoAbstraction: sl<RegisterRepositoryAbstraction>(),
     ),
   );
 
-  sl.registerLazySingleton<LoginWithEmailAndPasswordRepoAbstraction>(
-    () => LoginWithEmailAndPasswordRepoImplementation(
-      remoteDataSourceAbstraction:
-          sl<RemoteDataSourceAbstraction>(),
+  sl.registerLazySingleton<RegisterRepositoryAbstraction>(
+    () => RegisterRepositoryImplementation(
+      remoteDataSourceAbstraction: sl<RemoteDataSourceAbstraction>(),
+      localDataSourceAbstraction: sl<LocalDataSourceAbstraction>(),
     ),
   );
 
-  // sl.registerLazySingleton<
-  //   RemoteDataSourceAbstraction
-  // >(
-  //   () => RemoteDataSourceImplementation(
-  //     loginHelper: sl<LoginHelper>(),
-  //   ),
-  // );
-
-  // sl.registerLazySingleton<LoginHelper>(() => LoginHelper(dio: sl<Dio>()));
+  sl.registerLazySingleton<LocalDataSourceAbstraction>(
+    () => LocalDataSourceImplementation(
+      secureStorageHelper: sl<SecureStorageHelper>(),
+      cacheHelper: sl<CacheHelper>(),
+    ),
+  );
 
   /// 3-Refresh Token
   //
@@ -449,6 +446,10 @@ Future<void> init() async {
     );
     return dio;
   });
+  sl.registerLazySingleton<DioHelper>(() => DioHelper(dio: sl<Dio>()));
+  sl.registerLazySingleton<RemoteDataSourceAbstraction>(
+    () => RemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
+  );
 
   // Local Helpers
   sl.registerLazySingleton<PermissionHandlerService>(
