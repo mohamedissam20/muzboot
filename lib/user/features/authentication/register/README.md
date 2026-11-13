@@ -6,7 +6,6 @@ Call `registerRegisterFeatureDependencies(serviceLocator: getIt)` after the app 
 
 - `DioHelper`
 - `CacheHelper` and `SecureStorageHelper`
-- `AppCubit`
 - `GetUserUseCase` and `GetLikesUseCase`
 - `EmailFormFieldCubit`, `PasswordFormFieldCubit`, and `EmailFormFieldWithVerificationButtonCubit`
 
@@ -18,7 +17,9 @@ The email verification, create-account, routing, shared form fields, and app ses
 
 Sign-in is complete only after Firebase Auth returns tokens, Firestore returns the user's profile, the favorites request succeeds, and local session persistence succeeds. Every successful account login saves the refresh token regardless of the Remember Me checkbox; the token restores the authenticated account after the process closes. The separate `wasRememberMe` preference records the checkbox choice and controls what happens after logout. Session writes run sequentially: save the refresh token, save `wasRememberMe`, then mark `isLoggedIn` true. A failure stops the sequence and is returned to the caller; because secure storage and preferences do not share a transaction, already completed writes cannot be rolled back atomically.
 
-After logout, `isLoggedIn` is false. If `wasRememberMe` is true, the token remains and the app opens Remember Me. If it is false, the token is removed and the app opens Register. On cold start, an active session refreshes and loads the account before Home; a logged-out Remember Me session refreshes and loads the account before showing Remember Me. Continuing as a guest removes any old refresh token, sets `wasRememberMe` false, and keeps `isLoggedIn` false so Home treats the active guest as unauthenticated; after a process restart, the guest returns to Register.
+After logout, `isLoggedIn` is false. If `wasRememberMe` is true, the token remains and the app opens Remember Me. If it is false, the token is removed and the app opens Register. On cold start, an active session refreshes and loads the account before Home; a logged-out Remember Me session refreshes and loads the account before showing Remember Me. Continue as guest only routes to Home; it does not change the session marker, saved refresh token, or Remember Me choice. Logout and the Remind Me account-switch action establish the logged-out marker before Register exposes the guest action. If `wasRememberMe` is true, the saved token and preference remain available after guest browsing; if it is false, the account-switch flow removes the token.
+
+`AppCubit.clearAppData()` clears in-memory account data and tokens; it does not persist `isLoggedIn` or `wasRememberMe`. The logout and account-switch flows write those persistent values separately before routing.
 
 A missing profile is treated as an orphaned Auth account: the feature attempts to delete that user's stored images and then the Auth identity. Network errors and malformed profile responses do not trigger this destructive cleanup.
 

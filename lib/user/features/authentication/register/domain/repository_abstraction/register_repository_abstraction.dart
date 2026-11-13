@@ -20,6 +20,4 @@ abstract class RegisterRepositoryAbstraction {
     required bool rememberMe,
     required String refreshToken,
   });
-
-  Future<Either<Failure, Unit>> persistGuestSession();
 }

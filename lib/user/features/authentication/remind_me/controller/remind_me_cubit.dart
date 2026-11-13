@@ -62,4 +62,7 @@ class RemindMeCubit extends Cubit<RemindMeStates> {
 
   Future<Either<Failure, Unit>> activateSavedAccount() =>
       remindMeHandler.activateSavedAccount();
+
+  Future<Either<Failure, Unit>> prepareForAnotherAccount() =>
+      remindMeHandler.prepareForAnotherAccount();
 }

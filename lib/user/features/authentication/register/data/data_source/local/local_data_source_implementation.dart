@@ -14,13 +14,6 @@ class LocalDataSourceImplementation implements LocalDataSourceAbstraction {
   });
 
   @override
-  Future<Either<Failure, Unit>> removeRefreshToken() {
-    return secureStorageHelper.removeData(
-      key: secureStorageHelper.refreshTokenEndPoint,
-    );
-  }
-
-  @override
   Future<Either<Failure, Unit>> saveRefreshToken({
     required String refreshToken,
   }) {

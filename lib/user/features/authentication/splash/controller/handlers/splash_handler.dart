@@ -93,8 +93,12 @@ class SplashHandler {
         () => throw StateError('Expected a stored refresh-token failure'),
       );
       if (failure is CacheKeyNotFoundFailure) {
-        await clearInvalidSession();
-        await navigateTo(route: Routes.registerScreen);
+        final bool sessionLoggedOut = await clearInvalidSession();
+        await navigateTo(
+          route: sessionLoggedOut
+              ? Routes.registerScreen
+              : Routes.remindMeScreen,
+        );
       } else {
         await navigateTo(route: Routes.remindMeScreen);
       }
@@ -105,8 +109,10 @@ class SplashHandler {
       () => throw StateError('Expected a stored refresh token'),
     );
     if (refreshToken.trim().isEmpty) {
-      await clearInvalidSession();
-      await navigateTo(route: Routes.registerScreen);
+      final bool sessionLoggedOut = await clearInvalidSession();
+      await navigateTo(
+        route: sessionLoggedOut ? Routes.registerScreen : Routes.remindMeScreen,
+      );
       return;
     }
 
@@ -133,8 +139,12 @@ class SplashHandler {
         () => throw StateError('Expected a refresh-token failure'),
       );
       if (failure is AuthFailure) {
-        await clearInvalidSession();
-        await navigateTo(route: Routes.registerScreen);
+        final bool sessionLoggedOut = await clearInvalidSession();
+        await navigateTo(
+          route: sessionLoggedOut
+              ? Routes.registerScreen
+              : Routes.remindMeScreen,
+        );
       } else {
         await navigateTo(route: Routes.remindMeScreen);
       }
@@ -225,8 +235,12 @@ class SplashHandler {
 
     if (getFailure != null) {
       if (getFailure is AuthFailure) {
-        await clearInvalidSession();
-        await navigateTo(route: Routes.registerScreen);
+        final bool sessionLoggedOut = await clearInvalidSession();
+        await navigateTo(
+          route: sessionLoggedOut
+              ? Routes.registerScreen
+              : Routes.remindMeScreen,
+        );
       } else {
         await navigateTo(route: Routes.remindMeScreen);
       }
@@ -260,7 +274,7 @@ class SplashHandler {
     getLikesCancelToken?.cancel();
   }
 
-  Future<void> clearInvalidSession() async {
+  Future<bool> clearInvalidSession() async {
     AppConstants.accessToken = null;
     AppConstants.refreshToken = null;
     Failure? cleanupFailure;
@@ -296,5 +310,7 @@ class SplashHandler {
         state: ToastStates.warning,
       );
     }
+
+    return sessionResult.isRight();
   }
 }

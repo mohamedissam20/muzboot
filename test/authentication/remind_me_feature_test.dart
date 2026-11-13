@@ -313,7 +313,7 @@ void main() {
       await cubit.close();
     });
 
-    test('preserves the saved account if token deletion fails', () async {
+    test('keeps the saved account if token deletion fails', () async {
       final FakeSecureStorage storage = FakeSecureStorage()
         ..values['refresh_token'] = 'saved-token'
         ..removeFailure = const UnknownFailure(message: 'secure delete failed');
@@ -330,11 +330,11 @@ void main() {
       expect(result.savedAccountRemoved, isFalse);
       expect(result.sessionCleanupFailure, isNull);
       expect(storage.values['refresh_token'], 'saved-token');
-      expect(cache.values['isLoggedIn'], isTrue);
+      expect(cache.values['isLoggedIn'], isFalse);
       await cubit.close();
     });
 
-    test('reports cache cleanup failure after deleting the token', () async {
+    test('does not delete the token if session cleanup fails', () async {
       final FakeSecureStorage storage = FakeSecureStorage()
         ..values['refresh_token'] = 'saved-token';
       final FakeCacheHelper cache = await FakeCacheHelper.create();
@@ -348,9 +348,9 @@ void main() {
 
       final RemoveSavedAccountResult result = await cubit.removeSavedAccount();
 
-      expect(result.savedAccountRemoved, isTrue);
+      expect(result.savedAccountRemoved, isFalse);
       expect(result.sessionCleanupFailure?.message, 'cache delete failed');
-      expect(storage.values, isEmpty);
+      expect(storage.values['refresh_token'], 'saved-token');
       await cubit.close();
     });
 

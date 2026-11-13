@@ -143,7 +143,7 @@ void main() {
   );
 
   test(
-    'keeps rotated tokens in memory without persisting guest sessions',
+    'keeps rotated tokens in memory when secure storage has no saved token',
     () async {
       storage.token = null;
       adapter.handler = (options) async {

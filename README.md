@@ -49,9 +49,13 @@ requests intentionally fail closed.
 - Logging out always sets `isLoggedIn` to false. If Remember Me was selected,
   the refresh token remains on the device and the app opens Remember Me. If it
   was not selected, the token is removed and the app opens Register.
-- Continuing as a guest removes any old account refresh token and does not
-  create one. The guest remains unauthenticated in the current app run and
-  returns to Register after a process restart.
+- `AppCubit.clearAppData()` clears in-memory account data and tokens; it does
+  not update the persistent `isLoggedIn` or `wasRememberMe` preferences.
+- Continue as guest only opens Home in guest mode; it does not change
+  `isLoggedIn`, `wasRememberMe`, or the saved refresh token. Logout and the
+  account-switch flow must establish the logged-out state before this button is
+  available. After a restart, `wasRememberMe` decides whether the saved account
+  appears on the Remember Me screen or the app opens Register.
 - These writes span secure storage and local preferences, so the client cannot
   make them one atomic transaction. Each write is performed sequentially and a
   failure is returned to the caller; server-backed session coordination can

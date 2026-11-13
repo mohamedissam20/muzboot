@@ -10,8 +10,6 @@ class ContinueAsGuestButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final RegisterCubit cubit = context.read<RegisterCubit>();
-
     return BlocSelector<RegisterCubit, RegisterStates, bool>(
       selector: (RegisterStates state) => state.startLoading,
       builder: (buildContext, bool startLoading) {
@@ -21,9 +19,7 @@ class ContinueAsGuestButton extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: startLoading
                     ? null
-                    : () async {
-                        final bool isReady = await cubit.continueAsGuest();
-                        if (!context.mounted || !isReady) return;
+                    : () {
                         Routes.isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations =
                             true;
                         context.go(Routes.homeScreen);

@@ -273,9 +273,6 @@ void main() {
 
 class TestLocalDataSource implements LocalDataSourceAbstraction {
   @override
-  Future<Either<Failure, Unit>> removeRefreshToken() async => const Right(unit);
-
-  @override
   Future<Either<Failure, Unit>> saveRefreshToken({
     required String refreshToken,
   }) async => const Right(unit);

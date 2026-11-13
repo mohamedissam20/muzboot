@@ -128,10 +128,8 @@ class RemindMeScreen extends StatelessWidget {
                       ),
                       SizedBox(height: 16.h),
                       OutlinedButton.icon(
-                        onPressed: () {
-                          AppConstants.appCubit.clearAppData();
-                          navigationContext.go(Routes.registerScreen);
-                        },
+                        onPressed: () =>
+                            prepareForAnotherAccount(navigationContext, cubit),
                         icon: const Icon(Icons.switch_account_outlined),
                         label: Text(
                           hasSavedAccount
@@ -146,6 +144,24 @@ class RemindMeScreen extends StatelessWidget {
             ),
       ),
     );
+  }
+
+  Future<void> prepareForAnotherAccount(
+    BuildContext navigationContext,
+    RemindMeCubit cubit,
+  ) async {
+    final Either<Failure, Unit> result = await cubit.prepareForAnotherAccount();
+    if (result.isLeft()) {
+      final Failure failure = result.swap().getOrElse(
+        () => throw StateError('Expected an account-switch failure'),
+      );
+      showToast(text: failure.message, state: ToastStates.error);
+      return;
+    }
+
+    if (!navigationContext.mounted) return;
+    AppConstants.appCubit.clearAppData();
+    navigationContext.go(Routes.registerScreen);
   }
 
   Future<void> continueWithSavedAccount(
@@ -207,6 +223,7 @@ class RemindMeScreen extends StatelessWidget {
       showToast(
         text:
             result.savedAccountRemovalFailure?.message ??
+            result.sessionCleanupFailure?.message ??
             'Could not remove the saved account.',
         state: ToastStates.error,
       );

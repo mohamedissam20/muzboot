@@ -1,18 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/user/core/app_cubit/controller/app_cubit.dart';
-import 'package:shopping/user/core/features/user_data/domain/use_cases/get_likes_use_case.dart';
-import 'package:shopping/user/core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
-import 'package:shopping/user/core/text_form_fields/email/cubit/email_form_field_cubit.dart';
-import 'package:shopping/user/core/text_form_fields/password/cubit/password_form_field_cubit.dart';
-import 'package:shopping/user/features/authentication/check_email_and_send_verification/presentation/presentation.dart';
+import 'package:shopping/user/features/authentication/register/domain/use_cases/get_likes_use_case.dart';
+import 'package:shopping/user/features/authentication/register/domain/use_cases/get_user_use_case.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/login_with_email_and_password_use_case.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/cleanup_orphaned_auth_account_use_case.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/persist_remember_me_preference_use_case.dart';
-import 'package:shopping/user/features/authentication/register/domain/use_cases/persist_guest_session_use_case.dart';
 import 'handlers/login_handler.dart';
-import 'handlers/continue_as_guest_handler.dart';
+import 'relied_cubits.dart';
 import 'register_states.dart';
 
 class RegisterCubit extends Cubit<RegisterStates> {
@@ -21,8 +16,6 @@ class RegisterCubit extends Cubit<RegisterStates> {
   final GetLikesUseCase getLikesUseCase;
   final CleanupOrphanedAuthAccountUseCase cleanupOrphanedAuthAccountUseCase;
   final PersistRememberMePreferenceUseCase persistRememberMePreferenceUseCase;
-  final PersistGuestSessionUseCase persistGuestSessionUseCase;
-  final AppCubit appCubit;
 
   StreamSubscription<EmailFormFieldWithVerificationButtonStates>?
   emailStateSubscription;
@@ -36,7 +29,6 @@ class RegisterCubit extends Cubit<RegisterStates> {
   bool performTheAnimation = true;
 
   late final LoginHandler loginHandler;
-  late final ContinueAsGuestHandler continueAsGuestHandler;
 
   RegisterCubit({
     required this.loginWithEmailAndPasswordUseCase,
@@ -44,8 +36,6 @@ class RegisterCubit extends Cubit<RegisterStates> {
     required this.getLikesUseCase,
     required this.cleanupOrphanedAuthAccountUseCase,
     required this.persistRememberMePreferenceUseCase,
-    required this.persistGuestSessionUseCase,
-    required this.appCubit,
     required this.emailFormFieldCubit,
     required this.passwordFormFieldCubit,
     required this.emailFormFieldWithVerificationButtonCubit,
@@ -57,11 +47,6 @@ class RegisterCubit extends Cubit<RegisterStates> {
       getLikesUseCase: getLikesUseCase,
       cleanupOrphanedAuthAccountUseCase: cleanupOrphanedAuthAccountUseCase,
       persistRememberMePreferenceUseCase: persistRememberMePreferenceUseCase,
-    );
-    continueAsGuestHandler = ContinueAsGuestHandler(
-      this,
-      appCubit: appCubit,
-      persistGuestSessionUseCase: persistGuestSessionUseCase,
     );
     emailStateSubscription = emailFormFieldWithVerificationButtonCubit.stream
         .listen(emailStateListener);
@@ -118,6 +103,4 @@ class RegisterCubit extends Cubit<RegisterStates> {
   }
 
   Future<void> login() => loginHandler.login();
-
-  Future<bool> continueAsGuest() => continueAsGuestHandler.continueAsGuest();
 }

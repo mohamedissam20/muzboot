@@ -81,9 +81,11 @@ class RemindMeHandler {
         final Failure failure = refreshTokenResult.swap().getOrElse(
           () => throw StateError('Expected a saved refresh-token failure'),
         );
-        final bool shouldGoToLogin =
+        bool shouldGoToLogin =
             failure is CacheKeyNotFoundFailure || failure is AuthFailure;
-        if (shouldGoToLogin) await clearInvalidSession();
+        if (shouldGoToLogin) {
+          shouldGoToLogin = await clearInvalidSession();
+        }
         emitFailure(failure, shouldGoToLogin: shouldGoToLogin);
         return;
       }
@@ -96,8 +98,8 @@ class RemindMeHandler {
           rawError: StateError('The saved refresh token is empty'),
           stackTrace: StackTrace.current,
         );
-        await clearInvalidSession();
-        emitFailure(failure, shouldGoToLogin: true);
+        final bool shouldGoToLogin = await clearInvalidSession();
+        emitFailure(failure, shouldGoToLogin: shouldGoToLogin);
         return;
       }
 
@@ -122,8 +124,10 @@ class RemindMeHandler {
         final Failure failure = refreshResult.swap().getOrElse(
           () => throw StateError('Expected a refresh-token failure'),
         );
-        final bool shouldGoToLogin = failure is AuthFailure;
-        if (shouldGoToLogin) await clearInvalidSession();
+        bool shouldGoToLogin = failure is AuthFailure;
+        if (shouldGoToLogin) {
+          shouldGoToLogin = await clearInvalidSession();
+        }
         emitFailure(failure, shouldGoToLogin: shouldGoToLogin);
         return;
       }
@@ -228,8 +232,10 @@ class RemindMeHandler {
       final Failure failure = error is Failure
           ? error
           : FailureMapper.fromObject(error, stackTrace);
-      final bool shouldGoToLogin = failure is AuthFailure;
-      if (shouldGoToLogin) await clearInvalidSession();
+      bool shouldGoToLogin = failure is AuthFailure;
+      if (shouldGoToLogin) {
+        shouldGoToLogin = await clearInvalidSession();
+      }
       emitFailure(failure, shouldGoToLogin: shouldGoToLogin);
     }
   }
@@ -238,7 +244,51 @@ class RemindMeHandler {
     return cacheHelper.saveData(key: cacheHelper.isLoggedIn, value: true);
   }
 
+  Future<Either<Failure, Unit>> prepareForAnotherAccount() async {
+    final bool wasRememberMe = cacheHelper.wasRememberMeEnabled;
+
+    final Either<Failure, Unit> sessionResult = await cacheHelper.saveData(
+      key: cacheHelper.isLoggedIn,
+      value: false,
+    );
+    if (sessionResult.isLeft()) {
+      final Failure failure = sessionResult.swap().getOrElse(
+        () => throw StateError('Expected a session-marker update failure'),
+      );
+      return Left(failure);
+    }
+
+    if (!wasRememberMe) {
+      final Either<Failure, Unit> tokenRemovalResult = await secureStorageHelper
+          .removeData(key: secureStorageHelper.refreshTokenEndPoint);
+      if (tokenRemovalResult.isLeft()) {
+        final Failure failure = tokenRemovalResult.swap().getOrElse(
+          () => throw StateError('Expected a saved-token removal failure'),
+        );
+        return Left(failure);
+      }
+    }
+
+    AppConstants.accessToken = null;
+    AppConstants.refreshToken = null;
+    return const Right(unit);
+  }
+
   Future<RemoveSavedAccountResult> removeSavedAccount() async {
+    final Either<Failure, Unit> sessionResult = await cacheHelper.saveData(
+      key: cacheHelper.isLoggedIn,
+      value: false,
+    );
+    if (sessionResult.isLeft()) {
+      final Failure failure = sessionResult.swap().getOrElse(
+        () => throw StateError('Expected a session-marker cleanup failure'),
+      );
+      return RemoveSavedAccountResult(
+        savedAccountRemoved: false,
+        sessionCleanupFailure: failure,
+      );
+    }
+
     final Either<Failure, Unit> tokenRemovalResult = await secureStorageHelper
         .removeData(key: secureStorageHelper.refreshTokenEndPoint);
     if (tokenRemovalResult.isLeft()) {
@@ -255,21 +305,11 @@ class RemindMeHandler {
     AppConstants.refreshToken = null;
 
     Failure? sessionCleanupFailure;
-    final Either<Failure, Unit> sessionResult = await cacheHelper.saveData(
-      key: cacheHelper.isLoggedIn,
-      value: false,
-    );
-    if (sessionResult.isLeft()) {
-      sessionCleanupFailure = sessionResult.swap().getOrElse(
-        () => throw StateError('Expected a session-marker cleanup failure'),
-      );
-    }
-
     final Either<Failure, Unit> rememberMeResult = await cacheHelper.saveData(
       key: cacheHelper.wasRememberMe,
       value: false,
     );
-    if (rememberMeResult.isLeft() && sessionCleanupFailure == null) {
+    if (rememberMeResult.isLeft()) {
       sessionCleanupFailure = rememberMeResult.swap().getOrElse(
         () => throw StateError('Expected a Remember Me cleanup failure'),
       );
@@ -294,7 +334,7 @@ class RemindMeHandler {
     getLikesCancelToken?.cancel();
   }
 
-  Future<void> clearInvalidSession() async {
+  Future<bool> clearInvalidSession() async {
     AppConstants.accessToken = null;
     AppConstants.refreshToken = null;
 
@@ -333,5 +373,7 @@ class RemindMeHandler {
         state: ToastStates.warning,
       );
     }
+
+    return sessionResult.isRight();
   }
 }

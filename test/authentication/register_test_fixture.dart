@@ -2,10 +2,6 @@ import 'dart:async';
 
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/app_cubit/controller/app_cubit.dart';
-import 'package:shopping/user/core/app_cubit/domain/repository_abstraction/like_and_dislike_repository_abstraction.dart';
-import 'package:shopping/user/core/app_cubit/domain/use_cases/like_use_case.dart';
-import 'package:shopping/user/core/app_cubit/domain/use_cases/unlike_use_case.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_address_headers_entity.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_entity.dart';
@@ -20,36 +16,20 @@ import 'package:shopping/user/features/authentication/register/domain/repository
 import 'package:shopping/user/features/authentication/register/domain/use_cases/cleanup_orphaned_auth_account_use_case.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/login_with_email_and_password_use_case.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/persist_remember_me_preference_use_case.dart';
-import 'package:shopping/user/features/authentication/register/domain/use_cases/persist_guest_session_use_case.dart';
 import 'package:shopping/user/features/authentication/register/presentation/controller/register_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/conditional_email_form_field/controller/conditional_email_form_field_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/email/cubit/email_form_field_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/password/cubit/password_form_field_cubit.dart';
-import 'package:shopping/user/features/conversations/domain/repository_abstraction/conversations_repository_abstraction.dart';
-import 'package:shopping/user/features/conversations/domain/use_cases/update_presence_use_case.dart';
 
 class RegisterTestFixture {
   final List<StreamSubscription<dynamic>> stateSubscriptions = [];
   late final FakeRegisterRepository repository;
   late final FakeGetUserDataRepository userRepository;
-  late final AppCubit appCubit;
   late final RegisterCubit cubit;
 
   RegisterTestFixture() {
     repository = FakeRegisterRepository();
     userRepository = FakeGetUserDataRepository();
-
-    appCubit = AppCubit(
-      likeUseCase: LikeUseCase(repositoryAbstraction: UnusedLikeRepository()),
-      unlikeUseCase: UnlikeUseCase(
-        repositoryAbstraction: UnusedLikeRepository(),
-      ),
-      updatePresenceUseCase: UpdatePresenceUseCase(
-        repository: UnusedConversationsRepository(),
-      ),
-      initialIsDarkTheme: false,
-      initialIsPhoneWidth: true,
-    );
 
     final ConditionalEmailFormFieldCubit conditionalEmailFormFieldCubit =
         ConditionalEmailFormFieldCubit(
@@ -96,10 +76,6 @@ class RegisterTestFixture {
       persistRememberMePreferenceUseCase: PersistRememberMePreferenceUseCase(
         repositoryAbstraction: repository,
       ),
-      persistGuestSessionUseCase: PersistGuestSessionUseCase(
-        repositoryAbstraction: repository,
-      ),
-      appCubit: appCubit,
       emailFormFieldCubit: EmailFormFieldCubit(),
       passwordFormFieldCubit: PasswordFormFieldCubit(),
       emailFormFieldWithVerificationButtonCubit: emailVerificationCubit,
@@ -124,14 +100,12 @@ class FakeRegisterRepository implements RegisterRepositoryAbstraction {
   String? cleanupUserId;
   int loginCalls = 0;
   int cleanupCalls = 0;
-  int guestSessionCalls = 0;
   final List<({bool rememberMe, String refreshToken})> calls = [];
   Future<Either<Failure, Unit>> Function({
     required bool rememberMe,
     required String refreshToken,
   })?
   persistCall;
-  Future<Either<Failure, Unit>> Function()? persistGuestCall;
 
   Future<Either<Failure, LoginOrSignUpResultEntity>> Function() loginCall =
       () async => const Right(
@@ -180,13 +154,6 @@ class FakeRegisterRepository implements RegisterRepositoryAbstraction {
           rememberMe: rememberMe,
           refreshToken: refreshToken,
         ) ??
-        Future<Either<Failure, Unit>>.value(const Right(unit));
-  }
-
-  @override
-  Future<Either<Failure, Unit>> persistGuestSession() {
-    guestSessionCalls++;
-    return persistGuestCall?.call() ??
         Future<Either<Failure, Unit>>.value(const Right(unit));
   }
 }
@@ -246,17 +213,6 @@ class FakeGetUserDataRepository implements GetUserDataRepositoryAbstraction {
     getLikesCalls++;
     return getLikesCall();
   }
-}
-
-class UnusedLikeRepository implements LikeAndDislikeRepositoryAbstraction {
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class UnusedConversationsRepository
-    implements ConversationsRepositoryAbstraction {
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class UnusedEmailVerificationRepository
