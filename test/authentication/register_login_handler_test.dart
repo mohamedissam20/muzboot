@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shopping/user/core/failures/bad_response/auth_failures/auth_failures.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
+import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_address_headers_entity.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_entity.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/authentication/register/domain/entities/login_or_sign_up_result_entity.dart';
@@ -24,6 +25,8 @@ void main() {
   );
 
   setUp(() {
+    AppConstants.accessToken = null;
+    AppConstants.refreshToken = null;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(toastChannel, (ignoredValue) async => null);
   });
@@ -79,6 +82,9 @@ void main() {
       expect(fixture.repository.calls, [
         (rememberMe: true, refreshToken: 'test-refresh-token'),
       ]);
+      expect(fixture.repository.loginCancelToken?.isCancelled, isTrue);
+      expect(fixture.userRepository.getUserCancelToken?.isCancelled, isTrue);
+      expect(fixture.userRepository.getLikesCancelToken?.isCancelled, isTrue);
       expect(AppConstants.accessToken, 'test-access-token');
       expect(AppConstants.refreshToken, 'test-refresh-token');
       expect(fixture.cubit.state, isA<NavigateToHomeScreen>());
@@ -359,7 +365,98 @@ void main() {
 
       expect(fixture.cubit.state, isNot(isA<NavigateToHomeScreen>()));
       expect(fixture.cubit.state.startLoading, isFalse);
+      expect(AppConstants.accessToken, isNull);
+      expect(AppConstants.refreshToken, isNull);
       await pumpToastTimer(tester);
+    });
+
+    testWidgets('allows retry after an authentication failure', (tester) async {
+      final RegisterTestFixture fixture = RegisterTestFixture();
+      addTearDown(fixture.close);
+      await pumpLoginForms(tester, fixture);
+      fixture.cubit.emailFormFieldCubit.controller.text = 'test@example.test';
+      fixture.cubit.passwordFormFieldCubit.controller.text = 'secret1';
+
+      int attemptCount = 0;
+      fixture.repository.loginCall = () {
+        attemptCount++;
+        if (attemptCount == 1) {
+          return Future<Either<Failure, LoginOrSignUpResultEntity>>.value(
+            Left(
+              ServerFailure(
+                rawError: StateError('temporary authentication failure'),
+                stackTrace: StackTrace.current,
+              ),
+            ),
+          );
+        }
+        return Future<Either<Failure, LoginOrSignUpResultEntity>>.value(
+          const Right(
+            LoginOrSignUpResultEntity(
+              accessToken: 'test-access-token',
+              refreshToken: 'test-refresh-token',
+              createdId: 'test-user-id',
+            ),
+          ),
+        );
+      };
+
+      await fixture.cubit.login();
+
+      expect(fixture.cubit.state.startLoading, isFalse);
+      expect(fixture.cubit.state, isNot(isA<NavigateToHomeScreen>()));
+      expect(fixture.userRepository.getUserCalls, 0);
+      await pumpToastTimer(tester);
+
+      await fixture.cubit.login();
+
+      expect(attemptCount, 2);
+      expect(fixture.repository.loginCalls, 2);
+      expect(fixture.cubit.state, isA<NavigateToHomeScreen>());
+    });
+
+    testWidgets('cancels the favorites request when Register closes', (
+      tester,
+    ) async {
+      final RegisterTestFixture fixture = RegisterTestFixture();
+      await pumpLoginForms(tester, fixture);
+      fixture.cubit.emailFormFieldCubit.controller.text = 'test@example.test';
+      fixture.cubit.passwordFormFieldCubit.controller.text = 'secret1';
+      final Completer<Either<Failure, List<ProductAddressHeadersEntity>>>
+      likesCompleter =
+          Completer<Either<Failure, List<ProductAddressHeadersEntity>>>();
+      fixture.userRepository.getLikesCall = () {
+        fixture.userRepository.getLikesCancelToken!.whenCancel.then((
+          cancelReason,
+        ) {
+          if (likesCompleter.isCompleted) return;
+          likesCompleter.complete(
+            Left(
+              CancelledRequestFailure(
+                rawError: StateError('cancelled after screen close'),
+                stackTrace: StackTrace.current,
+              ),
+            ),
+          );
+        });
+        return likesCompleter.future;
+      };
+
+      final Future<void> login = fixture.cubit.login();
+      await tester.pump();
+      final CancelToken? cancelToken =
+          fixture.userRepository.getLikesCancelToken;
+      await tester.pumpWidget(const SizedBox.shrink());
+      final Future<void> close = fixture.cubit.close();
+      await tester.pump();
+
+      expect(cancelToken?.isCancelled, isTrue);
+      await login;
+      await pumpClose(tester);
+      await waitForCubitClose(tester, close);
+
+      expect(fixture.repository.calls, isEmpty);
+      expect(fixture.cubit.isClosed, isTrue);
     });
   });
 }

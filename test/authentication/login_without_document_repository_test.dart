@@ -269,6 +269,63 @@ void main() {
     );
     expect(remote.authAccountDeleted, isFalse);
   });
+
+  test(
+    'rejects invalid and repeated storage names before deleting anything',
+    () async {
+      final String rootPath =
+          '${ServerEndPoints.userImageEndPoint}/user-123/${ServerEndPoints.userImageFolder}';
+      final List<List<dynamic>> invalidListings = [
+        ['not an object'],
+        [
+          {'id': 'image-without-name'},
+        ],
+        [
+          {'name': '', 'id': 'empty-name'},
+        ],
+        [
+          {'name': '.', 'id': 'dot-name'},
+        ],
+        [
+          {'name': '..', 'id': 'parent-name'},
+        ],
+        [
+          {'name': 'nested/avatar.png', 'id': 'nested-path'},
+        ],
+        [
+          {'name': r'nested\avatar.png', 'id': 'backslash-path'},
+        ],
+        [
+          {'name': 'duplicate.png', 'id': 'first-copy'},
+          {'name': 'duplicate.png', 'id': 'second-copy'},
+        ],
+      ];
+
+      for (final List<dynamic> invalidListing in invalidListings) {
+        remote = RecordingRemoteDataSource();
+        repository = RegisterRepositoryImplementation(
+          remoteDataSourceAbstraction: remote,
+          localDataSourceAbstraction: TestLocalDataSource(),
+        );
+        remote.listings[rootPath] = invalidListing;
+
+        final Either<Failure, Unit> result = await repository
+            .cleanupOrphanedAuthAccount(
+              accessToken: 'firebase-id-token',
+              userId: 'user-123',
+              cancelToken: CancelToken(),
+            );
+
+        expect(result.isLeft(), isTrue);
+        expect(
+          result.swap().getOrElse(() => throw StateError('expected failure')),
+          isA<InvalidResponseFailure>(),
+        );
+        expect(remote.deletedImagePaths, isEmpty);
+        expect(remote.authAccountDeleted, isFalse);
+      }
+    },
+  );
 }
 
 class TestLocalDataSource implements LocalDataSourceAbstraction {

@@ -2,9 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shopping/user/core/router/routes.dart';
+import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
+import 'package:shopping/user/core/features/user_data/domain/entities/user_entity.dart';
 import 'package:shopping/user/features/authentication/register/presentation/screen/widgets/continue_as_guest_button.dart';
 import 'package:shopping/user/features/authentication/register/presentation/screen/widgets/login_and_signup_tap_bar.dart';
+import 'package:shopping/user/features/authentication/register/presentation/screen/register_screen.dart';
 import 'package:shopping/user/features/authentication/register/presentation/screen/widgets/signup_button.dart';
+import 'package:shopping/user/features/authentication/register/presentation/controller/register_states.dart';
 
 import 'register_test_fixture.dart';
 
@@ -52,6 +57,77 @@ void main() {
     expect(find.text('Sign in'), findsOneWidget);
     expect(find.text('Create account'), findsOneWidget);
     expect(find.text('Continue as guest'), findsOneWidget);
+  });
+
+  testWidgets('routes a completed sign-in through the listener state', (
+    tester,
+  ) async {
+    final RegisterTestFixture fixture = RegisterTestFixture();
+    addTearDown(fixture.close);
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 2));
+    });
+
+    final String previousLocation = Routes.nextInitialLocation;
+    final Object? previousExtra = Routes.nextInitialExtra;
+    final int previousSession = Routes.session.value;
+    final String? previousFromPath = navTracker.fromPath;
+    final String? previousToPath = navTracker.toPath;
+    addTearDown(() {
+      Routes.nextInitialLocation = previousLocation;
+      Routes.nextInitialExtra = previousExtra;
+      Routes.session.value = previousSession;
+      navTracker.fromPath = previousFromPath;
+      navTracker.toPath = previousToPath;
+    });
+
+    await tester.pumpWidget(
+      ScreenUtilInit(
+        designSize: const Size(390, 844),
+        builder: (context, child) => MaterialApp(
+          home: MediaQuery(
+            data: const MediaQueryData(disableAnimations: true),
+            child: BlocProvider.value(
+              value: fixture.cubit,
+              child: const RegisterScreen(),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 2));
+
+    const UserDataEntity userData = UserDataEntity(
+      userEntity: UserEntity(
+        firstname: 'Test',
+        lastname: 'User',
+        phone: '',
+        email: 'test@example.test',
+        lat: null,
+        lng: null,
+        id: 'test-user-id',
+        writtenLocation: '',
+        image: null,
+        pin: null,
+        countryKey: '+20',
+        countryCode: 'EG',
+      ),
+      likes: [],
+    );
+    fixture.cubit.emit(
+      NavigateToHomeScreen(
+        previousState: fixture.cubit.state,
+        userDataEntity: userData,
+      ),
+    );
+    await tester.pump();
+
+    expect(Routes.nextInitialLocation, Routes.homeScreen);
+    expect(Routes.nextInitialExtra, same(userData));
+    expect(Routes.session.value, previousSession + 1);
+    expect(navTracker.fromPath, Routes.registerScreen);
+    expect(navTracker.toPath, Routes.homeScreen);
   });
 
   testWidgets(
