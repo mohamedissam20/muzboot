@@ -1,6 +1,5 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/failure_mapper.dart';
@@ -10,82 +9,84 @@ import '../../../../domain/use_cases/send_email_verification_use_case.dart';
 import '../check_email_cubit.dart';
 
 class SendEmailHandler {
-  final CheckMailCubit _cubit;
+  final CheckMailCubit cubit;
   final SendEmailVerificationUseCase sendEmailVerificationUseCase;
 
   CancelToken? cancelToken;
-  bool _isSending = false;
 
-  SendEmailHandler(this._cubit, {required this.sendEmailVerificationUseCase});
+  SendEmailHandler(this.cubit, {required this.sendEmailVerificationUseCase});
 
   Future<void> sendMessage({required String email}) async {
-    final normalizedEmail = email.trim();
-    final rateLimitKey = normalizedEmail.toLowerCase();
-    if (_cubit.isClosed ||
-        _isSending ||
+    final String normalizedEmail = email.trim();
+    final String rateLimitKey = normalizedEmail.toLowerCase();
+    if (cubit.isClosed ||
+        cancelToken != null ||
         normalizedEmail.isEmpty ||
-        _cubit.state.seconds > 0) {
+        cubit.state.seconds > 0) {
       return;
     }
 
-    _isSending = true;
-    _cubit.emit(
-      _cubit.state.copyWith(
+    cubit.emit(
+      cubit.state.copyWith(
         startLoading: true,
         activeContinueButton: false,
         clearError: true,
       ),
     );
 
-    final sentCount = AppConstants.verifiedEmailTimes[rateLimitKey] ?? 0;
+    final int sentCount = AppConstants.verifiedEmailTimes[rateLimitKey] ?? 0;
     if (sentCount >= 5) {
-      _fail('You have sent 5 verification codes to this email');
-      _isSending = false;
+      fail('You have sent 5 verification codes to this email');
       return;
     }
 
-    final requestToken = CancelToken();
-    cancelToken = requestToken;
+    cancelToken?.cancel('Replacing previous email verification request');
+    cancelToken = CancelToken();
 
     try {
       final Either<Failure, String> result = await sendEmailVerificationUseCase
-          .call(email: normalizedEmail, cancelToken: requestToken);
+          .call(email: normalizedEmail, cancelToken: cancelToken!);
 
-      if (_cubit.isClosed || requestToken.isCancelled) return;
+      if (cubit.isClosed || cancelToken!.isCancelled) return;
 
-      result.fold((failure) => _fail(failure.message), (code) {
-        _cubit.verificationCodeChallenge.issue(code);
-        _cubit.myCode = null;
-        _cubit.clearText = true;
-        AppConstants.verifiedEmailTimes[rateLimitKey] = sentCount + 1;
-        showToast(
-          text: /*kDebugMode ? code : 'Verification code sent'*/ code,
-          state: ToastStates.success,
+      if (result.isLeft()) {
+        final Failure failure = result.swap().getOrElse(
+          () => throw Exception(),
         );
-        _cubit.emit(
-          _cubit.state.copyWith(
-            startLoading: false,
-            seconds: 30,
-            activeContinueButton: false,
-            clearError: true,
-          ),
-        );
-        _cubit.verificationTimerHandler.startTimer();
-      });
+        fail(failure.message);
+        return;
+      }
+
+      final String code = result.getOrElse(() => throw Exception());
+      cubit.verificationCodeChallenge.issue(code);
+      cubit.myCode = null;
+      cubit.clearText = true;
+      AppConstants.verifiedEmailTimes[rateLimitKey] = sentCount + 1;
+      showToast(text: code, state: ToastStates.success);
+      cubit.emit(
+        cubit.state.copyWith(
+          startLoading: false,
+          seconds: 30,
+          activeContinueButton: false,
+          clearError: true,
+        ),
+      );
+      cubit.verificationTimerHandler.startTimer();
     } catch (error, stackTrace) {
-      if (!_cubit.isClosed && !requestToken.isCancelled) {
-        _fail(FailureMapper.fromObject(error, stackTrace).message);
+      if (!cubit.isClosed && !cancelToken!.isCancelled) {
+        fail(FailureMapper.fromObject(error, stackTrace).message);
       }
     } finally {
-      _isSending = false;
+      cancelToken?.cancel('Email verification request completed');
+      cancelToken = null;
     }
   }
 
-  void _fail(String message) {
-    if (_cubit.isClosed) return;
+  void fail(String message) {
+    if (cubit.isClosed) return;
     showToast(text: message, state: ToastStates.error);
-    _cubit.emit(
-      _cubit.state.copyWith(
+    cubit.emit(
+      cubit.state.copyWith(
         startLoading: false,
         seconds: 0,
         errorMessage: message,

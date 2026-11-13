@@ -34,6 +34,7 @@ class RemoteDataSourceImplementation extends RemoteDataSourceAbstraction {
       url: "https://api.emailjs.com/api/v1.0/email/send",
       data: data,
       accessToken: NoAccessToken(),
+      options: Options(responseType: ResponseType.plain),
       cancelToken: cancelToken,
     );
   }

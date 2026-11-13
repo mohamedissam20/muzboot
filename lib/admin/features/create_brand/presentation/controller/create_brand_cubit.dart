@@ -207,14 +207,28 @@ class CreateBrandCubit extends Cubit<CreateBrandStates> {
   }
 
   Future<void> verifyPhone() async {
-    if (!await brandPhoneCubit.isPhoneExists(
-      startLoading: () =>
-          emit(state.copyWith(verifyingPhoneState: VerifyingStates.verifying)),
-    )) {
+    final Either<Failure, bool> availabilityResult = await brandPhoneCubit
+        .isPhoneExists(
+          startLoading: () => emit(
+            state.copyWith(verifyingPhoneState: VerifyingStates.verifying),
+          ),
+        );
+
+    if (availabilityResult.isLeft()) {
+      final Failure failure = availabilityResult.swap().getOrElse(
+        () => throw Exception(),
+      );
+      showToast(text: failure.message, state: ToastStates.error);
       emit(state.copyWith(verifyingPhoneState: VerifyingStates.notVerified));
-    } else {
-      emit(VerifyPhoneState(previousState: state));
+      return;
     }
+
+    if (availabilityResult.getOrElse(() => throw Exception())) {
+      emit(VerifyPhoneState(previousState: state));
+      return;
+    }
+
+    emit(state.copyWith(verifyingPhoneState: VerifyingStates.notVerified));
   }
 
   void submitWithUnverifiedPhone() {

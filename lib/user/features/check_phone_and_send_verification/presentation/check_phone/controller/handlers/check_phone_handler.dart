@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/failure_mapper.dart';
@@ -12,30 +11,29 @@ import 'package:shopping/user/features/check_phone_and_send_verification/domain/
 import '../check_phone_cubit.dart';
 
 class CheckPhoneHandler {
-  final CheckPhoneCubit _cubit;
+  final CheckPhoneCubit cubit;
   final SendPhoneVerificationUseCase sendWhatsappVerificationUseCase;
 
   Timer? timer;
   CancelToken? cancelToken;
-  bool _isSending = false;
 
   CheckPhoneHandler(
-    this._cubit, {
+    this.cubit, {
     required this.sendWhatsappVerificationUseCase,
   });
 
   void startTimer() {
-    if (_cubit.isClosed) return;
+    if (cubit.isClosed) return;
 
     timer?.cancel();
     timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_cubit.isClosed) {
+      if (cubit.isClosed) {
         timer.cancel();
         return;
       }
-      if (_cubit.state.seconds > 0) {
-        _cubit.emitCheckPhoneState(
-          _cubit.state.copyWith(seconds: _cubit.state.seconds - 1),
+      if (cubit.state.seconds > 0) {
+        cubit.emitCheckPhoneState(
+          cubit.state.copyWith(seconds: cubit.state.seconds - 1),
         );
       } else {
         timer.cancel();
@@ -44,75 +42,78 @@ class CheckPhoneHandler {
   }
 
   Future<void> sendMessage({required String phone}) async {
-    final normalizedPhone = phone.trim();
-    if (_cubit.isClosed ||
-        _isSending ||
+    final String normalizedPhone = phone.trim();
+    if (cubit.isClosed ||
+        cancelToken != null ||
         normalizedPhone.isEmpty ||
-        _cubit.state.seconds > 0) {
+        cubit.state.seconds > 0) {
       return;
     }
 
-    _isSending = true;
-    _cubit.emitCheckPhoneState(
-      _cubit.state.copyWith(
+    cubit.emitCheckPhoneState(
+      cubit.state.copyWith(
         startLoading: true,
         activeContinueButton: false,
         clearError: true,
       ),
     );
 
-    final sentCount = AppConstants.verifiedPhoneTimes[normalizedPhone] ?? 0;
+    final int sentCount = AppConstants.verifiedPhoneTimes[normalizedPhone] ?? 0;
     if (sentCount >= 5) {
-      _fail('You have sent 5 verification codes to this phone');
-      _isSending = false;
+      fail('You have sent 5 verification codes to this phone');
       return;
     }
 
-    final requestToken = CancelToken();
-    cancelToken = requestToken;
+    cancelToken?.cancel('Replacing previous phone verification request');
+    cancelToken = CancelToken();
 
     try {
       final Either<Failure, String> result =
           await sendWhatsappVerificationUseCase.call(
             fullPhoneNumberWithPlusAndCountryKey: normalizedPhone,
-            cancelToken: requestToken,
+            cancelToken: cancelToken!,
           );
 
-      if (_cubit.isClosed || requestToken.isCancelled) return;
+      if (cubit.isClosed || cancelToken!.isCancelled) return;
 
-      result.fold((failure) => _fail(failure.message), (code) {
-        _cubit.verificationCodeChallenge.issue(code);
-        _cubit.myCode = null;
-        _cubit.clearText = true;
-        AppConstants.verifiedPhoneTimes[normalizedPhone] = sentCount + 1;
-        showToast(
-          text: /*kDebugMode ? code : 'Verification code sent'*/ code,
-          state: ToastStates.success,
+      if (result.isLeft()) {
+        final Failure failure = result.swap().getOrElse(
+          () => throw Exception(),
         );
-        _cubit.emitCheckPhoneState(
-          _cubit.state.copyWith(
-            startLoading: false,
-            seconds: 30,
-            activeContinueButton: false,
-            clearError: true,
-          ),
-        );
-        startTimer();
-      });
+        fail(failure.message);
+        return;
+      }
+
+      final String code = result.getOrElse(() => throw Exception());
+      cubit.verificationCodeChallenge.issue(code);
+      cubit.myCode = null;
+      cubit.clearText = true;
+      AppConstants.verifiedPhoneTimes[normalizedPhone] = sentCount + 1;
+      showToast(text: code, state: ToastStates.success);
+      cubit.emitCheckPhoneState(
+        cubit.state.copyWith(
+          startLoading: false,
+          seconds: 30,
+          activeContinueButton: false,
+          clearError: true,
+        ),
+      );
+      startTimer();
     } catch (error, stackTrace) {
-      if (!_cubit.isClosed && !requestToken.isCancelled) {
-        _fail(FailureMapper.fromObject(error, stackTrace).message);
+      if (!cubit.isClosed && !cancelToken!.isCancelled) {
+        fail(FailureMapper.fromObject(error, stackTrace).message);
       }
     } finally {
-      _isSending = false;
+      cancelToken?.cancel('Phone verification request completed');
+      cancelToken = null;
     }
   }
 
-  void _fail(String message) {
-    if (_cubit.isClosed) return;
+  void fail(String message) {
+    if (cubit.isClosed) return;
     showToast(text: message, state: ToastStates.error);
-    _cubit.emitCheckPhoneState(
-      _cubit.state.copyWith(
+    cubit.emitCheckPhoneState(
+      cubit.state.copyWith(
         startLoading: false,
         seconds: 0,
         errorMessage: message,
@@ -121,20 +122,20 @@ class CheckPhoneHandler {
   }
 
   void submitCode(String code) {
-    if (_cubit.isClosed || _cubit.state.startLoading) return;
+    if (cubit.isClosed || cubit.state.startLoading) return;
 
-    _cubit.emitCheckPhoneState(
-      _cubit.state.copyWith(startLoading: true, clearError: true),
+    cubit.emitCheckPhoneState(
+      cubit.state.copyWith(startLoading: true, clearError: true),
     );
-    if (_cubit.verificationCodeChallenge.verify(code)) {
-      _cubit.emitSuccessState();
+    if (cubit.verificationCodeChallenge.verify(code)) {
+      cubit.emitSuccessState();
     } else {
       const message = 'Invalid or expired code';
       showToast(text: message, state: ToastStates.error);
-      _cubit.myCode = null;
-      _cubit.clearText = true;
-      _cubit.emitCheckPhoneState(
-        _cubit.state.copyWith(
+      cubit.myCode = null;
+      cubit.clearText = true;
+      cubit.emitCheckPhoneState(
+        cubit.state.copyWith(
           startLoading: false,
           activeContinueButton: false,
           errorMessage: message,
@@ -144,9 +145,9 @@ class CheckPhoneHandler {
   }
 
   void enableOrDisableContinueButton(bool activeContinueButton) {
-    if (_cubit.isClosed) return;
-    _cubit.emitCheckPhoneState(
-      _cubit.state.copyWith(
+    if (cubit.isClosed) return;
+    cubit.emitCheckPhoneState(
+      cubit.state.copyWith(
         activeContinueButton: activeContinueButton,
         clearError: true,
       ),

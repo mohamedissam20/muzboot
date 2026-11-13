@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:phone_numbers_parser/phone_numbers_parser.dart';
 
 import '../../country_picker/cubit/countries.dart';
 import '../../country_picker/cubit/helpers.dart';
@@ -10,27 +11,29 @@ import '../../../../failures/failure_mapper.dart';
 import '../phone_form_field_cubit.dart';
 
 class PhoneFormFieldHandler {
-  final PhoneFormFieldCubit _cubit;
+  final PhoneFormFieldCubit cubit;
 
-  PhoneFormFieldHandler(this._cubit);
+  PhoneFormFieldHandler(this.cubit);
 
   void changePhoneCountry({required Country country}) {
-    if (_cubit.isClosed) return;
-    _cancelPendingCheck('Phone country changed');
-    _cubit.isExistsPhone = false;
-    _updateCanonicalPhone(country.code);
+    if (cubit.isClosed) return;
+    cancelPendingCheck('Phone country changed');
+    cubit.isExistsPhone = false;
+    updateCanonicalPhone(country.code);
 
-    final lengthRange = _cubit.numberLengthRangeForCountry(country.code);
-    final lengthLabel = lengthRange.length == 1
-        ? '${lengthRange.first}'
-        : '${lengthRange.first} - ${lengthRange.last}';
-    final isValid = _cubit.isValidPhoneNumber(countryCode: country.code);
+    final List<int> lengthRange = cubit.numberLengthRangeForCountry(
+      country.code,
+    );
 
-    _cubit.emit(
-      _cubit.state.copyWith(
-        isValidField: _cubit.isFirstTime ? _cubit.state.isValidField : isValid,
-        writtenPhoneLength: '${_cubit.controller.text.length}',
-        finalNumberLength: lengthLabel,
+    cubit.emit(
+      cubit.state.copyWith(
+        isValidField: cubit.isFirstTime
+            ? cubit.state.isValidField
+            : cubit.isValidPhoneNumber(countryCode: country.code),
+        writtenPhoneLength: '${cubit.controller.text.length}',
+        finalNumberLength: lengthRange.length == 1
+            ? '${lengthRange.first}'
+            : '${lengthRange.first} - ${lengthRange.last}',
         countryKey: '+${country.phoneCallingCode}',
         countryCode: country.code,
       ),
@@ -38,102 +41,109 @@ class PhoneFormFieldHandler {
   }
 
   void onChangePhone() {
-    if (_cubit.isClosed) return;
+    if (cubit.isClosed) return;
     onChangePhoneButDoNotAffectsState();
 
-    final isValid = _cubit.isValidPhoneNumber(
-      countryCode: _cubit.state.countryCode,
-    );
-    _cubit.emit(
-      _cubit.state.copyWith(
-        isValidField: _cubit.isFirstTime ? _cubit.state.isValidField : isValid,
-        writtenPhoneLength: '${_cubit.controller.text.length}',
+    cubit.emit(
+      cubit.state.copyWith(
+        isValidField: cubit.isFirstTime
+            ? cubit.state.isValidField
+            : cubit.isValidPhoneNumber(countryCode: cubit.state.countryCode),
+        writtenPhoneLength: '${cubit.controller.text.length}',
       ),
     );
   }
 
   void onChangePhoneButDoNotAffectsState() {
-    if (_cubit.isClosed) return;
-    _cancelPendingCheck('Phone number changed');
-    _cubit.isExistsPhone = false;
-    _updateCanonicalPhone(_cubit.state.countryCode);
+    if (cubit.isClosed) return;
+    cancelPendingCheck('Phone number changed');
+    cubit.isExistsPhone = false;
+    updateCanonicalPhone(cubit.state.countryCode);
   }
 
-  void _updateCanonicalPhone(String countryCode) {
-    final parsedNumber = _cubit.parsedPhoneNumber(countryCode: countryCode);
-    _cubit.isValidPhoneLength = parsedNumber != null;
-    _cubit.theCompletePhoneNumber = parsedNumber?.international ?? '';
+  void updateCanonicalPhone(String countryCode) {
+    final PhoneNumber? parsedNumber = cubit.parsedPhoneNumber(
+      countryCode: countryCode,
+    );
+    cubit.isValidPhoneLength = parsedNumber != null;
+    cubit.theCompletePhoneNumber = parsedNumber?.international ?? '';
   }
 
   void onSubmitInvalidForm() {
-    if (_cubit.isClosed) return;
-    _cubit.isFirstTime = false;
-    _cubit.shake = true;
-    _cubit.emit(_cubit.state.copyWith(isValidField: false));
+    if (cubit.isClosed) return;
+    cubit.isFirstTime = false;
+    cubit.shake = true;
+    cubit.emit(cubit.state.copyWith(isValidField: false));
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_cubit.isClosed) return;
-      _cubit.shake = false;
+      if (cubit.isClosed) return;
+      cubit.shake = false;
     });
   }
 
-  Future<bool> isPhoneAvailable({required VoidCallback startLoading}) async {
-    if (_cubit.isClosed) return false;
+  Future<Either<Failure, bool>> isPhoneAvailable({
+    required VoidCallback startLoading,
+  }) async {
+    if (cubit.isClosed || cubit.cancelCheckingToken != null) {
+      return const Right(false);
+    }
 
-    final formState = _cubit.formKey.currentState;
-    if (formState == null) {
+    if (cubit.formKey.currentState == null) {
       showToast(text: 'Phone field is unavailable', state: ToastStates.error);
-      return false;
+      return const Right(false);
     }
 
-    _updateCanonicalPhone(_cubit.state.countryCode);
-    if (!formState.validate()) {
+    updateCanonicalPhone(cubit.state.countryCode);
+    if (!cubit.formKey.currentState!.validate()) {
       onSubmitInvalidForm();
-      return false;
+      return const Right(false);
     }
 
-    _cancelPendingCheck('Replacing previous phone check');
-    final token = CancelToken();
-    _cubit.cancelCheckingToken = token;
+    cubit.cancelCheckingToken = CancelToken();
     startLoading();
 
     try {
-      final Either<Failure, bool> result = await _cubit.checkPhoneAvailability(
-        fullPhoneNumberWithPlusAndCountryKey: _cubit.theCompletePhoneNumber,
-        cancelToken: token,
+      final Either<Failure, bool> result = await cubit.checkPhoneAvailability(
+        fullPhoneNumberWithPlusAndCountryKey: cubit.theCompletePhoneNumber,
+        cancelToken: cubit.cancelCheckingToken!,
       );
 
-      if (_cubit.isClosed || token.isCancelled) return false;
+      if (cubit.isClosed ||
+          cubit.cancelCheckingToken == null ||
+          cubit.cancelCheckingToken!.isCancelled) {
+        return const Right(false);
+      }
 
-      return result.fold(
-        (failure) {
-          showToast(text: failure.message, state: ToastStates.error);
-          return false;
-        },
-        (isExisted) {
-          if (!isExisted) return true;
+      if (result.isLeft()) {
+        final Failure failure = result.swap().getOrElse(
+          () => throw Exception(),
+        );
+        return Left(failure);
+      }
 
-          _cubit.isExistsPhone = true;
-          formState.validate();
-          onSubmitInvalidForm();
-          return false;
-        },
-      );
+      final bool isExisted = result.getOrElse(() => throw Exception());
+      if (isExisted) {
+        if (cubit.formKey.currentState == null) return const Right(false);
+        cubit.isExistsPhone = true;
+        cubit.formKey.currentState!.validate();
+        onSubmitInvalidForm();
+      }
+      return Right(!isExisted);
     } catch (error, stackTrace) {
-      if (!_cubit.isClosed && !token.isCancelled) {
-        final failure = FailureMapper.fromObject(error, stackTrace);
-        showToast(text: failure.message, state: ToastStates.error);
+      if (cubit.isClosed ||
+          cubit.cancelCheckingToken == null ||
+          cubit.cancelCheckingToken!.isCancelled) {
+        return const Right(false);
       }
-      return false;
+      return Left(FailureMapper.fromObject(error, stackTrace));
     } finally {
-      if (identical(_cubit.cancelCheckingToken, token)) {
-        _cubit.cancelCheckingToken = null;
-      }
+      cubit.cancelCheckingToken?.cancel('Phone availability check completed');
+      cubit.cancelCheckingToken = null;
     }
   }
 
-  void _cancelPendingCheck(String reason) {
-    final token = _cubit.cancelCheckingToken;
-    if (token != null && !token.isCancelled) token.cancel(reason);
-    _cubit.cancelCheckingToken = null;
+  void cancelPendingCheck(String reason) {
+    if (cubit.cancelCheckingToken?.isCancelled == false) {
+      cubit.cancelCheckingToken!.cancel(reason);
+    }
   }
 }

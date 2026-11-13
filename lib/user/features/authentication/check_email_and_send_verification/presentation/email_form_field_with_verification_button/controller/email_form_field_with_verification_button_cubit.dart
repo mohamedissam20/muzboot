@@ -11,11 +11,11 @@ import 'email_form_field_with_verification_button_states.dart';
 class EmailFormFieldWithVerificationButtonCubit
     extends Cubit<EmailFormFieldWithVerificationButtonStates> {
   final ConditionalEmailFormFieldCubit emailFormFieldCubit;
-  StreamSubscription<ConditionalEmailFormFieldStates>? _emailStateSubscription;
+  StreamSubscription<ConditionalEmailFormFieldStates>? emailStateSubscription;
 
   EmailFormFieldWithVerificationButtonCubit({required this.emailFormFieldCubit})
     : super(EmailFormFieldWithVerificationButtonStates.initial()) {
-    _emailStateSubscription = emailFormFieldCubit.stream.listen(
+    emailStateSubscription = emailFormFieldCubit.stream.listen(
       emailStateListener,
     );
     emailFormFieldCubit.controller.addListener(emailControllerListener);
@@ -23,10 +23,11 @@ class EmailFormFieldWithVerificationButtonCubit
 
   @override
   Future<void> close() async {
-    _emailStateSubscription?.cancel();
+    await emailStateSubscription?.cancel();
+    emailStateSubscription = null;
     emailFormFieldCubit.controller.removeListener(emailControllerListener);
-    await emailFormFieldCubit.close();
     await super.close();
+    await emailFormFieldCubit.close();
   }
 
   void emailStateListener(ConditionalEmailFormFieldStates emailState) {
@@ -67,7 +68,10 @@ class EmailFormFieldWithVerificationButtonCubit
   }
 
   Future<void> verifyEmail({required bool isEmailShouldBeExists}) async {
-    if (isClosed) return;
+    if (isClosed ||
+        state.emailVerificationStatus == EmailVerificationStatus.verifying) {
+      return;
+    }
 
     final EmailExistenceCheckResult checkResult = await emailFormFieldCubit
         .isEmailExists(

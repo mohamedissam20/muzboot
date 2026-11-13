@@ -41,34 +41,48 @@ class EmailCheckAndSendVerificationRepositoryImplementation
     final Either<Failure, Response> result = await remoteDataSourceAbstraction
         .checkEmailExistence(data: data, cancelToken: cancelToken);
 
-    return result.fold((failure) => Left(failure), (response) {
-      final rawData = response.data;
-      if (rawData is! List || rawData.any((item) => item is! Map)) {
+    if (result.isLeft()) {
+      final Failure failure = result.swap().getOrElse(() => throw Exception());
+      return Left(failure);
+    }
+
+    final dynamic rawData = result.getOrElse(() => throw Exception()).data;
+    if (rawData is! List || rawData.any((item) => item is! Map)) {
+      return Left(
+        InvalidResponseFailure(
+          rawError: rawData,
+          stackTrace: StackTrace.current,
+        ),
+      );
+    }
+
+    bool exists = false;
+    for (final dynamic item in rawData) {
+      final Map<dynamic, dynamic> queryResult = item as Map<dynamic, dynamic>;
+      if (queryResult.containsKey('error')) {
         return Left(
           InvalidResponseFailure(
-            rawError: rawData,
+            rawError: queryResult,
             stackTrace: StackTrace.current,
           ),
         );
       }
 
-      var exists = false;
-      for (final item in rawData) {
-        if (item.containsKey('document')) {
-          if (item['document'] is! Map) {
-            return Left(
-              InvalidResponseFailure(
-                rawError: rawData,
-                stackTrace: StackTrace.current,
-              ),
-            );
-          }
-          exists = true;
-        }
-      }
+      if (!queryResult.containsKey('document')) continue;
 
-      return Right(exists);
-    });
+      final dynamic document = queryResult['document'];
+      if (document is! Map || document['name'] is! String) {
+        return Left(
+          InvalidResponseFailure(
+            rawError: queryResult,
+            stackTrace: StackTrace.current,
+          ),
+        );
+      }
+      exists = true;
+    }
+
+    return Right(exists);
   }
 
   @override
@@ -81,7 +95,8 @@ class EmailCheckAndSendVerificationRepositoryImplementation
     final String serviceId = 'service_sdhe0vx';
     final String templateId = "template_wi5w5xw";
     final String publicKey = "LmR-tmIWPxtTS1ZuJ";
-    final String smsCode = '${100000 + Random.secure().nextInt(900000)}';
+    final String verificationCode =
+        '${100000 + Random.secure().nextInt(900000)}';
 
     final Map<String, dynamic> data = {
       "service_id": serviceId,
@@ -90,7 +105,7 @@ class EmailCheckAndSendVerificationRepositoryImplementation
       "template_params": {
         'my_name': name,
         "to_email": email,
-        "message": smsCode,
+        "message": verificationCode,
         "subject": subject,
       },
     };
@@ -98,9 +113,22 @@ class EmailCheckAndSendVerificationRepositoryImplementation
     final Either<Failure, Response> result = await remoteDataSourceAbstraction
         .sendEmailVerification(data: data, cancelToken: cancelToken);
 
-    return result.fold((failure) => Left(failure), (response) {
-      return Right(smsCode);
-    });
+    if (result.isLeft()) {
+      final Failure failure = result.swap().getOrElse(() => throw Exception());
+      return Left(failure);
+    }
+
+    final dynamic responseBody = result.getOrElse(() => throw Exception()).data;
+    if (responseBody != 'OK') {
+      return Left(
+        InvalidResponseFailure(
+          rawError: responseBody,
+          stackTrace: StackTrace.current,
+        ),
+      );
+    }
+
+    return Right(verificationCode);
   }
 
   @override
@@ -116,8 +144,11 @@ class EmailCheckAndSendVerificationRepositoryImplementation
     final Either<Failure, Response> result = await remoteDataSourceAbstraction
         .sendResetPasswordEmail(data: data, cancelToken: cancelToken);
 
-    return result.fold((failure) => Left(failure), (response) {
-      return Right(unit);
-    });
+    if (result.isLeft()) {
+      final Failure failure = result.swap().getOrElse(() => throw Exception());
+      return Left(failure);
+    }
+
+    return Right(unit);
   }
 }

@@ -1,127 +1,143 @@
 import 'dart:async';
+
+import 'package:dartz/dartz.dart';
+import 'package:shopping/user/core/components/toast.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/check_phone_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_cubit.dart';
 import 'package:shopping/user/features/check_phone_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_states.dart';
 
 class PhoneFormFieldWithVerificationButtonHandler {
-  final PhoneFormFieldWithVerificationButtonCubit _cubit;
+  final PhoneFormFieldWithVerificationButtonCubit cubit;
 
   StreamSubscription? phoneStateSubscription;
   void Function()? phoneControllerListener;
-  int _verificationAttempt = 0;
-  String? _lastPhoneInputKey;
+  int verificationAttempt = 0;
+  String? lastPhoneInputKey;
 
-  PhoneFormFieldWithVerificationButtonHandler(this._cubit);
+  PhoneFormFieldWithVerificationButtonHandler(this.cubit);
 
   void subscribe() {
     phoneStateSubscription?.cancel();
-    phoneStateSubscription = _cubit.phoneFormFieldCubit.stream.listen((
+    phoneStateSubscription = cubit.phoneFormFieldCubit.stream.listen((
       phoneState,
     ) {
-      if (_cubit.isClosed) return;
+      if (cubit.isClosed) return;
       phoneListener();
     });
 
     phoneControllerListener ??= () {
-      if (_cubit.isClosed) return;
-      _cubit.phoneFormFieldCubit.onChangePhoneButDoNotAffectsState();
+      if (cubit.isClosed) return;
+      cubit.phoneFormFieldCubit.onChangePhoneButDoNotAffectsState();
       phoneListener();
     };
 
-    _cubit.phoneFormFieldCubit.controller.addListener(phoneControllerListener!);
+    cubit.phoneFormFieldCubit.controller.addListener(phoneControllerListener!);
   }
 
   void phoneListener() {
-    if (_cubit.isClosed) return;
+    if (cubit.isClosed) return;
 
-    final phoneCubit = _cubit.phoneFormFieldCubit;
-    final currentInputKey =
-        '${phoneCubit.state.countryCode}:${phoneCubit.controller.text}';
-    if (_lastPhoneInputKey != currentInputKey) {
-      _lastPhoneInputKey = currentInputKey;
-      _verificationAttempt++;
+    final String currentInputKey =
+        '${cubit.phoneFormFieldCubit.state.countryCode}:${cubit.phoneFormFieldCubit.controller.text}';
+    if (lastPhoneInputKey != currentInputKey) {
+      lastPhoneInputKey = currentInputKey;
+      verificationAttempt++;
     }
 
     if (!AppConstants.verifiedPhones.contains(
-      phoneCubit.theCompletePhoneNumber,
+      cubit.phoneFormFieldCubit.theCompletePhoneNumber,
     )) {
-      _cubit.updatePhoneState(
+      cubit.updatePhoneState(
         phoneVerificationStatus: PhoneVerificationStatus.notVerified,
-        disablePhoneVerificationButton: !phoneCubit.isValidPhoneLength,
+        disablePhoneVerificationButton:
+            !cubit.phoneFormFieldCubit.isValidPhoneLength,
       );
       return;
     }
 
-    _cubit.updatePhoneState(
+    cubit.updatePhoneState(
       phoneVerificationStatus: PhoneVerificationStatus.verified,
       disablePhoneVerificationButton: true,
     );
   }
 
   Future<void> verifyPhone() async {
-    if (_cubit.isClosed ||
-        _cubit.state.phoneVerificationStatus ==
+    if (cubit.isClosed ||
+        cubit.state.phoneVerificationStatus ==
             PhoneVerificationStatus.verifying ||
-        _cubit.state.phoneVerificationStatus ==
+        cubit.state.phoneVerificationStatus ==
             PhoneVerificationStatus.verified ||
-        _cubit.state.disablePhoneVerificationButton) {
+        cubit.state.disablePhoneVerificationButton) {
       return;
     }
 
-    final attempt = ++_verificationAttempt;
-    final inputKey =
-        '${_cubit.phoneFormFieldCubit.state.countryCode}:${_cubit.phoneFormFieldCubit.controller.text}';
+    final int attempt = ++verificationAttempt;
+    final String inputKey =
+        '${cubit.phoneFormFieldCubit.state.countryCode}:${cubit.phoneFormFieldCubit.controller.text}';
 
-    final isAvailable = await _cubit.phoneFormFieldCubit.isPhoneAvailable(
-      startLoading: () {
-        if (_cubit.isClosed) return;
-        _cubit.setVerifyingState();
-      },
-    );
+    final Either<Failure, bool> availabilityResult = await cubit
+        .phoneFormFieldCubit
+        .isPhoneAvailable(
+          startLoading: () {
+            if (cubit.isClosed) return;
+            cubit.setVerifyingState();
+          },
+        );
 
-    if (_cubit.isClosed ||
-        attempt != _verificationAttempt ||
+    if (cubit.isClosed ||
+        attempt != verificationAttempt ||
         inputKey !=
-            '${_cubit.phoneFormFieldCubit.state.countryCode}:${_cubit.phoneFormFieldCubit.controller.text}') {
+            '${cubit.phoneFormFieldCubit.state.countryCode}:${cubit.phoneFormFieldCubit.controller.text}') {
       return;
     }
 
-    if (!isAvailable) {
-      _cubit.updatePhoneState(
+    if (availabilityResult.isLeft()) {
+      final Failure failure = availabilityResult.swap().getOrElse(
+        () => throw Exception(),
+      );
+      showToast(text: failure.message, state: ToastStates.error);
+      cubit.updatePhoneState(
         phoneVerificationStatus: PhoneVerificationStatus.notVerified,
       );
       return;
     }
 
-    _cubit.notifyVerifyPhoneState();
+    if (!availabilityResult.getOrElse(() => throw Exception())) {
+      cubit.updatePhoneState(
+        phoneVerificationStatus: PhoneVerificationStatus.notVerified,
+      );
+      return;
+    }
+
+    cubit.notifyVerifyPhoneState();
   }
 
   void backFromVerifyingPageWithoutVerifying() {
-    if (_cubit.isClosed) return;
-    _cubit.updatePhoneState(
+    if (cubit.isClosed) return;
+    cubit.updatePhoneState(
       phoneVerificationStatus: PhoneVerificationStatus.notVerified,
     );
   }
 
   void successVerifyPhone() {
-    if (_cubit.isClosed) return;
+    if (cubit.isClosed) return;
     AppConstants.verifiedPhones.add(
-      _cubit.phoneFormFieldCubit.theCompletePhoneNumber,
+      cubit.phoneFormFieldCubit.theCompletePhoneNumber,
     );
-    _cubit.updatePhoneState(
+    cubit.updatePhoneState(
       phoneVerificationStatus: PhoneVerificationStatus.verified,
       disablePhoneVerificationButton: true,
     );
   }
 
   Future<void> dispose() async {
-    final subscription = phoneStateSubscription;
+    await phoneStateSubscription?.cancel();
     phoneStateSubscription = null;
     if (phoneControllerListener != null) {
-      _cubit.phoneFormFieldCubit.controller.removeListener(
+      cubit.phoneFormFieldCubit.controller.removeListener(
         phoneControllerListener!,
       );
     }
-    await subscription?.cancel();
   }
 }

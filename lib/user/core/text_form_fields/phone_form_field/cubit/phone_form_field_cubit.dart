@@ -109,10 +109,12 @@ class PhoneFormFieldCubit extends Cubit<PhoneFormFieldStates> {
 
   void onSubmitInvalidForm() => phoneFormFieldHandler.onSubmitInvalidForm();
 
-  Future<bool> isPhoneAvailable({required VoidCallback startLoading}) =>
-      phoneFormFieldHandler.isPhoneAvailable(startLoading: startLoading);
+  Future<Either<Failure, bool>> isPhoneAvailable({
+    required VoidCallback startLoading,
+  }) => phoneFormFieldHandler.isPhoneAvailable(startLoading: startLoading);
 
   /// Legacy name retained for the admin app; true means the number is unused.
-  Future<bool> isPhoneExists({required VoidCallback startLoading}) =>
-      isPhoneAvailable(startLoading: startLoading);
+  Future<Either<Failure, bool>> isPhoneExists({
+    required VoidCallback startLoading,
+  }) => isPhoneAvailable(startLoading: startLoading);
 }

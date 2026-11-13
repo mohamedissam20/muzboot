@@ -46,43 +46,48 @@ class PhoneCheckAndSendVerificationRepositoryImplementation
           cancelToken: cancelToken,
         );
 
-    return result.fold((failure) => Left(failure), (response) {
-      final rawData = response.data;
-      if (rawData is! List || rawData.any((item) => item is! Map)) {
+    if (result.isLeft()) {
+      final Failure failure = result.swap().getOrElse(() => throw Exception());
+      return Left(failure);
+    }
+
+    final dynamic rawData = result.getOrElse(() => throw Exception()).data;
+    if (rawData is! List || rawData.any((item) => item is! Map)) {
+      return Left(
+        InvalidResponseFailure(
+          rawError: rawData,
+          stackTrace: StackTrace.current,
+        ),
+      );
+    }
+
+    bool exists = false;
+    for (final dynamic item in rawData) {
+      final Map<dynamic, dynamic> queryResult = item as Map<dynamic, dynamic>;
+      if (queryResult.containsKey('error')) {
         return Left(
           InvalidResponseFailure(
-            rawError: rawData,
+            rawError: queryResult,
             stackTrace: StackTrace.current,
           ),
         );
       }
 
-      var exists = false;
-      for (final item in rawData.cast<Map<dynamic, dynamic>>()) {
-        if (item.containsKey('error')) {
-          return Left(
-            InvalidResponseFailure(
-              rawError: item,
-              stackTrace: StackTrace.current,
-            ),
-          );
-        }
+      if (!queryResult.containsKey('document')) continue;
 
-        if (!item.containsKey('document')) continue;
-        final document = item['document'];
-        if (document is! Map || document['name'] is! String) {
-          return Left(
-            InvalidResponseFailure(
-              rawError: item,
-              stackTrace: StackTrace.current,
-            ),
-          );
-        }
-        exists = true;
+      final dynamic document = queryResult['document'];
+      if (document is! Map || document['name'] is! String) {
+        return Left(
+          InvalidResponseFailure(
+            rawError: queryResult,
+            stackTrace: StackTrace.current,
+          ),
+        );
       }
+      exists = true;
+    }
 
-      return Right(exists);
-    });
+    return Right(exists);
   }
 
   @override
@@ -90,27 +95,31 @@ class PhoneCheckAndSendVerificationRepositoryImplementation
     required String fullPhoneNumberWithPlusAndCountryKey,
     required CancelToken cancelToken,
   }) async {
-    final String smsCode = '${100000 + Random.secure().nextInt(900000)}';
+    final String verificationCode =
+        '${100000 + Random.secure().nextInt(900000)}';
 
     final Map<String, dynamic> data = {
       'phone_number_or_group_id': fullPhoneNumberWithPlusAndCountryKey
           .replaceFirst('+', ''),
       'is_group': false,
-      'message': "the code is -> $smsCode",
+      'message': "the code is -> $verificationCode",
     };
 
     final Either<Failure, Response> result = await remoteDataSourceAbstraction
         .sendPhoneVerification(
           fullPhoneNumberWithPlusAndCountryKey:
               fullPhoneNumberWithPlusAndCountryKey,
-          smsCode: smsCode,
+          smsCode: verificationCode,
           data: data,
           cancelToken: cancelToken,
         );
 
-    return result.fold(
-      (failure) => Left(failure),
-      (response) => Right(smsCode),
-    );
+    if (result.isLeft()) {
+      final Failure failure = result.swap().getOrElse(() => throw Exception());
+      return Left(failure);
+    }
+
+    result.getOrElse(() => throw Exception());
+    return Right(verificationCode);
   }
 }

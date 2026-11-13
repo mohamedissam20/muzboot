@@ -13,3 +13,9 @@ The host router must provide `CheckMailCubit` to `CheckMailScreen`, pass `EmailP
 The remote source uses the host's centralized `DioHelper`. Firestore project/collection configuration comes from `ServerEndPoints`; the Firebase password-reset key comes from `SecureApiKeys`. EmailJS template configuration and verification-code creation currently live in the repository implementation. Provider credentials/configuration, router setup, shared UI, and app-level verified-email/rate-limit storage remain host integrations.
 
 There is no local data source. Domain operations return the app's `Either<Failure, T>` contract. Existing network and malformed-response failures are provided by shared infrastructure; this feature does not add a parallel failure hierarchy.
+
+## Current verification limits
+
+For the current local workflow, the client generates the email code, sends it through EmailJS, receives it back for local comparison, and shows it in the success toast in every build mode. The toast is enabled this way for temporary testing. Anyone who can see the screen can read the code, and client-side expiry, attempt, resend, and verified-email state are not authoritative security controls.
+
+Before using email verification as an authorization boundary, move code generation, expiry, attempt limits, resend limits, and verification to a trusted server or managed authentication provider. The Flutter client should receive only the verification result, not the code. The current Firestore existence query is unauthenticated; the deployed Firestore rules must not permit broad public reads, and a trusted endpoint should eventually return only the minimum existence result.
