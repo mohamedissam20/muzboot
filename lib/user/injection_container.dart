@@ -17,6 +17,7 @@ import 'package:shopping/user/core/features/user_data/data/repository_implementa
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
 import 'package:shopping/user/features/authentication/register/register_dependency_injection.dart';
 import 'package:shopping/user/features/authentication/create_account/feature.dart';
+import 'package:shopping/user/features/authentication/splash/feature_dependency_injection.dart';
 import 'package:shopping/user/core/features/refresh_token/domain/use_case/refresh_token_use_case.dart';
 import 'package:shopping/user/core/services/remote/content_type_interceptor.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
@@ -99,7 +100,6 @@ import 'package:shopping/user/features/home/domain/use_cases/get_partitions_use_
 import 'package:shopping/user/features/home/domain/use_cases/get_top_rated_use_case.dart';
 import 'package:shopping/user/features/home/presentation/controller/home_cubit.dart';
 import 'package:shopping/user/features/home_layout/controller/home_layout_cubit.dart';
-import 'package:shopping/user/features/authentication/splash/controller/splash_cubit.dart';
 
 import 'core/features/refresh_token/data/data_source/refresh_token_remote_data_source_abstraction.dart';
 import 'core/features/refresh_token/data/data_source/refresh_token_remote_data_source_implementation.dart';
@@ -323,14 +323,6 @@ Future<void> init() async {
 
   sl.registerLazySingleton<AddToCartRemoteDataSourceAbstraction>(
     () => AddToCartRemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
-  );
-
-  // 1- Splash
-  sl.registerFactory<SplashCubit>(
-    () => SplashCubit(
-      refreshTokenUseCase: sl<RefreshTokenUseCase>(),
-      getUserDataUseCase: sl<GetUserDataUseCase>(),
-    ),
   );
 
   // UseCases
@@ -802,4 +794,6 @@ Future<void> init() async {
     () => ConditionalNameFormFieldCubit(),
   );
   sl.registerFactory<LocationFormFieldCubit>(() => LocationFormFieldCubit());
+
+  registerSplashFeatureDependencies(serviceLocator: sl);
 }

@@ -8,7 +8,6 @@ import 'package:shopping/user/core/services/local/cache_helper.dart';
 import 'package:shopping/user/core/services/local/secure_storage_helper.dart';
 import 'package:shopping/user/injection_container.dart' as user_di;
 import 'package:sqflite/sqflite.dart';
-import 'package:video_player/video_player.dart';
 
 class AppConstants {
   static Database? database;
@@ -30,17 +29,6 @@ class AppConstants {
 
   static String expiredText = "Expired";
   static String untilStocksLastText = "Until stocks last";
-
-  static late VideoPlayerController splashVideoController;
-  static late Future<void> splashVideoInitializationFuture;
-
-  static Future<void> initializeGlobalVideoController() async {
-    splashVideoController = VideoPlayerController.asset(
-      'assets/videos/splash.mp4',
-    );
-    splashVideoInitializationFuture = splashVideoController.initialize();
-    await splashVideoInitializationFuture;
-  }
 
   static CacheHelper cacheHelper = user_di.sl<CacheHelper>();
   static SecureStorageHelper secureStorageHelper = user_di

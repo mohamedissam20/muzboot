@@ -30,8 +30,7 @@ import 'package:shopping/user/features/edit_profile/presentation/screen/edit_pro
 import 'package:shopping/user/features/favorite/presentation/screen/favorites_screen.dart';
 import 'package:shopping/user/features/home/domain/entities/partition_entity.dart';
 import 'package:shopping/user/features/home/presentation/screen/home_screen.dart';
-import 'package:shopping/user/features/authentication/splash/controller/splash_cubit.dart';
-import 'package:shopping/user/features/authentication/splash/screen/splash_screen.dart';
+import 'package:shopping/user/features/authentication/splash/feature.dart';
 import '../../features/favorite/presentation/controller/favorite_cubit.dart';
 import '../../features/home/presentation/controller/home_cubit.dart';
 import '../../features/on_boarding/on_boarding_screen.dart';
@@ -322,8 +321,29 @@ class Routes {
           pageBuilder: (context, state) => _page(
             state: state,
             child: BlocProvider(
-              create: (_) => user_di.sl<SplashCubit>()..gettingData(),
-              child: SplashScreen(),
+              create: (splashContext) =>
+                  user_di.sl<SplashCubit>()..gettingData(),
+              child: SplashScreen(
+                onNavigate: (
+                  BuildContext navigationContext,
+                  SplashResolutionEntity resolution,
+                ) {
+                  switch (resolution.destination) {
+                    case SplashDestination.onBoarding:
+                      navigationContext.go(onBoardingScreen);
+                      break;
+                    case SplashDestination.register:
+                      navigationContext.go(registerScreen);
+                      break;
+                    case SplashDestination.remindMe:
+                      navigationContext.go(remindMeScreen);
+                      break;
+                    case SplashDestination.home:
+                      navigationContext.go(homeScreen);
+                      break;
+                  }
+                },
+              ),
             ),
           ),
         ),
