@@ -1,15 +1,21 @@
 # Create Account — Stage 2 Test Matrix
 
-All cases use local fakes. Firebase Auth, Supabase Storage, Firestore, and session persistence are never contacted.
+All automated cases use local fakes or a recording HTTP adapter. They do not contact Firebase, Supabase, Firestore, session storage, or a messaging provider.
 
-| Behavior | Coverage | Test boundary |
+| Behavior | Coverage | Boundary / status |
 | --- | --- | --- |
-| Auth + optional avatar + profile success; account and image IDs/tokens | Existing `create_account_repository_test.dart` | Repository / fake remote source |
-| Auth failure, malformed response, partial-token cleanup and thrown transport errors | Existing and added repository tests | Repository / fake remote source |
-| Avatar upload failure/empty URL, profile-write rollback and continued cleanup after image-delete failure | Existing and added repository tests | Repository / fake remote source |
-| Form validation and verified-phone gate | New handler tests | Cubit / fake repository |
-| Successful account result and session writer | New handler tests | Cubit / fake repository and session writer |
-| Concurrent submit; disposing the active workflow during a pending request | New handler tests | Cubit / completer-controlled fake |
-| Full create-account screen integration, real field widgets, routing, themes, accessibility and responsive layouts | Not covered by this Stage 2 slice; shared field validators are covered by `auth_form_widgets_test.dart` | Needs a dedicated feature widget-test harness |
-| Awaiting `CreateAccountCubit.close()` directly after the form workflow | Not covered; the widget test stalled while the parent awaited its first child form Cubit close, cause not established | Needs focused lifecycle investigation |
-| Firebase/Supabase live configuration, rules, billing, and physical picker behavior | Not covered in Stage 2 | Requires separately authorized live/device validation |
+| Firebase Auth payload and malformed/missing response fields | `create_account_repository_test.dart`; `auth_remote_requests_test.dart` | Repository and remote source; covered |
+| Firestore profile uses the created Auth UID and ID token; matching profile deletion | `auth_remote_requests_test.dart` | Remote source / recording adapter; covered |
+| Optional avatar path is scoped to the created account; empty URL and upload failure | `create_account_repository_test.dart` | Repository / fake remote source; covered |
+| Auth, image, or profile creation failures, service-unavailable mapping, and thrown transport errors | `create_account_repository_test.dart`; `auth_remote_requests_test.dart` | Repository and remote source; covered |
+| Cleanup ordering and continued cleanup after profile, image, or Auth deletion failure | `create_account_repository_test.dart` | Repository / fake remote source; covered |
+| Typed thrown Failure is preserved; other thrown transport errors map to Failure | `create_account_repository_test.dart` | Repository error boundary; covered |
+| Required fields, verified phone, country, city, map location, and written-location paths | `create_account_handler_test.dart` | Handler / form fakes; covered |
+| Successful creation, remember-me/session write, and success callback data | `create_account_handler_test.dart` | Handler and real feature screen / fake repositories; covered |
+| Creation and session persistence failures; thrown session storage exception | `create_account_handler_test.dart` | Handler / fake repositories and toast channel; covered |
+| Retry after a recoverable creation failure | `create_account_handler_test.dart` | Handler / sequential fake responses; covered |
+| Duplicate submit suppression, pending-request cancellation on handler disposal | `create_account_handler_test.dart` | Handler / completer-controlled fake; covered |
+| Narrow dark viewport, larger text scaling, semantics presence, and successful screen flow | `create_account_handler_test.dart` | Widget test with fake services; covered in one dark theme configuration |
+| Light-theme screen, full visual snapshot, phone-verification route, image picker, map picker, and accessibility audit | Not covered | Needs additional isolated widget/platform harnesses |
+| Awaiting `CreateAccountCubit.close()` while creation is pending | Not covered; the test did not finish while awaiting the parent and child Cubit close sequence. The cancellation contract is covered directly through handler disposal. | Needs focused lifecycle investigation |
+| Live provider configuration, security rules, billing, actual verification messages, and physical picker/device behavior | Not covered | Requires separate authorization and Stage 3 device validation |

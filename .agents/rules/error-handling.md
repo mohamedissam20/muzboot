@@ -11,6 +11,12 @@ Do not create random feature-specific exception systems.
 
 Treat errors as structured application data and map low-level errors centrally.
 
+`FailureMapper.fromObject` must return an input `Failure` unchanged as its first check. Error boundaries should call it directly rather than repeating `error is Failure` ternaries. Expected failures still travel as `Either` values; do not throw them as normal control flow.
+
+At each external I/O, storage, platform, parsing, or injected-callback boundary that can throw, use a narrow `try/catch` even if its declared result is `Either`. Preserve an operation's returned `Left`; if the boundary throws an already typed `Failure`, return that failure, otherwise map the thrown value through the existing `FailureMapper` and retain its original stack trace. Map malformed response conversion to the established invalid-response failure. Do not swallow an error, let an awaited boundary escape unreported, or use a broad catch that obscures which operation failed.
+
+When a single business operation consists of dependent I/O steps, keep their ordering, conditional recovery, and compensation together in the feature's one repository implementation and expose the cluster through one use case. Keep provider calls in data-source methods; the handler calls the single use case and handles validation, loading, cancellation, and UI outcomes rather than coordinating the internal I/O steps.
+
 ## Whenever implementing a feature
 
 Identify realistic errors relevant to the operation and tell me:

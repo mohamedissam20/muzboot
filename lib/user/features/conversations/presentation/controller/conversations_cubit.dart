@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/user/core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
+import 'package:shopping/user/features/conversations/domain/use_cases/get_user_profile_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/get_older_conversations_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/listen_conversations_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/listen_typing_use_case.dart';
@@ -14,18 +14,17 @@ class ConversationsCubit extends Cubit<ConversationsStates> {
 
   ConversationsCubit({
     required ListenConversationsUseCase listenConversationsUseCase,
-    required ListenTypingUseCase listenTypingUseCase,
+    required this.listenTypingUseCase,
     required GetOlderConversationsUseCase getOlderConversationsUseCase,
     required SearchConversationsByNameUseCase searchConversationsByNameUseCase,
-    required GetUserUseCase getUserUseCase,
-  }) : _listenTypingUseCase = listenTypingUseCase,
-       super(ConversationsStates.initial()) {
+    required GetUserProfileUseCase getUserProfileUseCase,
+  }) : super(ConversationsStates.initial()) {
     handler = ConversationsHandler(
       this,
       listenConversationsUseCase: listenConversationsUseCase,
       getOlderConversationsUseCase: getOlderConversationsUseCase,
       searchConversationsByNameUseCase: searchConversationsByNameUseCase,
-      getUserUseCase: getUserUseCase,
+      getUserProfileUseCase: getUserProfileUseCase,
     );
   }
 
@@ -49,7 +48,7 @@ class ConversationsCubit extends Cubit<ConversationsStates> {
     required String conversationId,
     required CancelToken cancelToken,
   }) async {
-    final result = await _listenTypingUseCase.call(
+    final result = await listenTypingUseCase.call(
       conversationId: conversationId,
       cancelToken: cancelToken,
     );
@@ -70,5 +69,5 @@ class ConversationsCubit extends Cubit<ConversationsStates> {
 
   void updateSearch(String query) => handler.updateSearch(query);
 
-  final ListenTypingUseCase _listenTypingUseCase;
+  final ListenTypingUseCase listenTypingUseCase;
 }

@@ -7,30 +7,26 @@ import 'package:shopping/user/core/services/local/cache_helper.dart';
 import 'package:shopping/user/core/services/local/secure_storage_helper.dart';
 
 import '../../../../core/features/refresh_token/domain/use_case/refresh_token_use_case.dart';
-import '../../../../core/features/user_data/domain/use_cases/get_likes_use_case.dart';
 import '../../../../core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
 import 'handlers/remind_me_handler.dart';
 import 'remind_me_states.dart';
 
 class RemindMeCubit extends Cubit<RemindMeStates> {
   final RefreshTokenUseCase refreshTokenUseCase;
-  final GetUserUseCase getUserUseCase;
-  final GetLikesUseCase getLikesUseCase;
+  final GetUserDataUseCase getUserDataUseCase;
 
   late final RemindMeHandler remindMeHandler;
 
   RemindMeCubit({
     required this.refreshTokenUseCase,
-    required this.getUserUseCase,
-    required this.getLikesUseCase,
+    required this.getUserDataUseCase,
     CacheHelper? cacheHelper,
     SecureStorageHelper? secureStorageHelper,
   }) : super(RemindMeStates.initial()) {
     remindMeHandler = RemindMeHandler(
       this,
       refreshTokenUseCase: refreshTokenUseCase,
-      getUserUseCase: getUserUseCase,
-      getLikesUseCase: getLikesUseCase,
+      getUserDataUseCase: getUserDataUseCase,
       cacheHelper: cacheHelper,
       secureStorageHelper: secureStorageHelper,
     );

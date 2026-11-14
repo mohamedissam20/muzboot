@@ -3,17 +3,15 @@ import 'dart:async';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_address_headers_entity.dart';
+import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_entity.dart';
 import 'package:shopping/user/core/features/user_data/domain/repository_abstraction/get_user_data_repository_abstraction.dart';
-import 'package:shopping/user/core/features/user_data/domain/use_cases/get_likes_use_case.dart';
 import 'package:shopping/user/core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
 import 'package:shopping/user/features/authentication/check_email_and_send_verification/domain/repository_abstraction/email_check_and_send_verification_repository_abstraction.dart';
 import 'package:shopping/user/features/authentication/check_email_and_send_verification/domain/use_cases/check_email_existence_use_case.dart';
 import 'package:shopping/user/features/authentication/check_email_and_send_verification/presentation/email_form_field_with_verification_button/controller/email_form_field_with_verification_button_cubit.dart';
 import 'package:shopping/user/features/authentication/register/domain/entities/login_or_sign_up_result_entity.dart';
 import 'package:shopping/user/features/authentication/register/domain/repository_abstraction/register_repository_abstraction.dart';
-import 'package:shopping/user/features/authentication/register/domain/use_cases/cleanup_orphaned_auth_account_use_case.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/login_with_email_and_password_use_case.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/persist_remember_me_preference_use_case.dart';
 import 'package:shopping/user/features/authentication/register/presentation/controller/register_cubit.dart';
@@ -68,10 +66,8 @@ class RegisterTestFixture {
       loginWithEmailAndPasswordUseCase: LoginWithEmailAndPasswordUseCase(
         repoAbstraction: repository,
       ),
-      getUserUseCase: GetUserUseCase(repoAbstraction: userRepository),
-      getLikesUseCase: GetLikesUseCase(repoAbstraction: userRepository),
-      cleanupOrphanedAuthAccountUseCase: CleanupOrphanedAuthAccountUseCase(
-        repoAbstraction: repository,
+      getUserDataUseCase: GetUserDataUseCase(
+        repositoryAbstraction: userRepository,
       ),
       persistRememberMePreferenceUseCase: PersistRememberMePreferenceUseCase(
         repositoryAbstraction: repository,
@@ -95,11 +91,7 @@ class FakeRegisterRepository implements RegisterRepositoryAbstraction {
   String? email;
   String? password;
   CancelToken? loginCancelToken;
-  CancelToken? cleanupCancelToken;
-  String? cleanupAccessToken;
-  String? cleanupUserId;
   int loginCalls = 0;
-  int cleanupCalls = 0;
   final List<({bool rememberMe, String refreshToken})> calls = [];
   Future<Either<Failure, Unit>> Function({
     required bool rememberMe,
@@ -115,8 +107,6 @@ class FakeRegisterRepository implements RegisterRepositoryAbstraction {
           createdId: 'test-user-id',
         ),
       );
-  Future<Either<Failure, Unit>> Function() cleanupCall = () async =>
-      const Right(unit);
 
   @override
   Future<Either<Failure, LoginOrSignUpResultEntity>> loginWithEmailAndPassword({
@@ -129,19 +119,6 @@ class FakeRegisterRepository implements RegisterRepositoryAbstraction {
     loginCancelToken = cancelToken;
     loginCalls++;
     return loginCall();
-  }
-
-  @override
-  Future<Either<Failure, Unit>> cleanupOrphanedAuthAccount({
-    required String accessToken,
-    required String userId,
-    required CancelToken cancelToken,
-  }) {
-    cleanupAccessToken = accessToken;
-    cleanupUserId = userId;
-    cleanupCancelToken = cancelToken;
-    cleanupCalls++;
-    return cleanupCall();
   }
 
   @override
@@ -159,59 +136,52 @@ class FakeRegisterRepository implements RegisterRepositoryAbstraction {
 }
 
 class FakeGetUserDataRepository implements GetUserDataRepositoryAbstraction {
-  CancelToken? getUserCancelToken;
-  CancelToken? getLikesCancelToken;
-  String? getUserAccessToken;
-  String? getUserId;
-  String? getLikesAccessToken;
-  String? getLikesUserId;
-  int getUserCalls = 0;
-  int getLikesCalls = 0;
+  CancelToken? getUserDataCancelToken;
+  String? accessToken;
+  String? userId;
+  int getUserDataCalls = 0;
 
-  Future<Either<Failure, UserEntity>> Function() getUserCall = () async =>
-      const Right(
-        UserEntity(
-          firstname: 'Test',
-          lastname: 'User',
-          phone: '+201000000000',
-          email: 'test@example.test',
-          lat: null,
-          lng: null,
-          id: null,
-          writtenLocation: '',
-          image: null,
-          pin: null,
-          countryKey: '+20',
-          countryCode: 'EG',
+  Future<Either<Failure, UserDataEntity>> Function() getUserDataCall =
+      () async => const Right(
+        UserDataEntity(
+          userEntity: UserEntity(
+            firstname: 'Test',
+            lastname: 'User',
+            phone: '+201000000000',
+            email: 'test@example.test',
+            lat: null,
+            lng: null,
+            id: 'test-user-id',
+            writtenLocation: '',
+            image: null,
+            pin: null,
+            countryKey: '+20',
+            countryCode: 'EG',
+          ),
+          likes: [],
         ),
       );
-  Future<Either<Failure, List<ProductAddressHeadersEntity>>> Function()
-  getLikesCall = () async => const Right([]);
 
   @override
-  Future<Either<Failure, UserEntity>> getUser({
+  Future<Either<Failure, UserDataEntity>> getUserData({
     required String accessToken,
     required String userId,
     required CancelToken cancelToken,
   }) {
-    getUserAccessToken = accessToken;
-    getUserId = userId;
-    getUserCancelToken = cancelToken;
-    getUserCalls++;
-    return getUserCall();
+    this.accessToken = accessToken;
+    this.userId = userId;
+    getUserDataCancelToken = cancelToken;
+    getUserDataCalls++;
+    return getUserDataCall();
   }
 
   @override
-  Future<Either<Failure, List<ProductAddressHeadersEntity>>> getLikes({
+  Future<Either<Failure, UserEntity>> getUserProfile({
     required String accessToken,
     required String userId,
     required CancelToken cancelToken,
-  }) {
-    getLikesAccessToken = accessToken;
-    getLikesUserId = userId;
-    getLikesCancelToken = cancelToken;
-    getLikesCalls++;
-    return getLikesCall();
+  }) async {
+    return const Left(UnknownFailure(message: 'Profile-only lookup unused'));
   }
 }
 

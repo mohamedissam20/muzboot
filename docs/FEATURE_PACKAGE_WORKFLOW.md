@@ -1,5 +1,7 @@
 # Feature Package Workflow
 
+`FailureMapper.fromObject` must return an input `Failure` unchanged as its first check. Call it directly at error boundaries instead of repeating `error is Failure` checks; expected failures still travel as `Either` values.
+
 This is the default workflow for every feature the user explicitly selects. Work only on the selected feature; leave other features untouched until the user asks to move to them.
 
 ## Goal
@@ -16,6 +18,10 @@ Organize the feature using the project's Clean Architecture conventions:
 - **Domain:** entities, repository contracts, and use cases. Keep the expected layer/file seams even when a use case currently forwards a simple operation; keep the implementation small and explicit.
 - **Presentation:** coordinator Cubit, immutable states, screens/views, and focused handlers.
 - **Shared/package API:** dependency registration, exports/barrel files, and a clear integration entry point where the project architecture supports them.
+
+When one business operation needs several dependent I/O steps to produce one result, expose one use-case/repository operation and coordinate ordering, conditional recovery, and compensation inside the feature's single repository implementation. The presentation handler calls that use case and coordinates input validation, loading, cancellation, and UI outcomes; data sources expose individual provider calls. Do not create one use case per internal step or make the handler stitch the workflow together.
+
+Use a narrow `try/catch` around every external I/O, storage, platform, parsing, or injected-callback boundary that can throw, even when its declared result is `Either`. Preserve returned `Left` values; pass through a thrown typed `Failure`, otherwise map it through the existing `FailureMapper` with the original stack trace. Map malformed response conversion to the established invalid-response failure. Do not let awaited boundaries escape unreported, swallow errors, or use a broad catch that hides the failing operation.
 
 Keep code grouped by meaningful user-facing or business workflow clusters. Use one handler for a coherent cluster (for example, sign-in or account creation); do not split tiny controls or individual buttons into handlers. Prefer one view file per coherent cluster when that makes the workflow easier to understand and reuse. Use one state file per feature or Cubit by default, keeping its base and navigation states together. State files follow the feature/Cubit boundary, not the handler or view boundary. Split only when independent state families make the shared file hard to navigate, or when the user explicitly asks for it. Keep Cubits as coordinators, delegate cluster behavior to handlers, and keep navigation effects in the view/listener layer.
 

@@ -249,6 +249,142 @@ void main() {
     expect(remote.documentData, isNull);
     expect(remote.events, isEmpty);
   });
+
+  test('preserves a typed failure thrown by the auth boundary', () async {
+    final UnknownFailure thrownFailure = UnknownFailure(
+      message: 'typed auth boundary failure',
+    );
+    remote.thrownFailures['create-account'] = thrownFailure;
+
+    final Either<Failure, CreateAccountResultEntity> result = await repository
+        .createAccount(
+          user: user(),
+          password: 'local-test-password',
+          image: null,
+          cancelToken: CancelToken(),
+        );
+
+    expect(result.isLeft(), isTrue);
+    expect(
+      result.swap().getOrElse(() => throw StateError('expected failure')),
+      same(thrownFailure),
+    );
+    expect(remote.documentData, isNull);
+  });
+
+  test(
+    'maps a thrown avatar upload and compensates the known image path',
+    () async {
+      remote.throwingOperations.add('upload');
+
+      final Either<Failure, CreateAccountResultEntity> result = await repository
+          .createAccount(
+            user: user(),
+            password: 'local-test-password',
+            image: File(r'C:\fake\avatar.png'),
+            cancelToken: CancelToken(),
+          );
+
+      expect(result.isLeft(), isTrue);
+      expect(remote.deletedPath, remote.uploadedPath);
+      expect(remote.accountDeleted, isTrue);
+      expect(remote.events, ['upload', 'delete-image', 'delete-auth']);
+    },
+  );
+
+  test(
+    'maps a thrown profile write and compensates created resources',
+    () async {
+      remote.throwingOperations.add('write-document');
+
+      final Either<Failure, CreateAccountResultEntity> result = await repository
+          .createAccount(
+            user: user(),
+            password: 'local-test-password',
+            image: File(r'C:\fake\avatar.png'),
+            cancelToken: CancelToken(),
+          );
+
+      expect(result.isLeft(), isTrue);
+      expect(remote.events, [
+        'upload',
+        'write-document',
+        'delete-document',
+        'delete-image',
+        'delete-auth',
+      ]);
+      expect(remote.documentData, isNull);
+      expect(remote.accountDeleted, isTrue);
+    },
+  );
+
+  test(
+    'reports profile cleanup failure and continues later cleanup steps',
+    () async {
+      remote.documentFailure = UnknownFailure(message: 'profile write failed');
+      remote.documentDeleteFailure = UnknownFailure(
+        message: 'profile cleanup failed',
+      );
+
+      final Either<Failure, CreateAccountResultEntity> result = await repository
+          .createAccount(
+            user: user(),
+            password: 'local-test-password',
+            image: File(r'C:\fake\avatar.png'),
+            cancelToken: CancelToken(),
+          );
+
+      expect(result.isLeft(), isTrue);
+      expect(remote.events, [
+        'upload',
+        'write-document',
+        'delete-document',
+        'delete-image',
+        'delete-auth',
+      ]);
+      expect(remote.documentData, isNotNull);
+      expect(remote.accountDeleted, isTrue);
+      expect(
+        result
+            .swap()
+            .getOrElse(() => throw StateError('expected failure'))
+            .message,
+        contains('Automatic account cleanup did not finish'),
+      );
+    },
+  );
+
+  test(
+    'reports Auth cleanup failure after attempting every cleanup step',
+    () async {
+      remote.documentFailure = UnknownFailure(message: 'profile write failed');
+      remote.authDeleteFailure = UnknownFailure(message: 'auth cleanup failed');
+
+      final Either<Failure, CreateAccountResultEntity> result = await repository
+          .createAccount(
+            user: user(),
+            password: 'local-test-password',
+            image: File(r'C:\fake\avatar.png'),
+            cancelToken: CancelToken(),
+          );
+
+      expect(result.isLeft(), isTrue);
+      expect(remote.events, [
+        'upload',
+        'write-document',
+        'delete-document',
+        'delete-image',
+        'delete-auth',
+      ]);
+      expect(
+        result
+            .swap()
+            .getOrElse(() => throw StateError('expected failure'))
+            .message,
+        contains('Automatic account cleanup did not finish'),
+      );
+    },
+  );
 }
 
 UserEntity user() => const UserEntity(
@@ -287,10 +423,13 @@ class RecordingCreateAccountRemoteDataSource
   Failure? imageUploadFailure;
   Failure? imageDeleteFailure;
   Failure? authDeleteFailure;
+  Failure? documentDeleteFailure;
   String? uploadedPath;
   String? uploadedAccessToken;
   String uploadedImageUrl = 'https://images.example.test/avatar.png';
   bool throwOnCreateAccount = false;
+  final Set<String> throwingOperations = <String>{};
+  final Map<String, Failure> thrownFailures = <String, Failure>{};
   String? deletedPath;
   bool accountDeleted = false;
 
@@ -300,6 +439,9 @@ class RecordingCreateAccountRemoteDataSource
     required CancelToken cancelToken,
   }) async {
     authData = data;
+    if (thrownFailures.containsKey('create-account')) {
+      throw thrownFailures['create-account']!;
+    }
     if (throwOnCreateAccount) throw StateError('fake transport exception');
     final Failure? failure = authFailure;
     if (failure != null) return Left(failure);
@@ -326,6 +468,9 @@ class RecordingCreateAccountRemoteDataSource
     documentAccessToken = accessToken;
     documentUserId = userId;
     documentData = data;
+    if (throwingOperations.contains('write-document')) {
+      throw StateError('fake profile write exception');
+    }
     final Failure? failure = documentFailure;
     if (failure != null) return Left(failure);
     return Right(response(<String, Object?>{}));
@@ -337,6 +482,9 @@ class RecordingCreateAccountRemoteDataSource
     required CancelToken cancelToken,
   }) async {
     events.add('delete-auth');
+    if (throwingOperations.contains('delete-auth')) {
+      throw StateError('fake auth deletion exception');
+    }
     if (authDeleteFailure != null) return Left(authDeleteFailure!);
     accountDeleted = true;
     return Right(response(<String, Object?>{}));
@@ -349,6 +497,10 @@ class RecordingCreateAccountRemoteDataSource
     required CancelToken cancelToken,
   }) async {
     events.add('delete-document');
+    if (throwingOperations.contains('delete-document')) {
+      throw StateError('fake profile deletion exception');
+    }
+    if (documentDeleteFailure != null) return Left(documentDeleteFailure!);
     documentData = null;
     return Right(response(<String, Object?>{}));
   }
@@ -363,6 +515,9 @@ class RecordingCreateAccountRemoteDataSource
     events.add('upload');
     uploadedPath = fullPath;
     uploadedAccessToken = accessToken;
+    if (throwingOperations.contains('upload')) {
+      throw StateError('fake image upload exception');
+    }
     if (imageUploadFailure != null) return Left(imageUploadFailure!);
     return Right(uploadedImageUrl);
   }
@@ -375,6 +530,9 @@ class RecordingCreateAccountRemoteDataSource
   }) async {
     events.add('delete-image');
     deletedPath = fullPath;
+    if (throwingOperations.contains('delete-image')) {
+      throw StateError('fake image deletion exception');
+    }
     if (imageDeleteFailure != null) return Left(imageDeleteFailure!);
     return const Right(unit);
   }

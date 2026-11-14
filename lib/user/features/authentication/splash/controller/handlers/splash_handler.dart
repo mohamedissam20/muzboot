@@ -5,34 +5,29 @@ import 'package:shopping/user/core/failures/bad_response/auth_failures/auth_fail
 import 'package:shopping/user/core/failures/cache_failures/cache_failures.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/failure_mapper.dart';
-import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_address_headers_entity.dart';
+import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
 import 'package:shopping/user/core/features/refresh_token/domain/entity/refresh_token_result_entity.dart';
-import 'package:shopping/user/core/features/user_data/domain/entities/user_entity.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
+import 'package:shopping/user/core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/authentication/splash/controller/splash_states.dart';
 
 import '../../../../../core/features/refresh_token/domain/use_case/refresh_token_use_case.dart';
-import '../../../../../core/features/user_data/domain/use_cases/get_likes_use_case.dart';
-import '../../../../../core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
 import '../splash_cubit.dart';
 
 class SplashHandler {
   final SplashCubit cubit;
   final RefreshTokenUseCase refreshTokenUseCase;
-  final GetUserUseCase getUserUseCase;
-  final GetLikesUseCase getLikesUseCase;
+  final GetUserDataUseCase getUserDataUseCase;
 
   CancelToken? refreshTokenCancelToken;
-  CancelToken? getUserCancelToken;
-  CancelToken? getLikesCancelToken;
+  CancelToken? getUserDataCancelToken;
 
   SplashHandler(
     this.cubit, {
     required this.refreshTokenUseCase,
-    required this.getUserUseCase,
-    required this.getLikesUseCase,
+    required this.getUserDataUseCase,
   });
 
   Future<void> startTheVideo() async {
@@ -121,12 +116,14 @@ class SplashHandler {
     refreshTokenCancelToken?.cancel();
     refreshTokenCancelToken = CancelToken();
 
-    final Either<Failure, RefreshTokenResultEntity> refreshResult;
+    late final Either<Failure, RefreshTokenResultEntity> refreshResult;
     try {
       refreshResult = await refreshTokenUseCase.call(
         refreshToken: refreshToken,
         cancelToken: refreshTokenCancelToken!,
       );
+    } catch (error, stackTrace) {
+      refreshResult = Left(FailureMapper.fromObject(error, stackTrace));
     } finally {
       refreshTokenCancelToken?.cancel();
       refreshTokenCancelToken = null;
@@ -154,8 +151,16 @@ class SplashHandler {
     final RefreshTokenResultEntity resultEntity = refreshResult.getOrElse(
       () => throw StateError('Expected refreshed session data'),
     );
-    final Either<Failure, Unit> refreshedTokenSaveResult =
-        await AppConstants.saveRefreshedToken(resultEntity.refreshToken);
+    late final Either<Failure, Unit> refreshedTokenSaveResult;
+    try {
+      refreshedTokenSaveResult = await AppConstants.saveRefreshedToken(
+        resultEntity.refreshToken,
+      );
+    } catch (error, stackTrace) {
+      refreshedTokenSaveResult = Left(
+        FailureMapper.fromObject(error, stackTrace),
+      );
+    }
     if (refreshedTokenSaveResult.isLeft()) {
       await navigateTo(route: Routes.remindMeScreen);
       return;
@@ -164,95 +169,35 @@ class SplashHandler {
     AppConstants.accessToken = resultEntity.accessToken;
     if (cubit.isClosed) return;
 
-    getUserCancelToken?.cancel();
-    getUserCancelToken = CancelToken();
-    getLikesCancelToken?.cancel();
-    getLikesCancelToken = CancelToken();
+    getUserDataCancelToken?.cancel();
+    getUserDataCancelToken = CancelToken();
 
-    final Future<UserEntity> userRequest = getUserUseCase
-        .call(
-          userId: resultEntity.userId,
-          accessToken: resultEntity.accessToken,
-          cancelToken: getUserCancelToken!,
-        )
-        .then<UserEntity>((Either<Failure, UserEntity> result) {
-          if (result.isLeft()) {
-            final Failure failure = result.swap().getOrElse(
-              () => throw StateError('Expected a user-profile failure'),
-            );
-            getLikesCancelToken?.cancel();
-            throw failure;
-          }
-          return result.getOrElse(
-            () => throw StateError('Expected a user profile'),
-          );
-        });
-
-    final Future<List<ProductAddressHeadersEntity>> likesRequest =
-        getLikesUseCase
-            .call(
-              userId: resultEntity.userId,
-              accessToken: resultEntity.accessToken,
-              cancelToken: getLikesCancelToken!,
-            )
-            .then<List<ProductAddressHeadersEntity>>((
-              Either<Failure, List<ProductAddressHeadersEntity>> result,
-            ) {
-              if (result.isLeft()) {
-                final Failure failure = result.swap().getOrElse(
-                  () =>
-                      throw StateError('Expected a favorites loading failure'),
-                );
-                getUserCancelToken?.cancel();
-                throw failure;
-              }
-              return result.getOrElse(
-                () => throw StateError('Expected favorite data'),
-              );
-            });
-
-    List<Object>? getResults;
-    Failure? getFailure;
+    late final Either<Failure, UserDataEntity> userDataResult;
     try {
-      getResults = await Future.wait<Object>(<Future<Object>>[
-        userRequest,
-        likesRequest,
-      ], eagerError: true);
+      userDataResult = await getUserDataUseCase.call(
+        userId: resultEntity.userId,
+        accessToken: resultEntity.accessToken,
+        cancelToken: getUserDataCancelToken!,
+      );
     } catch (error, stackTrace) {
-      getUserCancelToken?.cancel();
-      getLikesCancelToken?.cancel();
-      getFailure = error is Failure
-          ? error
-          : FailureMapper.fromObject(error, stackTrace);
+      userDataResult = Left(FailureMapper.fromObject(error, stackTrace));
     } finally {
-      getUserCancelToken?.cancel();
-      getUserCancelToken = null;
-      getLikesCancelToken?.cancel();
-      getLikesCancelToken = null;
+      getUserDataCancelToken?.cancel();
+      getUserDataCancelToken = null;
     }
 
     if (cubit.isClosed) return;
 
-    if (getFailure != null) {
-      if (getFailure is AuthFailure) {
-        final bool sessionLoggedOut = await clearInvalidSession();
-        await navigateTo(
-          route: sessionLoggedOut
-              ? Routes.registerScreen
-              : Routes.remindMeScreen,
-        );
-      } else {
-        await navigateTo(route: Routes.remindMeScreen);
-      }
+    if (userDataResult.isLeft()) {
+      final Failure failure = userDataResult.swap().getOrElse(
+        () => throw StateError('Expected account data loading failure'),
+      );
+      await navigateAfterAccountDataFailure(failure);
       return;
     }
 
-    final UserEntity userEntity = getResults![0] as UserEntity;
-    final List<ProductAddressHeadersEntity> likes =
-        getResults[1] as List<ProductAddressHeadersEntity>;
-    final UserDataEntity userDataEntity = UserDataEntity(
-      userEntity: userEntity,
-      likes: likes,
+    final UserDataEntity userDataEntity = userDataResult.getOrElse(
+      () => throw StateError('Expected account data'),
     );
 
     if (isLoggedIn) {
@@ -270,8 +215,20 @@ class SplashHandler {
 
   void dispose() {
     refreshTokenCancelToken?.cancel();
-    getUserCancelToken?.cancel();
-    getLikesCancelToken?.cancel();
+    getUserDataCancelToken?.cancel();
+    getUserDataCancelToken = null;
+  }
+
+  Future<void> navigateAfterAccountDataFailure(Failure failure) async {
+    if (cubit.isClosed) return;
+    if (failure is AuthFailure || failure is NotFoundFailure) {
+      final bool sessionLoggedOut = await clearInvalidSession();
+      await navigateTo(
+        route: sessionLoggedOut ? Routes.registerScreen : Routes.remindMeScreen,
+      );
+      return;
+    }
+    await navigateTo(route: Routes.remindMeScreen);
   }
 
   Future<bool> clearInvalidSession() async {

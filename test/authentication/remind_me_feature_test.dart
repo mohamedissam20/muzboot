@@ -14,9 +14,9 @@ import 'package:shopping/user/core/features/refresh_token/domain/entity/refresh_
 import 'package:shopping/user/core/features/refresh_token/domain/repository_abstraction/check_and_get_user_data_repository_abstraction.dart';
 import 'package:shopping/user/core/features/refresh_token/domain/use_case/refresh_token_use_case.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_address_headers_entity.dart';
+import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_entity.dart';
 import 'package:shopping/user/core/features/user_data/domain/repository_abstraction/get_user_data_repository_abstraction.dart';
-import 'package:shopping/user/core/features/user_data/domain/use_cases/get_likes_use_case.dart';
 import 'package:shopping/user/core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
 import 'package:shopping/user/core/services/local/cache_helper.dart';
 import 'package:shopping/user/core/services/local/secure_storage_helper.dart';
@@ -242,8 +242,9 @@ void main() {
             ),
           ),
         ),
-        getUserUseCase: GetUserUseCase(repoAbstraction: userDataRepository),
-        getLikesUseCase: GetLikesUseCase(repoAbstraction: userDataRepository),
+        getUserDataUseCase: GetUserDataUseCase(
+          repositoryAbstraction: userDataRepository,
+        ),
         secureStorageHelper: storage,
         cacheHelper: cache,
       );
@@ -401,8 +402,9 @@ RemindMeCubit createCubit({
     refreshTokenUseCase: RefreshTokenUseCase(
       repoAbstraction: FakeRefreshRepository(refreshResult),
     ),
-    getUserUseCase: GetUserUseCase(repoAbstraction: FakeUserDataRepository()),
-    getLikesUseCase: GetLikesUseCase(repoAbstraction: FakeUserDataRepository()),
+    getUserDataUseCase: GetUserDataUseCase(
+      repositoryAbstraction: FakeUserDataRepository(),
+    ),
     secureStorageHelper: secureStorage,
     cacheHelper: cache,
   );
@@ -502,21 +504,55 @@ class FakeUserDataRepository implements GetUserDataRepositoryAbstraction {
   const FakeUserDataRepository({this.userResult, this.likesResult});
 
   @override
-  Future<Either<Failure, List<ProductAddressHeadersEntity>>> getLikes({
+  Future<Either<Failure, UserDataEntity>> getUserData({
     required String accessToken,
     required String userId,
     required CancelToken cancelToken,
-  }) async =>
-      likesResult ??
-      (throw UnimplementedError('getLikes should not be called'));
+  }) async {
+    final Either<Failure, UserEntity>? userResult = this.userResult;
+    if (userResult == null) {
+      return Left(UnknownFailure(message: 'User data result was not set'));
+    }
+    if (userResult.isLeft()) {
+      return Left(
+        userResult.swap().getOrElse(
+          () => throw StateError('Expected a user-data failure'),
+        ),
+      );
+    }
+
+    final Either<Failure, List<ProductAddressHeadersEntity>>? likesResult =
+        this.likesResult;
+    if (likesResult == null) {
+      return Left(UnknownFailure(message: 'Likes result was not set'));
+    }
+    if (likesResult.isLeft()) {
+      return Left(
+        likesResult.swap().getOrElse(
+          () => throw StateError('Expected a favorites failure'),
+        ),
+      );
+    }
+
+    return Right(
+      UserDataEntity(
+        userEntity: userResult.getOrElse(
+          () => throw StateError('Expected user data'),
+        ),
+        likes: likesResult.getOrElse(
+          () => throw StateError('Expected favorites data'),
+        ),
+      ),
+    );
+  }
 
   @override
-  Future<Either<Failure, UserEntity>> getUser({
+  Future<Either<Failure, UserEntity>> getUserProfile({
     required String accessToken,
     required String userId,
     required CancelToken cancelToken,
   }) async =>
-      userResult ?? (throw UnimplementedError('getUser should not be called'));
+      userResult ?? Left(UnknownFailure(message: 'Profile result was not set'));
 }
 
 UserEntity createUser() => const UserEntity(

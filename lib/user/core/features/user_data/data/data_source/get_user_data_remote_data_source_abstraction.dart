@@ -14,4 +14,23 @@ abstract class GetUserDataRemoteDataSourceAbstraction {
     required String userId,
     required CancelToken cancelToken,
   });
+
+  Future<Either<Failure, Response>> deleteAuthAccount({
+    required String accessToken,
+    required CancelToken cancelToken,
+  });
+
+  Future<Either<Failure, Response>> deleteImage({
+    required String fullPath,
+    required String accessToken,
+    required CancelToken cancelToken,
+  });
+
+  Future<Either<Failure, Response>> listImageFolderContents({
+    required String folderPath,
+    required int limit,
+    required int offset,
+    required String accessToken,
+    required CancelToken cancelToken,
+  });
 }

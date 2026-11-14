@@ -9,11 +9,16 @@ class UserDataEntity extends Equatable {
 
   const UserDataEntity({required this.userEntity, required this.likes});
 
-  UserDataEntity copyWith({UserEntity? userEntity, List<ProductAddressHeadersEntity>? likes}) {
-    return UserDataEntity(userEntity: userEntity ?? this.userEntity, likes: likes ?? this.likes);
+  UserDataEntity copyWith({
+    UserEntity? userEntity,
+    List<ProductAddressHeadersEntity>? likes,
+  }) {
+    return UserDataEntity(
+      userEntity: userEntity ?? this.userEntity,
+      likes: likes ?? this.likes,
+    );
   }
 
   @override
-  // TODO: implement props
   List<Object?> get props => [userEntity, likes];
 }

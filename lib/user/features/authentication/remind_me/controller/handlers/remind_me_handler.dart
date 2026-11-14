@@ -5,18 +5,16 @@ import 'package:shopping/user/core/failures/bad_response/auth_failures/auth_fail
 import 'package:shopping/user/core/failures/cache_failures/cache_failures.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/failure_mapper.dart';
-import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_address_headers_entity.dart';
+import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
 import 'package:shopping/user/core/features/refresh_token/domain/entity/refresh_token_result_entity.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
-import 'package:shopping/user/core/features/user_data/domain/entities/user_entity.dart';
+import 'package:shopping/user/core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
 import 'package:shopping/user/core/services/local/cache_helper.dart';
 import 'package:shopping/user/core/services/local/secure_storage_helper.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/authentication/remind_me/controller/remind_me_states.dart';
 
 import '../../../../../core/features/refresh_token/domain/use_case/refresh_token_use_case.dart';
-import '../../../../../core/features/user_data/domain/use_cases/get_likes_use_case.dart';
-import '../../../../../core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
 import '../remind_me_cubit.dart';
 
 class RemoveSavedAccountResult {
@@ -34,20 +32,17 @@ class RemoveSavedAccountResult {
 class RemindMeHandler {
   final RemindMeCubit cubit;
   final RefreshTokenUseCase refreshTokenUseCase;
-  final GetUserUseCase getUserUseCase;
-  final GetLikesUseCase getLikesUseCase;
+  final GetUserDataUseCase getUserDataUseCase;
   final CacheHelper cacheHelper;
   final SecureStorageHelper secureStorageHelper;
 
   CancelToken? refreshTokenCancelToken;
-  CancelToken? getUserCancelToken;
-  CancelToken? getLikesCancelToken;
+  CancelToken? getUserDataCancelToken;
 
   RemindMeHandler(
     this.cubit, {
     required this.refreshTokenUseCase,
-    required this.getUserUseCase,
-    required this.getLikesUseCase,
+    required this.getUserDataUseCase,
     CacheHelper? cacheHelper,
     SecureStorageHelper? secureStorageHelper,
   }) : cacheHelper = cacheHelper ?? AppConstants.cacheHelper,
@@ -107,12 +102,14 @@ class RemindMeHandler {
 
       refreshTokenCancelToken?.cancel();
       refreshTokenCancelToken = CancelToken();
-      final Either<Failure, RefreshTokenResultEntity> refreshResult;
+      late final Either<Failure, RefreshTokenResultEntity> refreshResult;
       try {
         refreshResult = await refreshTokenUseCase.call(
           refreshToken: refreshToken,
           cancelToken: refreshTokenCancelToken!,
         );
+      } catch (error, stackTrace) {
+        refreshResult = Left(FailureMapper.fromObject(error, stackTrace));
       } finally {
         refreshTokenCancelToken?.cancel();
         refreshTokenCancelToken = null;
@@ -135,11 +132,17 @@ class RemindMeHandler {
       final RefreshTokenResultEntity resultEntity = refreshResult.getOrElse(
         () => throw StateError('Expected refreshed session data'),
       );
-      final Either<Failure, Unit> refreshedTokenSaveResult =
-          await AppConstants.saveRefreshedToken(
-            resultEntity.refreshToken,
-            storage: secureStorageHelper,
-          );
+      late final Either<Failure, Unit> refreshedTokenSaveResult;
+      try {
+        refreshedTokenSaveResult = await AppConstants.saveRefreshedToken(
+          resultEntity.refreshToken,
+          storage: secureStorageHelper,
+        );
+      } catch (error, stackTrace) {
+        refreshedTokenSaveResult = Left(
+          FailureMapper.fromObject(error, stackTrace),
+        );
+      }
       if (refreshedTokenSaveResult.isLeft()) {
         final Failure failure = refreshedTokenSaveResult.swap().getOrElse(
           () => throw StateError('Expected a refreshed-token save failure'),
@@ -150,89 +153,50 @@ class RemindMeHandler {
 
       AppConstants.accessToken = resultEntity.accessToken;
 
-      getUserCancelToken?.cancel();
-      getUserCancelToken = CancelToken();
-      getLikesCancelToken?.cancel();
-      getLikesCancelToken = CancelToken();
+      getUserDataCancelToken?.cancel();
+      getUserDataCancelToken = CancelToken();
 
-      final Future<UserEntity> userRequest = getUserUseCase
-          .call(
-            userId: resultEntity.userId,
-            accessToken: resultEntity.accessToken,
-            cancelToken: getUserCancelToken!,
-          )
-          .then<UserEntity>((Either<Failure, UserEntity> result) {
-            if (result.isLeft()) {
-              final Failure failure = result.swap().getOrElse(
-                () => throw StateError('Expected a user-profile failure'),
-              );
-              getLikesCancelToken?.cancel();
-              throw failure;
-            }
-            return result.getOrElse(
-              () => throw StateError('Expected a user profile'),
-            );
-          });
-
-      final Future<List<ProductAddressHeadersEntity>> likesRequest =
-          getLikesUseCase
-              .call(
-                userId: resultEntity.userId,
-                accessToken: resultEntity.accessToken,
-                cancelToken: getLikesCancelToken!,
-              )
-              .then<List<ProductAddressHeadersEntity>>((
-                Either<Failure, List<ProductAddressHeadersEntity>> result,
-              ) {
-                if (result.isLeft()) {
-                  final Failure failure = result.swap().getOrElse(
-                    () => throw StateError(
-                      'Expected a favorites loading failure',
-                    ),
-                  );
-                  getUserCancelToken?.cancel();
-                  throw failure;
-                }
-                return result.getOrElse(
-                  () => throw StateError('Expected favorite data'),
-                );
-              });
-
-      final List<Object> getResults;
+      late final Either<Failure, UserDataEntity> userDataResult;
       try {
-        getResults = await Future.wait<Object>(<Future<Object>>[
-          userRequest,
-          likesRequest,
-        ], eagerError: true);
-      } catch (error) {
-        getUserCancelToken?.cancel();
-        getLikesCancelToken?.cancel();
-        rethrow;
+        userDataResult = await getUserDataUseCase.call(
+          userId: resultEntity.userId,
+          accessToken: resultEntity.accessToken,
+          cancelToken: getUserDataCancelToken!,
+        );
+      } catch (error, stackTrace) {
+        userDataResult = Left(FailureMapper.fromObject(error, stackTrace));
       } finally {
-        getUserCancelToken?.cancel();
-        getUserCancelToken = null;
-        getLikesCancelToken?.cancel();
-        getLikesCancelToken = null;
+        getUserDataCancelToken?.cancel();
+        getUserDataCancelToken = null;
       }
 
       if (cubit.isClosed) return;
 
-      final UserEntity userEntity = getResults[0] as UserEntity;
-      final List<ProductAddressHeadersEntity> likes =
-          getResults[1] as List<ProductAddressHeadersEntity>;
+      if (userDataResult.isLeft()) {
+        final Failure failure = userDataResult.swap().getOrElse(
+          () => throw StateError('Expected account data loading failure'),
+        );
+        bool shouldGoToLogin =
+            failure is AuthFailure || failure is NotFoundFailure;
+        if (shouldGoToLogin) {
+          shouldGoToLogin = await clearInvalidSession();
+        }
+        emitFailure(failure, shouldGoToLogin: shouldGoToLogin);
+        return;
+      }
 
-      cubit.name = '${userEntity.firstname} ${userEntity.lastname}';
-      cubit.image = userEntity.image;
-      cubit.navigationUserDataEntity = UserDataEntity(
-        userEntity: userEntity,
-        likes: likes,
+      final UserDataEntity userData = userDataResult.getOrElse(
+        () => throw StateError('Expected account data'),
       );
+      cubit.name =
+          '${userData.userEntity.firstname} ${userData.userEntity.lastname}';
+      cubit.image = userData.userEntity.image;
+      cubit.navigationUserDataEntity = userData;
       cubit.emit(cubit.state.copyWith(startLoading: false));
     } catch (error, stackTrace) {
-      final Failure failure = error is Failure
-          ? error
-          : FailureMapper.fromObject(error, stackTrace);
-      bool shouldGoToLogin = failure is AuthFailure;
+      final Failure failure = FailureMapper.fromObject(error, stackTrace);
+      bool shouldGoToLogin =
+          failure is AuthFailure || failure is NotFoundFailure;
       if (shouldGoToLogin) {
         shouldGoToLogin = await clearInvalidSession();
       }
@@ -330,8 +294,8 @@ class RemindMeHandler {
 
   void dispose() {
     refreshTokenCancelToken?.cancel();
-    getUserCancelToken?.cancel();
-    getLikesCancelToken?.cancel();
+    getUserDataCancelToken?.cancel();
+    getUserDataCancelToken = null;
   }
 
   Future<bool> clearInvalidSession() async {

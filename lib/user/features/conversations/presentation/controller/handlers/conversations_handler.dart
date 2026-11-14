@@ -4,7 +4,6 @@ import 'package:dio/dio.dart';
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/failures/failure_mapper.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_entity.dart';
-import 'package:shopping/user/core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/conversations/data/models/conversation_summary_model.dart';
 import 'package:shopping/user/features/conversations/domain/entities/conversation_summary_entity.dart';
@@ -12,6 +11,7 @@ import 'package:shopping/user/features/conversations/domain/entities/page_cursor
 import 'package:shopping/user/features/conversations/domain/use_cases/get_older_conversations_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/listen_conversations_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/search_conversations_by_name_use_case.dart';
+import 'package:shopping/user/features/conversations/domain/use_cases/get_user_profile_use_case.dart';
 
 import '../conversations_cubit.dart';
 
@@ -27,14 +27,14 @@ class ConversationsHandler {
   final ListenConversationsUseCase listenConversationsUseCase;
   final GetOlderConversationsUseCase getOlderConversationsUseCase;
   final SearchConversationsByNameUseCase searchConversationsByNameUseCase;
-  final GetUserUseCase getUserUseCase;
+  final GetUserProfileUseCase getUserProfileUseCase;
 
   ConversationsHandler(
     this.cubit, {
     required this.listenConversationsUseCase,
     required this.getOlderConversationsUseCase,
     required this.searchConversationsByNameUseCase,
-    required this.getUserUseCase,
+    required this.getUserProfileUseCase,
   });
 
   // رموز الإلغاء والاشتراكات
@@ -363,7 +363,7 @@ class ConversationsHandler {
   }) async {
     UserEntity? participant;
     try {
-      final result = await getUserUseCase.call(
+      final result = await getUserProfileUseCase.call(
         accessToken: accessToken,
         userId: participantId,
         cancelToken: cancelToken,

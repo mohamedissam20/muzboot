@@ -6,7 +6,7 @@ Call `registerRegisterFeatureDependencies(serviceLocator: getIt)` after the app 
 
 - `DioHelper`
 - `CacheHelper` and `SecureStorageHelper`
-- `GetUserUseCase` and `GetLikesUseCase`
+- `GetUserDataUseCase`
 - `EmailFormFieldCubit`, `PasswordFormFieldCubit`, and `EmailFormFieldWithVerificationButtonCubit`
 
 Register those form Cubits as factories. Each `RegisterCubit` receives and closes its own instances, so a shared singleton must not be passed to it.
@@ -21,7 +21,7 @@ After logout, `isLoggedIn` is false. If `wasRememberMe` is true, the token remai
 
 `AppCubit.clearAppData()` clears in-memory account data and tokens; it does not persist `isLoggedIn` or `wasRememberMe`. The logout and account-switch flows write those persistent values separately before routing.
 
-A missing profile is treated as an orphaned Auth account: the feature attempts to delete that user's stored images and then the Auth identity. Network errors and malformed profile responses do not trigger this destructive cleanup.
+A missing profile is treated as an orphaned Auth account by the shared `GetUserDataUseCase`: its repository attempts to delete that user's stored images and then the Auth identity. Network errors and malformed profile responses do not trigger this destructive cleanup. Register calls the combined use case once and receives one `UserDataEntity` containing the profile and favorites.
 
 The current client coordinates Firebase Auth, Firestore, Supabase Storage, and device storage. Those writes cannot be one atomic transaction. Supabase Storage must be configured to accept Firebase ID tokens as external JWTs and enforce owner-only access through its policies; otherwise image cleanup must fail safely. A future trusted-server adapter can coordinate profile/media cleanup behind the repository contract without changing this screen workflow. The host remains responsible for registering the appropriate remote adapter and its public project configuration.
 
@@ -29,8 +29,8 @@ The password is sent over HTTPS to Firebase Auth, which owns password verificati
 
 ## Repository boundary
 
-The feature has one `RegisterRepositoryAbstraction` and one `RegisterRepositoryImplementation`. The contract groups sign-in, orphaned-account cleanup, and Remember Me persistence. The implementation receives the feature's separate remote and local data-source abstractions: the remote source handles Firebase Auth and Supabase Storage, while the local source handles device persistence. Feature use cases share the same repository instance through dependency injection.
+The feature has one `RegisterRepositoryAbstraction` and one `RegisterRepositoryImplementation`. The contract groups sign-in and Remember Me persistence. The implementation receives the feature's separate remote and local data-source abstractions: the remote source handles sign-in, while the local source handles device persistence. The shared `user_data` repository owns profile loading, favorites, and orphaned-account recovery as one current-user workflow. Register depends on its `GetUserDataUseCase` at the integration seam.
 
 ## Data-source layout
 
-Remote data sources live under `data/data_source/remote/` as `RemoteDataSourceAbstraction` and `RemoteDataSourceImplementation`; local data sources live under `data/data_source/local/` as `LocalDataSourceAbstraction` and `LocalDataSourceImplementation`. Their files use the same generic names and each abstraction sits beside its implementation. Related operations are grouped as methods on the corresponding source. This feature currently uses its remote source for sign-in and auth-account/storage operations, and its local source for Remember Me persistence.
+Remote data sources live under `data/data_source/remote/` as `RemoteDataSourceAbstraction` and `RemoteDataSourceImplementation`; local data sources live under `data/data_source/local/` as `LocalDataSourceAbstraction` and `LocalDataSourceImplementation`. Their files use the same generic names and each abstraction sits beside its implementation. Related operations are grouped as methods on the corresponding source. This feature currently uses its remote source for sign-in and its local source for Remember Me persistence. Firebase Auth account and Supabase Storage cleanup are owned by the shared `user_data` remote source and repository workflow.

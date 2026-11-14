@@ -10,12 +10,6 @@ abstract class RegisterRepositoryAbstraction {
     required CancelToken cancelToken,
   });
 
-  Future<Either<Failure, Unit>> cleanupOrphanedAuthAccount({
-    required String accessToken,
-    required String userId,
-    required CancelToken cancelToken,
-  });
-
   Future<Either<Failure, Unit>> persistPreference({
     required bool rememberMe,
     required String refreshToken,

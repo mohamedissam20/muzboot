@@ -6,13 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_entity.dart';
 import 'package:shopping/user/core/features/user_data/domain/repository_abstraction/get_user_data_repository_abstraction.dart';
-import 'package:shopping/user/core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/conversations/data/models/conversation_summary_model.dart';
 import 'package:shopping/user/features/conversations/domain/entities/conversation_search_result_entity.dart';
 import 'package:shopping/user/features/conversations/domain/entities/page_cursor.dart';
 import 'package:shopping/user/features/conversations/domain/repository_abstraction/conversations_repository_abstraction.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/get_older_conversations_use_case.dart';
+import 'package:shopping/user/features/conversations/domain/use_cases/get_user_profile_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/listen_conversations_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/listen_typing_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/search_conversations_by_name_use_case.dart';
@@ -207,10 +207,10 @@ void main() {
         await cubit.start();
         repository.emitSnapshot({'chat': _summaryJson('crashed-user', 10)});
 
-      await _waitUntil(
-        () => cubit.handler.failedParticipantIds.contains('crashed-user'),
-      );
-      await _waitUntil(() => cubit.state.loadingParticipantIds.isEmpty);
+        await _waitUntil(
+          () => cubit.handler.failedParticipantIds.contains('crashed-user'),
+        );
+        await _waitUntil(() => cubit.state.loadingParticipantIds.isEmpty);
 
         expect(cubit.handler.failedParticipantIds, contains('crashed-user'));
         expect(cubit.state.participantsById, isEmpty);
@@ -516,7 +516,9 @@ ConversationsCubit _createCubit(
   searchConversationsByNameUseCase: SearchConversationsByNameUseCase(
     repository: repository,
   ),
-  getUserUseCase: GetUserUseCase(repoAbstraction: userRepository),
+  getUserProfileUseCase: GetUserProfileUseCase(
+    repositoryAbstraction: userRepository,
+  ),
 );
 
 class _SearchRequest {
@@ -632,7 +634,7 @@ class _FakeUserRepository implements GetUserDataRepositoryAbstraction {
   final Set<String> errors = {};
 
   @override
-  Future<Either<Failure, UserEntity>> getUser({
+  Future<Either<Failure, UserEntity>> getUserProfile({
     required String accessToken,
     required String userId,
     required CancelToken cancelToken,

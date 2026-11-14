@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -6,27 +5,23 @@ import 'package:shopping/user/core/features/refresh_token/domain/use_case/refres
 import 'package:shopping/user/features/home_layout/controller/home_layout_states.dart';
 
 import '../../../core/features/user_data/domain/entities/user_data_entity.dart';
-import '../../../core/features/user_data/domain/use_cases/get_likes_use_case.dart';
 import '../../../core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
 import 'handlers/home_layout_handler.dart';
 
 class HomeLayoutCubit extends Cubit<HomeLayoutStates> {
   final RefreshTokenUseCase refreshTokenUseCase;
-  final GetUserUseCase getUserUseCase;
-  final GetLikesUseCase getLikesUseCase;
+  final GetUserDataUseCase getUserDataUseCase;
 
   late final HomeLayoutHandler homeLayoutHandler;
 
   HomeLayoutCubit({
     required this.refreshTokenUseCase,
-    required this.getUserUseCase,
-    required this.getLikesUseCase,
+    required this.getUserDataUseCase,
   }) : super(HomeLayoutStates.initial()) {
     homeLayoutHandler = HomeLayoutHandler(
       this,
       refreshTokenUseCase: refreshTokenUseCase,
-      getUserUseCase: getUserUseCase,
-      getLikesUseCase: getLikesUseCase,
+      getUserDataUseCase: getUserDataUseCase,
     );
   }
 
@@ -39,10 +34,6 @@ class HomeLayoutCubit extends Cubit<HomeLayoutStates> {
     if (isClosed) return;
     super.emit(state);
   }
-
-  CancelToken? refreshTokenCancelToken;
-  CancelToken? getUserCancelToken;
-  CancelToken? getLikesCancelToken;
 
   @override
   Future<void> close() async {

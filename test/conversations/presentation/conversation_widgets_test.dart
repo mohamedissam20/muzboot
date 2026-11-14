@@ -13,7 +13,6 @@ import 'package:shopping/user/core/features/search_products/presentation/views/s
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_entity.dart';
 import 'package:shopping/user/core/features/user_data/domain/repository_abstraction/get_user_data_repository_abstraction.dart';
-import 'package:shopping/user/core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/features/conversations/data/data_source/pending_messages_local_data_source.dart';
@@ -24,6 +23,7 @@ import 'package:shopping/user/features/conversations/domain/entities/conversatio
 import 'package:shopping/user/features/conversations/domain/entities/page_cursor.dart';
 import 'package:shopping/user/features/conversations/domain/repository_abstraction/conversations_repository_abstraction.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/get_older_conversations_use_case.dart';
+import 'package:shopping/user/features/conversations/domain/use_cases/get_user_profile_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/get_conversation_summary_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/get_newer_messages_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/get_older_massages_use_case.dart';
@@ -1675,8 +1675,8 @@ ConversationsCubit _createConversationsCubit(_WidgetRepository repository) =>
       searchConversationsByNameUseCase: SearchConversationsByNameUseCase(
         repository: repository,
       ),
-      getUserUseCase: GetUserUseCase(
-        repoAbstraction: _WidgetUserDataRepository(),
+      getUserProfileUseCase: GetUserProfileUseCase(
+        repositoryAbstraction: _WidgetUserDataRepository(),
       ),
     );
 

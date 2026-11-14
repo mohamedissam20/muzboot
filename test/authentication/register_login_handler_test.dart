@@ -9,8 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shopping/user/core/failures/bad_response/auth_failures/auth_failures.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
-import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_address_headers_entity.dart';
-import 'package:shopping/user/core/features/user_data/domain/entities/user_entity.dart';
+import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/authentication/register/domain/entities/login_or_sign_up_result_entity.dart';
 import 'package:shopping/user/features/authentication/register/presentation/controller/register_states.dart';
@@ -73,18 +72,17 @@ void main() {
 
       expect(fixture.repository.email, 'test@example.test');
       expect(fixture.repository.password, 'secret1');
-      expect(fixture.userRepository.getUserCalls, 1);
-      expect(fixture.userRepository.getLikesCalls, 1);
-      expect(fixture.userRepository.getUserAccessToken, 'test-access-token');
-      expect(fixture.userRepository.getUserId, 'test-user-id');
-      expect(fixture.userRepository.getLikesAccessToken, 'test-access-token');
-      expect(fixture.userRepository.getLikesUserId, 'test-user-id');
+      expect(fixture.userRepository.getUserDataCalls, 1);
+      expect(fixture.userRepository.accessToken, 'test-access-token');
+      expect(fixture.userRepository.userId, 'test-user-id');
       expect(fixture.repository.calls, [
         (rememberMe: true, refreshToken: 'test-refresh-token'),
       ]);
       expect(fixture.repository.loginCancelToken?.isCancelled, isTrue);
-      expect(fixture.userRepository.getUserCancelToken?.isCancelled, isTrue);
-      expect(fixture.userRepository.getLikesCancelToken?.isCancelled, isTrue);
+      expect(
+        fixture.userRepository.getUserDataCancelToken?.isCancelled,
+        isTrue,
+      );
       expect(AppConstants.accessToken, 'test-access-token');
       expect(AppConstants.refreshToken, 'test-refresh-token');
       expect(fixture.cubit.state, isA<NavigateToHomeScreen>());
@@ -131,7 +129,7 @@ void main() {
 
       expect(fixture.cubit.state.startLoading, isFalse);
       expect(fixture.cubit.state, isNot(isA<NavigateToHomeScreen>()));
-      expect(fixture.userRepository.getUserCalls, 0);
+      expect(fixture.userRepository.getUserDataCalls, 0);
       expect(fixture.repository.calls, isEmpty);
       await pumpToastTimer(tester);
     });
@@ -144,7 +142,7 @@ void main() {
       await pumpLoginForms(tester, fixture);
       fixture.cubit.emailFormFieldCubit.controller.text = 'test@example.test';
       fixture.cubit.passwordFormFieldCubit.controller.text = 'secret1';
-      fixture.userRepository.getUserCall = () async => Left(
+      fixture.userRepository.getUserDataCall = () async => Left(
         ServerFailure(
           rawError: StateError('profile service unavailable'),
           stackTrace: StackTrace.current,
@@ -153,54 +151,45 @@ void main() {
 
       await fixture.cubit.login();
 
-      expect(fixture.userRepository.getLikesCalls, 0);
-      expect(fixture.repository.cleanupCalls, 0);
+      expect(fixture.userRepository.getUserDataCalls, 1);
       expect(fixture.repository.calls, isEmpty);
       expect(fixture.cubit.state.startLoading, isFalse);
       expect(fixture.cubit.state, isNot(isA<NavigateToHomeScreen>()));
       await pumpToastTimer(tester);
     });
 
-    testWidgets('cleans an orphaned auth account after a missing profile', (
-      tester,
-    ) async {
+    testWidgets(
+      'does not persist after the combined workflow cleans a missing profile',
+      (tester) async {
+        final RegisterTestFixture fixture = RegisterTestFixture();
+        addTearDown(fixture.close);
+        await pumpLoginForms(tester, fixture);
+        fixture.cubit.emailFormFieldCubit.controller.text = 'test@example.test';
+        fixture.cubit.passwordFormFieldCubit.controller.text = 'secret1';
+        fixture.userRepository.getUserDataCall = () async => Left(
+          NotFoundFailure(
+            rawError: StateError('profile not found'),
+            stackTrace: StackTrace.current,
+          ),
+        );
+
+        await fixture.cubit.login();
+
+        expect(fixture.userRepository.getUserDataCalls, 1);
+        expect(fixture.repository.calls, isEmpty);
+        expect(fixture.cubit.state.startLoading, isFalse);
+        expect(fixture.cubit.state, isNot(isA<NavigateToHomeScreen>()));
+        await pumpToastTimer(tester);
+      },
+    );
+
+    testWidgets('surfaces combined-workflow cleanup failure', (tester) async {
       final RegisterTestFixture fixture = RegisterTestFixture();
       addTearDown(fixture.close);
       await pumpLoginForms(tester, fixture);
       fixture.cubit.emailFormFieldCubit.controller.text = 'test@example.test';
       fixture.cubit.passwordFormFieldCubit.controller.text = 'secret1';
-      fixture.userRepository.getUserCall = () async => Left(
-        NotFoundFailure(
-          rawError: StateError('profile not found'),
-          stackTrace: StackTrace.current,
-        ),
-      );
-
-      await fixture.cubit.login();
-
-      expect(fixture.repository.cleanupCalls, 1);
-      expect(fixture.repository.cleanupAccessToken, 'test-access-token');
-      expect(fixture.repository.cleanupUserId, 'test-user-id');
-      expect(fixture.repository.cleanupCancelToken?.isCancelled, isTrue);
-      expect(fixture.repository.calls, isEmpty);
-      expect(fixture.cubit.state.startLoading, isFalse);
-      expect(fixture.cubit.state, isNot(isA<NavigateToHomeScreen>()));
-      await pumpToastTimer(tester);
-    });
-
-    testWidgets('surfaces cleanup failure without navigating', (tester) async {
-      final RegisterTestFixture fixture = RegisterTestFixture();
-      addTearDown(fixture.close);
-      await pumpLoginForms(tester, fixture);
-      fixture.cubit.emailFormFieldCubit.controller.text = 'test@example.test';
-      fixture.cubit.passwordFormFieldCubit.controller.text = 'secret1';
-      fixture.userRepository.getUserCall = () async => Left(
-        NotFoundFailure(
-          rawError: StateError('profile not found'),
-          stackTrace: StackTrace.current,
-        ),
-      );
-      fixture.repository.cleanupCall = () async => Left(
+      fixture.userRepository.getUserDataCall = () async => Left(
         ServerFailure(
           rawError: StateError('cleanup service unavailable'),
           stackTrace: StackTrace.current,
@@ -209,7 +198,7 @@ void main() {
 
       await fixture.cubit.login();
 
-      expect(fixture.repository.cleanupCalls, 1);
+      expect(fixture.userRepository.getUserDataCalls, 1);
       expect(fixture.cubit.state.startLoading, isFalse);
       expect(fixture.cubit.state, isNot(isA<NavigateToHomeScreen>()));
       await pumpToastTimer(tester);
@@ -221,7 +210,7 @@ void main() {
       await pumpLoginForms(tester, fixture);
       fixture.cubit.emailFormFieldCubit.controller.text = 'test@example.test';
       fixture.cubit.passwordFormFieldCubit.controller.text = 'secret1';
-      fixture.userRepository.getLikesCall = () async => Left(
+      fixture.userRepository.getUserDataCall = () async => Left(
         ServerFailure(
           rawError: StateError('likes unavailable'),
           stackTrace: StackTrace.current,
@@ -303,7 +292,7 @@ void main() {
       await waitForCubitClose(tester, close);
 
       expect(cancelToken?.isCancelled, isTrue);
-      expect(fixture.userRepository.getUserCalls, 0);
+      expect(fixture.userRepository.getUserDataCalls, 0);
     });
 
     testWidgets(
@@ -313,10 +302,10 @@ void main() {
         await pumpLoginForms(tester, fixture);
         fixture.cubit.emailFormFieldCubit.controller.text = 'test@example.test';
         fixture.cubit.passwordFormFieldCubit.controller.text = 'secret1';
-        final Completer<Either<Failure, UserEntity>> completer =
-            Completer<Either<Failure, UserEntity>>();
-        fixture.userRepository.getUserCall = () {
-          fixture.userRepository.getUserCancelToken!.whenCancel.then((
+        final Completer<Either<Failure, UserDataEntity>> completer =
+            Completer<Either<Failure, UserDataEntity>>();
+        fixture.userRepository.getUserDataCall = () {
+          fixture.userRepository.getUserDataCancelToken!.whenCancel.then((
             ignoredValue,
           ) {
             completer.complete(
@@ -334,7 +323,7 @@ void main() {
         final Future<void> login = fixture.cubit.login();
         await tester.pump();
         final CancelToken? cancelToken =
-            fixture.userRepository.getUserCancelToken;
+            fixture.userRepository.getUserDataCancelToken;
         await tester.pumpWidget(const SizedBox.shrink());
         final Future<void> close = fixture.cubit.close();
         await tester.pump();
@@ -405,7 +394,7 @@ void main() {
 
       expect(fixture.cubit.state.startLoading, isFalse);
       expect(fixture.cubit.state, isNot(isA<NavigateToHomeScreen>()));
-      expect(fixture.userRepository.getUserCalls, 0);
+      expect(fixture.userRepository.getUserDataCalls, 0);
       await pumpToastTimer(tester);
 
       await fixture.cubit.login();
@@ -415,22 +404,21 @@ void main() {
       expect(fixture.cubit.state, isA<NavigateToHomeScreen>());
     });
 
-    testWidgets('cancels the favorites request when Register closes', (
+    testWidgets('cancels the account-data request when Register closes', (
       tester,
     ) async {
       final RegisterTestFixture fixture = RegisterTestFixture();
       await pumpLoginForms(tester, fixture);
       fixture.cubit.emailFormFieldCubit.controller.text = 'test@example.test';
       fixture.cubit.passwordFormFieldCubit.controller.text = 'secret1';
-      final Completer<Either<Failure, List<ProductAddressHeadersEntity>>>
-      likesCompleter =
-          Completer<Either<Failure, List<ProductAddressHeadersEntity>>>();
-      fixture.userRepository.getLikesCall = () {
-        fixture.userRepository.getLikesCancelToken!.whenCancel.then((
+      final Completer<Either<Failure, UserDataEntity>> userDataCompleter =
+          Completer<Either<Failure, UserDataEntity>>();
+      fixture.userRepository.getUserDataCall = () {
+        fixture.userRepository.getUserDataCancelToken!.whenCancel.then((
           cancelReason,
         ) {
-          if (likesCompleter.isCompleted) return;
-          likesCompleter.complete(
+          if (userDataCompleter.isCompleted) return;
+          userDataCompleter.complete(
             Left(
               CancelledRequestFailure(
                 rawError: StateError('cancelled after screen close'),
@@ -439,13 +427,13 @@ void main() {
             ),
           );
         });
-        return likesCompleter.future;
+        return userDataCompleter.future;
       };
 
       final Future<void> login = fixture.cubit.login();
       await tester.pump();
       final CancelToken? cancelToken =
-          fixture.userRepository.getLikesCancelToken;
+          fixture.userRepository.getUserDataCancelToken;
       await tester.pumpWidget(const SizedBox.shrink());
       final Future<void> close = fixture.cubit.close();
       await tester.pump();

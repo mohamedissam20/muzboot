@@ -1,10 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/user/features/authentication/register/domain/use_cases/get_likes_use_case.dart';
-import 'package:shopping/user/features/authentication/register/domain/use_cases/get_user_use_case.dart';
+import 'package:shopping/user/features/authentication/register/domain/use_cases/get_user_data_use_case.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/login_with_email_and_password_use_case.dart';
-import 'package:shopping/user/features/authentication/register/domain/use_cases/cleanup_orphaned_auth_account_use_case.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/persist_remember_me_preference_use_case.dart';
 import 'handlers/login_handler.dart';
 import 'relied_cubits.dart';
@@ -12,9 +10,7 @@ import 'register_states.dart';
 
 class RegisterCubit extends Cubit<RegisterStates> {
   final LoginWithEmailAndPasswordUseCase loginWithEmailAndPasswordUseCase;
-  final GetUserUseCase getUserUseCase;
-  final GetLikesUseCase getLikesUseCase;
-  final CleanupOrphanedAuthAccountUseCase cleanupOrphanedAuthAccountUseCase;
+  final GetUserDataUseCase getUserDataUseCase;
   final PersistRememberMePreferenceUseCase persistRememberMePreferenceUseCase;
 
   StreamSubscription<EmailFormFieldWithVerificationButtonStates>?
@@ -32,9 +28,7 @@ class RegisterCubit extends Cubit<RegisterStates> {
 
   RegisterCubit({
     required this.loginWithEmailAndPasswordUseCase,
-    required this.getUserUseCase,
-    required this.getLikesUseCase,
-    required this.cleanupOrphanedAuthAccountUseCase,
+    required this.getUserDataUseCase,
     required this.persistRememberMePreferenceUseCase,
     required this.emailFormFieldCubit,
     required this.passwordFormFieldCubit,
@@ -43,9 +37,7 @@ class RegisterCubit extends Cubit<RegisterStates> {
     loginHandler = LoginHandler(
       this,
       loginWithEmailAndPasswordUseCase: loginWithEmailAndPasswordUseCase,
-      getUserUseCase: getUserUseCase,
-      getLikesUseCase: getLikesUseCase,
-      cleanupOrphanedAuthAccountUseCase: cleanupOrphanedAuthAccountUseCase,
+      getUserDataUseCase: getUserDataUseCase,
       persistRememberMePreferenceUseCase: persistRememberMePreferenceUseCase,
     );
     emailStateSubscription = emailFormFieldWithVerificationButtonCubit.stream

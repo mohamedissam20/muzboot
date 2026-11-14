@@ -1,21 +1,21 @@
-import 'package:shopping/user/core/failures/failure.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/features/user_data/domain/entities/user_entity.dart';
+import 'package:shopping/user/core/failures/failure.dart';
+import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
 
 import '../repository_abstraction/get_user_data_repository_abstraction.dart';
 
-class GetUserUseCase {
-  final GetUserDataRepositoryAbstraction repoAbstraction;
+class GetUserDataUseCase {
+  final GetUserDataRepositoryAbstraction repositoryAbstraction;
 
-  GetUserUseCase({required this.repoAbstraction});
+  GetUserDataUseCase({required this.repositoryAbstraction});
 
-  Future<Either<Failure, UserEntity>> call({
+  Future<Either<Failure, UserDataEntity>> call({
     required String accessToken,
     required String userId,
     required CancelToken cancelToken,
   }) {
-    return repoAbstraction.getUser(
+    return repositoryAbstraction.getUserData(
       accessToken: accessToken,
       userId: userId,
       cancelToken: cancelToken,

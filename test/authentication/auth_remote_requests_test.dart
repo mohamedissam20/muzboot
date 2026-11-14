@@ -8,7 +8,10 @@ import 'package:shopping/user/core/failures/bad_response/auth_failures/auth_fail
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/firebase_helpers.dart';
+import 'package:shopping/user/core/services/remote/server_end_points.dart';
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
+import 'package:shopping/user/core/features/user_data/data/data_source/get_user_data_remote_data_source_implementation.dart'
+    as user_data;
 import 'package:shopping/user/features/authentication/check_email_and_send_verification/data/data_source/remote/remote_data_source_implementation.dart'
     as email_verification;
 import 'package:shopping/user/features/authentication/create_account/data/data_source/remote/remote_data_source_implementation.dart'
@@ -85,6 +88,104 @@ void main() {
   });
 
   test(
+    'account creation writes its Firestore profile under the Auth uid',
+    () async {
+      final create_account.RemoteDataSourceImplementation dataSource =
+          create_account.RemoteDataSourceImplementation(
+            dioHelper: dioHelper,
+            sharedRepository: SharedRepositoryImplementationMethods(
+              firebaseSharedHelper: FirebaseSharedHelper(dioHelper: dioHelper),
+            ),
+          );
+
+      final result = await dataSource.createDocumentUser(
+        accessToken: 'firebase-id-token',
+        userId: 'created-user-id',
+        data: {
+          'fields': {
+            'user_id': {'stringValue': 'created-user-id'},
+          },
+        },
+        cancelToken: CancelToken(),
+      );
+
+      expect(result.isRight(), isTrue);
+      expect(adapter.requests.single.method, 'POST');
+      expect(
+        adapter.requests.single.uri.path,
+        endsWith('/documents/${ServerEndPoints.usersCollection}'),
+      );
+      expect(
+        adapter.requests.single.uri.queryParameters['documentId'],
+        'created-user-id',
+      );
+      expect(
+        adapter.requests.single.headers['Authorization'],
+        'Bearer firebase-id-token',
+      );
+      expect(adapter.requests.single.data, {
+        'fields': {
+          'user_id': {'stringValue': 'created-user-id'},
+        },
+      });
+    },
+  );
+
+  test('account compensation deletes the matching Firestore profile', () async {
+    final create_account.RemoteDataSourceImplementation dataSource =
+        create_account.RemoteDataSourceImplementation(
+          dioHelper: dioHelper,
+          sharedRepository: SharedRepositoryImplementationMethods(
+            firebaseSharedHelper: FirebaseSharedHelper(dioHelper: dioHelper),
+          ),
+        );
+
+    final result = await dataSource.deleteDocumentUser(
+      accessToken: 'firebase-id-token',
+      userId: 'created-user-id',
+      cancelToken: CancelToken(),
+    );
+
+    expect(result.isRight(), isTrue);
+    expect(adapter.requests.single.method, 'DELETE');
+    expect(
+      adapter.requests.single.uri.path,
+      endsWith('/documents/${ServerEndPoints.usersCollection}/created-user-id'),
+    );
+    expect(
+      adapter.requests.single.headers['Authorization'],
+      'Bearer firebase-id-token',
+    );
+  });
+
+  test('cancelled account creation never reaches Firebase', () async {
+    final create_account.RemoteDataSourceImplementation dataSource =
+        create_account.RemoteDataSourceImplementation(
+          dioHelper: dioHelper,
+          sharedRepository: SharedRepositoryImplementationMethods(
+            firebaseSharedHelper: FirebaseSharedHelper(dioHelper: dioHelper),
+          ),
+        );
+    final CancelToken cancelToken = CancelToken()..cancel('cancelled by test');
+
+    final result = await dataSource.createAccount(
+      data: {
+        'email': 'new@example.test',
+        'password': 'local-test-password',
+        'returnSecureToken': true,
+      },
+      cancelToken: cancelToken,
+    );
+
+    expect(result.isLeft(), isTrue);
+    expect(
+      result.swap().getOrElse(() => throw StateError('expected failure')),
+      isA<CancelledRequestFailure>(),
+    );
+    expect(adapter.requests, isEmpty);
+  });
+
+  test(
     'account rollback posts its Firebase ID token to the delete endpoint',
     () async {
       final dataSource = create_account.RemoteDataSourceImplementation(
@@ -128,6 +229,38 @@ void main() {
       isA<InvalidCredentialFailure>(),
     );
   });
+
+  test(
+    'Firebase signup service errors remain typed network failures',
+    () async {
+      adapter.statusForRequest = 503;
+      adapter.responseForRequest = {
+        'error': {'code': 503, 'message': 'SERVICE_UNAVAILABLE'},
+      };
+      final create_account.RemoteDataSourceImplementation dataSource =
+          create_account.RemoteDataSourceImplementation(
+            dioHelper: dioHelper,
+            sharedRepository: SharedRepositoryImplementationMethods(
+              firebaseSharedHelper: FirebaseSharedHelper(dioHelper: dioHelper),
+            ),
+          );
+
+      final result = await dataSource.createAccount(
+        data: {
+          'email': 'new@example.test',
+          'password': 'local-test-password',
+          'returnSecureToken': true,
+        },
+        cancelToken: CancelToken(),
+      );
+
+      expect(result.isLeft(), isTrue);
+      expect(
+        result.swap().getOrElse(() => throw StateError('expected failure')),
+        isA<ServiceUnavailableFailure>(),
+      );
+    },
+  );
 
   test('connection timeouts are returned as a typed network failure', () async {
     adapter.exceptionForRequest = DioException(
@@ -179,10 +312,11 @@ void main() {
       adapter.responseForRequest = [
         {'name': 'avatar.png', 'id': 'image-1'},
       ];
-      final dataSource = RemoteDataSourceImplementation(
-        dioHelper: dioHelper,
-        supabasePublishableKey: 'test-publishable-key',
-      );
+      final user_data.GetUserDataRemoteDataSourceImplementation dataSource =
+          user_data.GetUserDataRemoteDataSourceImplementation(
+            dioHelper: dioHelper,
+            supabasePublishableKey: 'test-publishable-key',
+          );
 
       final result = await dataSource.listImageFolderContents(
         folderPath: 'users_images/user-1/profile_picture',
@@ -212,10 +346,11 @@ void main() {
   );
 
   test('image cleanup deletes an exact object path', () async {
-    final dataSource = RemoteDataSourceImplementation(
-      dioHelper: dioHelper,
-      supabasePublishableKey: 'test-publishable-key',
-    );
+    final user_data.GetUserDataRemoteDataSourceImplementation dataSource =
+        user_data.GetUserDataRemoteDataSourceImplementation(
+          dioHelper: dioHelper,
+          supabasePublishableKey: 'test-publishable-key',
+        );
 
     final result = await dataSource.deleteImage(
       fullPath: 'users_images/user-1/profile_picture/avatar.png',
@@ -239,10 +374,11 @@ void main() {
   test(
     'image cleanup safely encodes reserved characters in object names',
     () async {
-      final dataSource = RemoteDataSourceImplementation(
-        dioHelper: dioHelper,
-        supabasePublishableKey: 'test-publishable-key',
-      );
+      final user_data.GetUserDataRemoteDataSourceImplementation dataSource =
+          user_data.GetUserDataRemoteDataSourceImplementation(
+            dioHelper: dioHelper,
+            supabasePublishableKey: 'test-publishable-key',
+          );
 
       final result = await dataSource.deleteImage(
         fullPath: 'users_images/user-1/profile_picture/avatar #1?.png',
@@ -286,7 +422,10 @@ void main() {
   test(
     'storage cleanup fails closed when the public key is not configured',
     () async {
-      final dataSource = RemoteDataSourceImplementation(dioHelper: dioHelper);
+      final user_data.GetUserDataRemoteDataSourceImplementation dataSource =
+          user_data.GetUserDataRemoteDataSourceImplementation(
+            dioHelper: dioHelper,
+          );
 
       final result = await dataSource.listImageFolderContents(
         folderPath: 'users_images/user-1/profile_picture',
@@ -348,10 +487,11 @@ void main() {
         'statusCode': '503',
         'error': 'storage unavailable',
       };
-      final dataSource = RemoteDataSourceImplementation(
-        dioHelper: dioHelper,
-        supabasePublishableKey: 'test-publishable-key',
-      );
+      final user_data.GetUserDataRemoteDataSourceImplementation dataSource =
+          user_data.GetUserDataRemoteDataSourceImplementation(
+            dioHelper: dioHelper,
+            supabasePublishableKey: 'test-publishable-key',
+          );
 
       final result = await dataSource.listImageFolderContents(
         folderPath: 'users_images/user-1/profile_picture',
@@ -376,10 +516,11 @@ void main() {
       'error': 'Unauthorized',
       'message': 'new row violates row-level security policy',
     };
-    final dataSource = RemoteDataSourceImplementation(
-      dioHelper: dioHelper,
-      supabasePublishableKey: 'test-publishable-key',
-    );
+    final user_data.GetUserDataRemoteDataSourceImplementation dataSource =
+        user_data.GetUserDataRemoteDataSourceImplementation(
+          dioHelper: dioHelper,
+          supabasePublishableKey: 'test-publishable-key',
+        );
 
     final result = await dataSource.listImageFolderContents(
       folderPath: 'users_images/user-1/profile_picture',

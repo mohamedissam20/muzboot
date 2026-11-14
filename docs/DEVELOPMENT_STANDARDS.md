@@ -49,6 +49,7 @@ Content-Type is a default, not an unconditional override:
 
 ## Error handling
 Use the existing centralized scalable Error Handler. For every implementation, identify realistic error categories and tell me which existing error classes cover them and which new classes may be needed. Do not invent parallel feature-specific error systems.
+`FailureMapper.fromObject` must return an input `Failure` unchanged as its first check. Call it directly at error boundaries instead of repeating `error is Failure` checks; expected failures still travel as `Either` values.
 
 ## UI
 Use centralized TextStyles and ColorManager/theme helpers.
@@ -223,6 +224,10 @@ Use Dio CancelToken where appropriate, especially for:
 - streaming
 - page-owned requests
 - requests owned by a Cubit's lifecycle
+
+When one business operation needs multiple dependent I/O steps to produce one result, expose one use-case/repository operation. Keep the ordered workflow, conditional recovery, and compensation inside the feature's single repository implementation; have the presentation handler call that use case and coordinate validation, loading, cancellation, and UI outcomes. Keep provider calls in data-source methods rather than creating use cases for internal steps or making the handler stitch the sequence together.
+
+Wrap each external I/O, storage, platform, parsing, or injected-callback boundary that can throw in a narrow `try/catch`, even when the declared result is `Either`. Preserve returned `Left` values; pass through a thrown typed `Failure`, otherwise map the thrown value with the existing `FailureMapper` and original stack trace. Map malformed response conversion to the established invalid-response failure. Do not swallow an error, leave an awaited boundary unreported, or use a broad catch that hides which operation failed.
 
 Preserve the existing interceptor architecture for authentication, tokens, Content-Type, and error mapping.
 

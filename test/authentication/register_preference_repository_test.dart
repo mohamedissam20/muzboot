@@ -85,6 +85,32 @@ void main() {
     },
   );
 
+  test('preserves a typed Failure thrown by refresh-token storage', () async {
+    final UnknownFailure expectedFailure = UnknownFailure(
+      message: 'typed refresh-token storage failure',
+    );
+    final RecordingRegisterLocalDataSource localDataSource =
+        RecordingRegisterLocalDataSource()
+          ..thrownRefreshTokenFailure = expectedFailure;
+    final RegisterRepositoryImplementation repository =
+        RegisterRepositoryImplementation(
+          remoteDataSourceAbstraction: UnusedRegisterRemoteDataSource(),
+          localDataSourceAbstraction: localDataSource,
+        );
+
+    final Either<Failure, Unit> result = await repository.persistPreference(
+      rememberMe: true,
+      refreshToken: 'test-refresh-token',
+    );
+
+    expect(result.isLeft(), isTrue);
+    expect(
+      result.swap().getOrElse(() => throw StateError('expected failure')),
+      same(expectedFailure),
+    );
+    expect(localDataSource.calls, ['saveRefreshToken']);
+  });
+
   test(
     'stops before marking the session when Remember Me storage fails',
     () async {
@@ -156,12 +182,15 @@ class RecordingRegisterLocalDataSource implements LocalDataSourceAbstraction {
   Failure? refreshTokenFailure;
   Failure? rememberMeFailure;
   Failure? sessionMarkerFailure;
+  Failure? thrownRefreshTokenFailure;
 
   @override
   Future<Either<Failure, Unit>> saveRefreshToken({
     required String refreshToken,
   }) async {
     calls.add('saveRefreshToken');
+    final Failure? thrownFailure = thrownRefreshTokenFailure;
+    if (thrownFailure != null) throw thrownFailure;
     final Failure? failure = refreshTokenFailure;
     if (failure != null) return Left(failure);
     savedRefreshToken = refreshToken;

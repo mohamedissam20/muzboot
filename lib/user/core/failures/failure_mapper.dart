@@ -23,6 +23,8 @@ import 'timeout_failures/timeout_failure_mapper.dart';
 
 class FailureMapper {
   static Failure fromObject(Object error, [StackTrace? st]) {
+    if (error is Failure) return error;
+
     if (error is Exception) {
       return _fromException(error, st);
     }

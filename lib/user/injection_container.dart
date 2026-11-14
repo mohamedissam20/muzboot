@@ -110,8 +110,8 @@ import 'features/authentication/check_email_and_send_verification/domain/domain.
 import 'features/authentication/check_email_and_send_verification/feature_dependency_injection.dart';
 import 'core/features/user_data/domain/repository_abstraction/get_user_data_repository_abstraction.dart';
 import 'core/text_form_fields/conditional_email_form_field/controller/conditional_email_form_field_cubit.dart';
-import 'core/features/user_data/domain/use_cases/get_likes_use_case.dart';
 import 'core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
+import 'core/features/user_data/domain/use_cases/get_user_profile_use_case.dart';
 import 'features/conversations/domain/entities/chat_parameters.dart';
 import 'features/conversations/domain/use_cases/listen_messages_use_case.dart';
 import 'features/conversations/domain/use_cases/get_older_conversations_use_case.dart';
@@ -329,19 +329,19 @@ Future<void> init() async {
   sl.registerFactory<SplashCubit>(
     () => SplashCubit(
       refreshTokenUseCase: sl<RefreshTokenUseCase>(),
-      getUserUseCase: sl<GetUserUseCase>(),
-      getLikesUseCase: sl<GetLikesUseCase>(),
+      getUserDataUseCase: sl<GetUserDataUseCase>(),
     ),
   );
 
   // UseCases
-  sl.registerLazySingleton<GetUserUseCase>(
-    () =>
-        GetUserUseCase(repoAbstraction: sl<GetUserDataRepositoryAbstraction>()),
+  sl.registerLazySingleton<GetUserDataUseCase>(
+    () => GetUserDataUseCase(
+      repositoryAbstraction: sl<GetUserDataRepositoryAbstraction>(),
+    ),
   );
-  sl.registerLazySingleton<GetLikesUseCase>(
-    () => GetLikesUseCase(
-      repoAbstraction: sl<GetUserDataRepositoryAbstraction>(),
+  sl.registerLazySingleton<GetUserProfileUseCase>(
+    () => GetUserProfileUseCase(
+      repositoryAbstraction: sl<GetUserDataRepositoryAbstraction>(),
     ),
   );
   sl.registerLazySingleton<RefreshTokenUseCase>(
@@ -405,8 +405,7 @@ Future<void> init() async {
   sl.registerFactory<RemindMeCubit>(
     () => RemindMeCubit(
       refreshTokenUseCase: sl<RefreshTokenUseCase>(),
-      getUserUseCase: sl<GetUserUseCase>(),
-      getLikesUseCase: sl<GetLikesUseCase>(),
+      getUserDataUseCase: sl<GetUserDataUseCase>(),
     ),
   );
 
@@ -600,8 +599,7 @@ Future<void> init() async {
   sl.registerFactory<HomeLayoutCubit>(
     () => HomeLayoutCubit(
       refreshTokenUseCase: sl<RefreshTokenUseCase>(),
-      getUserUseCase: sl<GetUserUseCase>(),
-      getLikesUseCase: sl<GetLikesUseCase>(),
+      getUserDataUseCase: sl<GetUserDataUseCase>(),
     ),
   );
 
@@ -613,7 +611,7 @@ Future<void> init() async {
       listenTypingUseCase: sl<ListenTypingUseCase>(),
       getOlderConversationsUseCase: sl<GetOlderConversationsUseCase>(),
       searchConversationsByNameUseCase: sl<SearchConversationsByNameUseCase>(),
-      getUserUseCase: sl<GetUserUseCase>(),
+      getUserProfileUseCase: sl<GetUserProfileUseCase>(),
     ),
   );
 
