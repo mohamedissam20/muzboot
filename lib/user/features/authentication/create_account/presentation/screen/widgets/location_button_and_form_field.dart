@@ -10,10 +10,11 @@ import 'package:shopping/user/core/utils/text_styles.dart';
 import 'package:shopping/user/features/authentication/create_account/presentation/controller/create_account_cubit.dart';
 import 'package:shopping/user/features/authentication/create_account/presentation/controller/create_account_states.dart';
 import 'package:shopping/user/features/authentication/create_account/presentation/screen/widgets/create_account_widget_builder.dart';
-import 'package:shopping/user/features/authentication/create_account/presentation/create_account_presentation_contracts.dart';
+import 'package:shopping/user/features/authentication/create_account/domain/entities/create_account_location_entity.dart';
 
 class LocationButtonAndFormField extends StatelessWidget {
-  final CreateAccountLocationPicker onSelectLocation;
+  final Future<CreateAccountLocationEntity?> Function(BuildContext context)
+  onSelectLocation;
 
   const LocationButtonAndFormField({super.key, required this.onSelectLocation});
 
@@ -98,10 +99,10 @@ class LocationButtonAndFormField extends StatelessWidget {
                                   ? isPreferToWriteState
                                         ? null
                                         : () async {
-                                            final location =
-                                                await onSelectLocation(
-                                                  locationBuilderContext,
-                                                );
+                                            final CreateAccountLocationEntity?
+                                            location = await onSelectLocation(
+                                              locationBuilderContext,
+                                            );
 
                                             if (location != null &&
                                                 !cubit.isClosed) {

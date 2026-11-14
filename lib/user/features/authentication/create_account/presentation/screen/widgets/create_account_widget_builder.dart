@@ -18,7 +18,7 @@ class CreateAccountWidgetBuilder extends StatelessWidget {
     required this.child,
   });
 
-  Widget _widgetBuilder({
+  Widget widgetBuilder({
     required bool performTheAnimation,
     required Widget child,
   }) {
@@ -38,7 +38,7 @@ class CreateAccountWidgetBuilder extends StatelessWidget {
     return BlocSelector<CreateAccountCubit, CreateAccountStates, bool>(
       selector: (state) => state.startLoading,
       builder: (BuildContext cubitContext, bool startLoading) {
-        return _widgetBuilder(
+        return widgetBuilder(
           performTheAnimation: cubit.performAnimation,
           child: child(startLoading),
         );

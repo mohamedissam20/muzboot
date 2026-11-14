@@ -14,18 +14,20 @@ import 'package:shopping/user/features/authentication/create_account/domain/enti
 import 'package:shopping/user/features/authentication/create_account/domain/entities/create_account_result_entity.dart';
 import 'package:shopping/user/features/authentication/create_account/domain/repository_abstraction/create_account_repo_abstraction.dart';
 import 'package:shopping/user/features/authentication/create_account/domain/use_cases/create_account_use_case.dart';
+import 'package:shopping/user/features/authentication/create_account/domain/use_cases/persist_remember_me_preference_use_case.dart';
 import 'package:shopping/user/features/authentication/create_account/presentation/controller/create_account_cubit.dart';
 import 'package:shopping/user/features/authentication/create_account/presentation/controller/create_account_states.dart';
 import 'package:shopping/user/features/check_phone_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_cubit.dart';
 import 'package:shopping/user/features/check_phone_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_states.dart';
 import 'package:shopping/user/core/text_form_fields/phone_form_field/cubit/phone_form_field_cubit.dart';
+import 'register_test_fixture.dart';
 
 void main() {
   testWidgets('valid submission creates account then persists its session', (
     tester,
   ) async {
-    final harness = _createHarness();
-    await _mountForms(tester, harness.cubit);
+    final Harness harness = createHarness();
+    await mountForms(tester, harness.cubit);
     addTearDown(harness.cubit.close);
 
     await harness.cubit.nextButton(email: 'ada@example.com');
@@ -38,9 +40,13 @@ void main() {
     expect(harness.repository.user?.lng, 30.8);
     expect(harness.repository.user?.writtenLocation, 'Fayoum, Egypt');
     expect(harness.repository.password, 'safe-password');
-    expect(harness.sessionResults.single.createdId, 'created-user');
+    expect(harness.sessionRepository.calls.single.rememberMe, isFalse);
+    expect(
+      harness.sessionRepository.calls.single.refreshToken,
+      createdAccount.refreshToken,
+    );
     expect(harness.cubit.state, isA<SuccessCreation>());
-    final success = harness.cubit.state as SuccessCreation;
+    final SuccessCreation success = harness.cubit.state as SuccessCreation;
     expect(success.userDataEntity.userEntity.id, 'created-user');
     expect(
       success.userDataEntity.userEntity.image,
@@ -51,8 +57,8 @@ void main() {
   testWidgets(
     'unverified phone blocks account creation even if forms are valid',
     (tester) async {
-      final harness = _createHarness(verifiedPhone: false);
-      await _mountForms(tester, harness.cubit);
+      final Harness harness = createHarness(verifiedPhone: false);
+      await mountForms(tester, harness.cubit);
       addTearDown(harness.cubit.close);
 
       await harness.cubit.nextButton(email: 'ada@example.com');
@@ -65,9 +71,9 @@ void main() {
   testWidgets('invalid required form fields prevent the repository call', (
     tester,
   ) async {
-    final harness = _createHarness();
+    final Harness harness = createHarness();
     harness.cubit.firstNameCubit.controller.text = '   ';
-    await _mountForms(tester, harness.cubit);
+    await mountForms(tester, harness.cubit);
     addTearDown(harness.cubit.close);
 
     await harness.cubit.nextButton(email: 'ada@example.com');
@@ -78,73 +84,85 @@ void main() {
   testWidgets('duplicate submissions share one in-flight account request', (
     tester,
   ) async {
-    final pending = Completer<Either<Failure, CreateAccountResultEntity>>();
-    final harness = _createHarness(response: pending.future);
-    await _mountForms(tester, harness.cubit);
+    final Completer<Either<Failure, CreateAccountResultEntity>> pending =
+        Completer<Either<Failure, CreateAccountResultEntity>>();
+    final Harness harness = createHarness(response: pending.future);
+    await mountForms(tester, harness.cubit);
     addTearDown(harness.cubit.close);
 
-    final firstSubmission = harness.cubit.nextButton(email: 'ada@example.com');
+    final Future<void> firstSubmission = harness.cubit.nextButton(
+      email: 'ada@example.com',
+    );
     expect(harness.repository.calls, 1);
-    final duplicateSubmission = harness.cubit.nextButton(
+    final Future<void> duplicateSubmission = harness.cubit.nextButton(
       email: 'ada@example.com',
     );
     expect(harness.repository.calls, 1);
 
-    pending.complete(Right(_createdAccount));
+    pending.complete(Right(createdAccount));
     await Future.wait([firstSubmission, duplicateSubmission]);
 
     expect(harness.repository.calls, 1);
-    expect(harness.sessionResults, [_createdAccount]);
+    expect(harness.sessionRepository.calls, hasLength(1));
   });
 
   testWidgets(
     'disposing the active workflow cancels creation and skips session writes',
     (tester) async {
-      final pending = Completer<Either<Failure, CreateAccountResultEntity>>();
-      final harness = _createHarness(response: pending.future);
-      await _mountForms(tester, harness.cubit);
+      final Completer<Either<Failure, CreateAccountResultEntity>> pending =
+          Completer<Either<Failure, CreateAccountResultEntity>>();
+      final Harness harness = createHarness(response: pending.future);
+      await mountForms(tester, harness.cubit);
 
-      final submission = harness.cubit.nextButton(email: 'ada@example.com');
-      final token = harness.cubit.createAccountHandler.cancelCreationToken;
+      final Future<void> submission = harness.cubit.nextButton(
+        email: 'ada@example.com',
+      );
+      final CancelToken? token =
+          harness.cubit.createAccountHandler.cancelCreationToken;
       expect(token, isNotNull);
 
       harness.cubit.createAccountHandler.dispose();
       expect(token!.isCancelled, isTrue);
-      pending.complete(Right(_createdAccount));
+      pending.complete(Right(createdAccount));
       await submission;
-      expect(harness.sessionResults, isEmpty);
+      expect(harness.sessionRepository.calls, isEmpty);
     },
   );
 }
 
-const _createdAccount = CreateAccountResultEntity(
-  accessToken: '',
-  refreshToken: '',
+const createdAccount = CreateAccountResultEntity(
+  accessToken: 'created-access-token',
+  refreshToken: 'created-refresh-token',
   createdId: 'created-user',
   imageUrl: 'https://image.test/avatar',
 );
 
-_Harness _createHarness({
+Harness createHarness({
   bool verifiedPhone = true,
   Future<Either<Failure, CreateAccountResultEntity>>? response,
 }) {
-  final repository = _FakeCreateAccountRepository(response: response);
-  final firstNameCubit = NameFormFieldCubit()..controller.text = ' Ada ';
-  final lastNameCubit = NameFormFieldCubit()..controller.text = ' Lovelace ';
-  final passwordCubit = PasswordFormFieldCubit()
+  final FakeCreateAccountRepository repository = FakeCreateAccountRepository(
+    response: response,
+  );
+  final NameFormFieldCubit firstNameCubit = NameFormFieldCubit()
+    ..controller.text = ' Ada ';
+  final NameFormFieldCubit lastNameCubit = NameFormFieldCubit()
+    ..controller.text = ' Lovelace ';
+  final PasswordFormFieldCubit passwordCubit = PasswordFormFieldCubit()
     ..controller.text = 'safe-password';
-  final confirmPasswordCubit = PasswordFormFieldCubit()
+  final PasswordFormFieldCubit confirmPasswordCubit = PasswordFormFieldCubit()
     ..controller.text = 'safe-password';
-  final phoneFieldCubit = PhoneFormFieldCubit(
+  final PhoneFormFieldCubit phoneFieldCubit = PhoneFormFieldCubit(
     checkPhoneAvailability:
         ({
           required fullPhoneNumberWithPlusAndCountryKey,
           required CancelToken cancelToken,
         }) async => const Right(false),
   )..theCompletePhoneNumber = '+201234567890';
-  final phoneCubit = PhoneFormFieldWithVerificationButtonCubit(
-    phoneFormFieldCubit: phoneFieldCubit,
-  );
+  final PhoneFormFieldWithVerificationButtonCubit phoneCubit =
+      PhoneFormFieldWithVerificationButtonCubit(
+        phoneFormFieldCubit: phoneFieldCubit,
+      );
   if (verifiedPhone) {
     phoneCubit.updatePhoneState(
       phoneVerificationStatus: PhoneVerificationStatus.verified,
@@ -152,19 +170,20 @@ _Harness _createHarness({
     );
   }
 
-  final sessionResults = <CreateAccountResultEntity>[];
-  final cubit = CreateAccountCubit(
-    createAccountUseCase: CreateAccountUseCase(repoAbstraction: repository),
+  final FakeRegisterRepository sessionRepository = FakeRegisterRepository();
+  final CreateAccountCubit cubit = CreateAccountCubit(
+    createAccountUseCase: CreateAccountUseCase(
+      repositoryAbstraction: repository,
+    ),
     firstNameCubit: firstNameCubit,
     lastNameCubit: lastNameCubit,
     passwordCubit: passwordCubit,
     confirmPasswordCubit: confirmPasswordCubit,
     phoneFormFieldWithVerificationButtonCubit: phoneCubit,
     locationCubit: LocationFormFieldCubit(),
-    persistSession: (result) async {
-      sessionResults.add(result);
-      return const Right(unit);
-    },
+    persistRememberMePreferenceUseCase: PersistRememberMePreferenceUseCase(
+      repositoryAbstraction: sessionRepository,
+    ),
   );
   cubit.selectCountry(country: 'Egypt');
   cubit.selectCity(city: 'Fayoum');
@@ -175,10 +194,10 @@ _Harness _createHarness({
       displayName: 'Fayoum, Egypt',
     ),
   );
-  return _Harness(cubit, repository, sessionResults);
+  return Harness(cubit, repository, sessionRepository);
 }
 
-Future<void> _mountForms(WidgetTester tester, CreateAccountCubit cubit) async {
+Future<void> mountForms(WidgetTester tester, CreateAccountCubit cubit) async {
   await tester.pumpWidget(
     MaterialApp(
       home: Scaffold(
@@ -225,16 +244,17 @@ Future<void> _mountForms(WidgetTester tester, CreateAccountCubit cubit) async {
   );
 }
 
-class _Harness {
-  const _Harness(this.cubit, this.repository, this.sessionResults);
+class Harness {
+  const Harness(this.cubit, this.repository, this.sessionRepository);
 
   final CreateAccountCubit cubit;
-  final _FakeCreateAccountRepository repository;
-  final List<CreateAccountResultEntity> sessionResults;
+  final FakeCreateAccountRepository repository;
+  final FakeRegisterRepository sessionRepository;
 }
 
-class _FakeCreateAccountRepository implements CreateAccountRepoAbstraction {
-  _FakeCreateAccountRepository({this.response});
+class FakeCreateAccountRepository
+    implements CreateAccountRepositoryAbstraction {
+  FakeCreateAccountRepository({this.response});
 
   final Future<Either<Failure, CreateAccountResultEntity>>? response;
   int calls = 0;
@@ -253,6 +273,6 @@ class _FakeCreateAccountRepository implements CreateAccountRepoAbstraction {
     this.user = user;
     this.password = password;
     this.cancelToken = cancelToken;
-    return response ?? Future.value(Right(_createdAccount));
+    return response ?? Future.value(Right(createdAccount));
   }
 }

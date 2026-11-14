@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
 import 'package:shopping/user/core/components/back_screen.dart';
-import 'package:shopping/user/features/authentication/create_account/presentation/create_account_presentation_contracts.dart';
 import 'package:shopping/user/features/authentication/authentication_design.dart';
+import 'package:shopping/user/features/authentication/create_account/domain/entities/create_account_location_entity.dart';
 import 'package:shopping/user/features/authentication/create_account/presentation/screen/widgets/city_drop_down.dart';
 import 'package:shopping/user/features/authentication/create_account/presentation/screen/widgets/confirm_password_form_field.dart';
 import 'package:shopping/user/features/authentication/create_account/presentation/screen/widgets/countries_drop_down.dart';
@@ -20,8 +21,9 @@ import '../controller/create_account_states.dart';
 
 class CreateAccountScreen extends StatelessWidget {
   final String email;
-  final CreateAccountLocationPicker onSelectLocation;
-  final CreateAccountSuccessListener onSuccess;
+  final Future<CreateAccountLocationEntity?> Function(BuildContext context)
+  onSelectLocation;
+  final void Function(UserDataEntity userDataEntity) onSuccess;
 
   const CreateAccountScreen({
     super.key,
@@ -30,17 +32,16 @@ class CreateAccountScreen extends StatelessWidget {
     required this.onSuccess,
   });
 
-  Widget _separator() => SizedBox(height: 8.h);
+  Widget separator() => SizedBox(height: 8.h);
 
   @override
   Widget build(BuildContext navigationContext) {
     return BlocListener<CreateAccountCubit, CreateAccountStates>(
-      listener:
-          (BuildContext listenerContext, CreateAccountStates state) async {
-            if (state is SuccessCreation) {
-              onSuccess(state.userDataEntity);
-            }
-          },
+      listener: (BuildContext listenerContext, CreateAccountStates state) {
+        if (state is SuccessCreation) {
+          onSuccess(state.userDataEntity);
+        }
+      },
       child: BlocSelector<CreateAccountCubit, CreateAccountStates, bool>(
         selector: (CreateAccountStates state) => state.startLoading,
         builder: (BuildContext blocSelectorContext, bool startLoading) {
@@ -59,7 +60,7 @@ class CreateAccountScreen extends StatelessWidget {
                   children: [
                     const LogoAndTitleAndBody(),
                     SizedBox(height: 22.h),
-                    _VerifiedEmailCard(email: email),
+                    VerifiedEmailCard(email: email),
                     SizedBox(height: 15.h),
                     AuthenticationPanel(
                       padding: EdgeInsets.all(20.r),
@@ -67,19 +68,19 @@ class CreateAccountScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           const FirstNameFormField(),
-                          _separator(),
+                          separator(),
                           const LastNameFormField(),
-                          _separator(),
+                          separator(),
                           const PasswordFormFieldWidget(),
-                          _separator(),
+                          separator(),
                           const ConfirmPasswordFormField(),
-                          _separator(),
+                          separator(),
                           const PhoneFormFieldAndVerifyButton(),
-                          _separator(),
+                          separator(),
                           const CountriesDropDown(),
-                          _separator(),
+                          separator(),
                           const CityDropDown(),
-                          _separator(),
+                          separator(),
                           LocationButtonAndFormField(
                             onSelectLocation: onSelectLocation,
                           ),
@@ -99,14 +100,14 @@ class CreateAccountScreen extends StatelessWidget {
   }
 }
 
-class _VerifiedEmailCard extends StatelessWidget {
+class VerifiedEmailCard extends StatelessWidget {
   final String email;
 
-  const _VerifiedEmailCard({required this.email});
+  const VerifiedEmailCard({super.key, required this.email});
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final ColorScheme colors = Theme.of(context).colorScheme;
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 12.h),
       decoration: BoxDecoration(

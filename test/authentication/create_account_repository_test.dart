@@ -6,28 +6,30 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_entity.dart';
+import 'package:shopping/user/features/authentication/create_account/domain/entities/create_account_result_entity.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
 import 'package:shopping/user/features/authentication/create_account/data/data_source/remote/remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/authentication/create_account/data/repository_implementation/create_account_repo_implementation.dart';
 
 void main() {
-  late _RecordingCreateAccountRemoteDataSource remote;
-  late CreateAccountRepoImplementation repository;
+  late RecordingCreateAccountRemoteDataSource remote;
+  late CreateAccountRepositoryImplementation repository;
 
   setUp(() {
-    remote = _RecordingCreateAccountRemoteDataSource();
-    repository = CreateAccountRepoImplementation(
+    remote = RecordingCreateAccountRemoteDataSource();
+    repository = CreateAccountRepositoryImplementation(
       remoteDataSourceAbstraction: remote,
     );
   });
 
   test('creates Firebase auth and Firestore profile records', () async {
-    final result = await repository.createAccount(
-      user: _user(),
-      password: 'local-test-password',
-      image: null,
-      cancelToken: CancelToken(),
-    );
+    final Either<Failure, CreateAccountResultEntity> result = await repository
+        .createAccount(
+          user: user(),
+          password: 'local-test-password',
+          image: null,
+          cancelToken: CancelToken(),
+        );
 
     expect(result.isRight(), isTrue);
     expect(remote.authData, {
@@ -59,7 +61,7 @@ void main() {
     'uploads an avatar under a safe filename scoped to the new user',
     () async {
       await repository.createAccount(
-        user: _user(),
+        user: user(),
         password: 'local-test-password',
         image: File(r'C:\fake\temporary\avatar image.png'),
         cancelToken: CancelToken(),
@@ -80,12 +82,13 @@ void main() {
     () async {
       remote.authFailure = UnknownFailure(message: 'creation failed');
 
-      final result = await repository.createAccount(
-        user: _user(),
-        password: 'local-test-password',
-        image: null,
-        cancelToken: CancelToken(),
-      );
+      final Either<Failure, CreateAccountResultEntity> result = await repository
+          .createAccount(
+            user: user(),
+            password: 'local-test-password',
+            image: null,
+            cancelToken: CancelToken(),
+          );
 
       expect(result.isLeft(), isTrue);
       expect(remote.documentData, isNull);
@@ -93,15 +96,18 @@ void main() {
   );
 
   test('rolls back Firebase auth if the avatar upload fails', () async {
-    final uploadFailure = UnknownFailure(message: 'upload failed');
+    final UnknownFailure uploadFailure = UnknownFailure(
+      message: 'upload failed',
+    );
     remote.imageUploadFailure = uploadFailure;
 
-    final result = await repository.createAccount(
-      user: _user(),
-      password: 'local-test-password',
-      image: File(r'C:\fake\avatar.png'),
-      cancelToken: CancelToken(),
-    );
+    final Either<Failure, CreateAccountResultEntity> result = await repository
+        .createAccount(
+          user: user(),
+          password: 'local-test-password',
+          image: File(r'C:\fake\avatar.png'),
+          cancelToken: CancelToken(),
+        );
 
     expect(result.isLeft(), isTrue);
     expect(remote.deletedPath, remote.uploadedPath);
@@ -115,12 +121,13 @@ void main() {
     () async {
       remote.uploadedImageUrl = '  ';
 
-      final result = await repository.createAccount(
-        user: _user(),
-        password: 'local-test-password',
-        image: File(r'C:\fake\avatar.png'),
-        cancelToken: CancelToken(),
-      );
+      final Either<Failure, CreateAccountResultEntity> result = await repository
+          .createAccount(
+            user: user(),
+            password: 'local-test-password',
+            image: File(r'C:\fake\avatar.png'),
+            cancelToken: CancelToken(),
+          );
 
       expect(result.isLeft(), isTrue);
       expect(remote.documentData, isNull);
@@ -134,12 +141,13 @@ void main() {
     () async {
       remote.documentFailure = UnknownFailure(message: 'Firestore failed');
 
-      final result = await repository.createAccount(
-        user: _user(),
-        password: 'local-test-password',
-        image: File(r'C:\fake\avatar.png'),
-        cancelToken: CancelToken(),
-      );
+      final Either<Failure, CreateAccountResultEntity> result = await repository
+          .createAccount(
+            user: user(),
+            password: 'local-test-password',
+            image: File(r'C:\fake\avatar.png'),
+            cancelToken: CancelToken(),
+          );
 
       expect(result.isLeft(), isTrue);
       expect(remote.events, [
@@ -160,12 +168,13 @@ void main() {
       message: 'Storage cleanup failed',
     );
 
-    final result = await repository.createAccount(
-      user: _user(),
-      password: 'local-test-password',
-      image: File(r'C:\fake\avatar.png'),
-      cancelToken: CancelToken(),
-    );
+    final Either<Failure, CreateAccountResultEntity> result = await repository
+        .createAccount(
+          user: user(),
+          password: 'local-test-password',
+          image: File(r'C:\fake\avatar.png'),
+          cancelToken: CancelToken(),
+        );
 
     expect(result.isLeft(), isTrue);
     expect(remote.accountDeleted, isTrue);
@@ -190,12 +199,13 @@ void main() {
     () async {
       remote.authResponse = {'localId': 'user-without-tokens'};
 
-      final result = await repository.createAccount(
-        user: _user(),
-        password: 'local-test-password',
-        image: null,
-        cancelToken: CancelToken(),
-      );
+      final Either<Failure, CreateAccountResultEntity> result = await repository
+          .createAccount(
+            user: user(),
+            password: 'local-test-password',
+            image: null,
+            cancelToken: CancelToken(),
+          );
 
       expect(result.isLeft(), isTrue);
       expect(
@@ -210,12 +220,13 @@ void main() {
   test('cleans up a partial auth account when a token was returned', () async {
     remote.authResponse = {'idToken': 'partial-auth-token'};
 
-    final result = await repository.createAccount(
-      user: _user(),
-      password: 'local-test-password',
-      image: null,
-      cancelToken: CancelToken(),
-    );
+    final Either<Failure, CreateAccountResultEntity> result = await repository
+        .createAccount(
+          user: user(),
+          password: 'local-test-password',
+          image: null,
+          cancelToken: CancelToken(),
+        );
 
     expect(result.isLeft(), isTrue);
     expect(remote.accountDeleted, isTrue);
@@ -226,12 +237,13 @@ void main() {
   test('maps a thrown authentication transport call into a failure', () async {
     remote.throwOnCreateAccount = true;
 
-    final result = await repository.createAccount(
-      user: _user(),
-      password: 'local-test-password',
-      image: null,
-      cancelToken: CancelToken(),
-    );
+    final Either<Failure, CreateAccountResultEntity> result = await repository
+        .createAccount(
+          user: user(),
+          password: 'local-test-password',
+          image: null,
+          cancelToken: CancelToken(),
+        );
 
     expect(result.isLeft(), isTrue);
     expect(remote.documentData, isNull);
@@ -239,7 +251,7 @@ void main() {
   });
 }
 
-UserEntity _user() => const UserEntity(
+UserEntity user() => const UserEntity(
   firstname: 'First',
   lastname: 'Last',
   phone: '+201012345678',
@@ -256,15 +268,15 @@ UserEntity _user() => const UserEntity(
   city: 'Fayoum',
 );
 
-Response _response(Object? data) => Response<dynamic>(
+Response response(Object? data) => Response<dynamic>(
   requestOptions: RequestOptions(path: '/test'),
   data: data,
   statusCode: 200,
 );
 
-class _RecordingCreateAccountRemoteDataSource
+class RecordingCreateAccountRemoteDataSource
     implements RemoteDataSourceAbstraction {
-  final events = <String>[];
+  final List<String> events = <String>[];
   Map<String, dynamic>? authData;
   Map<String, dynamic>? documentData;
   Map<String, dynamic>? authResponse;
@@ -289,10 +301,10 @@ class _RecordingCreateAccountRemoteDataSource
   }) async {
     authData = data;
     if (throwOnCreateAccount) throw StateError('fake transport exception');
-    final failure = authFailure;
+    final Failure? failure = authFailure;
     if (failure != null) return Left(failure);
     return Right(
-      _response(
+      response(
         authResponse ??
             {
               'idToken': 'auth-access-token',
@@ -314,9 +326,9 @@ class _RecordingCreateAccountRemoteDataSource
     documentAccessToken = accessToken;
     documentUserId = userId;
     documentData = data;
-    final failure = documentFailure;
+    final Failure? failure = documentFailure;
     if (failure != null) return Left(failure);
-    return Right(_response(<String, Object?>{}));
+    return Right(response(<String, Object?>{}));
   }
 
   @override
@@ -327,7 +339,7 @@ class _RecordingCreateAccountRemoteDataSource
     events.add('delete-auth');
     if (authDeleteFailure != null) return Left(authDeleteFailure!);
     accountDeleted = true;
-    return Right(_response(<String, Object?>{}));
+    return Right(response(<String, Object?>{}));
   }
 
   @override
@@ -338,7 +350,7 @@ class _RecordingCreateAccountRemoteDataSource
   }) async {
     events.add('delete-document');
     documentData = null;
-    return Right(_response(<String, Object?>{}));
+    return Right(response(<String, Object?>{}));
   }
 
   @override

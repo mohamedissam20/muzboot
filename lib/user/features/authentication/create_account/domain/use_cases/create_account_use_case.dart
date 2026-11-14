@@ -9,9 +9,9 @@ import 'package:shopping/user/features/authentication/create_account/domain/repo
 import '../entities/create_account_result_entity.dart';
 
 class CreateAccountUseCase {
-  final CreateAccountRepoAbstraction repoAbstraction;
+  final CreateAccountRepositoryAbstraction repositoryAbstraction;
 
-  CreateAccountUseCase({required this.repoAbstraction});
+  CreateAccountUseCase({required this.repositoryAbstraction});
 
   Future<Either<Failure, CreateAccountResultEntity>> call({
     required UserEntity user,
@@ -19,7 +19,7 @@ class CreateAccountUseCase {
     required File? image,
     required CancelToken cancelToken,
   }) {
-    return repoAbstraction.createAccount(
+    return repositoryAbstraction.createAccount(
       user: user,
       password: password,
       image: image,

@@ -4,29 +4,29 @@ import 'package:shopping/user/features/authentication/create_account/domain/enti
 import '../create_account_cubit.dart';
 
 class LocationAndAddressHandler {
-  final CreateAccountCubit _cubit;
+  final CreateAccountCubit cubit;
 
   bool locationShake = false;
   bool countryShake = false;
   bool cityShake = false;
 
-  LocationAndAddressHandler(this._cubit);
+  LocationAndAddressHandler(this.cubit);
 
   void selectCountry({required String country}) {
-    _cubit.selectedCountry = country;
-    _cubit.emit(_cubit.state.copyWith(isValidCountry: true));
+    cubit.selectedCountry = country;
+    cubit.emit(cubit.state.copyWith(isValidCountry: true));
   }
 
   void selectCity({required String city}) {
-    _cubit.selectedCity = city;
-    _cubit.emit(_cubit.state.copyWith(isValidCity: true));
+    cubit.selectedCity = city;
+    cubit.emit(cubit.state.copyWith(isValidCity: true));
   }
 
   void selectLocation({required CreateAccountLocationEntity location}) {
-    _cubit.userLocation = location;
-    _cubit.locationCubit.correctFormFieldColor();
-    _cubit.emit(
-      _cubit.state.copyWith(
+    cubit.userLocation = location;
+    cubit.locationCubit.correctFormFieldColor();
+    cubit.emit(
+      cubit.state.copyWith(
         isVerifiedLocation: true,
         userTextLocation: location.displayName,
       ),
@@ -34,26 +34,26 @@ class LocationAndAddressHandler {
   }
 
   void cancelSelectedLocation() {
-    _cubit.userLocation = null;
-    _cubit.emit(_cubit.state.copyWith(userTextLocation: null));
+    cubit.userLocation = null;
+    cubit.emit(cubit.state.copyWith(userTextLocation: null));
   }
 
   void togglePreferToRight() {
-    if (_cubit.userLocation != null) _cubit.userLocation = null;
-    _cubit.emit(
-      _cubit.state.copyWith(
-        isPreferToWriteState: !_cubit.state.isPreferToWriteState,
+    if (cubit.userLocation != null) cubit.userLocation = null;
+    cubit.emit(
+      cubit.state.copyWith(
+        isPreferToWriteState: !cubit.state.isPreferToWriteState,
         userTextLocation: null,
         isVerifiedLocation: true,
       ),
     );
-    _cubit.locationCubit.correctFormFieldColor();
+    cubit.locationCubit.correctFormFieldColor();
   }
 
   void submitWithUnselectedCountry() {
-    if (_cubit.state.isValidCountry) {
+    if (cubit.state.isValidCountry) {
       countryShake = true;
-      _cubit.emit(_cubit.state.copyWith(isValidCountry: false));
+      cubit.emit(cubit.state.copyWith(isValidCountry: false));
       WidgetsBinding.instance.addPostFrameCallback((_) {
         countryShake = false;
       });
@@ -61,9 +61,9 @@ class LocationAndAddressHandler {
   }
 
   void submitWithUnselectedCity() {
-    if (_cubit.state.isValidCity) {
+    if (cubit.state.isValidCity) {
       cityShake = true;
-      _cubit.emit(_cubit.state.copyWith(isValidCity: false));
+      cubit.emit(cubit.state.copyWith(isValidCity: false));
       WidgetsBinding.instance.addPostFrameCallback((_) {
         cityShake = false;
       });
@@ -71,22 +71,22 @@ class LocationAndAddressHandler {
   }
 
   void submitWithUnselectedLocation() {
-    if (!_cubit.state.isPreferToWriteState) {
+    if (!cubit.state.isPreferToWriteState) {
       locationShake = true;
-      _cubit.emit(_cubit.state.copyWith(isVerifiedLocation: false));
+      cubit.emit(cubit.state.copyWith(isVerifiedLocation: false));
       WidgetsBinding.instance.addPostFrameCallback((_) {
         locationShake = false;
       });
     } else {
-      _cubit.locationCubit.onSubmitInvalidForm();
+      cubit.locationCubit.onSubmitInvalidForm();
     }
   }
 
   void submitWithUnVerifiedPhone() {
-    _cubit.phoneShake = true;
-    _cubit.emit(_cubit.state.copyWith(isValidPhone: false));
+    cubit.phoneShake = true;
+    cubit.emit(cubit.state.copyWith(isValidPhone: false));
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _cubit.phoneShake = false;
+      cubit.phoneShake = false;
     });
   }
 }

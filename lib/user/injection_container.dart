@@ -6,7 +6,6 @@ import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shopping/user/core/app_cubit/controller/app_cubit.dart';
 import 'package:shopping/user/core/app_cubit/controller/app_states.dart';
-import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/features/refresh_token/domain/repository_abstraction/check_and_get_user_data_repository_abstraction.dart';
 import 'package:shopping/user/core/features/item/data/data_source/add_to_cart_remote_data_source_abstraction.dart';
@@ -154,48 +153,7 @@ Future<void> init() async {
 
   registerRegisterFeatureDependencies(serviceLocator: sl);
 
-  registerCreateAccountFeatureDependencies(
-    serviceLocator: sl,
-    persistSession: (result) async {
-      AppConstants.accessToken = result.accessToken;
-      AppConstants.refreshToken = result.refreshToken;
-
-      final Either<Failure, Unit> rememberMeSaveResult = await AppConstants
-          .cacheHelper
-          .saveData(key: AppConstants.cacheHelper.wasRememberMe, value: false);
-      if (rememberMeSaveResult.isLeft()) {
-        final Failure failure = rememberMeSaveResult.swap().getOrElse(
-          () => throw StateError('Expected a Remember Me preference failure'),
-        );
-        return Left(failure);
-      }
-
-      final Either<Failure, Unit> refreshTokenSaveResult = await AppConstants
-          .secureStorageHelper
-          .saveData(
-            key: AppConstants.secureStorageHelper.refreshTokenEndPoint,
-            value: result.refreshToken,
-          );
-      if (refreshTokenSaveResult.isLeft()) {
-        final Failure failure = refreshTokenSaveResult.swap().getOrElse(
-          () => throw StateError('Expected a refresh-token storage failure'),
-        );
-        return Left(failure);
-      }
-
-      final Either<Failure, Unit> loginFlagSaveResult = await AppConstants
-          .cacheHelper
-          .saveData(key: AppConstants.cacheHelper.isLoggedIn, value: true);
-      if (loginFlagSaveResult.isLeft()) {
-        final Failure failure = loginFlagSaveResult.swap().getOrElse(
-          () => throw StateError('Expected a session-marker storage failure'),
-        );
-        return Left(failure);
-      }
-
-      return const Right(unit);
-    },
-  );
+  registerCreateAccountFeatureDependencies(serviceLocator: sl);
 
   /// 4-Phone Check And Send Verification
 

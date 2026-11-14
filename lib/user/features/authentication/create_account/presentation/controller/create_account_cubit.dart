@@ -1,14 +1,10 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/user/core/text_form_fields/location_form_field/cubit/location_form_field_cubit.dart';
-import 'package:shopping/user/core/text_form_fields/name/cubit/name_form_field_cubit.dart';
-import 'package:shopping/user/core/text_form_fields/password/cubit/password_form_field_cubit.dart';
 import 'package:shopping/user/features/authentication/create_account/domain/use_cases/create_account_use_case.dart';
 import 'package:shopping/user/features/authentication/create_account/domain/entities/create_account_location_entity.dart';
-import 'package:shopping/user/features/authentication/create_account/domain/integration/create_account_session_writer.dart';
-import '../../../../check_phone_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_cubit.dart';
-import '../../../../check_phone_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_states.dart';
+import 'package:shopping/user/features/authentication/create_account/domain/use_cases/persist_remember_me_preference_use_case.dart';
+import 'relied_cubits.dart';
 import 'create_account_states.dart';
 import 'handlers/create_account_handler.dart';
 import 'handlers/location_and_address_handler.dart';
@@ -16,7 +12,7 @@ import 'handlers/location_and_address_handler.dart';
 class CreateAccountCubit extends Cubit<CreateAccountStates> {
   final CreateAccountUseCase createAccountUseCase;
   StreamSubscription<PhoneFormFieldWithVerificationButtonStates>?
-  _phoneStateSubscription;
+  phoneStateSubscription;
 
   // UI state variables (accessed by handlers)
   bool performAnimation = true;
@@ -35,7 +31,7 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
   final PhoneFormFieldWithVerificationButtonCubit
   phoneFormFieldWithVerificationButtonCubit;
   final LocationFormFieldCubit locationCubit;
-  final CreateAccountSessionWriter persistSession;
+  final PersistRememberMePreferenceUseCase persistRememberMePreferenceUseCase;
 
   late final LocationAndAddressHandler locationAndAddressHandler;
   late final CreateAccountHandler createAccountHandler;
@@ -48,16 +44,16 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
     required this.confirmPasswordCubit,
     required this.phoneFormFieldWithVerificationButtonCubit,
     required this.locationCubit,
-    required this.persistSession,
+    required this.persistRememberMePreferenceUseCase,
   }) : super(CreateAccountStates.initial()) {
     locationAndAddressHandler = LocationAndAddressHandler(this);
     createAccountHandler = CreateAccountHandler(
       this,
       createAccountUseCase: createAccountUseCase,
-      persistSession: persistSession,
+      persistRememberMePreferenceUseCase: persistRememberMePreferenceUseCase,
     );
-    _phoneStateSubscription = phoneFormFieldWithVerificationButtonCubit.stream
-        .listen(_phoneStateListener);
+    phoneStateSubscription = phoneFormFieldWithVerificationButtonCubit.stream
+        .listen(phoneStateListener);
   }
 
   @override
@@ -68,7 +64,7 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
 
   @override
   Future<void> close() async {
-    await _phoneStateSubscription?.cancel();
+    await phoneStateSubscription?.cancel();
     createAccountHandler.dispose();
     await firstNameCubit.close();
     await lastNameCubit.close();
@@ -79,7 +75,7 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
     await super.close();
   }
 
-  void _phoneStateListener(
+  void phoneStateListener(
     PhoneFormFieldWithVerificationButtonStates phoneState,
   ) {
     if (phoneState.phoneVerificationStatus ==

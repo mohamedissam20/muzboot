@@ -17,14 +17,14 @@ class CreateAccountResultModel {
 
   factory CreateAccountResultModel.fromJson(Map<String, dynamic> json) {
     return CreateAccountResultModel(
-      accessToken: _requiredString(json, accessTokenEndPoint),
-      refreshToken: _requiredString(json, refreshTokenEndPoint),
-      createdId: _requiredString(json, createdIdEndPoint),
+      accessToken: requiredString(json, accessTokenEndPoint),
+      refreshToken: requiredString(json, refreshTokenEndPoint),
+      createdId: requiredString(json, createdIdEndPoint),
     );
   }
 
-  static String _requiredString(Map<String, dynamic> json, String key) {
-    final value = json[key];
+  static String requiredString(Map<String, dynamic> json, String key) {
+    final dynamic value = json[key];
     if (value is! String || value.trim().isEmpty) {
       throw FormatException('Firebase response is missing $key');
     }

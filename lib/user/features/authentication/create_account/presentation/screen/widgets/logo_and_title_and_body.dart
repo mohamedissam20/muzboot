@@ -15,8 +15,8 @@ class LogoAndTitleAndBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cubit = context.read<CreateAccountCubit>();
-    final colors = Theme.of(context).colorScheme;
+    final CreateAccountCubit cubit = context.read<CreateAccountCubit>();
+    final ColorScheme colors = Theme.of(context).colorScheme;
 
     return StartSlideFadeAnimationComponent(
       widgetIndexInAllAnimatedComponents: 1,
@@ -73,7 +73,7 @@ class CameraPickerWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cubit = context.read<CreateAccountCubit>();
+    final CreateAccountCubit cubit = context.read<CreateAccountCubit>();
     return BlocSelector<
       CreateAccountCubit,
       CreateAccountStates,
@@ -81,8 +81,8 @@ class CameraPickerWidget extends StatelessWidget {
     >(
       selector: (state) => (state.croppedImage, state.startLoading),
       builder: (imageContext, state) {
-        final croppedImage = state.$1;
-        final startLoading = state.$2;
+        final File? croppedImage = state.$1;
+        final bool startLoading = state.$2;
 
         return Column(
           children: [

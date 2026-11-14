@@ -4,7 +4,7 @@ import 'package:equatable/equatable.dart';
 import '../../../../../core/features/user_data/domain/entities/user_data_entity.dart';
 
 class CreateAccountStates extends Equatable {
-  static const _unset = Object();
+  static const unsetValue = Object();
 
   final bool startLoading;
   final File? croppedImage;
@@ -41,24 +41,24 @@ class CreateAccountStates extends Equatable {
 
   CreateAccountStates copyWith({
     bool? startLoading,
-    Object? croppedImage = _unset,
+    Object? croppedImage = unsetValue,
     bool? isValidPhone,
     bool? isValidCountry,
     bool? isValidCity,
     bool? isPreferToWriteState,
-    Object? userTextLocation = _unset,
+    Object? userTextLocation = unsetValue,
     bool? isVerifiedLocation,
   }) {
     return CreateAccountStates(
       startLoading: startLoading ?? this.startLoading,
-      croppedImage: croppedImage == _unset
+      croppedImage: croppedImage == unsetValue
           ? this.croppedImage
           : croppedImage as File?,
       isValidPhone: isValidPhone ?? this.isValidPhone,
       isValidCountry: isValidCountry ?? this.isValidCountry,
       isValidCity: isValidCity ?? this.isValidCity,
       isPreferToWriteState: isPreferToWriteState ?? this.isPreferToWriteState,
-      userTextLocation: userTextLocation == _unset
+      userTextLocation: userTextLocation == unsetValue
           ? this.userTextLocation
           : userTextLocation as String?,
       isVerifiedLocation: isVerifiedLocation ?? this.isVerifiedLocation,

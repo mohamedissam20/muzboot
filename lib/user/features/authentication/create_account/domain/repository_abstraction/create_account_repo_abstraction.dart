@@ -7,7 +7,7 @@ import 'package:shopping/user/core/features/user_data/domain/entities/user_entit
 
 import '../entities/create_account_result_entity.dart';
 
-abstract class CreateAccountRepoAbstraction {
+abstract class CreateAccountRepositoryAbstraction {
   Future<Either<Failure, CreateAccountResultEntity>> createAccount({
     required UserEntity user,
     required String password,
