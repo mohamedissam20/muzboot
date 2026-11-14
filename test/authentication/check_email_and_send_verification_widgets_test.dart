@@ -46,16 +46,18 @@ void main() {
         addTearDown(tester.view.resetViewInsets);
 
         final pendingCheck = Completer<Either<Failure, bool>>();
-        final repository = _FakeEmailRepository()..pendingCheck = pendingCheck;
-        final emailButtonCubit = _createEmailButtonCubit(repository);
+        final repository = FakeEmailRepository()..pendingCheck = pendingCheck;
+        final emailButtonCubit = createEmailButtonCubit(repository);
         addTearDown(emailButtonCubit.close);
-        final router = _emailFormRouter(
+        final router = createEmailFormRouter(
           cubit: emailButtonCubit,
           isPasswordReset: isPasswordReset,
         );
         addTearDown(router.dispose);
 
-        await tester.pumpWidget(_testApp(router, brightness: Brightness.dark));
+        await tester.pumpWidget(
+          buildTestApp(router, brightness: Brightness.dark),
+        );
         expect(find.text('Enter a valid email address'), findsOneWidget);
         expect(
           tester
@@ -86,6 +88,10 @@ void main() {
           isNull,
         );
         expect(repository.checkCalls, 1);
+        await emailButtonCubit.verifyEmail(
+          isEmailShouldBeExists: isPasswordReset,
+        );
+        expect(repository.checkCalls, 1);
         pendingCheck.complete(Right(isPasswordReset));
         await tester.pumpAndSettle();
 
@@ -106,17 +112,17 @@ void main() {
   testWidgets(
     'an existence-check failure blocks navigation and permits retry',
     (tester) async {
-      final repository = _FakeEmailRepository()
+      final repository = FakeEmailRepository()
         ..checkResult = const Left(UnknownFailure(message: 'offline'));
-      final emailButtonCubit = _createEmailButtonCubit(repository);
+      final emailButtonCubit = createEmailButtonCubit(repository);
       addTearDown(emailButtonCubit.close);
-      final router = _emailFormRouter(
+      final router = createEmailFormRouter(
         cubit: emailButtonCubit,
         isPasswordReset: false,
       );
       addTearDown(router.dispose);
 
-      await tester.pumpWidget(_testApp(router));
+      await tester.pumpWidget(buildTestApp(router));
       await tester.enterText(find.byType(TextFormField), 'new@example.test');
       await tester.pumpAndSettle();
       await tester.tap(find.text('Send verification code'));
@@ -141,15 +147,14 @@ void main() {
     tester,
   ) async {
     final pendingCheck = Completer<Either<Failure, bool>>();
-    final repository = _FakeEmailRepository()..pendingCheck = pendingCheck;
-    final emailButtonCubit = _createEmailButtonCubit(repository);
-    final router = _emailFormRouter(
+    final repository = FakeEmailRepository()..pendingCheck = pendingCheck;
+    final emailButtonCubit = createEmailButtonCubit(repository);
+    final router = createEmailFormRouter(
       cubit: emailButtonCubit,
       isPasswordReset: false,
     );
-    addTearDown(router.dispose);
 
-    await tester.pumpWidget(_testApp(router));
+    await tester.pumpWidget(buildTestApp(router));
     await tester.enterText(find.byType(TextFormField), 'new@example.test');
     await tester.pumpAndSettle();
     await tester.tap(find.text('Send verification code'));
@@ -157,8 +162,10 @@ void main() {
 
     final cancelToken =
         emailButtonCubit.emailFormFieldCubit.checkEmailExistenceCancelToken!;
+    router.dispose();
     await tester.pumpWidget(const SizedBox.shrink());
-    await emailButtonCubit.close();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.runAsync(emailButtonCubit.close);
     expect(cancelToken.isCancelled, isTrue);
 
     pendingCheck.complete(const Right(false));
@@ -179,7 +186,7 @@ void main() {
         addTearDown(tester.view.resetDevicePixelRatio);
         addTearDown(tester.view.resetViewInsets);
 
-        final repository = _FakeEmailRepository();
+        final repository = FakeEmailRepository();
         final cubit = CheckMailCubit(
           sendEmailVerificationUseCase: SendEmailVerificationUseCase(
             repoAbstraction: repository,
@@ -191,10 +198,12 @@ void main() {
           email: 'person@example.test',
           isComingFromForgetPasswordScreen: isPasswordReset,
         );
-        final router = _verificationRouter(cubit, parameters);
+        final router = createVerificationRouter(cubit, parameters);
         addTearDown(router.dispose);
 
-        await tester.pumpWidget(_testApp(router, brightness: Brightness.dark));
+        await tester.pumpWidget(
+          buildTestApp(router, brightness: Brightness.dark),
+        );
         await cubit.sendMessage(email: 'person@example.test');
         cubit.verificationTimerHandler.dispose();
         await tester.pumpAndSettle();
@@ -225,16 +234,16 @@ void main() {
       (tester) async {
         const email = 'person@example.test';
         AppConstants.verifiedEmails.add(email);
-        final repository = _FakeEmailRepository();
-        final emailButtonCubit = _createEmailButtonCubit(repository);
+        final repository = FakeEmailRepository();
+        final emailButtonCubit = createEmailButtonCubit(repository);
         addTearDown(emailButtonCubit.close);
-        final router = _emailFormRouter(
+        final router = createEmailFormRouter(
           cubit: emailButtonCubit,
           isPasswordReset: isPasswordReset,
         );
         addTearDown(router.dispose);
 
-        await tester.pumpWidget(_testApp(router));
+        await tester.pumpWidget(buildTestApp(router));
         await tester.enterText(find.byType(TextFormField), email);
         await tester.pumpAndSettle();
         expect(find.text('Continue'), findsOneWidget);
@@ -252,8 +261,8 @@ void main() {
   }
 }
 
-EmailFormFieldWithVerificationButtonCubit _createEmailButtonCubit(
-  _FakeEmailRepository repository,
+EmailFormFieldWithVerificationButtonCubit createEmailButtonCubit(
+  FakeEmailRepository repository,
 ) {
   final emailFieldCubit = ConditionalEmailFormFieldCubit(
     checkEmailExistenceUseCase: CheckEmailExistenceUseCase(
@@ -265,7 +274,7 @@ EmailFormFieldWithVerificationButtonCubit _createEmailButtonCubit(
   );
 }
 
-GoRouter _emailFormRouter({
+GoRouter createEmailFormRouter({
   required EmailFormFieldWithVerificationButtonCubit cubit,
   required bool isPasswordReset,
 }) => GoRouter(
@@ -306,7 +315,7 @@ GoRouter _emailFormRouter({
   ],
 );
 
-GoRouter _verificationRouter(
+GoRouter createVerificationRouter(
   CheckMailCubit cubit,
   EmailParametersModel parameters,
 ) => GoRouter(
@@ -331,26 +340,28 @@ GoRouter _verificationRouter(
   ],
 );
 
-Widget _testApp(GoRouter router, {Brightness brightness = Brightness.light}) =>
-    ScreenUtilInit(
-      designSize: const Size(390, 844),
-      builder: (context, child) => MaterialApp.router(
-        routerConfig: router,
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: const Color(0xff4b7555),
-            brightness: brightness,
-          ),
-          useMaterial3: true,
-        ),
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(disableAnimations: true),
-          child: child ?? const SizedBox.shrink(),
-        ),
+Widget buildTestApp(
+  GoRouter router, {
+  Brightness brightness = Brightness.light,
+}) => ScreenUtilInit(
+  designSize: const Size(390, 844),
+  builder: (context, child) => MaterialApp.router(
+    routerConfig: router,
+    theme: ThemeData(
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: const Color(0xff4b7555),
+        brightness: brightness,
       ),
-    );
+      useMaterial3: true,
+    ),
+    builder: (context, child) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(disableAnimations: true),
+      child: child ?? const SizedBox.shrink(),
+    ),
+  ),
+);
 
-class _FakeEmailRepository
+class FakeEmailRepository
     implements EmailCheckAndSendVerificationRepositoryAbstraction {
   Either<Failure, bool> checkResult = const Right(false);
   Either<Failure, String> sendResult = const Right('123456');

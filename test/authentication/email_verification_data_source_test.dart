@@ -10,12 +10,12 @@ import 'package:shopping/user/features/authentication/check_email_and_send_verif
 
 void main() {
   late Dio dio;
-  late _RecordingAdapter adapter;
+  late RecordingAdapterFake adapter;
   late DioHelper dioHelper;
   late RemoteDataSourceImplementation dataSource;
 
   setUp(() {
-    adapter = _RecordingAdapter();
+    adapter = RecordingAdapterFake();
     dio = Dio()..httpClientAdapter = adapter;
     dioHelper = DioHelper(dio: dio);
     dataSource = RemoteDataSourceImplementation(dioHelper: dioHelper);
@@ -142,7 +142,7 @@ void main() {
   });
 }
 
-class _RecordingAdapter implements HttpClientAdapter {
+class RecordingAdapterFake implements HttpClientAdapter {
   final requests = <RequestOptions>[];
   int statusCode = 200;
   Object? responseData = {'ok': true};

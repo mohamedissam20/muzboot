@@ -14,7 +14,7 @@ void main() {
     'registers feature dependencies and host-owned email field integration',
     () async {
       final serviceLocator = GetIt.asNewInstance();
-      final repository = _FakeEmailRepository();
+      final repository = FakeEmailRepository();
       registerCheckEmailAndSendVerificationFeatureDependencies(
         serviceLocator: serviceLocator,
         repositoryAbstraction: repository,
@@ -68,7 +68,7 @@ void main() {
     'uses a host-supplied remote source when no repository override is given',
     () async {
       final serviceLocator = GetIt.asNewInstance();
-      final remoteDataSource = _FakeRemoteDataSource();
+      final remoteDataSource = FakeEmailRemoteDataSource();
       registerCheckEmailAndSendVerificationFeatureDependencies(
         serviceLocator: serviceLocator,
         remoteDataSource: remoteDataSource,
@@ -91,7 +91,7 @@ void main() {
   );
 }
 
-class _FakeEmailRepository
+class FakeEmailRepository
     implements EmailCheckAndSendVerificationRepositoryAbstraction {
   @override
   Future<Either<Failure, bool>> checkEmailExistence({
@@ -112,7 +112,7 @@ class _FakeEmailRepository
   }) async => const Right(unit);
 }
 
-class _FakeRemoteDataSource extends RemoteDataSourceAbstraction {
+class FakeEmailRemoteDataSource extends RemoteDataSourceAbstraction {
   Map<String, dynamic>? checkEmailData;
 
   @override

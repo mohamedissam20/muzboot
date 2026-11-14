@@ -5,10 +5,10 @@ All external service boundaries use repository fakes or a local Dio adapter. No 
 | Area | Cases | Deterministic coverage | Result |
 | --- | --- | --- | --- |
 | Email existence | Empty result, document result, exact Firestore query, malformed top-level/list/document data, propagated remote failure | `verification_repositories_test.dart` | Passed |
-| Verification email | Six-digit code and template mapping; EmailJS request shape, provider HTTP failure, cancellation | `verification_repositories_test.dart`, `email_verification_data_source_test.dart`, `auth_remote_requests_test.dart` | Passed |
+| Verification email | Six-digit code and template mapping; EmailJS request shape, provider HTTP failure, cancellation, malformed 2xx response | `verification_repositories_test.dart`, `email_verification_data_source_test.dart`, `auth_remote_requests_test.dart` | Passed |
 | Password reset email | Firebase request body and configured key parameter; `Unit` success and propagated failure | `verification_repositories_test.dart`, `email_verification_data_source_test.dart`, `auth_remote_requests_test.dart` | Passed |
 | Validation and code boundaries | Blank recipient, incomplete code, incorrect code, expiry, five failed attempts, replaced challenge | `verification_handlers_test.dart`, `verification_code_challenge_test.dart` | Passed |
-| Retry and duplicate submissions | Retry after a failure, concurrent send suppression, resend cooldown, five-send limit, duplicate email-existence tap | `verification_handlers_test.dart`, `check_email_and_send_verification_widgets_test.dart` | Passed |
+| Retry and duplicate submissions | Retry after a failure, concurrent send suppression, resend cooldown, five-send limit, duplicate email-existence call suppression | `verification_handlers_test.dart`, `check_email_and_send_verification_widgets_test.dart` | Passed |
 | Cancellation and lifecycle | Cancel in-flight send on Cubit close, discard late send/query results, decrement and dispose resend timer | `verification_handlers_test.dart`, `check_email_and_send_verification_widgets_test.dart` | Passed |
 | Navigation and UI | Signup vs password-reset routing, preverified direct continuation, busy/error states, field semantics, narrow dark viewport with keyboard insets | `check_email_and_send_verification_widgets_test.dart`, `register_widgets_test.dart` | Passed |
 | DI integration | Repository override, remote-source override, host-owned conditional field factory, feature Cubit/use-case registrations | `check_email_and_send_verification_dependency_injection_test.dart` | Passed |
@@ -18,4 +18,4 @@ All external service boundaries use repository fakes or a local Dio adapter. No 
 
 ## Run result
 
-`flutter test --no-pub` ran against nine targeted files, including the existing Register widget integration suite: **79 tests passed**. `dart analyze` over the feature and those affected test files reported **no issues**. The fake tests do not cover live delivery or real-device network/background behavior.
+`flutter test --no-pub --concurrency=1` ran the verification suite across eleven files: **85 tests passed**. `flutter test --no-pub --concurrency=1 test/authentication/register_widgets_test.dart` added **5 passing registration integration tests**. Combined, **90 tests passed across 12 files**. Targeted `dart analyze` over the changed phone field handler and verification test files reported **no issues**. These fake tests do not cover live delivery or real-device network/background behavior.

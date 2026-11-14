@@ -19,11 +19,11 @@ import 'package:shopping/user/features/check_phone_and_send_verification/data/da
 
 void main() {
   late Dio dio;
-  late _RecordingAdapter adapter;
+  late RecordingAdapterFake adapter;
   late DioHelper dioHelper;
 
   setUp(() {
-    adapter = _RecordingAdapter();
+    adapter = RecordingAdapterFake();
     dio = Dio()..httpClientAdapter = adapter;
     dioHelper = DioHelper(dio: dio);
   });
@@ -521,7 +521,7 @@ void main() {
   );
 }
 
-class _RecordingAdapter implements HttpClientAdapter {
+class RecordingAdapterFake implements HttpClientAdapter {
   final requests = <RequestOptions>[];
   int statusForRequest = 200;
   DioException? exceptionForRequest;

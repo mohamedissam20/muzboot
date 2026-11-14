@@ -13,7 +13,7 @@ void main() {
     'feature DI resolves phone verification against the injected fake',
     () async {
       final locator = GetIt.asNewInstance();
-      final repository = _FakePhoneRepository();
+      final repository = FakePhoneRepository();
       registerCheckPhoneAndSendVerificationFeatureDependencies(
         serviceLocator: locator,
         repositoryAbstraction: repository,
@@ -33,7 +33,7 @@ void main() {
   );
 }
 
-class _FakePhoneRepository
+class FakePhoneRepository
     implements PhoneCheckAndSendVerificationRepositoryAbstraction {
   @override
   Future<Either<Failure, bool>> checkPhoneExistence({

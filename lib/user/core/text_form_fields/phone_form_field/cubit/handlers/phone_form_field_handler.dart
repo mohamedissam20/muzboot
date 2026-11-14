@@ -12,6 +12,7 @@ import '../phone_form_field_cubit.dart';
 
 class PhoneFormFieldHandler {
   final PhoneFormFieldCubit cubit;
+  int activeRequestId = 0;
 
   PhoneFormFieldHandler(this.cubit);
 
@@ -83,7 +84,9 @@ class PhoneFormFieldHandler {
   Future<Either<Failure, bool>> isPhoneAvailable({
     required VoidCallback startLoading,
   }) async {
-    if (cubit.isClosed || cubit.cancelCheckingToken != null) {
+    if (cubit.isClosed ||
+        (cubit.cancelCheckingToken != null &&
+            !cubit.cancelCheckingToken!.isCancelled)) {
       return const Right(false);
     }
 
@@ -98,6 +101,8 @@ class PhoneFormFieldHandler {
       return const Right(false);
     }
 
+    final int requestId = ++activeRequestId;
+    cubit.cancelCheckingToken?.cancel('Replacing previous phone check');
     cubit.cancelCheckingToken = CancelToken();
     startLoading();
 
@@ -108,6 +113,7 @@ class PhoneFormFieldHandler {
       );
 
       if (cubit.isClosed ||
+          requestId != activeRequestId ||
           cubit.cancelCheckingToken == null ||
           cubit.cancelCheckingToken!.isCancelled) {
         return const Right(false);
@@ -130,20 +136,24 @@ class PhoneFormFieldHandler {
       return Right(!isExisted);
     } catch (error, stackTrace) {
       if (cubit.isClosed ||
+          requestId != activeRequestId ||
           cubit.cancelCheckingToken == null ||
           cubit.cancelCheckingToken!.isCancelled) {
         return const Right(false);
       }
       return Left(FailureMapper.fromObject(error, stackTrace));
     } finally {
-      cubit.cancelCheckingToken?.cancel('Phone availability check completed');
-      cubit.cancelCheckingToken = null;
+      if (requestId == activeRequestId) {
+        cubit.cancelCheckingToken?.cancel('Phone availability check completed');
+        cubit.cancelCheckingToken = null;
+      }
     }
   }
 
   void cancelPendingCheck(String reason) {
-    if (cubit.cancelCheckingToken?.isCancelled == false) {
+    if (cubit.cancelCheckingToken != null) {
       cubit.cancelCheckingToken!.cancel(reason);
+      activeRequestId++;
     }
   }
 }

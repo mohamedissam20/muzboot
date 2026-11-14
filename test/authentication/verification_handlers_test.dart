@@ -19,6 +19,8 @@ import 'package:shopping/user/features/check_phone_and_send_verification/present
 import 'package:shopping/user/features/check_phone_and_send_verification/presentation/check_phone/controller/check_phone_states.dart'
     as phone_states;
 
+final List<String> verificationToastMessages = <String>[];
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const toastChannel = MethodChannel('PonnamKarthik/fluttertoast');
@@ -31,7 +33,14 @@ void main() {
       minTextAdapt: false,
     );
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(toastChannel, (call) async => true);
+        .setMockMethodCallHandler(toastChannel, (MethodCall call) async {
+          final Object? arguments = call.arguments;
+          if (arguments is Map<Object?, Object?> &&
+              arguments['msg'] is String) {
+            verificationToastMessages.add(arguments['msg']! as String);
+          }
+          return true;
+        });
   });
 
   tearDownAll(() {
@@ -42,13 +51,14 @@ void main() {
   setUp(() {
     AppConstants.verifiedEmailTimes.clear();
     AppConstants.verifiedPhoneTimes.clear();
+    verificationToastMessages.clear();
   });
 
   group('email verification handler', () {
     test(
       'success stores the challenge and starts the resend cooldown',
       () async {
-        final repository = _EmailRepository();
+        final repository = EmailRepositoryFake();
         final cubit = CheckMailCubit(
           sendEmailVerificationUseCase: SendEmailVerificationUseCase(
             repoAbstraction: repository,
@@ -64,13 +74,14 @@ void main() {
         expect(cubit.state.activeContinueButton, isFalse);
         expect(cubit.verificationCodeChallenge.isActive, isTrue);
         expect(AppConstants.verifiedEmailTimes['person@example.test'], 1);
+        expect(verificationToastMessages, contains('123456'));
       },
     );
 
     test(
       'network failure keeps retry available and does not count as sent',
       () async {
-        final repository = _EmailRepository()
+        final repository = EmailRepositoryFake()
           ..sendResult = Left(
             const UnknownFailure(message: 'Network unavailable'),
           );
@@ -98,7 +109,7 @@ void main() {
     );
 
     test('concurrent calls send only one message', () async {
-      final repository = _EmailRepository();
+      final repository = EmailRepositoryFake();
       final pending = Completer<Either<Failure, String>>();
       repository.pendingResult = pending;
       final cubit = CheckMailCubit(
@@ -119,7 +130,7 @@ void main() {
     });
 
     test('a resend call during cooldown is ignored', () async {
-      final repository = _EmailRepository();
+      final repository = EmailRepositoryFake();
       final cubit = CheckMailCubit(
         sendEmailVerificationUseCase: SendEmailVerificationUseCase(
           repoAbstraction: repository,
@@ -134,7 +145,7 @@ void main() {
     });
 
     test('blank email is ignored without making a repository call', () async {
-      final repository = _EmailRepository();
+      final repository = EmailRepositoryFake();
       final cubit = CheckMailCubit(
         sendEmailVerificationUseCase: SendEmailVerificationUseCase(
           repoAbstraction: repository,
@@ -151,7 +162,7 @@ void main() {
     test('the local send limit blocks a sixth successful send', () async {
       const recipient = 'person@example.test';
       AppConstants.verifiedEmailTimes[recipient] = 5;
-      final repository = _EmailRepository();
+      final repository = EmailRepositoryFake();
       final cubit = CheckMailCubit(
         sendEmailVerificationUseCase: SendEmailVerificationUseCase(
           repoAbstraction: repository,
@@ -167,7 +178,7 @@ void main() {
     });
 
     test('closing cancels a pending network request', () async {
-      final repository = _EmailRepository();
+      final repository = EmailRepositoryFake();
       final pending = Completer<Either<Failure, String>>();
       repository.pendingResult = pending;
       final cubit = CheckMailCubit(
@@ -192,7 +203,7 @@ void main() {
       () async {
         final cubit = CheckMailCubit(
           sendEmailVerificationUseCase: SendEmailVerificationUseCase(
-            repoAbstraction: _EmailRepository(),
+            repoAbstraction: EmailRepositoryFake(),
           ),
         );
         addTearDown(cubit.close);
@@ -217,7 +228,7 @@ void main() {
       () async {
         final cubit = CheckMailCubit(
           sendEmailVerificationUseCase: SendEmailVerificationUseCase(
-            repoAbstraction: _EmailRepository(),
+            repoAbstraction: EmailRepositoryFake(),
           ),
         );
         addTearDown(cubit.close);
@@ -236,7 +247,7 @@ void main() {
       () async {
         final cubit = CheckMailCubit(
           sendEmailVerificationUseCase: SendEmailVerificationUseCase(
-            repoAbstraction: _EmailRepository(),
+            repoAbstraction: EmailRepositoryFake(),
           ),
         );
         addTearDown(cubit.close);
@@ -258,7 +269,7 @@ void main() {
     ) async {
       final cubit = CheckMailCubit(
         sendEmailVerificationUseCase: SendEmailVerificationUseCase(
-          repoAbstraction: _EmailRepository(),
+          repoAbstraction: EmailRepositoryFake(),
         ),
       );
       await cubit.sendMessage(email: 'person@example.test');
@@ -277,7 +288,7 @@ void main() {
     test(
       'success stores the challenge and starts the resend cooldown',
       () async {
-        final repository = _PhoneRepository();
+        final repository = PhoneRepositoryFake();
         final cubit = CheckPhoneCubit(
           sendWhatsappVerificationUseCase: SendPhoneVerificationUseCase(
             repoAbstraction: repository,
@@ -293,13 +304,14 @@ void main() {
         expect(cubit.state.activeContinueButton, isFalse);
         expect(cubit.verificationCodeChallenge.isActive, isTrue);
         expect(AppConstants.verifiedPhoneTimes['+201069784231'], 1);
+        expect(verificationToastMessages, contains('123456'));
       },
     );
 
     test(
       'network failure releases loading and leaves retry available',
       () async {
-        final repository = _PhoneRepository()
+        final repository = PhoneRepositoryFake()
           ..sendResult = Left(
             const UnknownFailure(message: 'Network unavailable'),
           );
@@ -319,10 +331,48 @@ void main() {
       },
     );
 
+    test('a failed phone send can be retried successfully', () async {
+      const String recipient = '+201069784231';
+      final PhoneRepositoryFake repository = PhoneRepositoryFake()
+        ..sendResult = const Left(
+          UnknownFailure(message: 'Network unavailable'),
+        );
+      final CheckPhoneCubit cubit = CheckPhoneCubit(
+        sendWhatsappVerificationUseCase: SendPhoneVerificationUseCase(
+          repoAbstraction: repository,
+        ),
+      );
+      addTearDown(cubit.close);
+
+      await cubit.sendMessage(phone: recipient);
+      repository.sendResult = const Right('654321');
+      await cubit.sendMessage(phone: recipient);
+
+      expect(repository.sentPhones, [recipient, recipient]);
+      expect(cubit.state.seconds, 30);
+      expect(cubit.state.errorMessage, isNull);
+      expect(verificationToastMessages, contains('654321'));
+    });
+
+    test('a blank phone is ignored without a repository call', () async {
+      final PhoneRepositoryFake repository = PhoneRepositoryFake();
+      final CheckPhoneCubit cubit = CheckPhoneCubit(
+        sendWhatsappVerificationUseCase: SendPhoneVerificationUseCase(
+          repoAbstraction: repository,
+        ),
+      );
+      addTearDown(cubit.close);
+
+      await cubit.sendMessage(phone: '   ');
+
+      expect(repository.sentPhones, isEmpty);
+      expect(cubit.verificationCodeChallenge.isActive, isFalse);
+    });
+
     test('the local send limit blocks a sixth successful send', () async {
       const recipient = '+201069784231';
       AppConstants.verifiedPhoneTimes[recipient] = 5;
-      final repository = _PhoneRepository();
+      final repository = PhoneRepositoryFake();
       final cubit = CheckPhoneCubit(
         sendWhatsappVerificationUseCase: SendPhoneVerificationUseCase(
           repoAbstraction: repository,
@@ -338,7 +388,7 @@ void main() {
     });
 
     test('concurrent calls send only one phone code', () async {
-      final repository = _PhoneRepository();
+      final repository = PhoneRepositoryFake();
       final pending = Completer<Either<Failure, String>>();
       repository.pendingResult = pending;
       final cubit = CheckPhoneCubit(
@@ -359,7 +409,7 @@ void main() {
     });
 
     test('a phone resend call during cooldown is ignored', () async {
-      final repository = _PhoneRepository();
+      final repository = PhoneRepositoryFake();
       final cubit = CheckPhoneCubit(
         sendWhatsappVerificationUseCase: SendPhoneVerificationUseCase(
           repoAbstraction: repository,
@@ -376,7 +426,7 @@ void main() {
     test(
       'closing cancels a pending phone request and discards its code',
       () async {
-        final repository = _PhoneRepository();
+        final repository = PhoneRepositoryFake();
         final pending = Completer<Either<Failure, String>>();
         repository.pendingResult = pending;
         final cubit = CheckPhoneCubit(
@@ -387,7 +437,7 @@ void main() {
 
         final send = cubit.sendMessage(phone: '+201069784231');
         await Future<void>.delayed(Duration.zero);
-        final token = cubit.checkPhoneHandler.cancelToken!;
+        final token = cubit.sendPhoneHandler.cancelToken!;
         await cubit.close();
         expect(token.isCancelled, isTrue);
 
@@ -403,7 +453,7 @@ void main() {
       () async {
         final cubit = CheckPhoneCubit(
           sendWhatsappVerificationUseCase: SendPhoneVerificationUseCase(
-            repoAbstraction: _PhoneRepository(),
+            repoAbstraction: PhoneRepositoryFake(),
           ),
         );
         addTearDown(cubit.close);
@@ -424,7 +474,7 @@ void main() {
       () async {
         final cubit = CheckPhoneCubit(
           sendWhatsappVerificationUseCase: SendPhoneVerificationUseCase(
-            repoAbstraction: _PhoneRepository(),
+            repoAbstraction: PhoneRepositoryFake(),
           ),
         );
         addTearDown(cubit.close);
@@ -449,7 +499,7 @@ void main() {
       () async {
         final cubit = CheckPhoneCubit(
           sendWhatsappVerificationUseCase: SendPhoneVerificationUseCase(
-            repoAbstraction: _PhoneRepository(),
+            repoAbstraction: PhoneRepositoryFake(),
           ),
         );
         addTearDown(cubit.close);
@@ -465,7 +515,7 @@ void main() {
   });
 }
 
-class _EmailRepository
+class EmailRepositoryFake
     extends EmailCheckAndSendVerificationRepositoryAbstraction {
   final List<String> sentEmails = [];
   Either<Failure, String> sendResult = Right('123456');
@@ -493,7 +543,7 @@ class _EmailRepository
   }) async => const Right(unit);
 }
 
-class _PhoneRepository
+class PhoneRepositoryFake
     extends PhoneCheckAndSendVerificationRepositoryAbstraction {
   final List<String> sentPhones = [];
   Either<Failure, String> sendResult = Right('123456');

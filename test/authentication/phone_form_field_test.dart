@@ -37,16 +37,16 @@ void main() {
     (tester) async {
       final firstResponse = Completer<Either<Failure, bool>>();
       final secondResponse = Completer<Either<Failure, bool>>();
-      final repository = _PhoneRepository(
+      final repository = PhoneRepositoryFake(
         responses: [firstResponse, secondResponse],
       );
-      final phoneCubit = _phoneCubit(repository);
+      final phoneCubit = createPhoneCubit(repository);
       final verificationCubit = PhoneFormFieldWithVerificationButtonCubit(
         phoneFormFieldCubit: phoneCubit,
       );
       addTearDown(verificationCubit.close);
 
-      await tester.pumpWidget(_testForm(phoneCubit));
+      await tester.pumpWidget(buildTestForm(phoneCubit));
 
       phoneCubit.controller.text = '01089756212';
       final firstAttempt = verificationCubit.verifyPhone();
@@ -81,14 +81,14 @@ void main() {
   testWidgets('an already registered number is rejected before OTP routing', (
     tester,
   ) async {
-    final repository = _PhoneRepository(exists: true);
-    final phoneCubit = _phoneCubit(repository);
+    final repository = PhoneRepositoryFake(exists: true);
+    final phoneCubit = createPhoneCubit(repository);
     final verificationCubit = PhoneFormFieldWithVerificationButtonCubit(
       phoneFormFieldCubit: phoneCubit,
     );
     addTearDown(verificationCubit.close);
 
-    await tester.pumpWidget(_testForm(phoneCubit));
+    await tester.pumpWidget(buildTestForm(phoneCubit));
     phoneCubit.controller.text = '01089756212';
 
     await verificationCubit.verifyPhone();
@@ -104,16 +104,16 @@ void main() {
   testWidgets(
     'a phone existence network failure never opens OTP verification',
     (tester) async {
-      final repository = _PhoneRepository(
+      final repository = PhoneRepositoryFake(
         checkResult: Left(const UnknownFailure(message: 'Network unavailable')),
       );
-      final phoneCubit = _phoneCubit(repository);
+      final phoneCubit = createPhoneCubit(repository);
       final verificationCubit = PhoneFormFieldWithVerificationButtonCubit(
         phoneFormFieldCubit: phoneCubit,
       );
       addTearDown(verificationCubit.close);
 
-      await tester.pumpWidget(_testForm(phoneCubit));
+      await tester.pumpWidget(buildTestForm(phoneCubit));
       phoneCubit.controller.text = '01089756212';
 
       await verificationCubit.verifyPhone();
@@ -131,10 +131,10 @@ void main() {
   );
 }
 
-PhoneFormFieldCubit _phoneCubit(_PhoneRepository repository) =>
+PhoneFormFieldCubit createPhoneCubit(PhoneRepositoryFake repository) =>
     PhoneFormFieldCubit(checkPhoneAvailability: repository.checkPhoneExistence);
 
-Widget _testForm(PhoneFormFieldCubit phoneCubit) => MaterialApp(
+Widget buildTestForm(PhoneFormFieldCubit phoneCubit) => MaterialApp(
   home: Scaffold(
     body: Form(
       key: phoneCubit.formKey,
@@ -152,9 +152,9 @@ Widget _testForm(PhoneFormFieldCubit phoneCubit) => MaterialApp(
   ),
 );
 
-class _PhoneRepository
+class PhoneRepositoryFake
     implements PhoneCheckAndSendVerificationRepositoryAbstraction {
-  _PhoneRepository({
+  PhoneRepositoryFake({
     this.exists = false,
     this.responses = const [],
     this.checkResult,

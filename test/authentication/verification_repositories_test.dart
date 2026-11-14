@@ -13,7 +13,7 @@ import 'package:shopping/user/features/check_phone_and_send_verification/data/re
 void main() {
   group('email verification repository', () {
     test('checks existence with the configured Firestore query', () async {
-      final remote = _EmailRemoteDataSource();
+      final remote = EmailRemoteDataSourceFake();
       final repository = EmailCheckAndSendVerificationRepositoryImplementation(
         remoteDataSourceAbstraction: remote,
       );
@@ -46,9 +46,9 @@ void main() {
     test(
       'reports an email as existing when Firestore returns a document',
       () async {
-        final remote = _EmailRemoteDataSource()
+        final remote = EmailRemoteDataSourceFake()
           ..existenceResult = Right(
-            _response([
+            createResponse([
               {
                 'document': {'name': 'users/user-1'},
               },
@@ -74,7 +74,7 @@ void main() {
     test(
       'creates a six-digit code and maps it into the email template',
       () async {
-        final remote = _EmailRemoteDataSource();
+        final remote = EmailRemoteDataSourceFake();
         final repository =
             EmailCheckAndSendVerificationRepositoryImplementation(
               remoteDataSourceAbstraction: remote,
@@ -95,8 +95,8 @@ void main() {
     );
 
     test('malformed Firestore payload returns a typed failure', () async {
-      final remote = _EmailRemoteDataSource()
-        ..existenceResult = Right(_response({'unexpected': true}));
+      final remote = EmailRemoteDataSourceFake()
+        ..existenceResult = Right(createResponse({'unexpected': true}));
       final repository = EmailCheckAndSendVerificationRepositoryImplementation(
         remoteDataSourceAbstraction: remote,
       );
@@ -114,8 +114,8 @@ void main() {
     });
 
     test('malformed Firestore list entries return a typed failure', () async {
-      final remote = _EmailRemoteDataSource()
-        ..existenceResult = Right(_response(['invalid']));
+      final remote = EmailRemoteDataSourceFake()
+        ..existenceResult = Right(createResponse(['invalid']));
       final repository = EmailCheckAndSendVerificationRepositoryImplementation(
         remoteDataSourceAbstraction: remote,
       );
@@ -133,9 +133,9 @@ void main() {
     });
 
     test('a malformed Firestore document returns a typed failure', () async {
-      final remote = _EmailRemoteDataSource()
+      final remote = EmailRemoteDataSourceFake()
         ..existenceResult = Right(
-          _response([
+          createResponse([
             {'document': null},
           ]),
         );
@@ -158,9 +158,9 @@ void main() {
     test(
       'valid document entries do not hide later malformed entries',
       () async {
-        final remote = _EmailRemoteDataSource()
+        final remote = EmailRemoteDataSourceFake()
           ..existenceResult = Right(
-            _response([
+            createResponse([
               {
                 'document': {'name': 'users/user-1'},
               },
@@ -187,7 +187,7 @@ void main() {
 
     test('preserves a remote existence-check failure', () async {
       const failure = UnknownFailure(message: 'offline');
-      final remote = _EmailRemoteDataSource()
+      final remote = EmailRemoteDataSourceFake()
         ..existenceResult = const Left(failure);
       final repository = EmailCheckAndSendVerificationRepositoryImplementation(
         remoteDataSourceAbstraction: remote,
@@ -206,7 +206,7 @@ void main() {
 
     test('preserves an EmailJS send failure', () async {
       const failure = UnknownFailure(message: 'provider unavailable');
-      final remote = _EmailRemoteDataSource()
+      final remote = EmailRemoteDataSourceFake()
         ..sendEmailResult = const Left(failure);
       final repository = EmailCheckAndSendVerificationRepositoryImplementation(
         remoteDataSourceAbstraction: remote,
@@ -223,10 +223,31 @@ void main() {
       );
     });
 
+    test('rejects a non-OK EmailJS response body', () async {
+      final EmailRemoteDataSourceFake remote = EmailRemoteDataSourceFake()
+        ..sendEmailResult = Right(createResponse('accepted'));
+      final EmailCheckAndSendVerificationRepositoryImplementation repository =
+          EmailCheckAndSendVerificationRepositoryImplementation(
+            remoteDataSourceAbstraction: remote,
+          );
+
+      final Either<Failure, String> result = await repository
+          .sendEmailVerification(
+            email: 'person@example.test',
+            cancelToken: CancelToken(),
+          );
+
+      expect(result.isLeft(), isTrue);
+      expect(
+        result.swap().getOrElse(() => throw StateError('expected failure')),
+        isA<InvalidResponseFailure>(),
+      );
+    });
+
     test(
       'sends the Firebase password-reset request and returns Unit',
       () async {
-        final remote = _EmailRemoteDataSource();
+        final remote = EmailRemoteDataSourceFake();
         final repository =
             EmailCheckAndSendVerificationRepositoryImplementation(
               remoteDataSourceAbstraction: remote,
@@ -250,7 +271,7 @@ void main() {
 
     test('preserves a Firebase password-reset failure', () async {
       const failure = UnknownFailure(message: 'Firebase unavailable');
-      final remote = _EmailRemoteDataSource()
+      final remote = EmailRemoteDataSourceFake()
         ..resetPasswordResult = const Left(failure);
       final repository = EmailCheckAndSendVerificationRepositoryImplementation(
         remoteDataSourceAbstraction: remote,
@@ -272,7 +293,7 @@ void main() {
     test(
       'normalizes recipient and puts the generated code in the request',
       () async {
-        final remote = _PhoneRemoteDataSource();
+        final remote = PhoneRemoteDataSourceFake();
         final repository =
             PhoneCheckAndSendVerificationRepositoryImplementation(
               remoteDataSourceAbstraction: remote,
@@ -293,7 +314,7 @@ void main() {
     );
 
     test('malformed Firestore payload returns a typed failure', () async {
-      final remote = _PhoneRemoteDataSource()
+      final remote = PhoneRemoteDataSourceFake()
         ..existenceResponseData = {'unexpected': true};
       final repository = PhoneCheckAndSendVerificationRepositoryImplementation(
         remoteDataSourceAbstraction: remote,
@@ -313,15 +334,17 @@ void main() {
   });
 }
 
-Response _response(Object? data) => Response(
+Response createResponse(Object? data) => Response(
   requestOptions: RequestOptions(path: '/test'),
   data: data,
 );
 
-class _EmailRemoteDataSource extends RemoteDataSourceAbstraction {
-  Either<Failure, Response> existenceResult = Right(_response(<dynamic>[]));
-  Either<Failure, Response> sendEmailResult = Right(_response('OK'));
-  Either<Failure, Response> resetPasswordResult = Right(_response('OK'));
+class EmailRemoteDataSourceFake extends RemoteDataSourceAbstraction {
+  Either<Failure, Response> existenceResult = Right(
+    createResponse(<dynamic>[]),
+  );
+  Either<Failure, Response> sendEmailResult = Right(createResponse('OK'));
+  Either<Failure, Response> resetPasswordResult = Right(createResponse('OK'));
   Map<String, dynamic>? existenceData;
   Map<String, dynamic>? sentData;
   Map<String, dynamic>? resetPasswordData;
@@ -354,7 +377,8 @@ class _EmailRemoteDataSource extends RemoteDataSourceAbstraction {
   }
 }
 
-class _PhoneRemoteDataSource implements phone_data.RemoteDataSourceAbstraction {
+class PhoneRemoteDataSourceFake
+    implements phone_data.RemoteDataSourceAbstraction {
   Object? existenceResponseData = <dynamic>[];
   Map<String, dynamic>? sentData;
 
@@ -363,7 +387,7 @@ class _PhoneRemoteDataSource implements phone_data.RemoteDataSourceAbstraction {
     required String fullPhoneNumberWithPlusAndCountryKey,
     required Map<String, dynamic> data,
     required CancelToken cancelToken,
-  }) async => Right(_response(existenceResponseData));
+  }) async => Right(createResponse(existenceResponseData));
 
   @override
   Future<Either<Failure, Response>> sendPhoneVerification({
@@ -373,6 +397,6 @@ class _PhoneRemoteDataSource implements phone_data.RemoteDataSourceAbstraction {
     required CancelToken cancelToken,
   }) async {
     sentData = data;
-    return Right(_response({'status': 'sent'}));
+    return Right(createResponse({'status': 'sent'}));
   }
 }
