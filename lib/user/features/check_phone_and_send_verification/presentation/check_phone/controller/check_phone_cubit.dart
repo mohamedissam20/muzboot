@@ -3,23 +3,27 @@ import 'package:shopping/user/core/utils/verification_code_challenge.dart';
 import 'package:shopping/user/features/check_phone_and_send_verification/domain/use_cases/send_phone_verification_use_case.dart';
 
 import 'check_phone_states.dart';
-import 'handlers/check_phone_handler.dart';
+import 'handlers/code_submit_handler.dart';
+import 'handlers/send_phone_handler.dart';
+import 'handlers/verification_timer_handler.dart';
 
 class CheckPhoneCubit extends Cubit<CheckPhoneStates> {
-  final SendPhoneVerificationUseCase sendWhatsappVerificationUseCase;
-
-  late final CheckPhoneHandler checkPhoneHandler;
+  late final SendPhoneHandler sendPhoneHandler;
+  late final VerificationTimerHandler verificationTimerHandler;
+  late final CodeSubmitHandler codeSubmitHandler;
 
   CheckPhoneCubit({
-    required this.sendWhatsappVerificationUseCase,
+    required SendPhoneVerificationUseCase sendWhatsappVerificationUseCase,
     VerificationCodeChallenge? verificationCodeChallenge,
   }) : verificationCodeChallenge =
            verificationCodeChallenge ?? VerificationCodeChallenge(),
        super(CheckPhoneStates.initial()) {
-    checkPhoneHandler = CheckPhoneHandler(
+    verificationTimerHandler = VerificationTimerHandler(this);
+    sendPhoneHandler = SendPhoneHandler(
       this,
       sendWhatsappVerificationUseCase: sendWhatsappVerificationUseCase,
     );
+    codeSubmitHandler = CodeSubmitHandler(this);
   }
 
   String? myCode;
@@ -32,26 +36,17 @@ class CheckPhoneCubit extends Cubit<CheckPhoneStates> {
     super.emit(state);
   }
 
-  void emitCheckPhoneState(CheckPhoneStates nextState) {
-    emit(nextState);
-  }
-
-  void emitSuccessState() {
-    emit(SuccessfulState(previousState: state));
-  }
-
-  void startTimer() => checkPhoneHandler.startTimer();
-
   @override
   Future<void> close() async {
-    checkPhoneHandler.dispose();
+    verificationTimerHandler.dispose();
+    sendPhoneHandler.dispose();
     await super.close();
   }
 
   Future<void> sendMessage({required String phone}) =>
-      checkPhoneHandler.sendMessage(phone: phone);
+      sendPhoneHandler.sendMessage(phone: phone);
 
-  void submitCode(String code) => checkPhoneHandler.submitCode(code);
+  void submitCode(String code) => codeSubmitHandler.submitCode(code);
 
   void handleCodeChanged() {
     if (clearText) clearText = false;
@@ -70,5 +65,5 @@ class CheckPhoneCubit extends Cubit<CheckPhoneStates> {
   }
 
   void enableOrDisableContinueButton(bool activeContinueButton) =>
-      checkPhoneHandler.enableOrDisableContinueButton(activeContinueButton);
+      codeSubmitHandler.enableOrDisableContinueButton(activeContinueButton);
 }

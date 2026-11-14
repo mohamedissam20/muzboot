@@ -3,23 +3,23 @@ import '../check_email_cubit.dart';
 import '../check_email_states.dart';
 
 class CodeSubmitHandler {
-  final CheckMailCubit _cubit;
+  final CheckMailCubit cubit;
 
-  CodeSubmitHandler(this._cubit);
+  CodeSubmitHandler(this.cubit);
 
   void submitCode(String code) {
-    if (_cubit.isClosed || _cubit.state.startLoading) return;
+    if (cubit.isClosed || cubit.state.startLoading) return;
 
-    _cubit.emit(_cubit.state.copyWith(startLoading: true, clearError: true));
-    if (_cubit.verificationCodeChallenge.verify(code)) {
-      _cubit.emit(SuccessfulState(previousState: _cubit.state));
+    cubit.emit(cubit.state.copyWith(startLoading: true, clearError: true));
+    if (cubit.verificationCodeChallenge.verify(code)) {
+      cubit.emit(SuccessfulState(previousState: cubit.state));
     } else {
-      const message = "Invalid or expired code";
+      const String message = "Invalid or expired code";
       showToast(text: message, state: ToastStates.error);
-      _cubit.myCode = null;
-      _cubit.clearText = true;
-      _cubit.emit(
-        _cubit.state.copyWith(
+      cubit.myCode = null;
+      cubit.clearText = true;
+      cubit.emit(
+        cubit.state.copyWith(
           startLoading: false,
           activeContinueButton: false,
           errorMessage: message,
@@ -29,9 +29,9 @@ class CodeSubmitHandler {
   }
 
   void enableOrDisableContinueButton(bool activeContinueButton) {
-    if (_cubit.isClosed) return;
-    _cubit.emit(
-      _cubit.state.copyWith(
+    if (cubit.isClosed) return;
+    cubit.emit(
+      cubit.state.copyWith(
         activeContinueButton: activeContinueButton,
         clearError: true,
       ),

@@ -2,23 +2,23 @@ import 'dart:async';
 import '../check_email_cubit.dart';
 
 class VerificationTimerHandler {
-  final CheckMailCubit _cubit;
+  final CheckMailCubit cubit;
   Timer? timer;
 
-  VerificationTimerHandler(this._cubit);
+  VerificationTimerHandler(this.cubit);
 
   void startTimer() {
-    if (_cubit.isClosed) return;
+    if (cubit.isClosed) return;
 
     timer?.cancel();
     timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_cubit.isClosed) {
+      if (cubit.isClosed) {
         timer.cancel();
         return;
       }
 
-      if (_cubit.state.seconds > 0) {
-        _cubit.emit(_cubit.state.copyWith(seconds: _cubit.state.seconds - 1));
+      if (cubit.state.seconds > 0) {
+        cubit.emit(cubit.state.copyWith(seconds: cubit.state.seconds - 1));
       } else {
         timer.cancel();
       }

@@ -42,10 +42,6 @@ class CheckMailCubit extends Cubit<CheckMailStates> {
     await super.close();
   }
 
-  // --- Forwarding Methods to Handlers ---
-
-  void startTimer() => verificationTimerHandler.startTimer();
-
   Future<void> sendMessage({required String email}) =>
       sendEmailHandler.sendMessage(email: email);
 
