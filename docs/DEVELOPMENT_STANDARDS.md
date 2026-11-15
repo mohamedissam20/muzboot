@@ -14,7 +14,7 @@ I am a Flutter/Dart developer. These are my default engineering preferences unle
 - flutter_screenutil
 
 ## Architecture
-Prefer strict feature-based Very Very Clean Architecture:
+Prefer feature-based Very Very Clean Architecture, creating only the layers that own responsibilities for the selected feature. If it has no provider I/O or independent domain behavior because a relied capability owns that work, omit its Data and Domain layers instead of creating empty pass-through layers:
 - Data: DataSources, Models/DTOs, Repository Implementations
 - Domain: Entities, Repository Contracts, UseCases
 - Presentation: Cubits/BLoCs, States, Pages, Widgets
@@ -73,7 +73,7 @@ description: "Very Very Clean Architecture and feature organization."
 
 Use Very Very Clean Architecture.
 
-Preferred feature structure:
+Example feature structure when the feature owns all three layers:
 
 Feature
 ├── Data
@@ -107,8 +107,9 @@ Rules:
 5. Do not duplicate infrastructure already present.
 6. Do not introduce abstractions prematurely.
 7. Prefer feature-based organization.
-8. Keep Data, Domain, Presentation responsibilities explicit.
-9. Before writing code, inspect the existing architecture and follow its conventions.
+8. Keep Data, Domain, Presentation responsibilities explicit where the feature owns those responsibilities.
+9. Create only the layers the selected feature needs; omit Data and Domain when it owns no provider I/O or independent domain behavior.
+10. Before writing code, inspect the existing architecture and follow its conventions.
 
 
 ---

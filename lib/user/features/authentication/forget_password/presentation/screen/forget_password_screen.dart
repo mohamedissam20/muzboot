@@ -18,7 +18,7 @@ class ForgetPasswordScreen extends StatelessWidget {
   @override
   Widget build(BuildContext navigationContext) {
     return BlocListener<ForgetPasswordCubit, ForgetPasswordStates>(
-      listener: (context, state) {
+      listener: (BuildContext context, ForgetPasswordStates state) {
         if (state is SuccessfulState) {
           context.push(
             Routes.checkMailScreen,
@@ -30,8 +30,8 @@ class ForgetPasswordScreen extends StatelessWidget {
         }
       },
       child: BlocSelector<ForgetPasswordCubit, ForgetPasswordStates, bool>(
-        selector: (state) => state.startLoading,
-        builder: (context, startLoading) => BackScreen(
+        selector: (ForgetPasswordStates state) => state.startLoading,
+        builder: (BuildContext context, bool startLoading) => BackScreen(
           showBackDialog: true,
           blockBackWhileLoading: startLoading,
           child: Scaffold(
@@ -90,14 +90,15 @@ class ForgetPasswordFieldAndButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cubit = context.read<ForgetPasswordCubit>();
+    final ForgetPasswordCubit cubit = context.read<ForgetPasswordCubit>();
     return BlocSelector<ForgetPasswordCubit, ForgetPasswordStates, bool>(
-      selector: (state) => state.startLoading,
-      builder: (context, startLoading) => EmailFormFieldWithVerificationButton(
-        cubit: cubit.emailCubit,
-        isEmailMustBeExists: true,
-        isStartLoadingPage: startLoading,
-      ),
+      selector: (ForgetPasswordStates state) => state.startLoading,
+      builder: (BuildContext context, bool startLoading) =>
+          EmailFormFieldWithVerificationButton(
+            cubit: cubit.emailCubit,
+            isEmailMustBeExists: true,
+            isStartLoadingPage: startLoading,
+          ),
     );
   }
 }

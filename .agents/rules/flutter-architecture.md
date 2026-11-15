@@ -9,7 +9,7 @@ description: "Very Very Clean Architecture and feature organization."
 
 Use Very Very Clean Architecture.
 
-Preferred feature structure:
+Example feature structure when the feature owns all three layers:
 
 Feature
 ├── Data
@@ -46,7 +46,8 @@ Rules:
 6. Do not introduce abstractions prematurely.
 7. Prefer feature-based organization.
 8. Keep Data, Domain, Presentation responsibilities explicit.
-9. Before writing code, inspect the existing architecture and follow its conventions.
+9. Create only layers that own responsibilities for the selected feature. If it has no provider I/O or independent domain behavior because a relied capability owns that work, omit its Data and Domain layers instead of adding empty pass-through layers.
+10. Before writing code, inspect the existing architecture and follow its conventions.
 
 When a use case depends on multiple repository abstractions, name its primary, feature-owned dependency with the feature name (for example, `registerRepositoryAbstraction` typed as `RegisterRepositoryAbstraction`) and name secondary dependencies after their canonical owners. This rule applies to member and constructor-parameter names; do not rename contract types or create a facade only for naming. If the feature owns no repository abstraction and the use case only coordinates shared capabilities, keep the canonical names of the shared dependencies.
 

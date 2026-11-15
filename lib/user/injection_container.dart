@@ -49,7 +49,6 @@ import 'package:shopping/user/core/app_cubit/data/repository_implementation/like
 import 'package:shopping/user/core/app_cubit/domain/repository_abstraction/like_and_dislike_repository_abstraction.dart';
 import 'package:shopping/user/core/app_cubit/domain/use_cases/like_use_case.dart';
 import 'package:shopping/user/core/app_cubit/domain/use_cases/unlike_use_case.dart';
-import 'package:shopping/user/features/authentication/forget_password/controller/forget_password_cubit.dart';
 import 'package:shopping/user/features/authentication/payment_pin/data/data_source/set_pin_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/authentication/payment_pin/data/data_source/set_pin_remote_data_source_implementation.dart';
 import 'package:shopping/user/features/authentication/payment_pin/data/repository_implementation/set_pin_repo_implementation.dart';
@@ -102,6 +101,7 @@ import 'core/features/user_data/data/data_source/get_user_data_remote_data_sourc
 import 'core/features/user_data/data/data_source/get_user_data_remote_data_source_implementation.dart';
 import 'features/authentication/check_email_and_send_verification/domain/domain.dart';
 import 'features/authentication/check_email_and_send_verification/feature_dependency_injection.dart';
+import 'features/authentication/forget_password/feature_dependency_injection.dart';
 import 'core/text_form_fields/conditional_email_form_field/controller/conditional_email_form_field_cubit.dart';
 import 'core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
 import 'core/features/user_data/domain/use_cases/get_user_profile_use_case.dart';
@@ -142,6 +142,8 @@ Future<void> init() async {
   /// 1- Email Check And Send Verification
 
   registerCheckEmailAndSendVerificationFeatureDependencies(serviceLocator: sl);
+
+  registerForgetPasswordFeatureDependencies(serviceLocator: sl);
 
   registerSessionManagementFeatureDependencies(serviceLocator: sl);
 
@@ -343,10 +345,6 @@ Future<void> init() async {
   sl.registerLazySingleton<GetUserDataRemoteDataSourceAbstraction>(
     () => GetUserDataRemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
   );
-
-  // 3- Forget password
-
-  sl.registerFactory<ForgetPasswordCubit>(() => ForgetPasswordCubit());
 
   // 4- Payment pin
 

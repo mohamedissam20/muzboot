@@ -12,10 +12,10 @@ Treat the selected feature as a reusable, self-contained package that can be lif
 
 Before editing, inspect the feature, its dependencies, project rules, and nearby implementations. Preserve existing behavior unless a concrete defect is found.
 
-Organize the feature using the project's Clean Architecture conventions:
+Use only the Clean Architecture layers that own responsibilities for this feature. If the feature has no provider I/O or independent domain behavior because a relied capability owns that work, omit its Data and Domain layers instead of creating empty pass-through layers. Organize the remaining feature responsibilities using the project's Clean Architecture conventions:
 
 - **Data:** data sources and contracts, DTOs/models, repository implementations. Place remote data-source abstractions and implementations in `data/data_source/remote/`, and local data-source abstractions and implementations in `data/data_source/local/`. Use feature-level names `RemoteDataSourceAbstraction` / `RemoteDataSourceImplementation` and `LocalDataSourceAbstraction` / `LocalDataSourceImplementation`, with matching generic filenames. Keep related remote operations together on the remote source and related local operations together on the local source. Keep each contract beside its implementation; internal organization inside those folders can follow the feature's needs.
-- **Domain:** entities, repository contracts, and use cases. Keep the expected layer/file seams even when a use case currently forwards a simple operation; keep the implementation small and explicit.
+- **Domain:** entities, repository contracts, and use cases when the feature owns domain behavior. Keep expected seams for owned behavior even when a use case forwards a simple operation; keep the implementation small and explicit. Do not create this layer when the feature owns no domain operation.
 - **Presentation:** coordinator Cubit, immutable states, screens/views, and focused handlers.
 - **Shared/package API:** dependency registration, exports/barrel files, and a clear integration entry point where the project architecture supports them.
 

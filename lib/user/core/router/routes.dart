@@ -2,8 +2,7 @@ import 'dart:math';
 
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/user/features/authentication/create_account/feature.dart';
-import 'package:shopping/user/features/authentication/forget_password/controller/forget_password_cubit.dart';
-import 'package:shopping/user/features/authentication/forget_password/screen/forget_password_screen.dart';
+import 'package:shopping/user/features/authentication/forget_password/feature.dart';
 import 'package:shopping/user/features/authentication/payment_pin/presentation/controller/payment_pin_cubit.dart';
 import 'package:shopping/user/features/authentication/payment_pin/presentation/screen/payment_pin_screen.dart';
 import 'package:shopping/user/features/authentication/register/register.dart';
@@ -515,7 +514,7 @@ class Routes {
             state: state,
             child: BlocProvider(
               create: (_) => user_di.sl<ForgetPasswordCubit>(),
-              child: ForgetPasswordScreen(),
+              child: const ForgetPasswordScreen(),
             ),
           ),
         ),
