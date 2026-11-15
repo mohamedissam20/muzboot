@@ -5,8 +5,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/authentication/forget_password/presentation/controller/forget_password_cubit.dart';
 
@@ -49,10 +49,8 @@ void main() {
       await tester.enterText(find.byType(TextFormField), email);
       await tester.pumpAndSettle();
 
-      expect(
-        router.routeInformationProvider.value.uri.path,
-        '/forget-password-test',
-      );
+      expect(cubit.emailCubit.state.emailVerificationStatus.name, 'verified');
+      expect(find.text('check-mail:$email:true'), findsNothing);
       expect(find.text('Continue'), findsOneWidget);
       expect(repository.checkCalls, 0);
       expect(
@@ -67,16 +65,15 @@ void main() {
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
 
-      expect(
-        router.routeInformationProvider.value.uri.path,
-        Routes.resetPasswordScreen,
-      );
       expect(find.text('reset:$email'), findsOneWidget);
+      expect(find.text('check-mail:$email:true'), findsNothing);
       expect(tester.takeException(), isNull);
 
-      await tester.pumpWidget(const SizedBox.shrink());
-      router.dispose();
-      await cubit.close();
+      await closeForgetPasswordTestApp(
+        tester: tester,
+        router: router,
+        cubit: cubit,
+      );
     },
   );
 
@@ -96,16 +93,14 @@ void main() {
 
     expect(repository.checkCalls, 1);
     expect(repository.checkedEmails, ['account@example.test']);
-    expect(
-      router.routeInformationProvider.value.uri.path,
-      Routes.checkMailScreen,
-    );
     expect(find.text('check-mail:account@example.test:true'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
-    await tester.pumpWidget(const SizedBox.shrink());
-    router.dispose();
-    await cubit.close();
+    await closeForgetPasswordTestApp(
+      tester: tester,
+      router: router,
+      cubit: cubit,
+    );
   });
 
   testWidgets('an invalid email never reaches the existence service', (
@@ -133,9 +128,39 @@ void main() {
     expect(repository.checkCalls, 0);
     expect(tester.takeException(), isNull);
 
-    await tester.pumpWidget(const SizedBox.shrink());
-    router.dispose();
-    await cubit.close();
+    await closeForgetPasswordTestApp(
+      tester: tester,
+      router: router,
+      cubit: cubit,
+    );
+  });
+
+  testWidgets('an email that does not exist cannot proceed to Check Mail', (
+    WidgetTester tester,
+  ) async {
+    final FakeForgetPasswordRepository repository =
+        FakeForgetPasswordRepository()..checkResult = const Right(false);
+    final ForgetPasswordCubit cubit = createForgetPasswordCubit(repository);
+    final GoRouter router = createForgetPasswordTestRouter(cubit: cubit);
+
+    await tester.pumpWidget(buildForgetPasswordTestApp(router));
+    await tester.enterText(find.byType(TextFormField), 'unknown@example.test');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Send verification code'));
+    await tester.pumpAndSettle();
+
+    expect(repository.checkCalls, 1);
+    expect(find.text('This email is not exists'), findsOneWidget);
+    expect(find.text('check-mail:unknown@example.test:true'), findsNothing);
+    expect(repository.verificationEmailCalls, 0);
+    expect(repository.resetEmailCalls, 0);
+    expect(tester.takeException(), isNull);
+
+    await closeForgetPasswordTestApp(
+      tester: tester,
+      router: router,
+      cubit: cubit,
+    );
   });
 
   testWidgets('a failed existence check can be retried successfully', (
@@ -154,10 +179,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repository.checkCalls, 1);
-    expect(
-      router.routeInformationProvider.value.uri.path,
-      '/forget-password-test',
-    );
+    expect(repository.checkTokens.single.isCancelled, isTrue);
+    expect(find.text('check-mail:account@example.test:true'), findsNothing);
     expect(find.text('Send verification code'), findsOneWidget);
 
     repository.checkResult = const Right(true);
@@ -165,15 +188,23 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repository.checkCalls, 2);
+    expect(repository.checkTokens, hasLength(2));
     expect(
-      router.routeInformationProvider.value.uri.path,
-      Routes.checkMailScreen,
+      repository.checkTokens.first,
+      isNot(same(repository.checkTokens.last)),
+    );
+    expect(
+      repository.checkTokens.every((CancelToken token) => token.isCancelled),
+      isTrue,
     );
     expect(find.text('check-mail:account@example.test:true'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
 
-    await tester.pumpWidget(const SizedBox.shrink());
-    router.dispose();
-    await cubit.close();
+    await closeForgetPasswordTestApp(
+      tester: tester,
+      router: router,
+      cubit: cubit,
+    );
   });
 
   testWidgets(
@@ -194,32 +225,45 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Send verification code'));
       await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
 
       final CancelToken requestToken =
           cubit.emailCubit.emailFormFieldCubit.checkEmailExistenceCancelToken!;
       expect(find.text('Checking email…'), findsOneWidget);
+      final ElevatedButton pendingButton = tester.widget<ElevatedButton>(
+        find.widgetWithText(ElevatedButton, 'Checking email…'),
+      );
+      expect(pendingButton.onPressed, isNull);
+      expect(repository.checkCalls, 1);
+      expect(repository.checkTokens.single, same(requestToken));
+
+      await cubit.emailCubit.verifyEmail(isEmailShouldBeExists: true);
       expect(repository.checkCalls, 1);
 
-      await tester.tap(find.text('Checking email…'));
-      await tester.pump();
-      expect(repository.checkCalls, 1);
-
-      await cubit.close();
+      await closeForgetPasswordTestApp(
+        tester: tester,
+        router: router,
+        cubit: cubit,
+      );
       expect(requestToken.isCancelled, isTrue);
       expect(cubit.emailCubit.isClosed, isTrue);
       expect(cubit.emailCubit.emailFormFieldCubit.isClosed, isTrue);
 
       pendingCheck.complete(const Right(true));
       await tester.pumpAndSettle();
-      expect(
-        router.routeInformationProvider.value.uri.path,
-        '/forget-password-test',
-      );
       expect(find.text('check-mail:account@example.test:true'), findsNothing);
       expect(tester.takeException(), isNull);
-
-      await tester.pumpWidget(const SizedBox.shrink());
-      router.dispose();
     },
   );
+}
+
+Future<void> closeForgetPasswordTestApp({
+  required WidgetTester tester,
+  required GoRouter router,
+  required ForgetPasswordCubit cubit,
+}) async {
+  router.dispose();
+  await tester.pumpWidget(const SizedBox.shrink());
+  await tester.pump(const Duration(milliseconds: 500));
+  await tester.runAsync(cubit.close);
 }

@@ -1,5 +1,4 @@
 import '../forget_password_cubit.dart';
-import '../forget_password_states.dart';
 import '../relied_cubits.dart';
 
 class ForgetPasswordHandler {
@@ -18,9 +17,7 @@ class ForgetPasswordHandler {
       cubit.emit(cubit.state.copyWith(startLoading: false));
     } else if (emailState.emailVerificationStatus ==
         EmailVerificationStatus.verified) {
-      final String email = cubit.emailCubit.emailFormFieldCubit.controller.text
-          .trim();
-      cubit.emit(SuccessfulState(email: email));
+      cubit.emit(cubit.state.copyWith(startLoading: false));
     }
   }
 }

@@ -18,12 +18,3 @@ class ForgetPasswordStates extends Equatable {
   @override
   List<Object?> get props => [startLoading];
 }
-
-class SuccessfulState extends ForgetPasswordStates {
-  final String email;
-
-  const SuccessfulState({required this.email}) : super(startLoading: false);
-
-  @override
-  List<Object?> get props => [...super.props, email];
-}
