@@ -7,6 +7,7 @@ import 'package:shopping/user/features/authentication/splash/domain/repository_a
 import 'package:shopping/user/features/authentication/splash/domain/use_cases/get_splash_resolution_use_case.dart';
 import 'package:shopping/user/features/authentication/splash/domain/repository_abstraction/session_management_repository_abstraction.dart';
 import 'package:shopping/user/features/authentication/splash/presentation/controller/splash_cubit.dart';
+import 'package:shopping/user/features/authentication/splash/presentation/controller/splash_video_player.dart';
 
 const String splashLocalDataSourceInstanceName = 'splashLocalDataSource';
 
@@ -34,9 +35,22 @@ void registerSplashFeatureDependencies({required GetIt serviceLocator}) {
     ),
   );
 
+  serviceLocator.registerLazySingleton<SplashVideoPlayer>(
+    SplashVideoPlayer.new,
+    dispose: (SplashVideoPlayer splashVideoPlayer) =>
+        splashVideoPlayer.dispose(),
+  );
+
   serviceLocator.registerFactory<SplashCubit>(
     () => SplashCubit(
       getSplashResolutionUseCase: serviceLocator<GetSplashResolutionUseCase>(),
+      splashVideoPlayer: serviceLocator<SplashVideoPlayer>(),
     ),
   );
 }
+
+Future<void> initializeSplashVideoPlayer({required GetIt serviceLocator}) =>
+    serviceLocator<SplashVideoPlayer>().initialize();
+
+Future<void> disposeSplashVideoPlayer({required GetIt serviceLocator}) =>
+    serviceLocator<SplashVideoPlayer>().dispose();

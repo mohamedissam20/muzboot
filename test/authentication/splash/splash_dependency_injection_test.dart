@@ -11,6 +11,7 @@ import 'package:shopping/user/features/authentication/splash/domain/repository_a
 import 'package:shopping/user/features/authentication/splash/domain/use_cases/get_splash_resolution_use_case.dart';
 import 'package:shopping/user/features/authentication/splash/feature_dependency_injection.dart';
 import 'package:shopping/user/features/authentication/splash/presentation/controller/splash_cubit.dart';
+import 'package:shopping/user/features/authentication/splash/presentation/controller/splash_video_player.dart';
 
 import 'splash_test_fakes.dart';
 
@@ -38,6 +39,7 @@ void main() {
     );
     expect(serviceLocator.isRegistered<SplashRepositoryAbstraction>(), isTrue);
     expect(serviceLocator.isRegistered<GetSplashResolutionUseCase>(), isTrue);
+    expect(serviceLocator.isRegistered<SplashVideoPlayer>(), isTrue);
     expect(serviceLocator.isRegistered<SplashCubit>(), isTrue);
 
     final Either<Failure, SplashResolutionEntity> result = await serviceLocator

@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
+import 'package:shopping/user/features/authentication/splash/feature.dart';
+import 'package:shopping/user/injection_container.dart' as user_di;
 import 'core/utils/app_theme.dart';
 import 'core/utils/dialog.dart';
 import 'core/app_cubit/controller/app_cubit.dart';
@@ -44,6 +46,7 @@ class _MuzbootAppState extends State<MuzbootApp> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     unawaited(_appCubit.setPresenceForeground(false));
+    unawaited(disposeSplashVideoPlayer(serviceLocator: user_di.sl));
     super.dispose();
   }
 

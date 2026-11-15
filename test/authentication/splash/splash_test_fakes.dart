@@ -74,6 +74,7 @@ class FakeVideoPlayerPlatform extends VideoPlayerPlatform {
   int nextPlayerId = 0;
   int createCalls = 0;
   int disposeCalls = 0;
+  int playCalls = 0;
 
   @override
   Future<void> init() async {}
@@ -115,7 +116,9 @@ class FakeVideoPlayerPlatform extends VideoPlayerPlatform {
   Future<void> pause(int playerId) async {}
 
   @override
-  Future<void> play(int playerId) async {}
+  Future<void> play(int playerId) async {
+    playCalls++;
+  }
 
   @override
   Future<Duration> getPosition(int playerId) async => Duration.zero;

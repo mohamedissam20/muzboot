@@ -14,11 +14,12 @@
 | Resolution | Logged-out user without Remember Me routes to Register | Automated fake repositories |
 | Resolution | Session status failure routes to Register with warning | Automated fake repositories |
 | Resolution | Remember Me read failure routes to Register with warning | Automated fake repositories |
-| Presentation | Startup resolves once and respects the startup/video delays | Automated Cubit test with a fake plugin platform |
+| Presentation | Startup resolves once, leaves the preloaded video paused during route resolution, then plays it | Automated Cubit test with a fake plugin platform |
 | Presentation | Cubit closed before the startup delay performs no preference reads | Automated Cubit lifecycle test |
 | Presentation | Delayed session result after close does not emit navigation | Automated Cubit lifecycle test |
-| Presentation and UI | Video widget displays its typed failure fallback | Widget test with a fake plugin platform and `Failure` result |
-| Presentation and UI | Screen displays video and handles typed navigation on a narrow viewport under dark theme | Automated widget test at 320×568 logical pixels |
+| Presentation and UI | Preloaded video appears paused in the original blue, centered aspect-ratio layout | Automated widget test with a fake plugin platform |
+| Presentation and UI | Video initialization failure displays the original Arabic error text | Automated widget test with a fake plugin platform |
+| Presentation and UI | Screen handles typed navigation on a narrow viewport under dark theme | Automated widget test at 320×568 logical pixels |
 | Dependency injection | Feature registrations resolve using host-provided cache and session services | Automated GetIt test |
 | Retry, network, permissions | Splash has no retry action, network request, or permission flow | Not applicable to current Splash workflow |
 | Concurrency | Session status and Remember Me reads are dependent and run sequentially | Automated call-count and short-circuit assertions |

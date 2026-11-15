@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/injection_container.dart' as user_di;
+import 'package:shopping/user/features/authentication/splash/feature.dart';
 import 'package:flutter/material.dart';
 import 'package:shopping/user/muzboot_app.dart';
 import 'core/utils/bloc_observer.dart';
@@ -7,6 +8,7 @@ import 'core/utils/bloc_observer.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await user_di.init();
+  await initializeSplashVideoPlayer(serviceLocator: user_di.sl);
   Bloc.observer = MyBlocObserver();
   runApp(const UserApp());
 }

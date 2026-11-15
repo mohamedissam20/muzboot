@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -14,6 +13,7 @@ import 'package:shopping/user/features/authentication/splash/domain/use_cases/ge
 import 'package:shopping/user/features/authentication/splash/presentation/controller/splash_cubit.dart';
 import 'package:shopping/user/features/authentication/splash/presentation/controller/splash_states.dart';
 import 'package:shopping/user/features/authentication/splash/presentation/screen/splash_screen.dart';
+import 'package:shopping/user/features/authentication/splash/presentation/controller/splash_video_player.dart';
 import 'package:video_player/video_player.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 
@@ -49,9 +49,10 @@ void main() {
     'starts once and navigates after the startup and video delays',
     () async {
       final FakeSessionManagementRepository sessionRepository =
-          FakeSessionManagementRepository()
-            ..sessionStatusCall = () async =>
-                const Right(SessionStatusEntity(isLoggedIn: true));
+          FakeSessionManagementRepository();
+      final Completer<Either<Failure, SessionStatusEntity>> sessionCompleter =
+          Completer<Either<Failure, SessionStatusEntity>>();
+      sessionRepository.sessionStatusCall = () => sessionCompleter.future;
       videoPlayerPlatform.duration = const Duration(milliseconds: 100);
       final SplashCubit cubit = createSplashCubit(
         onboardingResult: const Right(true),
@@ -63,10 +64,22 @@ void main() {
 
       final Future<void> firstRun = cubit.gettingData();
       final Future<void> duplicateRun = cubit.gettingData();
+      await Future<void>.delayed(const Duration(seconds: 2));
+      await Future<void>.delayed(Duration.zero);
+
+      expect(sessionRepository.sessionStatusCalls, 1);
+      expect(cubit.videoController?.value.isInitialized, isTrue);
+      expect(cubit.videoController?.value.isPlaying, isFalse);
+      expect(videoPlayerPlatform.playCalls, 0);
+
+      sessionCompleter.complete(
+        const Right(SessionStatusEntity(isLoggedIn: true)),
+      );
       await Future.wait<void>(<Future<void>>[firstRun, duplicateRun]);
 
-      expect(cubit.state.startIndicator, isTrue);
       expect(videoPlayerPlatform.createCalls, 1);
+      expect(videoPlayerPlatform.playCalls, 1);
+      expect(cubit.videoController?.value.isPlaying, isTrue);
       expect(cubit.state, isA<NavigateTo>());
       expect(
         (cubit.state as NavigateTo).resolution.destination,
@@ -93,6 +106,7 @@ void main() {
       final Future<void> startup = cubit.gettingData();
       await cubit.close();
       await startup;
+      await cubit.splashVideoPlayer.dispose();
 
       expect(splashRepository.calls, 0);
       expect(sessionRepository.sessionStatusCalls, 0);
@@ -121,121 +135,130 @@ void main() {
       const Right(SessionStatusEntity(isLoggedIn: true)),
     );
     await startup;
+    await cubit.splashVideoPlayer.dispose();
 
     expect(cubit.state, isNot(isA<NavigateTo>()));
     expect(videoPlayerPlatform.disposeCalls, 1);
   });
 
-  testWidgets('shows accessible fallback and routes on a narrow dark screen', (
+  testWidgets('displays the video at its aspect ratio on the blue screen', (
     WidgetTester tester,
   ) async {
-    tester.view.physicalSize = const Size(320, 568);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    videoPlayerPlatform.failInitialization = true;
-    final FakeSessionManagementRepository sessionRepository =
-        FakeSessionManagementRepository();
-    final SplashCubit? createdCubit = await tester.runAsync(
-      () async => createSplashCubit(
+    final SplashCubit? createdCubit = await tester.runAsync(() async {
+      final SplashCubit cubit = createSplashCubit(
         onboardingResult: const Right(true),
-        sessionRepository: sessionRepository,
-      ),
-    );
+        sessionRepository: FakeSessionManagementRepository(),
+      );
+      await cubit.splashVideoPlayer.initialize();
+      expect(cubit.videoInitializationFailure, isNull);
+      expect(cubit.videoController?.value.isInitialized, isTrue);
+      return cubit;
+    });
     final SplashCubit cubit =
         createdCubit ?? (throw StateError('Expected a SplashCubit'));
-    final List<SplashResolutionEntity> navigations = <SplashResolutionEntity>[];
     addTearDown(() async {
       if (!cubit.isClosed) await cubit.close();
     });
 
     await tester.pumpWidget(
-      ScreenUtilInit(
-        designSize: const Size(390, 844),
-        builder: (BuildContext context, Widget? child) => MaterialApp(
-          theme: ThemeData(
-            brightness: Brightness.dark,
-            colorScheme: const ColorScheme.dark(),
+      MaterialApp(
+        home: BlocProvider<SplashCubit>.value(
+          value: cubit,
+          child: SplashScreen(
+            onNavigate:
+                (BuildContext context, SplashResolutionEntity resolution) {},
           ),
-          home: BlocProvider<SplashCubit>.value(
-            value: cubit,
-            child: SplashScreen(
-              onNavigate:
-                  (BuildContext context, SplashResolutionEntity resolution) {
-                    navigations.add(resolution);
-                  },
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+
+    final AspectRatio aspectRatio = tester.widget<AspectRatio>(
+      find.byType(AspectRatio),
+    );
+    expect(aspectRatio.aspectRatio, 1);
+    expect(find.byType(VideoPlayer), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (Widget widget) =>
+            widget is Container && widget.color == const Color(0xFF0187DC),
+      ),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'shows the video loading error and routes on a narrow dark screen',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      videoPlayerPlatform.failInitialization = true;
+      final FakeSessionManagementRepository sessionRepository =
+          FakeSessionManagementRepository();
+      final SplashCubit? createdCubit = await tester.runAsync(() async {
+        final SplashCubit cubit = createSplashCubit(
+          onboardingResult: const Right(true),
+          sessionRepository: sessionRepository,
+        );
+        await cubit.splashVideoPlayer.initialize();
+        return cubit;
+      });
+      final SplashCubit cubit =
+          createdCubit ?? (throw StateError('Expected a SplashCubit'));
+      final List<SplashResolutionEntity> navigations =
+          <SplashResolutionEntity>[];
+      addTearDown(() async {
+        if (!cubit.isClosed) await cubit.close();
+      });
+
+      await tester.pumpWidget(
+        ScreenUtilInit(
+          designSize: const Size(390, 844),
+          builder: (BuildContext context, Widget? child) => MaterialApp(
+            theme: ThemeData(
+              brightness: Brightness.dark,
+              colorScheme: const ColorScheme.dark(),
+            ),
+            home: BlocProvider<SplashCubit>.value(
+              value: cubit,
+              child: SplashScreen(
+                onNavigate:
+                    (BuildContext context, SplashResolutionEntity resolution) {
+                      navigations.add(resolution);
+                    },
+              ),
             ),
           ),
         ),
-      ),
-    );
-    await tester.pump();
-    final Failure? videoInitializationFailure = await tester.runAsync<Failure?>(
-      () async => await cubit.videoInitializationFuture,
-    );
-    expect(videoInitializationFailure, isNotNull);
-    await tester.pump();
-    cubit.emit(
-      NavigateTo(
-        previousState: cubit.state,
-        resolution: const SplashResolutionEntity(
-          destination: SplashDestination.remindMe,
-        ),
-      ),
-    );
-    await tester.pump();
-
-    expect(navigations, hasLength(1));
-    expect(navigations.single.destination, SplashDestination.remindMe);
-    expect(find.byType(Text), findsOneWidget);
-    final SemanticsHandle semantics = tester.ensureSemantics();
-    final SemanticsNode fallbackSemantics = tester.getSemantics(
-      find.byType(Text),
-    );
-    expect(fallbackSemantics.label, isNotEmpty);
-    semantics.dispose();
-    expect(tester.takeException(), isNull);
-    expect(videoPlayerPlatform.disposeCalls, 0);
-
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.runAsync(cubit.close);
-    expect(videoPlayerPlatform.disposeCalls, 1);
-  });
-
-  testWidgets('shows a readable fallback for a video failure', (
-    WidgetTester tester,
-  ) async {
-    final VideoPlayerController controller = VideoPlayerController.asset(
-      'test/splash.mp4',
-    );
-    await tester.runAsync(controller.initialize);
-    final Failure failure = UnknownFailure(message: 'video setup failed');
-    final Future<Failure?> initializationFuture = Future<Failure?>.value(
-      failure,
-    );
-
-    await tester.pumpWidget(
-      ScreenUtilInit(
-        designSize: const Size(390, 844),
-        builder: (BuildContext context, Widget? child) => MaterialApp(
-          home: Scaffold(
-            body: VideoPlayerWidget(
-              controller: controller,
-              initializationFuture: initializationFuture,
-            ),
+      );
+      await tester.pump();
+      expect(cubit.videoInitializationFailure, isNotNull);
+      cubit.emit(
+        NavigateTo(
+          resolution: const SplashResolutionEntity(
+            destination: SplashDestination.remindMe,
           ),
         ),
-      ),
-    );
-    await tester.pump();
+      );
+      await tester.pump();
 
-    expect(find.text('video setup failed'), findsOneWidget);
-    expect(tester.takeException(), isNull);
+      expect(navigations, hasLength(1));
+      expect(navigations.single.destination, SplashDestination.remindMe);
+      expect(find.text('خطأ في تحميل الفيديو'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      expect(videoPlayerPlatform.disposeCalls, 0);
 
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.runAsync(controller.dispose);
-    expect(videoPlayerPlatform.disposeCalls, 1);
-  });
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.runAsync(cubit.close);
+      await tester.runAsync(cubit.splashVideoPlayer.dispose);
+      expect(videoPlayerPlatform.disposeCalls, 1);
+    },
+  );
 }
 
 SplashCubit createSplashCubit({
@@ -243,10 +266,19 @@ SplashCubit createSplashCubit({
   required FakeSessionManagementRepository sessionRepository,
   FakeSplashRepository? splashRepository,
 }) {
+  final SplashVideoPlayer splashVideoPlayer = SplashVideoPlayer();
   final GetSplashResolutionUseCase useCase = GetSplashResolutionUseCase(
     repositoryAbstraction:
         splashRepository ?? FakeSplashRepository(result: onboardingResult),
     sessionManagementRepositoryAbstraction: sessionRepository,
   );
-  return SplashCubit(getSplashResolutionUseCase: useCase);
+  final SplashCubit cubit = SplashCubit(
+    getSplashResolutionUseCase: useCase,
+    splashVideoPlayer: splashVideoPlayer,
+  );
+  addTearDown(() async {
+    if (!cubit.isClosed) await cubit.close();
+    await splashVideoPlayer.dispose();
+  });
+  return cubit;
 }
