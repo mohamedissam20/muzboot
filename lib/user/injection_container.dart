@@ -17,6 +17,7 @@ import 'package:shopping/user/core/features/user_data/data/repository_implementa
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
 import 'package:shopping/user/features/authentication/register/register_dependency_injection.dart';
 import 'package:shopping/user/features/authentication/create_account/feature.dart';
+import 'package:shopping/user/features/authentication/session/feature.dart';
 import 'package:shopping/user/features/authentication/splash/feature_dependency_injection.dart';
 import 'package:shopping/user/core/features/refresh_token/domain/use_case/refresh_token_use_case.dart';
 import 'package:shopping/user/core/services/remote/content_type_interceptor.dart';
@@ -150,6 +151,8 @@ Future<void> init() async {
   /// 1- Email Check And Send Verification
 
   registerCheckEmailAndSendVerificationFeatureDependencies(serviceLocator: sl);
+
+  registerSessionFeatureDependencies(serviceLocator: sl);
 
   registerRegisterFeatureDependencies(serviceLocator: sl);
 

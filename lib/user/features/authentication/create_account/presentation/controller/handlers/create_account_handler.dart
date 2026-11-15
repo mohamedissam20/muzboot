@@ -5,10 +5,8 @@ import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/failure_mapper.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_entity.dart';
-import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/authentication/create_account/domain/entities/create_account_result_entity.dart';
 import 'package:shopping/user/features/authentication/create_account/domain/use_cases/create_account_use_case.dart';
-import 'package:shopping/user/features/authentication/create_account/domain/use_cases/persist_remember_me_preference_use_case.dart';
 import '../../../../../../core/features/item/domain/entities/product_entities/product_address_headers_entity.dart';
 import '../../../../../check_phone_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_states.dart';
 import '../create_account_cubit.dart';
@@ -17,16 +15,11 @@ import '../create_account_states.dart';
 class CreateAccountHandler {
   final CreateAccountCubit cubit;
   final CreateAccountUseCase createAccountUseCase;
-  final PersistRememberMePreferenceUseCase persistRememberMePreferenceUseCase;
 
   CancelToken? cancelCreationToken;
   bool isCreatingAccount = false;
 
-  CreateAccountHandler(
-    this.cubit, {
-    required this.createAccountUseCase,
-    required this.persistRememberMePreferenceUseCase,
-  });
+  CreateAccountHandler(this.cubit, {required this.createAccountUseCase});
 
   Future<void> nextButton({required String email}) async {
     if (cubit.isClosed || cubit.state.startLoading || isCreatingAccount) {
@@ -62,24 +55,7 @@ class CreateAccountHandler {
 
       final CreateAccountResultEntity createdAccount = createAccountResult
           .getOrElse(() => throw Exception());
-      final Either<Failure, Unit> sessionResult =
-          await persistCreatedAccountSession(account: createdAccount);
 
-      if (cubit.isClosed || cancelCreationToken?.isCancelled == true) {
-        cancellationObserved = cancelCreationToken?.isCancelled == true;
-        return;
-      }
-
-      if (sessionResult.isLeft()) {
-        final Failure failure = sessionResult.swap().getOrElse(
-          () => throw Exception(),
-        );
-        showAccountCreationFailure(failure: failure);
-        return;
-      }
-
-      AppConstants.accessToken = createdAccount.accessToken;
-      AppConstants.refreshToken = createdAccount.refreshToken;
       emitSuccessfulCreation(userData: userData, account: createdAccount);
     } catch (error, stackTrace) {
       if (cubit.isClosed || cancelCreationToken?.isCancelled == true) {
@@ -187,19 +163,6 @@ class CreateAccountHandler {
         password: cubit.passwordCubit.controller.text,
         image: cubit.state.croppedImage,
         cancelToken: cancelCreationToken!,
-      );
-    } catch (error, stackTrace) {
-      return Left(FailureMapper.fromObject(error, stackTrace));
-    }
-  }
-
-  Future<Either<Failure, Unit>> persistCreatedAccountSession({
-    required CreateAccountResultEntity account,
-  }) async {
-    try {
-      return await persistRememberMePreferenceUseCase.call(
-        rememberMe: false,
-        refreshToken: account.refreshToken,
       );
     } catch (error, stackTrace) {
       return Left(FailureMapper.fromObject(error, stackTrace));

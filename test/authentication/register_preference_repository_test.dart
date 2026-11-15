@@ -1,17 +1,15 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/features/authentication/register/data/data_source/local/local_data_source_abstraction.dart';
-import 'package:shopping/user/features/authentication/register/data/data_source/remote/remote_data_source_abstraction.dart';
-import 'package:shopping/user/features/authentication/register/data/repository_implementation/register_repository_implementation.dart';
+import 'package:shopping/user/features/authentication/session/data/data_source/local/local_data_source_abstraction.dart';
+import 'package:shopping/user/features/authentication/session/data/repository_implementation/session_repository_implementation.dart';
 
 void main() {
   test('persists a remembered session sequentially', () async {
-    final RecordingRegisterLocalDataSource localDataSource =
-        RecordingRegisterLocalDataSource();
-    final RegisterRepositoryImplementation repository =
-        RegisterRepositoryImplementation(
-          remoteDataSourceAbstraction: UnusedRegisterRemoteDataSource(),
+    final RecordingSessionLocalDataSource localDataSource =
+        RecordingSessionLocalDataSource();
+    final SessionRepositoryImplementation repository =
+        SessionRepositoryImplementation(
           localDataSourceAbstraction: localDataSource,
         );
 
@@ -32,11 +30,10 @@ void main() {
   });
 
   test('keeps the refresh token when Remember Me is disabled', () async {
-    final RecordingRegisterLocalDataSource localDataSource =
-        RecordingRegisterLocalDataSource();
-    final RegisterRepositoryImplementation repository =
-        RegisterRepositoryImplementation(
-          remoteDataSourceAbstraction: UnusedRegisterRemoteDataSource(),
+    final RecordingSessionLocalDataSource localDataSource =
+        RecordingSessionLocalDataSource();
+    final SessionRepositoryImplementation repository =
+        SessionRepositoryImplementation(
           localDataSourceAbstraction: localDataSource,
         );
 
@@ -62,12 +59,11 @@ void main() {
       final UnknownFailure expectedFailure = UnknownFailure(
         message: 'refresh token storage failed',
       );
-      final RecordingRegisterLocalDataSource localDataSource =
-          RecordingRegisterLocalDataSource()
+      final RecordingSessionLocalDataSource localDataSource =
+          RecordingSessionLocalDataSource()
             ..refreshTokenFailure = expectedFailure;
-      final RegisterRepositoryImplementation repository =
-          RegisterRepositoryImplementation(
-            remoteDataSourceAbstraction: UnusedRegisterRemoteDataSource(),
+      final SessionRepositoryImplementation repository =
+          SessionRepositoryImplementation(
             localDataSourceAbstraction: localDataSource,
           );
 
@@ -89,12 +85,11 @@ void main() {
     final UnknownFailure expectedFailure = UnknownFailure(
       message: 'typed refresh-token storage failure',
     );
-    final RecordingRegisterLocalDataSource localDataSource =
-        RecordingRegisterLocalDataSource()
+    final RecordingSessionLocalDataSource localDataSource =
+        RecordingSessionLocalDataSource()
           ..thrownRefreshTokenFailure = expectedFailure;
-    final RegisterRepositoryImplementation repository =
-        RegisterRepositoryImplementation(
-          remoteDataSourceAbstraction: UnusedRegisterRemoteDataSource(),
+    final SessionRepositoryImplementation repository =
+        SessionRepositoryImplementation(
           localDataSourceAbstraction: localDataSource,
         );
 
@@ -117,12 +112,11 @@ void main() {
       final UnknownFailure expectedFailure = UnknownFailure(
         message: 'Remember Me storage failed',
       );
-      final RecordingRegisterLocalDataSource localDataSource =
-          RecordingRegisterLocalDataSource()
+      final RecordingSessionLocalDataSource localDataSource =
+          RecordingSessionLocalDataSource()
             ..rememberMeFailure = expectedFailure;
-      final RegisterRepositoryImplementation repository =
-          RegisterRepositoryImplementation(
-            remoteDataSourceAbstraction: UnusedRegisterRemoteDataSource(),
+      final SessionRepositoryImplementation repository =
+          SessionRepositoryImplementation(
             localDataSourceAbstraction: localDataSource,
           );
 
@@ -147,12 +141,11 @@ void main() {
     final UnknownFailure expectedFailure = UnknownFailure(
       message: 'session marker storage failed',
     );
-    final RecordingRegisterLocalDataSource localDataSource =
-        RecordingRegisterLocalDataSource()
+    final RecordingSessionLocalDataSource localDataSource =
+        RecordingSessionLocalDataSource()
           ..sessionMarkerFailure = expectedFailure;
-    final RegisterRepositoryImplementation repository =
-        RegisterRepositoryImplementation(
-          remoteDataSourceAbstraction: UnusedRegisterRemoteDataSource(),
+    final SessionRepositoryImplementation repository =
+        SessionRepositoryImplementation(
           localDataSourceAbstraction: localDataSource,
         );
 
@@ -174,7 +167,7 @@ void main() {
   });
 }
 
-class RecordingRegisterLocalDataSource implements LocalDataSourceAbstraction {
+class RecordingSessionLocalDataSource implements LocalDataSourceAbstraction {
   final List<String> calls = [];
   String? savedRefreshToken;
   bool? savedWasRememberMe;
@@ -218,9 +211,4 @@ class RecordingRegisterLocalDataSource implements LocalDataSourceAbstraction {
     savedIsLoggedIn = isLoggedIn;
     return const Right(unit);
   }
-}
-
-class UnusedRegisterRemoteDataSource implements RemoteDataSourceAbstraction {
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

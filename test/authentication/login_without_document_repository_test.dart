@@ -7,7 +7,6 @@ import 'package:shopping/user/core/features/user_data/data/data_source/get_user_
 import 'package:shopping/user/core/features/user_data/data/repository_implementation/get_user_data_repository_implementation.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
-import 'package:shopping/user/features/authentication/register/data/data_source/local/local_data_source_abstraction.dart';
 import 'package:shopping/user/features/authentication/register/data/data_source/remote/remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/authentication/register/data/repository_implementation/register_repository_implementation.dart';
 import 'package:shopping/user/features/authentication/register/domain/entities/login_or_sign_up_result_entity.dart';
@@ -21,7 +20,6 @@ void main() {
     remote = RecordingRemoteDataSource();
     registerRepository = RegisterRepositoryImplementation(
       remoteDataSourceAbstraction: remote,
-      localDataSourceAbstraction: TestLocalDataSource(),
     );
     userDataRepository = GetUserDataRepositoryImplementation(
       remoteDataSourceAbstraction: remote,
@@ -323,10 +321,6 @@ void main() {
 
       for (final List<dynamic> invalidListing in invalidListings) {
         remote = RecordingRemoteDataSource();
-        registerRepository = RegisterRepositoryImplementation(
-          remoteDataSourceAbstraction: remote,
-          localDataSourceAbstraction: TestLocalDataSource(),
-        );
         userDataRepository = GetUserDataRepositoryImplementation(
           remoteDataSourceAbstraction: remote,
         );
@@ -349,23 +343,6 @@ void main() {
       }
     },
   );
-}
-
-class TestLocalDataSource implements LocalDataSourceAbstraction {
-  @override
-  Future<Either<Failure, Unit>> saveRefreshToken({
-    required String refreshToken,
-  }) async => const Right(unit);
-
-  @override
-  Future<Either<Failure, Unit>> setWasRememberMe({
-    required bool wasRememberMe,
-  }) async => const Right(unit);
-
-  @override
-  Future<Either<Failure, Unit>> setSessionLoggedIn({
-    required bool isLoggedIn,
-  }) async => const Right(unit);
 }
 
 Response responseForTest(Object? data) => Response<dynamic>(

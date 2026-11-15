@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/features/authentication/create_account/domain/use_cases/create_account_use_case.dart';
 import 'package:shopping/user/features/authentication/create_account/domain/entities/create_account_location_entity.dart';
-import 'package:shopping/user/features/authentication/create_account/domain/use_cases/persist_remember_me_preference_use_case.dart';
 import 'relied_cubits.dart';
 import 'create_account_states.dart';
 import 'handlers/create_account_handler.dart';
@@ -31,7 +30,6 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
   final PhoneFormFieldWithVerificationButtonCubit
   phoneFormFieldWithVerificationButtonCubit;
   final LocationFormFieldCubit locationCubit;
-  final PersistRememberMePreferenceUseCase persistRememberMePreferenceUseCase;
 
   late final LocationAndAddressHandler locationAndAddressHandler;
   late final CreateAccountHandler createAccountHandler;
@@ -44,13 +42,11 @@ class CreateAccountCubit extends Cubit<CreateAccountStates> {
     required this.confirmPasswordCubit,
     required this.phoneFormFieldWithVerificationButtonCubit,
     required this.locationCubit,
-    required this.persistRememberMePreferenceUseCase,
   }) : super(CreateAccountStates.initial()) {
     locationAndAddressHandler = LocationAndAddressHandler(this);
     createAccountHandler = CreateAccountHandler(
       this,
       createAccountUseCase: createAccountUseCase,
-      persistRememberMePreferenceUseCase: persistRememberMePreferenceUseCase,
     );
     phoneStateSubscription = phoneFormFieldWithVerificationButtonCubit.stream
         .listen(phoneStateListener);

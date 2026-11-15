@@ -1,17 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/user/features/authentication/register/domain/use_cases/get_user_data_use_case.dart';
-import 'package:shopping/user/features/authentication/register/domain/use_cases/login_with_email_and_password_use_case.dart';
-import 'package:shopping/user/features/authentication/register/domain/use_cases/persist_remember_me_preference_use_case.dart';
+import 'package:shopping/user/features/authentication/register/domain/use_cases/login_use_case.dart';
 import 'handlers/login_handler.dart';
 import 'relied_cubits.dart';
 import 'register_states.dart';
 
 class RegisterCubit extends Cubit<RegisterStates> {
-  final LoginWithEmailAndPasswordUseCase loginWithEmailAndPasswordUseCase;
-  final GetUserDataUseCase getUserDataUseCase;
-  final PersistRememberMePreferenceUseCase persistRememberMePreferenceUseCase;
+  final LoginUseCase loginUseCase;
 
   StreamSubscription<EmailFormFieldWithVerificationButtonStates>?
   emailStateSubscription;
@@ -27,19 +23,12 @@ class RegisterCubit extends Cubit<RegisterStates> {
   late final LoginHandler loginHandler;
 
   RegisterCubit({
-    required this.loginWithEmailAndPasswordUseCase,
-    required this.getUserDataUseCase,
-    required this.persistRememberMePreferenceUseCase,
+    required this.loginUseCase,
     required this.emailFormFieldCubit,
     required this.passwordFormFieldCubit,
     required this.emailFormFieldWithVerificationButtonCubit,
   }) : super(RegisterStates.initial()) {
-    loginHandler = LoginHandler(
-      this,
-      loginWithEmailAndPasswordUseCase: loginWithEmailAndPasswordUseCase,
-      getUserDataUseCase: getUserDataUseCase,
-      persistRememberMePreferenceUseCase: persistRememberMePreferenceUseCase,
-    );
+    loginHandler = LoginHandler(this, loginUseCase: loginUseCase);
     emailStateSubscription = emailFormFieldWithVerificationButtonCubit.stream
         .listen(emailStateListener);
   }

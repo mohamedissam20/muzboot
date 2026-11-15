@@ -6,7 +6,7 @@ import 'package:shopping/user/features/authentication/create_account/data/data_s
 import 'package:shopping/user/features/authentication/create_account/data/repository_implementation/create_account_repo_implementation.dart';
 import 'package:shopping/user/features/authentication/create_account/domain/repository_abstraction/create_account_repo_abstraction.dart';
 import 'package:shopping/user/features/authentication/create_account/domain/use_cases/create_account_use_case.dart';
-import 'package:shopping/user/features/authentication/create_account/domain/use_cases/persist_remember_me_preference_use_case.dart';
+import 'package:shopping/user/features/authentication/session/domain/use_cases/persist_remember_me_preference_use_case.dart';
 import 'package:shopping/user/features/authentication/create_account/presentation/controller/create_account_cubit.dart';
 import 'package:shopping/user/features/authentication/create_account/presentation/controller/relied_cubits.dart';
 
@@ -42,6 +42,8 @@ void registerCreateAccountFeatureDependencies({
     () => CreateAccountUseCase(
       repositoryAbstraction:
           serviceLocator<CreateAccountRepositoryAbstraction>(),
+      persistRememberMePreferenceUseCase:
+          serviceLocator<PersistRememberMePreferenceUseCase>(),
     ),
   );
 
@@ -55,8 +57,6 @@ void registerCreateAccountFeatureDependencies({
       phoneFormFieldWithVerificationButtonCubit:
           serviceLocator<PhoneFormFieldWithVerificationButtonCubit>(),
       locationCubit: serviceLocator<LocationFormFieldCubit>(),
-      persistRememberMePreferenceUseCase:
-          serviceLocator<PersistRememberMePreferenceUseCase>(),
     ),
   );
 }

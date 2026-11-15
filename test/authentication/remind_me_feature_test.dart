@@ -20,9 +20,8 @@ import 'package:shopping/user/core/features/user_data/domain/repository_abstract
 import 'package:shopping/user/core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
 import 'package:shopping/user/core/services/local/cache_helper.dart';
 import 'package:shopping/user/core/services/local/secure_storage_helper.dart';
-import 'package:shopping/user/features/authentication/register/data/data_source/local/local_data_source_implementation.dart';
-import 'package:shopping/user/features/authentication/register/data/data_source/remote/remote_data_source_abstraction.dart';
-import 'package:shopping/user/features/authentication/register/data/repository_implementation/register_repository_implementation.dart';
+import 'package:shopping/user/features/authentication/session/data/data_source/local/local_data_source_implementation.dart';
+import 'package:shopping/user/features/authentication/session/data/repository_implementation/session_repository_implementation.dart';
 import 'package:shopping/user/features/authentication/remind_me/controller/remind_me_cubit.dart';
 import 'package:shopping/user/features/authentication/remind_me/controller/remind_me_states.dart';
 import 'package:shopping/user/features/authentication/remind_me/controller/handlers/remind_me_handler.dart';
@@ -42,9 +41,8 @@ void main() {
           secureStorageHelper: secureStorageHelper,
           cacheHelper: cacheHelper,
         );
-    final RegisterRepositoryImplementation repository =
-        RegisterRepositoryImplementation(
-          remoteDataSourceAbstraction: UnusedRegisterRemoteDataSource(),
+    final SessionRepositoryImplementation repository =
+        SessionRepositoryImplementation(
           localDataSourceAbstraction: localDataSource,
         );
     return repository.persistPreference(
@@ -569,8 +567,3 @@ UserEntity createUser() => const UserEntity(
   countryKey: 'EG',
   countryCode: '+20',
 );
-
-class UnusedRegisterRemoteDataSource implements RemoteDataSourceAbstraction {
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}

@@ -19,7 +19,7 @@ import 'package:shopping/user/features/authentication/create_account/domain/enti
 import 'package:shopping/user/features/authentication/create_account/domain/entities/create_account_result_entity.dart';
 import 'package:shopping/user/features/authentication/create_account/domain/repository_abstraction/create_account_repo_abstraction.dart';
 import 'package:shopping/user/features/authentication/create_account/domain/use_cases/create_account_use_case.dart';
-import 'package:shopping/user/features/authentication/create_account/domain/use_cases/persist_remember_me_preference_use_case.dart';
+import 'package:shopping/user/features/authentication/session/domain/use_cases/persist_remember_me_preference_use_case.dart';
 import 'package:shopping/user/features/authentication/create_account/presentation/controller/create_account_cubit.dart';
 import 'package:shopping/user/features/authentication/create_account/presentation/controller/create_account_states.dart';
 import 'package:shopping/user/features/authentication/create_account/presentation/screen/create_account_screen.dart';
@@ -386,6 +386,9 @@ Harness createHarness({
   final CreateAccountCubit cubit = CreateAccountCubit(
     createAccountUseCase: CreateAccountUseCase(
       repositoryAbstraction: repository,
+      persistRememberMePreferenceUseCase: PersistRememberMePreferenceUseCase(
+        repositoryAbstraction: sessionRepository,
+      ),
     ),
     firstNameCubit: firstNameCubit,
     lastNameCubit: lastNameCubit,
@@ -393,9 +396,6 @@ Harness createHarness({
     confirmPasswordCubit: confirmPasswordCubit,
     phoneFormFieldWithVerificationButtonCubit: phoneCubit,
     locationCubit: LocationFormFieldCubit(),
-    persistRememberMePreferenceUseCase: PersistRememberMePreferenceUseCase(
-      repositoryAbstraction: sessionRepository,
-    ),
   );
   cubit.selectCountry(country: 'Egypt');
   cubit.selectCity(city: 'Fayoum');

@@ -1,23 +1,23 @@
 import 'package:get_it/get_it.dart';
-import 'package:shopping/user/core/services/local/cache_helper.dart';
-import 'package:shopping/user/core/services/local/secure_storage_helper.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
+import 'package:shopping/user/core/features/user_data/domain/repository_abstraction/get_user_data_repository_abstraction.dart';
+import 'package:shopping/user/features/authentication/session/domain/use_cases/persist_remember_me_preference_use_case.dart';
 import 'package:shopping/user/features/authentication/register/data/data_source/remote/remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/authentication/register/data/data_source/remote/remote_data_source_implementation.dart';
-import 'package:shopping/user/features/authentication/register/data/data_source/local/local_data_source_abstraction.dart';
-import 'package:shopping/user/features/authentication/register/data/data_source/local/local_data_source_implementation.dart';
 import 'package:shopping/user/features/authentication/register/data/repository_implementation/register_repository_implementation.dart';
 import 'package:shopping/user/features/authentication/register/domain/repository_abstraction/register_repository_abstraction.dart';
-import 'package:shopping/user/features/authentication/register/domain/use_cases/get_user_data_use_case.dart';
-import 'package:shopping/user/features/authentication/register/domain/use_cases/login_with_email_and_password_use_case.dart';
-import 'package:shopping/user/features/authentication/register/domain/use_cases/persist_remember_me_preference_use_case.dart';
+import 'package:shopping/user/features/authentication/register/domain/use_cases/login_use_case.dart';
 import 'package:shopping/user/features/authentication/register/presentation/controller/register_cubit.dart';
 import 'package:shopping/user/features/authentication/register/presentation/controller/relied_cubits.dart';
 
 void registerRegisterFeatureDependencies({required GetIt serviceLocator}) {
-  serviceLocator.registerLazySingleton<LoginWithEmailAndPasswordUseCase>(
-    () => LoginWithEmailAndPasswordUseCase(
-      repoAbstraction: serviceLocator<RegisterRepositoryAbstraction>(),
+  serviceLocator.registerLazySingleton<LoginUseCase>(
+    () => LoginUseCase(
+      repositoryAbstraction: serviceLocator<RegisterRepositoryAbstraction>(),
+      getUserDataRepositoryAbstraction:
+          serviceLocator<GetUserDataRepositoryAbstraction>(),
+      persistRememberMePreferenceUseCase:
+          serviceLocator<PersistRememberMePreferenceUseCase>(),
     ),
   );
 
@@ -25,7 +25,6 @@ void registerRegisterFeatureDependencies({required GetIt serviceLocator}) {
     () => RegisterRepositoryImplementation(
       remoteDataSourceAbstraction:
           serviceLocator<RemoteDataSourceAbstraction>(),
-      localDataSourceAbstraction: serviceLocator<LocalDataSourceAbstraction>(),
     ),
   );
 
@@ -34,26 +33,9 @@ void registerRegisterFeatureDependencies({required GetIt serviceLocator}) {
         RemoteDataSourceImplementation(dioHelper: serviceLocator<DioHelper>()),
   );
 
-  serviceLocator.registerLazySingleton<PersistRememberMePreferenceUseCase>(
-    () => PersistRememberMePreferenceUseCase(
-      repositoryAbstraction: serviceLocator<RegisterRepositoryAbstraction>(),
-    ),
-  );
-
-  serviceLocator.registerLazySingleton<LocalDataSourceAbstraction>(
-    () => LocalDataSourceImplementation(
-      secureStorageHelper: serviceLocator<SecureStorageHelper>(),
-      cacheHelper: serviceLocator<CacheHelper>(),
-    ),
-  );
-
   serviceLocator.registerFactory<RegisterCubit>(
     () => RegisterCubit(
-      loginWithEmailAndPasswordUseCase:
-          serviceLocator<LoginWithEmailAndPasswordUseCase>(),
-      getUserDataUseCase: serviceLocator<GetUserDataUseCase>(),
-      persistRememberMePreferenceUseCase:
-          serviceLocator<PersistRememberMePreferenceUseCase>(),
+      loginUseCase: serviceLocator<LoginUseCase>(),
       emailFormFieldCubit: serviceLocator<EmailFormFieldCubit>(),
       passwordFormFieldCubit: serviceLocator<PasswordFormFieldCubit>(),
       emailFormFieldWithVerificationButtonCubit:

@@ -9,9 +9,4 @@ abstract class RegisterRepositoryAbstraction {
     required String password,
     required CancelToken cancelToken,
   });
-
-  Future<Either<Failure, Unit>> persistPreference({
-    required bool rememberMe,
-    required String refreshToken,
-  });
 }

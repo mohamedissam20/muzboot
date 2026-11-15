@@ -8,13 +8,6 @@ import 'package:shopping/admin/features/add_product/domain/repository_abstractio
 import 'package:shopping/admin/features/create_brand/domain/use_cases/create_brand_use_case.dart';
 import 'package:shopping/admin/features/create_brand/presentation/controller/create_brand_cubit.dart';
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
-import 'package:shopping/user/features/authentication/register/data/data_source/local/local_data_source_abstraction.dart';
-import 'package:shopping/user/features/authentication/register/data/data_source/local/local_data_source_implementation.dart';
-import 'package:shopping/user/features/authentication/register/data/data_source/remote/remote_data_source_abstraction.dart';
-import 'package:shopping/user/features/authentication/register/data/data_source/remote/remote_data_source_implementation.dart';
-import 'package:shopping/user/features/authentication/register/data/repository_implementation/register_repository_implementation.dart';
-import 'package:shopping/user/features/authentication/register/domain/repository_abstraction/register_repository_abstraction.dart';
-import 'package:shopping/user/features/authentication/register/domain/use_cases/login_with_email_and_password_use_case.dart';
 
 import 'package:shopping/user/features/brand_items/domain/use_cases/load_more_category_products_use_case.dart';
 import 'package:shopping/user/core/features/search_products/data/data_source/get_searched_products_remote_data_source_abstraction.dart';
@@ -70,28 +63,6 @@ Future<void> init() async {
   /// 1- Email Check And Send Verification
 
   registerCheckEmailAndSendVerificationFeatureDependencies(serviceLocator: sl);
-
-  /// 2-Login With Email And Password
-
-  sl.registerLazySingleton<LoginWithEmailAndPasswordUseCase>(
-    () => LoginWithEmailAndPasswordUseCase(
-      repoAbstraction: sl<RegisterRepositoryAbstraction>(),
-    ),
-  );
-
-  sl.registerLazySingleton<RegisterRepositoryAbstraction>(
-    () => RegisterRepositoryImplementation(
-      remoteDataSourceAbstraction: sl<RemoteDataSourceAbstraction>(),
-      localDataSourceAbstraction: sl<LocalDataSourceAbstraction>(),
-    ),
-  );
-
-  sl.registerLazySingleton<LocalDataSourceAbstraction>(
-    () => LocalDataSourceImplementation(
-      secureStorageHelper: sl<SecureStorageHelper>(),
-      cacheHelper: sl<CacheHelper>(),
-    ),
-  );
 
   /// 3-Refresh Token
   //
@@ -447,10 +418,6 @@ Future<void> init() async {
     return dio;
   });
   sl.registerLazySingleton<DioHelper>(() => DioHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<RemoteDataSourceAbstraction>(
-    () => RemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
-  );
-
   // Local Helpers
   sl.registerLazySingleton<PermissionHandlerService>(
     () => PermissionHandlerService(),
