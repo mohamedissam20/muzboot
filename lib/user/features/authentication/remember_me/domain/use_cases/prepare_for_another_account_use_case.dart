@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/features/authentication/remind_me/domain/repository_abstraction/session_management_repository_abstraction.dart';
+import 'package:shopping/user/features/authentication/remember_me/domain/repository_abstraction/session_management_repository_abstraction.dart';
 
 class PrepareForAnotherAccountUseCase {
   final SessionManagementRepositoryAbstraction

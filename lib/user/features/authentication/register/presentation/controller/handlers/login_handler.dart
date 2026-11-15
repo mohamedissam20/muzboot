@@ -29,7 +29,7 @@ class LoginHandler {
       result = await loginUseCase.call(
         email: cubit.emailFormFieldCubit.controller.text.trim(),
         password: cubit.passwordFormFieldCubit.controller.text,
-        rememberMe: cubit.state.remindMe,
+        rememberMe: cubit.state.rememberMe,
         cancelToken: loginCancelToken!,
       );
     } finally {

@@ -8,7 +8,7 @@ void main() {
     const previousState = RegisterStates(
       startLoading: true,
       selectedIndex: 0,
-      remindMe: false,
+      rememberMe: false,
     );
     const userData = UserDataEntity(
       userEntity: UserEntity(

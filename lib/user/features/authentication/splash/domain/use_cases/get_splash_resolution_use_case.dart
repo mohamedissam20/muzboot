@@ -74,7 +74,7 @@ class GetSplashResolutionUseCase {
     }
     final SplashDestination destination =
         rememberMeResult.getOrElse(() => false)
-        ? SplashDestination.remindMe
+        ? SplashDestination.rememberMe
         : SplashDestination.register;
     return Right(SplashResolutionEntity(destination: destination));
   }

@@ -3,10 +3,10 @@ import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/bad_response/auth_failures/auth_failures.dart';
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
-import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
-import 'package:shopping/user/features/authentication/remind_me/domain/repository_abstraction/get_user_data_repository_abstraction.dart';
-import 'package:shopping/user/features/authentication/session_management/domain/entities/session_refresh_result_entity.dart';
-import 'package:shopping/user/features/authentication/session_management/domain/repository_abstraction/session_management_repository_abstraction.dart';
+import 'package:shopping/user/features/authentication/remember_me/domain/entities/user_data_entity.dart';
+import 'package:shopping/user/features/authentication/remember_me/domain/repository_abstraction/get_user_data_repository_abstraction.dart';
+import 'package:shopping/user/features/authentication/remember_me/domain/repository_abstraction/session_management_repository_abstraction.dart';
+import 'package:shopping/user/features/authentication/remember_me/domain/entities/session_refresh_result_entity.dart';
 
 class LoadRememberedAccountUseCase {
   final SessionManagementRepositoryAbstraction
@@ -34,6 +34,14 @@ class LoadRememberedAccountUseCase {
     final String refreshToken = refreshTokenResult.getOrElse(
       () => throw StateError('Expected a saved refresh token'),
     );
+    if (cancelToken.isCancelled) {
+      return Left(
+        CancelledRequestFailure(
+          rawError: StateError('Remembered-account loading was cancelled'),
+          stackTrace: StackTrace.current,
+        ),
+      );
+    }
     if (refreshToken.trim().isEmpty) {
       return Left(
         SessionExpiredFailure(

@@ -20,10 +20,7 @@ import 'package:shopping/user/features/authentication/session_management/data/da
 import 'package:shopping/user/features/authentication/session_management/data/repository_implementation/session_management_repository_implementation.dart';
 import 'package:shopping/user/features/authentication/session_management/domain/entities/session_refresh_result_entity.dart';
 import 'package:shopping/user/features/authentication/session_management/domain/entities/remove_saved_account_result_entity.dart';
-import 'package:shopping/user/features/authentication/remind_me/domain/domain.dart';
-import 'package:shopping/user/features/authentication/remind_me/controller/remind_me_cubit.dart';
-import 'package:shopping/user/features/authentication/remind_me/controller/remind_me_states.dart';
-import 'package:shopping/user/features/authentication/remind_me/screen/remind_me_screen.dart';
+import 'package:shopping/user/features/authentication/remember_me/feature.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -53,7 +50,7 @@ void main() {
     );
   }
 
-  group('Remember-me persistence', () {
+  group('Remember Me persistence', () {
     test(
       'stores the refresh token, Remember Me choice, and active session when enabled',
       () async {
@@ -96,7 +93,7 @@ void main() {
     );
 
     test(
-      'rejects remember-me when saving the token fails without deleting old data',
+      'rejects Remember Me when saving the token fails without deleting old data',
       () async {
         final FakeSecureStorage secureStorage = FakeSecureStorage()
           ..values['refresh_token'] = 'old-account-token'
@@ -117,7 +114,7 @@ void main() {
     );
 
     test(
-      'rejects remember-me when saving the active-session marker fails',
+      'rejects Remember Me when saving the active-session marker fails',
       () async {
         final FakeSecureStorage secureStorage = FakeSecureStorage();
         final FakeCacheHelper cache = await FakeCacheHelper.create();
@@ -139,7 +136,7 @@ void main() {
     );
 
     test(
-      'rejects remember-me off when writing the active-session marker fails',
+      'rejects Remember Me off when writing the active-session marker fails',
       () async {
         final FakeSecureStorage secureStorage = FakeSecureStorage()
           ..values['refresh_token'] = 'old-account-token';
@@ -162,7 +159,7 @@ void main() {
     );
   });
 
-  group('RemindMe recoverable failures', () {
+  group('Remember Me recoverable failures', () {
     test('a missing saved token routes back to registration', () async {
       final FakeSecureStorage storage = FakeSecureStorage()
         ..readResult = Left(
@@ -173,7 +170,7 @@ void main() {
           ),
         );
       final FakeCacheHelper cache = await FakeCacheHelper.create();
-      final RemindMeCubit cubit = createCubit(
+      final RememberMeCubit cubit = createCubit(
         secureStorage: storage,
         cache: cache,
         refreshResult: Left(const UnknownFailure()),
@@ -181,8 +178,8 @@ void main() {
 
       await cubit.getUserData(userData: null);
 
-      expect(cubit.state, isA<FailureState>());
-      expect((cubit.state as FailureState).shouldGoToLogin, isTrue);
+      expect(cubit.state, isA<RememberMeFailureState>());
+      expect((cubit.state as RememberMeFailureState).shouldGoToLogin, isTrue);
       expect(cubit.state.startLoading, isFalse);
       await cubit.close();
     });
@@ -195,7 +192,7 @@ void main() {
         final FakeCacheHelper cache = await FakeCacheHelper.create();
         cache.values['isLoggedIn'] = true;
         cache.values['wasRememberMe'] = true;
-        final RemindMeCubit cubit = createCubit(
+        final RememberMeCubit cubit = createCubit(
           secureStorage: storage,
           cache: cache,
           refreshResult: const Left(
@@ -205,7 +202,7 @@ void main() {
 
         await cubit.getUserData(userData: null);
 
-        expect((cubit.state as FailureState).shouldGoToLogin, isTrue);
+        expect((cubit.state as RememberMeFailureState).shouldGoToLogin, isTrue);
         expect(storage.values, isEmpty);
         expect(cache.values['isLoggedIn'], isFalse);
         expect(cache.values['wasRememberMe'], isFalse);
@@ -230,7 +227,7 @@ void main() {
           ),
         ]),
       );
-      final RemindMeCubit cubit = createCubit(
+      final RememberMeCubit cubit = createCubit(
         secureStorage: storage,
         cache: cache,
         refreshResult: const Right(
@@ -245,10 +242,10 @@ void main() {
 
       await cubit.getUserData(userData: null);
 
-      expect(cubit.state, isNot(isA<FailureState>()));
+      expect(cubit.state, isNot(isA<RememberMeFailureState>()));
       expect(cubit.state.startLoading, isFalse);
-      expect(cubit.name, 'Ada Lovelace');
-      expect(cubit.navigationUserDataEntity?.likes, hasLength(1));
+      expect(cubit.state.userDataEntity?.userEntity.firstname, 'Ada');
+      expect(cubit.state.userDataEntity?.likes, hasLength(1));
       expect(storage.values['refresh_token'], 'rotated-refresh-token');
       expect(AppConstants.accessToken, 'access-token');
       await cubit.close();
@@ -262,7 +259,7 @@ void main() {
           const UnknownFailure(message: 'storage unavailable'),
         );
       final FakeCacheHelper cache = await FakeCacheHelper.create();
-      final RemindMeCubit cubit = createCubit(
+      final RememberMeCubit cubit = createCubit(
         secureStorage: storage,
         cache: cache,
         refreshResult: Left(const UnknownFailure()),
@@ -270,8 +267,9 @@ void main() {
 
       await cubit.getUserData(userData: null);
 
-      expect(cubit.state, isA<FailureState>());
-      final FailureState state = cubit.state as FailureState;
+      expect(cubit.state, isA<RememberMeFailureState>());
+      final RememberMeFailureState state =
+          cubit.state as RememberMeFailureState;
       expect(state.startLoading, isFalse);
       expect(state.failure.message, 'storage unavailable');
       expect(state.shouldGoToLogin, isFalse);
@@ -286,14 +284,14 @@ void main() {
           const UnknownFailure(message: 'storage unavailable'),
         );
       final FakeCacheHelper cache = await FakeCacheHelper.create();
-      final RemindMeCubit cubit = createCubit(
+      final RememberMeCubit cubit = createCubit(
         secureStorage: storage,
         cache: cache,
         refreshResult: Left(const UnknownFailure()),
       );
 
       await cubit.getUserData(userData: null);
-      await tester.pumpWidget(remindMeScreen(cubit));
+      await tester.pumpWidget(rememberMeScreen(cubit));
       await tester.pump();
 
       expect(find.text('storage unavailable'), findsOneWidget);
@@ -314,7 +312,7 @@ void main() {
         ..removeFailure = const UnknownFailure(message: 'secure delete failed');
       final FakeCacheHelper cache = await FakeCacheHelper.create();
       cache.values['isLoggedIn'] = true;
-      final RemindMeCubit cubit = createCubit(
+      final RememberMeCubit cubit = createCubit(
         secureStorage: storage,
         cache: cache,
         refreshResult: Left(const UnknownFailure()),
@@ -336,7 +334,7 @@ void main() {
       final FakeCacheHelper cache = await FakeCacheHelper.create();
       cache.saveFailure = const UnknownFailure(message: 'cache delete failed');
       cache.saveFailureKey = 'isLoggedIn';
-      final RemindMeCubit cubit = createCubit(
+      final RememberMeCubit cubit = createCubit(
         secureStorage: storage,
         cache: cache,
         refreshResult: Left(const UnknownFailure()),
@@ -357,7 +355,7 @@ void main() {
         final FakeSecureStorage storage = FakeSecureStorage()
           ..values['refresh_token'] = 'refresh-token';
         final FakeCacheHelper cache = await FakeCacheHelper.create();
-        final RemindMeCubit cubit = createCubit(
+        final RememberMeCubit cubit = createCubit(
           secureStorage: storage,
           cache: cache,
           refreshResult: Left(
@@ -367,8 +365,9 @@ void main() {
 
         await cubit.getUserData(userData: null);
 
-        expect(cubit.state, isA<FailureState>());
-        final FailureState state = cubit.state as FailureState;
+        expect(cubit.state, isA<RememberMeFailureState>());
+        final RememberMeFailureState state =
+            cubit.state as RememberMeFailureState;
         expect(state.startLoading, isFalse);
         expect(state.failure.message, 'network unavailable');
         expect(state.shouldGoToLogin, isFalse);
@@ -379,17 +378,14 @@ void main() {
   });
 }
 
-Widget remindMeScreen(RemindMeCubit cubit) => ScreenUtilInit(
+Widget rememberMeScreen(RememberMeCubit cubit) => ScreenUtilInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
-    home: BlocProvider.value(
-      value: cubit,
-      child: const RemindMeScreen(userDataEntity: null),
-    ),
+    home: BlocProvider.value(value: cubit, child: const RememberMeScreen()),
   ),
 );
 
-RemindMeCubit createCubit({
+RememberMeCubit createCubit({
   required FakeSecureStorage secureStorage,
   required FakeCacheHelper cache,
   required Either<Failure, SessionRefreshResultEntity> refreshResult,
@@ -403,7 +399,7 @@ RemindMeCubit createCubit({
         ),
         remoteDataSourceAbstraction: FakeRefreshRepository(refreshResult),
       );
-  return RemindMeCubit(
+  return RememberMeCubit(
     loadRememberedAccountUseCase: LoadRememberedAccountUseCase(
       sessionManagementRepositoryAbstraction: sessionRepository,
       getUserDataRepositoryAbstraction:

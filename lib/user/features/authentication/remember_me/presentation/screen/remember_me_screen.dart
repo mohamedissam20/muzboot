@@ -7,28 +7,26 @@ import 'package:go_router/go_router.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
+import 'package:shopping/user/features/authentication/remember_me/domain/entities/user_data_entity.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_entity.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/authentication/authentication_design.dart';
-import 'package:shopping/user/features/authentication/session_management/domain/entities/remove_saved_account_result_entity.dart';
+import 'package:shopping/user/features/authentication/remember_me/domain/entities/remove_saved_account_result_entity.dart';
 
-import '../controller/remind_me_cubit.dart';
-import '../controller/remind_me_states.dart';
+import '../controller/remember_me_cubit.dart';
+import '../controller/remember_me_states.dart';
 
-class RemindMeScreen extends StatelessWidget {
-  final UserDataEntity? userDataEntity;
-
-  const RemindMeScreen({super.key, required this.userDataEntity});
+class RememberMeScreen extends StatelessWidget {
+  const RememberMeScreen({super.key});
 
   @override
   Widget build(BuildContext navigationContext) {
-    final RemindMeCubit cubit = navigationContext.read<RemindMeCubit>();
+    final RememberMeCubit cubit = navigationContext.read<RememberMeCubit>();
 
-    return BlocListener<RemindMeCubit, RemindMeStates>(
+    return BlocListener<RememberMeCubit, RememberMeStates>(
       listener: (context, state) {
-        if (state is FailureState && state.shouldGoToLogin) {
+        if (state is RememberMeFailureState && state.shouldGoToLogin) {
           showToast(text: state.failure.message, state: ToastStates.error);
           navigationContext.go(Routes.registerScreen);
         }
@@ -37,13 +35,14 @@ class RemindMeScreen extends StatelessWidget {
         appBar: AppBar(title: const Text('Your account')),
         body:
             BlocSelector<
-              RemindMeCubit,
-              RemindMeStates,
-              (bool isLoading, String? failureMessage)
+              RememberMeCubit,
+              RememberMeStates,
+              (bool isBusy, String? failureMessage, UserDataEntity? userData)
             >(
               selector: (state) => (
-                state.startLoading,
-                state is FailureState ? state.failure.message : null,
+                state.startLoading || state.isSessionActionRunning,
+                state is RememberMeFailureState ? state.failure.message : null,
+                state.userDataEntity,
               ),
               builder: (context, state) {
                 if (state.$1) {
@@ -59,10 +58,12 @@ class RemindMeScreen extends StatelessWidget {
                   );
                 }
 
-                final UserEntity? savedUser =
-                    cubit.navigationUserDataEntity?.userEntity;
-                final String displayName = cubit.name?.trim().isNotEmpty == true
-                    ? cubit.name!.trim()
+                final UserEntity? savedUser = state.$3?.userEntity;
+                final String savedUserName = savedUser == null
+                    ? ''
+                    : '${savedUser.firstname} ${savedUser.lastname}'.trim();
+                final String displayName = savedUserName.isNotEmpty
+                    ? savedUserName
                     : 'Saved account';
                 final String? email = savedUser?.email.trim();
                 final bool hasSavedAccount = savedUser != null;
@@ -73,7 +74,7 @@ class RemindMeScreen extends StatelessWidget {
                     children: [
                       Center(
                         child: AuthenticationMotionBadge(
-                          lottieName: 'remindMeLottie',
+                          lottieName: 'rememberMeLottie',
                         ),
                       ),
                       SizedBox(height: 26.h),
@@ -98,7 +99,7 @@ class RemindMeScreen extends StatelessWidget {
                                     email: email?.isNotEmpty == true
                                         ? email!
                                         : null,
-                                    imageUrl: cubit.image,
+                                    imageUrl: savedUser.image,
                                     onRemove: () =>
                                         confirmAndRemoveSavedAccount(
                                           navigationContext,
@@ -148,7 +149,7 @@ class RemindMeScreen extends StatelessWidget {
 
   Future<void> prepareForAnotherAccount(
     BuildContext navigationContext,
-    RemindMeCubit cubit,
+    RememberMeCubit cubit,
   ) async {
     final Either<Failure, Unit> result = await cubit.prepareForAnotherAccount();
     if (result.isLeft()) {
@@ -167,9 +168,12 @@ class RemindMeScreen extends StatelessWidget {
   Future<void> continueWithSavedAccount(
     BuildContext context,
     BuildContext navigationContext,
-    RemindMeCubit cubit,
+    RememberMeCubit cubit,
   ) async {
     FocusScope.of(context).unfocus();
+    final UserDataEntity? userData = cubit.state.userDataEntity;
+    if (userData == null) return;
+
     final Either<Failure, Unit> saveSessionResult = await cubit
         .activateSavedAccount();
     if (saveSessionResult.isLeft()) {
@@ -183,15 +187,12 @@ class RemindMeScreen extends StatelessWidget {
       return;
     }
     if (!navigationContext.mounted) return;
-    navigationContext.go(
-      Routes.homeScreen,
-      extra: cubit.navigationUserDataEntity,
-    );
+    navigationContext.go(Routes.homeScreen, extra: userData);
   }
 
   Future<void> confirmAndRemoveSavedAccount(
     BuildContext context,
-    RemindMeCubit cubit,
+    RememberMeCubit cubit,
   ) async {
     final bool? confirmed = await showDialog<bool>(
       context: context,

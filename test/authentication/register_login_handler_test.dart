@@ -66,7 +66,7 @@ void main() {
       fixture.cubit.emailFormFieldCubit.controller.text =
           '  test@example.test  ';
       fixture.cubit.passwordFormFieldCubit.controller.text = 'secret1';
-      fixture.cubit.remindMeLater(true);
+      fixture.cubit.setRememberMe(true);
 
       await fixture.cubit.login();
 
@@ -345,7 +345,7 @@ void main() {
       await pumpLoginForms(tester, fixture);
       fixture.cubit.emailFormFieldCubit.controller.text = 'test@example.test';
       fixture.cubit.passwordFormFieldCubit.controller.text = 'secret1';
-      fixture.cubit.remindMeLater(true);
+      fixture.cubit.setRememberMe(true);
       fixture.repository.persistCall =
           ({required rememberMe, required refreshToken}) async =>
               Left(UnknownFailure(message: 'secure storage unavailable'));

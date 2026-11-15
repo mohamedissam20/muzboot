@@ -1,30 +1,27 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:dartz/dartz.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
-import 'package:shopping/user/features/authentication/remind_me/domain/domain.dart';
-import 'package:shopping/user/features/authentication/session_management/domain/entities/remove_saved_account_result_entity.dart';
-import 'handlers/remind_me_handler.dart';
-import 'remind_me_states.dart';
+import 'package:shopping/user/features/authentication/remember_me/domain/domain.dart';
+import 'handlers/remember_me_handler.dart';
+import 'remember_me_states.dart';
 
-class RemindMeCubit extends Cubit<RemindMeStates> {
+class RememberMeCubit extends Cubit<RememberMeStates> {
   final LoadRememberedAccountUseCase loadRememberedAccountUseCase;
   final ActivateSavedAccountUseCase activateSavedAccountUseCase;
   final PrepareForAnotherAccountUseCase prepareForAnotherAccountUseCase;
   final RemoveSavedAccountUseCase removeSavedAccountUseCase;
   final ClearInvalidSessionUseCase clearInvalidSessionUseCase;
 
-  late final RemindMeHandler remindMeHandler;
+  late final RememberMeHandler rememberMeHandler;
 
-  RemindMeCubit({
+  RememberMeCubit({
     required this.loadRememberedAccountUseCase,
     required this.activateSavedAccountUseCase,
     required this.prepareForAnotherAccountUseCase,
     required this.removeSavedAccountUseCase,
     required this.clearInvalidSessionUseCase,
-  }) : super(RemindMeStates.initial()) {
-    remindMeHandler = RemindMeHandler(
+  }) : super(RememberMeStates.initial()) {
+    rememberMeHandler = RememberMeHandler(
       this,
       loadRememberedAccountUseCase: loadRememberedAccountUseCase,
       activateSavedAccountUseCase: activateSavedAccountUseCase,
@@ -36,31 +33,25 @@ class RemindMeCubit extends Cubit<RemindMeStates> {
 
   @override
   Future<void> close() async {
-    remindMeHandler.dispose();
+    rememberMeHandler.dispose();
     await super.close();
   }
 
   @override
-  void emit(RemindMeStates state) {
+  void emit(RememberMeStates state) {
     if (isClosed) return;
     super.emit(state);
   }
 
-  String? name;
-  String? image;
-  GlobalKey<FormState> key = GlobalKey<FormState>();
-
-  UserDataEntity? navigationUserDataEntity;
-
   Future<void> getUserData({required UserDataEntity? userData}) =>
-      remindMeHandler.getUserData(userData: userData);
+      rememberMeHandler.getUserData(userData: userData);
 
   Future<RemoveSavedAccountResultEntity> removeSavedAccount() =>
-      remindMeHandler.removeSavedAccount();
+      rememberMeHandler.removeSavedAccount();
 
   Future<Either<Failure, Unit>> activateSavedAccount() =>
-      remindMeHandler.activateSavedAccount();
+      rememberMeHandler.activateSavedAccount();
 
   Future<Either<Failure, Unit>> prepareForAnotherAccount() =>
-      remindMeHandler.prepareForAnotherAccount();
+      rememberMeHandler.prepareForAnotherAccount();
 }

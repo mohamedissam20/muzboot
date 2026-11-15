@@ -78,9 +78,9 @@ class RegisterCubit extends Cubit<RegisterStates> {
     emit(state.copyWith(selectedIndex: selectedIndex));
   }
 
-  void remindMeLater(bool? value) {
+  void setRememberMe(bool? value) {
     if (state.startLoading || value == null) return;
-    emit(state.copyWith(remindMe: value));
+    emit(state.copyWith(rememberMe: value));
   }
 
   Future<void> login() => loginHandler.login();

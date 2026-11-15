@@ -63,7 +63,7 @@ class LoginForm extends StatelessWidget {
             separatorBuilder(),
             itemBuilder(
               animationKey: 'signin-options',
-              child: const RemindMeAndForgetPassword(),
+              child: const RememberMeAndForgetPassword(),
               startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
                   true,
             ),
@@ -74,20 +74,20 @@ class LoginForm extends StatelessWidget {
   }
 }
 
-class RemindMeAndForgetPassword extends StatelessWidget {
-  const RemindMeAndForgetPassword({super.key});
+class RememberMeAndForgetPassword extends StatelessWidget {
+  const RememberMeAndForgetPassword({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [const RemindMe(), const ForgetPassword()],
+      children: [const RememberMe(), const ForgetPassword()],
     );
   }
 }
 
-class RemindMe extends StatelessWidget {
-  const RemindMe({super.key});
+class RememberMe extends StatelessWidget {
+  const RememberMe({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -97,25 +97,25 @@ class RemindMe extends StatelessWidget {
         BlocSelector<
           RegisterCubit,
           RegisterStates,
-          (bool remindMe, bool startLoading)
+          (bool rememberMe, bool startLoading)
         >(
-          selector: (state) => (state.remindMe, state.startLoading),
+          selector: (state) => (state.rememberMe, state.startLoading),
           builder:
               (
                 BuildContext theContext,
-                (bool remindMe, bool startLoading) remindMeModel,
+                (bool rememberMe, bool startLoading) rememberMeModel,
               ) {
-                final bool remindMe = remindMeModel.$1;
-                final bool startLoading = remindMeModel.$2;
+                final bool rememberMe = rememberMeModel.$1;
+                final bool startLoading = rememberMeModel.$2;
                 return SizedBox(
                   height: 24.r,
                   width: 24.r,
                   child: Checkbox(
-                    value: remindMe,
+                    value: rememberMe,
                     onChanged: startLoading
                         ? null
                         : (value) {
-                            cubit.remindMeLater(value);
+                            cubit.setRememberMe(value);
                           },
                   ),
                 );

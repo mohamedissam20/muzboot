@@ -10,8 +10,7 @@ import 'package:shopping/user/features/authentication/register/register.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
-import 'package:shopping/user/features/authentication/remind_me/controller/remind_me_cubit.dart';
-import 'package:shopping/user/features/authentication/remind_me/screen/remind_me_screen.dart';
+import 'package:shopping/user/features/authentication/remember_me/feature.dart';
 import 'package:shopping/user/features/authentication/reset_password/controller/reset_password_cubit.dart';
 import 'package:shopping/user/features/authentication/reset_password/screen/reset_password_screen.dart';
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_cubit.dart';
@@ -69,7 +68,7 @@ class Routes {
   static const String editProfileScreen = "/editProfileScreen";
   static const String brandsScreen = "/brandsScreen";
   static const String brandItemsScreen = "/brandItemsScreen";
-  static const String remindMeScreen = "/remindMeScreen";
+  static const String rememberMeScreen = "/rememberMeScreen";
   static const String cartScreen = "/cartScreen";
   static const String chatScreen = "/chatScreen";
   static const String chatDetailsScreen = "/chatDetailsScreen";
@@ -109,7 +108,7 @@ class Routes {
       createAccountScreen,
       forgetPasswordScreen,
       resetPasswordScreen,
-      remindMeScreen,
+      rememberMeScreen,
     ];
     final bool ifComingFromOrGoingToAuthScreens =
         authScreensWhichCanMoveFromItToRegisterScreen.contains(comingFrom) ||
@@ -147,8 +146,8 @@ class Routes {
   }) {
     if ((comingFrom == resetPasswordScreen && goingTo == registerScreen) ||
         (_isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation &&
-            ((goingTo == registerScreen && comingFrom != remindMeScreen) ||
-                goingTo == remindMeScreen))) {
+            ((goingTo == registerScreen && comingFrom != rememberMeScreen) ||
+                goingTo == rememberMeScreen))) {
       slideInBeginOffset(const Offset(-1, 0));
       slideOutEndOffset(const Offset(1, 0));
     }
@@ -335,8 +334,8 @@ class Routes {
                     case SplashDestination.register:
                       navigationContext.go(registerScreen);
                       break;
-                    case SplashDestination.remindMe:
-                      navigationContext.go(remindMeScreen);
+                    case SplashDestination.rememberMe:
+                      navigationContext.go(rememberMeScreen);
                       break;
                     case SplashDestination.home:
                       navigationContext.go(homeScreen);
@@ -356,16 +355,16 @@ class Routes {
         ),
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
-          path: remindMeScreen,
-          name: remindMeScreen,
+          path: rememberMeScreen,
+          name: rememberMeScreen,
           pageBuilder: (context, state) {
             final UserDataEntity? user = state.extra as UserDataEntity?;
             return _page(
               state: state,
               child: BlocProvider(
                 create: (_) =>
-                    user_di.sl<RemindMeCubit>()..getUserData(userData: user),
-                child: RemindMeScreen(userDataEntity: user),
+                    user_di.sl<RememberMeCubit>()..getUserData(userData: user),
+                child: const RememberMeScreen(),
               ),
             );
           },

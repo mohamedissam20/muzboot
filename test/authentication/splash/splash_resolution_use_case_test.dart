@@ -108,7 +108,7 @@ void main() {
       expect(
         result,
         const Right(
-          SplashResolutionEntity(destination: SplashDestination.remindMe),
+          SplashResolutionEntity(destination: SplashDestination.rememberMe),
         ),
       );
       expect(sessionRepository.sessionStatusCalls, 1);

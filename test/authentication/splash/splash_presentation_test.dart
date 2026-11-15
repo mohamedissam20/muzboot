@@ -241,14 +241,14 @@ void main() {
       cubit.emit(
         NavigateTo(
           resolution: const SplashResolutionEntity(
-            destination: SplashDestination.remindMe,
+            destination: SplashDestination.rememberMe,
           ),
         ),
       );
       await tester.pump();
 
       expect(navigations, hasLength(1));
-      expect(navigations.single.destination, SplashDestination.remindMe);
+      expect(navigations.single.destination, SplashDestination.rememberMe);
       expect(find.text('خطأ في تحميل الفيديو'), findsOneWidget);
       expect(tester.takeException(), isNull);
       expect(videoPlayerPlatform.disposeCalls, 0);

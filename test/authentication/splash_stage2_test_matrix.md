@@ -10,7 +10,7 @@
 | Resolution | Incomplete onboarding routes to OnBoarding and skips session reads | Automated fake repositories |
 | Resolution | Onboarding read failure routes to OnBoarding with warning | Automated fake repositories |
 | Resolution | Active session routes to Home and skips Remember Me | Automated fake repositories |
-| Resolution | Logged-out user with Remember Me routes to Remind Me | Automated fake repositories |
+| Resolution | Logged-out user with Remember Me routes to Remember Me | Automated fake repositories |
 | Resolution | Logged-out user without Remember Me routes to Register | Automated fake repositories |
 | Resolution | Session status failure routes to Register with warning | Automated fake repositories |
 | Resolution | Remember Me read failure routes to Register with warning | Automated fake repositories |

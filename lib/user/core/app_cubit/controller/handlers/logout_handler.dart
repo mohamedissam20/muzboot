@@ -38,6 +38,8 @@ class LogoutHandler {
       );
     }
 
-    return result.wasRememberMe ? Routes.remindMeScreen : Routes.registerScreen;
+    return result.wasRememberMe
+        ? Routes.rememberMeScreen
+        : Routes.registerScreen;
   }
 }

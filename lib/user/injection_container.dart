@@ -56,12 +56,7 @@ import 'package:shopping/user/features/authentication/payment_pin/data/repositor
 import 'package:shopping/user/features/authentication/payment_pin/domain/repository_abstraction/set_pin_repo_abstraction.dart';
 import 'package:shopping/user/features/authentication/payment_pin/domain/use_cases/set_pin_use_case.dart';
 import 'package:shopping/user/features/authentication/payment_pin/presentation/controller/payment_pin_cubit.dart';
-import 'package:shopping/user/features/authentication/remind_me/controller/remind_me_cubit.dart';
-import 'package:shopping/user/features/authentication/remind_me/domain/use_cases/activate_saved_account_use_case.dart';
-import 'package:shopping/user/features/authentication/remind_me/domain/use_cases/clear_invalid_session_use_case.dart';
-import 'package:shopping/user/features/authentication/remind_me/domain/use_cases/load_remembered_account_use_case.dart';
-import 'package:shopping/user/features/authentication/remind_me/domain/use_cases/prepare_for_another_account_use_case.dart';
-import 'package:shopping/user/features/authentication/remind_me/domain/use_cases/remove_saved_account_use_case.dart';
+import 'package:shopping/user/features/authentication/remember_me/feature.dart';
 import 'package:shopping/user/features/authentication/reset_password/controller/reset_password_cubit.dart';
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_cubit.dart';
 import 'package:shopping/user/features/brands/data/data_source/brands_remote_data_source_abstraction.dart';
@@ -107,7 +102,6 @@ import 'core/features/user_data/data/data_source/get_user_data_remote_data_sourc
 import 'core/features/user_data/data/data_source/get_user_data_remote_data_source_implementation.dart';
 import 'features/authentication/check_email_and_send_verification/domain/domain.dart';
 import 'features/authentication/check_email_and_send_verification/feature_dependency_injection.dart';
-import 'core/features/user_data/domain/repository_abstraction/get_user_data_repository_abstraction.dart';
 import 'core/text_form_fields/conditional_email_form_field/controller/conditional_email_form_field_cubit.dart';
 import 'core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
 import 'core/features/user_data/domain/use_cases/get_user_profile_use_case.dart';
@@ -377,49 +371,8 @@ Future<void> init() async {
     () => SetPinRemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
   );
 
-  // 5- remind me
-
-  sl.registerLazySingleton<LoadRememberedAccountUseCase>(
-    () => LoadRememberedAccountUseCase(
-      sessionManagementRepositoryAbstraction:
-          sl<SessionManagementRepositoryAbstraction>(),
-      getUserDataRepositoryAbstraction: sl<GetUserDataRepositoryAbstraction>(),
-    ),
-  );
-  sl.registerLazySingleton<ActivateSavedAccountUseCase>(
-    () => ActivateSavedAccountUseCase(
-      sessionManagementRepositoryAbstraction:
-          sl<SessionManagementRepositoryAbstraction>(),
-    ),
-  );
-  sl.registerLazySingleton<PrepareForAnotherAccountUseCase>(
-    () => PrepareForAnotherAccountUseCase(
-      sessionManagementRepositoryAbstraction:
-          sl<SessionManagementRepositoryAbstraction>(),
-    ),
-  );
-  sl.registerLazySingleton<RemoveSavedAccountUseCase>(
-    () => RemoveSavedAccountUseCase(
-      sessionManagementRepositoryAbstraction:
-          sl<SessionManagementRepositoryAbstraction>(),
-    ),
-  );
-  sl.registerLazySingleton<ClearInvalidSessionUseCase>(
-    () => ClearInvalidSessionUseCase(
-      sessionManagementRepositoryAbstraction:
-          sl<SessionManagementRepositoryAbstraction>(),
-    ),
-  );
-
-  sl.registerFactory<RemindMeCubit>(
-    () => RemindMeCubit(
-      loadRememberedAccountUseCase: sl<LoadRememberedAccountUseCase>(),
-      activateSavedAccountUseCase: sl<ActivateSavedAccountUseCase>(),
-      prepareForAnotherAccountUseCase: sl<PrepareForAnotherAccountUseCase>(),
-      removeSavedAccountUseCase: sl<RemoveSavedAccountUseCase>(),
-      clearInvalidSessionUseCase: sl<ClearInvalidSessionUseCase>(),
-    ),
-  );
+  // 5- Remember Me
+  registerRememberMeFeatureDependencies(serviceLocator: sl);
 
   // 6- reset password
 

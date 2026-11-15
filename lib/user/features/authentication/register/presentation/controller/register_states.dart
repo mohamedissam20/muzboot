@@ -4,36 +4,36 @@ import 'package:shopping/user/core/features/user_data/domain/entities/user_data_
 class RegisterStates extends Equatable {
   final bool startLoading;
   final int selectedIndex;
-  final bool remindMe;
+  final bool rememberMe;
 
   const RegisterStates({
     required this.startLoading,
     required this.selectedIndex,
-    required this.remindMe,
+    required this.rememberMe,
   });
 
   factory RegisterStates.initial() {
     return RegisterStates(
       startLoading: false,
       selectedIndex: 0,
-      remindMe: false,
+      rememberMe: false,
     );
   }
 
   RegisterStates copyWith({
     bool? startLoading,
     int? selectedIndex,
-    bool? remindMe,
+    bool? rememberMe,
   }) {
     return RegisterStates(
       startLoading: startLoading ?? this.startLoading,
       selectedIndex: selectedIndex ?? this.selectedIndex,
-      remindMe: remindMe ?? this.remindMe,
+      rememberMe: rememberMe ?? this.rememberMe,
     );
   }
 
   @override
-  List<Object?> get props => [startLoading, selectedIndex, remindMe];
+  List<Object?> get props => [startLoading, selectedIndex, rememberMe];
 }
 
 class NavigateToHomeScreen extends RegisterStates {
@@ -45,7 +45,7 @@ class NavigateToHomeScreen extends RegisterStates {
   }) : super(
          startLoading: previousState.startLoading,
          selectedIndex: previousState.selectedIndex,
-         remindMe: previousState.remindMe,
+         rememberMe: previousState.rememberMe,
        );
 
   @override
