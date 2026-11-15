@@ -19,9 +19,6 @@ class AppConstants {
   static String? accessToken;
   static String? refreshToken;
 
-  static List<String> verifiedPhones = [];
-  static List<String> verifiedEmails = [];
-
   static Map<String, int> verifiedEmailTimes = {};
   static Map<String, int> verifiedPhoneTimes = {};
 

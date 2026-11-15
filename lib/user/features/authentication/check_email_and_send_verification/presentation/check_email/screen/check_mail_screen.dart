@@ -35,7 +35,11 @@ class CheckMailScreen extends StatelessWidget {
     return BlocListener<CheckMailCubit, CheckMailStates>(
       listener: (BuildContext listenerContext, CheckMailStates state) {
         if (state is SuccessfulState) {
-          AppConstants.verifiedEmails.add(emailParametersModel.email);
+          AppConstants.appCubit.emit(
+            AppConstants.appCubit.state.copyWith(
+              verifiedEmails: List<String>.from(AppConstants.appCubit.state.verifiedEmails)..add(emailParametersModel.email),
+            ),
+          );
           if (emailParametersModel.isComingFromForgetPasswordScreen) {
             navigationContext.go(
               Routes.resetPasswordScreen,
