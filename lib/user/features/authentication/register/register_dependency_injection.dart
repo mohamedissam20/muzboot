@@ -13,10 +13,11 @@ import 'package:shopping/user/features/authentication/register/presentation/cont
 void registerRegisterFeatureDependencies({required GetIt serviceLocator}) {
   serviceLocator.registerLazySingleton<LoginUseCase>(
     () => LoginUseCase(
-      repositoryAbstraction: serviceLocator<RegisterRepositoryAbstraction>(),
+      registerRepositoryAbstraction:
+          serviceLocator<RegisterRepositoryAbstraction>(),
       getUserDataRepositoryAbstraction:
           serviceLocator<GetUserDataRepositoryAbstraction>(),
-      sessionRepositoryAbstraction:
+      sessionManagementRepositoryAbstraction:
           serviceLocator<SessionManagementRepositoryAbstraction>(),
     ),
   );

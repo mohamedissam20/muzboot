@@ -39,24 +39,17 @@ class FakeSplashLocalDataSource implements LocalDataSourceAbstraction {
 class FakeSessionManagementRepository
     implements SessionManagementRepositoryAbstraction {
   Future<Either<Failure, SessionStatusEntity>> Function()? sessionStatusCall;
-  Future<Either<Failure, bool>> Function()? rememberMeCall;
   int sessionStatusCalls = 0;
-  int rememberMeCalls = 0;
 
   @override
   Future<Either<Failure, SessionStatusEntity>> getSessionStatus() {
     sessionStatusCalls++;
     return sessionStatusCall?.call() ??
         Future<Either<Failure, SessionStatusEntity>>.value(
-          const Right(SessionStatusEntity(isLoggedIn: false)),
+          const Right(
+            SessionStatusEntity(isLoggedIn: false, hasRememberedAccount: false),
+          ),
         );
-  }
-
-  @override
-  Future<Either<Failure, bool>> getWasRememberMe() {
-    rememberMeCalls++;
-    return rememberMeCall?.call() ??
-        Future<Either<Failure, bool>>.value(const Right(false));
   }
 
   @override

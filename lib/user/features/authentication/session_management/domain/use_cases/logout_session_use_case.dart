@@ -4,11 +4,12 @@ import 'package:shopping/user/features/authentication/session_management/domain/
 import 'package:shopping/user/features/authentication/session_management/domain/repository_abstraction/session_management_repository_abstraction.dart';
 
 class LogoutSessionUseCase {
-  final SessionManagementRepositoryAbstraction repositoryAbstraction;
+  final SessionManagementRepositoryAbstraction
+  sessionManagementRepositoryAbstraction;
 
-  LogoutSessionUseCase({required this.repositoryAbstraction});
+  LogoutSessionUseCase({required this.sessionManagementRepositoryAbstraction});
 
   Future<Either<Failure, SessionLogoutResultEntity>> call() {
-    return repositoryAbstraction.logout();
+    return sessionManagementRepositoryAbstraction.logout();
   }
 }

@@ -29,7 +29,8 @@ void registerSplashFeatureDependencies({required GetIt serviceLocator}) {
 
   serviceLocator.registerLazySingleton<GetSplashResolutionUseCase>(
     () => GetSplashResolutionUseCase(
-      repositoryAbstraction: serviceLocator<SplashRepositoryAbstraction>(),
+      splashRepositoryAbstraction:
+          serviceLocator<SplashRepositoryAbstraction>(),
       sessionManagementRepositoryAbstraction:
           serviceLocator<SessionManagementRepositoryAbstraction>(),
     ),

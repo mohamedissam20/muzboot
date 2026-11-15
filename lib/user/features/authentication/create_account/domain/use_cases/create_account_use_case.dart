@@ -11,12 +11,13 @@ import 'package:shopping/user/features/authentication/create_account/domain/repo
 import '../entities/create_account_result_entity.dart';
 
 class CreateAccountUseCase {
-  final CreateAccountRepositoryAbstraction repositoryAbstraction;
-  final SessionManagementRepositoryAbstraction sessionRepositoryAbstraction;
+  final CreateAccountRepositoryAbstraction createAccountRepositoryAbstraction;
+  final SessionManagementRepositoryAbstraction
+  sessionManagementRepositoryAbstraction;
 
   CreateAccountUseCase({
-    required this.repositoryAbstraction,
-    required this.sessionRepositoryAbstraction,
+    required this.createAccountRepositoryAbstraction,
+    required this.sessionManagementRepositoryAbstraction,
   });
 
   Future<Either<Failure, CreateAccountResultEntity>> call({
@@ -26,12 +27,13 @@ class CreateAccountUseCase {
     required CancelToken cancelToken,
   }) async {
     final Either<Failure, CreateAccountResultEntity> createAccountResult;
-    createAccountResult = await repositoryAbstraction.createAccount(
-      user: user,
-      password: password,
-      image: image,
-      cancelToken: cancelToken,
-    );
+    createAccountResult = await createAccountRepositoryAbstraction
+        .createAccount(
+          user: user,
+          password: password,
+          image: image,
+          cancelToken: cancelToken,
+        );
     if (cancelToken.isCancelled) {
       return Left(cancelledAccountCreationFailure());
     }
@@ -45,7 +47,7 @@ class CreateAccountUseCase {
     final CreateAccountResultEntity createdAccount = createAccountResult
         .getOrElse(() => throw StateError('Expected created account data'));
     final Either<Failure, Unit> sessionResult;
-    sessionResult = await sessionRepositoryAbstraction.persistSession(
+    sessionResult = await sessionManagementRepositoryAbstraction.persistSession(
       rememberMe: false,
       refreshToken: createdAccount.refreshToken,
       accessToken: createdAccount.accessToken,

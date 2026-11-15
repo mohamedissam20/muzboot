@@ -1,17 +1,11 @@
 import 'package:dartz/dartz.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/services/local/cache_helper.dart';
 import 'package:shopping/user/core/services/local/secure_storage_helper.dart';
 import 'package:shopping/user/features/authentication/session_management/data/data_source/local/local_data_source_abstraction.dart';
 
 class LocalDataSourceImplementation implements LocalDataSourceAbstraction {
   final SecureStorageHelper secureStorageHelper;
-  final CacheHelper cacheHelper;
-
-  LocalDataSourceImplementation({
-    required this.secureStorageHelper,
-    required this.cacheHelper,
-  });
+  LocalDataSourceImplementation({required this.secureStorageHelper});
 
   @override
   Future<Either<Failure, String>> getRememberedRefreshToken() {
@@ -59,30 +53,5 @@ class LocalDataSourceImplementation implements LocalDataSourceAbstraction {
     return secureStorageHelper.removeData(
       key: secureStorageHelper.refreshTokenEndPoint,
     );
-  }
-
-  @override
-  Either<Failure, dynamic> getWasRememberMe() {
-    return cacheHelper.getData(key: cacheHelper.wasRememberMe);
-  }
-
-  @override
-  Either<Failure, dynamic> getSessionLoggedIn() {
-    return cacheHelper.getData(key: cacheHelper.isLoggedIn);
-  }
-
-  @override
-  Future<Either<Failure, Unit>> setWasRememberMe({
-    required bool wasRememberMe,
-  }) {
-    return cacheHelper.saveData(
-      key: cacheHelper.wasRememberMe,
-      value: wasRememberMe,
-    );
-  }
-
-  @override
-  Future<Either<Failure, Unit>> setSessionLoggedIn({required bool isLoggedIn}) {
-    return cacheHelper.saveData(key: cacheHelper.isLoggedIn, value: isLoggedIn);
   }
 }

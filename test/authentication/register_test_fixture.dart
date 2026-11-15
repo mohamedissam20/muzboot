@@ -69,9 +69,9 @@ class RegisterTestFixture {
   ) {
     return RegisterCubit(
       loginUseCase: LoginUseCase(
-        repositoryAbstraction: repository,
+        registerRepositoryAbstraction: repository,
         getUserDataRepositoryAbstraction: userRepository,
-        sessionRepositoryAbstraction: repository,
+        sessionManagementRepositoryAbstraction: repository,
       ),
       emailFormFieldCubit: EmailFormFieldCubit(),
       passwordFormFieldCubit: PasswordFormFieldCubit(),
@@ -146,33 +146,26 @@ class FakeRegisterRepository
   }
 
   @override
-  Future<Either<Failure, SessionRefreshResultEntity>> refreshSession({
-    required String refreshToken,
-    required CancelToken cancelToken,
-    required RefreshTokenStorageLocation storageLocation,
-  }) async => const Left(UnknownFailure());
-
   @override
   Future<Either<Failure, SessionRefreshResultEntity>> refreshCurrentSession({
     required CancelToken cancelToken,
   }) async => const Left(UnknownFailure());
 
   @override
-  Future<Either<Failure, String>> getRememberedRefreshToken() async =>
-      const Left(UnknownFailure());
+  Future<Either<Failure, SessionRefreshResultEntity>> refreshRememberedSession({
+    required CancelToken cancelToken,
+  }) async => const Left(UnknownFailure());
 
   @override
   Future<Either<Failure, SessionStatusEntity>> getSessionStatus() async =>
-      const Right(SessionStatusEntity(isLoggedIn: false));
-
-  @override
-  Future<Either<Failure, bool>> getWasRememberMe() async => const Right(false);
+      const Right(
+        SessionStatusEntity(isLoggedIn: false, hasRememberedAccount: false),
+      );
 
   @override
   Future<Either<Failure, Unit>> activateSavedAccount() async =>
       const Right(unit);
 
-  @override
   @override
   Future<RemoveSavedAccountResultEntity> removeSavedAccount() async =>
       const RemoveSavedAccountResultEntity(savedAccountRemoved: false);
@@ -184,11 +177,6 @@ class FakeRegisterRepository
   @override
   Future<Either<Failure, SessionLogoutResultEntity>> logout() async =>
       const Right(SessionLogoutResultEntity(wasRememberMe: false));
-
-  @override
-  Future<Either<Failure, String>> refreshAccessTokenForNetworkRetry({
-    required CancelToken cancelToken,
-  }) async => const Left(UnknownFailure());
 }
 
 class FakeGetUserDataRepository implements GetUserDataRepositoryAbstraction {

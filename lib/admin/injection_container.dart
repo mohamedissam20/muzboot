@@ -1,4 +1,6 @@
+import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -391,12 +393,24 @@ Future<void> init() async {
         dio: dio,
         onSessionExpired: () {},
         clearSessionFunction: () async {
-          await sl<SessionManagementRepositoryAbstraction>()
-              .clearInvalidSession();
+          await sl<ClearInvalidSessionUseCase>().call();
         },
-        refreshSessionFunction: ({required CancelToken cancelToken}) =>
-            sl<SessionManagementRepositoryAbstraction>()
-                .refreshAccessTokenForNetworkRetry(cancelToken: cancelToken),
+        refreshSessionFunction: ({required CancelToken cancelToken}) async {
+          final Either<Failure, SessionRefreshResultEntity> result =
+              await sl<SessionManagementRepositoryAbstraction>()
+                  .refreshCurrentSession(cancelToken: cancelToken);
+          if (result.isLeft()) {
+            return Left(
+              result.swap().getOrElse(
+                () => throw StateError('Expected a session-refresh failure'),
+              ),
+            );
+          }
+          final SessionRefreshResultEntity refreshedSession = result.getOrElse(
+            () => throw StateError('Expected refreshed session data'),
+          );
+          return Right(refreshedSession.accessToken);
+        },
       ),
     );
     return dio;

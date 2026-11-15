@@ -384,8 +384,8 @@ Harness createHarness({
   final FakeRegisterRepository sessionRepository = FakeRegisterRepository();
   final CreateAccountCubit cubit = CreateAccountCubit(
     createAccountUseCase: CreateAccountUseCase(
-      repositoryAbstraction: repository,
-      sessionRepositoryAbstraction: sessionRepository,
+      createAccountRepositoryAbstraction: repository,
+      sessionManagementRepositoryAbstraction: sessionRepository,
     ),
     firstNameCubit: firstNameCubit,
     lastNameCubit: lastNameCubit,

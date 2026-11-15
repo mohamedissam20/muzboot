@@ -7,6 +7,9 @@ import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
 import 'package:shopping/user/features/authentication/remember_me/domain/domain.dart';
 import 'package:shopping/user/features/authentication/remember_me/presentation/controller/remember_me_states.dart';
+import 'package:shopping/user/features/authentication/session_management/domain/use_cases/activate_saved_account_use_case.dart';
+import 'package:shopping/user/features/authentication/session_management/domain/use_cases/clear_invalid_session_use_case.dart';
+import 'package:shopping/user/features/authentication/session_management/domain/use_cases/remove_saved_account_use_case.dart';
 
 import '../remember_me_cubit.dart';
 
@@ -20,18 +23,10 @@ class RememberMeHandler {
   CancelToken? refreshTokenCancelToken;
   int loadRequestId = 0;
 
-  RememberMeHandler(
-    this.cubit, {
-    required this.loadRememberedAccountUseCase,
-    required this.activateSavedAccountUseCase,
-    required this.removeSavedAccountUseCase,
-    required this.clearInvalidSessionUseCase,
-  });
+  RememberMeHandler(this.cubit, {required this.loadRememberedAccountUseCase, required this.activateSavedAccountUseCase, required this.removeSavedAccountUseCase, required this.clearInvalidSessionUseCase});
 
   Future<void> getUserData({required UserDataEntity? userData}) async {
-    if (cubit.isClosed ||
-        cubit.state.startLoading ||
-        cubit.state.isSessionActionRunning) {
+    if (cubit.isClosed || cubit.state.startLoading || cubit.state.isSessionActionRunning) {
       return;
     }
 
@@ -50,9 +45,7 @@ class RememberMeHandler {
 
     final Either<Failure, UserDataEntity> userDataResult;
     try {
-      userDataResult = await loadRememberedAccountUseCase.call(
-        cancelToken: refreshTokenCancelToken!,
-      );
+      userDataResult = await loadRememberedAccountUseCase.call(cancelToken: refreshTokenCancelToken!);
     } finally {
       if (currentLoadRequestId == loadRequestId) {
         refreshTokenCancelToken?.cancel();
@@ -62,13 +55,8 @@ class RememberMeHandler {
     if (cubit.isClosed || currentLoadRequestId != loadRequestId) return;
 
     if (userDataResult.isLeft()) {
-      final Failure failure = userDataResult.swap().getOrElse(
-        () => throw StateError('Expected remembered-account failure'),
-      );
-      bool shouldGoToLogin =
-          failure is CacheKeyNotFoundFailure ||
-          failure is AuthFailure ||
-          failure is NotFoundFailure;
+      final Failure failure = userDataResult.swap().getOrElse(() => throw StateError('Expected remembered-account failure'));
+      bool shouldGoToLogin = failure is CacheKeyNotFoundFailure || failure is AuthFailure || failure is NotFoundFailure;
       if (shouldGoToLogin) {
         shouldGoToLogin = await clearInvalidSession();
         if (cubit.isClosed || currentLoadRequestId != loadRequestId) return;
@@ -77,28 +65,16 @@ class RememberMeHandler {
       return;
     }
 
-    updateUserData(
-      userDataResult.getOrElse(
-        () => throw StateError('Expected remembered-account data'),
-      ),
-    );
+    updateUserData(userDataResult.getOrElse(() => throw StateError('Expected remembered-account data')));
   }
 
   void updateUserData(UserDataEntity userData) {
-    cubit.emit(
-      cubit.state.copyWith(startLoading: false, userDataEntity: userData),
-    );
+    cubit.emit(cubit.state.copyWith(startLoading: false, userDataEntity: userData));
   }
 
   Future<Either<Failure, Unit>> activateSavedAccount() async {
     if (cubit.state.userDataEntity == null) {
-      return Left(
-        CancelledRequestFailure(
-          message: 'The saved account has not finished loading',
-          rawError: StateError('Saved-account data is not available'),
-          stackTrace: StackTrace.current,
-        ),
-      );
+      return Left(CancelledRequestFailure(message: 'The saved account has not finished loading', rawError: StateError('Saved-account data is not available'), stackTrace: StackTrace.current));
     }
     if (!beginSessionAction()) {
       return Left(sessionActionInProgressFailure());
@@ -112,10 +88,7 @@ class RememberMeHandler {
 
   Future<RemoveSavedAccountResultEntity> removeSavedAccount() async {
     if (!beginSessionAction()) {
-      return RemoveSavedAccountResultEntity(
-        savedAccountRemoved: false,
-        savedAccountRemovalFailure: sessionActionInProgressFailure(),
-      );
+      return RemoveSavedAccountResultEntity(savedAccountRemoved: false, savedAccountRemovalFailure: sessionActionInProgressFailure());
     }
     try {
       return await removeSavedAccountUseCase.call();
@@ -125,9 +98,7 @@ class RememberMeHandler {
   }
 
   bool beginSessionAction() {
-    if (cubit.isClosed ||
-        cubit.state.startLoading ||
-        cubit.state.isSessionActionRunning) {
+    if (cubit.isClosed || cubit.state.startLoading || cubit.state.isSessionActionRunning) {
       return false;
     }
     cubit.emit(cubit.state.copyWith(isSessionActionRunning: true));
@@ -140,22 +111,12 @@ class RememberMeHandler {
   }
 
   CancelledRequestFailure sessionActionInProgressFailure() {
-    return CancelledRequestFailure(
-      message: 'Another account workflow is already in progress',
-      rawError: StateError('An account workflow is already in progress'),
-      stackTrace: StackTrace.current,
-    );
+    return CancelledRequestFailure(message: 'Another account workflow is already in progress', rawError: StateError('An account workflow is already in progress'), stackTrace: StackTrace.current);
   }
 
   void emitFailure(Failure failure, {required bool shouldGoToLogin}) {
     if (cubit.isClosed) return;
-    cubit.emit(
-      RememberMeFailureState(
-        failure: failure,
-        shouldGoToLogin: shouldGoToLogin,
-        userDataEntity: cubit.state.userDataEntity,
-      ),
-    );
+    cubit.emit(RememberMeFailureState(failure: failure, shouldGoToLogin: shouldGoToLogin, userDataEntity: cubit.state.userDataEntity));
   }
 
   void dispose() {
@@ -165,14 +126,9 @@ class RememberMeHandler {
   }
 
   Future<bool> clearInvalidSession() async {
-    final InvalidSessionCleanupResultEntity result =
-        await clearInvalidSessionUseCase.call();
+    final InvalidSessionCleanupResultEntity result = await clearInvalidSessionUseCase.call();
     if (result.cleanupFailure != null) {
-      showToast(
-        text:
-            'Could not fully reset the active session: ${result.cleanupFailure!.message}',
-        state: ToastStates.warning,
-      );
+      showToast(text: 'Could not fully reset the active session: ${result.cleanupFailure!.message}', state: ToastStates.warning);
     }
     return result.shouldGoToLogin;
   }

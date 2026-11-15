@@ -3,16 +3,19 @@ import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/features/authentication/session_management/domain/repository_abstraction/session_management_repository_abstraction.dart';
 
 class PersistAuthenticatedSessionUseCase {
-  final SessionManagementRepositoryAbstraction repositoryAbstraction;
+  final SessionManagementRepositoryAbstraction
+  sessionManagementRepositoryAbstraction;
 
-  PersistAuthenticatedSessionUseCase({required this.repositoryAbstraction});
+  PersistAuthenticatedSessionUseCase({
+    required this.sessionManagementRepositoryAbstraction,
+  });
 
   Future<Either<Failure, Unit>> call({
     required bool rememberMe,
     required String refreshToken,
     required String accessToken,
   }) {
-    return repositoryAbstraction.persistSession(
+    return sessionManagementRepositoryAbstraction.persistSession(
       rememberMe: rememberMe,
       refreshToken: refreshToken,
       accessToken: accessToken,

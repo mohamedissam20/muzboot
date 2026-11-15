@@ -9,14 +9,15 @@ import 'package:shopping/user/features/authentication/register/domain/repository
 import 'package:shopping/user/features/authentication/register/domain/repository_abstraction/session_repository_abstraction.dart';
 
 class LoginUseCase {
-  final RegisterRepositoryAbstraction repositoryAbstraction;
+  final RegisterRepositoryAbstraction registerRepositoryAbstraction;
   final GetUserDataRepositoryAbstraction getUserDataRepositoryAbstraction;
-  final SessionManagementRepositoryAbstraction sessionRepositoryAbstraction;
+  final SessionManagementRepositoryAbstraction
+  sessionManagementRepositoryAbstraction;
 
   LoginUseCase({
-    required this.repositoryAbstraction,
+    required this.registerRepositoryAbstraction,
     required this.getUserDataRepositoryAbstraction,
-    required this.sessionRepositoryAbstraction,
+    required this.sessionManagementRepositoryAbstraction,
   });
 
   Future<Either<Failure, UserDataEntity>> call({
@@ -26,7 +27,7 @@ class LoginUseCase {
     required CancelToken cancelToken,
   }) async {
     final Either<Failure, LoginOrSignUpResultEntity> loginResult;
-    loginResult = await repositoryAbstraction.loginWithEmailAndPassword(
+    loginResult = await registerRepositoryAbstraction.loginWithEmailAndPassword(
       email: email,
       password: password,
       cancelToken: cancelToken,
@@ -60,7 +61,7 @@ class LoginUseCase {
       () => throw StateError('Expected account data'),
     );
     final Either<Failure, Unit> sessionResult;
-    sessionResult = await sessionRepositoryAbstraction.persistSession(
+    sessionResult = await sessionManagementRepositoryAbstraction.persistSession(
       rememberMe: rememberMe,
       refreshToken: authenticatedUser.refreshToken,
       accessToken: authenticatedUser.accessToken,

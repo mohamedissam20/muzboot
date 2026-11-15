@@ -29,7 +29,7 @@ The password is sent over HTTPS to Firebase Auth, which owns password verificati
 
 ## Repository boundary
 
-The feature has one `RegisterRepositoryAbstraction`, one `RegisterRepositoryImplementation`, and one owned use case: `LoginUseCase`. `LoginUseCase` coordinates three steps in order: Firebase sign-in through Register's repository, profile/favorites loading through Core's repository contract, and session persistence through `SessionManagementRepositoryAbstraction`. It returns one `UserDataEntity` only after all three succeed. Session persistence implementation and DI registration stay in `authentication/session_management`. `RegisterRepositoryImplementation` stays a Firebase adapter and does not depend on another repository or use case.
+The feature has one `RegisterRepositoryAbstraction`, one `RegisterRepositoryImplementation`, and one owned use case: `LoginUseCase`. `LoginUseCase` coordinates three steps in order: Firebase sign-in through Register's repository, profile/favorites loading through Core's repository contract, and session persistence through `SessionManagementRepositoryAbstraction`. It returns one `UserDataEntity` only after all three succeed. Session persistence implementation and DI registration stay in the Session Management package. `RegisterRepositoryImplementation` stays a Firebase adapter and does not depend on another repository or use case.
 
 ## Data-source layout
 

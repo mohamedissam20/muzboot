@@ -17,6 +17,9 @@ import 'package:shopping/user/core/services/local/secure_storage_helper.dart';
 import 'package:shopping/user/features/authentication/session_management/data/data_source/local/local_data_source_implementation.dart';
 import 'package:shopping/user/features/authentication/session_management/data/data_source/remote/remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/authentication/session_management/data/repository_implementation/session_management_repository_implementation.dart';
+import 'package:shopping/user/features/authentication/session_management/domain/use_cases/activate_saved_account_use_case.dart';
+import 'package:shopping/user/features/authentication/session_management/domain/use_cases/clear_invalid_session_use_case.dart';
+import 'package:shopping/user/features/authentication/session_management/domain/use_cases/remove_saved_account_use_case.dart';
 import 'package:shopping/user/features/authentication/remember_me/feature.dart';
 
 void main() {
@@ -29,12 +32,10 @@ void main() {
     required CacheHelper cacheHelper,
   }) {
     final LocalDataSourceImplementation localDataSource =
-        LocalDataSourceImplementation(
-          secureStorageHelper: secureStorageHelper,
-          cacheHelper: cacheHelper,
-        );
+        LocalDataSourceImplementation(secureStorageHelper: secureStorageHelper);
     final SessionManagementRepositoryImplementation repository =
         SessionManagementRepositoryImplementation(
+          cacheHelper: cacheHelper,
           localDataSourceAbstraction: localDataSource,
           remoteDataSourceAbstraction: FakeRefreshRepository(
             const Left(UnknownFailure()),
@@ -404,9 +405,9 @@ RememberMeCubit createCubit({
 }) {
   final SessionManagementRepositoryAbstraction sessionRepository =
       SessionManagementRepositoryImplementation(
+        cacheHelper: cache,
         localDataSourceAbstraction: LocalDataSourceImplementation(
           secureStorageHelper: secureStorage,
-          cacheHelper: cache,
         ),
         remoteDataSourceAbstraction: FakeRefreshRepository(refreshResult),
       );

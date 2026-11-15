@@ -22,6 +22,8 @@ Prefer strict feature-based Very Very Clean Architecture:
 
 Reuse existing project infrastructure before introducing new abstractions. Do not put business logic in UI.
 
+When a use case depends on multiple repository abstractions, name its primary, feature-owned dependency with the feature name (for example, `registerRepositoryAbstraction` typed as `RegisterRepositoryAbstraction`). Name secondary dependencies after their canonical owning features. Do not add a facade or rename a contract just to satisfy this naming rule. If the use case only coordinates shared capabilities and its feature owns no repository abstraction, keep the canonical names of those shared dependencies.
+
 ### Data sources
 Group data-source abstractions and implementations by where they read or write data: remote sources belong in `data/data_source/remote/`, and local sources belong in `data/data_source/local/`. Name the feature-level types `RemoteDataSourceAbstraction` / `RemoteDataSourceImplementation` and `LocalDataSourceAbstraction` / `LocalDataSourceImplementation`, with matching generic filenames. Keep each contract beside its implementation, and put related operations for that source category together as methods on that source. Add more folders within `remote/` or `local/` only when the feature benefits from them.
 

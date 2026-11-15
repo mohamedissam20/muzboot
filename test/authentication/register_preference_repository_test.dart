@@ -1,7 +1,9 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/cache_failures/cache_failures.dart';
+import 'package:shopping/user/core/services/local/cache_helper.dart';
 import 'package:shopping/user/features/authentication/session_management/data/data_source/local/local_data_source_abstraction.dart';
 import 'package:shopping/user/features/authentication/session_management/data/data_source/remote/remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/authentication/session_management/data/repository_implementation/session_management_repository_implementation.dart';
@@ -11,8 +13,11 @@ void main() {
   test('persists a remembered session sequentially', () async {
     final RecordingSessionLocalDataSource localDataSource =
         RecordingSessionLocalDataSource();
+    final RecordingSessionCacheHelper cacheHelper =
+        await RecordingSessionCacheHelper.create();
     final SessionManagementRepositoryImplementation repository =
         SessionManagementRepositoryImplementation(
+          cacheHelper: cacheHelper,
           localDataSourceAbstraction: localDataSource,
           remoteDataSourceAbstraction: UnusedRemoteDataSource(),
         );
@@ -27,20 +32,22 @@ void main() {
     expect(localDataSource.calls, [
       'saveActiveRefreshToken',
       'saveRememberedRefreshToken',
-      'setWasRememberMe:true',
-      'setSessionLoggedIn:true',
     ]);
+    expect(cacheHelper.calls, ['wasRememberMe:true', 'isLoggedIn:true']);
     expect(localDataSource.savedRefreshToken, 'test-refresh-token');
     expect(localDataSource.activeRefreshToken, 'test-refresh-token');
-    expect(localDataSource.savedWasRememberMe, isTrue);
-    expect(localDataSource.savedIsLoggedIn, isTrue);
+    expect(cacheHelper.values['wasRememberMe'], isTrue);
+    expect(cacheHelper.values['isLoggedIn'], isTrue);
   });
 
   test('stores only the active token when Remember Me is disabled', () async {
     final RecordingSessionLocalDataSource localDataSource =
         RecordingSessionLocalDataSource();
+    final RecordingSessionCacheHelper cacheHelper =
+        await RecordingSessionCacheHelper.create();
     final SessionManagementRepositoryImplementation repository =
         SessionManagementRepositoryImplementation(
+          cacheHelper: cacheHelper,
           localDataSourceAbstraction: localDataSource,
           remoteDataSourceAbstraction: UnusedRemoteDataSource(),
         );
@@ -52,15 +59,12 @@ void main() {
     );
 
     expect(result.isRight(), isTrue);
-    expect(localDataSource.calls, [
-      'saveActiveRefreshToken',
-      'setWasRememberMe:false',
-      'setSessionLoggedIn:true',
-    ]);
+    expect(localDataSource.calls, ['saveActiveRefreshToken']);
+    expect(cacheHelper.calls, ['wasRememberMe:false', 'isLoggedIn:true']);
     expect(localDataSource.savedRefreshToken, isNull);
     expect(localDataSource.activeRefreshToken, 'test-refresh-token');
-    expect(localDataSource.savedWasRememberMe, isFalse);
-    expect(localDataSource.savedIsLoggedIn, isTrue);
+    expect(cacheHelper.values['wasRememberMe'], isFalse);
+    expect(cacheHelper.values['isLoggedIn'], isTrue);
   });
 
   test(
@@ -72,8 +76,11 @@ void main() {
       final RecordingSessionLocalDataSource localDataSource =
           RecordingSessionLocalDataSource()
             ..refreshTokenFailure = expectedFailure;
+      final RecordingSessionCacheHelper cacheHelper =
+          await RecordingSessionCacheHelper.create();
       final SessionManagementRepositoryImplementation repository =
           SessionManagementRepositoryImplementation(
+            cacheHelper: cacheHelper,
             localDataSourceAbstraction: localDataSource,
             remoteDataSourceAbstraction: UnusedRemoteDataSource(),
           );
@@ -100,8 +107,11 @@ void main() {
     final RecordingSessionLocalDataSource localDataSource =
         RecordingSessionLocalDataSource()
           ..thrownRefreshTokenFailure = expectedFailure;
+    final RecordingSessionCacheHelper cacheHelper =
+        await RecordingSessionCacheHelper.create();
     final SessionManagementRepositoryImplementation repository =
         SessionManagementRepositoryImplementation(
+          cacheHelper: cacheHelper,
           localDataSourceAbstraction: localDataSource,
           remoteDataSourceAbstraction: UnusedRemoteDataSource(),
         );
@@ -127,10 +137,13 @@ void main() {
         message: 'Remember Me storage failed',
       );
       final RecordingSessionLocalDataSource localDataSource =
-          RecordingSessionLocalDataSource()
+          RecordingSessionLocalDataSource();
+      final RecordingSessionCacheHelper cacheHelper =
+          await RecordingSessionCacheHelper.create()
             ..rememberMeFailure = expectedFailure;
       final SessionManagementRepositoryImplementation repository =
           SessionManagementRepositoryImplementation(
+            cacheHelper: cacheHelper,
             localDataSourceAbstraction: localDataSource,
             remoteDataSourceAbstraction: UnusedRemoteDataSource(),
           );
@@ -149,8 +162,8 @@ void main() {
       expect(localDataSource.calls, [
         'saveActiveRefreshToken',
         'saveRememberedRefreshToken',
-        'setWasRememberMe:true',
       ]);
+      expect(cacheHelper.calls, ['wasRememberMe:true']);
     },
   );
 
@@ -159,10 +172,13 @@ void main() {
       message: 'session marker storage failed',
     );
     final RecordingSessionLocalDataSource localDataSource =
-        RecordingSessionLocalDataSource()
+        RecordingSessionLocalDataSource();
+    final RecordingSessionCacheHelper cacheHelper =
+        await RecordingSessionCacheHelper.create()
           ..sessionMarkerFailure = expectedFailure;
     final SessionManagementRepositoryImplementation repository =
         SessionManagementRepositoryImplementation(
+          cacheHelper: cacheHelper,
           localDataSourceAbstraction: localDataSource,
           remoteDataSourceAbstraction: UnusedRemoteDataSource(),
         );
@@ -178,11 +194,8 @@ void main() {
       result.swap().getOrElse(() => throw StateError('expected failure')),
       same(expectedFailure),
     );
-    expect(localDataSource.calls, [
-      'saveActiveRefreshToken',
-      'setWasRememberMe:false',
-      'setSessionLoggedIn:true',
-    ]);
+    expect(localDataSource.calls, ['saveActiveRefreshToken']);
+    expect(cacheHelper.calls, ['wasRememberMe:false', 'isLoggedIn:true']);
   });
 }
 
@@ -190,11 +203,7 @@ class RecordingSessionLocalDataSource implements LocalDataSourceAbstraction {
   final List<String> calls = [];
   String? savedRefreshToken;
   String? activeRefreshToken;
-  bool? savedWasRememberMe;
-  bool? savedIsLoggedIn;
   Failure? refreshTokenFailure;
-  Failure? rememberMeFailure;
-  Failure? sessionMarkerFailure;
   Failure? thrownRefreshTokenFailure;
 
   @override
@@ -209,14 +218,6 @@ class RecordingSessionLocalDataSource implements LocalDataSourceAbstraction {
       ),
     );
   }
-
-  @override
-  Either<Failure, dynamic> getWasRememberMe() =>
-      Right(savedWasRememberMe ?? false);
-
-  @override
-  Either<Failure, dynamic> getSessionLoggedIn() =>
-      Right(savedIsLoggedIn ?? false);
 
   @override
   Future<Either<Failure, Unit>> removeRememberedRefreshToken() async {
@@ -266,26 +267,48 @@ class RecordingSessionLocalDataSource implements LocalDataSourceAbstraction {
     savedRefreshToken = refreshToken;
     return const Right(unit);
   }
+}
+
+class RecordingSessionCacheHelper extends CacheHelper {
+  RecordingSessionCacheHelper({required super.sharedPreferences});
+
+  static Future<RecordingSessionCacheHelper> create() async {
+    SharedPreferences.setMockInitialValues({});
+    final SharedPreferences preferences = await SharedPreferences.getInstance();
+    return RecordingSessionCacheHelper(sharedPreferences: preferences);
+  }
+
+  final List<String> calls = [];
+  final Map<String, dynamic> values = {};
+  Failure? rememberMeFailure;
+  Failure? sessionMarkerFailure;
 
   @override
-  Future<Either<Failure, Unit>> setWasRememberMe({
-    required bool wasRememberMe,
-  }) async {
-    calls.add('setWasRememberMe:$wasRememberMe');
-    final Failure? failure = rememberMeFailure;
-    if (failure != null) return Left(failure);
-    savedWasRememberMe = wasRememberMe;
-    return const Right(unit);
+  Either<Failure, dynamic> getData({required String key}) {
+    final dynamic value = values[key];
+    if (values.containsKey(key)) return Right(value);
+    return Left(
+      CacheKeyNotFoundFailure(
+        key: key,
+        rawError: 'missing',
+        stackTrace: StackTrace.current,
+      ),
+    );
   }
 
   @override
-  Future<Either<Failure, Unit>> setSessionLoggedIn({
-    required bool isLoggedIn,
+  Future<Either<Failure, Unit>> saveData({
+    required String key,
+    required dynamic value,
   }) async {
-    calls.add('setSessionLoggedIn:$isLoggedIn');
-    final Failure? failure = sessionMarkerFailure;
-    if (failure != null) return Left(failure);
-    savedIsLoggedIn = isLoggedIn;
+    calls.add('$key:$value');
+    if (key == wasRememberMe && rememberMeFailure != null) {
+      return Left(rememberMeFailure!);
+    }
+    if (key == isLoggedIn && sessionMarkerFailure != null) {
+      return Left(sessionMarkerFailure!);
+    }
+    values[key] = value;
     return const Right(unit);
   }
 }

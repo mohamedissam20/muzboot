@@ -18,7 +18,7 @@ void main() {
         final FakeSessionManagementRepository sessionRepository =
             FakeSessionManagementRepository();
         final GetSplashResolutionUseCase useCase = GetSplashResolutionUseCase(
-          repositoryAbstraction: splashRepository,
+          splashRepositoryAbstraction: splashRepository,
           sessionManagementRepositoryAbstraction: sessionRepository,
         );
 
@@ -32,7 +32,6 @@ void main() {
           ),
         );
         expect(sessionRepository.sessionStatusCalls, 0);
-        expect(sessionRepository.rememberMeCalls, 0);
       },
     );
 
@@ -46,7 +45,7 @@ void main() {
       final FakeSessionManagementRepository sessionRepository =
           FakeSessionManagementRepository();
       final GetSplashResolutionUseCase useCase = GetSplashResolutionUseCase(
-        repositoryAbstraction: splashRepository,
+        splashRepositoryAbstraction: splashRepository,
         sessionManagementRepositoryAbstraction: sessionRepository,
       );
 
@@ -61,34 +60,34 @@ void main() {
       expect(sessionRepository.sessionStatusCalls, 0);
     });
 
-    test(
-      'routes a saved active session to Home without reading Remember Me',
-      () async {
-        final FakeSplashRepository splashRepository = FakeSplashRepository(
-          result: const Right(true),
-        );
-        final FakeSessionManagementRepository sessionRepository =
-            FakeSessionManagementRepository()
-              ..sessionStatusCall = () async =>
-                  const Right(SessionStatusEntity(isLoggedIn: true));
-        final GetSplashResolutionUseCase useCase = GetSplashResolutionUseCase(
-          repositoryAbstraction: splashRepository,
-          sessionManagementRepositoryAbstraction: sessionRepository,
-        );
+    test('routes a saved active session to Home', () async {
+      final FakeSplashRepository splashRepository = FakeSplashRepository(
+        result: const Right(true),
+      );
+      final FakeSessionManagementRepository sessionRepository =
+          FakeSessionManagementRepository()
+            ..sessionStatusCall = () async => const Right(
+              SessionStatusEntity(
+                isLoggedIn: true,
+                hasRememberedAccount: false,
+              ),
+            );
+      final GetSplashResolutionUseCase useCase = GetSplashResolutionUseCase(
+        splashRepositoryAbstraction: splashRepository,
+        sessionManagementRepositoryAbstraction: sessionRepository,
+      );
 
-        final Either<Failure, SplashResolutionEntity> result = await useCase
-            .call();
+      final Either<Failure, SplashResolutionEntity> result = await useCase
+          .call();
 
-        expect(
-          result,
-          const Right(
-            SplashResolutionEntity(destination: SplashDestination.home),
-          ),
-        );
-        expect(sessionRepository.sessionStatusCalls, 1);
-        expect(sessionRepository.rememberMeCalls, 0);
-      },
-    );
+      expect(
+        result,
+        const Right(
+          SplashResolutionEntity(destination: SplashDestination.home),
+        ),
+      );
+      expect(sessionRepository.sessionStatusCalls, 1);
+    });
 
     test('routes a logged-out user to Remember Me when enabled', () async {
       final FakeSplashRepository splashRepository = FakeSplashRepository(
@@ -96,9 +95,14 @@ void main() {
       );
       final FakeSessionManagementRepository sessionRepository =
           FakeSessionManagementRepository()
-            ..rememberMeCall = () async => const Right(true);
+            ..sessionStatusCall = () async => const Right(
+              SessionStatusEntity(
+                isLoggedIn: false,
+                hasRememberedAccount: true,
+              ),
+            );
       final GetSplashResolutionUseCase useCase = GetSplashResolutionUseCase(
-        repositoryAbstraction: splashRepository,
+        splashRepositoryAbstraction: splashRepository,
         sessionManagementRepositoryAbstraction: sessionRepository,
       );
 
@@ -112,7 +116,6 @@ void main() {
         ),
       );
       expect(sessionRepository.sessionStatusCalls, 1);
-      expect(sessionRepository.rememberMeCalls, 1);
     });
 
     test(
@@ -124,7 +127,7 @@ void main() {
         final FakeSessionManagementRepository sessionRepository =
             FakeSessionManagementRepository();
         final GetSplashResolutionUseCase useCase = GetSplashResolutionUseCase(
-          repositoryAbstraction: splashRepository,
+          splashRepositoryAbstraction: splashRepository,
           sessionManagementRepositoryAbstraction: sessionRepository,
         );
 
@@ -138,7 +141,6 @@ void main() {
           ),
         );
         expect(sessionRepository.sessionStatusCalls, 1);
-        expect(sessionRepository.rememberMeCalls, 1);
       },
     );
 
@@ -153,7 +155,7 @@ void main() {
           FakeSessionManagementRepository()
             ..sessionStatusCall = () async => Left(failure);
       final GetSplashResolutionUseCase useCase = GetSplashResolutionUseCase(
-        repositoryAbstraction: splashRepository,
+        splashRepositoryAbstraction: splashRepository,
         sessionManagementRepositoryAbstraction: sessionRepository,
       );
 
@@ -165,11 +167,10 @@ void main() {
 
       expect(resolution.destination, SplashDestination.register);
       expect(resolution.warning, same(failure));
-      expect(sessionRepository.rememberMeCalls, 0);
     });
 
     test(
-      'routes to Register with warning when Remember Me read fails',
+      'routes to Register with warning when remembered-account status fails',
       () async {
         final UnknownFailure failure = UnknownFailure(
           message: 'Remember Me preference could not be read',
@@ -179,9 +180,9 @@ void main() {
         );
         final FakeSessionManagementRepository sessionRepository =
             FakeSessionManagementRepository()
-              ..rememberMeCall = () async => Left(failure);
+              ..sessionStatusCall = () async => Left(failure);
         final GetSplashResolutionUseCase useCase = GetSplashResolutionUseCase(
-          repositoryAbstraction: splashRepository,
+          splashRepositoryAbstraction: splashRepository,
           sessionManagementRepositoryAbstraction: sessionRepository,
         );
 
@@ -193,7 +194,7 @@ void main() {
 
         expect(resolution.destination, SplashDestination.register);
         expect(resolution.warning, same(failure));
-        expect(sessionRepository.rememberMeCalls, 1);
+        expect(sessionRepository.sessionStatusCalls, 1);
       },
     );
   });

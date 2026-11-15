@@ -732,12 +732,24 @@ Future<void> init() async {
           );
         },
         clearSessionFunction: () async {
-          await sl<SessionManagementRepositoryAbstraction>()
-              .clearInvalidSession();
+          await sl<ClearInvalidSessionUseCase>().call();
         },
-        refreshSessionFunction: ({required CancelToken cancelToken}) =>
-            sl<SessionManagementRepositoryAbstraction>()
-                .refreshAccessTokenForNetworkRetry(cancelToken: cancelToken),
+        refreshSessionFunction: ({required CancelToken cancelToken}) async {
+          final Either<Failure, SessionRefreshResultEntity> result =
+              await sl<SessionManagementRepositoryAbstraction>()
+                  .refreshCurrentSession(cancelToken: cancelToken);
+          if (result.isLeft()) {
+            return Left(
+              result.swap().getOrElse(
+                () => throw StateError('Expected a session-refresh failure'),
+              ),
+            );
+          }
+          final SessionRefreshResultEntity refreshedSession = result.getOrElse(
+            () => throw StateError('Expected refreshed session data'),
+          );
+          return Right(refreshedSession.accessToken);
+        },
       ),
     ]);
     return dio;

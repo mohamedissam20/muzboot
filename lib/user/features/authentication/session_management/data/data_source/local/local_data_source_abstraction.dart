@@ -17,12 +17,4 @@ abstract class LocalDataSourceAbstraction {
   });
 
   Future<Either<Failure, Unit>> removeActiveRefreshToken();
-
-  Either<Failure, dynamic> getWasRememberMe();
-
-  Either<Failure, dynamic> getSessionLoggedIn();
-
-  Future<Either<Failure, Unit>> setWasRememberMe({required bool wasRememberMe});
-
-  Future<Either<Failure, Unit>> setSessionLoggedIn({required bool isLoggedIn});
 }

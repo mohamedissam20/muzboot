@@ -2,7 +2,9 @@
 
 The public entry point is `feature.dart`. Register the feature with
 `registerSplashFeatureDependencies(serviceLocator: getIt)` after the host has
-registered `CacheHelper` and `SessionManagementRepositoryAbstraction`.
+registered `CacheHelper` and Session Management dependencies. Its resolution
+use case composes `SessionManagementRepositoryAbstraction` directly with the
+Splash preference repository.
 
 After dependency registration, the host calls
 `initializeSplashVideoPlayer(serviceLocator: getIt)` and awaits it before

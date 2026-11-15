@@ -40,9 +40,9 @@ void registerCreateAccountFeatureDependencies({
 
   serviceLocator.registerLazySingleton<CreateAccountUseCase>(
     () => CreateAccountUseCase(
-      repositoryAbstraction:
+      createAccountRepositoryAbstraction:
           serviceLocator<CreateAccountRepositoryAbstraction>(),
-      sessionRepositoryAbstraction:
+      sessionManagementRepositoryAbstraction:
           serviceLocator<SessionManagementRepositoryAbstraction>(),
     ),
   );

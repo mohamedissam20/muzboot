@@ -73,7 +73,9 @@ void main() {
       expect(videoPlayerPlatform.playCalls, 0);
 
       sessionCompleter.complete(
-        const Right(SessionStatusEntity(isLoggedIn: true)),
+        const Right(
+          SessionStatusEntity(isLoggedIn: true, hasRememberedAccount: false),
+        ),
       );
       await Future.wait<void>(<Future<void>>[firstRun, duplicateRun]);
 
@@ -132,7 +134,9 @@ void main() {
 
     await cubit.close();
     sessionCompleter.complete(
-      const Right(SessionStatusEntity(isLoggedIn: true)),
+      const Right(
+        SessionStatusEntity(isLoggedIn: true, hasRememberedAccount: false),
+      ),
     );
     await startup;
     await cubit.splashVideoPlayer.dispose();
@@ -268,7 +272,7 @@ SplashCubit createSplashCubit({
 }) {
   final SplashVideoPlayer splashVideoPlayer = SplashVideoPlayer();
   final GetSplashResolutionUseCase useCase = GetSplashResolutionUseCase(
-    repositoryAbstraction:
+    splashRepositoryAbstraction:
         splashRepository ?? FakeSplashRepository(result: onboardingResult),
     sessionManagementRepositoryAbstraction: sessionRepository,
   );

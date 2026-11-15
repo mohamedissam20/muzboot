@@ -5,12 +5,15 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/cache_failures/cache_failures.dart';
+import 'package:shopping/user/core/services/local/cache_helper.dart';
 import 'package:shopping/user/features/authentication/session_management/data/data_source/local/local_data_source_abstraction.dart';
 import 'package:shopping/user/features/authentication/session_management/data/data_source/remote/remote_data_source_implementation.dart';
 import 'package:shopping/user/features/authentication/session_management/data/repository_implementation/session_management_repository_implementation.dart';
 import 'package:shopping/user/features/authentication/session_management/domain/repository_abstraction/session_management_repository_abstraction.dart';
+import 'package:shopping/user/features/authentication/session_management/domain/entities/session_refresh_result_entity.dart';
 import 'package:shopping/user/core/services/local/secure_storage_helper.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/expired_token_interceptor.dart';
@@ -25,7 +28,7 @@ void main() {
   late List<RequestOptions> requests;
   late int logoutCalls;
 
-  setUp(() {
+  setUp(() async {
     AppConstants.accessToken = 'expired-access-token';
     AppConstants.refreshToken = 'refresh-token';
     storage = _MemorySecureStorageHelper()..token = 'refresh-token';
@@ -37,7 +40,10 @@ void main() {
     });
     dio = Dio()..httpClientAdapter = adapter;
     localDataSource = _MemorySessionLocalDataSource(storage);
+    SharedPreferences.setMockInitialValues({});
+    final SharedPreferences preferences = await SharedPreferences.getInstance();
     sessionRepository = SessionManagementRepositoryImplementation(
+      cacheHelper: CacheHelper(sharedPreferences: preferences),
       localDataSourceAbstraction: localDataSource,
       remoteDataSourceAbstraction: RemoteDataSourceImplementation(
         dioHelper: DioHelper(dio: dio),
@@ -50,10 +56,23 @@ void main() {
         clearSessionFunction: () async {
           await sessionRepository.clearInvalidSession();
         },
-        refreshSessionFunction: ({required CancelToken cancelToken}) =>
-            sessionRepository.refreshAccessTokenForNetworkRetry(
-              cancelToken: cancelToken,
-            ),
+        refreshSessionFunction: ({required CancelToken cancelToken}) async {
+          final Either<Failure, SessionRefreshResultEntity> result =
+              await sessionRepository.refreshCurrentSession(
+                cancelToken: cancelToken,
+              );
+          if (result.isLeft()) {
+            return Left(
+              result.swap().getOrElse(
+                () => throw StateError('Expected a session-refresh failure'),
+              ),
+            );
+          }
+          final SessionRefreshResultEntity refreshedSession = result.getOrElse(
+            () => throw StateError('Expected refreshed session data'),
+          );
+          return Right(refreshedSession.accessToken);
+        },
       ),
     );
   });
@@ -395,9 +414,6 @@ class _MemorySecureStorageHelper extends SecureStorageHelper {
 
 class _MemorySessionLocalDataSource implements LocalDataSourceAbstraction {
   final _MemorySecureStorageHelper storage;
-  bool wasRememberMe = false;
-  bool isLoggedIn = true;
-
   _MemorySessionLocalDataSource(this.storage);
 
   @override
@@ -438,27 +454,5 @@ class _MemorySessionLocalDataSource implements LocalDataSourceAbstraction {
   @override
   Future<Either<Failure, Unit>> removeActiveRefreshToken() {
     return storage.removeData(key: storage.refreshTokenEndPoint);
-  }
-
-  @override
-  Either<Failure, dynamic> getWasRememberMe() => Right(wasRememberMe);
-
-  @override
-  Either<Failure, dynamic> getSessionLoggedIn() => Right(isLoggedIn);
-
-  @override
-  Future<Either<Failure, Unit>> setWasRememberMe({
-    required bool wasRememberMe,
-  }) async {
-    this.wasRememberMe = wasRememberMe;
-    return const Right(unit);
-  }
-
-  @override
-  Future<Either<Failure, Unit>> setSessionLoggedIn({
-    required bool isLoggedIn,
-  }) async {
-    this.isLoggedIn = isLoggedIn;
-    return const Right(unit);
   }
 }
