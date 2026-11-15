@@ -1,23 +1,23 @@
-import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/failures/failure_mapper.dart';
-import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
 import 'dart:io';
 
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:shopping/user/core/failures/failure.dart';
+import 'package:shopping/user/core/failures/failure_mapper.dart';
+import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_entity.dart';
 import 'package:shopping/user/features/authentication/create_account/domain/repository_abstraction/create_account_repo_abstraction.dart';
-import 'package:shopping/user/features/authentication/create_account/domain/use_cases/persist_remember_me_preference_use_case.dart';
+import 'package:shopping/user/features/authentication/create_account/domain/repository_abstraction/session_repository_abstraction.dart';
 
 import '../entities/create_account_result_entity.dart';
 
 class CreateAccountUseCase {
   final CreateAccountRepositoryAbstraction repositoryAbstraction;
-  final PersistRememberMePreferenceUseCase persistRememberMePreferenceUseCase;
+  final SessionRepositoryAbstraction sessionRepositoryAbstraction;
 
   CreateAccountUseCase({
     required this.repositoryAbstraction,
-    required this.persistRememberMePreferenceUseCase,
+    required this.sessionRepositoryAbstraction,
   });
 
   Future<Either<Failure, CreateAccountResultEntity>> call({
@@ -51,10 +51,10 @@ class CreateAccountUseCase {
         .getOrElse(() => throw StateError('Expected created account data'));
     final Either<Failure, Unit> sessionResult;
     try {
-      sessionResult = await persistRememberMePreferenceUseCase.call(
-        accessToken: createdAccount.accessToken,
+      sessionResult = await sessionRepositoryAbstraction.persistPreference(
         rememberMe: false,
         refreshToken: createdAccount.refreshToken,
+        accessToken: createdAccount.accessToken,
       );
     } catch (error, stackTrace) {
       return Left(FailureMapper.fromObject(error, stackTrace));

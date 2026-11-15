@@ -4,20 +4,20 @@ import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/failure_mapper.dart';
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
-import 'package:shopping/user/core/features/user_data/domain/repository_abstraction/get_user_data_repository_abstraction.dart';
 import 'package:shopping/user/features/authentication/register/domain/entities/login_or_sign_up_result_entity.dart';
+import 'package:shopping/user/features/authentication/register/domain/repository_abstraction/get_user_data_repository_abstraction.dart';
 import 'package:shopping/user/features/authentication/register/domain/repository_abstraction/register_repository_abstraction.dart';
-import 'persist_remember_me_preference_use_case.dart';
+import 'package:shopping/user/features/authentication/register/domain/repository_abstraction/session_repository_abstraction.dart';
 
 class LoginUseCase {
   final RegisterRepositoryAbstraction repositoryAbstraction;
   final GetUserDataRepositoryAbstraction getUserDataRepositoryAbstraction;
-  final PersistRememberMePreferenceUseCase persistRememberMePreferenceUseCase;
+  final SessionRepositoryAbstraction sessionRepositoryAbstraction;
 
   LoginUseCase({
     required this.repositoryAbstraction,
     required this.getUserDataRepositoryAbstraction,
-    required this.persistRememberMePreferenceUseCase,
+    required this.sessionRepositoryAbstraction,
   });
 
   Future<Either<Failure, UserDataEntity>> call({
@@ -70,10 +70,10 @@ class LoginUseCase {
     );
     final Either<Failure, Unit> sessionResult;
     try {
-      sessionResult = await persistRememberMePreferenceUseCase.call(
-        accessToken: authenticatedUser.accessToken,
+      sessionResult = await sessionRepositoryAbstraction.persistPreference(
         rememberMe: rememberMe,
         refreshToken: authenticatedUser.refreshToken,
+        accessToken: authenticatedUser.accessToken,
       );
     } catch (error, stackTrace) {
       return Left(FailureMapper.fromObject(error, stackTrace));

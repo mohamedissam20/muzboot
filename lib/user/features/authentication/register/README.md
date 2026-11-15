@@ -6,12 +6,12 @@ Call `registerRegisterFeatureDependencies(serviceLocator: getIt)` after the app 
 
 - `DioHelper`
 - `GetUserDataRepositoryAbstraction` from Core
-- `PersistRememberMePreferenceUseCase` from `authentication/session`
+- `SessionRepositoryAbstraction` from `authentication/session`
 - `EmailFormFieldCubit`, `PasswordFormFieldCubit`, and `EmailFormFieldWithVerificationButtonCubit`
 
 Register those form Cubits as factories. Each `RegisterCubit` receives and closes its own instances, so a shared singleton must not be passed to it.
 
-Register `authentication/session` before this feature so session persistence is available. The email verification, create-account, routing, and shared form fields remain separate integration dependencies. Their APIs and OTP endpoints are not owned by this feature.
+Register `authentication/session` before this feature so `SessionRepositoryAbstraction` is available. The email verification, create-account, routing, and shared form fields remain separate integration dependencies. Their APIs and OTP endpoints are not owned by this feature.
 
 ## Sign-in workflow and host requirements
 
@@ -29,7 +29,7 @@ The password is sent over HTTPS to Firebase Auth, which owns password verificati
 
 ## Repository boundary
 
-The feature has one `RegisterRepositoryAbstraction`, one `RegisterRepositoryImplementation`, and one owned use case: `LoginUseCase`. `LoginUseCase` coordinates three steps in order: Firebase sign-in through Register's repository, profile/favorites loading through Core's repository contract, and session persistence through the shared `PersistRememberMePreferenceUseCase`. It returns one `UserDataEntity` only after all three succeed. The session use case's Register path is a thin re-export; the implementation and DI registration stay in `authentication/session`. `RegisterRepositoryImplementation` stays a Firebase adapter and does not depend on another repository or use case.
+The feature has one `RegisterRepositoryAbstraction`, one `RegisterRepositoryImplementation`, and one owned use case: `LoginUseCase`. `LoginUseCase` coordinates three steps in order: Firebase sign-in through Register's repository, profile/favorites loading through Core's repository contract, and session persistence through `SessionRepositoryAbstraction`. It returns one `UserDataEntity` only after all three succeed. Session persistence implementation and DI registration stay in `authentication/session`. `RegisterRepositoryImplementation` stays a Firebase adapter and does not depend on another repository or use case.
 
 ## Data-source layout
 

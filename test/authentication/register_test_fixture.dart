@@ -5,16 +5,15 @@ import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_entity.dart';
-import 'package:shopping/user/core/features/user_data/domain/repository_abstraction/get_user_data_repository_abstraction.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/authentication/check_email_and_send_verification/domain/repository_abstraction/email_check_and_send_verification_repository_abstraction.dart';
 import 'package:shopping/user/features/authentication/check_email_and_send_verification/domain/use_cases/check_email_existence_use_case.dart';
 import 'package:shopping/user/features/authentication/check_email_and_send_verification/presentation/email_form_field_with_verification_button/controller/email_form_field_with_verification_button_cubit.dart';
 import 'package:shopping/user/features/authentication/register/domain/entities/login_or_sign_up_result_entity.dart';
+import 'package:shopping/user/features/authentication/register/domain/repository_abstraction/get_user_data_repository_abstraction.dart';
 import 'package:shopping/user/features/authentication/register/domain/repository_abstraction/register_repository_abstraction.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/login_use_case.dart';
-import 'package:shopping/user/features/authentication/session/domain/repository_abstraction/session_repository_abstraction.dart';
-import 'package:shopping/user/features/authentication/session/domain/use_cases/persist_remember_me_preference_use_case.dart';
+import 'package:shopping/user/features/authentication/register/domain/repository_abstraction/session_repository_abstraction.dart';
 import 'package:shopping/user/features/authentication/register/presentation/controller/register_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/conditional_email_form_field/controller/conditional_email_form_field_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/email/cubit/email_form_field_cubit.dart';
@@ -67,9 +66,7 @@ class RegisterTestFixture {
       loginUseCase: LoginUseCase(
         repositoryAbstraction: repository,
         getUserDataRepositoryAbstraction: userRepository,
-        persistRememberMePreferenceUseCase: PersistRememberMePreferenceUseCase(
-          repositoryAbstraction: repository,
-        ),
+        sessionRepositoryAbstraction: repository,
       ),
       emailFormFieldCubit: EmailFormFieldCubit(),
       passwordFormFieldCubit: PasswordFormFieldCubit(),
