@@ -35,27 +35,29 @@ requests intentionally fail closed.
 
 ## Account session behavior
 
-- Every successful account login stores its Firebase refresh token, whether or
-  not the user selected Remember Me. The token restores the authenticated
-  account after the app process closes; it does not represent the Remember Me
-  choice.
+- Every successful account login stores its refresh token in the active-session
+  slot. The app keeps a separate remembered-account token when the user selects
+  Remember Me and no account is already saved. A later sign-in cannot replace
+  that saved account; only Remove saved account deletes it.
 - `isLoggedIn` records whether an authenticated account session is active;
-  guest browsing leaves it false. `wasRememberMe` records the choice from the
-  last successful account login.
-- On startup, an active session refreshes its token and loads the account before
-  opening Home. A logged-out session with `wasRememberMe == true` refreshes the
-  stored token and opens the Remember Me screen. A logged-out session with
+  guest browsing leaves it false. `wasRememberMe` indicates that a remembered
+  account is available on this device.
+- On startup, an active session refreshes its active token and loads the account
+  before opening Home. A logged-out session with `wasRememberMe == true`
+  refreshes the remembered token and opens the Remember Me screen. A logged-out session with
   `wasRememberMe == false` opens Register.
-- Logging out always sets `isLoggedIn` to false. If Remember Me was selected,
-  the refresh token remains on the device and the app opens Remember Me. If it
-  was not selected, the token is removed and the app opens Register.
-- `AppCubit.clearAppData()` clears in-memory account data and tokens; it does
-  not update the persistent `isLoggedIn` or `wasRememberMe` preferences.
+- Logging out always sets `isLoggedIn` to false and removes the active-session
+  token. The remembered token remains and the app opens Remember Me when a
+  saved account exists; it is deleted only through Remove saved account.
+- `AppCubit.clearAppData()` clears in-memory account data. The Remember Me
+  account-switch action clears `AppConstants` token memory in its Cubit; it does
+  not change the remembered token or session preferences.
 - Continue as guest only opens Home in guest mode; it does not change
-  `isLoggedIn`, `wasRememberMe`, or the saved refresh token. Logout and the
-  account-switch flow must establish the logged-out state before this button is
-  available. After a restart, `wasRememberMe` decides whether the saved account
-  appears on the Remember Me screen or the app opens Register.
+  `isLoggedIn`, `wasRememberMe`, or the remembered refresh token. Another
+  account can sign in using the active token slot; their logout leaves the
+  remembered account available. After a restart, `wasRememberMe` decides
+  whether the saved account appears on the Remember Me screen or the app opens
+  Register.
 - These writes span secure storage and local preferences, so the client cannot
   make them one atomic transaction. Each write is performed sequentially and a
   failure is returned to the caller; server-backed session coordination can

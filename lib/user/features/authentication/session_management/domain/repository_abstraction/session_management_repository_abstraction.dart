@@ -7,14 +7,26 @@ import 'package:shopping/user/features/authentication/session_management/domain/
 import 'package:shopping/user/features/authentication/session_management/domain/entities/session_refresh_result_entity.dart';
 import 'package:shopping/user/features/authentication/session_management/domain/entities/session_status_entity.dart';
 
+enum RefreshTokenStorageLocation { activeSession, rememberedAccount }
+
 abstract class SessionManagementRepositoryAbstraction {
-  Future<Either<Failure, Unit>> persistSession({required bool rememberMe, required String refreshToken, required String accessToken});
+  Future<Either<Failure, Unit>> persistSession({
+    required bool rememberMe,
+    required String refreshToken,
+    required String accessToken,
+  });
 
-  Future<Either<Failure, SessionRefreshResultEntity>> refreshSession({required String refreshToken, required CancelToken cancelToken});
+  Future<Either<Failure, SessionRefreshResultEntity>> refreshSession({
+    required String refreshToken,
+    required CancelToken cancelToken,
+    required RefreshTokenStorageLocation storageLocation,
+  });
 
-  Future<Either<Failure, SessionRefreshResultEntity>> refreshCurrentSession({required CancelToken cancelToken});
+  Future<Either<Failure, SessionRefreshResultEntity>> refreshCurrentSession({
+    required CancelToken cancelToken,
+  });
 
-  Future<Either<Failure, String>> getSavedRefreshToken();
+  Future<Either<Failure, String>> getRememberedRefreshToken();
 
   Future<Either<Failure, SessionStatusEntity>> getSessionStatus();
 
@@ -22,13 +34,13 @@ abstract class SessionManagementRepositoryAbstraction {
 
   Future<Either<Failure, Unit>> activateSavedAccount();
 
-  Future<Either<Failure, Unit>> prepareForAnotherAccount();
-
   Future<RemoveSavedAccountResultEntity> removeSavedAccount();
 
   Future<InvalidSessionCleanupResultEntity> clearInvalidSession();
 
   Future<Either<Failure, SessionLogoutResultEntity>> logout();
 
-  Future<Either<Failure, String>> refreshAccessTokenForNetworkRetry({required CancelToken cancelToken});
+  Future<Either<Failure, String>> refreshAccessTokenForNetworkRetry({
+    required CancelToken cancelToken,
+  });
 }

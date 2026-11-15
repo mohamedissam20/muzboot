@@ -6,7 +6,7 @@ All external behavior in these tests is controlled by fakes or a recording Dio a
 | --- | --- | --- |
 | Missing forms and invalid fields stop sign-in | `register_login_handler_test.dart` | Handler / widget forms |
 | Email is trimmed; password is sent unchanged; successful login loads profile and favorites before session persistence | `register_login_handler_test.dart` | Handler / fake repositories |
-| Remember Me true and false persist the expected preference while both retain the refresh token and mark the session logged in | `register_login_handler_test.dart`, `register_preference_repository_test.dart` | Handler and repository / fakes |
+| Each login stores an active token; Remember Me creates a remembered token only when none is saved; later logins preserve it | `register_login_handler_test.dart`, `register_preference_repository_test.dart` | Handler and repository / fakes |
 | Authentication, profile, favorites, cleanup, and session-persistence failures stop navigation | `register_login_handler_test.dart` | Handler / fake repositories |
 | Missing profile triggers orphaned Auth cleanup; storage cleanup failure blocks Auth deletion | `register_login_handler_test.dart`, `login_without_document_repository_test.dart` | Handler and repository / fake remote source |
 | Retry after a failed sign-in; duplicate submissions; cancellation on close during sign-in, profile, and favorites requests | `register_login_handler_test.dart` | Handler / completer-controlled fakes |

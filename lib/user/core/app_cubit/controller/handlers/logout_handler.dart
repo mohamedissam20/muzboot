@@ -30,10 +30,10 @@ class LogoutHandler {
     );
     cubit.clearAppData();
 
-    if (result.refreshTokenRemovalFailure != null) {
+    if (result.sessionCleanupFailure != null) {
       showToast(
         text:
-            'You are logged out, but the saved refresh token could not be removed: ${result.refreshTokenRemovalFailure!.message}',
+            'You are logged out, but session cleanup was incomplete: ${result.sessionCleanupFailure!.message}',
         state: ToastStates.warning,
       );
     }

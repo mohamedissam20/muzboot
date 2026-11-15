@@ -149,6 +149,7 @@ class FakeRegisterRepository
   Future<Either<Failure, SessionRefreshResultEntity>> refreshSession({
     required String refreshToken,
     required CancelToken cancelToken,
+    required RefreshTokenStorageLocation storageLocation,
   }) async => const Left(UnknownFailure());
 
   @override
@@ -157,7 +158,7 @@ class FakeRegisterRepository
   }) async => const Left(UnknownFailure());
 
   @override
-  Future<Either<Failure, String>> getSavedRefreshToken() async =>
+  Future<Either<Failure, String>> getRememberedRefreshToken() async =>
       const Left(UnknownFailure());
 
   @override
@@ -172,9 +173,6 @@ class FakeRegisterRepository
       const Right(unit);
 
   @override
-  Future<Either<Failure, Unit>> prepareForAnotherAccount() async =>
-      const Right(unit);
-
   @override
   Future<RemoveSavedAccountResultEntity> removeSavedAccount() async =>
       const RemoveSavedAccountResultEntity(savedAccountRemoved: false);

@@ -7,6 +7,7 @@ import '../../failures/failure_mapper.dart';
 
 class SecureStorageHelper {
   final String refreshTokenEndPoint = 'refresh_token';
+  final String rememberedRefreshTokenEndPoint = 'remembered_refresh_token';
 
   final FlutterSecureStorage flutterSecureStorage;
 

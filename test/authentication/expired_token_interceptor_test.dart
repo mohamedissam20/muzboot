@@ -342,10 +342,13 @@ class _MemorySecureStorageHelper extends SecureStorageHelper {
     : super(flutterSecureStorage: FlutterSecureStorage());
 
   String? token;
+  String? rememberedToken;
 
   @override
   Future<Either<Failure, String>> getData({required String key}) async {
-    final String? savedToken = token;
+    final String? savedToken = key == rememberedRefreshTokenEndPoint
+        ? rememberedToken
+        : token;
     if (savedToken == null) {
       return Left(
         CacheKeyNotFoundFailure(
@@ -360,20 +363,32 @@ class _MemorySecureStorageHelper extends SecureStorageHelper {
 
   @override
   Future<Either<Failure, bool>> containsKey({required String key}) async =>
-      Right(token != null);
+      Right(
+        key == rememberedRefreshTokenEndPoint
+            ? rememberedToken != null
+            : token != null,
+      );
 
   @override
   Future<Either<Failure, Unit>> saveData({
     required String key,
     required value,
   }) async {
-    token = value.toString();
+    if (key == rememberedRefreshTokenEndPoint) {
+      rememberedToken = value.toString();
+    } else {
+      token = value.toString();
+    }
     return const Right(unit);
   }
 
   @override
   Future<Either<Failure, Unit>> removeData({required String key}) async {
-    token = null;
+    if (key == rememberedRefreshTokenEndPoint) {
+      rememberedToken = null;
+    } else {
+      token = null;
+    }
     return const Right(unit);
   }
 }
@@ -386,12 +401,32 @@ class _MemorySessionLocalDataSource implements LocalDataSourceAbstraction {
   _MemorySessionLocalDataSource(this.storage);
 
   @override
-  Future<Either<Failure, String>> getSavedRefreshToken() {
+  Future<Either<Failure, String>> getRememberedRefreshToken() {
+    return storage.getData(key: storage.rememberedRefreshTokenEndPoint);
+  }
+
+  @override
+  Future<Either<Failure, Unit>> saveRememberedRefreshToken({
+    required String refreshToken,
+  }) {
+    return storage.saveData(
+      key: storage.rememberedRefreshTokenEndPoint,
+      value: refreshToken,
+    );
+  }
+
+  @override
+  Future<Either<Failure, Unit>> removeRememberedRefreshToken() {
+    return storage.removeData(key: storage.rememberedRefreshTokenEndPoint);
+  }
+
+  @override
+  Future<Either<Failure, String>> getActiveRefreshToken() {
     return storage.getData(key: storage.refreshTokenEndPoint);
   }
 
   @override
-  Future<Either<Failure, Unit>> saveRefreshToken({
+  Future<Either<Failure, Unit>> saveActiveRefreshToken({
     required String refreshToken,
   }) {
     return storage.saveData(
@@ -401,15 +436,15 @@ class _MemorySessionLocalDataSource implements LocalDataSourceAbstraction {
   }
 
   @override
-  Future<Either<Failure, Unit>> removeSavedRefreshToken() {
+  Future<Either<Failure, Unit>> removeActiveRefreshToken() {
     return storage.removeData(key: storage.refreshTokenEndPoint);
   }
 
   @override
-  Either<Failure, bool> getWasRememberMe() => Right(wasRememberMe);
+  Either<Failure, dynamic> getWasRememberMe() => Right(wasRememberMe);
 
   @override
-  Either<Failure, bool> getSessionLoggedIn() => Right(isLoggedIn);
+  Either<Failure, dynamic> getSessionLoggedIn() => Right(isLoggedIn);
 
   @override
   Future<Either<Failure, Unit>> setWasRememberMe({

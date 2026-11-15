@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shopping/user/core/failures/failure.dart';
+import 'package:shopping/user/core/failures/cache_failures/cache_failures.dart';
 import 'package:shopping/user/features/authentication/session_management/data/data_source/local/local_data_source_abstraction.dart';
 import 'package:shopping/user/features/authentication/session_management/data/data_source/remote/remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/authentication/session_management/data/repository_implementation/session_management_repository_implementation.dart';
@@ -24,16 +25,18 @@ void main() {
 
     expect(result.isRight(), isTrue);
     expect(localDataSource.calls, [
-      'saveRefreshToken',
+      'saveActiveRefreshToken',
+      'saveRememberedRefreshToken',
       'setWasRememberMe:true',
       'setSessionLoggedIn:true',
     ]);
     expect(localDataSource.savedRefreshToken, 'test-refresh-token');
+    expect(localDataSource.activeRefreshToken, 'test-refresh-token');
     expect(localDataSource.savedWasRememberMe, isTrue);
     expect(localDataSource.savedIsLoggedIn, isTrue);
   });
 
-  test('keeps the refresh token when Remember Me is disabled', () async {
+  test('stores only the active token when Remember Me is disabled', () async {
     final RecordingSessionLocalDataSource localDataSource =
         RecordingSessionLocalDataSource();
     final SessionManagementRepositoryImplementation repository =
@@ -50,11 +53,12 @@ void main() {
 
     expect(result.isRight(), isTrue);
     expect(localDataSource.calls, [
-      'saveRefreshToken',
+      'saveActiveRefreshToken',
       'setWasRememberMe:false',
       'setSessionLoggedIn:true',
     ]);
-    expect(localDataSource.savedRefreshToken, 'test-refresh-token');
+    expect(localDataSource.savedRefreshToken, isNull);
+    expect(localDataSource.activeRefreshToken, 'test-refresh-token');
     expect(localDataSource.savedWasRememberMe, isFalse);
     expect(localDataSource.savedIsLoggedIn, isTrue);
   });
@@ -85,7 +89,7 @@ void main() {
         result.swap().getOrElse(() => throw StateError('expected failure')),
         same(expectedFailure),
       );
-      expect(localDataSource.calls, ['saveRefreshToken']);
+      expect(localDataSource.calls, ['saveActiveRefreshToken']);
     },
   );
 
@@ -113,7 +117,7 @@ void main() {
       result.swap().getOrElse(() => throw StateError('expected failure')),
       same(expectedFailure),
     );
-    expect(localDataSource.calls, ['saveRefreshToken']);
+    expect(localDataSource.calls, ['saveActiveRefreshToken']);
   });
 
   test(
@@ -143,7 +147,8 @@ void main() {
         same(expectedFailure),
       );
       expect(localDataSource.calls, [
-        'saveRefreshToken',
+        'saveActiveRefreshToken',
+        'saveRememberedRefreshToken',
         'setWasRememberMe:true',
       ]);
     },
@@ -174,7 +179,7 @@ void main() {
       same(expectedFailure),
     );
     expect(localDataSource.calls, [
-      'saveRefreshToken',
+      'saveActiveRefreshToken',
       'setWasRememberMe:false',
       'setSessionLoggedIn:true',
     ]);
@@ -184,6 +189,7 @@ void main() {
 class RecordingSessionLocalDataSource implements LocalDataSourceAbstraction {
   final List<String> calls = [];
   String? savedRefreshToken;
+  String? activeRefreshToken;
   bool? savedWasRememberMe;
   bool? savedIsLoggedIn;
   Failure? refreshTokenFailure;
@@ -192,29 +198,69 @@ class RecordingSessionLocalDataSource implements LocalDataSourceAbstraction {
   Failure? thrownRefreshTokenFailure;
 
   @override
-  Future<Either<Failure, String>> getSavedRefreshToken() async =>
-      Right(savedRefreshToken ?? '');
+  Future<Either<Failure, String>> getRememberedRefreshToken() async {
+    final String? refreshToken = savedRefreshToken;
+    if (refreshToken != null) return Right(refreshToken);
+    return Left(
+      CacheKeyNotFoundFailure(
+        key: 'remembered_refresh_token',
+        rawError: 'missing',
+        stackTrace: StackTrace.current,
+      ),
+    );
+  }
 
   @override
-  Either<Failure, bool> getWasRememberMe() =>
+  Either<Failure, dynamic> getWasRememberMe() =>
       Right(savedWasRememberMe ?? false);
 
   @override
-  Either<Failure, bool> getSessionLoggedIn() => Right(savedIsLoggedIn ?? false);
+  Either<Failure, dynamic> getSessionLoggedIn() =>
+      Right(savedIsLoggedIn ?? false);
 
   @override
-  Future<Either<Failure, Unit>> removeSavedRefreshToken() async {
+  Future<Either<Failure, Unit>> removeRememberedRefreshToken() async {
     savedRefreshToken = null;
     return const Right(unit);
   }
 
   @override
-  Future<Either<Failure, Unit>> saveRefreshToken({
+  Future<Either<Failure, String>> getActiveRefreshToken() async {
+    final String? refreshToken = activeRefreshToken;
+    if (refreshToken != null) return Right(refreshToken);
+    return Left(
+      CacheKeyNotFoundFailure(
+        key: 'refresh_token',
+        rawError: 'missing',
+        stackTrace: StackTrace.current,
+      ),
+    );
+  }
+
+  @override
+  Future<Either<Failure, Unit>> removeActiveRefreshToken() async {
+    activeRefreshToken = null;
+    return const Right(unit);
+  }
+
+  @override
+  Future<Either<Failure, Unit>> saveActiveRefreshToken({
     required String refreshToken,
   }) async {
-    calls.add('saveRefreshToken');
+    calls.add('saveActiveRefreshToken');
     final Failure? thrownFailure = thrownRefreshTokenFailure;
     if (thrownFailure != null) throw thrownFailure;
+    final Failure? failure = refreshTokenFailure;
+    if (failure != null) return Left(failure);
+    activeRefreshToken = refreshToken;
+    return const Right(unit);
+  }
+
+  @override
+  Future<Either<Failure, Unit>> saveRememberedRefreshToken({
+    required String refreshToken,
+  }) async {
+    calls.add('saveRememberedRefreshToken');
     final Failure? failure = refreshTokenFailure;
     if (failure != null) return Left(failure);
     savedRefreshToken = refreshToken;

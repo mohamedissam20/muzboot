@@ -3,13 +3,13 @@ import 'package:shopping/user/core/failures/failure.dart';
 
 class SessionLogoutResultEntity extends Equatable {
   final bool wasRememberMe;
-  final Failure? refreshTokenRemovalFailure;
+  final Failure? sessionCleanupFailure;
 
   const SessionLogoutResultEntity({
     required this.wasRememberMe,
-    this.refreshTokenRemovalFailure,
+    this.sessionCleanupFailure,
   });
 
   @override
-  List<Object?> get props => [wasRememberMe, refreshTokenRemovalFailure];
+  List<Object?> get props => [wasRememberMe, sessionCleanupFailure];
 }

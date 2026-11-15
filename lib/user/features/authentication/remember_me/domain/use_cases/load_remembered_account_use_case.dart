@@ -23,7 +23,7 @@ class LoadRememberedAccountUseCase {
   }) async {
     final Either<Failure, String> refreshTokenResult;
     refreshTokenResult = await sessionManagementRepositoryAbstraction
-        .getSavedRefreshToken();
+        .getRememberedRefreshToken();
     if (refreshTokenResult.isLeft()) {
       return Left(
         refreshTokenResult.swap().getOrElse(
@@ -55,6 +55,7 @@ class LoadRememberedAccountUseCase {
     refreshResult = await sessionManagementRepositoryAbstraction.refreshSession(
       refreshToken: refreshToken,
       cancelToken: cancelToken,
+      storageLocation: RefreshTokenStorageLocation.rememberedAccount,
     );
     if (cancelToken.isCancelled) {
       return Left(

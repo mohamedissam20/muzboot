@@ -12,10 +12,12 @@ class RefreshSessionUseCase {
   Future<Either<Failure, SessionRefreshResultEntity>> call({
     required String refreshToken,
     required CancelToken cancelToken,
+    required RefreshTokenStorageLocation storageLocation,
   }) {
     return repositoryAbstraction.refreshSession(
       refreshToken: refreshToken,
       cancelToken: cancelToken,
+      storageLocation: storageLocation,
     );
   }
 }

@@ -14,7 +14,6 @@ class RememberMeHandler {
   final RememberMeCubit cubit;
   final LoadRememberedAccountUseCase loadRememberedAccountUseCase;
   final ActivateSavedAccountUseCase activateSavedAccountUseCase;
-  final PrepareForAnotherAccountUseCase prepareForAnotherAccountUseCase;
   final RemoveSavedAccountUseCase removeSavedAccountUseCase;
   final ClearInvalidSessionUseCase clearInvalidSessionUseCase;
 
@@ -25,7 +24,6 @@ class RememberMeHandler {
     this.cubit, {
     required this.loadRememberedAccountUseCase,
     required this.activateSavedAccountUseCase,
-    required this.prepareForAnotherAccountUseCase,
     required this.removeSavedAccountUseCase,
     required this.clearInvalidSessionUseCase,
   });
@@ -112,17 +110,6 @@ class RememberMeHandler {
     }
   }
 
-  Future<Either<Failure, Unit>> prepareForAnotherAccount() async {
-    if (!beginSessionAction()) {
-      return Left(sessionActionInProgressFailure());
-    }
-    try {
-      return await prepareForAnotherAccountUseCase.call();
-    } finally {
-      finishSessionAction();
-    }
-  }
-
   Future<RemoveSavedAccountResultEntity> removeSavedAccount() async {
     if (!beginSessionAction()) {
       return RemoveSavedAccountResultEntity(
@@ -183,7 +170,7 @@ class RememberMeHandler {
     if (result.cleanupFailure != null) {
       showToast(
         text:
-            'Could not clear the saved login: ${result.cleanupFailure!.message}',
+            'Could not fully reset the active session: ${result.cleanupFailure!.message}',
         state: ToastStates.warning,
       );
     }

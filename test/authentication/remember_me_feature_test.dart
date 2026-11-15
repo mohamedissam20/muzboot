@@ -11,15 +11,12 @@ import 'package:shopping/user/core/failures/bad_response/auth_failures/auth_fail
 import 'package:shopping/user/core/failures/cache_failures/cache_failures.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_address_headers_entity.dart';
-import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_entity.dart';
 import 'package:shopping/user/core/services/local/cache_helper.dart';
 import 'package:shopping/user/core/services/local/secure_storage_helper.dart';
 import 'package:shopping/user/features/authentication/session_management/data/data_source/local/local_data_source_implementation.dart';
 import 'package:shopping/user/features/authentication/session_management/data/data_source/remote/remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/authentication/session_management/data/repository_implementation/session_management_repository_implementation.dart';
-import 'package:shopping/user/features/authentication/session_management/domain/entities/session_refresh_result_entity.dart';
-import 'package:shopping/user/features/authentication/session_management/domain/entities/remove_saved_account_result_entity.dart';
 import 'package:shopping/user/features/authentication/remember_me/feature.dart';
 
 void main() {
@@ -66,6 +63,10 @@ void main() {
 
         expect(result.isRight(), isTrue);
         expect(secureStorage.values['refresh_token'], 'new-refresh-token');
+        expect(
+          secureStorage.values['remembered_refresh_token'],
+          'new-refresh-token',
+        );
         expect(cache.values['wasRememberMe'], isTrue);
         expect(cache.values['isLoggedIn'], isTrue);
       },
@@ -87,6 +88,7 @@ void main() {
 
         expect(result.isRight(), isTrue);
         expect(secureStorage.values['refresh_token'], 'new-account-token');
+        expect(secureStorage.values['remembered_refresh_token'], isNull);
         expect(cache.values['wasRememberMe'], isFalse);
         expect(cache.values['isLoggedIn'], isTrue);
       },
@@ -164,7 +166,7 @@ void main() {
       final FakeSecureStorage storage = FakeSecureStorage()
         ..readResult = Left(
           const CacheKeyNotFoundFailure(
-            key: 'refresh_token',
+            key: 'remembered_refresh_token',
             rawError: 'missing',
             stackTrace: null,
           ),
@@ -185,7 +187,7 @@ void main() {
     });
 
     test(
-      'an invalid refresh token clears the saved session and routes to login',
+      'keeps an invalid saved token until the user removes the account',
       () async {
         final FakeSecureStorage storage = FakeSecureStorage()
           ..values['refresh_token'] = 'revoked-token';
@@ -202,10 +204,14 @@ void main() {
 
         await cubit.getUserData(userData: null);
 
-        expect((cubit.state as RememberMeFailureState).shouldGoToLogin, isTrue);
-        expect(storage.values, isEmpty);
+        expect(
+          (cubit.state as RememberMeFailureState).shouldGoToLogin,
+          isFalse,
+        );
+        expect(storage.values['remembered_refresh_token'], 'revoked-token');
+        expect(storage.values.containsKey('refresh_token'), isFalse);
         expect(cache.values['isLoggedIn'], isFalse);
-        expect(cache.values['wasRememberMe'], isFalse);
+        expect(cache.values['wasRememberMe'], isTrue);
         expect(AppConstants.accessToken, isNull);
         expect(AppConstants.refreshToken, isNull);
         await cubit.close();
@@ -216,6 +222,7 @@ void main() {
       final FakeSecureStorage storage = FakeSecureStorage()
         ..values['refresh_token'] = 'old-refresh-token';
       final FakeCacheHelper cache = await FakeCacheHelper.create();
+      cache.values['wasRememberMe'] = true;
       final FakeUserDataRepository userDataRepository = FakeUserDataRepository(
         userResult: Right(createUser()),
         likesResult: const Right([
@@ -246,7 +253,10 @@ void main() {
       expect(cubit.state.startLoading, isFalse);
       expect(cubit.state.userDataEntity?.userEntity.firstname, 'Ada');
       expect(cubit.state.userDataEntity?.likes, hasLength(1));
-      expect(storage.values['refresh_token'], 'rotated-refresh-token');
+      expect(
+        storage.values['remembered_refresh_token'],
+        'rotated-refresh-token',
+      );
       expect(AppConstants.accessToken, 'access-token');
       await cubit.close();
       AppConstants.accessToken = null;
@@ -308,7 +318,7 @@ void main() {
 
     test('keeps the saved account if token deletion fails', () async {
       final FakeSecureStorage storage = FakeSecureStorage()
-        ..values['refresh_token'] = 'saved-token'
+        ..values['remembered_refresh_token'] = 'saved-token'
         ..removeFailure = const UnknownFailure(message: 'secure delete failed');
       final FakeCacheHelper cache = await FakeCacheHelper.create();
       cache.values['isLoggedIn'] = true;
@@ -323,14 +333,14 @@ void main() {
 
       expect(result.savedAccountRemoved, isFalse);
       expect(result.sessionCleanupFailure, isNull);
-      expect(storage.values['refresh_token'], 'saved-token');
+      expect(storage.values['remembered_refresh_token'], 'saved-token');
       expect(cache.values['isLoggedIn'], isFalse);
       await cubit.close();
     });
 
     test('does not delete the token if session cleanup fails', () async {
       final FakeSecureStorage storage = FakeSecureStorage()
-        ..values['refresh_token'] = 'saved-token';
+        ..values['remembered_refresh_token'] = 'saved-token';
       final FakeCacheHelper cache = await FakeCacheHelper.create();
       cache.saveFailure = const UnknownFailure(message: 'cache delete failed');
       cache.saveFailureKey = 'isLoggedIn';
@@ -345,7 +355,7 @@ void main() {
 
       expect(result.savedAccountRemoved, isFalse);
       expect(result.sessionCleanupFailure?.message, 'cache delete failed');
-      expect(storage.values['refresh_token'], 'saved-token');
+      expect(storage.values['remembered_refresh_token'], 'saved-token');
       await cubit.close();
     });
 
@@ -355,6 +365,7 @@ void main() {
         final FakeSecureStorage storage = FakeSecureStorage()
           ..values['refresh_token'] = 'refresh-token';
         final FakeCacheHelper cache = await FakeCacheHelper.create();
+        cache.values['wasRememberMe'] = true;
         final RememberMeCubit cubit = createCubit(
           secureStorage: storage,
           cache: cache,
@@ -371,7 +382,7 @@ void main() {
         expect(state.startLoading, isFalse);
         expect(state.failure.message, 'network unavailable');
         expect(state.shouldGoToLogin, isFalse);
-        expect(storage.values['refresh_token'], 'refresh-token');
+        expect(storage.values['remembered_refresh_token'], 'refresh-token');
         await cubit.close();
       },
     );
@@ -408,9 +419,6 @@ RememberMeCubit createCubit({
     activateSavedAccountUseCase: ActivateSavedAccountUseCase(
       sessionManagementRepositoryAbstraction: sessionRepository,
     ),
-    prepareForAnotherAccountUseCase: PrepareForAnotherAccountUseCase(
-      sessionManagementRepositoryAbstraction: sessionRepository,
-    ),
     removeSavedAccountUseCase: RemoveSavedAccountUseCase(
       sessionManagementRepositoryAbstraction: sessionRepository,
     ),
@@ -425,7 +433,11 @@ class FakeSecureStorage extends SecureStorageHelper {
 
   final Map<String, String> values = {};
   Either<Failure, String> readResult = const Left(
-    UnknownFailure(message: 'refresh token missing'),
+    CacheKeyNotFoundFailure(
+      key: 'remembered_refresh_token',
+      rawError: 'missing',
+      stackTrace: null,
+    ),
   );
   Failure? saveFailure;
   Failure? removeFailure;

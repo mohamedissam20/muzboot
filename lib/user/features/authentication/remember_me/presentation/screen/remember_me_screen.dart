@@ -125,6 +125,10 @@ class RememberMeScreen extends StatelessWidget {
                                     'Unable to load your saved account.',
                                 onRetry: () =>
                                     cubit.getUserData(userData: null),
+                                onRemove: () => confirmAndRemoveSavedAccount(
+                                  navigationContext,
+                                  cubit,
+                                ),
                               ),
                       ),
                       SizedBox(height: 16.h),
@@ -147,20 +151,12 @@ class RememberMeScreen extends StatelessWidget {
     );
   }
 
-  Future<void> prepareForAnotherAccount(
+  void prepareForAnotherAccount(
     BuildContext navigationContext,
     RememberMeCubit cubit,
-  ) async {
-    final Either<Failure, Unit> result = await cubit.prepareForAnotherAccount();
-    if (result.isLeft()) {
-      final Failure failure = result.swap().getOrElse(
-        () => throw StateError('Expected an account-switch failure'),
-      );
-      showToast(text: failure.message, state: ToastStates.error);
-      return;
-    }
-
+  ) {
     if (!navigationContext.mounted) return;
+    cubit.prepareForAnotherAccount();
     AppConstants.appCubit.clearAppData();
     navigationContext.go(Routes.registerScreen);
   }
@@ -383,11 +379,13 @@ class AccountAvatar extends StatelessWidget {
 class SavedAccountUnavailable extends StatelessWidget {
   final String message;
   final VoidCallback onRetry;
+  final VoidCallback onRemove;
 
   const SavedAccountUnavailable({
     super.key,
     required this.message,
     required this.onRetry,
+    required this.onRemove,
   });
 
   @override
@@ -417,6 +415,12 @@ class SavedAccountUnavailable extends StatelessWidget {
           onPressed: onRetry,
           icon: const Icon(Icons.refresh_rounded),
           label: const Text('Try again'),
+        ),
+        SizedBox(height: 8.h),
+        TextButton.icon(
+          onPressed: onRemove,
+          icon: const Icon(Icons.person_remove_outlined),
+          label: const Text('Remove saved account'),
         ),
       ],
     );

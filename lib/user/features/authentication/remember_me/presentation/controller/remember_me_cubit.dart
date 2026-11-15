@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:dartz/dartz.dart';
 import 'package:shopping/user/core/failures/failure.dart';
+import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/authentication/remember_me/domain/domain.dart';
 import 'handlers/remember_me_handler.dart';
 import 'remember_me_states.dart';
@@ -8,7 +9,6 @@ import 'remember_me_states.dart';
 class RememberMeCubit extends Cubit<RememberMeStates> {
   final LoadRememberedAccountUseCase loadRememberedAccountUseCase;
   final ActivateSavedAccountUseCase activateSavedAccountUseCase;
-  final PrepareForAnotherAccountUseCase prepareForAnotherAccountUseCase;
   final RemoveSavedAccountUseCase removeSavedAccountUseCase;
   final ClearInvalidSessionUseCase clearInvalidSessionUseCase;
 
@@ -17,7 +17,6 @@ class RememberMeCubit extends Cubit<RememberMeStates> {
   RememberMeCubit({
     required this.loadRememberedAccountUseCase,
     required this.activateSavedAccountUseCase,
-    required this.prepareForAnotherAccountUseCase,
     required this.removeSavedAccountUseCase,
     required this.clearInvalidSessionUseCase,
   }) : super(RememberMeStates.initial()) {
@@ -25,7 +24,6 @@ class RememberMeCubit extends Cubit<RememberMeStates> {
       this,
       loadRememberedAccountUseCase: loadRememberedAccountUseCase,
       activateSavedAccountUseCase: activateSavedAccountUseCase,
-      prepareForAnotherAccountUseCase: prepareForAnotherAccountUseCase,
       removeSavedAccountUseCase: removeSavedAccountUseCase,
       clearInvalidSessionUseCase: clearInvalidSessionUseCase,
     );
@@ -52,6 +50,8 @@ class RememberMeCubit extends Cubit<RememberMeStates> {
   Future<Either<Failure, Unit>> activateSavedAccount() =>
       rememberMeHandler.activateSavedAccount();
 
-  Future<Either<Failure, Unit>> prepareForAnotherAccount() =>
-      rememberMeHandler.prepareForAnotherAccount();
+  void prepareForAnotherAccount() {
+    AppConstants.accessToken = null;
+    AppConstants.refreshToken = null;
+  }
 }

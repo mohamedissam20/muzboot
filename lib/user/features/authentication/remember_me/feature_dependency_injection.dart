@@ -19,13 +19,6 @@ void registerRememberMeFeatureDependencies({required GetIt serviceLocator}) {
     ),
   );
 
-  serviceLocator.registerLazySingleton<PrepareForAnotherAccountUseCase>(
-    () => PrepareForAnotherAccountUseCase(
-      sessionManagementRepositoryAbstraction:
-          serviceLocator<SessionManagementRepositoryAbstraction>(),
-    ),
-  );
-
   serviceLocator.registerLazySingleton<RemoveSavedAccountUseCase>(
     () => RemoveSavedAccountUseCase(
       sessionManagementRepositoryAbstraction:
@@ -46,8 +39,6 @@ void registerRememberMeFeatureDependencies({required GetIt serviceLocator}) {
           serviceLocator<LoadRememberedAccountUseCase>(),
       activateSavedAccountUseCase:
           serviceLocator<ActivateSavedAccountUseCase>(),
-      prepareForAnotherAccountUseCase:
-          serviceLocator<PrepareForAnotherAccountUseCase>(),
       removeSavedAccountUseCase: serviceLocator<RemoveSavedAccountUseCase>(),
       clearInvalidSessionUseCase: serviceLocator<ClearInvalidSessionUseCase>(),
     ),
