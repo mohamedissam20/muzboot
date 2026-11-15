@@ -14,6 +14,11 @@ import 'package:shopping/user/features/authentication/register/domain/repository
 import 'package:shopping/user/features/authentication/register/domain/repository_abstraction/register_repository_abstraction.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/login_use_case.dart';
 import 'package:shopping/user/features/authentication/register/domain/repository_abstraction/session_repository_abstraction.dart';
+import 'package:shopping/user/features/authentication/session_management/domain/entities/invalid_session_cleanup_result_entity.dart';
+import 'package:shopping/user/features/authentication/session_management/domain/entities/remove_saved_account_result_entity.dart';
+import 'package:shopping/user/features/authentication/session_management/domain/entities/session_logout_result_entity.dart';
+import 'package:shopping/user/features/authentication/session_management/domain/entities/session_refresh_result_entity.dart';
+import 'package:shopping/user/features/authentication/session_management/domain/entities/session_status_entity.dart';
 import 'package:shopping/user/features/authentication/register/presentation/controller/register_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/conditional_email_form_field/controller/conditional_email_form_field_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/email/cubit/email_form_field_cubit.dart';
@@ -84,7 +89,9 @@ class RegisterTestFixture {
 }
 
 class FakeRegisterRepository
-    implements RegisterRepositoryAbstraction, SessionRepositoryAbstraction {
+    implements
+        RegisterRepositoryAbstraction,
+        SessionManagementRepositoryAbstraction {
   String? email;
   String? password;
   CancelToken? loginCancelToken;
@@ -119,10 +126,10 @@ class FakeRegisterRepository
   }
 
   @override
-  Future<Either<Failure, Unit>> persistPreference({
+  Future<Either<Failure, Unit>> persistSession({
     required bool rememberMe,
     required String refreshToken,
-    String? accessToken,
+    required String accessToken,
   }) async {
     calls.add((rememberMe: rememberMe, refreshToken: refreshToken));
     final Either<Failure, Unit> result =
@@ -131,12 +138,59 @@ class FakeRegisterRepository
               refreshToken: refreshToken,
             ) ??
             Future<Either<Failure, Unit>>.value(const Right(unit)));
-    if (result.isRight() && accessToken != null) {
+    if (result.isRight()) {
       AppConstants.accessToken = accessToken;
       AppConstants.refreshToken = refreshToken;
     }
     return result;
   }
+
+  @override
+  Future<Either<Failure, SessionRefreshResultEntity>> refreshSession({
+    required String refreshToken,
+    required CancelToken cancelToken,
+  }) async => const Left(UnknownFailure());
+
+  @override
+  Future<Either<Failure, SessionRefreshResultEntity>> refreshCurrentSession({
+    required CancelToken cancelToken,
+  }) async => const Left(UnknownFailure());
+
+  @override
+  Future<Either<Failure, String>> getSavedRefreshToken() async =>
+      const Left(UnknownFailure());
+
+  @override
+  Future<Either<Failure, SessionStatusEntity>> getSessionStatus() async =>
+      const Right(SessionStatusEntity(isLoggedIn: false));
+
+  @override
+  Future<Either<Failure, bool>> getWasRememberMe() async => const Right(false);
+
+  @override
+  Future<Either<Failure, Unit>> activateSavedAccount() async =>
+      const Right(unit);
+
+  @override
+  Future<Either<Failure, Unit>> prepareForAnotherAccount() async =>
+      const Right(unit);
+
+  @override
+  Future<RemoveSavedAccountResultEntity> removeSavedAccount() async =>
+      const RemoveSavedAccountResultEntity(savedAccountRemoved: false);
+
+  @override
+  Future<InvalidSessionCleanupResultEntity> clearInvalidSession() async =>
+      const InvalidSessionCleanupResultEntity(shouldGoToLogin: false);
+
+  @override
+  Future<Either<Failure, SessionLogoutResultEntity>> logout() async =>
+      const Right(SessionLogoutResultEntity(wasRememberMe: false));
+
+  @override
+  Future<Either<Failure, String>> refreshAccessTokenForNetworkRetry({
+    required CancelToken cancelToken,
+  }) async => const Left(UnknownFailure());
 }
 
 class FakeGetUserDataRepository implements GetUserDataRepositoryAbstraction {

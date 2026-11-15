@@ -3,11 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shopping/user/core/failures/bad_response/auth_failures/auth_failures.dart';
 import 'package:shopping/user/core/failures/failure_mapper.dart';
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
-import 'package:shopping/user/core/features/refresh_token/data/model/refresh_token_result_model.dart';
+import 'package:shopping/user/features/authentication/session_management/data/models/session_refresh_result_model.dart';
 
 void main() {
   test('parses rotated Firebase refresh tokens', () {
-    final model = RefreshTokenResultModel.fromJson({
+    final SessionRefreshResultModel model = SessionRefreshResultModel.fromJson({
       'access_token': 'new-access',
       'refresh_token': 'new-refresh',
       'user_id': 'user-1',
@@ -21,10 +21,11 @@ void main() {
   test(
     'keeps compatibility with refresh responses without a rotated token',
     () {
-      final model = RefreshTokenResultModel.fromJson({
-        'access_token': 'new-access',
-        'user_id': 'user-1',
-      });
+      final SessionRefreshResultModel model =
+          SessionRefreshResultModel.fromJson({
+            'access_token': 'new-access',
+            'user_id': 'user-1',
+          });
 
       expect(model.refreshToken, isNull);
     },
@@ -58,10 +59,7 @@ void main() {
     final error = DioException(
       requestOptions: request,
       type: DioExceptionType.badResponse,
-      response: Response<dynamic>(
-        requestOptions: request,
-        statusCode: 422,
-      ),
+      response: Response<dynamic>(requestOptions: request, statusCode: 422),
     );
 
     final failure = FailureMapper.fromObject(error);

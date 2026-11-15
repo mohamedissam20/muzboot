@@ -1,7 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:shopping/user/core/failures/cache_failures/cache_failures.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/failures/failure_mapper.dart';
 import 'package:shopping/user/core/services/local/cache_helper.dart';
 import 'package:shopping/user/features/authentication/splash/data/data_source/local/local_data_source_abstraction.dart';
 
@@ -15,23 +14,8 @@ class LocalDataSourceImplementation implements LocalDataSourceAbstraction {
     return readBoolean(key: cacheHelper.onBoardingSkipKey);
   }
 
-  @override
-  Either<Failure, bool> getLoggedInSession() {
-    return readBoolean(key: cacheHelper.isLoggedIn);
-  }
-
-  @override
-  Either<Failure, bool> getRememberMePreference() {
-    return readBoolean(key: cacheHelper.wasRememberMe);
-  }
-
   Either<Failure, bool> readBoolean({required String key}) {
-    final Either<Failure, dynamic> result;
-    try {
-      result = cacheHelper.getData(key: key);
-    } catch (error, stackTrace) {
-      return Left(FailureMapper.fromObject(error, stackTrace));
-    }
+    final Either<Failure, dynamic> result = cacheHelper.getData(key: key);
 
     if (result.isLeft()) {
       final Failure failure = result.swap().getOrElse(

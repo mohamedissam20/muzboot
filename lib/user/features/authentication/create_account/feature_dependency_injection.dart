@@ -43,7 +43,7 @@ void registerCreateAccountFeatureDependencies({
       repositoryAbstraction:
           serviceLocator<CreateAccountRepositoryAbstraction>(),
       sessionRepositoryAbstraction:
-          serviceLocator<SessionRepositoryAbstraction>(),
+          serviceLocator<SessionManagementRepositoryAbstraction>(),
     ),
   );
 

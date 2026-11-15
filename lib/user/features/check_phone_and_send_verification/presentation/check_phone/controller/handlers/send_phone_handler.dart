@@ -2,7 +2,6 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/failures/failure_mapper.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/check_phone_and_send_verification/domain/use_cases/send_phone_verification_use_case.dart';
 
@@ -74,10 +73,6 @@ class SendPhoneHandler {
         ),
       );
       cubit.verificationTimerHandler.startTimer();
-    } catch (error, stackTrace) {
-      if (!cubit.isClosed && !cancelToken!.isCancelled) {
-        fail(FailureMapper.fromObject(error, stackTrace).message);
-      }
     } finally {
       cancelToken?.cancel('Phone verification request completed');
       cancelToken = null;

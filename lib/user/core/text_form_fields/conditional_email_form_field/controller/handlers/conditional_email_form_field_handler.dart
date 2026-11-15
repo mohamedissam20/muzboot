@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 
 import '../../../../components/toast.dart';
 import '../../../../failures/failure.dart';
-import '../../../../failures/failure_mapper.dart';
 import '../conditional_email_form_field_cubit.dart';
 
 class ConditionalEmailFormFieldHandler {
@@ -108,15 +107,6 @@ class ConditionalEmailFormFieldHandler {
         if (!currentFormState.validate()) cubit.onSubmitInvalidForm();
       }
       return EmailExistenceCheckResult.doesNotExist;
-    } catch (error, stackTrace) {
-      if (!cubit.isClosed &&
-          cubit.checkEmailExistenceCancelToken?.isCancelled != true) {
-        showToast(
-          text: FailureMapper.fromObject(error, stackTrace).message,
-          state: ToastStates.error,
-        );
-      }
-      return EmailExistenceCheckResult.failed;
     } finally {
       cubit.checkEmailExistenceCancelToken?.cancel(
         'Email existence check completed',

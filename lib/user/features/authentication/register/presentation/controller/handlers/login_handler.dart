@@ -3,7 +3,6 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/failures/failure_mapper.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
 import 'package:shopping/user/features/authentication/register/domain/use_cases/login_use_case.dart';
 import 'package:shopping/user/features/authentication/register/presentation/controller/register_cubit.dart';
@@ -25,7 +24,7 @@ class LoginHandler {
     loginCancelToken?.cancel();
     loginCancelToken = CancelToken();
 
-    late final Either<Failure, UserDataEntity> result;
+    final Either<Failure, UserDataEntity> result;
     try {
       result = await loginUseCase.call(
         email: cubit.emailFormFieldCubit.controller.text.trim(),
@@ -33,8 +32,6 @@ class LoginHandler {
         rememberMe: cubit.state.remindMe,
         cancelToken: loginCancelToken!,
       );
-    } catch (error, stackTrace) {
-      result = Left(FailureMapper.fromObject(error, stackTrace));
     } finally {
       loginCancelToken?.cancel();
       loginCancelToken = null;

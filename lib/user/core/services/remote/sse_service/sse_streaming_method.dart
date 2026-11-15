@@ -85,12 +85,8 @@ abstract final class SseStreamingMethod {
           });
 
       try {
-        Either<Failure, Response<ResponseBody>> responseResult;
-        try {
-          responseResult = await request(attemptToken);
-        } catch (error, stackTrace) {
-          responseResult = Left(FailureMapper.fromObject(error, stackTrace));
-        }
+        final Either<Failure, Response<ResponseBody>> responseResult =
+            await request(attemptToken);
 
         if (cancelToken.isCancelled) return;
 

@@ -34,8 +34,6 @@ class UpdateUserDataHandler {
 
   void clearAppData() {
     AppConstants.user = null;
-    AppConstants.accessToken = null;
-    AppConstants.refreshToken = null;
     _cubit.emit(
       _cubit.state.copyWith(
         likes: [],

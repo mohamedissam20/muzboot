@@ -1,21 +1,25 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/features/authentication/session/data/data_source/local/local_data_source_abstraction.dart';
-import 'package:shopping/user/features/authentication/session/data/repository_implementation/session_repository_implementation.dart';
+import 'package:shopping/user/features/authentication/session_management/data/data_source/local/local_data_source_abstraction.dart';
+import 'package:shopping/user/features/authentication/session_management/data/data_source/remote/remote_data_source_abstraction.dart';
+import 'package:shopping/user/features/authentication/session_management/data/repository_implementation/session_management_repository_implementation.dart';
+import 'package:dio/dio.dart';
 
 void main() {
   test('persists a remembered session sequentially', () async {
     final RecordingSessionLocalDataSource localDataSource =
         RecordingSessionLocalDataSource();
-    final SessionRepositoryImplementation repository =
-        SessionRepositoryImplementation(
+    final SessionManagementRepositoryImplementation repository =
+        SessionManagementRepositoryImplementation(
           localDataSourceAbstraction: localDataSource,
+          remoteDataSourceAbstraction: UnusedRemoteDataSource(),
         );
 
-    final Either<Failure, Unit> result = await repository.persistPreference(
+    final Either<Failure, Unit> result = await repository.persistSession(
       rememberMe: true,
       refreshToken: 'test-refresh-token',
+      accessToken: 'test-access-token',
     );
 
     expect(result.isRight(), isTrue);
@@ -32,14 +36,16 @@ void main() {
   test('keeps the refresh token when Remember Me is disabled', () async {
     final RecordingSessionLocalDataSource localDataSource =
         RecordingSessionLocalDataSource();
-    final SessionRepositoryImplementation repository =
-        SessionRepositoryImplementation(
+    final SessionManagementRepositoryImplementation repository =
+        SessionManagementRepositoryImplementation(
           localDataSourceAbstraction: localDataSource,
+          remoteDataSourceAbstraction: UnusedRemoteDataSource(),
         );
 
-    final Either<Failure, Unit> result = await repository.persistPreference(
+    final Either<Failure, Unit> result = await repository.persistSession(
       rememberMe: false,
       refreshToken: 'test-refresh-token',
+      accessToken: 'test-access-token',
     );
 
     expect(result.isRight(), isTrue);
@@ -62,14 +68,16 @@ void main() {
       final RecordingSessionLocalDataSource localDataSource =
           RecordingSessionLocalDataSource()
             ..refreshTokenFailure = expectedFailure;
-      final SessionRepositoryImplementation repository =
-          SessionRepositoryImplementation(
+      final SessionManagementRepositoryImplementation repository =
+          SessionManagementRepositoryImplementation(
             localDataSourceAbstraction: localDataSource,
+            remoteDataSourceAbstraction: UnusedRemoteDataSource(),
           );
 
-      final Either<Failure, Unit> result = await repository.persistPreference(
+      final Either<Failure, Unit> result = await repository.persistSession(
         rememberMe: true,
         refreshToken: 'test-refresh-token',
+        accessToken: 'test-access-token',
       );
 
       expect(result.isLeft(), isTrue);
@@ -88,14 +96,16 @@ void main() {
     final RecordingSessionLocalDataSource localDataSource =
         RecordingSessionLocalDataSource()
           ..thrownRefreshTokenFailure = expectedFailure;
-    final SessionRepositoryImplementation repository =
-        SessionRepositoryImplementation(
+    final SessionManagementRepositoryImplementation repository =
+        SessionManagementRepositoryImplementation(
           localDataSourceAbstraction: localDataSource,
+          remoteDataSourceAbstraction: UnusedRemoteDataSource(),
         );
 
-    final Either<Failure, Unit> result = await repository.persistPreference(
+    final Either<Failure, Unit> result = await repository.persistSession(
       rememberMe: true,
       refreshToken: 'test-refresh-token',
+      accessToken: 'test-access-token',
     );
 
     expect(result.isLeft(), isTrue);
@@ -115,14 +125,16 @@ void main() {
       final RecordingSessionLocalDataSource localDataSource =
           RecordingSessionLocalDataSource()
             ..rememberMeFailure = expectedFailure;
-      final SessionRepositoryImplementation repository =
-          SessionRepositoryImplementation(
+      final SessionManagementRepositoryImplementation repository =
+          SessionManagementRepositoryImplementation(
             localDataSourceAbstraction: localDataSource,
+            remoteDataSourceAbstraction: UnusedRemoteDataSource(),
           );
 
-      final Either<Failure, Unit> result = await repository.persistPreference(
+      final Either<Failure, Unit> result = await repository.persistSession(
         rememberMe: true,
         refreshToken: 'test-refresh-token',
+        accessToken: 'test-access-token',
       );
 
       expect(result.isLeft(), isTrue);
@@ -144,14 +156,16 @@ void main() {
     final RecordingSessionLocalDataSource localDataSource =
         RecordingSessionLocalDataSource()
           ..sessionMarkerFailure = expectedFailure;
-    final SessionRepositoryImplementation repository =
-        SessionRepositoryImplementation(
+    final SessionManagementRepositoryImplementation repository =
+        SessionManagementRepositoryImplementation(
           localDataSourceAbstraction: localDataSource,
+          remoteDataSourceAbstraction: UnusedRemoteDataSource(),
         );
 
-    final Either<Failure, Unit> result = await repository.persistPreference(
+    final Either<Failure, Unit> result = await repository.persistSession(
       rememberMe: false,
       refreshToken: 'test-refresh-token',
+      accessToken: 'test-access-token',
     );
 
     expect(result.isLeft(), isTrue);
@@ -176,6 +190,23 @@ class RecordingSessionLocalDataSource implements LocalDataSourceAbstraction {
   Failure? rememberMeFailure;
   Failure? sessionMarkerFailure;
   Failure? thrownRefreshTokenFailure;
+
+  @override
+  Future<Either<Failure, String>> getSavedRefreshToken() async =>
+      Right(savedRefreshToken ?? '');
+
+  @override
+  Either<Failure, bool> getWasRememberMe() =>
+      Right(savedWasRememberMe ?? false);
+
+  @override
+  Either<Failure, bool> getSessionLoggedIn() => Right(savedIsLoggedIn ?? false);
+
+  @override
+  Future<Either<Failure, Unit>> removeSavedRefreshToken() async {
+    savedRefreshToken = null;
+    return const Right(unit);
+  }
 
   @override
   Future<Either<Failure, Unit>> saveRefreshToken({
@@ -211,4 +242,13 @@ class RecordingSessionLocalDataSource implements LocalDataSourceAbstraction {
     savedIsLoggedIn = isLoggedIn;
     return const Right(unit);
   }
+}
+
+class UnusedRemoteDataSource implements RemoteDataSourceAbstraction {
+  @override
+  Future<Either<Failure, Response>> refreshSession({
+    required Map<String, dynamic> data,
+    required CancelToken cancelToken,
+  }) async =>
+      Left(UnknownFailure(message: 'The refresh source is not used here'));
 }

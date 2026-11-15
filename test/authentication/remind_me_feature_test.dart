@@ -10,21 +10,19 @@ import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/bad_response/auth_failures/auth_failures.dart';
 import 'package:shopping/user/core/failures/cache_failures/cache_failures.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
-import 'package:shopping/user/core/features/refresh_token/domain/entity/refresh_token_result_entity.dart';
-import 'package:shopping/user/core/features/refresh_token/domain/repository_abstraction/check_and_get_user_data_repository_abstraction.dart';
-import 'package:shopping/user/core/features/refresh_token/domain/use_case/refresh_token_use_case.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_address_headers_entity.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_entity.dart';
-import 'package:shopping/user/core/features/user_data/domain/repository_abstraction/get_user_data_repository_abstraction.dart';
-import 'package:shopping/user/core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
 import 'package:shopping/user/core/services/local/cache_helper.dart';
 import 'package:shopping/user/core/services/local/secure_storage_helper.dart';
-import 'package:shopping/user/features/authentication/session/data/data_source/local/local_data_source_implementation.dart';
-import 'package:shopping/user/features/authentication/session/data/repository_implementation/session_repository_implementation.dart';
+import 'package:shopping/user/features/authentication/session_management/data/data_source/local/local_data_source_implementation.dart';
+import 'package:shopping/user/features/authentication/session_management/data/data_source/remote/remote_data_source_abstraction.dart';
+import 'package:shopping/user/features/authentication/session_management/data/repository_implementation/session_management_repository_implementation.dart';
+import 'package:shopping/user/features/authentication/session_management/domain/entities/session_refresh_result_entity.dart';
+import 'package:shopping/user/features/authentication/session_management/domain/entities/remove_saved_account_result_entity.dart';
+import 'package:shopping/user/features/authentication/remind_me/domain/domain.dart';
 import 'package:shopping/user/features/authentication/remind_me/controller/remind_me_cubit.dart';
 import 'package:shopping/user/features/authentication/remind_me/controller/remind_me_states.dart';
-import 'package:shopping/user/features/authentication/remind_me/controller/handlers/remind_me_handler.dart';
 import 'package:shopping/user/features/authentication/remind_me/screen/remind_me_screen.dart';
 
 void main() {
@@ -41,13 +39,17 @@ void main() {
           secureStorageHelper: secureStorageHelper,
           cacheHelper: cacheHelper,
         );
-    final SessionRepositoryImplementation repository =
-        SessionRepositoryImplementation(
+    final SessionManagementRepositoryImplementation repository =
+        SessionManagementRepositoryImplementation(
           localDataSourceAbstraction: localDataSource,
+          remoteDataSourceAbstraction: FakeRefreshRepository(
+            const Left(UnknownFailure()),
+          ),
         );
-    return repository.persistPreference(
+    return repository.persistSession(
       rememberMe: rememberMe,
       refreshToken: refreshToken,
+      accessToken: 'test-access-token',
     );
   }
 
@@ -228,23 +230,17 @@ void main() {
           ),
         ]),
       );
-      final RemindMeCubit cubit = RemindMeCubit(
-        refreshTokenUseCase: RefreshTokenUseCase(
-          repoAbstraction: FakeRefreshRepository(
-            const Right(
-              RefreshTokenResultEntity(
-                accessToken: 'access-token',
-                userId: 'user-1',
-                refreshToken: 'rotated-refresh-token',
-              ),
-            ),
+      final RemindMeCubit cubit = createCubit(
+        secureStorage: storage,
+        cache: cache,
+        refreshResult: const Right(
+          SessionRefreshResultEntity(
+            accessToken: 'access-token',
+            userId: 'user-1',
+            refreshToken: 'rotated-refresh-token',
           ),
         ),
-        getUserDataUseCase: GetUserDataUseCase(
-          repositoryAbstraction: userDataRepository,
-        ),
-        secureStorageHelper: storage,
-        cacheHelper: cache,
+        userDataRepository: userDataRepository,
       );
 
       await cubit.getUserData(userData: null);
@@ -324,7 +320,8 @@ void main() {
         refreshResult: Left(const UnknownFailure()),
       );
 
-      final RemoveSavedAccountResult result = await cubit.removeSavedAccount();
+      final RemoveSavedAccountResultEntity result = await cubit
+          .removeSavedAccount();
 
       expect(result.savedAccountRemoved, isFalse);
       expect(result.sessionCleanupFailure, isNull);
@@ -345,7 +342,8 @@ void main() {
         refreshResult: Left(const UnknownFailure()),
       );
 
-      final RemoveSavedAccountResult result = await cubit.removeSavedAccount();
+      final RemoveSavedAccountResultEntity result = await cubit
+          .removeSavedAccount();
 
       expect(result.savedAccountRemoved, isFalse);
       expect(result.sessionCleanupFailure?.message, 'cache delete failed');
@@ -394,17 +392,35 @@ Widget remindMeScreen(RemindMeCubit cubit) => ScreenUtilInit(
 RemindMeCubit createCubit({
   required FakeSecureStorage secureStorage,
   required FakeCacheHelper cache,
-  required Either<Failure, RefreshTokenResultEntity> refreshResult,
+  required Either<Failure, SessionRefreshResultEntity> refreshResult,
+  GetUserDataRepositoryAbstraction? userDataRepository,
 }) {
+  final SessionManagementRepositoryAbstraction sessionRepository =
+      SessionManagementRepositoryImplementation(
+        localDataSourceAbstraction: LocalDataSourceImplementation(
+          secureStorageHelper: secureStorage,
+          cacheHelper: cache,
+        ),
+        remoteDataSourceAbstraction: FakeRefreshRepository(refreshResult),
+      );
   return RemindMeCubit(
-    refreshTokenUseCase: RefreshTokenUseCase(
-      repoAbstraction: FakeRefreshRepository(refreshResult),
+    loadRememberedAccountUseCase: LoadRememberedAccountUseCase(
+      sessionManagementRepositoryAbstraction: sessionRepository,
+      getUserDataRepositoryAbstraction:
+          userDataRepository ?? FakeUserDataRepository(),
     ),
-    getUserDataUseCase: GetUserDataUseCase(
-      repositoryAbstraction: FakeUserDataRepository(),
+    activateSavedAccountUseCase: ActivateSavedAccountUseCase(
+      sessionManagementRepositoryAbstraction: sessionRepository,
     ),
-    secureStorageHelper: secureStorage,
-    cacheHelper: cache,
+    prepareForAnotherAccountUseCase: PrepareForAnotherAccountUseCase(
+      sessionManagementRepositoryAbstraction: sessionRepository,
+    ),
+    removeSavedAccountUseCase: RemoveSavedAccountUseCase(
+      sessionManagementRepositoryAbstraction: sessionRepository,
+    ),
+    clearInvalidSessionUseCase: ClearInvalidSessionUseCase(
+      sessionManagementRepositoryAbstraction: sessionRepository,
+    ),
   );
 }
 
@@ -464,6 +480,18 @@ class FakeCacheHelper extends CacheHelper {
   Failure? removeFailure;
 
   @override
+  Either<Failure, dynamic> getData({required String key}) {
+    if (values.containsKey(key)) return Right(values[key]);
+    return Left(
+      CacheKeyNotFoundFailure(
+        key: key,
+        rawError: 'missing',
+        stackTrace: StackTrace.current,
+      ),
+    );
+  }
+
+  @override
   Future<Either<Failure, Unit>> saveData({
     required String key,
     required dynamic value,
@@ -483,16 +511,38 @@ class FakeCacheHelper extends CacheHelper {
   }
 }
 
-class FakeRefreshRepository implements RefreshTokenDataRepositoryAbstraction {
+class FakeRefreshRepository implements RemoteDataSourceAbstraction {
   const FakeRefreshRepository(this.result);
 
-  final Either<Failure, RefreshTokenResultEntity> result;
+  final Either<Failure, SessionRefreshResultEntity> result;
 
   @override
-  Future<Either<Failure, RefreshTokenResultEntity>> refreshToken({
-    required String refreshToken,
+  Future<Either<Failure, Response>> refreshSession({
+    required Map<String, dynamic> data,
     required CancelToken cancelToken,
-  }) async => result;
+  }) async {
+    if (result.isLeft()) {
+      return Left(
+        result.swap().getOrElse(
+          () => throw StateError('Expected a refresh failure'),
+        ),
+      );
+    }
+    final SessionRefreshResultEntity refreshedSession = result.getOrElse(
+      () => throw StateError('Expected refreshed session data'),
+    );
+    return Right(
+      Response<dynamic>(
+        requestOptions: RequestOptions(path: '/v1/token'),
+        data: <String, dynamic>{
+          'access_token': refreshedSession.accessToken,
+          'user_id': refreshedSession.userId,
+          if (refreshedSession.refreshToken != null)
+            'refresh_token': refreshedSession.refreshToken,
+        },
+      ),
+    );
+  }
 }
 
 class FakeUserDataRepository implements GetUserDataRepositoryAbstraction {

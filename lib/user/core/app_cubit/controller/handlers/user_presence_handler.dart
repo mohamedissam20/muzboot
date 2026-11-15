@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/update_presence_use_case.dart';
 
 class UserPresenceHandler {
@@ -82,16 +84,11 @@ class UserPresenceHandler {
 
   Future<void> _updateLastSeenWithRetries(String userId) async {
     for (var attempt = 0; attempt <= _maxLastSeenRetries; attempt++) {
-      var succeeded = false;
-      try {
-        final result = await updatePresenceUseCase.call(
-          userId: userId,
-          cancelToken: CancelToken(),
-        );
-        succeeded = result.fold((_) => false, (updated) => updated);
-      } catch (_) {
-        // تعيد المحاولة التالية أو نبضة الاتصال إصلاح الفشل المؤقت.
-      }
+      final Either<Failure, bool> result = await updatePresenceUseCase.call(
+        userId: userId,
+        cancelToken: CancelToken(),
+      );
+      final bool succeeded = result.isRight() && result.getOrElse(() => false);
 
       if (succeeded || attempt == _maxLastSeenRetries) return;
       await Future<void>.delayed(Duration(seconds: 1 << attempt));

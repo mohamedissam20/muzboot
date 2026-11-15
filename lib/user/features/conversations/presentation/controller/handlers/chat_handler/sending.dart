@@ -74,21 +74,17 @@ extension SendPreparedMessagePart on ChatHandler {
       ChatHandler.sendFailureDelay,
       () => markMessageSendFailed(key),
     );
-    try {
-      final result = await sendMessageUseCase.call(
-        conversationId: cubit.conversationId,
-        recipientId: recipientId,
-        message: message,
-        cancelToken: token,
-      );
-      if (cubit.isClosed || token.isCancelled) return;
-      result.fold(
-        (_) => markMessageSendFailed(key),
-        (sent) => markMessageSendSucceeded(key: key, message: sent),
-      );
-    } catch (_) {
-      if (!cubit.isClosed && !token.isCancelled) markMessageSendFailed(key);
-    }
+    final Either<Failure, MessageEntity> result = await sendMessageUseCase.call(
+      conversationId: cubit.conversationId,
+      recipientId: recipientId,
+      message: message,
+      cancelToken: token,
+    );
+    if (cubit.isClosed || token.isCancelled) return;
+    result.fold(
+      (_) => markMessageSendFailed(key),
+      (sent) => markMessageSendSucceeded(key: key, message: sent),
+    );
   }
 }
 

@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/user/core/app_cubit/domain/use_cases/like_use_case.dart';
 import 'package:shopping/user/core/app_cubit/domain/use_cases/unlike_use_case.dart';
+import 'package:shopping/user/features/authentication/session_management/domain/use_cases/logout_session_use_case.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_entity.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/update_presence_use_case.dart';
 import 'app_states.dart';
@@ -15,6 +16,7 @@ import 'handlers/user_presence_handler.dart';
 class AppCubit extends Cubit<AppStates> {
   final LikeUseCase likeUseCase;
   final UnlikeUseCase unlikeUseCase;
+  final LogoutSessionUseCase logoutSessionUseCase;
 
   final bool initialIsDarkTheme;
   final bool initialIsPhoneWidth;
@@ -29,6 +31,7 @@ class AppCubit extends Cubit<AppStates> {
   AppCubit({
     required this.likeUseCase,
     required this.unlikeUseCase,
+    required this.logoutSessionUseCase,
     required UpdatePresenceUseCase updatePresenceUseCase,
     required this.initialIsDarkTheme,
     required this.initialIsPhoneWidth,
@@ -46,7 +49,10 @@ class AppCubit extends Cubit<AppStates> {
     );
     cleanFavoritesScreenHandler = CleanFavoritesScreenHandler(this);
     updateUserDataHandler = UpdateUserDataHandler(this);
-    logoutHandler = LogoutHandler(this);
+    logoutHandler = LogoutHandler(
+      this,
+      logoutSessionUseCase: logoutSessionUseCase,
+    );
     userPresenceHandler = UserPresenceHandler(
       updatePresenceUseCase: updatePresenceUseCase,
     );

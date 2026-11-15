@@ -2,53 +2,42 @@ import 'package:dartz/dartz.dart';
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/router/routes.dart';
-import 'package:shopping/user/core/utils/app_constants.dart';
+import 'package:shopping/user/features/authentication/session_management/domain/entities/session_logout_result_entity.dart';
+import 'package:shopping/user/features/authentication/session_management/domain/use_cases/logout_session_use_case.dart';
+
 import '../app_cubit.dart';
 
 class LogoutHandler {
   final AppCubit cubit;
+  final LogoutSessionUseCase logoutSessionUseCase;
 
-  LogoutHandler(this.cubit);
+  LogoutHandler(this.cubit, {required this.logoutSessionUseCase});
 
   Future<String?> logout() async {
-    final bool wasRememberMe = AppConstants.cacheHelper.wasRememberMeEnabled;
+    final Either<Failure, SessionLogoutResultEntity> logoutResult =
+        await logoutSessionUseCase.call();
 
-    final Either<Failure, Unit> sessionResult = await AppConstants.cacheHelper
-        .saveData(key: AppConstants.cacheHelper.isLoggedIn, value: false);
-
-    if (sessionResult.isLeft()) {
-      final Failure failure = sessionResult.swap().getOrElse(
-        () => throw StateError('Expected a logout session-marker failure'),
+    if (logoutResult.isLeft()) {
+      final Failure failure = logoutResult.swap().getOrElse(
+        () => throw StateError('Expected a logout session failure'),
       );
       showToast(text: failure.message, state: ToastStates.error);
       return null;
     }
 
-    Failure? refreshTokenRemovalFailure;
-    if (!wasRememberMe) {
-      final Either<Failure, Unit> refreshTokenResult = await AppConstants
-          .secureStorageHelper
-          .removeData(
-            key: AppConstants.secureStorageHelper.refreshTokenEndPoint,
-          );
-
-      if (refreshTokenResult.isLeft()) {
-        refreshTokenRemovalFailure = refreshTokenResult.swap().getOrElse(
-          () => throw StateError('Expected a logout refresh-token failure'),
-        );
-      }
-    }
-
+    final SessionLogoutResultEntity result = logoutResult.getOrElse(
+      () => throw StateError('Expected a logout session result'),
+    );
     cubit.clearAppData();
 
-    if (refreshTokenRemovalFailure != null) {
+    if (result.refreshTokenRemovalFailure != null) {
       showToast(
         text:
-            'You are logged out, but the saved refresh token could not be removed: ${refreshTokenRemovalFailure.message}',
+            'You are logged out, but the saved refresh token could not be removed: ${result.refreshTokenRemovalFailure!.message}',
         state: ToastStates.warning,
       );
     }
 
-    return wasRememberMe ? Routes.remindMeScreen : Routes.registerScreen;
+    return result.wasRememberMe ? Routes.remindMeScreen : Routes.registerScreen;
   }
 }

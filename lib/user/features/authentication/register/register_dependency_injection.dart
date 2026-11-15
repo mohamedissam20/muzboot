@@ -17,7 +17,7 @@ void registerRegisterFeatureDependencies({required GetIt serviceLocator}) {
       getUserDataRepositoryAbstraction:
           serviceLocator<GetUserDataRepositoryAbstraction>(),
       sessionRepositoryAbstraction:
-          serviceLocator<SessionRepositoryAbstraction>(),
+          serviceLocator<SessionManagementRepositoryAbstraction>(),
     ),
   );
 

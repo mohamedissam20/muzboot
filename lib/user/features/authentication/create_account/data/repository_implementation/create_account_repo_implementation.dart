@@ -4,7 +4,6 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:path/path.dart' as path;
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/failures/failure_mapper.dart';
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
 import 'package:shopping/user/core/features/user_data/data/models/user_model.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_entity.dart';
@@ -35,15 +34,11 @@ class CreateAccountRepositoryImplementation
       'returnSecureToken': true,
     };
 
-    Either<Failure, Response> authResult;
-    try {
-      authResult = await remoteDataSourceAbstraction.createAccount(
-        data: authData,
-        cancelToken: cancelToken,
-      );
-    } catch (error, stackTrace) {
-      return Left(FailureMapper.fromObject(error, stackTrace));
-    }
+    final Either<Failure, Response> authResult =
+        await remoteDataSourceAbstraction.createAccount(
+          data: authData,
+          cancelToken: cancelToken,
+        );
 
     if (authResult.isLeft()) {
       final Failure failure = authResult.swap().getOrElse(
@@ -72,18 +67,11 @@ class CreateAccountRepositoryImplementation
 
       if (partialAccessToken is String &&
           partialAccessToken.trim().isNotEmpty) {
-        Either<Failure, Response> partialAccountCleanupResult;
-        try {
-          partialAccountCleanupResult = await remoteDataSourceAbstraction
-              .deleteAuthAccount(
-                accessToken: partialAccessToken.trim(),
-                cancelToken: CancelToken(),
-              );
-        } catch (cleanupError, cleanupStackTrace) {
-          partialAccountCleanupResult = Left(
-            FailureMapper.fromObject(cleanupError, cleanupStackTrace),
-          );
-        }
+        final Either<Failure, Response> partialAccountCleanupResult =
+            await remoteDataSourceAbstraction.deleteAuthAccount(
+              accessToken: partialAccessToken.trim(),
+              cancelToken: CancelToken(),
+            );
 
         if (partialAccountCleanupResult.isLeft()) {
           final Failure cleanupFailure = partialAccountCleanupResult
@@ -107,17 +95,13 @@ class CreateAccountRepositoryImplementation
     required CreateAccountResultModel account,
     required CancelToken cancelToken,
   }) async {
-    Either<Failure, String> imageUploadResult;
-    try {
-      imageUploadResult = await remoteDataSourceAbstraction.uploadUserImage(
-        fullPath: imagePath,
-        image: image,
-        cancelToken: cancelToken,
-        accessToken: account.accessToken,
-      );
-    } catch (error, stackTrace) {
-      return Left(FailureMapper.fromObject(error, stackTrace));
-    }
+    final Either<Failure, String> imageUploadResult =
+        await remoteDataSourceAbstraction.uploadUserImage(
+          fullPath: imagePath,
+          image: image,
+          cancelToken: cancelToken,
+          accessToken: account.accessToken,
+        );
 
     if (imageUploadResult.isLeft()) {
       final Failure failure = imageUploadResult.swap().getOrElse(
@@ -176,17 +160,13 @@ class CreateAccountRepositoryImplementation
       },
     };
 
-    Either<Failure, Response> documentResult;
-    try {
-      documentResult = await remoteDataSourceAbstraction.createDocumentUser(
-        accessToken: account.accessToken,
-        userId: account.createdId,
-        data: firestoreData,
-        cancelToken: cancelToken,
-      );
-    } catch (error, stackTrace) {
-      return Left(FailureMapper.fromObject(error, stackTrace));
-    }
+    final Either<Failure, Response> documentResult =
+        await remoteDataSourceAbstraction.createDocumentUser(
+          accessToken: account.accessToken,
+          userId: account.createdId,
+          data: firestoreData,
+          cancelToken: cancelToken,
+        );
 
     if (documentResult.isLeft()) {
       final Failure failure = documentResult.swap().getOrElse(
@@ -208,19 +188,12 @@ class CreateAccountRepositoryImplementation
     final List<Failure> cleanupFailures = <Failure>[];
 
     if (documentMayExist) {
-      Either<Failure, Response> documentCleanupResult;
-      try {
-        documentCleanupResult = await remoteDataSourceAbstraction
-            .deleteDocumentUser(
-              accessToken: account.accessToken,
-              userId: account.createdId,
-              cancelToken: cleanupCancelToken,
-            );
-      } catch (error, stackTrace) {
-        documentCleanupResult = Left(
-          FailureMapper.fromObject(error, stackTrace),
-        );
-      }
+      final Either<Failure, Response> documentCleanupResult =
+          await remoteDataSourceAbstraction.deleteDocumentUser(
+            accessToken: account.accessToken,
+            userId: account.createdId,
+            cancelToken: cleanupCancelToken,
+          );
 
       if (documentCleanupResult.isLeft()) {
         final Failure failure = documentCleanupResult.swap().getOrElse(
@@ -231,16 +204,12 @@ class CreateAccountRepositoryImplementation
     }
 
     if (imagePath != null) {
-      Either<Failure, Unit> imageCleanupResult;
-      try {
-        imageCleanupResult = await remoteDataSourceAbstraction.deleteUserImage(
-          fullPath: imagePath,
-          accessToken: account.accessToken,
-          cancelToken: cleanupCancelToken,
-        );
-      } catch (error, stackTrace) {
-        imageCleanupResult = Left(FailureMapper.fromObject(error, stackTrace));
-      }
+      final Either<Failure, Unit> imageCleanupResult =
+          await remoteDataSourceAbstraction.deleteUserImage(
+            fullPath: imagePath,
+            accessToken: account.accessToken,
+            cancelToken: cleanupCancelToken,
+          );
 
       if (imageCleanupResult.isLeft()) {
         final Failure failure = imageCleanupResult.swap().getOrElse(
@@ -250,15 +219,11 @@ class CreateAccountRepositoryImplementation
       }
     }
 
-    Either<Failure, Response> authCleanupResult;
-    try {
-      authCleanupResult = await remoteDataSourceAbstraction.deleteAuthAccount(
-        accessToken: account.accessToken,
-        cancelToken: cleanupCancelToken,
-      );
-    } catch (error, stackTrace) {
-      authCleanupResult = Left(FailureMapper.fromObject(error, stackTrace));
-    }
+    final Either<Failure, Response> authCleanupResult =
+        await remoteDataSourceAbstraction.deleteAuthAccount(
+          accessToken: account.accessToken,
+          cancelToken: cleanupCancelToken,
+        );
 
     if (authCleanupResult.isLeft()) {
       final Failure failure = authCleanupResult.swap().getOrElse(

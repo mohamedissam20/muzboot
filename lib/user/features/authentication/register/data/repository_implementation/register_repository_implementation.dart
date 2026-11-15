@@ -26,13 +26,11 @@ class RegisterRepositoryImplementation
       'returnSecureToken': true,
     };
 
-    final Either<Failure, Response> responseResult;
-    try {
-      responseResult = await remoteDataSourceAbstraction
-          .loginWithEmailAndPassword(data: data, cancelToken: cancelToken);
-    } catch (error, stackTrace) {
-      return Left(FailureMapper.fromObject(error, stackTrace));
-    }
+    final Either<Failure, Response> responseResult =
+        await remoteDataSourceAbstraction.loginWithEmailAndPassword(
+          data: data,
+          cancelToken: cancelToken,
+        );
 
     if (responseResult.isLeft()) {
       final Failure failure = responseResult.swap().getOrElse(

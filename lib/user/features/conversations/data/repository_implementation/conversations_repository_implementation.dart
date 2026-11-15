@@ -103,28 +103,35 @@ class ConversationsRepositoryImplementation
     required String conversationId,
     required CancelToken cancelToken,
   }) async {
-    try {
-      final result = await remoteDataSource.getConversationSummary(
-        userId: userId,
-        conversationId: conversationId,
-        cancelToken: cancelToken,
-      );
-
-      return result.fold<Either<Failure, ConversationSummaryEntity>>(Left.new, (
-        response,
-      ) {
-        final data = response.data;
-        if (data is! Map) {
-          throw const FormatException('Conversation summary is missing.');
-        }
-
-        return Right(
-          ConversationSummaryModel.fromJson(
-            id: conversationId,
-            json: Map<String, dynamic>.from(data),
-          ),
+    final Either<Failure, Response> result = await remoteDataSource
+        .getConversationSummary(
+          userId: userId,
+          conversationId: conversationId,
+          cancelToken: cancelToken,
         );
-      });
+    if (result.isLeft()) {
+      return Left(
+        result.swap().getOrElse(
+          () => throw StateError('Expected a conversation summary failure'),
+        ),
+      );
+    }
+    final Response response = result.getOrElse(
+      () => throw StateError('Expected a conversation summary response'),
+    );
+
+    try {
+      final Object? data = response.data;
+      if (data is! Map) {
+        throw const FormatException('Conversation summary is missing.');
+      }
+
+      return Right(
+        ConversationSummaryModel.fromJson(
+          id: conversationId,
+          json: Map<String, dynamic>.from(data),
+        ),
+      );
     } catch (error, stackTrace) {
       return Left(FailureMapper.fromObject(error, stackTrace));
     }
@@ -137,65 +144,75 @@ class ConversationsRepositoryImplementation
     required String searchText,
     required CancelToken cancelToken,
   }) async {
+    final List<String> nameParts = searchText.trim().split(RegExp(r'\s+'));
+    final String firstNameQuery = nameParts.first;
+    final String lastNameQuery = nameParts.length > 1
+        ? nameParts.skip(1).join(' ')
+        : searchText;
+    final List<Either<Failure, Response<dynamic>>> nameSearchResults =
+        await Future.wait(<Future<Either<Failure, Response<dynamic>>>>[
+          remoteDataSource.searchUsersByName(
+            searchText: firstNameQuery,
+            fieldPath: UserModel.firstnameEndPoint,
+            cancelToken: cancelToken,
+          ),
+          remoteDataSource.searchUsersByName(
+            searchText: lastNameQuery,
+            fieldPath: UserModel.lastnameEndPoint,
+            cancelToken: cancelToken,
+          ),
+        ]);
+
+    if (cancelToken.isCancelled) return const Right([]);
+
+    late final Map<String, UserEntity> usersById;
     try {
-      final nameParts = searchText.trim().split(RegExp(r'\s+'));
-      final firstNameQuery = nameParts.first;
-      final lastNameQuery = nameParts.length > 1
-          ? nameParts.skip(1).join(' ')
-          : searchText;
-      final nameSearchResults = await Future.wait([
-        remoteDataSource.searchUsersByName(
-          searchText: firstNameQuery,
-          fieldPath: UserModel.firstnameEndPoint,
-          cancelToken: cancelToken,
-        ),
-        remoteDataSource.searchUsersByName(
-          searchText: lastNameQuery,
-          fieldPath: UserModel.lastnameEndPoint,
-          cancelToken: cancelToken,
-        ),
-      ]);
-
-      if (cancelToken.isCancelled) return const Right([]);
-
-      final usersByNameField = <Map<String, UserEntity>>[
-        <String, UserEntity>{},
-        <String, UserEntity>{},
-      ];
-      for (var index = 0; index < nameSearchResults.length; index++) {
-        final result = nameSearchResults[index];
+      final List<Map<String, UserEntity>> usersByNameField =
+          <Map<String, UserEntity>>[
+            <String, UserEntity>{},
+            <String, UserEntity>{},
+          ];
+      for (int index = 0; index < nameSearchResults.length; index++) {
+        final Either<Failure, Response<dynamic>> result =
+            nameSearchResults[index];
         if (result.isLeft()) {
           return Left(
             result.swap().getOrElse(() => throw StateError('No failure')),
           );
         }
 
-        final response = result.getOrElse(
+        final Response<dynamic> response = result.getOrElse(
           () => throw StateError('No response'),
         );
-        final documents = response.data;
+        final Object? documents = response.data;
         if (documents is! List) {
           throw const FormatException('Invalid user search response.');
         }
 
-        for (final row in documents) {
+        for (final Object? row in documents) {
           if (row is! Map || row['document'] is! Map) continue;
-          final document = Map<String, dynamic>.from(row['document'] as Map);
-          final rawFields = document['fields'];
+          final Map<String, dynamic> document = Map<String, dynamic>.from(
+            row['document'] as Map,
+          );
+          final Object? rawFields = document['fields'];
           if (rawFields is! Map) continue;
 
-          final fields = Map<String, dynamic>.from(rawFields).map(
-            (key, value) => MapEntry(
-              key,
-              value is Map
-                  ? FirestoreMapper.fromFirestoreValue(
-                      Map<String, dynamic>.from(value),
-                    )
-                  : null,
-            ),
-          );
-          final documentId = document['name']?.toString().split('/').last;
-          final participantId =
+          final Map<String, dynamic> fields =
+              Map<String, dynamic>.from(rawFields).map(
+                (key, value) => MapEntry(
+                  key,
+                  value is Map
+                      ? FirestoreMapper.fromFirestoreValue(
+                          Map<String, dynamic>.from(value),
+                        )
+                      : null,
+                ),
+              );
+          final String? documentId = document['name']
+              ?.toString()
+              .split('/')
+              .last;
+          final String participantId =
               fields[UserModel.idEndPoint]?.toString().trim().isNotEmpty == true
               ? fields[UserModel.idEndPoint].toString()
               : documentId ?? '';
@@ -221,14 +238,14 @@ class ConversationsRepositoryImplementation
         }
       }
 
-      final usersById = <String, UserEntity>{};
+      usersById = <String, UserEntity>{};
       if (nameParts.length == 1) {
         usersById
           ..addAll(usersByNameField[0])
           ..addAll(usersByNameField[1]);
       } else {
         for (final entry in usersByNameField[0].entries) {
-          final participant = entry.value;
+          final UserEntity participant = entry.value;
           if (!usersByNameField[1].containsKey(entry.key)) continue;
           if (!participant.firstname.toLowerCase().startsWith(
                 firstNameQuery.toLowerCase(),
@@ -241,56 +258,58 @@ class ConversationsRepositoryImplementation
           usersById[entry.key] = participant;
         }
       }
-
-      if (cancelToken.isCancelled || usersById.isEmpty) return const Right([]);
-
-      final conversationsResult = await remoteDataSource
-          .getConversationSummariesForUser(
-            userId: userId,
-            cancelToken: cancelToken,
-          );
-      if (cancelToken.isCancelled) return const Right([]);
-      if (conversationsResult.isLeft()) {
-        return Left(
-          conversationsResult.swap().getOrElse(
-            () => throw StateError('No failure'),
-          ),
-        );
-      }
-
-      final conversations = conversationsResult
-          .getOrElse(() => throw StateError('No response'))
-          .data;
-      if (conversations is! Map) return const Right([]);
-
-      final searchResults = <ConversationSearchResultEntity>[];
-      for (final entry in conversations.entries) {
-        if (entry.value is! Map) continue;
-        try {
-          final summary = ConversationSummaryModel.fromJson(
-            id: entry.key.toString(),
-            json: Map<String, dynamic>.from(entry.value as Map),
-          );
-          final participant = usersById[summary.otherUserId];
-          if (participant == null) continue;
-          searchResults.add(
-            ConversationSearchResultEntity(
-              summary: summary,
-              participant: participant,
-            ),
-          );
-        } catch (_) {
-          // نتجاوز السجل غير السليم ونكمل عرض بقية نتائج البحث.
-        }
-      }
-
-      searchResults.sort(
-        (a, b) => b.summary.lastActivityAt.compareTo(a.summary.lastActivityAt),
-      );
-      return Right(searchResults);
     } catch (error, stackTrace) {
       return Left(FailureMapper.fromObject(error, stackTrace));
     }
+
+    if (cancelToken.isCancelled || usersById.isEmpty) return const Right([]);
+
+    final Either<Failure, Response<dynamic>> conversationsResult =
+        await remoteDataSource.getConversationSummariesForUser(
+          userId: userId,
+          cancelToken: cancelToken,
+        );
+    if (cancelToken.isCancelled) return const Right([]);
+    if (conversationsResult.isLeft()) {
+      return Left(
+        conversationsResult.swap().getOrElse(
+          () => throw StateError('No failure'),
+        ),
+      );
+    }
+
+    final Response<dynamic> conversationsResponse = conversationsResult
+        .getOrElse(() => throw StateError('No response'));
+    final Object? conversations = conversationsResponse.data;
+    if (conversations is! Map) return const Right([]);
+
+    final List<ConversationSearchResultEntity> searchResults =
+        <ConversationSearchResultEntity>[];
+    for (final MapEntry<Object?, Object?> entry in conversations.entries) {
+      if (entry.value is! Map) continue;
+      try {
+        final ConversationSummaryEntity summary =
+            ConversationSummaryModel.fromJson(
+              id: entry.key.toString(),
+              json: Map<String, dynamic>.from(entry.value as Map),
+            );
+        final UserEntity? participant = usersById[summary.otherUserId];
+        if (participant == null) continue;
+        searchResults.add(
+          ConversationSearchResultEntity(
+            summary: summary,
+            participant: participant,
+          ),
+        );
+      } catch (_) {
+        // نتجاوز السجل غير السليم ونكمل عرض بقية نتائج البحث.
+      }
+    }
+
+    searchResults.sort(
+      (a, b) => b.summary.lastActivityAt.compareTo(a.summary.lastActivityAt),
+    );
+    return Right(searchResults);
   }
 
   @override
@@ -600,9 +619,8 @@ class ConversationsRepositoryImplementation
     bool newestFirst = true,
     required Future<Either<Failure, Response<dynamic>>> Function() request,
   }) async {
+    final Either<Failure, Response<dynamic>> result = await request();
     try {
-      final result = await request();
-
       return result.fold<Either<Failure, ChatPage>>(Left.new, (response) {
         final rawData = response.data;
         if (rawData == null) {

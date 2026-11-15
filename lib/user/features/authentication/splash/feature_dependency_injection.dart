@@ -5,6 +5,7 @@ import 'package:shopping/user/features/authentication/splash/data/data_source/lo
 import 'package:shopping/user/features/authentication/splash/data/repository_implementation/splash_repository_implementation.dart';
 import 'package:shopping/user/features/authentication/splash/domain/repository_abstraction/splash_repository_abstraction.dart';
 import 'package:shopping/user/features/authentication/splash/domain/use_cases/get_splash_resolution_use_case.dart';
+import 'package:shopping/user/features/authentication/splash/domain/repository_abstraction/session_management_repository_abstraction.dart';
 import 'package:shopping/user/features/authentication/splash/presentation/controller/splash_cubit.dart';
 
 const String splashLocalDataSourceInstanceName = 'splashLocalDataSource';
@@ -28,6 +29,8 @@ void registerSplashFeatureDependencies({required GetIt serviceLocator}) {
   serviceLocator.registerLazySingleton<GetSplashResolutionUseCase>(
     () => GetSplashResolutionUseCase(
       repositoryAbstraction: serviceLocator<SplashRepositoryAbstraction>(),
+      sessionManagementRepositoryAbstraction:
+          serviceLocator<SessionManagementRepositoryAbstraction>(),
     ),
   );
 

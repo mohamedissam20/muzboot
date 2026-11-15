@@ -1,7 +1,9 @@
 import 'dart:async';
 
+import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/components/toast.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/failure_mapper.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_entity.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
@@ -240,54 +242,44 @@ class ConversationsHandler {
     final cancelToken = CancelToken();
     paginationCancelToken = cancelToken;
 
-    try {
-      final result = await getOlderConversationsUseCase.call(
-        userId: userId,
-        cursor: cursor,
-        cancelToken: cancelToken,
-      );
+    final Either<Failure, ChatPage> result = await getOlderConversationsUseCase
+        .call(userId: userId, cursor: cursor, cancelToken: cancelToken);
 
-      if (cubit.isClosed || cancelToken.isCancelled) return;
+    if (cubit.isClosed || cancelToken.isCancelled) return;
 
-      result.fold(
-        (failure) {
-          cubit.emit(cubit.state.copyWith(isLoadingMore: false));
-          showToast(text: failure.message, state: ToastStates.error);
-        },
-        (chatPage) {
-          final updatedSummaries = Map<String, ConversationSummaryEntity>.from(
-            cubit.state.summariesById,
-          );
-          for (final item in chatPage.items) {
-            try {
-              updatedSummaries[item.id] = ConversationSummaryModel.fromJson(
-                id: item.id,
-                json: item.data,
-              );
-            } catch (_) {
-              // تجاوز أي عنصر غير صالح
-            }
+    result.fold(
+      (failure) {
+        cubit.emit(cubit.state.copyWith(isLoadingMore: false));
+        showToast(text: failure.message, state: ToastStates.error);
+      },
+      (chatPage) {
+        final updatedSummaries = Map<String, ConversationSummaryEntity>.from(
+          cubit.state.summariesById,
+        );
+        for (final item in chatPage.items) {
+          try {
+            updatedSummaries[item.id] = ConversationSummaryModel.fromJson(
+              id: item.id,
+              json: item.data,
+            );
+          } catch (_) {
+            // تجاوز أي عنصر غير صالح
           }
+        }
 
-          hasMore = chatPage.hasMore;
-          nextCursor = chatPage.nextCursor;
+        hasMore = chatPage.hasMore;
+        nextCursor = chatPage.nextCursor;
 
-          cubit.emit(
-            cubit.state.copyWith(
-              summariesById: updatedSummaries,
-              isLoadingMore: false,
-            ),
-          );
+        cubit.emit(
+          cubit.state.copyWith(
+            summariesById: updatedSummaries,
+            isLoadingMore: false,
+          ),
+        );
 
-          ensureParticipantProfiles(updatedSummaries.values);
-        },
-      );
-    } catch (error, stackTrace) {
-      if (cubit.isClosed || cancelToken.isCancelled) return;
-      final message = FailureMapper.fromObject(error, stackTrace).message;
-      cubit.emit(cubit.state.copyWith(isLoadingMore: false));
-      showToast(text: message, state: ToastStates.error);
-    }
+        ensureParticipantProfiles(updatedSummaries.values);
+      },
+    );
   }
 
   /// التأكد من تحميل بيانات أطراف المحادثات (الاسم والصورة) في الخلفية
@@ -363,21 +355,18 @@ class ConversationsHandler {
   }) async {
     UserEntity? participant;
     try {
-      final result = await getUserProfileUseCase.call(
-        accessToken: accessToken,
-        userId: participantId,
-        cancelToken: cancelToken,
-      );
+      final Either<Failure, UserEntity> result = await getUserProfileUseCase
+          .call(
+            accessToken: accessToken,
+            userId: participantId,
+            cancelToken: cancelToken,
+          );
 
       if (cubit.isClosed || cancelToken.isCancelled) return;
 
       if (result.isRight()) {
         participant = result.getOrElse(() => throw StateError('Missing user'));
       } else {
-        failedParticipantIds.add(participantId);
-      }
-    } catch (_) {
-      if (!cubit.isClosed && !cancelToken.isCancelled) {
         failedParticipantIds.add(participantId);
       }
     } finally {

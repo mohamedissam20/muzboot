@@ -2,7 +2,6 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/failures/failure_mapper.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_entity.dart';
 import 'package:shopping/user/features/authentication/create_account/domain/entities/create_account_result_entity.dart';
@@ -38,7 +37,12 @@ class CreateAccountHandler {
     bool cancellationObserved = false;
     try {
       final Either<Failure, CreateAccountResultEntity> createAccountResult =
-          await submitAccountCreation(userData: userData);
+          await createAccountUseCase.call(
+            user: userData.userEntity,
+            password: cubit.passwordCubit.controller.text,
+            image: cubit.state.croppedImage,
+            cancelToken: cancelCreationToken!,
+          );
 
       if (cubit.isClosed || cancelCreationToken?.isCancelled == true) {
         cancellationObserved = cancelCreationToken?.isCancelled == true;
@@ -57,13 +61,6 @@ class CreateAccountHandler {
           .getOrElse(() => throw Exception());
 
       emitSuccessfulCreation(userData: userData, account: createdAccount);
-    } catch (error, stackTrace) {
-      if (cubit.isClosed || cancelCreationToken?.isCancelled == true) {
-        cancellationObserved = cancelCreationToken?.isCancelled == true;
-        return;
-      }
-      final Failure failure = FailureMapper.fromObject(error, stackTrace);
-      showAccountCreationFailure(failure: failure);
     } finally {
       if (cancellationObserved && !cubit.isClosed) {
         cubit.emit(cubit.state.copyWith(startLoading: false));
@@ -152,21 +149,6 @@ class CreateAccountHandler {
       ),
       likes: <ProductAddressHeadersEntity>[],
     );
-  }
-
-  Future<Either<Failure, CreateAccountResultEntity>> submitAccountCreation({
-    required UserDataEntity userData,
-  }) async {
-    try {
-      return await createAccountUseCase.call(
-        user: userData.userEntity,
-        password: cubit.passwordCubit.controller.text,
-        image: cubit.state.croppedImage,
-        cancelToken: cancelCreationToken!,
-      );
-    } catch (error, stackTrace) {
-      return Left(FailureMapper.fromObject(error, stackTrace));
-    }
   }
 
   void showAccountCreationFailure({required Failure failure}) {

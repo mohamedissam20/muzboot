@@ -322,8 +322,6 @@ class ChatStatusHandler {
         userId: userId,
         cancelToken: cancelToken,
       );
-    } catch (_) {
-      // النبضة التالية بعد ثانيتين ستعيد المحاولة تلقائياً
     } finally {
       typingWriteCancelToken = null;
       isTypingWriteInFlight = false;

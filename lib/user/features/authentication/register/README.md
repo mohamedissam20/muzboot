@@ -6,12 +6,12 @@ Call `registerRegisterFeatureDependencies(serviceLocator: getIt)` after the app 
 
 - `DioHelper`
 - `GetUserDataRepositoryAbstraction` from Core
-- `SessionRepositoryAbstraction` from `authentication/session`
+- `SessionManagementRepositoryAbstraction` from `authentication/session_management`
 - `EmailFormFieldCubit`, `PasswordFormFieldCubit`, and `EmailFormFieldWithVerificationButtonCubit`
 
 Register those form Cubits as factories. Each `RegisterCubit` receives and closes its own instances, so a shared singleton must not be passed to it.
 
-Register `authentication/session` before this feature so `SessionRepositoryAbstraction` is available. The email verification, create-account, routing, and shared form fields remain separate integration dependencies. Their APIs and OTP endpoints are not owned by this feature.
+Register `authentication/session_management` before this feature so `SessionManagementRepositoryAbstraction` is available. The email verification, create-account, routing, and shared form fields remain separate integration dependencies. Their APIs and OTP endpoints are not owned by this feature.
 
 ## Sign-in workflow and host requirements
 
@@ -19,7 +19,7 @@ Sign-in is complete only after Firebase Auth returns tokens, Firestore returns t
 
 After logout, `isLoggedIn` is false. If `wasRememberMe` is true, the token remains and the app opens Remember Me. If it is false, the token is removed and the app opens Register. On cold start, an active session refreshes and loads the account before Home; a logged-out Remember Me session refreshes and loads the account before showing Remember Me. Continue as guest only routes to Home; it does not change the session marker, saved refresh token, or Remember Me choice. Logout and the Remind Me account-switch action establish the logged-out marker before Register exposes the guest action. If `wasRememberMe` is true, the saved token and preference remain available after guest browsing; if it is false, the account-switch flow removes the token.
 
-`AppCubit.clearAppData()` clears in-memory account data and tokens; it does not persist `isLoggedIn` or `wasRememberMe`. The logout and account-switch flows write those persistent values separately before routing.
+`AppCubit.clearAppData()` clears in-memory profile data. Session Management owns token memory and the persisted `isLoggedIn` and `wasRememberMe` values; logout and account-switch workflows update that session through its repository contract before routing.
 
 A missing profile is treated as an orphaned Auth account by the Core user-data repository: it attempts to delete that user's stored images and then the Auth identity. Network errors and malformed profile responses do not trigger this destructive cleanup. Register calls `GetUserDataRepositoryAbstraction.getUserData` and receives one `UserDataEntity` containing the profile and favorites.
 
@@ -29,7 +29,7 @@ The password is sent over HTTPS to Firebase Auth, which owns password verificati
 
 ## Repository boundary
 
-The feature has one `RegisterRepositoryAbstraction`, one `RegisterRepositoryImplementation`, and one owned use case: `LoginUseCase`. `LoginUseCase` coordinates three steps in order: Firebase sign-in through Register's repository, profile/favorites loading through Core's repository contract, and session persistence through `SessionRepositoryAbstraction`. It returns one `UserDataEntity` only after all three succeed. Session persistence implementation and DI registration stay in `authentication/session`. `RegisterRepositoryImplementation` stays a Firebase adapter and does not depend on another repository or use case.
+The feature has one `RegisterRepositoryAbstraction`, one `RegisterRepositoryImplementation`, and one owned use case: `LoginUseCase`. `LoginUseCase` coordinates three steps in order: Firebase sign-in through Register's repository, profile/favorites loading through Core's repository contract, and session persistence through `SessionManagementRepositoryAbstraction`. It returns one `UserDataEntity` only after all three succeed. Session persistence implementation and DI registration stay in `authentication/session_management`. `RegisterRepositoryImplementation` stays a Firebase adapter and does not depend on another repository or use case.
 
 ## Data-source layout
 

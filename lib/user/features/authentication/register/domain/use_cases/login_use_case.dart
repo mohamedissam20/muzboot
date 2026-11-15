@@ -1,7 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/failures/failure_mapper.dart';
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
 import 'package:shopping/user/features/authentication/register/domain/entities/login_or_sign_up_result_entity.dart';
@@ -12,7 +11,7 @@ import 'package:shopping/user/features/authentication/register/domain/repository
 class LoginUseCase {
   final RegisterRepositoryAbstraction repositoryAbstraction;
   final GetUserDataRepositoryAbstraction getUserDataRepositoryAbstraction;
-  final SessionRepositoryAbstraction sessionRepositoryAbstraction;
+  final SessionManagementRepositoryAbstraction sessionRepositoryAbstraction;
 
   LoginUseCase({
     required this.repositoryAbstraction,
@@ -27,15 +26,11 @@ class LoginUseCase {
     required CancelToken cancelToken,
   }) async {
     final Either<Failure, LoginOrSignUpResultEntity> loginResult;
-    try {
-      loginResult = await repositoryAbstraction.loginWithEmailAndPassword(
-        email: email,
-        password: password,
-        cancelToken: cancelToken,
-      );
-    } catch (error, stackTrace) {
-      return Left(FailureMapper.fromObject(error, stackTrace));
-    }
+    loginResult = await repositoryAbstraction.loginWithEmailAndPassword(
+      email: email,
+      password: password,
+      cancelToken: cancelToken,
+    );
     if (loginResult.isLeft()) {
       final Failure failure = loginResult.swap().getOrElse(
         () => throw StateError('Expected an authentication failure'),
@@ -48,15 +43,11 @@ class LoginUseCase {
       () => throw StateError('Expected authentication data'),
     );
     final Either<Failure, UserDataEntity> userDataResult;
-    try {
-      userDataResult = await getUserDataRepositoryAbstraction.getUserData(
-        accessToken: authenticatedUser.accessToken,
-        userId: authenticatedUser.createdId,
-        cancelToken: cancelToken,
-      );
-    } catch (error, stackTrace) {
-      return Left(FailureMapper.fromObject(error, stackTrace));
-    }
+    userDataResult = await getUserDataRepositoryAbstraction.getUserData(
+      accessToken: authenticatedUser.accessToken,
+      userId: authenticatedUser.createdId,
+      cancelToken: cancelToken,
+    );
     if (cancelToken.isCancelled) return Left(cancelledLoginFailure());
     if (userDataResult.isLeft()) {
       final Failure failure = userDataResult.swap().getOrElse(
@@ -69,15 +60,11 @@ class LoginUseCase {
       () => throw StateError('Expected account data'),
     );
     final Either<Failure, Unit> sessionResult;
-    try {
-      sessionResult = await sessionRepositoryAbstraction.persistPreference(
-        rememberMe: rememberMe,
-        refreshToken: authenticatedUser.refreshToken,
-        accessToken: authenticatedUser.accessToken,
-      );
-    } catch (error, stackTrace) {
-      return Left(FailureMapper.fromObject(error, stackTrace));
-    }
+    sessionResult = await sessionRepositoryAbstraction.persistSession(
+      rememberMe: rememberMe,
+      refreshToken: authenticatedUser.refreshToken,
+      accessToken: authenticatedUser.accessToken,
+    );
     if (sessionResult.isLeft()) {
       final Failure failure = sessionResult.swap().getOrElse(
         () => throw StateError('Expected login-session persistence failure'),

@@ -12,10 +12,10 @@ import 'package:shopping/user/core/features/user_data/domain/entities/user_entit
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/authentication/authentication_design.dart';
+import 'package:shopping/user/features/authentication/session_management/domain/entities/remove_saved_account_result_entity.dart';
 
 import '../controller/remind_me_cubit.dart';
 import '../controller/remind_me_states.dart';
-import '../controller/handlers/remind_me_handler.dart';
 
 class RemindMeScreen extends StatelessWidget {
   final UserDataEntity? userDataEntity;
@@ -218,7 +218,8 @@ class RemindMeScreen extends StatelessWidget {
     );
     if (confirmed != true) return;
 
-    final RemoveSavedAccountResult result = await cubit.removeSavedAccount();
+    final RemoveSavedAccountResultEntity result = await cubit
+        .removeSavedAccount();
     if (!result.savedAccountRemoved) {
       showToast(
         text:

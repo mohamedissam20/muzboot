@@ -46,18 +46,10 @@ extension FetchOlderMessagePagesPart on ChatHandler {
     required int incomingPageSize,
     required CancelToken token,
   }) async {
-    try {
-      return await Future.wait([
-        _fetchOlderOwnPage(userId, partnerId, ownPageSize, token),
-        _fetchOlderIncomingPage(userId, partnerId, incomingPageSize, token),
-      ]);
-    } catch (error, stackTrace) {
-      if (cubit.isClosed || token.isCancelled) return null;
-      final message = FailureMapper.fromObject(error, stackTrace).message;
-      olderPageFailureMessage = message;
-      showToast(text: message, state: ToastStates.error);
-      return null;
-    }
+    return Future.wait([
+      _fetchOlderOwnPage(userId, partnerId, ownPageSize, token),
+      _fetchOlderIncomingPage(userId, partnerId, incomingPageSize, token),
+    ]);
   }
 }
 

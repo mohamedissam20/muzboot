@@ -8,6 +8,7 @@ import 'package:shopping/admin/features/add_product/domain/repository_abstractio
 import 'package:shopping/admin/features/create_brand/domain/use_cases/create_brand_use_case.dart';
 import 'package:shopping/admin/features/create_brand/presentation/controller/create_brand_cubit.dart';
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
+import 'package:shopping/user/features/authentication/session_management/feature.dart';
 
 import 'package:shopping/user/features/brand_items/domain/use_cases/load_more_category_products_use_case.dart';
 import 'package:shopping/user/core/features/search_products/data/data_source/get_searched_products_remote_data_source_abstraction.dart';
@@ -20,7 +21,6 @@ import 'package:shopping/user/core/text_form_fields/conditional_name/cubit/condi
 import 'package:shopping/user/core/text_form_fields/email/cubit/email_form_field_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/location_form_field/cubit/location_form_field_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/password/cubit/password_form_field_cubit.dart';
-// import 'package:shopping/user/core/features/user_data/domain/use_cases/refresh_token_use_case.dart';
 import '../user/core/services/local/cache_helper.dart';
 import '../user/core/services/local/get_images_helper.dart';
 import '../user/core/components/loading_dialog.dart';
@@ -63,30 +63,6 @@ Future<void> init() async {
   /// 1- Email Check And Send Verification
 
   registerCheckEmailAndSendVerificationFeatureDependencies(serviceLocator: sl);
-
-  /// 3-Refresh Token
-  //
-  // sl.registerLazySingleton<RefreshTokenUseCase>(
-  //   () =>
-  //       RefreshTokenUseCase(repoAbstraction: sl<RefreshTokenRepoAbstraction>()),
-  // );
-  //
-  // sl.registerLazySingleton<RefreshTokenRepoAbstraction>(
-  //   () => RefreshTokenRepoImplementation(
-  //     remoteDataSourceAbstraction:
-  //         sl<RefreshTokenRemoteDataSourceAbstraction>(),
-  //   ),
-  // );
-
-  // sl.registerLazySingleton<RefreshTokenRemoteDataSourceAbstraction>(
-  //   () => RefreshTokenRemoteDataSourceImplementation(
-  //     refreshTokenHelper: sl<RefreshTokenHelper>(),
-  //   ),
-  // );
-
-  // sl.registerLazySingleton<RefreshTokenHelper>(
-  //   () => RefreshTokenHelper(dio: sl<Dio>()),
-  // );
 
   /// 4-Phone Check And Send Verification
 
@@ -411,13 +387,22 @@ Future<void> init() async {
       ),
     );
     dio.interceptors.add(
-      ExpiredTokenInterceptor(dio, () {
-        /*logout*/
-      }, sl<SecureStorageHelper>()),
+      ExpiredTokenInterceptor(
+        dio: dio,
+        onSessionExpired: () {},
+        clearSessionFunction: () async {
+          await sl<SessionManagementRepositoryAbstraction>()
+              .clearInvalidSession();
+        },
+        refreshSessionFunction: ({required CancelToken cancelToken}) =>
+            sl<SessionManagementRepositoryAbstraction>()
+                .refreshAccessTokenForNetworkRetry(cancelToken: cancelToken),
+      ),
     );
     return dio;
   });
   sl.registerLazySingleton<DioHelper>(() => DioHelper(dio: sl<Dio>()));
+  registerSessionManagementFeatureDependencies(serviceLocator: sl);
   // Local Helpers
   sl.registerLazySingleton<PermissionHandlerService>(
     () => PermissionHandlerService(),

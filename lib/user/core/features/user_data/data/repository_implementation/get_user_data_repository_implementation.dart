@@ -105,16 +105,12 @@ class GetUserDataRepositoryImplementation
       );
     }
 
-    final Either<Failure, Response> result;
-    try {
-      result = await remoteDataSourceAbstraction.getUser(
-        accessToken: accessToken,
-        userId: userId,
-        cancelToken: cancelToken,
-      );
-    } catch (error, stackTrace) {
-      return Left(FailureMapper.fromObject(error, stackTrace));
-    }
+    final Either<Failure, Response> result = await remoteDataSourceAbstraction
+        .getUser(
+          accessToken: accessToken,
+          userId: userId,
+          cancelToken: cancelToken,
+        );
 
     if (result.isLeft()) {
       return Left(
@@ -179,16 +175,12 @@ class GetUserDataRepositoryImplementation
     required String userId,
     required CancelToken cancelToken,
   }) async {
-    final Either<Failure, Response> result;
-    try {
-      result = await remoteDataSourceAbstraction.getLikes(
-        accessToken: accessToken,
-        userId: userId,
-        cancelToken: cancelToken,
-      );
-    } catch (error, stackTrace) {
-      return Left(FailureMapper.fromObject(error, stackTrace));
-    }
+    final Either<Failure, Response> result = await remoteDataSourceAbstraction
+        .getLikes(
+          accessToken: accessToken,
+          userId: userId,
+          cancelToken: cancelToken,
+        );
 
     if (result.isLeft()) {
       return Left(
@@ -268,15 +260,11 @@ class GetUserDataRepositoryImplementation
         );
     if (imageCleanupResult.isLeft()) return imageCleanupResult;
 
-    final Either<Failure, Response> deleteAccountResult;
-    try {
-      deleteAccountResult = await remoteDataSourceAbstraction.deleteAuthAccount(
-        accessToken: accessToken,
-        cancelToken: cancelToken,
-      );
-    } catch (error, stackTrace) {
-      return Left(FailureMapper.fromObject(error, stackTrace));
-    }
+    final Either<Failure, Response> deleteAccountResult =
+        await remoteDataSourceAbstraction.deleteAuthAccount(
+          accessToken: accessToken,
+          cancelToken: cancelToken,
+        );
 
     if (deleteAccountResult.isLeft()) {
       return Left(
@@ -312,16 +300,12 @@ class GetUserDataRepositoryImplementation
       () => const <String>[],
     );
     for (final String imagePath in imagePaths) {
-      final Either<Failure, Response> deleteResult;
-      try {
-        deleteResult = await remoteDataSourceAbstraction.deleteImage(
-          fullPath: imagePath,
-          accessToken: accessToken,
-          cancelToken: cancelToken,
-        );
-      } catch (error, stackTrace) {
-        return Left(FailureMapper.fromObject(error, stackTrace));
-      }
+      final Either<Failure, Response> deleteResult =
+          await remoteDataSourceAbstraction.deleteImage(
+            fullPath: imagePath,
+            accessToken: accessToken,
+            cancelToken: cancelToken,
+          );
 
       if (deleteResult.isLeft()) {
         final Failure failure = deleteResult.swap().getOrElse(
@@ -355,19 +339,14 @@ class GetUserDataRepositoryImplementation
     final Set<String> listedNames = <String>{};
     int offset = 0;
     while (true) {
-      final Either<Failure, Response> listingResult;
-      try {
-        listingResult = await remoteDataSourceAbstraction
-            .listImageFolderContents(
-              folderPath: folderPath,
-              limit: storageListingLimit,
-              offset: offset,
-              accessToken: accessToken,
-              cancelToken: cancelToken,
-            );
-      } catch (error, stackTrace) {
-        return Left(FailureMapper.fromObject(error, stackTrace));
-      }
+      final Either<Failure, Response> listingResult =
+          await remoteDataSourceAbstraction.listImageFolderContents(
+            folderPath: folderPath,
+            limit: storageListingLimit,
+            offset: offset,
+            accessToken: accessToken,
+            cancelToken: cancelToken,
+          );
 
       if (listingResult.isLeft()) {
         return Left(
@@ -425,17 +404,13 @@ class GetUserDataRepositoryImplementation
     }
 
     for (final String folder in folders) {
-      final Either<Failure, List<String>> nestedFolderResult;
-      try {
-        nestedFolderResult = await listImageFiles(
-          folderPath: '$folderPath/$folder',
-          accessToken: accessToken,
-          cancelToken: cancelToken,
-          visitedFolders: visitedFolders,
-        );
-      } catch (error, stackTrace) {
-        return Left(FailureMapper.fromObject(error, stackTrace));
-      }
+      final Either<Failure, List<String>> nestedFolderResult =
+          await listImageFiles(
+            folderPath: '$folderPath/$folder',
+            accessToken: accessToken,
+            cancelToken: cancelToken,
+            visitedFolders: visitedFolders,
+          );
       if (nestedFolderResult.isLeft()) {
         return Left(
           nestedFolderResult.swap().getOrElse(

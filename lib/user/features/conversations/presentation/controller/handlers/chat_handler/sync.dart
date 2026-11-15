@@ -75,17 +75,13 @@ extension FetchIncomingCatchUpPagePart on ChatHandler {
       if (token.isCancelled || cubit.isClosed) {
         return Left(UnknownFailure(message: 'Incoming catch-up was cancelled'));
       }
-      try {
-        result = await getNewerMessagesUseCase.call(
-          messageOwnerId: userId,
-          conversationId: cubit.conversationId,
-          senderId: partnerId,
-          cursor: cursor,
-          cancelToken: token,
-        );
-      } catch (error, stackTrace) {
-        result = Left(FailureMapper.fromObject(error, stackTrace));
-      }
+      result = await getNewerMessagesUseCase.call(
+        messageOwnerId: userId,
+        conversationId: cubit.conversationId,
+        senderId: partnerId,
+        cursor: cursor,
+        cancelToken: token,
+      );
       if (result.isRight()) return result;
       if (attempt < 2) {
         await Future.any<void>([

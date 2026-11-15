@@ -1,8 +1,6 @@
-import 'package:dartz/dartz.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:equatable/equatable.dart';
 import 'package:shopping/user/core/app_cubit/controller/app_cubit.dart';
-import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_entity.dart';
 import 'package:shopping/user/core/services/local/cache_helper.dart';
 import 'package:shopping/user/core/services/local/secure_storage_helper.dart';
@@ -36,41 +34,6 @@ class AppConstants {
   static AppCubit appCubit = user_di.sl<AppCubit>();
 
   static UserEntity? user;
-
-  static Future<Either<Failure, Unit>> saveRefreshedToken(
-    String? token, {
-    SecureStorageHelper? storage,
-  }) async {
-    if (token == null || token.isEmpty) return const Right(unit);
-
-    final SecureStorageHelper storageHelper = storage ?? secureStorageHelper;
-    final Either<Failure, bool> storedResult = await storageHelper.containsKey(
-      key: storageHelper.refreshTokenEndPoint,
-    );
-    if (storedResult.isLeft()) {
-      final Failure failure = storedResult.swap().getOrElse(
-        () => throw StateError('Expected a refresh-token lookup failure'),
-      );
-      return Left(failure);
-    }
-
-    final bool isStored = storedResult.getOrElse(() => false);
-    if (isStored) {
-      final Either<Failure, Unit> saveResult = await storageHelper.saveData(
-        key: storageHelper.refreshTokenEndPoint,
-        value: token,
-      );
-      if (saveResult.isLeft()) {
-        final Failure failure = saveResult.swap().getOrElse(
-          () => throw StateError('Expected a refreshed-token storage failure'),
-        );
-        return Left(failure);
-      }
-    }
-
-    refreshToken = token;
-    return const Right(unit);
-  }
 }
 
 abstract class LoadMoreButtonStatus extends Equatable {

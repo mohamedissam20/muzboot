@@ -6,6 +6,11 @@ import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shopping/user/core/failures/failure.dart';
+import 'package:shopping/user/core/failures/cache_failures/cache_failures.dart';
+import 'package:shopping/user/features/authentication/session_management/data/data_source/local/local_data_source_abstraction.dart';
+import 'package:shopping/user/features/authentication/session_management/data/data_source/remote/remote_data_source_implementation.dart';
+import 'package:shopping/user/features/authentication/session_management/data/repository_implementation/session_management_repository_implementation.dart';
+import 'package:shopping/user/features/authentication/session_management/domain/repository_abstraction/session_management_repository_abstraction.dart';
 import 'package:shopping/user/core/services/local/secure_storage_helper.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/expired_token_interceptor.dart';
@@ -14,6 +19,8 @@ import 'package:shopping/user/core/utils/app_constants.dart';
 void main() {
   late Dio dio;
   late _MemorySecureStorageHelper storage;
+  late _MemorySessionLocalDataSource localDataSource;
+  late SessionManagementRepositoryAbstraction sessionRepository;
   late _RoutingAdapter adapter;
   late List<RequestOptions> requests;
   late int logoutCalls;
@@ -29,8 +36,25 @@ void main() {
       return _jsonResponse(200, const <String, Object?>{});
     });
     dio = Dio()..httpClientAdapter = adapter;
+    localDataSource = _MemorySessionLocalDataSource(storage);
+    sessionRepository = SessionManagementRepositoryImplementation(
+      localDataSourceAbstraction: localDataSource,
+      remoteDataSourceAbstraction: RemoteDataSourceImplementation(
+        dioHelper: DioHelper(dio: dio),
+      ),
+    );
     dio.interceptors.add(
-      ExpiredTokenInterceptor(dio, () => logoutCalls++, storage),
+      ExpiredTokenInterceptor(
+        dio: dio,
+        onSessionExpired: () => logoutCalls++,
+        clearSessionFunction: () async {
+          await sessionRepository.clearInvalidSession();
+        },
+        refreshSessionFunction: ({required CancelToken cancelToken}) =>
+            sessionRepository.refreshAccessTokenForNetworkRetry(
+              cancelToken: cancelToken,
+            ),
+      ),
     );
   });
 
@@ -142,34 +166,31 @@ void main() {
     },
   );
 
-  test(
-    'keeps rotated tokens in memory when secure storage has no saved token',
-    () async {
-      storage.token = null;
-      adapter.handler = (options) async {
-        requests.add(options);
-        if (options.uri.host == 'securetoken.googleapis.com') {
-          return _jsonResponse(200, {
-            'access_token': 'fresh-access-token',
-            'refresh_token': 'rotated-refresh-token',
-            'user_id': 'user-1',
-          });
-        }
-        return options.extra['__token_retry__'] == true
-            ? _jsonResponse(200, {'ok': true})
-            : _jsonResponse(401, {'error': 'expired'});
-      };
+  test('stores the rotated token through the session repository', () async {
+    storage.token = 'refresh-token';
+    adapter.handler = (options) async {
+      requests.add(options);
+      if (options.uri.host == 'securetoken.googleapis.com') {
+        return _jsonResponse(200, {
+          'access_token': 'fresh-access-token',
+          'refresh_token': 'rotated-refresh-token',
+          'user_id': 'user-1',
+        });
+      }
+      return options.extra['__token_retry__'] == true
+          ? _jsonResponse(200, {'ok': true})
+          : _jsonResponse(401, {'error': 'expired'});
+    };
 
-      final response = await DioHelper(dio: dio).get<dynamic>(
-        url: 'https://api.example.test/one',
-        accessToken: UserAccessToken(),
-      );
+    final response = await DioHelper(dio: dio).get<dynamic>(
+      url: 'https://api.example.test/one',
+      accessToken: UserAccessToken(),
+    );
 
-      expect(response.isRight(), isTrue);
-      expect(AppConstants.refreshToken, 'rotated-refresh-token');
-      expect(storage.token, isNull);
-    },
-  );
+    expect(response.isRight(), isTrue);
+    expect(AppConstants.refreshToken, 'rotated-refresh-token');
+    expect(storage.token, 'rotated-refresh-token');
+  });
 
   test('does not retry a request more than once', () async {
     adapter.handler = (options) async {
@@ -323,6 +344,21 @@ class _MemorySecureStorageHelper extends SecureStorageHelper {
   String? token;
 
   @override
+  Future<Either<Failure, String>> getData({required String key}) async {
+    final String? savedToken = token;
+    if (savedToken == null) {
+      return Left(
+        CacheKeyNotFoundFailure(
+          key: key,
+          rawError: 'missing',
+          stackTrace: StackTrace.current,
+        ),
+      );
+    }
+    return Right(savedToken);
+  }
+
+  @override
   Future<Either<Failure, bool>> containsKey({required String key}) async =>
       Right(token != null);
 
@@ -338,6 +374,56 @@ class _MemorySecureStorageHelper extends SecureStorageHelper {
   @override
   Future<Either<Failure, Unit>> removeData({required String key}) async {
     token = null;
+    return const Right(unit);
+  }
+}
+
+class _MemorySessionLocalDataSource implements LocalDataSourceAbstraction {
+  final _MemorySecureStorageHelper storage;
+  bool wasRememberMe = false;
+  bool isLoggedIn = true;
+
+  _MemorySessionLocalDataSource(this.storage);
+
+  @override
+  Future<Either<Failure, String>> getSavedRefreshToken() {
+    return storage.getData(key: storage.refreshTokenEndPoint);
+  }
+
+  @override
+  Future<Either<Failure, Unit>> saveRefreshToken({
+    required String refreshToken,
+  }) {
+    return storage.saveData(
+      key: storage.refreshTokenEndPoint,
+      value: refreshToken,
+    );
+  }
+
+  @override
+  Future<Either<Failure, Unit>> removeSavedRefreshToken() {
+    return storage.removeData(key: storage.refreshTokenEndPoint);
+  }
+
+  @override
+  Either<Failure, bool> getWasRememberMe() => Right(wasRememberMe);
+
+  @override
+  Either<Failure, bool> getSessionLoggedIn() => Right(isLoggedIn);
+
+  @override
+  Future<Either<Failure, Unit>> setWasRememberMe({
+    required bool wasRememberMe,
+  }) async {
+    this.wasRememberMe = wasRememberMe;
+    return const Right(unit);
+  }
+
+  @override
+  Future<Either<Failure, Unit>> setSessionLoggedIn({
+    required bool isLoggedIn,
+  }) async {
+    this.isLoggedIn = isLoggedIn;
     return const Right(unit);
   }
 }

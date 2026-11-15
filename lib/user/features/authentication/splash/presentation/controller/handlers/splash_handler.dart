@@ -22,12 +22,20 @@ class SplashHandler {
 
   SplashHandler(this.cubit, {required this.getSplashResolutionUseCase}) {
     try {
-      final VideoPlayerController controller = VideoPlayerController.asset(splashVideoAsset);
+      final VideoPlayerController controller = VideoPlayerController.asset(
+        splashVideoAsset,
+      );
       videoController = controller;
-      videoInitializationFuture = controller.initialize().then<Failure?>((initializationResult) => null, onError: (Object error, StackTrace stackTrace) => FailureMapper.fromObject(error, stackTrace));
+      videoInitializationFuture = controller.initialize().then<Failure?>(
+        (initializationResult) => null,
+        onError: (Object error, StackTrace stackTrace) =>
+            FailureMapper.fromObject(error, stackTrace),
+      );
     } catch (error, stackTrace) {
       videoController = null;
-      videoInitializationFuture = Future<Failure?>.value(FailureMapper.fromObject(error, stackTrace));
+      videoInitializationFuture = Future<Failure?>.value(
+        FailureMapper.fromObject(error, stackTrace),
+      );
     }
   }
 
@@ -38,21 +46,24 @@ class SplashHandler {
     await Future<void>.delayed(const Duration(seconds: 2));
     if (cubit.isClosed) return;
 
-    late final Either<Failure, SplashResolutionEntity> result;
-    try {
-      result = await getSplashResolutionUseCase.call();
-    } catch (error, stackTrace) {
-      result = Left(FailureMapper.fromObject(error, stackTrace));
-    }
+    final Either<Failure, SplashResolutionEntity> result =
+        await getSplashResolutionUseCase.call();
 
     if (cubit.isClosed) return;
 
     final SplashResolutionEntity resolution;
     if (result.isLeft()) {
-      final Failure failure = result.swap().getOrElse(() => throw StateError('Expected a splash-resolution failure'));
-      resolution = SplashResolutionEntity(destination: SplashDestination.register, warning: failure);
+      final Failure failure = result.swap().getOrElse(
+        () => throw StateError('Expected a splash-resolution failure'),
+      );
+      resolution = SplashResolutionEntity(
+        destination: SplashDestination.register,
+        warning: failure,
+      );
     } else {
-      resolution = result.getOrElse(() => throw StateError('Expected a splash resolution'));
+      resolution = result.getOrElse(
+        () => throw StateError('Expected a splash resolution'),
+      );
     }
 
     await startTheVideo();
@@ -76,13 +87,22 @@ class SplashHandler {
 
     if (cubit.isClosed) return;
     if (videoInitializationFailure != null) {
-      showToast(text: videoInitializationFailure.message, state: ToastStates.warning);
+      showToast(
+        text: videoInitializationFailure.message,
+        state: ToastStates.warning,
+      );
     }
     cubit.emit(cubit.state.copyWith(startIndicator: true));
 
     final VideoPlayerController? currentVideoController = videoController;
-    final Duration videoDuration = currentVideoController != null && currentVideoController.value.isInitialized ? currentVideoController.value.duration : Duration.zero;
-    await Future<void>.delayed(videoDuration + const Duration(milliseconds: 150));
+    final Duration videoDuration =
+        currentVideoController != null &&
+            currentVideoController.value.isInitialized
+        ? currentVideoController.value.duration
+        : Duration.zero;
+    await Future<void>.delayed(
+      videoDuration + const Duration(milliseconds: 150),
+    );
   }
 
   Future<void> dispose() async {
@@ -97,7 +117,14 @@ class SplashHandler {
       await currentVideoController.dispose();
     } catch (error, stackTrace) {
       final Failure failure = FailureMapper.fromObject(error, stackTrace);
-      FlutterError.reportError(FlutterErrorDetails(exception: failure, stack: failure.stackTrace ?? stackTrace, library: 'Splash video controller', context: ErrorDescription('while disposing the splash video')));
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: failure,
+          stack: failure.stackTrace ?? stackTrace,
+          library: 'Splash video controller',
+          context: ErrorDescription('while disposing the splash video'),
+        ),
+      );
     } finally {
       videoController = null;
     }

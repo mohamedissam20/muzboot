@@ -1,7 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/failures/failure_mapper.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/secure_api_keys.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
@@ -24,17 +23,13 @@ class GetUserDataRemoteDataSourceImplementation
     required String accessToken,
     required String userId,
     required CancelToken cancelToken,
-  }) async {
-    try {
-      return await dioHelper.get(
-        url:
-            'https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId/${ServerEndPoints.likesCollection}',
-        accessToken: SpecialAccessToken(accessToken),
-        cancelToken: cancelToken,
-      );
-    } catch (error, stackTrace) {
-      return Left(FailureMapper.fromObject(error, stackTrace));
-    }
+  }) {
+    return dioHelper.get(
+      url:
+          'https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId/${ServerEndPoints.likesCollection}',
+      accessToken: SpecialAccessToken(accessToken),
+      cancelToken: cancelToken,
+    );
   }
 
   @override
@@ -42,35 +37,27 @@ class GetUserDataRemoteDataSourceImplementation
     required String accessToken,
     required String userId,
     required CancelToken cancelToken,
-  }) async {
-    try {
-      return await dioHelper.get(
-        url:
-            'https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId',
-        accessToken: SpecialAccessToken(accessToken),
-        cancelToken: cancelToken,
-      );
-    } catch (error, stackTrace) {
-      return Left(FailureMapper.fromObject(error, stackTrace));
-    }
+  }) {
+    return dioHelper.get(
+      url:
+          'https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId',
+      accessToken: SpecialAccessToken(accessToken),
+      cancelToken: cancelToken,
+    );
   }
 
   @override
   Future<Either<Failure, Response>> deleteAuthAccount({
     required String accessToken,
     required CancelToken cancelToken,
-  }) async {
-    try {
-      return await dioHelper.post(
-        url: 'https://identitytoolkit.googleapis.com/v1/accounts:delete',
-        data: {'idToken': accessToken},
-        accessToken: NoAccessToken(),
-        queryParameters: {'key': SecureApiKeys.wepApiKey},
-        cancelToken: cancelToken,
-      );
-    } catch (error, stackTrace) {
-      return Left(FailureMapper.fromObject(error, stackTrace));
-    }
+  }) {
+    return dioHelper.post(
+      url: 'https://identitytoolkit.googleapis.com/v1/accounts:delete',
+      data: {'idToken': accessToken},
+      accessToken: NoAccessToken(),
+      queryParameters: {'key': SecureApiKeys.wepApiKey},
+      cancelToken: cancelToken,
+    );
   }
 
   @override
@@ -86,17 +73,13 @@ class GetUserDataRemoteDataSourceImplementation
       return Left(missingStorageAccessTokenFailure());
     }
 
-    try {
-      return await dioHelper.delete(
-        url:
-            '${ServerEndPoints.supabaseUrl}/storage/v1/object/${ServerEndPoints.supabaseBucketName}/${encodeStorageObjectPath(fullPath)}',
-        accessToken: SpecialAccessToken(accessToken),
-        options: Options(headers: {'apikey': supabasePublishableKey}),
-        cancelToken: cancelToken,
-      );
-    } catch (error, stackTrace) {
-      return Left(FailureMapper.fromObject(error, stackTrace));
-    }
+    return await dioHelper.delete(
+      url:
+          '${ServerEndPoints.supabaseUrl}/storage/v1/object/${ServerEndPoints.supabaseBucketName}/${encodeStorageObjectPath(fullPath)}',
+      accessToken: SpecialAccessToken(accessToken),
+      options: Options(headers: {'apikey': supabasePublishableKey}),
+      cancelToken: cancelToken,
+    );
   }
 
   @override
@@ -114,18 +97,14 @@ class GetUserDataRemoteDataSourceImplementation
       return Left(missingStorageAccessTokenFailure());
     }
 
-    try {
-      return await dioHelper.post(
-        url:
-            '${ServerEndPoints.supabaseUrl}/storage/v1/object/list/${ServerEndPoints.supabaseBucketName}',
-        data: {'prefix': folderPath, 'limit': limit, 'offset': offset},
-        accessToken: SpecialAccessToken(accessToken),
-        options: Options(headers: {'apikey': supabasePublishableKey}),
-        cancelToken: cancelToken,
-      );
-    } catch (error, stackTrace) {
-      return Left(FailureMapper.fromObject(error, stackTrace));
-    }
+    return await dioHelper.post(
+      url:
+          '${ServerEndPoints.supabaseUrl}/storage/v1/object/list/${ServerEndPoints.supabaseBucketName}',
+      data: {'prefix': folderPath, 'limit': limit, 'offset': offset},
+      accessToken: SpecialAccessToken(accessToken),
+      options: Options(headers: {'apikey': supabasePublishableKey}),
+      cancelToken: cancelToken,
+    );
   }
 
   UnknownFailure missingSupabasePublicKeyFailure() => UnknownFailure(

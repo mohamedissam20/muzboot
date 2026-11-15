@@ -3,32 +3,34 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:dartz/dartz.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
-import 'package:shopping/user/core/services/local/cache_helper.dart';
-import 'package:shopping/user/core/services/local/secure_storage_helper.dart';
-
-import '../../../../core/features/refresh_token/domain/use_case/refresh_token_use_case.dart';
-import '../../../../core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
+import 'package:shopping/user/features/authentication/remind_me/domain/domain.dart';
+import 'package:shopping/user/features/authentication/session_management/domain/entities/remove_saved_account_result_entity.dart';
 import 'handlers/remind_me_handler.dart';
 import 'remind_me_states.dart';
 
 class RemindMeCubit extends Cubit<RemindMeStates> {
-  final RefreshTokenUseCase refreshTokenUseCase;
-  final GetUserDataUseCase getUserDataUseCase;
+  final LoadRememberedAccountUseCase loadRememberedAccountUseCase;
+  final ActivateSavedAccountUseCase activateSavedAccountUseCase;
+  final PrepareForAnotherAccountUseCase prepareForAnotherAccountUseCase;
+  final RemoveSavedAccountUseCase removeSavedAccountUseCase;
+  final ClearInvalidSessionUseCase clearInvalidSessionUseCase;
 
   late final RemindMeHandler remindMeHandler;
 
   RemindMeCubit({
-    required this.refreshTokenUseCase,
-    required this.getUserDataUseCase,
-    CacheHelper? cacheHelper,
-    SecureStorageHelper? secureStorageHelper,
+    required this.loadRememberedAccountUseCase,
+    required this.activateSavedAccountUseCase,
+    required this.prepareForAnotherAccountUseCase,
+    required this.removeSavedAccountUseCase,
+    required this.clearInvalidSessionUseCase,
   }) : super(RemindMeStates.initial()) {
     remindMeHandler = RemindMeHandler(
       this,
-      refreshTokenUseCase: refreshTokenUseCase,
-      getUserDataUseCase: getUserDataUseCase,
-      cacheHelper: cacheHelper,
-      secureStorageHelper: secureStorageHelper,
+      loadRememberedAccountUseCase: loadRememberedAccountUseCase,
+      activateSavedAccountUseCase: activateSavedAccountUseCase,
+      prepareForAnotherAccountUseCase: prepareForAnotherAccountUseCase,
+      removeSavedAccountUseCase: removeSavedAccountUseCase,
+      clearInvalidSessionUseCase: clearInvalidSessionUseCase,
     );
   }
 
@@ -53,7 +55,7 @@ class RemindMeCubit extends Cubit<RemindMeStates> {
   Future<void> getUserData({required UserDataEntity? userData}) =>
       remindMeHandler.getUserData(userData: userData);
 
-  Future<RemoveSavedAccountResult> removeSavedAccount() =>
+  Future<RemoveSavedAccountResultEntity> removeSavedAccount() =>
       remindMeHandler.removeSavedAccount();
 
   Future<Either<Failure, Unit>> activateSavedAccount() =>

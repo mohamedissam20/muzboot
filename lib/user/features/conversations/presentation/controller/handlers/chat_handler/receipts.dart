@@ -67,21 +67,17 @@ extension TryReceiptUpdateOncePart on ChatHandler {
     required bool markSeen,
     required CancelToken token,
   }) async {
-    try {
-      final result = await updateMessageReceiptUseCase.call(
-        viewerId: viewerId,
-        conversationId: cubit.conversationId,
-        senderId: senderId,
-        messageId: messageId,
-        markDeliveredAt: markDeliveredAt,
-        deliveredAt: deliveredAt,
-        markSeen: markSeen,
-        cancelToken: token,
-      );
-      return result.fold((_) => false, (value) => value);
-    } catch (_) {
-      return false;
-    }
+    final Either<Failure, bool> result = await updateMessageReceiptUseCase.call(
+      viewerId: viewerId,
+      conversationId: cubit.conversationId,
+      senderId: senderId,
+      messageId: messageId,
+      markDeliveredAt: markDeliveredAt,
+      deliveredAt: deliveredAt,
+      markSeen: markSeen,
+      cancelToken: token,
+    );
+    return result.fold((_) => false, (value) => value);
   }
 }
 

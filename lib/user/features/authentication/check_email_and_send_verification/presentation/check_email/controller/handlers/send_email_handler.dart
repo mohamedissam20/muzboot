@@ -2,7 +2,6 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/failures/failure_mapper.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 
 import '../../../../domain/use_cases/send_email_verification_use_case.dart';
@@ -72,10 +71,6 @@ class SendEmailHandler {
         ),
       );
       cubit.verificationTimerHandler.startTimer();
-    } catch (error, stackTrace) {
-      if (!cubit.isClosed && !cancelToken!.isCancelled) {
-        fail(FailureMapper.fromObject(error, stackTrace).message);
-      }
     } finally {
       cancelToken?.cancel('Email verification request completed');
       cancelToken = null;

@@ -7,7 +7,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shopping/user/core/app_cubit/controller/app_cubit.dart';
 import 'package:shopping/user/core/app_cubit/controller/app_states.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/features/refresh_token/domain/repository_abstraction/check_and_get_user_data_repository_abstraction.dart';
 import 'package:shopping/user/core/features/item/data/data_source/add_to_cart_remote_data_source_abstraction.dart';
 import 'package:shopping/user/core/features/item/data/data_source/add_to_cart_remote_data_source_implementation.dart';
 import 'package:shopping/user/core/features/item/data/repository_implementation/add_to_cart_repository_implementation.dart';
@@ -17,9 +16,8 @@ import 'package:shopping/user/core/features/user_data/data/repository_implementa
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
 import 'package:shopping/user/features/authentication/register/register_dependency_injection.dart';
 import 'package:shopping/user/features/authentication/create_account/feature.dart';
-import 'package:shopping/user/features/authentication/session/feature.dart';
+import 'package:shopping/user/features/authentication/session_management/feature.dart';
 import 'package:shopping/user/features/authentication/splash/feature_dependency_injection.dart';
-import 'package:shopping/user/core/features/refresh_token/domain/use_case/refresh_token_use_case.dart';
 import 'package:shopping/user/core/services/remote/content_type_interceptor.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/dio_pretty_logger.dart';
@@ -45,9 +43,6 @@ import 'package:shopping/user/core/services/local/permission_handler.dart';
 import 'package:shopping/user/core/services/local/secure_storage_helper.dart';
 import 'package:shopping/user/core/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/email/cubit/email_form_field_cubit.dart';
-import 'package:shopping/user/core/text_form_fields/location_form_field/cubit/location_form_field_cubit.dart';
-import 'package:shopping/user/core/text_form_fields/name/cubit/name_form_field_cubit.dart';
-import 'package:shopping/user/core/text_form_fields/password/cubit/password_form_field_cubit.dart';
 import 'package:shopping/user/core/app_cubit/data/data_source/like_and_dislike_remote_data_source_abstraction.dart';
 import 'package:shopping/user/core/app_cubit/data/data_source/like_and_dislike_remote_data_source_implementation.dart';
 import 'package:shopping/user/core/app_cubit/data/repository_implementation/like_and_dislike_repository_implementation.dart';
@@ -62,6 +57,11 @@ import 'package:shopping/user/features/authentication/payment_pin/domain/reposit
 import 'package:shopping/user/features/authentication/payment_pin/domain/use_cases/set_pin_use_case.dart';
 import 'package:shopping/user/features/authentication/payment_pin/presentation/controller/payment_pin_cubit.dart';
 import 'package:shopping/user/features/authentication/remind_me/controller/remind_me_cubit.dart';
+import 'package:shopping/user/features/authentication/remind_me/domain/use_cases/activate_saved_account_use_case.dart';
+import 'package:shopping/user/features/authentication/remind_me/domain/use_cases/clear_invalid_session_use_case.dart';
+import 'package:shopping/user/features/authentication/remind_me/domain/use_cases/load_remembered_account_use_case.dart';
+import 'package:shopping/user/features/authentication/remind_me/domain/use_cases/prepare_for_another_account_use_case.dart';
+import 'package:shopping/user/features/authentication/remind_me/domain/use_cases/remove_saved_account_use_case.dart';
 import 'package:shopping/user/features/authentication/reset_password/controller/reset_password_cubit.dart';
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_cubit.dart';
 import 'package:shopping/user/features/brands/data/data_source/brands_remote_data_source_abstraction.dart';
@@ -101,10 +101,8 @@ import 'package:shopping/user/features/home/domain/use_cases/get_partitions_use_
 import 'package:shopping/user/features/home/domain/use_cases/get_top_rated_use_case.dart';
 import 'package:shopping/user/features/home/presentation/controller/home_cubit.dart';
 import 'package:shopping/user/features/home_layout/controller/home_layout_cubit.dart';
+import 'package:shopping/user/features/home_layout/domain/use_cases/load_home_layout_user_data_use_case.dart';
 
-import 'core/features/refresh_token/data/data_source/refresh_token_remote_data_source_abstraction.dart';
-import 'core/features/refresh_token/data/data_source/refresh_token_remote_data_source_implementation.dart';
-import 'core/features/refresh_token/data/repository_implementation/check_and_get_user_data_repository_implementation.dart';
 import 'core/features/user_data/data/data_source/get_user_data_remote_data_source_abstraction.dart';
 import 'core/features/user_data/data/data_source/get_user_data_remote_data_source_implementation.dart';
 import 'features/authentication/check_email_and_send_verification/domain/domain.dart';
@@ -131,7 +129,6 @@ import 'features/google_maps/feature_dependency_injection.dart';
 import 'features/check_phone_and_send_verification/feature_dependency_injection.dart';
 import 'features/check_phone_and_send_verification/domain/use_cases/check_phone_existence_use_case.dart';
 import 'core/text_form_fields/phone_form_field/cubit/phone_form_field_cubit.dart';
-import 'features/check_phone_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_cubit.dart';
 import 'features/brand_items/data/data_source/brand_items_remote_data_source_abstraction.dart';
 import 'features/brand_items/data/data_source/brand_items_remote_data_source_implementation.dart';
 import 'features/brand_items/data/repository_implementation/brand_items_repository_implementation.dart';
@@ -152,7 +149,7 @@ Future<void> init() async {
 
   registerCheckEmailAndSendVerificationFeatureDependencies(serviceLocator: sl);
 
-  registerSessionFeatureDependencies(serviceLocator: sl);
+  registerSessionManagementFeatureDependencies(serviceLocator: sl);
 
   registerRegisterFeatureDependencies(serviceLocator: sl);
 
@@ -251,6 +248,7 @@ Future<void> init() async {
     return AppCubit(
       likeUseCase: sl<LikeUseCase>(),
       unlikeUseCase: sl<UnlikeUseCase>(),
+      logoutSessionUseCase: sl<LogoutSessionUseCase>(),
       updatePresenceUseCase: sl<UpdatePresenceUseCase>(),
       initialIsDarkTheme: initialIsDarkTheme!,
       initialIsPhoneWidth: initialIsPhoneWidth,
@@ -339,11 +337,6 @@ Future<void> init() async {
       repositoryAbstraction: sl<GetUserDataRepositoryAbstraction>(),
     ),
   );
-  sl.registerLazySingleton<RefreshTokenUseCase>(
-    () => RefreshTokenUseCase(
-      repoAbstraction: sl<RefreshTokenDataRepositoryAbstraction>(),
-    ),
-  );
 
   // Repository
   sl.registerLazySingleton<GetUserDataRepositoryAbstraction>(
@@ -351,21 +344,10 @@ Future<void> init() async {
       remoteDataSourceAbstraction: sl<GetUserDataRemoteDataSourceAbstraction>(),
     ),
   );
-  sl.registerLazySingleton<RefreshTokenDataRepositoryAbstraction>(
-    () => RefreshTokenDataRepositoryImplementation(
-      remoteDataSourceAbstraction:
-          sl<RefreshTokenDataRemoteDataSourceAbstraction>(),
-    ),
-  );
 
   // DataSources
   sl.registerLazySingleton<GetUserDataRemoteDataSourceAbstraction>(
     () => GetUserDataRemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
-  );
-  sl.registerLazySingleton<RefreshTokenDataRemoteDataSourceAbstraction>(
-    () => RefreshTokenDataRemoteDataSourceImplementation(
-      dioHelper: sl<DioHelper>(),
-    ),
   );
 
   // 3- Forget password
@@ -397,10 +379,45 @@ Future<void> init() async {
 
   // 5- remind me
 
+  sl.registerLazySingleton<LoadRememberedAccountUseCase>(
+    () => LoadRememberedAccountUseCase(
+      sessionManagementRepositoryAbstraction:
+          sl<SessionManagementRepositoryAbstraction>(),
+      getUserDataRepositoryAbstraction: sl<GetUserDataRepositoryAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<ActivateSavedAccountUseCase>(
+    () => ActivateSavedAccountUseCase(
+      sessionManagementRepositoryAbstraction:
+          sl<SessionManagementRepositoryAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<PrepareForAnotherAccountUseCase>(
+    () => PrepareForAnotherAccountUseCase(
+      sessionManagementRepositoryAbstraction:
+          sl<SessionManagementRepositoryAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<RemoveSavedAccountUseCase>(
+    () => RemoveSavedAccountUseCase(
+      sessionManagementRepositoryAbstraction:
+          sl<SessionManagementRepositoryAbstraction>(),
+    ),
+  );
+  sl.registerLazySingleton<ClearInvalidSessionUseCase>(
+    () => ClearInvalidSessionUseCase(
+      sessionManagementRepositoryAbstraction:
+          sl<SessionManagementRepositoryAbstraction>(),
+    ),
+  );
+
   sl.registerFactory<RemindMeCubit>(
     () => RemindMeCubit(
-      refreshTokenUseCase: sl<RefreshTokenUseCase>(),
-      getUserDataUseCase: sl<GetUserDataUseCase>(),
+      loadRememberedAccountUseCase: sl<LoadRememberedAccountUseCase>(),
+      activateSavedAccountUseCase: sl<ActivateSavedAccountUseCase>(),
+      prepareForAnotherAccountUseCase: sl<PrepareForAnotherAccountUseCase>(),
+      removeSavedAccountUseCase: sl<RemoveSavedAccountUseCase>(),
+      clearInvalidSessionUseCase: sl<ClearInvalidSessionUseCase>(),
     ),
   );
 
@@ -593,8 +610,15 @@ Future<void> init() async {
 
   sl.registerFactory<HomeLayoutCubit>(
     () => HomeLayoutCubit(
-      refreshTokenUseCase: sl<RefreshTokenUseCase>(),
-      getUserDataUseCase: sl<GetUserDataUseCase>(),
+      loadHomeLayoutUserDataUseCase: sl<LoadHomeLayoutUserDataUseCase>(),
+    ),
+  );
+
+  sl.registerLazySingleton<LoadHomeLayoutUserDataUseCase>(
+    () => LoadHomeLayoutUserDataUseCase(
+      sessionManagementRepositoryAbstraction:
+          sl<SessionManagementRepositoryAbstraction>(),
+      getUserDataRepositoryAbstraction: sl<GetUserDataRepositoryAbstraction>(),
     ),
   );
 
@@ -747,11 +771,21 @@ Future<void> init() async {
     dio.interceptors.addAll([
       DioPrettyLogger.interceptor,
       ContentTypeInterceptor(),
-      ExpiredTokenInterceptor(dio, () async {
-        sl<AppCubit>().emit(
-          TokenFailedState(previousState: sl<AppCubit>().state),
-        );
-      }, sl<SecureStorageHelper>()),
+      ExpiredTokenInterceptor(
+        dio: dio,
+        onSessionExpired: () async {
+          sl<AppCubit>().emit(
+            TokenFailedState(previousState: sl<AppCubit>().state),
+          );
+        },
+        clearSessionFunction: () async {
+          await sl<SessionManagementRepositoryAbstraction>()
+              .clearInvalidSession();
+        },
+        refreshSessionFunction: ({required CancelToken cancelToken}) =>
+            sl<SessionManagementRepositoryAbstraction>()
+                .refreshAccessTokenForNetworkRetry(cancelToken: cancelToken),
+      ),
     ]);
     return dio;
   });

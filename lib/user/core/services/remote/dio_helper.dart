@@ -23,6 +23,7 @@ class NoAccessToken extends AccessTokenType {}
 
 class DioHelper {
   static const String userAccessTokenExtraKey = '__user_access_token__';
+  static const String refreshSessionRequestExtraKey = '__is_refresh_call__';
 
   final Dio dio;
 

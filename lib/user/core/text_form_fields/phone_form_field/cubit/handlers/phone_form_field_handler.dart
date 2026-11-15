@@ -7,7 +7,6 @@ import '../../country_picker/cubit/countries.dart';
 import '../../country_picker/cubit/helpers.dart';
 import '../../../../components/toast.dart';
 import '../../../../failures/failure.dart';
-import '../../../../failures/failure_mapper.dart';
 import '../phone_form_field_cubit.dart';
 
 class PhoneFormFieldHandler {
@@ -134,14 +133,6 @@ class PhoneFormFieldHandler {
         onSubmitInvalidForm();
       }
       return Right(!isExisted);
-    } catch (error, stackTrace) {
-      if (cubit.isClosed ||
-          requestId != activeRequestId ||
-          cubit.cancelCheckingToken == null ||
-          cubit.cancelCheckingToken!.isCancelled) {
-        return const Right(false);
-      }
-      return Left(FailureMapper.fromObject(error, stackTrace));
     } finally {
       if (requestId == activeRequestId) {
         cubit.cancelCheckingToken?.cancel('Phone availability check completed');
