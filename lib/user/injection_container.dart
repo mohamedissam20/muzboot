@@ -734,8 +734,8 @@ Future<void> init() async {
         },
         refreshSessionFunction: ({required CancelToken cancelToken}) async {
           final Either<Failure, SessionRefreshResultEntity> result =
-              await sl<SessionManagementRepositoryAbstraction>()
-                  .refreshCurrentSession(cancelToken: cancelToken);
+              await sl<RefreshCurrentSessionUseCase>()
+                  .call(cancelToken: cancelToken);
           if (result.isLeft()) {
             return Left(
               result.swap().getOrElse(

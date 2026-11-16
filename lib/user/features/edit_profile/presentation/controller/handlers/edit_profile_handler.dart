@@ -69,9 +69,12 @@ class EditProfileHandler {
     phoneCubit.isValidPhoneLength = true;
     AppConstants.appCubit.emit(
       AppConstants.appCubit.state.copyWith(
-        verifiedPhones: List<String>.from(AppConstants.appCubit.state.verifiedPhones)..add(phoneCubit.theCompletePhoneNumber),
+        verifiedPhones: List<String>.from(
+          AppConstants.appCubit.state.verifiedPhones,
+        )..add(phoneCubit.theCompletePhoneNumber),
       ),
     );
+    _cubit.phoneFormFieldWithVerificationButtonCubit.phoneListener();
   }
 
   bool canNotSaveCheck() {

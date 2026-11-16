@@ -6,7 +6,7 @@ Forget Password is a Presentation-only feature. It does not own provider I/O or 
 
 Register `registerCheckEmailAndSendVerificationFeatureDependencies` before `registerForgetPasswordFeatureDependencies`. The latter obtains a fresh `EmailFormFieldWithVerificationButtonCubit` from the owner feature and injects it into `ForgetPasswordCubit`. The Forget Password route creates the Cubit through the host locator.
 
-The shared email verification component checks whether the address exists, owns the verification state, and handles navigation after the user acts. Forget Password reflects its loading state only; a cached verified address does not navigate merely because it was typed. The relied component opens the Check Mail flow after a successful existence check, or opens the reset route when the user presses Continue for a previously verified address. The host supplies `Routes`, `CheckMailCubit`, and the `EmailParametersModel` route integration through the Check Email feature.
+The shared email verification component checks whether the address exists, owns the verification state, and handles navigation after the user acts. Forget Password reflects its loading state only; a cached verified address does not navigate merely because it was typed. Pressing Continue first checks whether the address still exists. If it exists and appears in `AppStates.verifiedEmails`, the component opens Reset Password; if it exists but is not verified, it opens Check Mail, which opens Reset Password after successful verification. The host supplies `Routes`, `CheckMailCubit`, and the `EmailParametersModel` route integration through the Check Email feature.
 
 ## Ownership and lifecycle
 
