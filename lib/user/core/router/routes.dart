@@ -34,6 +34,7 @@ import '../../features/home/presentation/controller/home_cubit.dart';
 import '../../features/on_boarding/on_boarding_screen.dart';
 import 'package:shopping/user/injection_container.dart' as user_di;
 
+import 'app_navigator_observer.dart';
 import '../../features/home_layout/controller/home_layout_cubit.dart';
 import '../../features/home_layout/screen/home_layout.dart';
 import '../../features/authentication/check_email_and_send_verification/presentation/presentation.dart';
@@ -44,7 +45,6 @@ import '../../features/google_maps/presentation/search/screen/search_location_sc
 import '../../features/google_maps/domain/entities/searched_location_entity.dart';
 import '../../features/check_phone_and_send_verification/presentation/check_phone/controller/check_phone_cubit.dart';
 import '../../features/check_phone_and_send_verification/presentation/check_phone/screen/check_phone_screen.dart';
-import '../features/user_data/domain/entities/user_data_entity.dart';
 
 GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -77,14 +77,11 @@ class Routes {
   static String nextInitialLocation = splashScreen;
   static Object? nextInitialExtra;
 
-  static bool
-  _isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation =
-      false;
+  static bool _isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation = false;
   static bool isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations = false;
 
   static void resetTo(String location, {Object? extra, String? comingFrom}) {
-    _isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation =
-        true;
+    _isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation = true;
     navTracker.fromPath = comingFrom;
     navTracker.toPath = location;
     nextInitialLocation = location;
@@ -95,102 +92,46 @@ class Routes {
   static int? _cachedSessionId;
   static GoRouter? _cachedRouter;
 
-  static bool _freezeRegisterBackgroundScreenWhileJoinUs({
-    required String? comingFrom,
-    required String? goingTo,
-  }) {
-    final List<String> authScreensWhichCanMoveFromItToRegisterScreen = [
-      onBoardingScreen,
-      splashScreen,
-      checkMailScreen,
-      checkPhoneScreen,
-      createAccountScreen,
-      forgetPasswordScreen,
-      resetPasswordScreen,
-      rememberMeScreen,
-    ];
-    final bool ifComingFromOrGoingToAuthScreens =
-        authScreensWhichCanMoveFromItToRegisterScreen.contains(comingFrom) ||
-        authScreensWhichCanMoveFromItToRegisterScreen.contains(goingTo);
+  static bool _freezeRegisterBackgroundScreenWhileJoinUs({required String? comingFrom, required String? goingTo}) {
+    final List<String> authScreensWhichCanMoveFromItToRegisterScreen = [onBoardingScreen, splashScreen, checkMailScreen, checkPhoneScreen, createAccountScreen, forgetPasswordScreen, resetPasswordScreen, rememberMeScreen];
+    final bool ifComingFromOrGoingToAuthScreens = authScreensWhichCanMoveFromItToRegisterScreen.contains(comingFrom) || authScreensWhichCanMoveFromItToRegisterScreen.contains(goingTo);
 
-    return isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations == false &&
-        !ifComingFromOrGoingToAuthScreens &&
-        (goingTo == registerScreen || comingFrom == registerScreen) &&
-        _isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation ==
-            false;
+    return isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations == false && !ifComingFromOrGoingToAuthScreens && (goingTo == registerScreen || comingFrom == registerScreen) && _isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation == false;
   }
 
-  static void _handleTheCaseWhenTheUserIsGuestAndPressJoinUsButton({
-    required String? comingFrom,
-    required String? goingTo,
-    required Function(Offset?) slideOutEndOffset,
-  }) {
-    final bool freezeRegisterBackgroundScreenWhileJoinUs =
-        _freezeRegisterBackgroundScreenWhileJoinUs(
-          comingFrom: comingFrom,
-          goingTo: goingTo,
-        );
+  static void _handleTheCaseWhenTheUserIsGuestAndPressJoinUsButton({required String? comingFrom, required String? goingTo, required Function(Offset?) slideOutEndOffset}) {
+    final bool freezeRegisterBackgroundScreenWhileJoinUs = _freezeRegisterBackgroundScreenWhileJoinUs(comingFrom: comingFrom, goingTo: goingTo);
 
     if (freezeRegisterBackgroundScreenWhileJoinUs) {
       slideOutEndOffset(Offset.zero);
     }
   }
 
-  static void
-  _handleTheCaseWhenComeFromResetPasswordScreenToRegisterScreenAndComeBackAnimationWhenLogout({
-    required String? comingFrom,
-    required String? goingTo,
-    required Function(Offset?) slideInBeginOffset,
-    required Function(Offset?) slideOutEndOffset,
-  }) {
-    if ((comingFrom == resetPasswordScreen && goingTo == registerScreen) ||
-        (_isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation &&
-            ((goingTo == registerScreen && comingFrom != rememberMeScreen) ||
-                goingTo == rememberMeScreen))) {
+  static void _handleTheCaseWhenComeFromResetPasswordScreenToRegisterScreenAndComeBackAnimationWhenLogout({required String? comingFrom, required String? goingTo, required Function(Offset?) slideInBeginOffset, required Function(Offset?) slideOutEndOffset}) {
+    if ((comingFrom == resetPasswordScreen && goingTo == registerScreen) || (_isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation && ((goingTo == registerScreen && comingFrom != rememberMeScreen) || goingTo == rememberMeScreen))) {
       slideInBeginOffset(const Offset(-1, 0));
       slideOutEndOffset(const Offset(1, 0));
     }
   }
 
-  static void _handleSpecialAnimationsWhichDoseNotNeedExtraParams({
-    required String? goingTo,
-    required String? comingFrom,
-    required Function(Offset?) slideInBeginOffset,
-    required Function(Offset?) slideOutEndOffset,
-  }) {
+  static void _handleSpecialAnimationsWhichDoseNotNeedExtraParams({required String? goingTo, required String? comingFrom, required Function(Offset?) slideInBeginOffset, required Function(Offset?) slideOutEndOffset}) {
     // handle the case when the user is guest and press join us button
-    _handleTheCaseWhenTheUserIsGuestAndPressJoinUsButton(
-      comingFrom: comingFrom,
-      goingTo: goingTo,
-      slideOutEndOffset: slideOutEndOffset,
-    );
+    _handleTheCaseWhenTheUserIsGuestAndPressJoinUsButton(comingFrom: comingFrom, goingTo: goingTo, slideOutEndOffset: slideOutEndOffset);
 
     // handle the case when come from reset password screen to register screen
-    _handleTheCaseWhenComeFromResetPasswordScreenToRegisterScreenAndComeBackAnimationWhenLogout(
-      comingFrom: comingFrom,
-      goingTo: goingTo,
-      slideInBeginOffset: slideInBeginOffset,
-      slideOutEndOffset: slideOutEndOffset,
-    );
+    _handleTheCaseWhenComeFromResetPasswordScreenToRegisterScreenAndComeBackAnimationWhenLogout(comingFrom: comingFrom, goingTo: goingTo, slideInBeginOffset: slideInBeginOffset, slideOutEndOffset: slideOutEndOffset);
   }
 
   static bool _animationListenerAttached = false;
 
-  static bool _shouldResetNavigationFlags() =>
-      _isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation ==
-          true ||
-      isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations == true;
+  static bool _shouldResetNavigationFlags() => _isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation == true || isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations == true;
 
   static void _resetAnimationFlags() {
-    _isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation =
-        false;
+    _isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation = false;
     isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations = false;
   }
 
-  static void _resetFlagsAfterAnimation(
-    Animation<double> animation, {
-    required bool shouldReset,
-  }) {
+  static void _resetFlagsAfterAnimation(Animation<double> animation, {required bool shouldReset}) {
     if (!shouldReset || _animationListenerAttached) {
       return;
     }
@@ -208,25 +149,11 @@ class Routes {
     animation.addStatusListener(listener);
   }
 
-  static void _configureRouteTransitionOffsets({
-    required String? goingTo,
-    required String? comingFrom,
-    required void Function(Offset?) onSlideInBegin,
-    required void Function(Offset?) onSlideOutEnd,
-  }) {
-    _handleSpecialAnimationsWhichDoseNotNeedExtraParams(
-      comingFrom: comingFrom,
-      goingTo: goingTo,
-      slideInBeginOffset: onSlideInBegin,
-      slideOutEndOffset: onSlideOutEnd,
-    );
+  static void _configureRouteTransitionOffsets({required String? goingTo, required String? comingFrom, required void Function(Offset?) onSlideInBegin, required void Function(Offset?) onSlideOutEnd}) {
+    _handleSpecialAnimationsWhichDoseNotNeedExtraParams(comingFrom: comingFrom, goingTo: goingTo, slideInBeginOffset: onSlideInBegin, slideOutEndOffset: onSlideOutEnd);
   }
 
-  static CustomTransitionPage _page({
-    required GoRouterState state,
-    required Widget child,
-    Offset? slideInBeginOffset,
-  }) {
+  static CustomTransitionPage _page({required GoRouterState state, required Widget child, Offset? slideInBeginOffset}) {
     return CustomTransitionPage(
       name: state.name ?? state.matchedLocation,
       key: state.pageKey,
@@ -264,17 +191,9 @@ class Routes {
           },
         );
 
-        final slideOut = Tween<Offset>(
-          begin: Offset.zero,
-          end: slideOutEndOffset ?? const Offset(-1, 0),
-        )
-            .chain(CurveTween(curve: Curves.easeInOut))
-            .animate(secondaryAnimation);
+        final slideOut = Tween<Offset>(begin: Offset.zero, end: slideOutEndOffset ?? const Offset(-1, 0)).chain(CurveTween(curve: Curves.easeInOut)).animate(secondaryAnimation);
 
-        final slideIn = Tween<Offset>(
-          begin: slideInBeginOffset ?? const Offset(1, 0),
-          end: Offset.zero,
-        ).chain(CurveTween(curve: Curves.easeInOut)).animate(animation);
+        final slideIn = Tween<Offset>(begin: slideInBeginOffset ?? const Offset(1, 0), end: Offset.zero).chain(CurveTween(curve: Curves.easeInOut)).animate(animation);
 
         return SlideTransition(
           position: slideIn,
@@ -301,7 +220,6 @@ class Routes {
     final favBranchKey = GlobalKey<NavigatorState>();
     final conversationsBranchKey = GlobalKey<NavigatorState>();
 
-    final rootObserver = AppNavigatorObserver();
     final homeObserver = AppNavigatorObserver();
     final favoriteObserver = AppNavigatorObserver();
     final conversationsObserver = AppNavigatorObserver();
@@ -319,13 +237,9 @@ class Routes {
           pageBuilder: (context, state) => _page(
             state: state,
             child: BlocProvider(
-              create: (splashContext) =>
-                  user_di.sl<SplashCubit>()..gettingData(),
+              create: (splashContext) => user_di.sl<SplashCubit>()..gettingData(),
               child: SplashScreen(
-                onNavigate: (
-                  BuildContext navigationContext,
-                  SplashResolutionEntity resolution,
-                ) {
+                onNavigate: (BuildContext navigationContext, SplashResolutionEntity resolution) {
                   switch (resolution.destination) {
                     case SplashDestination.onBoarding:
                       navigationContext.go(onBoardingScreen);
@@ -349,8 +263,7 @@ class Routes {
           parentNavigatorKey: rootNavigatorKey,
           path: onBoardingScreen,
           name: onBoardingScreen,
-          pageBuilder: (context, state) =>
-              _page(state: state, child: OnBoardingScreen()),
+          pageBuilder: (context, state) => _page(state: state, child: OnBoardingScreen()),
         ),
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
@@ -361,8 +274,7 @@ class Routes {
             return _page(
               state: state,
               child: BlocProvider(
-                create: (_) =>
-                    user_di.sl<RememberMeCubit>()..getUserData(userData: user),
+                create: (_) => user_di.sl<RememberMeCubit>()..getUserData(userData: user),
                 child: const RememberMeScreen(),
               ),
             );
@@ -400,9 +312,7 @@ class Routes {
             return _page(
               state: state,
               child: BlocProvider(
-                create: (_) =>
-                    user_di.sl<CheckMailCubit>()
-                      ..sendMessage(email: model.email),
+                create: (_) => user_di.sl<CheckMailCubit>()..sendMessage(email: model.email),
                 child: CheckMailScreen(emailParametersModel: model),
               ),
             );
@@ -417,8 +327,7 @@ class Routes {
             return _page(
               state: state,
               child: BlocProvider(
-                create: (_) =>
-                    user_di.sl<CheckPhoneCubit>()..sendMessage(phone: phone),
+                create: (_) => user_di.sl<CheckPhoneCubit>()..sendMessage(phone: phone),
                 child: CheckPhoneScreen(phone: phone),
               ),
             );
@@ -437,24 +346,13 @@ class Routes {
                 child: CreateAccountScreen(
                   email: email,
                   onSelectLocation: (mapContext) async {
-                    final result = await mapContext.push(
-                      Routes.mapScreen,
-                      extra: {'initialLocation': null, 'selectionOnly': true},
-                    );
+                    final result = await mapContext.push(Routes.mapScreen, extra: {'initialLocation': null, 'selectionOnly': true});
                     if (result is LocationLatLngAndDisplayNameEntity) {
-                      return CreateAccountLocationEntity(
-                        latitude: result.lat,
-                        longitude: result.lon,
-                        displayName: result.displayName,
-                      );
+                      return CreateAccountLocationEntity(latitude: result.lat, longitude: result.lon, displayName: result.displayName);
                     }
                     return null;
                   },
-                  onSuccess: (userDataEntity) => Routes.resetTo(
-                    Routes.paymentPinScreen,
-                    comingFrom: Routes.createAccountScreen,
-                    extra: userDataEntity,
-                  ),
+                  onSuccess: (userDataEntity) => Routes.resetTo(Routes.paymentPinScreen, comingFrom: Routes.createAccountScreen, extra: userDataEntity),
                 ),
               ),
             );
@@ -471,9 +369,7 @@ class Routes {
             return _page(
               state: state,
               child: BlocProvider(
-                create: (_) =>
-                    user_di.sl<GoogleMapsCubit>(param1: selectionOnly)
-                      ..onCameraIdle(initialLocation: initialLocation),
+                create: (_) => user_di.sl<GoogleMapsCubit>(param1: selectionOnly)..onCameraIdle(initialLocation: initialLocation),
                 child: MapScreen(initialLocation: initialLocation),
               ),
             );
@@ -485,10 +381,7 @@ class Routes {
           name: searchPlacesScreen,
           pageBuilder: (context, state) => _page(
             state: state,
-            child: BlocProvider(
-              create: (_) => user_di.sl<SearchLocationCubit>(),
-              child: SearchLocationScreen(),
-            ),
+            child: BlocProvider(create: (_) => user_di.sl<SearchLocationCubit>(), child: SearchLocationScreen()),
           ),
         ),
         GoRoute(
@@ -512,10 +405,7 @@ class Routes {
           name: forgetPasswordScreen,
           pageBuilder: (context, state) => _page(
             state: state,
-            child: BlocProvider(
-              create: (_) => user_di.sl<ForgetPasswordCubit>(),
-              child: const ForgetPasswordScreen(),
-            ),
+            child: BlocProvider(create: (_) => user_di.sl<ForgetPasswordCubit>(), child: const ForgetPasswordScreen()),
           ),
         ),
         GoRoute(
@@ -527,9 +417,7 @@ class Routes {
             return _page(
               state: state,
               child: BlocProvider(
-                create: (_) =>
-                    user_di.sl<ResetPasswordCubit>()
-                      ..sendResetPasswordMessage(email: email),
+                create: (_) => user_di.sl<ResetPasswordCubit>()..sendResetPasswordMessage(email: email),
                 child: ResetPasswordScreen(email: email),
               ),
             );
@@ -543,8 +431,7 @@ class Routes {
             return _page(
               state: state,
               child: BlocProvider(
-                create: (_) =>
-                    user_di.sl<HomeLayoutCubit>()..retry(userData: user),
+                create: (_) => user_di.sl<HomeLayoutCubit>()..retry(userData: user),
                 child: HomeLayout(navigationShell: navigationShell),
               ),
             );
@@ -559,11 +446,7 @@ class Routes {
                   name: homeScreen,
                   pageBuilder: (context, state) => _page(
                     state: state,
-                    child: BlocProvider(
-                      create: (_) =>
-                          user_di.sl<HomeCubit>()..getHomeScreenData(),
-                      child: HomeScreen(),
-                    ),
+                    child: BlocProvider(create: (_) => user_di.sl<HomeCubit>()..getHomeScreenData(), child: HomeScreen()),
                   ),
                 ),
               ],
@@ -577,11 +460,7 @@ class Routes {
                   name: favouriteScreen,
                   pageBuilder: (context, state) => _page(
                     state: state,
-                    child: BlocProvider(
-                      create: (_) =>
-                          user_di.sl<FavoriteCubit>()..getLikedItems(),
-                      child: FavoritesScreen(),
-                    ),
+                    child: BlocProvider(create: (_) => user_di.sl<FavoriteCubit>()..getLikedItems(), child: FavoritesScreen()),
                   ),
                 ),
               ],
@@ -595,10 +474,7 @@ class Routes {
                   name: chatScreen,
                   pageBuilder: (context, state) => _page(
                     state: state,
-                    child: BlocProvider(
-                      create: (_) => user_di.sl<ConversationsCubit>()..start(),
-                      child: const ConversationsScreen(),
-                    ),
+                    child: BlocProvider(create: (_) => user_di.sl<ConversationsCubit>()..start(), child: const ConversationsScreen()),
                   ),
                 ),
               ],
@@ -611,10 +487,7 @@ class Routes {
           name: editProfileScreen,
           pageBuilder: (context, state) => _page(
             state: state,
-            child: BlocProvider(
-              create: (_) => user_di.sl<EditProfileCubit>()..start(),
-              child: EditProfileScreen(),
-            ),
+            child: BlocProvider(create: (_) => user_di.sl<EditProfileCubit>()..start(), child: EditProfileScreen()),
           ),
         ),
         GoRoute(
@@ -626,9 +499,7 @@ class Routes {
             return _page(
               state: state,
               child: BlocProvider(
-                create: (_) =>
-                    user_di.sl<BrandsCubit>()
-                      ..getBrands(partitionEntity: partitionEntity),
+                create: (_) => user_di.sl<BrandsCubit>()..getBrands(partitionEntity: partitionEntity),
                 child: UserBrandsScreen(partitionEntity: partitionEntity),
               ),
             );
@@ -643,11 +514,7 @@ class Routes {
             return _page(
               state: state,
               child: BlocProvider(
-                create: (_) => user_di.sl<BrandItemsCubit>()
-                  ..getCategories(
-                    partitionId: entity.partitionId,
-                    brandEntity: entity.brandEntity,
-                  ),
+                create: (_) => user_di.sl<BrandItemsCubit>()..getCategories(partitionId: entity.partitionId, brandEntity: entity.brandEntity),
                 child: BrandItemsScreen(itemsScreenParametersEntity: entity),
               ),
             );
@@ -659,10 +526,7 @@ class Routes {
           name: cartScreen,
           pageBuilder: (context, state) => _page(
             state: state,
-            child: BlocProvider(
-              create: (_) => user_di.sl<CartCubit>()..start(),
-              child: CartScreen(),
-            ),
+            child: BlocProvider(create: (_) => user_di.sl<CartCubit>()..start(), child: CartScreen()),
           ),
         ),
         GoRoute(
@@ -670,11 +534,7 @@ class Routes {
           path: chatDetailsScreen,
           name: chatDetailsScreen,
           pageBuilder: (context, state) {
-            final params = state.extra is ChatParameters
-                ? state.extra as ChatParameters
-                : ChatParameters(
-                    conversationId: state.uri.queryParameters['id'] ?? '',
-                  );
+            final params = state.extra is ChatParameters ? state.extra as ChatParameters : ChatParameters(conversationId: state.uri.queryParameters['id'] ?? '');
             return _page(
               state: state,
               child: BlocProvider(
@@ -688,45 +548,6 @@ class Routes {
     );
 
     return _cachedRouter!;
-  }
-}
-
-class NavTracker {
-  String? fromPath;
-  String? toPath;
-
-  void update({required String? from, required String? to}) {
-    if (from == to) return;
-
-    fromPath = from;
-    toPath = to;
-  }
-}
-
-final navTracker = NavTracker();
-
-class AppNavigatorObserver extends NavigatorObserver {
-  String? _path(Route<dynamic>? route) {
-    return route?.settings.name;
-  }
-
-  @override
-  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    if (previousRoute == null) {
-      return;
-    }
-
-    navTracker.update(from: _path(previousRoute), to: _path(route));
-  }
-
-  @override
-  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    navTracker.update(from: _path(route), to: _path(previousRoute));
-  }
-
-  @override
-  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
-    navTracker.update(from: _path(oldRoute), to: _path(newRoute));
   }
 }
 

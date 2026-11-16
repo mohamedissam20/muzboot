@@ -72,7 +72,7 @@ class EmailFormFieldWithVerificationButtonHandler {
     if (AppConstants.verifiedEmails.contains(cubit.emailFormFieldCubit.controller.text.trim())) {
       cubit.updateEmailVerificationState(disableEmailVerificationButton: true, emailVerificationStatus: EmailVerificationStatus.verified);
     } else {
-      scheduleMicrotask(() => cubit.updateEmailVerificationState(disableEmailVerificationButton: !cubit.emailFormFieldCubit.isValidEmailFormat || !cubit.emailFormFieldCubit.state.isValidField, emailVerificationStatus: EmailVerificationStatus.notVerified));
+      cubit.updateEmailVerificationState(disableEmailVerificationButton: !cubit.emailFormFieldCubit.isValidEmailFormat || !cubit.emailFormFieldCubit.state.isValidField, emailVerificationStatus: EmailVerificationStatus.notVerified);
     }
   }
 
