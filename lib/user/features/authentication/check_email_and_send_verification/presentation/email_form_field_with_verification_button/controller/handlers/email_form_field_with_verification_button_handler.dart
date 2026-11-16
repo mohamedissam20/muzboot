@@ -55,6 +55,10 @@ class EmailFormFieldWithVerificationButtonHandler {
 
     if (cubit.isClosed) return;
 
+    handleEmailExistenceCheckResult(checkResult: checkResult, isEmailShouldBeExists: isEmailShouldBeExists);
+  }
+
+  void handleEmailExistenceCheckResult({required EmailExistenceCheckResult checkResult, required bool isEmailShouldBeExists}) {
     if (shouldNavigateToEmailVerification(checkResult: checkResult, isEmailShouldBeExists: isEmailShouldBeExists)) {
       cubit.notifyVerifyEmailState();
     } else {
