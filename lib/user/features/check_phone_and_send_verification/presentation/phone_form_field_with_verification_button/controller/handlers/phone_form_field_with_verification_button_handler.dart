@@ -45,7 +45,7 @@ class PhoneFormFieldWithVerificationButtonHandler {
       verificationAttempt++;
     }
 
-    if (!AppConstants.appCubit.state.verifiedPhones.contains(
+    if (!AppConstants.verifiedPhones.contains(
       cubit.phoneFormFieldCubit.theCompletePhoneNumber,
     )) {
       cubit.updatePhoneState(
@@ -122,10 +122,8 @@ class PhoneFormFieldWithVerificationButtonHandler {
 
   void successVerifyPhone() {
     if (cubit.isClosed) return;
-    AppConstants.appCubit.emit(
-      AppConstants.appCubit.state.copyWith(
-        verifiedPhones: List<String>.from(AppConstants.appCubit.state.verifiedPhones)..add(cubit.phoneFormFieldCubit.theCompletePhoneNumber),
-      ),
+    AppConstants.verifiedPhones.add(
+      cubit.phoneFormFieldCubit.theCompletePhoneNumber,
     );
     cubit.updatePhoneState(
       phoneVerificationStatus: PhoneVerificationStatus.verified,

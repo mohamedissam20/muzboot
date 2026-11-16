@@ -46,7 +46,7 @@ class EmailFormFieldWithVerificationButtonCubit
   void emailListener() {
     if (isClosed) return;
 
-    if (!AppConstants.appCubit.state.verifiedEmails.contains(
+    if (!AppConstants.verifiedEmails.contains(
       emailFormFieldCubit.controller.text.trim(),
     )) {
       emit(
@@ -105,7 +105,7 @@ class EmailFormFieldWithVerificationButtonCubit
   void controlButtonState({required bool isDelayed}) async {
     if (isClosed) return;
 
-    if (AppConstants.appCubit.state.verifiedEmails.contains(
+    if (AppConstants.verifiedEmails.contains(
       emailFormFieldCubit.controller.text.trim(),
     )) {
       emit(

@@ -10,8 +10,6 @@ class AppStates extends Equatable {
   final bool isPhoneWidth;
   final List<ProductAddressHeadersEntity> likes;
   final List<ProductEntity> likedItems;
-  final List<String> verifiedPhones;
-  final List<String> verifiedEmails;
 
   final String? image;
   final String? firstName;
@@ -27,8 +25,6 @@ class AppStates extends Equatable {
     required this.firstName,
     required this.lastName,
     required this.writtenLocation,
-    required this.verifiedPhones,
-    required this.verifiedEmails,
   });
 
   factory AppStates.initial({
@@ -44,8 +40,6 @@ class AppStates extends Equatable {
       image: null,
       firstName: null,
       lastName: null,
-      verifiedPhones: [],
-      verifiedEmails: [],
       writtenLocation: null,
     );
   }
@@ -58,8 +52,6 @@ class AppStates extends Equatable {
     Object? image = _unset,
     Object? firstName = _unset,
     Object? lastName = _unset,
-    List<String>? verifiedPhones,
-    List<String>? verifiedEmails,
     Object? writtenLocation = _unset,
   }) {
     return AppStates(
@@ -74,13 +66,11 @@ class AppStates extends Equatable {
           writtenLocation == _unset
               ? this.writtenLocation
               : writtenLocation as String?,
-      verifiedPhones: verifiedPhones ?? this.verifiedPhones,
-      verifiedEmails: verifiedEmails ?? this.verifiedEmails,
     );
   }
 
   @override
-  List<Object?> get props => [isDarkTheme, isPhoneWidth, likes, likedItems, image, firstName, lastName, writtenLocation, verifiedPhones, verifiedEmails];
+  List<Object?> get props => [isDarkTheme, isPhoneWidth, likes, likedItems, image, firstName, lastName, writtenLocation];
 }
 
 class TokenFailedState extends AppStates {
@@ -94,7 +84,5 @@ class TokenFailedState extends AppStates {
         firstName: previousState.firstName,
         lastName: previousState.lastName,
         writtenLocation: previousState.writtenLocation,
-        verifiedPhones: previousState.verifiedPhones,
-        verifiedEmails: previousState.verifiedEmails,
       );
 }
