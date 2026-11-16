@@ -5,9 +5,7 @@ import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/cache_failures/cache_failures.dart';
 import 'package:shopping/user/core/services/local/cache_helper.dart';
 import 'package:shopping/user/features/authentication/session_management/data/data_source/local/local_data_source_abstraction.dart';
-import 'package:shopping/user/features/authentication/session_management/data/data_source/remote/remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/authentication/session_management/data/repository_implementation/session_management_repository_implementation.dart';
-import 'package:dio/dio.dart';
 
 void main() {
   test('persists a remembered session sequentially', () async {
@@ -15,11 +13,10 @@ void main() {
         RecordingSessionLocalDataSource();
     final RecordingSessionCacheHelper cacheHelper =
         await RecordingSessionCacheHelper.create();
+    localDataSource.cacheHelper = cacheHelper;
     final SessionManagementRepositoryImplementation repository =
         SessionManagementRepositoryImplementation(
-          cacheHelper: cacheHelper,
           localDataSourceAbstraction: localDataSource,
-          remoteDataSourceAbstraction: UnusedRemoteDataSource(),
         );
 
     final Either<Failure, Unit> result = await repository.persistSession(
@@ -45,11 +42,10 @@ void main() {
         RecordingSessionLocalDataSource();
     final RecordingSessionCacheHelper cacheHelper =
         await RecordingSessionCacheHelper.create();
+    localDataSource.cacheHelper = cacheHelper;
     final SessionManagementRepositoryImplementation repository =
         SessionManagementRepositoryImplementation(
-          cacheHelper: cacheHelper,
           localDataSourceAbstraction: localDataSource,
-          remoteDataSourceAbstraction: UnusedRemoteDataSource(),
         );
 
     final Either<Failure, Unit> result = await repository.persistSession(
@@ -78,11 +74,10 @@ void main() {
             ..refreshTokenFailure = expectedFailure;
       final RecordingSessionCacheHelper cacheHelper =
           await RecordingSessionCacheHelper.create();
+      localDataSource.cacheHelper = cacheHelper;
       final SessionManagementRepositoryImplementation repository =
           SessionManagementRepositoryImplementation(
-            cacheHelper: cacheHelper,
             localDataSourceAbstraction: localDataSource,
-            remoteDataSourceAbstraction: UnusedRemoteDataSource(),
           );
 
       final Either<Failure, Unit> result = await repository.persistSession(
@@ -109,11 +104,10 @@ void main() {
           ..thrownRefreshTokenFailure = expectedFailure;
     final RecordingSessionCacheHelper cacheHelper =
         await RecordingSessionCacheHelper.create();
+    localDataSource.cacheHelper = cacheHelper;
     final SessionManagementRepositoryImplementation repository =
         SessionManagementRepositoryImplementation(
-          cacheHelper: cacheHelper,
           localDataSourceAbstraction: localDataSource,
-          remoteDataSourceAbstraction: UnusedRemoteDataSource(),
         );
 
     final Either<Failure, Unit> result = await repository.persistSession(
@@ -141,11 +135,10 @@ void main() {
       final RecordingSessionCacheHelper cacheHelper =
           await RecordingSessionCacheHelper.create()
             ..rememberMeFailure = expectedFailure;
+      localDataSource.cacheHelper = cacheHelper;
       final SessionManagementRepositoryImplementation repository =
           SessionManagementRepositoryImplementation(
-            cacheHelper: cacheHelper,
             localDataSourceAbstraction: localDataSource,
-            remoteDataSourceAbstraction: UnusedRemoteDataSource(),
           );
 
       final Either<Failure, Unit> result = await repository.persistSession(
@@ -176,11 +169,10 @@ void main() {
     final RecordingSessionCacheHelper cacheHelper =
         await RecordingSessionCacheHelper.create()
           ..sessionMarkerFailure = expectedFailure;
+    localDataSource.cacheHelper = cacheHelper;
     final SessionManagementRepositoryImplementation repository =
         SessionManagementRepositoryImplementation(
-          cacheHelper: cacheHelper,
           localDataSourceAbstraction: localDataSource,
-          remoteDataSourceAbstraction: UnusedRemoteDataSource(),
         );
 
     final Either<Failure, Unit> result = await repository.persistSession(
@@ -200,11 +192,34 @@ void main() {
 }
 
 class RecordingSessionLocalDataSource implements LocalDataSourceAbstraction {
+  late RecordingSessionCacheHelper cacheHelper;
   final List<String> calls = [];
   String? savedRefreshToken;
   String? activeRefreshToken;
   Failure? refreshTokenFailure;
   Failure? thrownRefreshTokenFailure;
+
+  @override
+  Either<Failure, dynamic> getLoggedInPreference() {
+    return cacheHelper.getData(key: cacheHelper.isLoggedIn);
+  }
+
+  @override
+  Either<Failure, dynamic> getRememberMePreference() {
+    return cacheHelper.getData(key: cacheHelper.wasRememberMe);
+  }
+
+  @override
+  Future<Either<Failure, Unit>> saveLoggedInPreference({required bool value}) {
+    return cacheHelper.saveData(key: cacheHelper.isLoggedIn, value: value);
+  }
+
+  @override
+  Future<Either<Failure, Unit>> saveRememberMePreference({
+    required bool value,
+  }) {
+    return cacheHelper.saveData(key: cacheHelper.wasRememberMe, value: value);
+  }
 
   @override
   Future<Either<Failure, String>> getRememberedRefreshToken() async {
@@ -311,13 +326,4 @@ class RecordingSessionCacheHelper extends CacheHelper {
     values[key] = value;
     return const Right(unit);
   }
-}
-
-class UnusedRemoteDataSource implements RemoteDataSourceAbstraction {
-  @override
-  Future<Either<Failure, Response>> refreshSession({
-    required Map<String, dynamic> data,
-    required CancelToken cancelToken,
-  }) async =>
-      Left(UnknownFailure(message: 'The refresh source is not used here'));
 }

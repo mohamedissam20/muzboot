@@ -4,17 +4,20 @@ import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
 import 'package:shopping/user/features/home_layout/domain/repository_abstraction/get_user_data_repository_abstraction.dart';
-import 'package:shopping/user/features/authentication/session_management/domain/entities/session_refresh_result_entity.dart';
 import 'package:shopping/user/features/authentication/session_management/domain/entities/session_status_entity.dart';
 import 'package:shopping/user/features/home_layout/domain/repository_abstraction/session_management_repository_abstraction.dart';
+import 'package:shopping/user/features/home_layout/domain/use_cases/refresh_current_session_use_case.dart';
+import 'package:shopping/user/core/features/refresh_tokens/domain/entities/session_refresh_result_entity.dart';
 
 class LoadHomeLayoutUserDataUseCase {
   final SessionManagementRepositoryAbstraction
   sessionManagementRepositoryAbstraction;
+  final RefreshCurrentSessionUseCase refreshCurrentSessionUseCase;
   final GetUserDataRepositoryAbstraction getUserDataRepositoryAbstraction;
 
   LoadHomeLayoutUserDataUseCase({
     required this.sessionManagementRepositoryAbstraction,
+    required this.refreshCurrentSessionUseCase,
     required this.getUserDataRepositoryAbstraction,
   });
 
@@ -37,8 +40,9 @@ class LoadHomeLayoutUserDataUseCase {
     if (!sessionStatus.isLoggedIn) return const Right(null);
 
     final Either<Failure, SessionRefreshResultEntity> refreshResult;
-    refreshResult = await sessionManagementRepositoryAbstraction
-        .refreshCurrentSession(cancelToken: cancelToken);
+    refreshResult = await refreshCurrentSessionUseCase.call(
+      cancelToken: cancelToken,
+    );
     if (cancelToken.isCancelled) {
       return Left(
         CancelledRequestFailure(

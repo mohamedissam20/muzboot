@@ -1,4 +1,4 @@
-import 'package:shopping/user/features/authentication/session_management/domain/entities/session_refresh_result_entity.dart';
+import 'package:shopping/user/core/features/refresh_tokens/domain/entities/session_refresh_result_entity.dart';
 
 class SessionRefreshResultModel extends SessionRefreshResultEntity {
   static const String accessTokenEndPoint = 'access_token';

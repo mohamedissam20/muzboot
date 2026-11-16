@@ -8,8 +8,8 @@ import 'package:shopping/user/features/authentication/session_management/domain/
 void registerRememberMeFeatureDependencies({required GetIt serviceLocator}) {
   serviceLocator.registerLazySingleton<LoadRememberedAccountUseCase>(
     () => LoadRememberedAccountUseCase(
-      sessionManagementRepositoryAbstraction:
-          serviceLocator<SessionManagementRepositoryAbstraction>(),
+      refreshRememberedSessionUseCase:
+          serviceLocator<RefreshRememberedSessionUseCase>(),
       getUserDataRepositoryAbstraction:
           serviceLocator<GetUserDataRepositoryAbstraction>(),
     ),

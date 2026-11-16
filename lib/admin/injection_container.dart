@@ -11,6 +11,8 @@ import 'package:shopping/admin/features/create_brand/domain/use_cases/create_bra
 import 'package:shopping/admin/features/create_brand/presentation/controller/create_brand_cubit.dart';
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
 import 'package:shopping/user/features/authentication/session_management/feature.dart';
+import 'package:shopping/user/core/features/refresh_tokens/feature.dart'
+    as refresh_tokens;
 
 import 'package:shopping/user/features/brand_items/domain/use_cases/load_more_category_products_use_case.dart';
 import 'package:shopping/user/core/features/search_products/data/data_source/get_searched_products_remote_data_source_abstraction.dart';
@@ -396,9 +398,10 @@ Future<void> init() async {
           await sl<ClearInvalidSessionUseCase>().call();
         },
         refreshSessionFunction: ({required CancelToken cancelToken}) async {
-          final Either<Failure, SessionRefreshResultEntity> result =
-              await sl<SessionManagementRepositoryAbstraction>()
-                  .refreshCurrentSession(cancelToken: cancelToken);
+          final Either<Failure, refresh_tokens.SessionRefreshResultEntity>
+          result = await sl<refresh_tokens.RefreshCurrentSessionUseCase>().call(
+            cancelToken: cancelToken,
+          );
           if (result.isLeft()) {
             return Left(
               result.swap().getOrElse(
@@ -406,9 +409,10 @@ Future<void> init() async {
               ),
             );
           }
-          final SessionRefreshResultEntity refreshedSession = result.getOrElse(
-            () => throw StateError('Expected refreshed session data'),
-          );
+          final refresh_tokens.SessionRefreshResultEntity refreshedSession =
+              result.getOrElse(
+                () => throw StateError('Expected refreshed session data'),
+              );
           return Right(refreshedSession.accessToken);
         },
       ),
@@ -417,6 +421,7 @@ Future<void> init() async {
   });
   sl.registerLazySingleton<DioHelper>(() => DioHelper(dio: sl<Dio>()));
   registerSessionManagementFeatureDependencies(serviceLocator: sl);
+  refresh_tokens.registerRefreshTokensFeatureDependencies(serviceLocator: sl);
   // Local Helpers
   sl.registerLazySingleton<PermissionHandlerService>(
     () => PermissionHandlerService(),

@@ -1,7 +1,6 @@
 export 'entities/invalid_session_cleanup_result_entity.dart';
 export 'entities/remove_saved_account_result_entity.dart';
 export 'entities/session_logout_result_entity.dart';
-export 'entities/session_refresh_result_entity.dart';
 export 'entities/session_status_entity.dart';
 export 'repository_abstraction/session_management_repository_abstraction.dart';
 export 'use_cases/logout_session_use_case.dart';
@@ -9,6 +8,4 @@ export 'use_cases/activate_saved_account_use_case.dart';
 export 'use_cases/clear_invalid_session_use_case.dart';
 export 'use_cases/get_session_status_use_case.dart';
 export 'use_cases/persist_authenticated_session_use_case.dart';
-export 'use_cases/refresh_current_session_use_case.dart';
-export 'use_cases/refresh_remembered_session_use_case.dart';
 export 'use_cases/remove_saved_account_use_case.dart';

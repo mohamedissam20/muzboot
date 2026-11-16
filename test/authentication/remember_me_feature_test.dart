@@ -15,8 +15,10 @@ import 'package:shopping/user/core/features/user_data/domain/entities/user_entit
 import 'package:shopping/user/core/services/local/cache_helper.dart';
 import 'package:shopping/user/core/services/local/secure_storage_helper.dart';
 import 'package:shopping/user/features/authentication/session_management/data/data_source/local/local_data_source_implementation.dart';
-import 'package:shopping/user/features/authentication/session_management/data/data_source/remote/remote_data_source_abstraction.dart';
+import 'package:shopping/user/core/features/refresh_tokens/data/data_source/remote/remote_data_source_abstraction.dart';
+import 'package:shopping/user/core/features/refresh_tokens/data/repository_implementation/refresh_tokens_repository_implementation.dart';
 import 'package:shopping/user/features/authentication/session_management/data/repository_implementation/session_management_repository_implementation.dart';
+import 'package:shopping/user/features/authentication/session_management/domain/repository_abstraction/session_management_repository_abstraction.dart';
 import 'package:shopping/user/features/authentication/session_management/domain/use_cases/activate_saved_account_use_case.dart';
 import 'package:shopping/user/features/authentication/session_management/domain/use_cases/clear_invalid_session_use_case.dart';
 import 'package:shopping/user/features/authentication/session_management/domain/use_cases/remove_saved_account_use_case.dart';
@@ -32,14 +34,13 @@ void main() {
     required CacheHelper cacheHelper,
   }) {
     final LocalDataSourceImplementation localDataSource =
-        LocalDataSourceImplementation(secureStorageHelper: secureStorageHelper);
+        LocalDataSourceImplementation(
+          cacheHelper: cacheHelper,
+          secureStorageHelper: secureStorageHelper,
+        );
     final SessionManagementRepositoryImplementation repository =
         SessionManagementRepositoryImplementation(
-          cacheHelper: cacheHelper,
           localDataSourceAbstraction: localDataSource,
-          remoteDataSourceAbstraction: FakeRefreshRepository(
-            const Left(UnknownFailure()),
-          ),
         );
     return repository.persistSession(
       rememberMe: rememberMe,
@@ -405,15 +406,22 @@ RememberMeCubit createCubit({
 }) {
   final SessionManagementRepositoryAbstraction sessionRepository =
       SessionManagementRepositoryImplementation(
-        cacheHelper: cache,
         localDataSourceAbstraction: LocalDataSourceImplementation(
+          cacheHelper: cache,
           secureStorageHelper: secureStorage,
         ),
-        remoteDataSourceAbstraction: FakeRefreshRepository(refreshResult),
+      );
+  final RefreshRememberedSessionUseCase refreshRememberedSessionUseCase =
+      RefreshRememberedSessionUseCase(
+        refreshTokensRepositoryAbstraction:
+            RefreshTokensRepositoryImplementation(
+              remoteDataSourceAbstraction: FakeRefreshRepository(refreshResult),
+            ),
+        sessionManagementRepositoryAbstraction: sessionRepository,
       );
   return RememberMeCubit(
     loadRememberedAccountUseCase: LoadRememberedAccountUseCase(
-      sessionManagementRepositoryAbstraction: sessionRepository,
+      refreshRememberedSessionUseCase: refreshRememberedSessionUseCase,
       getUserDataRepositoryAbstraction:
           userDataRepository ?? FakeUserDataRepository(),
     ),

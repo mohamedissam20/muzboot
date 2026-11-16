@@ -13,6 +13,8 @@ import 'package:shopping/user/core/features/item/data/repository_implementation/
 import 'package:shopping/user/core/features/item/presentation/widgets/images_builder/controller/images_builder_cubit.dart';
 import 'package:shopping/user/core/features/search_products/presentation/controller/search_products_cubit.dart';
 import 'package:shopping/user/core/features/user_data/data/repository_implementation/get_user_data_repository_implementation.dart';
+import 'package:shopping/user/core/features/refresh_tokens/feature.dart'
+    as refresh_tokens;
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
 import 'package:shopping/user/features/authentication/register/register_dependency_injection.dart';
 import 'package:shopping/user/features/authentication/create_account/feature.dart';
@@ -146,6 +148,8 @@ Future<void> init() async {
   registerForgetPasswordFeatureDependencies(serviceLocator: sl);
 
   registerSessionManagementFeatureDependencies(serviceLocator: sl);
+
+  refresh_tokens.registerRefreshTokensFeatureDependencies(serviceLocator: sl);
 
   registerRegisterFeatureDependencies(serviceLocator: sl);
 
@@ -569,6 +573,8 @@ Future<void> init() async {
     () => LoadHomeLayoutUserDataUseCase(
       sessionManagementRepositoryAbstraction:
           sl<SessionManagementRepositoryAbstraction>(),
+      refreshCurrentSessionUseCase:
+          sl<refresh_tokens.RefreshCurrentSessionUseCase>(),
       getUserDataRepositoryAbstraction: sl<GetUserDataRepositoryAbstraction>(),
     ),
   );
@@ -733,9 +739,10 @@ Future<void> init() async {
           await sl<ClearInvalidSessionUseCase>().call();
         },
         refreshSessionFunction: ({required CancelToken cancelToken}) async {
-          final Either<Failure, SessionRefreshResultEntity> result =
-              await sl<RefreshCurrentSessionUseCase>()
-                  .call(cancelToken: cancelToken);
+          final Either<Failure, refresh_tokens.SessionRefreshResultEntity>
+          result = await sl<refresh_tokens.RefreshCurrentSessionUseCase>().call(
+            cancelToken: cancelToken,
+          );
           if (result.isLeft()) {
             return Left(
               result.swap().getOrElse(
@@ -743,9 +750,10 @@ Future<void> init() async {
               ),
             );
           }
-          final SessionRefreshResultEntity refreshedSession = result.getOrElse(
-            () => throw StateError('Expected refreshed session data'),
-          );
+          final refresh_tokens.SessionRefreshResultEntity refreshedSession =
+              result.getOrElse(
+                () => throw StateError('Expected refreshed session data'),
+              );
           return Right(refreshedSession.accessToken);
         },
       ),

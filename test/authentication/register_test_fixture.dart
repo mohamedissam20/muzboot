@@ -17,7 +17,6 @@ import 'package:shopping/user/features/authentication/register/domain/repository
 import 'package:shopping/user/features/authentication/session_management/domain/entities/invalid_session_cleanup_result_entity.dart';
 import 'package:shopping/user/features/authentication/session_management/domain/entities/remove_saved_account_result_entity.dart';
 import 'package:shopping/user/features/authentication/session_management/domain/entities/session_logout_result_entity.dart';
-import 'package:shopping/user/features/authentication/session_management/domain/entities/session_refresh_result_entity.dart';
 import 'package:shopping/user/features/authentication/session_management/domain/entities/session_status_entity.dart';
 import 'package:shopping/user/features/authentication/register/presentation/controller/register_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/conditional_email_form_field/controller/conditional_email_form_field_cubit.dart';
@@ -146,15 +145,21 @@ class FakeRegisterRepository
   }
 
   @override
-  @override
-  Future<Either<Failure, SessionRefreshResultEntity>> refreshCurrentSession({
-    required CancelToken cancelToken,
-  }) async => const Left(UnknownFailure());
+  Future<Either<Failure, String>> getActiveRefreshToken() async =>
+      const Left(UnknownFailure());
 
   @override
-  Future<Either<Failure, SessionRefreshResultEntity>> refreshRememberedSession({
-    required CancelToken cancelToken,
-  }) async => const Left(UnknownFailure());
+  Future<Either<Failure, String>>
+  getRememberedRefreshTokenWithMigration() async =>
+      const Left(UnknownFailure());
+
+  @override
+  Future<Either<Failure, Unit>> persistRefreshedSession({
+    required String currentRefreshToken,
+    required String accessToken,
+    required String? rotatedRefreshToken,
+    required bool updateRememberedAccountToken,
+  }) async => const Right(unit);
 
   @override
   Future<Either<Failure, SessionStatusEntity>> getSessionStatus() async =>

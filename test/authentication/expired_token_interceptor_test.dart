@@ -10,10 +10,12 @@ import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/cache_failures/cache_failures.dart';
 import 'package:shopping/user/core/services/local/cache_helper.dart';
 import 'package:shopping/user/features/authentication/session_management/data/data_source/local/local_data_source_abstraction.dart';
-import 'package:shopping/user/features/authentication/session_management/data/data_source/remote/remote_data_source_implementation.dart';
+import 'package:shopping/user/core/features/refresh_tokens/data/data_source/remote/remote_data_source_implementation.dart';
+import 'package:shopping/user/core/features/refresh_tokens/data/repository_implementation/refresh_tokens_repository_implementation.dart';
 import 'package:shopping/user/features/authentication/session_management/data/repository_implementation/session_management_repository_implementation.dart';
 import 'package:shopping/user/features/authentication/session_management/domain/repository_abstraction/session_management_repository_abstraction.dart';
-import 'package:shopping/user/features/authentication/session_management/domain/entities/session_refresh_result_entity.dart';
+import 'package:shopping/user/core/features/refresh_tokens/domain/entities/session_refresh_result_entity.dart';
+import 'package:shopping/user/core/features/refresh_tokens/domain/use_cases/refresh_current_session_use_case.dart';
 import 'package:shopping/user/core/services/local/secure_storage_helper.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/expired_token_interceptor.dart';
@@ -39,16 +41,23 @@ void main() {
       return _jsonResponse(200, const <String, Object?>{});
     });
     dio = Dio()..httpClientAdapter = adapter;
-    localDataSource = _MemorySessionLocalDataSource(storage);
     SharedPreferences.setMockInitialValues({});
     final SharedPreferences preferences = await SharedPreferences.getInstance();
+    final CacheHelper cacheHelper = CacheHelper(sharedPreferences: preferences);
+    localDataSource = _MemorySessionLocalDataSource(storage, cacheHelper);
     sessionRepository = SessionManagementRepositoryImplementation(
-      cacheHelper: CacheHelper(sharedPreferences: preferences),
       localDataSourceAbstraction: localDataSource,
-      remoteDataSourceAbstraction: RemoteDataSourceImplementation(
-        dioHelper: DioHelper(dio: dio),
-      ),
     );
+    final RefreshCurrentSessionUseCase refreshCurrentSessionUseCase =
+        RefreshCurrentSessionUseCase(
+          refreshTokensRepositoryAbstraction:
+              RefreshTokensRepositoryImplementation(
+                remoteDataSourceAbstraction: RemoteDataSourceImplementation(
+                  dioHelper: DioHelper(dio: dio),
+                ),
+              ),
+          sessionManagementRepositoryAbstraction: sessionRepository,
+        );
     dio.interceptors.add(
       ExpiredTokenInterceptor(
         dio: dio,
@@ -58,9 +67,7 @@ void main() {
         },
         refreshSessionFunction: ({required CancelToken cancelToken}) async {
           final Either<Failure, SessionRefreshResultEntity> result =
-              await sessionRepository.refreshCurrentSession(
-                cancelToken: cancelToken,
-              );
+              await refreshCurrentSessionUseCase.call(cancelToken: cancelToken);
           if (result.isLeft()) {
             return Left(
               result.swap().getOrElse(
@@ -413,8 +420,32 @@ class _MemorySecureStorageHelper extends SecureStorageHelper {
 }
 
 class _MemorySessionLocalDataSource implements LocalDataSourceAbstraction {
+  final CacheHelper cacheHelper;
   final _MemorySecureStorageHelper storage;
-  _MemorySessionLocalDataSource(this.storage);
+
+  _MemorySessionLocalDataSource(this.storage, this.cacheHelper);
+
+  @override
+  Either<Failure, dynamic> getLoggedInPreference() {
+    return cacheHelper.getData(key: cacheHelper.isLoggedIn);
+  }
+
+  @override
+  Either<Failure, dynamic> getRememberMePreference() {
+    return cacheHelper.getData(key: cacheHelper.wasRememberMe);
+  }
+
+  @override
+  Future<Either<Failure, Unit>> saveLoggedInPreference({required bool value}) {
+    return cacheHelper.saveData(key: cacheHelper.isLoggedIn, value: value);
+  }
+
+  @override
+  Future<Either<Failure, Unit>> saveRememberMePreference({
+    required bool value,
+  }) {
+    return cacheHelper.saveData(key: cacheHelper.wasRememberMe, value: value);
+  }
 
   @override
   Future<Either<Failure, String>> getRememberedRefreshToken() {
