@@ -15,7 +15,6 @@ class PhoneFormFieldWithVerificationButtonCubit
     : super(PhoneFormFieldWithVerificationButtonStates.initial()) {
     phoneFormFieldWithVerificationButtonHandler =
         PhoneFormFieldWithVerificationButtonHandler(this);
-    phoneFormFieldWithVerificationButtonHandler.subscribe();
   }
 
   void updatePhoneState({

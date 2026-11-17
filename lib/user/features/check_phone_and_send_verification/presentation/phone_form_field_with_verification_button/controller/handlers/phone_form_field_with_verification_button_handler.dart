@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:dartz/dartz.dart';
+import 'package:flutter/material.dart';
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/failures/failure.dart';
+import 'package:shopping/user/core/text_form_fields/phone_form_field/cubit/phone_form_field_states.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/check_phone_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_cubit.dart';
 import 'package:shopping/user/features/check_phone_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_states.dart';
@@ -10,29 +12,34 @@ import 'package:shopping/user/features/check_phone_and_send_verification/present
 class PhoneFormFieldWithVerificationButtonHandler {
   final PhoneFormFieldWithVerificationButtonCubit cubit;
 
-  StreamSubscription? phoneStateSubscription;
-  void Function()? phoneControllerListener;
+  StreamSubscription<PhoneFormFieldStates>? phoneStateSubscription;
   int verificationAttempt = 0;
   String? lastPhoneInputKey;
 
-  PhoneFormFieldWithVerificationButtonHandler(this.cubit);
+  PhoneFormFieldWithVerificationButtonHandler(this.cubit) {
+    cubit.phoneFormFieldCubit.controller.addListener(phoneControllerListener);
+  }
 
-  void subscribe() {
-    phoneStateSubscription?.cancel();
-    phoneStateSubscription = cubit.phoneFormFieldCubit.stream.listen((
-      phoneState,
-    ) {
-      if (cubit.isClosed) return;
-      phoneListener();
-    });
+  void phoneControllerListener() {
+    if (cubit.isClosed) return;
 
-    phoneControllerListener ??= () {
-      if (cubit.isClosed) return;
-      cubit.phoneFormFieldCubit.onChangePhoneButDoNotAffectsState();
-      phoneListener();
-    };
+    if (cubit.phoneFormFieldCubit.isFirstTime) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        phoneListener();
+      });
+    } else {
+      phoneStateSubscription ??= cubit.phoneFormFieldCubit.stream.listen(
+        phoneStateListener,
+      );
+      cubit.phoneFormFieldCubit.controller.removeListener(
+        phoneControllerListener,
+      );
+    }
+  }
 
-    cubit.phoneFormFieldCubit.controller.addListener(phoneControllerListener!);
+  void phoneStateListener(PhoneFormFieldStates phoneState) {
+    if (cubit.isClosed) return;
+    phoneListener();
   }
 
   void phoneListener() {
@@ -134,10 +141,8 @@ class PhoneFormFieldWithVerificationButtonHandler {
   Future<void> dispose() async {
     await phoneStateSubscription?.cancel();
     phoneStateSubscription = null;
-    if (phoneControllerListener != null) {
-      cubit.phoneFormFieldCubit.controller.removeListener(
-        phoneControllerListener!,
-      );
-    }
+    cubit.phoneFormFieldCubit.controller.removeListener(
+      phoneControllerListener,
+    );
   }
 }
