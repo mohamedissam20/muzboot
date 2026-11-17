@@ -33,18 +33,40 @@ class UniquePhoneFormFieldHandler {
         countryCode: country.code,
       ),
     );
+
+    final bool? isCurrentFormValid = validateCurrentPhoneFieldIfNeeded();
+    if (isCurrentFormValid != null &&
+        isCurrentFormValid != cubit.state.isValidField) {
+      cubit.emit(cubit.state.copyWith(isValidField: isCurrentFormValid));
+    }
   }
 
   void onChangePhone() {
     if (cubit.isClosed) return;
     onChangePhoneButDoNotAffectsState();
 
+    final bool? isCurrentFormValid = validateCurrentPhoneFieldIfNeeded();
+
     cubit.emit(
       cubit.state.copyWith(
-        isValidField: cubit.isFirstTime ? cubit.state.isValidField : cubit.isValidPhoneNumber(countryCode: cubit.state.countryCode),
+        isValidField: isCurrentFormValid ??
+            (cubit.isFirstTime
+                ? cubit.state.isValidField
+                : cubit.isValidPhoneNumber(
+                    countryCode: cubit.state.countryCode,
+                  )),
         writtenPhoneLength: '${cubit.controller.text.length}',
       ),
     );
+  }
+
+  bool? validateCurrentPhoneFieldIfNeeded() {
+    if (cubit.isFirstTime) return null;
+
+    final FormState? currentFormState = cubit.formKey.currentState;
+    if (currentFormState == null) return null;
+
+    return currentFormState.validate();
   }
 
   void onChangePhoneButDoNotAffectsState() {

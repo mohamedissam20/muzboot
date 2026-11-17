@@ -72,7 +72,7 @@ class UniquePhoneFormField extends StatelessWidget {
                             return "Phone number can't be empty";
                           }
                           if (!cubit.isValidPhoneNumber(
-                            countryCode: phoneBlocSelectorModel.countryCode,
+                            countryCode: cubit.state.countryCode,
                           )) {
                             return "Enter a valid mobile number for the selected country";
                           }
