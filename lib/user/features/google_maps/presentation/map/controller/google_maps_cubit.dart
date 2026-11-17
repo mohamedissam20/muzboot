@@ -1,6 +1,6 @@
-import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:shopping/user/features/google_maps/domain/entities/map_selection_boundary_entity.dart';
 import 'package:shopping/user/features/google_maps/domain/entities/searched_location_entity.dart';
 import 'package:shopping/user/features/google_maps/domain/use_cases/get_place_name_use_case.dart';
 import 'package:shopping/user/features/google_maps/domain/use_cases/get_user_current_position_use_case.dart';
@@ -13,7 +13,8 @@ class GoogleMapsCubit extends Cubit<GoogleMapsStates> {
   final GetPlaceNameUseCase getPlaceNameUseCase;
   final GetUserCurrentPositionUseCase getUserCurrentPositionUseCase;
   final UpdateUserLocationUseCase updateUserLocationUseCase;
-  final bool selectionOnly;
+  final bool dontUpdateRemotely;
+  final MapSelectionBoundaryEntity? selectionBoundary;
 
   late final GoogleMapsHandler googleMapsHandler;
 
@@ -21,14 +22,16 @@ class GoogleMapsCubit extends Cubit<GoogleMapsStates> {
     required this.getPlaceNameUseCase,
     required this.getUserCurrentPositionUseCase,
     required this.updateUserLocationUseCase,
-    required this.selectionOnly,
+    required this.dontUpdateRemotely,
+    this.selectionBoundary,
   }) : super(GoogleMapsStates.initial()) {
     googleMapsHandler = GoogleMapsHandler(
       this,
       getPlaceNameUseCase: getPlaceNameUseCase,
       getUserCurrentPositionUseCase: getUserCurrentPositionUseCase,
       updateUserLocationUseCase: updateUserLocationUseCase,
-      selectionOnly: selectionOnly,
+      dontUpdateRemotely: dontUpdateRemotely,
+      selectionBoundary: selectionBoundary,
     );
   }
 
@@ -46,23 +49,7 @@ class GoogleMapsCubit extends Cubit<GoogleMapsStates> {
 
   double? zoom;
 
-  final List<LatLng> fayoum = [
-    LatLng(29.329483586008674, 30.843508020043373),
-    LatLng(29.325153953361852, 30.832521021366116),
-    LatLng(29.32064172635622, 30.82872334867716),
-    LatLng(29.31292990464223, 30.827351734042168),
-    LatLng(29.306343699513185, 30.82560393959284),
-    LatLng(29.30100262062721, 30.82998163998127),
-    LatLng(29.294999567041582, 30.83655539900064),
-    LatLng(29.293703357033287, 30.857072286307808),
-    LatLng(29.307801132819165, 30.871132425963875),
-    LatLng(29.322845832118585, 30.86992274969816),
-    LatLng(29.331068714077865, 30.86057759821415),
-    LatLng(29.331583151968537, 30.85120160132647),
-  ];
-
   LatLng? currentLocation;
-  CancelToken? currentCancelMoveToken;
   GoogleMapController? mapController;
 
   CameraPosition? initialCameraPosition;
@@ -80,14 +67,20 @@ class GoogleMapsCubit extends Cubit<GoogleMapsStates> {
 
   void toggleMapType() => googleMapsHandler.toggleMapType();
 
+  void setMapType(MapType mapType) => googleMapsHandler.setMapType(mapType);
+
   Future<void> getPlaceName() => googleMapsHandler.getPlaceName();
 
-  void handleBackFromSearch(LatLng? selectedPlacePosition) {
+  void handleBackFromSearch(LocationLatLngAndDisplayNameEntity? selectedPlace) {
     final GoogleMapController? controller = mapController;
-    if (controller == null || selectedPlacePosition == null) return;
+    if (selectedPlace == null) return;
 
-    controller.animateCamera(
-      CameraUpdate.newLatLngZoom(selectedPlacePosition, 18),
+    googleMapsHandler.selectSearchedLocation(selectedPlace);
+    controller?.animateCamera(
+      CameraUpdate.newLatLngZoom(
+        LatLng(selectedPlace.lat.toDouble(), selectedPlace.lon.toDouble()),
+        17,
+      ),
     );
   }
 

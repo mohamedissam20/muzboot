@@ -1,4 +1,6 @@
 export 'entities/move_place_entity.dart';
+export 'entities/location_coordinates_entity.dart';
+export 'entities/map_selection_boundary_entity.dart';
 export 'entities/searched_location_entity.dart';
 export 'repository_abstraction/google_maps_repo_abstraction.dart';
 export 'use_cases/get_place_name_use_case.dart';

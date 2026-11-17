@@ -1,14 +1,13 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:geolocator/geolocator.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 
+import '../entities/location_coordinates_entity.dart';
 import '../entities/searched_location_entity.dart';
 
 abstract class GoogleMapsRepoAbstraction {
   Future<Either<Failure, String>> getPlaceName({
-    required LatLng currentLocation,
+    required LocationCoordinatesEntity currentLocation,
     required CancelToken cancelToken,
   });
 
@@ -18,7 +17,7 @@ abstract class GoogleMapsRepoAbstraction {
     required CancelToken cancelToken,
   });
 
-  Future<Either<Failure, Position>> getUserCurrentPosition();
+  Future<Either<Failure, LocationCoordinatesEntity>> getUserCurrentPosition();
 
   Future<Either<Failure, Unit>> updateLocation({
     required LocationLatLngAndDisplayNameEntity

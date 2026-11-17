@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/features/google_maps/domain/entities/searched_location_entity.dart';
@@ -21,7 +20,6 @@ class SearchLocationCubit extends Cubit<SearchLocationStates> {
   }
 
   TextEditingController controller = TextEditingController();
-  CancelToken cancelToken = CancelToken();
 
   @override
   void emit(SearchLocationStates state) {
@@ -41,7 +39,7 @@ class SearchLocationCubit extends Cubit<SearchLocationStates> {
 
   void clearSearchResults() => searchLocationHandler.clearSearchResults();
 
-  Future<void> goToSearchedPlace({
+  void goToSearchedPlace({
     required LocationLatLngAndDisplayNameEntity searchedPlace,
   }) => searchLocationHandler.goToSearchedPlace(searchedPlace: searchedPlace);
 }

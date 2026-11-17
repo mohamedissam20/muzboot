@@ -19,7 +19,7 @@ class GoogleMapsStates extends Equatable {
   factory GoogleMapsStates.initial() {
     return GoogleMapsStates(
       canSetLocation: false,
-      hintText: "Move to set your location",
+      hintText: 'Search for a place or move the map to choose a location.',
       mapType: MapType.normal,
       loadingPlaceName: false,
       isSettingLocation: false,

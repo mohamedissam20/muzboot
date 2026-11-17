@@ -1,6 +1,6 @@
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:dartz/dartz.dart';
-import 'package:geolocator/geolocator.dart';
+import '../entities/location_coordinates_entity.dart';
 import '../repository_abstraction/google_maps_repo_abstraction.dart';
 
 class GetUserCurrentPositionUseCase {
@@ -8,7 +8,7 @@ class GetUserCurrentPositionUseCase {
 
   GetUserCurrentPositionUseCase({required this.repoAbstraction});
 
-  Future<Either<Failure, Position>> call() {
+  Future<Either<Failure, LocationCoordinatesEntity>> call() {
     return repoAbstraction.getUserCurrentPosition();
   }
 }

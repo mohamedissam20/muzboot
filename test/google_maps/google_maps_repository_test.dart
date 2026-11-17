@@ -2,31 +2,36 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/format_failures/format_failures.dart';
 import 'package:shopping/user/core/failures/permission_failures/permission_failures.dart';
-import 'package:shopping/user/core/services/local/permission_handler.dart';
+import 'package:shopping/user/features/google_maps/data/data_source/local/local_data_source_abstraction.dart';
 import 'package:shopping/user/features/google_maps/data/data_source/remote/remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/google_maps/data/repository_implementation/google_maps_repo_implementation.dart';
+import 'package:shopping/user/features/google_maps/domain/entities/location_coordinates_entity.dart';
 import 'package:shopping/user/features/google_maps/domain/entities/searched_location_entity.dart';
 
 void main() {
-  late _FakeRemoteDataSource remote;
+  late FakeRemoteDataSource remote;
+  late FakeLocalDataSource local;
 
   GoogleMapsRepoImplementation buildRepository({
     Either<Failure, Unit> permissionResult = const Right(unit),
-  }) => GoogleMapsRepoImplementation(
-    remoteDataSourceAbstraction: remote,
-    permissionHandler: _FakePermissionHandler(permissionResult),
-  );
+  }) {
+    local.permissionResult = permissionResult;
+    return GoogleMapsRepoImplementation(
+      remoteDataSourceAbstraction: remote,
+      localDataSourceAbstraction: local,
+    );
+  }
 
   setUp(() {
-    remote = _FakeRemoteDataSource();
+    remote = FakeRemoteDataSource();
+    local = FakeLocalDataSource();
   });
 
   test('reverse geocoding joins non-empty address components', () async {
-    remote.placeNameResponse = _response({
+    remote.placeNameResponse = response({
       'display_name': 'Full provider address',
       'address': {
         'house_number': '8',
@@ -38,7 +43,10 @@ void main() {
     });
 
     final result = await buildRepository().getPlaceName(
-      currentLocation: const LatLng(30.1, 31.2),
+      currentLocation: const LocationCoordinatesEntity(
+        latitude: 30.1,
+        longitude: 31.2,
+      ),
       cancelToken: CancelToken(),
     );
 
@@ -49,13 +57,16 @@ void main() {
   });
 
   test('reverse geocoding falls back to a provider display name', () async {
-    remote.placeNameResponse = _response({
+    remote.placeNameResponse = response({
       'display_name': '  Full provider address  ',
       'address': {},
     });
 
     final result = await buildRepository().getPlaceName(
-      currentLocation: const LatLng(30.1, 31.2),
+      currentLocation: const LocationCoordinatesEntity(
+        latitude: 30.1,
+        longitude: 31.2,
+      ),
       cancelToken: CancelToken(),
     );
 
@@ -71,10 +82,13 @@ void main() {
       [],
       <String, Object?>{'address': {}},
     ]) {
-      remote.placeNameResponse = _response(payload);
+      remote.placeNameResponse = response(payload);
 
       final result = await buildRepository().getPlaceName(
-        currentLocation: const LatLng(30.1, 31.2),
+        currentLocation: const LocationCoordinatesEntity(
+          latitude: 30.1,
+          longitude: 31.2,
+        ),
         cancelToken: CancelToken(),
       );
 
@@ -87,7 +101,7 @@ void main() {
   });
 
   test('search parses numeric and string coordinates', () async {
-    remote.searchedPlacesResponse = _response([
+    remote.searchedPlacesResponse = response([
       {'lat': '29.315', 'lon': '30.852', 'display_name': 'Fayoum, Egypt'},
       {'lat': 30.1, 'lon': 31.2, 'display_name': 'Cairo, Egypt'},
     ]);
@@ -118,7 +132,7 @@ void main() {
         {'lat': 29, 'lon': 30, 'display_name': '  '},
       ],
     ]) {
-      remote.searchedPlacesResponse = _response(payload);
+      remote.searchedPlacesResponse = response(payload);
 
       final result = await buildRepository().getSearchedPlaces(
         searchText: 'Fayoum',
@@ -131,6 +145,54 @@ void main() {
         isA<SchemaValidationFailure>(),
       );
     }
+  });
+
+  test('remote provider failures are returned without replacement', () async {
+    final Failure expectedFailure = UnknownFailure(
+      message: 'Network unavailable.',
+    );
+    remote.placeNameFailure = expectedFailure;
+    remote.searchedPlacesFailure = expectedFailure;
+    remote.updateLocationFailure = expectedFailure;
+    final GoogleMapsRepoImplementation repository = buildRepository();
+
+    final Either<Failure, String> placeNameResult = await repository
+        .getPlaceName(
+          currentLocation: const LocationCoordinatesEntity(
+            latitude: 30.1,
+            longitude: 31.2,
+          ),
+          cancelToken: CancelToken(),
+        );
+    final Either<Failure, List<LocationLatLngAndDisplayNameEntity>>
+    searchResult = await repository.getSearchedPlaces(
+      searchText: 'Cairo',
+      cancelToken: CancelToken(),
+    );
+    final Either<Failure, Unit> updateResult = await repository.updateLocation(
+      locationLatLngAndDisplayNameEntity: LocationLatLngAndDisplayNameEntity(
+        lat: 30.1,
+        lon: 31.2,
+        displayName: 'Cairo, Egypt',
+      ),
+      userId: 'user-1',
+      cancelToken: CancelToken(),
+    );
+
+    expect(
+      placeNameResult.swap().getOrElse(
+        () => throw StateError('expected failure'),
+      ),
+      same(expectedFailure),
+    );
+    expect(
+      searchResult.swap().getOrElse(() => throw StateError('expected failure')),
+      same(expectedFailure),
+    );
+    expect(
+      updateResult.swap().getOrElse(() => throw StateError('expected failure')),
+      same(expectedFailure),
+    );
   });
 
   test(
@@ -174,29 +236,31 @@ void main() {
     final result = await repository.getUserCurrentPosition();
 
     expect(result.isLeft(), isTrue);
-    expect(remote.currentPositionCalls, 0);
+    expect(local.permissionRequestCalls, 1);
+    expect(local.currentPositionCalls, 0);
   });
 
   test('granted permission reads a deterministic fake position', () async {
-    remote.position = _position();
+    local.currentPosition = fakePosition();
 
     final result = await buildRepository().getUserCurrentPosition();
 
     expect(
       result.getOrElse(() => throw StateError('expected position')),
-      same(remote.position),
+      const LocationCoordinatesEntity(latitude: 30.1, longitude: 31.2),
     );
-    expect(remote.currentPositionCalls, 1);
+    expect(local.permissionRequestCalls, 1);
+    expect(local.currentPositionCalls, 1);
   });
 }
 
-Response<dynamic> _response(Object? data) => Response<dynamic>(
+Response<dynamic> response(Object? data) => Response<dynamic>(
   requestOptions: RequestOptions(path: '/fake'),
   statusCode: 200,
   data: data,
 );
 
-Position _position() => Position(
+Position fakePosition() => Position(
   longitude: 31.2,
   latitude: 30.1,
   timestamp: DateTime.utc(2026),
@@ -210,29 +274,36 @@ Position _position() => Position(
   isMocked: true,
 );
 
-class _FakeRemoteDataSource implements RemoteDataSourceAbstraction {
-  Response<dynamic> placeNameResponse = _response({
+class FakeRemoteDataSource implements RemoteDataSourceAbstraction {
+  Response<dynamic> placeNameResponse = response({
     'display_name': 'Fayoum, Egypt',
     'address': {},
   });
-  Response<dynamic> searchedPlacesResponse = _response(<Object?>[]);
-  Position position = _position();
-  int currentPositionCalls = 0;
+  Response<dynamic> searchedPlacesResponse = response(<Object?>[]);
   String? updatedUserId;
   Map<String, dynamic>? updatedData;
   List<String>? updatedFields;
+  Failure? placeNameFailure;
+  Failure? searchedPlacesFailure;
+  Failure? updateLocationFailure;
 
   @override
   Future<Either<Failure, Response>> getPlaceName({
-    required LatLng currentLocation,
+    required LocationCoordinatesEntity currentLocation,
     required CancelToken cancelToken,
-  }) async => Right(placeNameResponse);
+  }) async {
+    if (placeNameFailure != null) return Left(placeNameFailure!);
+    return Right(placeNameResponse);
+  }
 
   @override
   Future<Either<Failure, Response>> getSearchedPlaces({
     required String searchText,
     required CancelToken cancelToken,
-  }) async => Right(searchedPlacesResponse);
+  }) async {
+    if (searchedPlacesFailure != null) return Left(searchedPlacesFailure!);
+    return Right(searchedPlacesResponse);
+  }
 
   @override
   Future<Either<Failure, Response>> updateLocation({
@@ -241,26 +312,29 @@ class _FakeRemoteDataSource implements RemoteDataSourceAbstraction {
     required List<String> fields,
     required CancelToken cancelToken,
   }) async {
+    if (updateLocationFailure != null) return Left(updateLocationFailure!);
     updatedUserId = userId;
     updatedData = data;
     updatedFields = fields;
-    return Right(_response(<String, Object?>{}));
+    return Right(response(<String, Object?>{}));
+  }
+}
+
+class FakeLocalDataSource implements LocalDataSourceAbstraction {
+  Position currentPosition = fakePosition();
+  Either<Failure, Unit> permissionResult = const Right(unit);
+  int permissionRequestCalls = 0;
+  int currentPositionCalls = 0;
+
+  @override
+  Future<Either<Failure, Unit>> requestLocationPermission() async {
+    permissionRequestCalls++;
+    return permissionResult;
   }
 
   @override
   Future<Either<Failure, Position>> getCurrentPosition() async {
     currentPositionCalls++;
-    return Right(position);
+    return Right(currentPosition);
   }
-}
-
-class _FakePermissionHandler implements PermissionHandlerService {
-  const _FakePermissionHandler(this.result);
-
-  final Either<Failure, Unit> result;
-
-  @override
-  Future<Either<Failure, Unit>> requestPermission({
-    required AppPermissionType type,
-  }) async => result;
 }

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shopping/user/core/text_form_fields/unique_email_form_field/controller/unique_email_form_field_cubit.dart';
+import 'package:shopping/user/features/authentication/check_email_and_send_verification/presentation/unique_email_form_field_with_verification_button/controller/handlers/unique_email_form_field_with_verification_button_handler.dart';
 
 void main() {
   test('email existence failures never continue to verification', () {
@@ -8,14 +9,14 @@ void main() {
       EmailExistenceCheckResult.invalid,
     ]) {
       expect(
-        isSuccessState(
+        UniqueEmailFormFieldWithVerificationButtonHandler.isSuccessState(
           checkResult: result,
           isEmailShouldBeExists: false,
         ),
         isFalse,
       );
       expect(
-        isSuccessState(
+        UniqueEmailFormFieldWithVerificationButtonHandler.isSuccessState(
           checkResult: result,
           isEmailShouldBeExists: true,
         ),
@@ -26,14 +27,14 @@ void main() {
 
   test('a signup continues only when the email is confirmed unused', () {
     expect(
-      isSuccessState(
+      UniqueEmailFormFieldWithVerificationButtonHandler.isSuccessState(
         checkResult: EmailExistenceCheckResult.doesNotExist,
         isEmailShouldBeExists: false,
       ),
       isTrue,
     );
     expect(
-      isSuccessState(
+      UniqueEmailFormFieldWithVerificationButtonHandler.isSuccessState(
         checkResult: EmailExistenceCheckResult.exists,
         isEmailShouldBeExists: false,
       ),
@@ -43,14 +44,14 @@ void main() {
 
   test('password reset continues only when the email exists', () {
     expect(
-      isSuccessState(
+      UniqueEmailFormFieldWithVerificationButtonHandler.isSuccessState(
         checkResult: EmailExistenceCheckResult.exists,
         isEmailShouldBeExists: true,
       ),
       isTrue,
     );
     expect(
-      isSuccessState(
+      UniqueEmailFormFieldWithVerificationButtonHandler.isSuccessState(
         checkResult: EmailExistenceCheckResult.doesNotExist,
         isEmailShouldBeExists: true,
       ),

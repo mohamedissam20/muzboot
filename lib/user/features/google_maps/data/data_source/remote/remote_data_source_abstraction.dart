@@ -1,12 +1,11 @@
 import 'package:dio/dio.dart';
-import 'package:geolocator/geolocator.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:dartz/dartz.dart';
 import 'package:shopping/user/core/failures/failure.dart';
+import 'package:shopping/user/features/google_maps/domain/entities/location_coordinates_entity.dart';
 
 abstract class RemoteDataSourceAbstraction {
   Future<Either<Failure, Response>> getPlaceName({
-    required LatLng currentLocation,
+    required LocationCoordinatesEntity currentLocation,
     required CancelToken cancelToken,
   });
 
@@ -21,6 +20,4 @@ abstract class RemoteDataSourceAbstraction {
     required List<String> fields,
     required CancelToken cancelToken,
   });
-
-  Future<Either<Failure, Position>> getCurrentPosition();
 }

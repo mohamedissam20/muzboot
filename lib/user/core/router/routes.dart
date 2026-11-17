@@ -44,6 +44,7 @@ import '../../features/google_maps/presentation/map/screen/map_screen.dart';
 import '../../features/google_maps/presentation/search/controller/search_location_cubit.dart';
 import '../../features/google_maps/presentation/search/screen/search_location_screen.dart';
 import '../../features/google_maps/domain/entities/searched_location_entity.dart';
+import '../../features/google_maps/domain/entities/map_selection_boundary_entity.dart';
 import '../../features/check_phone_and_send_verification/presentation/check_phone/controller/check_phone_cubit.dart';
 import '../../features/check_phone_and_send_verification/presentation/check_phone/screen/check_phone_screen.dart';
 
@@ -226,7 +227,7 @@ class Routes {
                 child: CreateAccountScreen(
                   email: email,
                   onSelectLocation: (mapContext) async {
-                    final result = await mapContext.push(Routes.mapScreen, extra: {'initialLocation': null, 'selectionOnly': true});
+                    final result = await mapContext.push(Routes.mapScreen, extra: {'initialLocation': null, 'dontUpdateRemotely': true});
                     if (result is LocationLatLngAndDisplayNameEntity) {
                       return CreateAccountLocationEntity(latitude: result.lat, longitude: result.lon, displayName: result.displayName);
                     }
@@ -243,13 +244,23 @@ class Routes {
           path: mapScreen,
           name: mapScreen,
           pageBuilder: (context, state) {
-            final map = state.extra as Map<String, dynamic>;
+            final Object? extra = state.extra;
+            final Map<String, dynamic> map = extra is Map<String, dynamic>
+                ? extra
+                : const <String, dynamic>{};
             final LatLng? initialLocation = map['initialLocation'] as LatLng?;
-            final bool selectionOnly = map['selectionOnly'] as bool? ?? false;
+            final bool dontUpdateRemotely =
+                map['dontUpdateRemotely'] as bool? ?? false;
+            final MapSelectionBoundaryEntity? selectionBoundary =
+                map['selectionBoundary'] as MapSelectionBoundaryEntity?;
             return RouteAnimationManager.buildTransitionPage(
               state: state,
               child: BlocProvider(
-                create: (_) => user_di.sl<GoogleMapsCubit>(param1: selectionOnly)..onCameraIdle(initialLocation: initialLocation),
+                create: (BuildContext mapProviderContext) => user_di
+                    .sl<GoogleMapsCubit>(
+                      param1: dontUpdateRemotely,
+                      param2: selectionBoundary,
+                    )..onCameraIdle(initialLocation: initialLocation),
                 child: MapScreen(initialLocation: initialLocation),
               ),
             );

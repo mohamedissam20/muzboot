@@ -1,10 +1,9 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:get_it/get_it.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/user/core/failures/failure.dart';
+import 'package:shopping/user/features/google_maps/domain/entities/location_coordinates_entity.dart';
 import 'package:shopping/user/features/google_maps/domain/entities/searched_location_entity.dart';
 import 'package:shopping/user/features/google_maps/domain/repository_abstraction/google_maps_repo_abstraction.dart';
 import 'package:shopping/user/features/google_maps/feature_dependency_injection.dart';
@@ -16,33 +15,36 @@ void main() {
     'feature DI resolves both cubits using only the injected fake repository',
     () async {
       final locator = GetIt.asNewInstance();
-      final repository = _FakeGoogleMapsRepository();
+      final repository = FakeGoogleMapsRepository();
       registerGoogleMapsFeatureDependencies(
         serviceLocator: locator,
         repositoryAbstraction: repository,
       );
 
-      final selectionCubit = locator<GoogleMapsCubit>(param1: true);
-      final updateCubit = locator<GoogleMapsCubit>(param1: false);
+      final dontUpdateRemotelyCubit = locator<GoogleMapsCubit>(
+        param1: true,
+        param2: null,
+      );
+      final updateCubit = locator<GoogleMapsCubit>(param1: false, param2: null);
       final searchCubit = locator<SearchLocationCubit>();
       addTearDown(() async {
-        await selectionCubit.close();
+        await dontUpdateRemotelyCubit.close();
         await updateCubit.close();
         await searchCubit.close();
         await locator.reset();
       });
 
-      expect(selectionCubit.selectionOnly, isTrue);
-      expect(updateCubit.selectionOnly, isFalse);
+      expect(dontUpdateRemotelyCubit.dontUpdateRemotely, isTrue);
+      expect(updateCubit.dontUpdateRemotely, isFalse);
       expect(locator<GoogleMapsRepoAbstraction>(), same(repository));
     },
   );
 }
 
-class _FakeGoogleMapsRepository implements GoogleMapsRepoAbstraction {
+class FakeGoogleMapsRepository implements GoogleMapsRepoAbstraction {
   @override
   Future<Either<Failure, String>> getPlaceName({
-    required LatLng currentLocation,
+    required LocationCoordinatesEntity currentLocation,
     required CancelToken cancelToken,
   }) async => const Right('Fake place');
 
@@ -54,7 +56,8 @@ class _FakeGoogleMapsRepository implements GoogleMapsRepoAbstraction {
   }) async => const Right([]);
 
   @override
-  Future<Either<Failure, Position>> getUserCurrentPosition() async =>
+  Future<Either<Failure, LocationCoordinatesEntity>>
+  getUserCurrentPosition() async =>
       Left(UnknownFailure(message: 'not configured'));
 
   @override

@@ -2,36 +2,30 @@ import 'dart:async';
 
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:geolocator/geolocator.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
-import 'package:shopping/user/core/services/local/location_helper.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
+import 'package:shopping/user/features/google_maps/domain/entities/location_coordinates_entity.dart';
 
 import 'remote_data_source_abstraction.dart';
 
 class RemoteDataSourceImplementation implements RemoteDataSourceAbstraction {
-  static const String _userAgent = 'Muzboot/1.0';
-  static DateTime? _lastNominatimRequestAt;
-  static Future<void> _nominatimRequestQueue = Future<void>.value();
+  static const String userAgent = 'Muzboot/1.0';
+  static DateTime? lastNominatimRequestAt;
+  static Future<void> nominatimRequestQueue = Future<void>.value();
 
   final DioHelper dioHelper;
-  final LocationHelper locationHelper;
 
-  RemoteDataSourceImplementation({
-    required this.dioHelper,
-    required this.locationHelper,
-  });
+  RemoteDataSourceImplementation({required this.dioHelper});
 
   @override
   Future<Either<Failure, Response>> getPlaceName({
-    required LatLng currentLocation,
+    required LocationCoordinatesEntity currentLocation,
     required CancelToken cancelToken,
   }) async {
-    if (!await _waitForNominatimRequestSlot(cancelToken)) {
-      return Left(_cancelledRequestFailure('/reverse'));
+    if (!await waitForNominatimRequestSlot(cancelToken)) {
+      return Left(cancelledRequestFailure('/reverse'));
     }
 
     return await dioHelper.get(
@@ -41,7 +35,7 @@ class RemoteDataSourceImplementation implements RemoteDataSourceAbstraction {
         'lon': currentLocation.longitude.toString(),
         'format': 'json',
       },
-      options: Options(headers: {'User-Agent': _userAgent}),
+      options: Options(headers: {'User-Agent': userAgent}),
       accessToken: NoAccessToken(),
       cancelToken: cancelToken,
     );
@@ -52,14 +46,14 @@ class RemoteDataSourceImplementation implements RemoteDataSourceAbstraction {
     required String searchText,
     required CancelToken cancelToken,
   }) async {
-    if (!await _waitForNominatimRequestSlot(cancelToken)) {
-      return Left(_cancelledRequestFailure('/search'));
+    if (!await waitForNominatimRequestSlot(cancelToken)) {
+      return Left(cancelledRequestFailure('/search'));
     }
 
     return await dioHelper.get(
       url: "https://nominatim.openstreetmap.org/search",
       queryParameters: {'q': searchText, 'format': 'json'},
-      options: Options(headers: {'User-Agent': _userAgent}),
+      options: Options(headers: {'User-Agent': userAgent}),
       accessToken: NoAccessToken(),
       cancelToken: cancelToken,
     );
@@ -82,19 +76,14 @@ class RemoteDataSourceImplementation implements RemoteDataSourceAbstraction {
     );
   }
 
-  @override
-  Future<Either<Failure, Position>> getCurrentPosition() async {
-    return await locationHelper.getCurrentUserLocation();
-  }
-
-  Future<bool> _waitForNominatimRequestSlot(CancelToken cancelToken) async {
+  Future<bool> waitForNominatimRequestSlot(CancelToken cancelToken) async {
     final Completer<void> releaseQueue = Completer<void>();
-    final Future<void> previousRequest = _nominatimRequestQueue;
-    _nominatimRequestQueue = releaseQueue.future;
+    final Future<void> previousRequest = nominatimRequestQueue;
+    nominatimRequestQueue = releaseQueue.future;
 
     await previousRequest;
     try {
-      final DateTime? previousRequestAt = _lastNominatimRequestAt;
+      final DateTime? previousRequestAt = lastNominatimRequestAt;
       if (previousRequestAt != null) {
         final Duration timeSincePreviousRequest = DateTime.now().difference(
           previousRequestAt,
@@ -108,14 +97,14 @@ class RemoteDataSourceImplementation implements RemoteDataSourceAbstraction {
 
       if (cancelToken.isCancelled) return false;
 
-      _lastNominatimRequestAt = DateTime.now();
+      lastNominatimRequestAt = DateTime.now();
       return true;
     } finally {
       releaseQueue.complete();
     }
   }
 
-  CancelledRequestFailure _cancelledRequestFailure(String path) {
+  CancelledRequestFailure cancelledRequestFailure(String path) {
     return CancelledRequestFailure(
       message: 'Request to $path was cancelled while waiting for rate limit.',
       rawError: StateError(

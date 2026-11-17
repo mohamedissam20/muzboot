@@ -1,8 +1,8 @@
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 
+import '../entities/location_coordinates_entity.dart';
 import '../repository_abstraction/google_maps_repo_abstraction.dart';
 
 class GetPlaceNameUseCase {
@@ -11,12 +11,12 @@ class GetPlaceNameUseCase {
   GetPlaceNameUseCase({required this.repoAbstraction});
 
   Future<Either<Failure, String>> call({
-    required LatLng latLng,
-    required CancelToken currentCancelMoveToken,
+    required LocationCoordinatesEntity currentLocation,
+    required CancelToken cancelToken,
   }) {
     return repoAbstraction.getPlaceName(
-      currentLocation: latLng,
-      cancelToken: currentCancelMoveToken,
+      currentLocation: currentLocation,
+      cancelToken: cancelToken,
     );
   }
 }

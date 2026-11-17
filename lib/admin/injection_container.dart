@@ -218,13 +218,13 @@ Future<void> init() async {
   // );
 
   // Repository
-  sl.registerLazySingleton<GoogleMapsRepoAbstraction>(
-    () => GoogleMapsRepoImplementation(
-      remoteDataSourceAbstraction:
-          sl<google_maps_remote.RemoteDataSourceAbstraction>(),
-      permissionHandler: sl<PermissionHandlerService>(),
-    ),
-  );
+  // sl.registerLazySingleton<GoogleMapsRepoAbstraction>(
+  //   () => GoogleMapsRepoImplementation(
+  //     remoteDataSourceAbstraction:
+  //         sl<google_maps_remote.RemoteDataSourceAbstraction>(),
+  //     permissionHandler: sl<PermissionHandlerService>(),
+  //   ),
+  // );
 
   // DataSources
   // sl.registerLazySingleton<GoogleMapsHelper>(

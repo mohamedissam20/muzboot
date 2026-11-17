@@ -57,14 +57,14 @@ class UniqueEmailFormFieldWithVerificationButtonHandler {
 
     if (cubit.isClosed) return;
 
-    if (isSuccessState(checkResult: checkResult, isEmailShouldBeExists: isEmailShouldBeExists)) {
+    if (UniqueEmailFormFieldWithVerificationButtonHandler.isSuccessState(checkResult: checkResult, isEmailShouldBeExists: isEmailShouldBeExists)) {
       cubit.notifyVerifyEmailState();
     } else {
       cubit.updateEmailVerificationState(emailVerificationStatus: EmailVerificationStatus.notVerified);
     }
   }
 
-  bool isSuccessState({required EmailExistenceCheckResult checkResult, required bool isEmailShouldBeExists}) {
+  static bool isSuccessState({required EmailExistenceCheckResult checkResult, required bool isEmailShouldBeExists}) {
     return switch (checkResult) {
       EmailExistenceCheckResult.exists => isEmailShouldBeExists,
       EmailExistenceCheckResult.doesNotExist => !isEmailShouldBeExists,

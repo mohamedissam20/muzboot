@@ -1,16 +1,81 @@
 # Google Maps and location selection
 
-`feature.dart` is the public entry point. Register the feature after the host provides the shared `DioHelper` and `PermissionHandlerService`. The registration function accepts an optional remote data source or repository override for tests and future host transports. `GoogleMapsCubit` is created with an explicit `selectionOnly` route parameter: account creation passes `true`; profile location editing passes `false`.
+`feature.dart` is the public entry point. Register the feature after the host
+provides the shared `DioHelper` and `PermissionHandlerService`. The feature
+accepts remote source, local source, or repository overrides so a host can
+replace geocoding and device-location adapters without changing its Domain or
+Presentation contracts.
 
-## Current providers and integration limits
+## Shared map behavior
 
-The map widget uses `google_maps_flutter`. Search and reverse geocoding currently call the public OpenStreetMap Nominatim service directly. The app identifies itself as `Muzboot/1.0` and displays OpenStreetMap attribution. Search is submitted explicitly; it is not autocomplete because the public service prohibits client-side autocomplete. The data source spaces requests by at least one second within this app process. Nominatim's limit is across all users of the application, which a Flutter client cannot enforce globally. The endpoint is currently code-configured, so this version also cannot switch providers remotely without an app update. Before production use, add remotely controlled provider configuration and shared rate limiting/caching, or switch to a host-operated provider; keep the domain API stable so the data adapter remains replaceable.
+- The picker opens at a supplied `initialLocation`, or at a world view when no
+  location is supplied. Search and current-location controls are available
+  from either starting point.
+- Users can search by place or address, move the map pin, use the device's
+  current position, and choose standard, satellite, terrain, or hybrid map
+  styles.
+- Search is submitted explicitly. Search results carry both their coordinates
+  and display name back to the map, avoiding a second reverse-geocoding request
+  just to restore the selected result.
+- A map selection has no geographic restriction by default. Pass an optional
+  `MapSelectionBoundaryEntity` to restrict a particular flow to a polygon. The
+  existing Fayoum polygon is available as
+  `MapSelectionBoundaryPresets.fayoumDeliveryArea`.
+- Selection boundaries are a client-side interaction rule. A trusted order or
+  delivery service must validate the same service area before accepting an
+  order; a modified client can bypass the map check.
 
-The selected profile location is still persisted by the app through the existing Firestore REST integration. This is a host-specific persistence adapter, not a requirement of the map selection domain flow. A trusted backend can replace it without changing the location selection entity or screen result contract.
+Example route extra:
 
-## Host integration
+```dart
+{
+  'initialLocation': null,
+  'dontUpdateRemotely': true,
+  'selectionBoundary': MapSelectionBoundaryPresets.fayoumDeliveryArea,
+}
+```
 
-- Register shared `DioHelper` and `PermissionHandlerService` before registering this feature.
-- Pass `selectionOnly: true` when the caller needs a location result without updating a signed-in user's profile. Pass `false` for profile editing.
-- The host owns API keys and platform setup for `google_maps_flutter`, map UI policy, and user/profile persistence.
-- Geolocation requires platform permission declarations and runtime permission handling. The feature prompts again after a recoverable denial and opens app settings only for permanent denial.
+Leave `selectionBoundary` out for an unrestricted map. For a different service
+area, build a `MapSelectionBoundaryEntity` from its polygon points and pass it
+through the same route extra.
+
+```dart
+MapSelectionBoundaryEntity(
+  points: const [
+    LocationCoordinatesEntity(latitude: 29.0, longitude: 30.0),
+    LocationCoordinatesEntity(latitude: 29.5, longitude: 30.0),
+    LocationCoordinatesEntity(latitude: 29.5, longitude: 30.5),
+    LocationCoordinatesEntity(latitude: 29.0, longitude: 30.5),
+  ],
+)
+```
+
+`GoogleMapsCubit` also accepts `dontUpdateRemotely`: account creation uses
+`true` to return a location without changing a signed-in profile; profile
+editing uses `false` to save the selected address before returning it. The
+profile write is host-specific Firestore integration in the current remote
+adapter. A different host should inject its own `GoogleMapsRepoAbstraction`
+implementation instead of reusing this Firestore mapping.
+
+## Providers and integration limits
+
+The map canvas is provided by `google_maps_flutter`. Search and reverse
+geocoding currently use the public OpenStreetMap Nominatim service, identify
+this app with the `Muzboot/1.0` user agent, and display OpenStreetMap
+attribution. The app spaces those requests by one second within a single app
+process. This does not enforce Nominatim's application-wide limit across all
+users. Its endpoint is currently configured in code, so switching providers
+remotely without an app update is still unresolved. Before production growth,
+provide remotely switchable provider configuration, shared rate limiting and
+caching, or a host-operated geocoding service.
+
+Nominatim's public service does not support autocomplete, so search remains a
+submit action. Use a provider that supports autocomplete if the product needs
+live suggestions. Keep provider configuration and response mapping in Data so
+the public location-selection contract stays stable.
+
+The host owns Google Maps API keys and platform setup, user/profile persistence,
+and the decision about which flows have a service-area boundary. Geolocation
+requires platform permission declarations and runtime permission handling.
+Recoverable permission denial can be retried; permanent denial opens the app
+settings when the user chooses to do so.

@@ -2,7 +2,7 @@ import '../../domain/entities/searched_location_entity.dart';
 
 class LocationLatLngAndDisplayNameModel
     extends LocationLatLngAndDisplayNameEntity {
-  LocationLatLngAndDisplayNameModel({
+  const LocationLatLngAndDisplayNameModel({
     required super.lat,
     required super.lon,
     required super.displayName,
