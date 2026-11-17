@@ -20,7 +20,9 @@ class AppConstants {
   static String? refreshToken;
 
   static List<String> verifiedPhones = [];
+  static List<String> existedPhones = [];
   static List<String> verifiedEmails = [];
+  static List<String> existedEmails = [];
 
   static Map<String, int> verifiedEmailTimes = {};
   static Map<String, int> verifiedPhoneTimes = {};

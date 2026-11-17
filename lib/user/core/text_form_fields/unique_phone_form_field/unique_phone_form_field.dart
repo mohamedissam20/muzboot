@@ -76,7 +76,7 @@ class UniquePhoneFormField extends StatelessWidget {
                           )) {
                             return "Enter a valid mobile number for the selected country";
                           }
-                          if (cubit.isExistsPhone == true) {
+                          if (cubit.isExistsPhone == true || AppConstants.existedPhones.contains(cubit.theCompletePhoneNumber)) {
                             return "This phone already exists";
                           }
                           return null;

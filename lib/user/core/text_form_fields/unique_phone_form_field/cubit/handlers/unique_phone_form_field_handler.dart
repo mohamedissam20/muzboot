@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:phone_numbers_parser/phone_numbers_parser.dart';
+import 'package:shopping/user/core/utils/app_constants.dart';
 
 import '../../country_picker/cubit/countries.dart';
 import '../../country_picker/cubit/helpers.dart';
@@ -105,6 +106,11 @@ class UniquePhoneFormFieldHandler {
 
       final bool isExisted = result.getOrElse(() => throw Exception());
       if (isExisted) {
+        if (!AppConstants.existedPhones.contains(
+          cubit.theCompletePhoneNumber,
+        )) {
+          AppConstants.existedPhones.add(cubit.theCompletePhoneNumber);
+        }
         if (cubit.formKey.currentState == null) return const Right(false);
         cubit.isExistsPhone = true;
         cubit.formKey.currentState!.validate();

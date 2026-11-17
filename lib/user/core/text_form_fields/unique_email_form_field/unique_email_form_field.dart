@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/core/text_form_fields/shake.dart';
 import 'package:shopping/user/core/text_form_fields/shared_field_components.dart';
+import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/utils/color_manager.dart';
 import 'package:shopping/user/core/utils/email_text_input_formatter.dart';
 
@@ -76,7 +77,7 @@ class UniqueEmailFormField extends StatelessWidget {
                           return "This email is not exists";
                         }
                       } else {
-                        if (cubit.isExistsEmail == true) {
+                        if (cubit.isExistsEmail == true || AppConstants.existedEmails.contains(value.trim())) {
                           return "Email already exists";
                         }
                       }
