@@ -24,7 +24,7 @@ import 'package:shopping/user/features/authentication/create_account/presentatio
 import 'package:shopping/user/features/authentication/create_account/presentation/screen/create_account_screen.dart';
 import 'package:shopping/user/features/check_phone_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_cubit.dart';
 import 'package:shopping/user/features/check_phone_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_states.dart';
-import 'package:shopping/user/core/text_form_fields/phone_form_field/cubit/phone_form_field_cubit.dart';
+import 'package:shopping/user/core/text_form_fields/unique_phone_form_field/cubit/unique_phone_form_field_cubit.dart';
 import 'register_test_fixture.dart';
 
 void main() {
@@ -363,7 +363,7 @@ Harness createHarness({
     ..controller.text = 'safe-password';
   final PasswordFormFieldCubit confirmPasswordCubit = PasswordFormFieldCubit()
     ..controller.text = 'safe-password';
-  final PhoneFormFieldCubit phoneFieldCubit = PhoneFormFieldCubit(
+  final UniquePhoneFormFieldCubit phoneFieldCubit = UniquePhoneFormFieldCubit(
     checkPhoneAvailability:
         ({
           required fullPhoneNumberWithPlusAndCountryKey,
@@ -372,7 +372,7 @@ Harness createHarness({
   )..theCompletePhoneNumber = '+201234567890';
   final PhoneFormFieldWithVerificationButtonCubit phoneCubit =
       PhoneFormFieldWithVerificationButtonCubit(
-        phoneFormFieldCubit: phoneFieldCubit,
+        uniquePhoneFormFieldCubit: phoneFieldCubit,
       );
   if (verifiedPhone) {
     phoneCubit.updatePhoneState(

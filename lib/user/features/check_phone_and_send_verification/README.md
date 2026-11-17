@@ -1,6 +1,6 @@
 # Check phone and send verification
 
-`feature.dart` is the public entry point. Register the feature after the host registers the shared `DioHelper`. The registration function provides optional remote-source and repository overrides for tests and compatible transports. The host still owns the reusable phone form field and injects its `PhoneAvailabilityChecker` callback from `CheckPhoneExistenceUseCase`.
+`feature.dart` is the public entry point. Register the feature after the host registers the shared `DioHelper`. The registration function provides optional remote-source and repository overrides for tests and compatible transports. The host still owns the reusable phone form field and injects its `UniquePhoneAvailabilityChecker` callback from `CheckPhoneExistenceUseCase`.
 
 ## Current integration and limits
 

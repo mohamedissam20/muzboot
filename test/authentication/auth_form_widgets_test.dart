@@ -10,7 +10,7 @@ import 'package:shopping/user/core/text_form_fields/name/cubit/name_form_field_c
 import 'package:shopping/user/core/text_form_fields/name/name_form_field.dart';
 import 'package:shopping/user/core/text_form_fields/password/cubit/password_form_field_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/password/password_form_field.dart';
-import 'package:shopping/user/core/text_form_fields/phone_form_field/cubit/phone_form_field_cubit.dart';
+import 'package:shopping/user/core/text_form_fields/unique_phone_form_field/cubit/unique_phone_form_field_cubit.dart';
 import 'package:shopping/user/features/check_phone_and_send_verification/domain/repository_abstraction/phone_check_and_send_verification_repository_abstraction.dart';
 
 void main() {
@@ -124,7 +124,7 @@ void main() {
   test(
     'Egyptian mobile numbers require a supported prefix and 11 digits',
     () async {
-      final phoneCubit = PhoneFormFieldCubit(
+      final phoneCubit = UniquePhoneFormFieldCubit(
         checkPhoneAvailability: _NoOpPhoneRepository().checkPhoneExistence,
       );
       addTearDown(phoneCubit.close);

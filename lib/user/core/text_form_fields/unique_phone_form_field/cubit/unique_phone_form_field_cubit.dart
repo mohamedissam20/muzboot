@@ -4,26 +4,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:phone_numbers_parser/metadata.dart';
 import 'package:phone_numbers_parser/phone_numbers_parser.dart';
-import 'package:shopping/user/core/text_form_fields/phone_form_field/country_picker/cubit/countries.dart';
+import 'package:shopping/user/core/text_form_fields/unique_phone_form_field/country_picker/cubit/countries.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/utils/international_phone_number.dart';
 
-import 'handlers/phone_form_field_handler.dart';
-import 'phone_form_field_states.dart';
+import 'handlers/unique_phone_form_field_handler.dart';
+import 'unique_phone_form_field_states.dart';
 
-typedef PhoneAvailabilityChecker =
+typedef UniquePhoneAvailabilityChecker =
     Future<Either<Failure, bool>> Function({
       required String fullPhoneNumberWithPlusAndCountryKey,
       required CancelToken cancelToken,
     });
 
-class PhoneFormFieldCubit extends Cubit<PhoneFormFieldStates> {
-  final PhoneAvailabilityChecker checkPhoneAvailability;
-  late final PhoneFormFieldHandler phoneFormFieldHandler;
+class UniquePhoneFormFieldCubit extends Cubit<UniquePhoneFormFieldStates> {
+  final UniquePhoneAvailabilityChecker checkPhoneAvailability;
+  late final UniquePhoneFormFieldHandler uniquePhoneFormFieldHandler;
 
-  PhoneFormFieldCubit({required this.checkPhoneAvailability})
-    : super(PhoneFormFieldStates.initial()) {
-    phoneFormFieldHandler = PhoneFormFieldHandler(this);
+  UniquePhoneFormFieldCubit({required this.checkPhoneAvailability})
+    : super(UniquePhoneFormFieldStates.initial()) {
+    uniquePhoneFormFieldHandler = UniquePhoneFormFieldHandler(this);
   }
 
   CancelToken? cancelCheckingToken;
@@ -40,7 +40,7 @@ class PhoneFormFieldCubit extends Cubit<PhoneFormFieldStates> {
   bool isValidPhoneLength = false;
 
   @override
-  void emit(PhoneFormFieldStates state) {
+  void emit(UniquePhoneFormFieldStates state) {
     if (isClosed) return;
     super.emit(state);
   }
@@ -100,18 +100,18 @@ class PhoneFormFieldCubit extends Cubit<PhoneFormFieldStates> {
   }
 
   void changePhoneCountry({required Country country}) =>
-      phoneFormFieldHandler.changePhoneCountry(country: country);
+      uniquePhoneFormFieldHandler.changePhoneCountry(country: country);
 
-  void onChangePhone() => phoneFormFieldHandler.onChangePhone();
+  void onChangePhone() => uniquePhoneFormFieldHandler.onChangePhone();
 
   void onChangePhoneButDoNotAffectsState() =>
-      phoneFormFieldHandler.onChangePhoneButDoNotAffectsState();
+      uniquePhoneFormFieldHandler.onChangePhoneButDoNotAffectsState();
 
-  void onSubmitInvalidForm() => phoneFormFieldHandler.onSubmitInvalidForm();
+  void onSubmitInvalidForm() => uniquePhoneFormFieldHandler.onSubmitInvalidForm();
 
   Future<Either<Failure, bool>> isPhoneAvailable({
     required VoidCallback startLoading,
-  }) => phoneFormFieldHandler.isPhoneAvailable(startLoading: startLoading);
+  }) => uniquePhoneFormFieldHandler.isPhoneAvailable(startLoading: startLoading);
 
   /// Legacy name retained for the admin app; true means the number is unused.
   Future<Either<Failure, bool>> isPhoneExists({

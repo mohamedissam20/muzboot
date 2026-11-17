@@ -7,13 +7,13 @@ import '../../country_picker/cubit/countries.dart';
 import '../../country_picker/cubit/helpers.dart';
 import '../../../../components/toast.dart';
 import '../../../../failures/failure.dart';
-import '../phone_form_field_cubit.dart';
+import '../unique_phone_form_field_cubit.dart';
 
-class PhoneFormFieldHandler {
-  final PhoneFormFieldCubit cubit;
+class UniquePhoneFormFieldHandler {
+  final UniquePhoneFormFieldCubit cubit;
   int activeRequestId = 0;
 
-  PhoneFormFieldHandler(this.cubit);
+  UniquePhoneFormFieldHandler(this.cubit);
 
   void changePhoneCountry({required Country country}) {
     if (cubit.isClosed) return;

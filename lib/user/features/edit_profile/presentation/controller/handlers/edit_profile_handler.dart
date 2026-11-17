@@ -11,7 +11,7 @@ import 'package:shopping/user/features/edit_profile/domain/use_case/submit_edit_
 import 'package:shopping/user/features/edit_profile/presentation/controller/edit_profile_states.dart';
 import 'package:shopping/user/features/edit_profile/presentation/screen/edit_profile_screen.dart';
 import 'package:shopping/user/features/check_phone_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_states.dart';
-import 'package:shopping/user/core/text_form_fields/phone_form_field/country_picker/cubit/helpers.dart';
+import 'package:shopping/user/core/text_form_fields/unique_phone_form_field/country_picker/cubit/helpers.dart';
 
 import '../edit_profile_cubit.dart';
 
@@ -31,7 +31,7 @@ class EditProfileHandler {
     _cubit.lastnameFormFieldCubit.controller.text = AppConstants.user!.lastname;
     final user = AppConstants.user!;
     final phoneCubit =
-        _cubit.phoneFormFieldWithVerificationButtonCubit.phoneFormFieldCubit;
+        _cubit.phoneFormFieldWithVerificationButtonCubit.uniquePhoneFormFieldCubit;
     final lengthRange = phoneCubit.numberLengthRangeForCountry(
       user.countryCode,
     );
@@ -82,7 +82,7 @@ class EditProfileHandler {
     }
     if (_cubit
             .phoneFormFieldWithVerificationButtonCubit
-            .phoneFormFieldCubit
+            .uniquePhoneFormFieldCubit
             .theCompletePhoneNumber !=
         AppConstants.user!.phone) {
       x = false;
@@ -200,17 +200,17 @@ class EditProfileHandler {
         lastname: _cubit.lastnameFormFieldCubit.controller.text.trim(),
         countryCode: _cubit
             .phoneFormFieldWithVerificationButtonCubit
-            .phoneFormFieldCubit
+            .uniquePhoneFormFieldCubit
             .state
             .countryCode,
         countryKey: _cubit
             .phoneFormFieldWithVerificationButtonCubit
-            .phoneFormFieldCubit
+            .uniquePhoneFormFieldCubit
             .state
             .countryKey,
         phone: _cubit
             .phoneFormFieldWithVerificationButtonCubit
-            .phoneFormFieldCubit
+            .uniquePhoneFormFieldCubit
             .theCompletePhoneNumber,
         pin: _cubit.newPin ?? AppConstants.user!.pin,
         id: AppConstants.user!.id!,
@@ -236,17 +236,17 @@ class EditProfileHandler {
           lastname: _cubit.lastnameFormFieldCubit.controller.text.trim(),
           countryCode: _cubit
               .phoneFormFieldWithVerificationButtonCubit
-              .phoneFormFieldCubit
+              .uniquePhoneFormFieldCubit
               .state
               .countryCode,
           countryKey: _cubit
               .phoneFormFieldWithVerificationButtonCubit
-              .phoneFormFieldCubit
+              .uniquePhoneFormFieldCubit
               .state
               .countryKey,
           phone: _cubit
               .phoneFormFieldWithVerificationButtonCubit
-              .phoneFormFieldCubit
+              .uniquePhoneFormFieldCubit
               .theCompletePhoneNumber,
           pin: _cubit.newPin ?? AppConstants.user!.pin,
           image: imageUrl,

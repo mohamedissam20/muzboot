@@ -46,7 +46,7 @@ import '../user/features/google_maps/domain/use_cases/get_user_current_position_
 import '../user/core/services/local/location_helper.dart';
 import '../user/features/check_phone_and_send_verification/feature_dependency_injection.dart';
 import '../user/features/check_phone_and_send_verification/domain/use_cases/check_phone_existence_use_case.dart';
-import '../user/core/text_form_fields/phone_form_field/cubit/phone_form_field_cubit.dart';
+import '../user/core/text_form_fields/unique_phone_form_field/cubit/unique_phone_form_field_cubit.dart';
 import '../user/features/brand_items/data/data_source/brand_items_remote_data_source_abstraction.dart';
 import '../user/features/brand_items/data/repository_implementation/brand_items_repository_implementation.dart';
 import '../user/features/brand_items/domain/repository_abstraction/brand_items_repository_abstraction.dart';
@@ -443,8 +443,8 @@ Future<void> init() async {
     ),
   );
   sl.registerFactory<EmailFormFieldCubit>(() => EmailFormFieldCubit());
-  sl.registerFactory<PhoneFormFieldCubit>(
-    () => PhoneFormFieldCubit(
+  sl.registerFactory<UniquePhoneFormFieldCubit>(
+    () => UniquePhoneFormFieldCubit(
       checkPhoneAvailability:
           ({
             required String fullPhoneNumberWithPlusAndCountryKey,

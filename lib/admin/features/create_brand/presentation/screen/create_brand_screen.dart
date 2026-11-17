@@ -25,7 +25,7 @@ import '../../../../../user/core/text_form_fields/shared_field_components.dart';
 import '../../../../../user/core/utils/pick_image.dart';
 import '../../../../../user/core/text_form_fields/unique_email_form_field/unique_email_form_field.dart';
 // import '../../../../../user/core/features/google_maps/domain/entities/chosen_location_latlng_adn_text_entity.dart';
-import '../../../../../user/core/text_form_fields/phone_form_field/phone_form_field.dart';
+import '../../../../../user/core/text_form_fields/unique_phone_form_field/unique_phone_form_field.dart';
 import '../../../set_delivery_zones/controller/set_delivery_zones_states.dart';
 
 class CreateBrandScreen extends StatelessWidget {
@@ -346,7 +346,7 @@ class CreateBrandScreen extends StatelessWidget {
                               ),
                               SizedBox(height: 16.h),
                               const CustomFieldLabel(label: "BRAND PHONE"),
-                              PhoneFormField(
+                              UniquePhoneFormField(
                                 cubit: cubit.brandPhoneCubit,
                                 hintText: "000-000-0000",
                                 isEnabled: !submitting,

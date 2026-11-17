@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-class PhoneFormFieldStates extends Equatable {
+class UniquePhoneFormFieldStates extends Equatable {
 
   final bool isValidField;
   final String countryCode;
@@ -8,7 +8,7 @@ class PhoneFormFieldStates extends Equatable {
   final String finalNumberLength;
   final String countryKey;
 
-  const PhoneFormFieldStates({
+  const UniquePhoneFormFieldStates({
     required this.isValidField,
     required this.countryCode,
     required this.writtenPhoneLength,
@@ -16,8 +16,8 @@ class PhoneFormFieldStates extends Equatable {
     required this.countryKey,
   });
 
-  factory PhoneFormFieldStates.initial() {
-    return PhoneFormFieldStates(
+  factory UniquePhoneFormFieldStates.initial() {
+    return UniquePhoneFormFieldStates(
       isValidField: true,
       countryCode : "EG",
       writtenPhoneLength : "0",
@@ -26,14 +26,14 @@ class PhoneFormFieldStates extends Equatable {
     );
   }
 
-  PhoneFormFieldStates copyWith({
+  UniquePhoneFormFieldStates copyWith({
     bool? isValidField,
     String? countryCode,
     String? writtenPhoneLength,
     String? finalNumberLength,
     String? countryKey,
   }) {
-    return PhoneFormFieldStates(
+    return UniquePhoneFormFieldStates(
       isValidField: isValidField ?? this.isValidField,
       countryCode: countryCode ?? this.countryCode,
       writtenPhoneLength: writtenPhoneLength ?? this.writtenPhoneLength,

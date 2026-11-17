@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
-import '../../../../../core/text_form_fields/phone_form_field/phone_form_field.dart';
+import '../../../../../core/text_form_fields/unique_phone_form_field/unique_phone_form_field.dart';
 import '../controller/phone_form_field_with_verification_button_cubit.dart';
 import '../controller/phone_form_field_with_verification_button_states.dart';
 import 'package:go_router/go_router.dart';
@@ -35,7 +35,7 @@ class PhoneFormFieldWithVerificationButton extends StatelessWidget {
                   if (state is VerifyPhoneState) {
                     final result = await navigatorContext.push(
                       Routes.checkPhoneScreen,
-                      extra: cubit.phoneFormFieldCubit.theCompletePhoneNumber,
+                      extra: cubit.uniquePhoneFormFieldCubit.theCompletePhoneNumber,
                     );
 
                     if (result != null) {
@@ -77,8 +77,8 @@ class PhoneFormFieldWithVerificationButton extends StatelessWidget {
                                 Expanded(
                                   child: Column(
                                     children: [
-                                      PhoneFormField(
-                                        cubit: cubit.phoneFormFieldCubit,
+                                      UniquePhoneFormField(
+                                        cubit: cubit.uniquePhoneFormFieldCubit,
                                         isEnabled:
                                             state.phoneVerificationStatus !=
                                                 PhoneVerificationStatus

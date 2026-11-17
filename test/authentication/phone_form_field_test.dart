@@ -7,7 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/text_form_fields/phone_form_field/cubit/phone_form_field_cubit.dart';
+import 'package:shopping/user/core/text_form_fields/unique_phone_form_field/cubit/unique_phone_form_field_cubit.dart';
 import 'package:shopping/user/features/check_phone_and_send_verification/domain/repository_abstraction/phone_check_and_send_verification_repository_abstraction.dart';
 import 'package:shopping/user/features/check_phone_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_cubit.dart';
 import 'package:shopping/user/features/check_phone_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_states.dart';
@@ -42,7 +42,7 @@ void main() {
       );
       final phoneCubit = createPhoneCubit(repository);
       final verificationCubit = PhoneFormFieldWithVerificationButtonCubit(
-        phoneFormFieldCubit: phoneCubit,
+        uniquePhoneFormFieldCubit: phoneCubit,
       );
       addTearDown(verificationCubit.close);
 
@@ -84,7 +84,7 @@ void main() {
     final repository = PhoneRepositoryFake(exists: true);
     final phoneCubit = createPhoneCubit(repository);
     final verificationCubit = PhoneFormFieldWithVerificationButtonCubit(
-      phoneFormFieldCubit: phoneCubit,
+      uniquePhoneFormFieldCubit: phoneCubit,
     );
     addTearDown(verificationCubit.close);
 
@@ -109,7 +109,7 @@ void main() {
       );
       final phoneCubit = createPhoneCubit(repository);
       final verificationCubit = PhoneFormFieldWithVerificationButtonCubit(
-        phoneFormFieldCubit: phoneCubit,
+        uniquePhoneFormFieldCubit: phoneCubit,
       );
       addTearDown(verificationCubit.close);
 
@@ -131,10 +131,10 @@ void main() {
   );
 }
 
-PhoneFormFieldCubit createPhoneCubit(PhoneRepositoryFake repository) =>
-    PhoneFormFieldCubit(checkPhoneAvailability: repository.checkPhoneExistence);
+UniquePhoneFormFieldCubit createPhoneCubit(PhoneRepositoryFake repository) =>
+    UniquePhoneFormFieldCubit(checkPhoneAvailability: repository.checkPhoneExistence);
 
-Widget buildTestForm(PhoneFormFieldCubit phoneCubit) => MaterialApp(
+Widget buildTestForm(UniquePhoneFormFieldCubit phoneCubit) => MaterialApp(
   home: Scaffold(
     body: Form(
       key: phoneCubit.formKey,

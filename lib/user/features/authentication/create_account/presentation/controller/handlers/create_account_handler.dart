@@ -123,7 +123,7 @@ class CreateAccountHandler {
         lastname: cubit.lastNameCubit.controller.text.trim(),
         phone: cubit
             .phoneFormFieldWithVerificationButtonCubit
-            .phoneFormFieldCubit
+            .uniquePhoneFormFieldCubit
             .theCompletePhoneNumber,
         email: email,
         lat: cubit.userLocation?.latitude,
@@ -136,12 +136,12 @@ class CreateAccountHandler {
         pin: null,
         countryKey: cubit
             .phoneFormFieldWithVerificationButtonCubit
-            .phoneFormFieldCubit
+            .uniquePhoneFormFieldCubit
             .state
             .countryKey,
         countryCode: cubit
             .phoneFormFieldWithVerificationButtonCubit
-            .phoneFormFieldCubit
+            .uniquePhoneFormFieldCubit
             .state
             .countryCode,
         country: cubit.selectedCountry!.trim(),

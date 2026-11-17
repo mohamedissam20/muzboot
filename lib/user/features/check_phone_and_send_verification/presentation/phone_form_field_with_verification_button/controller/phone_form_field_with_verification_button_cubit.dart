@@ -1,17 +1,17 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/features/check_phone_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_states.dart';
 
-import '../../../../../core/text_form_fields/phone_form_field/cubit/phone_form_field_cubit.dart';
+import '../../../../../core/text_form_fields/unique_phone_form_field/cubit/unique_phone_form_field_cubit.dart';
 import 'handlers/phone_form_field_with_verification_button_handler.dart';
 
 class PhoneFormFieldWithVerificationButtonCubit
     extends Cubit<PhoneFormFieldWithVerificationButtonStates> {
-  final PhoneFormFieldCubit phoneFormFieldCubit;
+  final UniquePhoneFormFieldCubit uniquePhoneFormFieldCubit;
 
   late final PhoneFormFieldWithVerificationButtonHandler
   phoneFormFieldWithVerificationButtonHandler;
 
-  PhoneFormFieldWithVerificationButtonCubit({required this.phoneFormFieldCubit})
+  PhoneFormFieldWithVerificationButtonCubit({required this.uniquePhoneFormFieldCubit})
     : super(PhoneFormFieldWithVerificationButtonStates.initial()) {
     phoneFormFieldWithVerificationButtonHandler =
         PhoneFormFieldWithVerificationButtonHandler(this);
@@ -46,7 +46,7 @@ class PhoneFormFieldWithVerificationButtonCubit
   @override
   Future<void> close() async {
     await phoneFormFieldWithVerificationButtonHandler.dispose();
-    await phoneFormFieldCubit.close();
+    await uniquePhoneFormFieldCubit.close();
     await super.close();
   }
 

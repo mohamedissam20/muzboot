@@ -7,16 +7,16 @@ import '../shared_field_components.dart';
 import '../../utils/only_english_digits_for_phone.dart';
 import 'country_picker/cubit/countries.dart';
 import 'country_picker/presentation/widgets/custom_country_picker_button.dart';
-import 'cubit/phone_form_field_cubit.dart';
-import 'cubit/phone_form_field_states.dart';
+import 'cubit/unique_phone_form_field_cubit.dart';
+import 'cubit/unique_phone_form_field_states.dart';
 
-class PhoneFormField extends StatelessWidget {
-  final PhoneFormFieldCubit cubit;
+class UniquePhoneFormField extends StatelessWidget {
+  final UniquePhoneFormFieldCubit cubit;
   final bool isEnabled;
   final String? labelText;
   final String? hintText;
 
-  const PhoneFormField({
+  const UniquePhoneFormField({
     super.key,
     required this.cubit,
     required this.isEnabled,
@@ -30,11 +30,11 @@ class PhoneFormField extends StatelessWidget {
       value: cubit,
       child:
           BlocSelector<
-            PhoneFormFieldCubit,
-            PhoneFormFieldStates,
-            PhoneBlocSelectorModel
+            UniquePhoneFormFieldCubit,
+            UniquePhoneFormFieldStates,
+            UniquePhoneFormFieldSelectorModel
           >(
-            selector: (PhoneFormFieldStates state) => PhoneBlocSelectorModel(
+            selector: (UniquePhoneFormFieldStates state) => UniquePhoneFormFieldSelectorModel(
               isValidField: state.isValidField,
               countryCode: state.countryCode,
               writtenPhoneLength: state.writtenPhoneLength,
@@ -43,7 +43,7 @@ class PhoneFormField extends StatelessWidget {
             builder:
                 (
                   BuildContext phoneFormBuilderContext,
-                  PhoneBlocSelectorModel phoneBlocSelectorModel,
+                  UniquePhoneFormFieldSelectorModel phoneBlocSelectorModel,
                 ) {
                   return ShakeWidget(
                     shake: cubit.shake,
@@ -130,13 +130,13 @@ class PhoneFormField extends StatelessWidget {
   }
 }
 
-class PhoneBlocSelectorModel extends Equatable {
+class UniquePhoneFormFieldSelectorModel extends Equatable {
   final bool isValidField;
   final String countryCode;
   final String writtenPhoneLength;
   final String countryKey;
 
-  const PhoneBlocSelectorModel({
+  const UniquePhoneFormFieldSelectorModel({
     required this.isValidField,
     required this.countryCode,
     required this.writtenPhoneLength,

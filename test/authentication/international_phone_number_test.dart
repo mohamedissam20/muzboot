@@ -7,11 +7,11 @@ import 'package:phone_numbers_parser/phone_numbers_parser.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/utils/international_phone_number.dart';
 import 'package:shopping/user/core/utils/only_english_digits_for_phone.dart';
-import 'package:shopping/user/core/text_form_fields/phone_form_field/cubit/phone_form_field_cubit.dart';
+import 'package:shopping/user/core/text_form_fields/unique_phone_form_field/cubit/unique_phone_form_field_cubit.dart';
 import 'package:shopping/user/features/check_phone_and_send_verification/domain/repository_abstraction/phone_check_and_send_verification_repository_abstraction.dart';
-import 'package:shopping/user/core/text_form_fields/phone_form_field/country_picker/cubit/countries.dart';
-import 'package:shopping/user/core/text_form_fields/phone_form_field/country_picker/cubit/custom_country_picker_cubit.dart';
-import 'package:shopping/user/core/text_form_fields/phone_form_field/country_picker/cubit/helpers.dart';
+import 'package:shopping/user/core/text_form_fields/unique_phone_form_field/country_picker/cubit/countries.dart';
+import 'package:shopping/user/core/text_form_fields/unique_phone_form_field/country_picker/cubit/custom_country_picker_cubit.dart';
+import 'package:shopping/user/core/text_form_fields/unique_phone_form_field/country_picker/cubit/helpers.dart';
 
 void main() {
   group('international mobile numbers', () {
@@ -120,7 +120,7 @@ void main() {
     });
 
     test('picker countries all have mobile metadata and input capacity', () {
-      final phoneCubit = PhoneFormFieldCubit(
+      final phoneCubit = UniquePhoneFormFieldCubit(
         checkPhoneAvailability: _NoOpPhoneRepository().checkPhoneExistence,
       );
       addTearDown(phoneCubit.close);
@@ -152,7 +152,7 @@ void main() {
     });
 
     test('picker displays canonical international calling codes', () {
-      final phoneCubit = PhoneFormFieldCubit(
+      final phoneCubit = UniquePhoneFormFieldCubit(
         checkPhoneAvailability: _NoOpPhoneRepository().checkPhoneExistence,
       );
       addTearDown(phoneCubit.close);
