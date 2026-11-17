@@ -17,7 +17,7 @@ class SignupFieldAndButton extends StatelessWidget {
       builder: (buildContext, bool startLoading) {
         return StartSlideFadeAnimationComponent(
           key: ValueKey('signup-email-${cubit.state.selectedIndex}'),
-          widgetIndexInAllAnimatedComponents: 5,
+          widgetIndexInAllAnimatedComponents: 4,
           slideVertically: false,
           startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
               true,

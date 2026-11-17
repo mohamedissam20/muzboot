@@ -15,44 +15,6 @@ class AuthenticationBackdrop extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Positioned(
-            top: -132.r,
-            right: -112.r,
-            child: IgnorePointer(
-              child: Container(
-                width: 300.r,
-                height: 300.r,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      colors.primary.withValues(alpha: 0.13),
-                      colors.primary.withValues(alpha: 0),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            left: -146.r,
-            bottom: -166.r,
-            child: IgnorePointer(
-              child: Container(
-                width: 320.r,
-                height: 320.r,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(
-                    colors: [
-                      colors.secondary.withValues(alpha: 0.10),
-                      colors.secondary.withValues(alpha: 0),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
           child,
         ],
       ),
@@ -86,7 +48,6 @@ class AuthenticationPageContent extends StatelessWidget {
         child: LayoutBuilder(
           builder: (context, constraints) => SingleChildScrollView(
             physics: physics ?? const BouncingScrollPhysics(),
-            keyboardDismissBehavior: keyboardDismissBehavior,
             padding:
                 padding ??
                 EdgeInsetsDirectional.fromSTEB(20.w, 14.h, 20.w, 28.h),

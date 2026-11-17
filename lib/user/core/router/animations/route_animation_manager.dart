@@ -17,7 +17,7 @@ class SlideInAndSlideOutOffsets {
 }
 
 class RouteAnimationManager {
-  static const Duration transitionDuration = Duration(milliseconds: 300);
+  static const Duration transitionDuration = Duration(milliseconds: 4000);
   static const AllAnimationCases animationCases = AllAnimationCases();
 
   static SlideInAndSlideOutOffsets _resolveAnimations({required String? goingTo, required String? comingFrom, required AllAnimationCases allAnimationCases}) {
@@ -43,6 +43,7 @@ class RouteAnimationManager {
       key: state.pageKey,
       fullscreenDialog: false,
       transitionDuration: transitionDuration,
+      reverseTransitionDuration: transitionDuration,
       child: child,
       transitionsBuilder: (BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) {
         final String? goingTo = navTracker.toPath;

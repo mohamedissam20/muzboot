@@ -20,7 +20,7 @@ class TitleAndBody extends StatelessWidget {
 
     Widget buildTitleAndBody({required Widget child}) {
       return StartSlideFadeAnimationComponent(
-        widgetIndexInAllAnimatedComponents: 4,
+        widgetIndexInAllAnimatedComponents: 3,
         slideVertically: false,
         startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
             true,

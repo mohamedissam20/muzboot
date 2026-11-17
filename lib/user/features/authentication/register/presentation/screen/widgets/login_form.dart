@@ -23,7 +23,7 @@ class LoginForm extends StatelessWidget {
     }) {
       return StartSlideFadeAnimationComponent(
         key: ValueKey('$animationKey-${cubit.state.selectedIndex}'),
-        widgetIndexInAllAnimatedComponents: 5,
+        widgetIndexInAllAnimatedComponents: 4,
         slideVertically: false,
         startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
             startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically,

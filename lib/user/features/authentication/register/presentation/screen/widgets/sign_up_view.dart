@@ -25,7 +25,7 @@ class SignUpView extends StatelessWidget {
           SizedBox(height: 20.h),
           StartSlideFadeAnimationComponent(
             key: ValueKey('signup-bottom-${cubit.state.selectedIndex}'),
-            widgetIndexInAllAnimatedComponents: 6,
+            widgetIndexInAllAnimatedComponents: 5,
             slideVertically: true,
             startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
                 true,

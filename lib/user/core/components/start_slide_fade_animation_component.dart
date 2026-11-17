@@ -21,7 +21,7 @@ class StartSlideFadeAnimationComponent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CustomSlideFadeInAnimation(
-      animationDelay: Duration(milliseconds: (widgetIndexInAllAnimatedComponents - 1) * 100),
+      animationDelay: Duration(milliseconds: (widgetIndexInAllAnimatedComponents - 1) * 50),
       slideAxis: slideVertically ? SlideAxis.y : SlideAxis.x,
       slideFromOffset: startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically ? 0.1 : -0.1,
       animate: performTheAnimation,
