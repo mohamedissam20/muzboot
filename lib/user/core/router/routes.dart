@@ -1,5 +1,6 @@
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/user/core/router/animations/live_animation_navigation_flags.dart';
+import 'package:shopping/user/core/router/route_paths.dart';
 import 'package:shopping/user/features/authentication/create_account/feature.dart';
 import 'package:shopping/user/features/authentication/forget_password/feature.dart';
 import 'package:shopping/user/features/authentication/payment_pin/presentation/controller/payment_pin_cubit.dart';
@@ -51,26 +52,26 @@ GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 class Routes {
   static const Duration transitionDuration = RouteAnimationManager.transitionDuration;
 
-  static const String splashScreen = "/splashScreen";
-  static const String onBoardingScreen = "/onBoardingScreen";
-  static const String registerScreen = "/registerScreen";
-  static const String checkMailScreen = "/checkMailScreen";
-  static const String checkPhoneScreen = "/checkPhoneScreen";
-  static const String createAccountScreen = "/createAccountScreen";
-  static const String mapScreen = "/mapScreen";
-  static const String searchPlacesScreen = "/searchPlacesScreen";
-  static const String paymentPinScreen = "/paymentPinScreen";
-  static const String forgetPasswordScreen = "/forgetPasswordScreen";
-  static const String resetPasswordScreen = "/resetPasswordScreen";
-  static const String homeScreen = "/homeScreen";
-  static const String favouriteScreen = "/favouriteScreen";
-  static const String editProfileScreen = "/editProfileScreen";
-  static const String brandsScreen = "/brandsScreen";
-  static const String brandItemsScreen = "/brandItemsScreen";
-  static const String rememberMeScreen = "/rememberMeScreen";
-  static const String cartScreen = "/cartScreen";
-  static const String chatScreen = "/chatScreen";
-  static const String chatDetailsScreen = "/chatDetailsScreen";
+  static const String splashScreen = RoutePaths.splashScreen;
+  static const String onBoardingScreen = RoutePaths.onBoardingScreen;
+  static const String registerScreen = RoutePaths.registerScreen;
+  static const String checkMailScreen = RoutePaths.checkMailScreen;
+  static const String checkPhoneScreen = RoutePaths.checkPhoneScreen;
+  static const String createAccountScreen = RoutePaths.createAccountScreen;
+  static const String mapScreen = RoutePaths.mapScreen;
+  static const String searchPlacesScreen = RoutePaths.searchPlacesScreen;
+  static const String paymentPinScreen = RoutePaths.paymentPinScreen;
+  static const String forgetPasswordScreen = RoutePaths.forgetPasswordScreen;
+  static const String resetPasswordScreen = RoutePaths.resetPasswordScreen;
+  static const String homeScreen = RoutePaths.homeScreen;
+  static const String favouriteScreen = RoutePaths.favouriteScreen;
+  static const String editProfileScreen = RoutePaths.editProfileScreen;
+  static const String brandsScreen = RoutePaths.brandsScreen;
+  static const String brandItemsScreen = RoutePaths.brandItemsScreen;
+  static const String rememberMeScreen = RoutePaths.rememberMeScreen;
+  static const String cartScreen = RoutePaths.cartScreen;
+  static const String chatScreen = RoutePaths.chatScreen;
+  static const String chatDetailsScreen = RoutePaths.chatDetailsScreen;
 
   static final ValueNotifier<int> session = ValueNotifier<int>(0);
 

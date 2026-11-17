@@ -3,9 +3,9 @@ import 'dart:ui';
 import '../live_animation_navigation_flags.dart';
 
 class HandleTheCaseWhenTapingOnJoinUsToStartRegisterSlideUpAnimation {
-  HandleTheCaseWhenTapingOnJoinUsToStartRegisterSlideUpAnimation({
-    required void Function(Offset?) slideInBeginOffset,
-  }) {
+  const HandleTheCaseWhenTapingOnJoinUsToStartRegisterSlideUpAnimation();
+
+  void apply({required void Function(Offset) slideInBeginOffset}) {
     if (LiveAnimationNavigationFlagsManager
         .isTapingOnJoinUsToStartRegisterSlideUpAnimation
         .value) {

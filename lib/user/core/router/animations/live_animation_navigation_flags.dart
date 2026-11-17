@@ -1,58 +1,80 @@
 import 'package:flutter/animation.dart';
 
 class LiveAnimationNavigationFlags {
-  bool _flag = false;
-
-  bool get value => _flag;
-
-  set value(bool newValue) {
-    _flag = newValue;
-  }
+  bool value = false;
 
   void prepareForStartingAnimation() {
-    _flag = true;
+    value = true;
   }
 
   void resetFlag() {
-    _flag = false;
+    value = false;
   }
 }
 
 class LiveAnimationNavigationFlagsManager {
-  static final LiveAnimationNavigationFlags isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation = LiveAnimationNavigationFlags();
-  static final LiveAnimationNavigationFlags isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations = LiveAnimationNavigationFlags();
-  static final LiveAnimationNavigationFlags isTapingOnJoinUsToStartRegisterSlideUpAnimation = LiveAnimationNavigationFlags();
+  static final LiveAnimationNavigationFlags
+  isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation =
+      LiveAnimationNavigationFlags();
+  static final LiveAnimationNavigationFlags
+  isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations =
+      LiveAnimationNavigationFlags();
+  static final LiveAnimationNavigationFlags
+  isTapingOnJoinUsToStartRegisterSlideUpAnimation =
+      LiveAnimationNavigationFlags();
 
-  static bool _ifTrueThenAnimationStartsAndIfFalseThenAnimationEnded = false;
+  static Animation<double>? animationWithResetListener;
+  static AnimationStatusListener? animationStatusListener;
 
-  static bool _shouldResetLiveAnimationNavigationFlags() =>
-      isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation.value == true ||
-      isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations.value == true ||
-      isTapingOnJoinUsToStartRegisterSlideUpAnimation.value == true;
+  static bool shouldResetLiveAnimationNavigationFlags() {
+    return isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation
+            .value ||
+        isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations
+            .value ||
+        isTapingOnJoinUsToStartRegisterSlideUpAnimation.value;
+  }
 
-  static void _resetLiveAnimationNavigationFlags() {
-    isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation.resetFlag();
-    isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations.resetFlag();
+  static void resetLiveAnimationNavigationFlags() {
+    isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation
+        .resetFlag();
+    isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations
+        .resetFlag();
     isTapingOnJoinUsToStartRegisterSlideUpAnimation.resetFlag();
   }
 
-  static void resetLiveAnimationNavigationFlagsAfterAnimation(Animation<double> animation) {
-    final bool isAnyOfLiveAnimationNavigationFlagsTrueAndNeedToBeReset = _shouldResetLiveAnimationNavigationFlags();
-
-    if (!isAnyOfLiveAnimationNavigationFlagsTrueAndNeedToBeReset || _ifTrueThenAnimationStartsAndIfFalseThenAnimationEnded) {
+  static void resetLiveAnimationNavigationFlagsAfterAnimation(
+    Animation<double> animation,
+  ) {
+    if (!shouldResetLiveAnimationNavigationFlags() ||
+        animation.status == AnimationStatus.completed ||
+        identical(animationWithResetListener, animation)) {
       return;
     }
 
-    _ifTrueThenAnimationStartsAndIfFalseThenAnimationEnded = true;
+    final Animation<double>? previousAnimation = animationWithResetListener;
+    final AnimationStatusListener? previousListener = animationStatusListener;
+    if (previousAnimation != null && previousListener != null) {
+      previousAnimation.removeStatusListener(previousListener);
+    }
 
     void listener(AnimationStatus status) {
-      if (status == AnimationStatus.completed) {
-        _resetLiveAnimationNavigationFlags();
-        _ifTrueThenAnimationStartsAndIfFalseThenAnimationEnded = false;
-        animation.removeStatusListener(listener);
+      final bool hasAnimationEnded =
+          status == AnimationStatus.completed ||
+          status == AnimationStatus.dismissed;
+      if (!hasAnimationEnded) {
+        return;
+      }
+
+      animation.removeStatusListener(listener);
+      if (identical(animationWithResetListener, animation)) {
+        animationWithResetListener = null;
+        animationStatusListener = null;
+        resetLiveAnimationNavigationFlags();
       }
     }
 
+    animationWithResetListener = animation;
+    animationStatusListener = listener;
     animation.addStatusListener(listener);
   }
 }

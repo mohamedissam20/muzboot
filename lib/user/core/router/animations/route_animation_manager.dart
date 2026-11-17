@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../app_navigator_observer.dart';
-import '../routes.dart';
+import '../route_paths.dart';
 import 'animation_cases/all_animation_cases.dart';
 import 'live_animation_navigation_flags.dart';
 
@@ -15,6 +15,8 @@ class RouteAnimationManager {
     required GoRouterState state,
     required Widget child,
   }) {
+    final AllAnimationCases allAnimationCases = AllAnimationCases();
+
     return CustomTransitionPage(
       name: state.name ?? state.matchedLocation,
       key: state.pageKey,
@@ -33,19 +35,23 @@ class RouteAnimationManager {
 
             final String? goingTo = navTracker.toPath;
             final String? comingFrom = navTracker.fromPath;
+            final bool isCurrentRoute =
+                ModalRoute.of(context)?.isCurrent ?? false;
 
-            LiveAnimationNavigationFlagsManager.resetLiveAnimationNavigationFlagsAfterAnimation(
-              animation,
-            );
+            if (isCurrentRoute) {
+              LiveAnimationNavigationFlagsManager.resetLiveAnimationNavigationFlagsAfterAnimation(
+                animation,
+              );
+            }
 
-            if (comingFrom != Routes.splashScreen) {
-              AllAnimationCases(
+            if (comingFrom != RoutePaths.splashScreen) {
+              allAnimationCases.apply(
                 goingTo: goingTo,
                 comingFrom: comingFrom,
-                slideInBeginOffset: (Offset? offset) {
+                slideInBeginOffset: (Offset offset) {
                   slideInBeginOffset ??= offset;
                 },
-                slideOutEndOffset: (Offset? offset) {
+                slideOutEndOffset: (Offset offset) {
                   slideOutEndOffset = offset;
                 },
               );

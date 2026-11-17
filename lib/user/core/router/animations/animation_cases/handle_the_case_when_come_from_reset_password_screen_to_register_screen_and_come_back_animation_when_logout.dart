@@ -1,25 +1,27 @@
 import 'dart:ui';
 
-import '../../routes.dart';
+import '../../route_paths.dart';
 import '../live_animation_navigation_flags.dart';
 
 class HandleTheCaseWhenComeFromResetPasswordScreenToRegisterScreenAndComeBackAnimationWhenLogout {
-  HandleTheCaseWhenComeFromResetPasswordScreenToRegisterScreenAndComeBackAnimationWhenLogout({
+  const HandleTheCaseWhenComeFromResetPasswordScreenToRegisterScreenAndComeBackAnimationWhenLogout();
+
+  void apply({
     required String? goingTo,
     required String? comingFrom,
-    required void Function(Offset?) slideInBeginOffset,
-    required void Function(Offset?) slideOutEndOffset,
+    required void Function(Offset) slideInBeginOffset,
+    required void Function(Offset) slideOutEndOffset,
   }) {
     final bool isReturningFromResetPasswordToRegister =
-        comingFrom == Routes.resetPasswordScreen &&
-        goingTo == Routes.registerScreen;
+        comingFrom == RoutePaths.resetPasswordScreen &&
+        goingTo == RoutePaths.registerScreen;
     final bool isLoggingInOrLoggingOutWithRegisterTransition =
         LiveAnimationNavigationFlagsManager
             .isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation
             .value &&
-        ((goingTo == Routes.registerScreen &&
-                comingFrom != Routes.rememberMeScreen) ||
-            goingTo == Routes.rememberMeScreen);
+        ((goingTo == RoutePaths.registerScreen &&
+                comingFrom != RoutePaths.rememberMeScreen) ||
+            goingTo == RoutePaths.rememberMeScreen);
 
     if (isReturningFromResetPasswordToRegister ||
         isLoggingInOrLoggingOutWithRegisterTransition) {

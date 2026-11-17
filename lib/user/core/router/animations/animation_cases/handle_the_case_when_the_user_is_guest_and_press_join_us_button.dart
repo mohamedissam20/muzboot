@@ -1,24 +1,26 @@
 import 'dart:ui';
 
-import '../../routes.dart';
+import '../../route_paths.dart';
 import '../live_animation_navigation_flags.dart';
 
 class HandleTheCaseWhenTheUserIsGuestAndPressJoinUsButton {
   static const Set<String> authScreensWhichCanMoveFromItToRegisterScreen = {
-    Routes.onBoardingScreen,
-    Routes.splashScreen,
-    Routes.checkMailScreen,
-    Routes.checkPhoneScreen,
-    Routes.createAccountScreen,
-    Routes.forgetPasswordScreen,
-    Routes.resetPasswordScreen,
-    Routes.rememberMeScreen,
+    RoutePaths.onBoardingScreen,
+    RoutePaths.splashScreen,
+    RoutePaths.checkMailScreen,
+    RoutePaths.checkPhoneScreen,
+    RoutePaths.createAccountScreen,
+    RoutePaths.forgetPasswordScreen,
+    RoutePaths.resetPasswordScreen,
+    RoutePaths.rememberMeScreen,
   };
 
-  HandleTheCaseWhenTheUserIsGuestAndPressJoinUsButton({
+  const HandleTheCaseWhenTheUserIsGuestAndPressJoinUsButton();
+
+  void apply({
     required String? comingFrom,
     required String? goingTo,
-    required void Function(Offset?) slideOutEndOffset,
+    required void Function(Offset) slideOutEndOffset,
   }) {
     if (freezeRegisterBackgroundScreenWhileJoinUs(
       comingFrom: comingFrom,
@@ -40,7 +42,8 @@ class HandleTheCaseWhenTheUserIsGuestAndPressJoinUsButton {
     final bool isGoingToAnAuthenticationScreen =
         authScreensWhichCanMoveFromItToRegisterScreen.contains(goingTo);
     final bool isRegisterScreenPartOfTransition =
-        goingTo == Routes.registerScreen || comingFrom == Routes.registerScreen;
+        goingTo == RoutePaths.registerScreen ||
+        comingFrom == RoutePaths.registerScreen;
     final bool isHandlingRegisterAuthenticationTransition =
         LiveAnimationNavigationFlagsManager
             .isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation
