@@ -16,6 +16,7 @@ import 'package:shopping/user/features/authentication/create_account/presentatio
 import 'package:shopping/user/features/authentication/create_account/presentation/screen/widgets/next_button.dart';
 import 'package:shopping/user/features/authentication/create_account/presentation/screen/widgets/password_form_field.dart';
 import 'package:shopping/user/features/authentication/create_account/presentation/screen/widgets/phone_form_field_and_verify_button.dart';
+import '../../../../../core/components/start_slide_fade_animation_component.dart';
 import '../controller/create_account_cubit.dart';
 import '../controller/create_account_states.dart';
 
@@ -107,44 +108,52 @@ class VerifiedEmailCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final CreateAccountCubit cubit = context.read<CreateAccountCubit>();
     final ColorScheme colors = Theme.of(context).colorScheme;
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 12.h),
-      decoration: BoxDecoration(
-        color: colors.secondaryContainer.withValues(alpha: 0.55),
-        borderRadius: BorderRadius.circular(17.r),
-        border: Border.all(color: colors.secondary.withValues(alpha: 0.20)),
-      ),
-      child: Row(
-        children: [
-          Icon(Icons.mark_email_read_rounded, color: colors.secondary),
-          SizedBox(width: 11.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Email verified',
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: colors.onSecondaryContainer,
-                    fontWeight: FontWeight.w700,
+    return StartSlideFadeAnimationComponent(
+      widgetIndexInAllAnimatedComponents: 1,
+      slideVertically: true,
+      startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
+      false,
+      performTheAnimation: cubit.performAnimation,
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 15.w, vertical: 12.h),
+        decoration: BoxDecoration(
+          color: colors.secondaryContainer.withValues(alpha: 0.55),
+          borderRadius: BorderRadius.circular(17.r),
+          border: Border.all(color: colors.secondary.withValues(alpha: 0.20)),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.mark_email_read_rounded, color: colors.secondary),
+            SizedBox(width: 11.w),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Email verified',
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: colors.onSecondaryContainer,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                ),
-                SizedBox(height: 2.h),
-                Text(
-                  email,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colors.onSecondaryContainer,
+                  SizedBox(height: 2.h),
+                  Text(
+                    email,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: colors.onSecondaryContainer,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          SizedBox(width: 6.w),
-          Icon(Icons.check_circle_rounded, color: colors.secondary, size: 20.r),
-        ],
+            SizedBox(width: 6.w),
+            Icon(Icons.check_circle_rounded, color: colors.secondary, size: 20.r),
+          ],
+        ),
       ),
     );
   }
