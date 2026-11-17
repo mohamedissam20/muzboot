@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shopping/user/core/router/app_navigator_observer.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_entity.dart';

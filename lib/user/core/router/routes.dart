@@ -1,6 +1,5 @@
-import 'dart:math';
-
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:shopping/user/core/router/animations/animation_cases/live_animation_navigation_flags.dart';
 import 'package:shopping/user/features/authentication/create_account/feature.dart';
 import 'package:shopping/user/features/authentication/forget_password/feature.dart';
 import 'package:shopping/user/features/authentication/payment_pin/presentation/controller/payment_pin_cubit.dart';
@@ -35,6 +34,7 @@ import '../../features/on_boarding/on_boarding_screen.dart';
 import 'package:shopping/user/injection_container.dart' as user_di;
 
 import 'app_navigator_observer.dart';
+import 'animations/route_animation_manager.dart';
 import '../../features/home_layout/controller/home_layout_cubit.dart';
 import '../../features/home_layout/screen/home_layout.dart';
 import '../../features/authentication/check_email_and_send_verification/presentation/presentation.dart';
@@ -49,7 +49,7 @@ import '../../features/check_phone_and_send_verification/presentation/check_phon
 GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 
 class Routes {
-  static const Duration transitionDuration = Duration(milliseconds: 300);
+  static const Duration transitionDuration = RouteAnimationManager.transitionDuration;
 
   static const String splashScreen = "/splashScreen";
   static const String onBoardingScreen = "/onBoardingScreen";
@@ -77,11 +77,8 @@ class Routes {
   static String nextInitialLocation = splashScreen;
   static Object? nextInitialExtra;
 
-  static bool _isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation = false;
-  static bool isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations = false;
-
   static void resetTo(String location, {Object? extra, String? comingFrom}) {
-    _isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation = true;
+    LiveAnimationNavigationFlagsManager.isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation.prepareForStartingAnimation();
     navTracker.fromPath = comingFrom;
     navTracker.toPath = location;
     nextInitialLocation = location;
@@ -91,117 +88,6 @@ class Routes {
 
   static int? _cachedSessionId;
   static GoRouter? _cachedRouter;
-
-  static bool _freezeRegisterBackgroundScreenWhileJoinUs({required String? comingFrom, required String? goingTo}) {
-    final List<String> authScreensWhichCanMoveFromItToRegisterScreen = [onBoardingScreen, splashScreen, checkMailScreen, checkPhoneScreen, createAccountScreen, forgetPasswordScreen, resetPasswordScreen, rememberMeScreen];
-    final bool ifComingFromOrGoingToAuthScreens = authScreensWhichCanMoveFromItToRegisterScreen.contains(comingFrom) || authScreensWhichCanMoveFromItToRegisterScreen.contains(goingTo);
-
-    return isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations == false && !ifComingFromOrGoingToAuthScreens && (goingTo == registerScreen || comingFrom == registerScreen) && _isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation == false;
-  }
-
-  static void _handleTheCaseWhenTheUserIsGuestAndPressJoinUsButton({required String? comingFrom, required String? goingTo, required Function(Offset?) slideOutEndOffset}) {
-    final bool freezeRegisterBackgroundScreenWhileJoinUs = _freezeRegisterBackgroundScreenWhileJoinUs(comingFrom: comingFrom, goingTo: goingTo);
-
-    if (freezeRegisterBackgroundScreenWhileJoinUs) {
-      slideOutEndOffset(Offset.zero);
-    }
-  }
-
-  static void _handleTheCaseWhenComeFromResetPasswordScreenToRegisterScreenAndComeBackAnimationWhenLogout({required String? comingFrom, required String? goingTo, required Function(Offset?) slideInBeginOffset, required Function(Offset?) slideOutEndOffset}) {
-    if ((comingFrom == resetPasswordScreen && goingTo == registerScreen) || (_isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation && ((goingTo == registerScreen && comingFrom != rememberMeScreen) || goingTo == rememberMeScreen))) {
-      slideInBeginOffset(const Offset(-1, 0));
-      slideOutEndOffset(const Offset(1, 0));
-    }
-  }
-
-  static void _handleSpecialAnimationsWhichDoseNotNeedExtraParams({required String? goingTo, required String? comingFrom, required Function(Offset?) slideInBeginOffset, required Function(Offset?) slideOutEndOffset}) {
-    // handle the case when the user is guest and press join us button
-    _handleTheCaseWhenTheUserIsGuestAndPressJoinUsButton(comingFrom: comingFrom, goingTo: goingTo, slideOutEndOffset: slideOutEndOffset);
-
-    // handle the case when come from reset password screen to register screen
-    _handleTheCaseWhenComeFromResetPasswordScreenToRegisterScreenAndComeBackAnimationWhenLogout(comingFrom: comingFrom, goingTo: goingTo, slideInBeginOffset: slideInBeginOffset, slideOutEndOffset: slideOutEndOffset);
-  }
-
-  static bool _animationListenerAttached = false;
-
-  static bool _shouldResetNavigationFlags() => _isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation == true || isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations == true;
-
-  static void _resetAnimationFlags() {
-    _isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation = false;
-    isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations = false;
-  }
-
-  static void _resetFlagsAfterAnimation(Animation<double> animation, {required bool shouldReset}) {
-    if (!shouldReset || _animationListenerAttached) {
-      return;
-    }
-
-    _animationListenerAttached = true;
-
-    void listener(AnimationStatus status) {
-      if (status == AnimationStatus.completed) {
-        _resetAnimationFlags();
-        _animationListenerAttached = false;
-        animation.removeStatusListener(listener);
-      }
-    }
-
-    animation.addStatusListener(listener);
-  }
-
-  static void _configureRouteTransitionOffsets({required String? goingTo, required String? comingFrom, required void Function(Offset?) onSlideInBegin, required void Function(Offset?) onSlideOutEnd}) {
-    _handleSpecialAnimationsWhichDoseNotNeedExtraParams(comingFrom: comingFrom, goingTo: goingTo, slideInBeginOffset: onSlideInBegin, slideOutEndOffset: onSlideOutEnd);
-  }
-
-  static CustomTransitionPage _page({required GoRouterState state, required Widget child, Offset? slideInBeginOffset}) {
-    return CustomTransitionPage(
-      name: state.name ?? state.matchedLocation,
-      key: state.pageKey,
-      fullscreenDialog: false,
-      transitionDuration: transitionDuration,
-      child: child,
-      transitionsBuilder: (context, animation, secondaryAnimation, child) {
-        Offset? slideOutEndOffset;
-        final String? goingTo = navTracker.toPath;
-        final String? comingFrom = navTracker.fromPath;
-
-        _resetFlagsAfterAnimation(animation, shouldReset: _shouldResetNavigationFlags());
-
-        if (comingFrom == splashScreen) {
-          return AnimatedBuilder(
-            animation: animation,
-            child: child,
-            builder: (context, child) {
-              return ClipPath(
-                clipper: CircularRevealClipper(revealPercent: animation.value),
-                child: child,
-              );
-            },
-          );
-        }
-
-        _configureRouteTransitionOffsets(
-          comingFrom: comingFrom,
-          goingTo: goingTo,
-          onSlideInBegin: (Offset? offset) {
-            slideInBeginOffset ??= offset;
-          },
-          onSlideOutEnd: (Offset? offset) {
-            slideOutEndOffset = offset;
-          },
-        );
-
-        final slideOut = Tween<Offset>(begin: Offset.zero, end: slideOutEndOffset ?? const Offset(-1, 0)).chain(CurveTween(curve: Curves.easeInOut)).animate(secondaryAnimation);
-
-        final slideIn = Tween<Offset>(begin: slideInBeginOffset ?? const Offset(1, 0), end: Offset.zero).chain(CurveTween(curve: Curves.easeInOut)).animate(animation);
-
-        return SlideTransition(
-          position: slideIn,
-          child: SlideTransition(position: slideOut, child: child),
-        );
-      },
-    );
-  }
 
   static GoRouter createRouter(int sessionId) {
     if (_cachedRouter != null && _cachedSessionId == sessionId) {
@@ -234,7 +120,7 @@ class Routes {
           parentNavigatorKey: rootNavigatorKey,
           path: splashScreen,
           name: splashScreen,
-          pageBuilder: (context, state) => _page(
+          pageBuilder: (context, state) => RouteAnimationManager.buildTransitionPage(
             state: state,
             child: BlocProvider(
               create: (splashContext) => user_di.sl<SplashCubit>()..gettingData(),
@@ -263,7 +149,7 @@ class Routes {
           parentNavigatorKey: rootNavigatorKey,
           path: onBoardingScreen,
           name: onBoardingScreen,
-          pageBuilder: (context, state) => _page(state: state, child: OnBoardingScreen()),
+          pageBuilder: (context, state) => RouteAnimationManager.buildTransitionPage(state: state, child: OnBoardingScreen()),
         ),
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
@@ -271,7 +157,7 @@ class Routes {
           name: rememberMeScreen,
           pageBuilder: (context, state) {
             final UserDataEntity? user = state.extra as UserDataEntity?;
-            return _page(
+            return RouteAnimationManager.buildTransitionPage(
               state: state,
               child: BlocProvider(
                 create: (_) => user_di.sl<RememberMeCubit>()..getUserData(userData: user),
@@ -286,16 +172,9 @@ class Routes {
           name: registerScreen,
           pageBuilder: (context, state) {
             final bool? guestMode = state.extra as bool?;
-
-            Offset? slideInOffset;
-
-            if (guestMode == true) {
-              slideInOffset = const Offset(0, 1);
-            }
-
-            return _page(
+            if(guestMode == true) LiveAnimationNavigationFlagsManager.isTapingOnJoinUsToStartRegisterSlideUpAnimation.prepareForStartingAnimation();
+            return RouteAnimationManager.buildTransitionPage(
               state: state,
-              slideInBeginOffset: slideInOffset,
               child: BlocProvider(
                 create: (_) => user_di.sl<RegisterCubit>(),
                 child: RegisterScreen(guestMode: guestMode),
@@ -309,7 +188,7 @@ class Routes {
           name: checkMailScreen,
           pageBuilder: (context, state) {
             final model = state.extra as EmailParametersModel;
-            return _page(
+            return RouteAnimationManager.buildTransitionPage(
               state: state,
               child: BlocProvider(
                 create: (_) => user_di.sl<CheckMailCubit>()..sendMessage(email: model.email),
@@ -324,7 +203,7 @@ class Routes {
           name: checkPhoneScreen,
           pageBuilder: (context, state) {
             final phone = state.extra as String;
-            return _page(
+            return RouteAnimationManager.buildTransitionPage(
               state: state,
               child: BlocProvider(
                 create: (_) => user_di.sl<CheckPhoneCubit>()..sendMessage(phone: phone),
@@ -339,7 +218,7 @@ class Routes {
           name: createAccountScreen,
           pageBuilder: (context, state) {
             final email = state.extra as String;
-            return _page(
+            return RouteAnimationManager.buildTransitionPage(
               state: state,
               child: BlocProvider(
                 create: (_) => user_di.sl<CreateAccountCubit>(),
@@ -366,7 +245,7 @@ class Routes {
             final map = state.extra as Map<String, dynamic>;
             final LatLng? initialLocation = map['initialLocation'] as LatLng?;
             final bool selectionOnly = map['selectionOnly'] as bool? ?? false;
-            return _page(
+            return RouteAnimationManager.buildTransitionPage(
               state: state,
               child: BlocProvider(
                 create: (_) => user_di.sl<GoogleMapsCubit>(param1: selectionOnly)..onCameraIdle(initialLocation: initialLocation),
@@ -379,7 +258,7 @@ class Routes {
           parentNavigatorKey: rootNavigatorKey,
           path: searchPlacesScreen,
           name: searchPlacesScreen,
-          pageBuilder: (context, state) => _page(
+          pageBuilder: (context, state) => RouteAnimationManager.buildTransitionPage(
             state: state,
             child: BlocProvider(create: (_) => user_di.sl<SearchLocationCubit>(), child: SearchLocationScreen()),
           ),
@@ -390,7 +269,7 @@ class Routes {
           name: paymentPinScreen,
           pageBuilder: (context, state) {
             final UserDataEntity user = state.extra as UserDataEntity;
-            return _page(
+            return RouteAnimationManager.buildTransitionPage(
               state: state,
               child: BlocProvider(
                 create: (_) => user_di.sl<PaymentPinCubit>(),
@@ -403,7 +282,7 @@ class Routes {
           parentNavigatorKey: rootNavigatorKey,
           path: forgetPasswordScreen,
           name: forgetPasswordScreen,
-          pageBuilder: (context, state) => _page(
+          pageBuilder: (context, state) => RouteAnimationManager.buildTransitionPage(
             state: state,
             child: BlocProvider(create: (_) => user_di.sl<ForgetPasswordCubit>(), child: const ForgetPasswordScreen()),
           ),
@@ -414,7 +293,7 @@ class Routes {
           name: resetPasswordScreen,
           pageBuilder: (context, state) {
             final email = state.extra as String;
-            return _page(
+            return RouteAnimationManager.buildTransitionPage(
               state: state,
               child: BlocProvider(
                 create: (_) => user_di.sl<ResetPasswordCubit>()..sendResetPasswordMessage(email: email),
@@ -428,7 +307,7 @@ class Routes {
           notifyRootObserver: true,
           pageBuilder: (context, state, navigationShell) {
             final UserDataEntity? user = state.extra as UserDataEntity?;
-            return _page(
+            return RouteAnimationManager.buildTransitionPage(
               state: state,
               child: BlocProvider(
                 create: (_) => user_di.sl<HomeLayoutCubit>()..retry(userData: user),
@@ -444,7 +323,7 @@ class Routes {
                 GoRoute(
                   path: homeScreen,
                   name: homeScreen,
-                  pageBuilder: (context, state) => _page(
+                  pageBuilder: (context, state) => RouteAnimationManager.buildTransitionPage(
                     state: state,
                     child: BlocProvider(create: (_) => user_di.sl<HomeCubit>()..getHomeScreenData(), child: HomeScreen()),
                   ),
@@ -458,7 +337,7 @@ class Routes {
                 GoRoute(
                   path: favouriteScreen,
                   name: favouriteScreen,
-                  pageBuilder: (context, state) => _page(
+                  pageBuilder: (context, state) => RouteAnimationManager.buildTransitionPage(
                     state: state,
                     child: BlocProvider(create: (_) => user_di.sl<FavoriteCubit>()..getLikedItems(), child: FavoritesScreen()),
                   ),
@@ -472,7 +351,7 @@ class Routes {
                 GoRoute(
                   path: chatScreen,
                   name: chatScreen,
-                  pageBuilder: (context, state) => _page(
+                  pageBuilder: (context, state) => RouteAnimationManager.buildTransitionPage(
                     state: state,
                     child: BlocProvider(create: (_) => user_di.sl<ConversationsCubit>()..start(), child: const ConversationsScreen()),
                   ),
@@ -485,7 +364,7 @@ class Routes {
           parentNavigatorKey: rootNavigatorKey,
           path: editProfileScreen,
           name: editProfileScreen,
-          pageBuilder: (context, state) => _page(
+          pageBuilder: (context, state) => RouteAnimationManager.buildTransitionPage(
             state: state,
             child: BlocProvider(create: (_) => user_di.sl<EditProfileCubit>()..start(), child: EditProfileScreen()),
           ),
@@ -496,7 +375,7 @@ class Routes {
           name: brandsScreen,
           pageBuilder: (context, state) {
             final partitionEntity = state.extra as PartitionEntity;
-            return _page(
+            return RouteAnimationManager.buildTransitionPage(
               state: state,
               child: BlocProvider(
                 create: (_) => user_di.sl<BrandsCubit>()..getBrands(partitionEntity: partitionEntity),
@@ -511,7 +390,7 @@ class Routes {
           name: brandItemsScreen,
           pageBuilder: (context, state) {
             final entity = state.extra as ItemsScreenParametersEntity;
-            return _page(
+            return RouteAnimationManager.buildTransitionPage(
               state: state,
               child: BlocProvider(
                 create: (_) => user_di.sl<BrandItemsCubit>()..getCategories(partitionId: entity.partitionId, brandEntity: entity.brandEntity),
@@ -524,7 +403,7 @@ class Routes {
           parentNavigatorKey: rootNavigatorKey,
           path: cartScreen,
           name: cartScreen,
-          pageBuilder: (context, state) => _page(
+          pageBuilder: (context, state) => RouteAnimationManager.buildTransitionPage(
             state: state,
             child: BlocProvider(create: (_) => user_di.sl<CartCubit>()..start(), child: CartScreen()),
           ),
@@ -535,7 +414,7 @@ class Routes {
           name: chatDetailsScreen,
           pageBuilder: (context, state) {
             final params = state.extra is ChatParameters ? state.extra as ChatParameters : ChatParameters(conversationId: state.uri.queryParameters['id'] ?? '');
-            return _page(
+            return RouteAnimationManager.buildTransitionPage(
               state: state,
               child: BlocProvider(
                 create: (_) => user_di.sl<ChatCubit>(param1: params)..start(),
@@ -548,27 +427,5 @@ class Routes {
     );
 
     return _cachedRouter!;
-  }
-}
-
-class CircularRevealClipper extends CustomClipper<Path> {
-  final double revealPercent;
-
-  CircularRevealClipper({required this.revealPercent});
-
-  @override
-  Path getClip(Size size) {
-    final center = Offset(size.width / 2, size.height / 2); // 👈 المنتصف
-
-    final maxRadius = sqrt(size.width * size.width + size.height * size.height);
-
-    final radius = maxRadius * revealPercent;
-
-    return Path()..addOval(Rect.fromCircle(center: center, radius: radius));
-  }
-
-  @override
-  bool shouldReclip(CircularRevealClipper oldClipper) {
-    return oldClipper.revealPercent != revealPercent;
   }
 }
