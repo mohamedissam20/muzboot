@@ -17,24 +17,24 @@ class PhoneFormFieldWithVerificationButtonHandler {
   String? lastPhoneInputKey;
 
   PhoneFormFieldWithVerificationButtonHandler(this.cubit) {
+    phoneStateSubscription = cubit.phoneFormFieldCubit.stream.listen(
+      phoneStateListener,
+    );
     cubit.phoneFormFieldCubit.controller.addListener(phoneControllerListener);
   }
 
   void phoneControllerListener() {
     if (cubit.isClosed) return;
 
-    if (cubit.phoneFormFieldCubit.isFirstTime) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        phoneListener();
-      });
-    } else {
-      phoneStateSubscription ??= cubit.phoneFormFieldCubit.stream.listen(
-        phoneStateListener,
-      );
-      cubit.phoneFormFieldCubit.controller.removeListener(
-        phoneControllerListener,
-      );
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (cubit.isClosed) return;
+
+      final String currentInputKey =
+          '${cubit.phoneFormFieldCubit.state.countryCode}:${cubit.phoneFormFieldCubit.controller.text}';
+      if (lastPhoneInputKey == currentInputKey) return;
+
+      phoneListener();
+    });
   }
 
   void phoneStateListener(PhoneFormFieldStates phoneState) {
