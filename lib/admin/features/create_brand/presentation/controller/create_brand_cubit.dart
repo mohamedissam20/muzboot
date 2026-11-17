@@ -17,7 +17,7 @@ import 'package:shopping/user/core/text_form_fields/conditional_name/cubit/condi
 import 'package:shopping/admin/injection_container.dart' as admin_di;
 import 'package:shopping/user/core/text_form_fields/password/cubit/password_form_field_cubit.dart';
 
-import '../../../../../user/core/text_form_fields/conditional_email_form_field/controller/conditional_email_form_field_cubit.dart';
+import '../../../../../user/core/text_form_fields/unique_email_form_field/controller/unique_email_form_field_cubit.dart';
 import '../../../../../user/core/text_form_fields/phone_form_field/cubit/phone_form_field_cubit.dart';
 import '../../../../../user/core/text_form_fields/phone_form_field/cubit/phone_form_field_states.dart';
 
@@ -49,8 +49,8 @@ class CreateBrandCubit extends Cubit<CreateBrandStates> {
 
   final ConditionalNameFormFieldCubit brandNameCubit = admin_di
       .sl<ConditionalNameFormFieldCubit>();
-  final ConditionalEmailFormFieldCubit brandEmailCubit = admin_di
-      .sl<ConditionalEmailFormFieldCubit>();
+  final UniqueEmailFormFieldCubit brandEmailCubit = admin_di
+      .sl<UniqueEmailFormFieldCubit>();
   List<String> verifiedEmails = [];
   final PhoneFormFieldCubit brandPhoneCubit = admin_di
       .sl<PhoneFormFieldCubit>();

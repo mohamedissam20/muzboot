@@ -4,7 +4,7 @@
 
 ## Host integration
 
-Call `registerCheckEmailAndSendVerificationFeatureDependencies(serviceLocator: getIt)` after registering the shared `DioHelper`. To replace transport details, pass a `remoteDataSource`; to replace endpoint-specific request construction or response mapping, pass a `repositoryAbstraction` (it takes precedence if both overrides are supplied). The host also registers `ConditionalEmailFormFieldCubit`, which consumes `CheckEmailExistenceUseCase`; the feature's email verification button Cubit obtains a fresh instance from the host locator and owns its lifecycle.
+Call `registerCheckEmailAndSendVerificationFeatureDependencies(serviceLocator: getIt)` after registering the shared `DioHelper`. To replace transport details, pass a `remoteDataSource`; to replace endpoint-specific request construction or response mapping, pass a `repositoryAbstraction` (it takes precedence if both overrides are supplied). The host also registers `UniqueEmailFormFieldCubit`, which consumes `CheckEmailExistenceUseCase`; the feature's email verification button Cubit obtains a fresh instance from the host locator and owns its lifecycle.
 
 The host router must provide `CheckMailCubit` to `CheckMailScreen`, pass `EmailParametersModel`, and start the initial send with `sendMessage(email: model.email)`. The email field view also uses the host's `Routes`, shared form field, button, toast, and `VerificationScreenBody` components. `ResetPasswordCubit` is owned by the reset-password feature and can consume this feature's `SendResetPasswordEmailUseCase`.
 

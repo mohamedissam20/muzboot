@@ -8,7 +8,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/router/routes.dart';
-import 'package:shopping/user/core/text_form_fields/conditional_email_form_field/controller/conditional_email_form_field_cubit.dart';
+import 'package:shopping/user/core/text_form_fields/unique_email_form_field/controller/unique_email_form_field_cubit.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/authentication/check_email_and_send_verification/domain/domain.dart';
 import 'package:shopping/user/features/authentication/check_email_and_send_verification/presentation/presentation.dart';
@@ -59,15 +59,15 @@ class FakeForgetPasswordRepository
 ForgetPasswordCubit createForgetPasswordCubit(
   FakeForgetPasswordRepository repository,
 ) {
-  final ConditionalEmailFormFieldCubit emailFieldCubit =
-      ConditionalEmailFormFieldCubit(
+  final UniqueEmailFormFieldCubit emailFieldCubit =
+      UniqueEmailFormFieldCubit(
         checkEmailExistenceUseCase: CheckEmailExistenceUseCase(
           repoAbstraction: repository,
         ),
       );
-  final EmailFormFieldWithVerificationButtonCubit emailCubit =
-      EmailFormFieldWithVerificationButtonCubit(
-        emailFormFieldCubit: emailFieldCubit,
+  final UniqueEmailFormFieldWithVerificationButtonCubit emailCubit =
+      UniqueEmailFormFieldWithVerificationButtonCubit(
+        uniqueEmailFormFieldCubit: emailFieldCubit,
       );
   return ForgetPasswordCubit(emailCubit: emailCubit);
 }

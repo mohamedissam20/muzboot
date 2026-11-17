@@ -1,6 +1,6 @@
 import 'package:get_it/get_it.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
-import 'package:shopping/user/core/text_form_fields/conditional_email_form_field/controller/conditional_email_form_field_cubit.dart';
+import 'package:shopping/user/core/text_form_fields/unique_email_form_field/controller/unique_email_form_field_cubit.dart';
 
 import 'data/data_source/remote/remote_data_source_abstraction.dart';
 import 'data/data_source/remote/remote_data_source_implementation.dart';
@@ -10,7 +10,7 @@ import 'domain/use_cases/check_email_existence_use_case.dart';
 import 'domain/use_cases/send_email_verification_use_case.dart';
 import 'domain/use_cases/send_reset_password_email_use_case.dart';
 import 'presentation/check_email/controller/check_email_cubit.dart';
-import 'presentation/email_form_field_with_verification_button/controller/email_form_field_with_verification_button_cubit.dart';
+import 'presentation/unique_email_form_field_with_verification_button/controller/unique_email_form_field_with_verification_button_cubit.dart';
 
 void registerCheckEmailAndSendVerificationFeatureDependencies({
   required GetIt serviceLocator,
@@ -69,9 +69,9 @@ void registerCheckEmailAndSendVerificationFeatureDependencies({
     ),
   );
 
-  serviceLocator.registerFactory<EmailFormFieldWithVerificationButtonCubit>(
-    () => EmailFormFieldWithVerificationButtonCubit(
-      emailFormFieldCubit: serviceLocator<ConditionalEmailFormFieldCubit>(),
+  serviceLocator.registerFactory<UniqueEmailFormFieldWithVerificationButtonCubit>(
+    () => UniqueEmailFormFieldWithVerificationButtonCubit(
+      uniqueEmailFormFieldCubit: serviceLocator<UniqueEmailFormFieldCubit>(),
     ),
   );
 }

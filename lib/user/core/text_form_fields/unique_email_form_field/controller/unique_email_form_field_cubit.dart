@@ -3,19 +3,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../features/authentication/check_email_and_send_verification/domain/domain.dart';
-import 'conditional_email_form_field_states.dart';
-import 'handlers/conditional_email_form_field_handler.dart';
+import 'unique_email_form_field_states.dart';
+import 'handlers/unique_email_form_field_handler.dart';
 
 enum EmailExistenceCheckResult { exists, doesNotExist, invalid, failed }
 
-class ConditionalEmailFormFieldCubit
-    extends Cubit<ConditionalEmailFormFieldStates> {
+class UniqueEmailFormFieldCubit
+    extends Cubit<UniqueEmailFormFieldStates> {
   final CheckEmailExistenceUseCase checkEmailExistenceUseCase;
-  late final ConditionalEmailFormFieldHandler conditionalEmailFormFieldHandler;
+  late final UniqueEmailFormFieldHandler uniqueEmailFormFieldHandler;
 
-  ConditionalEmailFormFieldCubit({required this.checkEmailExistenceUseCase})
-    : super(ConditionalEmailFormFieldStates.initial()) {
-    conditionalEmailFormFieldHandler = ConditionalEmailFormFieldHandler(this);
+  UniqueEmailFormFieldCubit({required this.checkEmailExistenceUseCase})
+    : super(UniqueEmailFormFieldStates.initial()) {
+    uniqueEmailFormFieldHandler = UniqueEmailFormFieldHandler(this);
   }
 
   GlobalKey<FormState> formKey = GlobalKey<FormState>();
@@ -32,7 +32,7 @@ class ConditionalEmailFormFieldCubit
   CancelToken? checkEmailExistenceCancelToken;
 
   @override
-  void emit(ConditionalEmailFormFieldStates state) {
+  void emit(UniqueEmailFormFieldStates state) {
     if (isClosed) return;
     super.emit(state);
   }
@@ -45,15 +45,15 @@ class ConditionalEmailFormFieldCubit
     await super.close();
   }
 
-  void onFieldChange() => conditionalEmailFormFieldHandler.onFieldChange();
+  void onFieldChange() => uniqueEmailFormFieldHandler.onFieldChange();
 
   void onSubmitInvalidForm() =>
-      conditionalEmailFormFieldHandler.onSubmitInvalidForm();
+      uniqueEmailFormFieldHandler.onSubmitInvalidForm();
 
   Future<EmailExistenceCheckResult> isEmailExists({
     required VoidCallback startVerifying,
     required bool isEmailShouldBeExists,
-  }) => conditionalEmailFormFieldHandler.isEmailExists(
+  }) => uniqueEmailFormFieldHandler.isEmailExists(
     startVerifying: startVerifying,
     isEmailShouldBeExists: isEmailShouldBeExists,
   );

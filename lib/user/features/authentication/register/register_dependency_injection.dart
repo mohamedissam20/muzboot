@@ -37,10 +37,10 @@ void registerRegisterFeatureDependencies({required GetIt serviceLocator}) {
   serviceLocator.registerFactory<RegisterCubit>(
     () => RegisterCubit(
       loginUseCase: serviceLocator<LoginUseCase>(),
-      emailFormFieldCubit: serviceLocator<EmailFormFieldCubit>(),
+      uniqueEmailFormFieldCubit: serviceLocator<EmailFormFieldCubit>(),
       passwordFormFieldCubit: serviceLocator<PasswordFormFieldCubit>(),
-      emailFormFieldWithVerificationButtonCubit:
-          serviceLocator<EmailFormFieldWithVerificationButtonCubit>(),
+      uniqueEmailFormFieldWithVerificationButtonCubit:
+          serviceLocator<UniqueEmailFormFieldWithVerificationButtonCubit>(),
     ),
   );
 }

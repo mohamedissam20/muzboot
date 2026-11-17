@@ -5,7 +5,7 @@ import 'package:shopping/user/core/components/back_screen.dart';
 import 'package:shopping/user/core/utils/handle_back.dart';
 import 'package:shopping/user/features/authentication/authentication_design.dart';
 import 'package:shopping/user/features/authentication/check_email_and_send_verification/presentation/presentation.dart'
-    show EmailFormFieldWithVerificationButton;
+    show UniqueEmailFormFieldWithVerificationButton;
 
 import '../controller/forget_password_cubit.dart';
 import '../controller/forget_password_states.dart';
@@ -79,7 +79,7 @@ class ForgetPasswordFieldAndButton extends StatelessWidget {
     return BlocSelector<ForgetPasswordCubit, ForgetPasswordStates, bool>(
       selector: (ForgetPasswordStates state) => state.startLoading,
       builder: (BuildContext context, bool startLoading) =>
-          EmailFormFieldWithVerificationButton(
+          UniqueEmailFormFieldWithVerificationButton(
             cubit: cubit.emailCubit,
             isEmailMustBeExists: true,
             isStartLoadingPage: startLoading,

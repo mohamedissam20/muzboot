@@ -10,7 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/router/routes.dart';
-import 'package:shopping/user/core/text_form_fields/conditional_email_form_field/controller/conditional_email_form_field_cubit.dart';
+import 'package:shopping/user/core/text_form_fields/unique_email_form_field/controller/unique_email_form_field_cubit.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/authentication/check_email_and_send_verification/domain/domain.dart';
 import 'package:shopping/user/features/authentication/check_email_and_send_verification/presentation/presentation.dart';
@@ -161,7 +161,7 @@ void main() {
     await tester.pump();
 
     final cancelToken =
-        emailButtonCubit.emailFormFieldCubit.checkEmailExistenceCancelToken!;
+        emailButtonCubit.uniqueEmailFormFieldCubit.checkEmailExistenceCancelToken!;
     router.dispose();
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(milliseconds: 500));
@@ -261,21 +261,21 @@ void main() {
   }
 }
 
-EmailFormFieldWithVerificationButtonCubit createEmailButtonCubit(
+UniqueEmailFormFieldWithVerificationButtonCubit createEmailButtonCubit(
   FakeEmailRepository repository,
 ) {
-  final emailFieldCubit = ConditionalEmailFormFieldCubit(
+  final emailFieldCubit = UniqueEmailFormFieldCubit(
     checkEmailExistenceUseCase: CheckEmailExistenceUseCase(
       repoAbstraction: repository,
     ),
   );
-  return EmailFormFieldWithVerificationButtonCubit(
-    emailFormFieldCubit: emailFieldCubit,
+  return UniqueEmailFormFieldWithVerificationButtonCubit(
+    uniqueEmailFormFieldCubit: emailFieldCubit,
   );
 }
 
 GoRouter createEmailFormRouter({
-  required EmailFormFieldWithVerificationButtonCubit cubit,
+  required UniqueEmailFormFieldWithVerificationButtonCubit cubit,
   required bool isPasswordReset,
 }) => GoRouter(
   initialLocation: '/email',
@@ -284,7 +284,7 @@ GoRouter createEmailFormRouter({
       path: '/email',
       builder: (context, state) => Scaffold(
         body: SingleChildScrollView(
-          child: EmailFormFieldWithVerificationButton(
+          child: UniqueEmailFormFieldWithVerificationButton(
             cubit: cubit,
             isEmailMustBeExists: isPasswordReset,
             isStartLoadingPage: false,

@@ -9,14 +9,14 @@ import 'register_states.dart';
 class RegisterCubit extends Cubit<RegisterStates> {
   final LoginUseCase loginUseCase;
 
-  StreamSubscription<EmailFormFieldWithVerificationButtonStates>?
+  StreamSubscription<UniqueEmailFormFieldWithVerificationButtonStates>?
   emailStateSubscription;
 
   // Child Cubits (accessed by handlers)
-  final EmailFormFieldCubit emailFormFieldCubit;
+  final EmailFormFieldCubit uniqueEmailFormFieldCubit;
   final PasswordFormFieldCubit passwordFormFieldCubit;
-  final EmailFormFieldWithVerificationButtonCubit
-  emailFormFieldWithVerificationButtonCubit;
+  final UniqueEmailFormFieldWithVerificationButtonCubit
+  uniqueEmailFormFieldWithVerificationButtonCubit;
 
   bool performTheAnimation = true;
 
@@ -24,12 +24,12 @@ class RegisterCubit extends Cubit<RegisterStates> {
 
   RegisterCubit({
     required this.loginUseCase,
-    required this.emailFormFieldCubit,
+    required this.uniqueEmailFormFieldCubit,
     required this.passwordFormFieldCubit,
-    required this.emailFormFieldWithVerificationButtonCubit,
+    required this.uniqueEmailFormFieldWithVerificationButtonCubit,
   }) : super(RegisterStates.initial()) {
     loginHandler = LoginHandler(this, loginUseCase: loginUseCase);
-    emailStateSubscription = emailFormFieldWithVerificationButtonCubit.stream
+    emailStateSubscription = uniqueEmailFormFieldWithVerificationButtonCubit.stream
         .listen(emailStateListener);
   }
 
@@ -45,14 +45,14 @@ class RegisterCubit extends Cubit<RegisterStates> {
     final Future<void> closeFuture = super.close();
     await emailStateSubscription?.cancel();
     emailStateSubscription = null;
-    await emailFormFieldCubit.close();
+    await uniqueEmailFormFieldCubit.close();
     await passwordFormFieldCubit.close();
-    await emailFormFieldWithVerificationButtonCubit.close();
+    await uniqueEmailFormFieldWithVerificationButtonCubit.close();
     await closeFuture;
   }
 
   void emailStateListener(
-    EmailFormFieldWithVerificationButtonStates emailState,
+    UniqueEmailFormFieldWithVerificationButtonStates emailState,
   ) {
     if (isClosed) return;
 

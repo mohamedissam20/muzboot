@@ -6,7 +6,7 @@ class ForgetPasswordHandler {
 
   ForgetPasswordHandler(this.cubit);
 
-  void handleEmailState(EmailFormFieldWithVerificationButtonStates emailState) {
+  void handleEmailState(UniqueEmailFormFieldWithVerificationButtonStates emailState) {
     if (cubit.isClosed) return;
 
     if (emailState.emailVerificationStatus ==

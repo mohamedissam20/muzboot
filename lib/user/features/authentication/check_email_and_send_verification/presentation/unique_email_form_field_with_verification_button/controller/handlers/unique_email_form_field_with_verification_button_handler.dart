@@ -3,42 +3,42 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../../../../../core/utils/app_constants.dart';
-import '../../../../../../../core/text_form_fields/conditional_email_form_field/controller/conditional_email_form_field_cubit.dart';
-import '../../../../../../../core/text_form_fields/conditional_email_form_field/controller/conditional_email_form_field_states.dart';
-import '../email_form_field_with_verification_button_cubit.dart';
-import '../email_form_field_with_verification_button_states.dart';
+import '../../../../../../../core/text_form_fields/unique_email_form_field/controller/unique_email_form_field_cubit.dart';
+import '../../../../../../../core/text_form_fields/unique_email_form_field/controller/unique_email_form_field_states.dart';
+import '../unique_email_form_field_with_verification_button_cubit.dart';
+import '../unique_email_form_field_with_verification_button_states.dart';
 
-class EmailFormFieldWithVerificationButtonHandler {
-  final EmailFormFieldWithVerificationButtonCubit cubit;
-  StreamSubscription<ConditionalEmailFormFieldStates>? emailStateSubscription;
+class UniqueEmailFormFieldWithVerificationButtonHandler {
+  final UniqueEmailFormFieldWithVerificationButtonCubit cubit;
+  StreamSubscription<UniqueEmailFormFieldStates>? emailStateSubscription;
 
-  EmailFormFieldWithVerificationButtonHandler(this.cubit) {
-    cubit.emailFormFieldCubit.controller.addListener(emailControllerListener);
+  UniqueEmailFormFieldWithVerificationButtonHandler(this.cubit) {
+    cubit.uniqueEmailFormFieldCubit.controller.addListener(emailControllerListener);
   }
 
   void emailControllerListener() {
     if (cubit.isClosed) return;
-    if (cubit.emailFormFieldCubit.isFirstTime) {
+    if (cubit.uniqueEmailFormFieldCubit.isFirstTime) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         emailListener();
       });
     } else {
-      emailStateSubscription ??= cubit.emailFormFieldCubit.stream.listen(emailStateListener);
-      cubit.emailFormFieldCubit.controller.removeListener(emailControllerListener);
+      emailStateSubscription ??= cubit.uniqueEmailFormFieldCubit.stream.listen(emailStateListener);
+      cubit.uniqueEmailFormFieldCubit.controller.removeListener(emailControllerListener);
     }
   }
 
-  void emailStateListener(ConditionalEmailFormFieldStates emailState) {
+  void emailStateListener(UniqueEmailFormFieldStates emailState) {
     if (cubit.isClosed) return;
     emailListener();
   }
 
   void emailListener() {
     if (cubit.isClosed) return;
-    if (AppConstants.verifiedEmails.contains(cubit.emailFormFieldCubit.controller.text.trim())) {
+    if (AppConstants.verifiedEmails.contains(cubit.uniqueEmailFormFieldCubit.controller.text.trim())) {
       cubit.updateEmailVerificationState(disableEmailVerificationButton: true, emailVerificationStatus: EmailVerificationStatus.verified);
     } else {
-      cubit.updateEmailVerificationState(emailVerificationStatus: EmailVerificationStatus.notVerified, disableEmailVerificationButton: !cubit.emailFormFieldCubit.isValidEmailFormat || !cubit.emailFormFieldCubit.state.isValidField);
+      cubit.updateEmailVerificationState(emailVerificationStatus: EmailVerificationStatus.notVerified, disableEmailVerificationButton: !cubit.uniqueEmailFormFieldCubit.isValidEmailFormat || !cubit.uniqueEmailFormFieldCubit.state.isValidField);
     }
   }
 
@@ -47,7 +47,7 @@ class EmailFormFieldWithVerificationButtonHandler {
       return;
     }
 
-    final EmailExistenceCheckResult checkResult = await cubit.emailFormFieldCubit.isEmailExists(
+    final EmailExistenceCheckResult checkResult = await cubit.uniqueEmailFormFieldCubit.isEmailExists(
       startVerifying: () {
         if (cubit.isClosed) return;
         cubit.updateEmailVerificationState(emailVerificationStatus: EmailVerificationStatus.verifying);
@@ -75,6 +75,6 @@ class EmailFormFieldWithVerificationButtonHandler {
   Future<void> dispose() async {
     await emailStateSubscription?.cancel();
     emailStateSubscription = null;
-    cubit.emailFormFieldCubit.controller.removeListener(emailControllerListener);
+    cubit.uniqueEmailFormFieldCubit.controller.removeListener(emailControllerListener);
   }
 }

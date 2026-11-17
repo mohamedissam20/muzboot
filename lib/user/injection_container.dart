@@ -104,7 +104,7 @@ import 'core/features/user_data/data/data_source/get_user_data_remote_data_sourc
 import 'features/authentication/check_email_and_send_verification/domain/domain.dart';
 import 'features/authentication/check_email_and_send_verification/feature_dependency_injection.dart';
 import 'features/authentication/forget_password/feature_dependency_injection.dart';
-import 'core/text_form_fields/conditional_email_form_field/controller/conditional_email_form_field_cubit.dart';
+import 'core/text_form_fields/unique_email_form_field/controller/unique_email_form_field_cubit.dart';
 import 'core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
 import 'core/features/user_data/domain/use_cases/get_user_profile_use_case.dart';
 import 'features/conversations/domain/entities/chat_parameters.dart';
@@ -773,8 +773,8 @@ Future<void> init() async {
   // Form fields
   sl.registerFactory<EmailFormFieldCubit>(() => EmailFormFieldCubit());
   sl.registerFactory<PasswordFormFieldCubit>(() => PasswordFormFieldCubit());
-  sl.registerFactory<ConditionalEmailFormFieldCubit>(
-    () => ConditionalEmailFormFieldCubit(
+  sl.registerFactory<UniqueEmailFormFieldCubit>(
+    () => UniqueEmailFormFieldCubit(
       checkEmailExistenceUseCase: sl<CheckEmailExistenceUseCase>(),
     ),
   );

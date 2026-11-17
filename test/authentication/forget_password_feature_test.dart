@@ -228,7 +228,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 350));
 
       final CancelToken requestToken =
-          cubit.emailCubit.emailFormFieldCubit.checkEmailExistenceCancelToken!;
+          cubit.emailCubit.uniqueEmailFormFieldCubit.checkEmailExistenceCancelToken!;
       expect(find.text('Checking email…'), findsOneWidget);
       final ElevatedButton pendingButton = tester.widget<ElevatedButton>(
         find.widgetWithText(ElevatedButton, 'Checking email…'),
@@ -247,7 +247,7 @@ void main() {
       );
       expect(requestToken.isCancelled, isTrue);
       expect(cubit.emailCubit.isClosed, isTrue);
-      expect(cubit.emailCubit.emailFormFieldCubit.isClosed, isTrue);
+      expect(cubit.emailCubit.uniqueEmailFormFieldCubit.isClosed, isTrue);
 
       pendingCheck.complete(const Right(true));
       await tester.pumpAndSettle();

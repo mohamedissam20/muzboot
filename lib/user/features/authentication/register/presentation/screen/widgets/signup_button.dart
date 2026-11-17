@@ -22,8 +22,8 @@ class SignupFieldAndButton extends StatelessWidget {
           startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
               true,
           performTheAnimation: cubit.performTheAnimation,
-          child: EmailFormFieldWithVerificationButton(
-            cubit: cubit.emailFormFieldWithVerificationButtonCubit,
+          child: UniqueEmailFormFieldWithVerificationButton(
+            cubit: cubit.uniqueEmailFormFieldWithVerificationButtonCubit,
             isEmailMustBeExists: false,
             isStartLoadingPage: startLoading,
           ),

@@ -8,7 +8,7 @@ import 'package:shopping/user/core/features/user_data/domain/entities/user_entit
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/authentication/check_email_and_send_verification/domain/repository_abstraction/email_check_and_send_verification_repository_abstraction.dart';
 import 'package:shopping/user/features/authentication/check_email_and_send_verification/domain/use_cases/check_email_existence_use_case.dart';
-import 'package:shopping/user/features/authentication/check_email_and_send_verification/presentation/email_form_field_with_verification_button/controller/email_form_field_with_verification_button_cubit.dart';
+import 'package:shopping/user/features/authentication/check_email_and_send_verification/presentation/unique_email_form_field_with_verification_button/controller/unique_email_form_field_with_verification_button_cubit.dart';
 import 'package:shopping/user/features/authentication/register/domain/entities/login_or_sign_up_result_entity.dart';
 import 'package:shopping/user/features/authentication/register/domain/repository_abstraction/get_user_data_repository_abstraction.dart';
 import 'package:shopping/user/features/authentication/register/domain/repository_abstraction/register_repository_abstraction.dart';
@@ -19,7 +19,7 @@ import 'package:shopping/user/features/authentication/session_management/domain/
 import 'package:shopping/user/features/authentication/session_management/domain/entities/session_logout_result_entity.dart';
 import 'package:shopping/user/features/authentication/session_management/domain/entities/session_status_entity.dart';
 import 'package:shopping/user/features/authentication/register/presentation/controller/register_cubit.dart';
-import 'package:shopping/user/core/text_form_fields/conditional_email_form_field/controller/conditional_email_form_field_cubit.dart';
+import 'package:shopping/user/core/text_form_fields/unique_email_form_field/controller/unique_email_form_field_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/email/cubit/email_form_field_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/password/cubit/password_form_field_cubit.dart';
 
@@ -33,38 +33,38 @@ class RegisterTestFixture {
     repository = FakeRegisterRepository();
     userRepository = FakeGetUserDataRepository();
 
-    final ConditionalEmailFormFieldCubit conditionalEmailFormFieldCubit =
-        ConditionalEmailFormFieldCubit(
+    final UniqueEmailFormFieldCubit uniqueEmailFormFieldCubit =
+        UniqueEmailFormFieldCubit(
           checkEmailExistenceUseCase: CheckEmailExistenceUseCase(
             repoAbstraction: UnusedEmailVerificationRepository(),
           ),
         );
-    final EmailFormFieldWithVerificationButtonCubit emailVerificationCubit =
-        EmailFormFieldWithVerificationButtonCubit(
-          emailFormFieldCubit: conditionalEmailFormFieldCubit,
+    final UniqueEmailFormFieldWithVerificationButtonCubit emailVerificationCubit =
+        UniqueEmailFormFieldWithVerificationButtonCubit(
+          uniqueEmailFormFieldCubit: uniqueEmailFormFieldCubit,
         );
 
     cubit = createCubit(emailVerificationCubit);
 
     stateSubscriptions.add(cubit.stream.listen((ignoredValue) {}));
     stateSubscriptions.add(
-      cubit.emailFormFieldCubit.stream.listen((ignoredValue) {}),
+      cubit.uniqueEmailFormFieldCubit.stream.listen((ignoredValue) {}),
     );
     stateSubscriptions.add(
       cubit.passwordFormFieldCubit.stream.listen((ignoredValue) {}),
     );
     stateSubscriptions.add(
-      cubit.emailFormFieldWithVerificationButtonCubit.stream.listen(
+      cubit.uniqueEmailFormFieldWithVerificationButtonCubit.stream.listen(
         (ignoredValue) {},
       ),
     );
     stateSubscriptions.add(
-      conditionalEmailFormFieldCubit.stream.listen((ignoredValue) {}),
+      uniqueEmailFormFieldCubit.stream.listen((ignoredValue) {}),
     );
   }
 
   RegisterCubit createCubit(
-    EmailFormFieldWithVerificationButtonCubit emailVerificationCubit,
+    UniqueEmailFormFieldWithVerificationButtonCubit emailVerificationCubit,
   ) {
     return RegisterCubit(
       loginUseCase: LoginUseCase(
@@ -72,9 +72,9 @@ class RegisterTestFixture {
         getUserDataRepositoryAbstraction: userRepository,
         sessionManagementRepositoryAbstraction: repository,
       ),
-      emailFormFieldCubit: EmailFormFieldCubit(),
+      uniqueEmailFormFieldCubit: EmailFormFieldCubit(),
       passwordFormFieldCubit: PasswordFormFieldCubit(),
-      emailFormFieldWithVerificationButtonCubit: emailVerificationCubit,
+      uniqueEmailFormFieldWithVerificationButtonCubit: emailVerificationCubit,
     );
   }
 

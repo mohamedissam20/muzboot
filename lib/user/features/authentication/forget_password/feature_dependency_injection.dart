@@ -8,7 +8,7 @@ void registerForgetPasswordFeatureDependencies({
 }) {
   serviceLocator.registerFactory<ForgetPasswordCubit>(
     () => ForgetPasswordCubit(
-      emailCubit: serviceLocator<EmailFormFieldWithVerificationButtonCubit>(),
+      emailCubit: serviceLocator<UniqueEmailFormFieldWithVerificationButtonCubit>(),
     ),
   );
 }

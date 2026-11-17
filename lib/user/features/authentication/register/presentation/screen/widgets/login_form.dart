@@ -41,7 +41,7 @@ class LoginForm extends StatelessWidget {
             itemBuilder(
               animationKey: 'signin-email',
               child: EmailFormField(
-                cubit: cubit.emailFormFieldCubit,
+                cubit: cubit.uniqueEmailFormFieldCubit,
                 isEnabled: !startLoading,
                 labelText: "Email",
               ),

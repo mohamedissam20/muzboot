@@ -46,14 +46,14 @@ void main() {
       expect(fixture.repository.loginCalls, 0);
 
       await pumpLoginForms(tester, fixture);
-      fixture.cubit.emailFormFieldCubit.controller.text = 'not-an-email';
+      fixture.cubit.uniqueEmailFormFieldCubit.controller.text = 'not-an-email';
       fixture.cubit.passwordFormFieldCubit.controller.text = '12345';
 
       await fixture.cubit.login();
 
       expect(fixture.repository.loginCalls, 0);
       expect(fixture.cubit.state.startLoading, isFalse);
-      expect(fixture.cubit.emailFormFieldCubit.shake, isTrue);
+      expect(fixture.cubit.uniqueEmailFormFieldCubit.shake, isTrue);
       expect(fixture.cubit.passwordFormFieldCubit.shake, isTrue);
     });
 
@@ -63,7 +63,7 @@ void main() {
       final RegisterTestFixture fixture = RegisterTestFixture();
       addTearDown(fixture.close);
       await pumpLoginForms(tester, fixture);
-      fixture.cubit.emailFormFieldCubit.controller.text =
+      fixture.cubit.uniqueEmailFormFieldCubit.controller.text =
           '  test@example.test  ';
       fixture.cubit.passwordFormFieldCubit.controller.text = 'secret1';
       fixture.cubit.setRememberMe(true);
@@ -101,7 +101,7 @@ void main() {
       final RegisterTestFixture fixture = RegisterTestFixture();
       addTearDown(fixture.close);
       await pumpLoginForms(tester, fixture);
-      fixture.cubit.emailFormFieldCubit.controller.text = 'test@example.test';
+      fixture.cubit.uniqueEmailFormFieldCubit.controller.text = 'test@example.test';
       fixture.cubit.passwordFormFieldCubit.controller.text = 'secret1';
 
       await fixture.cubit.login();
@@ -116,7 +116,7 @@ void main() {
       final RegisterTestFixture fixture = RegisterTestFixture();
       addTearDown(fixture.close);
       await pumpLoginForms(tester, fixture);
-      fixture.cubit.emailFormFieldCubit.controller.text = 'test@example.test';
+      fixture.cubit.uniqueEmailFormFieldCubit.controller.text = 'test@example.test';
       fixture.cubit.passwordFormFieldCubit.controller.text = 'secret1';
       fixture.repository.loginCall = () async => Left(
         InvalidCredentialFailure(
@@ -140,7 +140,7 @@ void main() {
       final RegisterTestFixture fixture = RegisterTestFixture();
       addTearDown(fixture.close);
       await pumpLoginForms(tester, fixture);
-      fixture.cubit.emailFormFieldCubit.controller.text = 'test@example.test';
+      fixture.cubit.uniqueEmailFormFieldCubit.controller.text = 'test@example.test';
       fixture.cubit.passwordFormFieldCubit.controller.text = 'secret1';
       fixture.userRepository.getUserDataCall = () async => Left(
         ServerFailure(
@@ -164,7 +164,7 @@ void main() {
         final RegisterTestFixture fixture = RegisterTestFixture();
         addTearDown(fixture.close);
         await pumpLoginForms(tester, fixture);
-        fixture.cubit.emailFormFieldCubit.controller.text = 'test@example.test';
+        fixture.cubit.uniqueEmailFormFieldCubit.controller.text = 'test@example.test';
         fixture.cubit.passwordFormFieldCubit.controller.text = 'secret1';
         fixture.userRepository.getUserDataCall = () async => Left(
           NotFoundFailure(
@@ -187,7 +187,7 @@ void main() {
       final RegisterTestFixture fixture = RegisterTestFixture();
       addTearDown(fixture.close);
       await pumpLoginForms(tester, fixture);
-      fixture.cubit.emailFormFieldCubit.controller.text = 'test@example.test';
+      fixture.cubit.uniqueEmailFormFieldCubit.controller.text = 'test@example.test';
       fixture.cubit.passwordFormFieldCubit.controller.text = 'secret1';
       fixture.userRepository.getUserDataCall = () async => Left(
         ServerFailure(
@@ -208,7 +208,7 @@ void main() {
       final RegisterTestFixture fixture = RegisterTestFixture();
       addTearDown(fixture.close);
       await pumpLoginForms(tester, fixture);
-      fixture.cubit.emailFormFieldCubit.controller.text = 'test@example.test';
+      fixture.cubit.uniqueEmailFormFieldCubit.controller.text = 'test@example.test';
       fixture.cubit.passwordFormFieldCubit.controller.text = 'secret1';
       fixture.userRepository.getUserDataCall = () async => Left(
         ServerFailure(
@@ -231,7 +231,7 @@ void main() {
       final RegisterTestFixture fixture = RegisterTestFixture();
       addTearDown(fixture.close);
       await pumpLoginForms(tester, fixture);
-      fixture.cubit.emailFormFieldCubit.controller.text = 'test@example.test';
+      fixture.cubit.uniqueEmailFormFieldCubit.controller.text = 'test@example.test';
       fixture.cubit.passwordFormFieldCubit.controller.text = 'secret1';
       final Completer<Either<Failure, LoginOrSignUpResultEntity>> completer =
           Completer<Either<Failure, LoginOrSignUpResultEntity>>();
@@ -262,7 +262,7 @@ void main() {
     ) async {
       final RegisterTestFixture fixture = RegisterTestFixture();
       await pumpLoginForms(tester, fixture);
-      fixture.cubit.emailFormFieldCubit.controller.text = 'test@example.test';
+      fixture.cubit.uniqueEmailFormFieldCubit.controller.text = 'test@example.test';
       fixture.cubit.passwordFormFieldCubit.controller.text = 'secret1';
       final Completer<Either<Failure, LoginOrSignUpResultEntity>> completer =
           Completer<Either<Failure, LoginOrSignUpResultEntity>>();
@@ -300,7 +300,7 @@ void main() {
       (tester) async {
         final RegisterTestFixture fixture = RegisterTestFixture();
         await pumpLoginForms(tester, fixture);
-        fixture.cubit.emailFormFieldCubit.controller.text = 'test@example.test';
+        fixture.cubit.uniqueEmailFormFieldCubit.controller.text = 'test@example.test';
         fixture.cubit.passwordFormFieldCubit.controller.text = 'secret1';
         final Completer<Either<Failure, UserDataEntity>> completer =
             Completer<Either<Failure, UserDataEntity>>();
@@ -343,7 +343,7 @@ void main() {
       final RegisterTestFixture fixture = RegisterTestFixture();
       addTearDown(fixture.close);
       await pumpLoginForms(tester, fixture);
-      fixture.cubit.emailFormFieldCubit.controller.text = 'test@example.test';
+      fixture.cubit.uniqueEmailFormFieldCubit.controller.text = 'test@example.test';
       fixture.cubit.passwordFormFieldCubit.controller.text = 'secret1';
       fixture.cubit.setRememberMe(true);
       fixture.repository.persistCall =
@@ -363,7 +363,7 @@ void main() {
       final RegisterTestFixture fixture = RegisterTestFixture();
       addTearDown(fixture.close);
       await pumpLoginForms(tester, fixture);
-      fixture.cubit.emailFormFieldCubit.controller.text = 'test@example.test';
+      fixture.cubit.uniqueEmailFormFieldCubit.controller.text = 'test@example.test';
       fixture.cubit.passwordFormFieldCubit.controller.text = 'secret1';
 
       int attemptCount = 0;
@@ -409,7 +409,7 @@ void main() {
     ) async {
       final RegisterTestFixture fixture = RegisterTestFixture();
       await pumpLoginForms(tester, fixture);
-      fixture.cubit.emailFormFieldCubit.controller.text = 'test@example.test';
+      fixture.cubit.uniqueEmailFormFieldCubit.controller.text = 'test@example.test';
       fixture.cubit.passwordFormFieldCubit.controller.text = 'secret1';
       final Completer<Either<Failure, UserDataEntity>> userDataCompleter =
           Completer<Either<Failure, UserDataEntity>>();
@@ -462,9 +462,9 @@ Future<void> pumpLoginForms(
           body: Column(
             children: [
               Form(
-                key: fixture.cubit.emailFormFieldCubit.formKey,
+                key: fixture.cubit.uniqueEmailFormFieldCubit.formKey,
                 child: TextFormField(
-                  controller: fixture.cubit.emailFormFieldCubit.controller,
+                  controller: fixture.cubit.uniqueEmailFormFieldCubit.controller,
                   validator: (value) =>
                       value == 'test@example.test' ||
                           value == '  test@example.test  '

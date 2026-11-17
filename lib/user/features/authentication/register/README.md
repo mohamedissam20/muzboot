@@ -7,7 +7,7 @@ Call `registerRegisterFeatureDependencies(serviceLocator: getIt)` after the app 
 - `DioHelper`
 - `GetUserDataRepositoryAbstraction` from Core
 - `SessionManagementRepositoryAbstraction` from `authentication/session_management`
-- `EmailFormFieldCubit`, `PasswordFormFieldCubit`, and `EmailFormFieldWithVerificationButtonCubit`
+- `EmailFormFieldCubit`, `PasswordFormFieldCubit`, and `UniqueEmailFormFieldWithVerificationButtonCubit`
 
 Register those form Cubits as factories. Each `RegisterCubit` receives and closes its own instances, so a shared singleton must not be passed to it.
 

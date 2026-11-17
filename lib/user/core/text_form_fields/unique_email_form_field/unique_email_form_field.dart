@@ -6,11 +6,11 @@ import 'package:shopping/user/core/text_form_fields/shared_field_components.dart
 import 'package:shopping/user/core/utils/color_manager.dart';
 import 'package:shopping/user/core/utils/email_text_input_formatter.dart';
 
-import 'controller/conditional_email_form_field_cubit.dart';
-import 'controller/conditional_email_form_field_states.dart';
+import 'controller/unique_email_form_field_cubit.dart';
+import 'controller/unique_email_form_field_states.dart';
 
-class ConditionalEmailFormField extends StatelessWidget {
-  final ConditionalEmailFormFieldCubit cubit;
+class UniqueEmailFormField extends StatelessWidget {
+  final UniqueEmailFormFieldCubit cubit;
   final bool isEnabled;
   final String? hintText;
   final String? labelText;
@@ -19,7 +19,7 @@ class ConditionalEmailFormField extends StatelessWidget {
   // true  => require existing email (forget password flow)
   final bool isEmailMustBeExists;
 
-  const ConditionalEmailFormField({
+  const UniqueEmailFormField({
     super.key,
     required this.cubit,
     required this.isEnabled,
@@ -34,11 +34,11 @@ class ConditionalEmailFormField extends StatelessWidget {
       value: cubit,
       child:
           BlocSelector<
-            ConditionalEmailFormFieldCubit,
-            ConditionalEmailFormFieldStates,
+            UniqueEmailFormFieldCubit,
+            UniqueEmailFormFieldStates,
             bool
           >(
-            selector: (ConditionalEmailFormFieldStates state) =>
+            selector: (UniqueEmailFormFieldStates state) =>
                 state.isValidField,
             builder: (BuildContext emailFormBuilderContext, bool isValidField) {
               return ShakeWidget(

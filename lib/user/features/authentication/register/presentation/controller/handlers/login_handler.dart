@@ -27,7 +27,7 @@ class LoginHandler {
     final Either<Failure, UserDataEntity> result;
     try {
       result = await loginUseCase.call(
-        email: cubit.emailFormFieldCubit.controller.text.trim(),
+        email: cubit.uniqueEmailFormFieldCubit.controller.text.trim(),
         password: cubit.passwordFormFieldCubit.controller.text,
         rememberMe: cubit.state.rememberMe,
         cancelToken: loginCancelToken!,
@@ -61,14 +61,14 @@ class LoginHandler {
 
   bool validateLoginForms() {
     final FormState? emailFormState =
-        cubit.emailFormFieldCubit.formKey.currentState;
+        cubit.uniqueEmailFormFieldCubit.formKey.currentState;
     final FormState? passwordFormState =
         cubit.passwordFormFieldCubit.formKey.currentState;
     if (emailFormState == null || passwordFormState == null) return false;
 
     bool areAllFieldsValid = true;
     if (!emailFormState.validate()) {
-      cubit.emailFormFieldCubit.onSubmitInvalidForm();
+      cubit.uniqueEmailFormFieldCubit.onSubmitInvalidForm();
       areAllFieldsValid = false;
     }
     if (!passwordFormState.validate()) {

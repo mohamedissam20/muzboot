@@ -5,12 +5,12 @@ import 'package:flutter/material.dart';
 
 import '../../../../components/toast.dart';
 import '../../../../failures/failure.dart';
-import '../conditional_email_form_field_cubit.dart';
+import '../unique_email_form_field_cubit.dart';
 
-class ConditionalEmailFormFieldHandler {
-  final ConditionalEmailFormFieldCubit cubit;
+class UniqueEmailFormFieldHandler {
+  final UniqueEmailFormFieldCubit cubit;
 
-  ConditionalEmailFormFieldHandler(this.cubit);
+  UniqueEmailFormFieldHandler(this.cubit);
 
   void onFieldChange() {
     if (cubit.isClosed) return;

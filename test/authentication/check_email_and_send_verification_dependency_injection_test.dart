@@ -3,7 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/text_form_fields/conditional_email_form_field/controller/conditional_email_form_field_cubit.dart';
+import 'package:shopping/user/core/text_form_fields/unique_email_form_field/controller/unique_email_form_field_cubit.dart';
 import 'package:shopping/user/features/authentication/check_email_and_send_verification/data/data.dart';
 import 'package:shopping/user/features/authentication/check_email_and_send_verification/domain/domain.dart';
 import 'package:shopping/user/features/authentication/check_email_and_send_verification/feature_dependency_injection.dart';
@@ -19,8 +19,8 @@ void main() {
         serviceLocator: serviceLocator,
         repositoryAbstraction: repository,
       );
-      serviceLocator.registerFactory<ConditionalEmailFormFieldCubit>(
-        () => ConditionalEmailFormFieldCubit(
+      serviceLocator.registerFactory<UniqueEmailFormFieldCubit>(
+        () => UniqueEmailFormFieldCubit(
           checkEmailExistenceUseCase:
               serviceLocator<CheckEmailExistenceUseCase>(),
         ),
@@ -43,19 +43,19 @@ void main() {
       expect(serviceLocator.isRegistered<CheckMailCubit>(), isTrue);
       expect(
         serviceLocator
-            .isRegistered<EmailFormFieldWithVerificationButtonCubit>(),
+            .isRegistered<UniqueEmailFormFieldWithVerificationButtonCubit>(),
         isTrue,
       );
 
       final checkMailCubit = serviceLocator<CheckMailCubit>();
       final emailButtonCubit =
-          serviceLocator<EmailFormFieldWithVerificationButtonCubit>();
+          serviceLocator<UniqueEmailFormFieldWithVerificationButtonCubit>();
       addTearDown(checkMailCubit.close);
       addTearDown(emailButtonCubit.close);
 
       expect(
-        emailButtonCubit.emailFormFieldCubit,
-        isA<ConditionalEmailFormFieldCubit>(),
+        emailButtonCubit.uniqueEmailFormFieldCubit,
+        isA<UniqueEmailFormFieldCubit>(),
       );
       expect(
         serviceLocator<CheckEmailExistenceUseCase>().repoAbstraction,

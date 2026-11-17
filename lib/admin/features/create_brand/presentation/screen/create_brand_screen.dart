@@ -23,7 +23,7 @@ import '../../../../../user/core/components/loading_dialog.dart';
 import '../../../../../user/core/utils/color_manager.dart';
 import '../../../../../user/core/text_form_fields/shared_field_components.dart';
 import '../../../../../user/core/utils/pick_image.dart';
-import '../../../../../user/core/text_form_fields/conditional_email_form_field/conditional_email_form_field.dart';
+import '../../../../../user/core/text_form_fields/unique_email_form_field/unique_email_form_field.dart';
 // import '../../../../../user/core/features/google_maps/domain/entities/chosen_location_latlng_adn_text_entity.dart';
 import '../../../../../user/core/text_form_fields/phone_form_field/phone_form_field.dart';
 import '../../../set_delivery_zones/controller/set_delivery_zones_states.dart';
@@ -338,7 +338,7 @@ class CreateBrandScreen extends StatelessWidget {
                               ),
                               SizedBox(height: 16.h),
                               const CustomFieldLabel(label: "BRAND EMAIL"),
-                              ConditionalEmailFormField(
+                              UniqueEmailFormField(
                                 cubit: cubit.brandEmailCubit,
                                 hintText: "contact@brand.com",
                                 isEnabled: !submitting,

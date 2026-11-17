@@ -6,17 +6,17 @@ import 'package:shopping/user/core/components/route_return_listener.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
 import 'package:shopping/user/core/router/routes.dart';
 
-import '../../../../../../core/text_form_fields/conditional_email_form_field/conditional_email_form_field.dart';
+import '../../../../../../core/text_form_fields/unique_email_form_field/unique_email_form_field.dart';
 import '../../check_email/screen/check_mail_screen.dart';
-import '../controller/email_form_field_with_verification_button_cubit.dart';
-import '../controller/email_form_field_with_verification_button_states.dart';
+import '../controller/unique_email_form_field_with_verification_button_cubit.dart';
+import '../controller/unique_email_form_field_with_verification_button_states.dart';
 
-class EmailFormFieldWithVerificationButton extends StatelessWidget {
-  final EmailFormFieldWithVerificationButtonCubit cubit;
+class UniqueEmailFormFieldWithVerificationButton extends StatelessWidget {
+  final UniqueEmailFormFieldWithVerificationButtonCubit cubit;
   final bool isEmailMustBeExists;
   final bool isStartLoadingPage;
 
-  const EmailFormFieldWithVerificationButton({super.key, required this.cubit, required this.isEmailMustBeExists, required this.isStartLoadingPage});
+  const UniqueEmailFormFieldWithVerificationButton({super.key, required this.cubit, required this.isEmailMustBeExists, required this.isStartLoadingPage});
 
   @override
   Widget build(BuildContext navigatorContext) {
@@ -24,17 +24,17 @@ class EmailFormFieldWithVerificationButton extends StatelessWidget {
       onRouteReturn: cubit.controlButtonState,
       child: BlocProvider.value(
         value: cubit,
-        child: BlocListener<EmailFormFieldWithVerificationButtonCubit, EmailFormFieldWithVerificationButtonStates>(
-          listener: (BuildContext listenerContext, EmailFormFieldWithVerificationButtonStates state) async {
+        child: BlocListener<UniqueEmailFormFieldWithVerificationButtonCubit, UniqueEmailFormFieldWithVerificationButtonStates>(
+          listener: (BuildContext listenerContext, UniqueEmailFormFieldWithVerificationButtonStates state) async {
             if (state is VerifyEmailState) {
               navigatorContext.push(
                 Routes.checkMailScreen,
-                extra: EmailParametersModel(email: cubit.emailFormFieldCubit.controller.text.trim(), isComingFromForgetPasswordScreen: isEmailMustBeExists),
+                extra: EmailParametersModel(email: cubit.uniqueEmailFormFieldCubit.controller.text.trim(), isComingFromForgetPasswordScreen: isEmailMustBeExists),
               );
             }
           },
-          child: BlocSelector<EmailFormFieldWithVerificationButtonCubit, EmailFormFieldWithVerificationButtonStates, ({bool disableEmailVerificationButton, EmailVerificationStatus emailVerificationStatus})>(
-            selector: (EmailFormFieldWithVerificationButtonStates state) {
+          child: BlocSelector<UniqueEmailFormFieldWithVerificationButtonCubit, UniqueEmailFormFieldWithVerificationButtonStates, ({bool disableEmailVerificationButton, EmailVerificationStatus emailVerificationStatus})>(
+            selector: (UniqueEmailFormFieldWithVerificationButtonStates state) {
               return (disableEmailVerificationButton: state.disableEmailVerificationButton, emailVerificationStatus: state.emailVerificationStatus);
             },
             builder: (BuildContext context, ({bool disableEmailVerificationButton, EmailVerificationStatus emailVerificationStatus}) state) {
@@ -50,9 +50,9 @@ class EmailFormFieldWithVerificationButton extends StatelessWidget {
               } else if (state.disableEmailVerificationButton) {
                 buttonAction = () {
                   if (isEmailMustBeExists) {
-                    navigatorContext.push(Routes.resetPasswordScreen, extra: cubit.emailFormFieldCubit.controller.text.trim());
+                    navigatorContext.push(Routes.resetPasswordScreen, extra: cubit.uniqueEmailFormFieldCubit.controller.text.trim());
                   } else {
-                    navigatorContext.push(Routes.createAccountScreen, extra: cubit.emailFormFieldCubit.controller.text.trim());
+                    navigatorContext.push(Routes.createAccountScreen, extra: cubit.uniqueEmailFormFieldCubit.controller.text.trim());
                   }
                 };
               } else {
@@ -68,7 +68,7 @@ class EmailFormFieldWithVerificationButton extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Column(
-                          children: [ConditionalEmailFormField(cubit: cubit.emailFormFieldCubit, isEnabled: isEmailFieldEnabled, isEmailMustBeExists: isEmailMustBeExists)],
+                          children: [UniqueEmailFormField(cubit: cubit.uniqueEmailFormFieldCubit, isEnabled: isEmailFieldEnabled, isEmailMustBeExists: isEmailMustBeExists)],
                         ),
                       ),
                     ],

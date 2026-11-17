@@ -7,8 +7,8 @@ import 'forget_password_states.dart';
 import 'handlers/forget_password_handler.dart';
 
 class ForgetPasswordCubit extends Cubit<ForgetPasswordStates> {
-  final EmailFormFieldWithVerificationButtonCubit emailCubit;
-  late final StreamSubscription<EmailFormFieldWithVerificationButtonStates>
+  final UniqueEmailFormFieldWithVerificationButtonCubit emailCubit;
+  late final StreamSubscription<UniqueEmailFormFieldWithVerificationButtonStates>
   emailStateSubscription;
   late final ForgetPasswordHandler forgetPasswordHandler;
 

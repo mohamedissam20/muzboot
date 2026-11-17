@@ -2,27 +2,27 @@ import 'package:equatable/equatable.dart';
 
 enum EmailVerificationStatus { verified, notVerified, verifying }
 
-class EmailFormFieldWithVerificationButtonStates extends Equatable {
+class UniqueEmailFormFieldWithVerificationButtonStates extends Equatable {
   final EmailVerificationStatus emailVerificationStatus;
   final bool disableEmailVerificationButton;
 
-  const EmailFormFieldWithVerificationButtonStates({
+  const UniqueEmailFormFieldWithVerificationButtonStates({
     required this.emailVerificationStatus,
     required this.disableEmailVerificationButton,
   });
 
-  factory EmailFormFieldWithVerificationButtonStates.initial() {
-    return EmailFormFieldWithVerificationButtonStates(
+  factory UniqueEmailFormFieldWithVerificationButtonStates.initial() {
+    return UniqueEmailFormFieldWithVerificationButtonStates(
       emailVerificationStatus: EmailVerificationStatus.notVerified,
       disableEmailVerificationButton: true,
     );
   }
 
-  EmailFormFieldWithVerificationButtonStates copyWith({
+  UniqueEmailFormFieldWithVerificationButtonStates copyWith({
     EmailVerificationStatus? emailVerificationStatus,
     bool? disableEmailVerificationButton,
   }) {
-    return EmailFormFieldWithVerificationButtonStates(
+    return UniqueEmailFormFieldWithVerificationButtonStates(
       emailVerificationStatus:
           emailVerificationStatus ?? this.emailVerificationStatus,
       disableEmailVerificationButton:
@@ -37,9 +37,9 @@ class EmailFormFieldWithVerificationButtonStates extends Equatable {
   ];
 }
 
-class VerifyEmailState extends EmailFormFieldWithVerificationButtonStates {
+class VerifyEmailState extends UniqueEmailFormFieldWithVerificationButtonStates {
   VerifyEmailState({
-    required EmailFormFieldWithVerificationButtonStates previousState,
+    required UniqueEmailFormFieldWithVerificationButtonStates previousState,
   }) : super(
          emailVerificationStatus: previousState.emailVerificationStatus,
          disableEmailVerificationButton:
