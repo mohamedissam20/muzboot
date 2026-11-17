@@ -3,10 +3,10 @@ import 'dart:ui';
 import '../../route_paths.dart';
 import '../live_animation_navigation_flags.dart';
 
-class HandleTheCaseWhenTheUserIsGuestAndPressJoinUsButton {
+class HandleTheCaseWhichIsResponsibleForFixingBackgroundWhenTheUserIsGuestAndPressJoinUsButton {
   static const Set<String> authScreensWhichCanMoveFromItToRegisterScreen = {RoutePaths.onBoardingScreen, RoutePaths.splashScreen, RoutePaths.checkMailScreen, RoutePaths.checkPhoneScreen, RoutePaths.createAccountScreen, RoutePaths.forgetPasswordScreen, RoutePaths.resetPasswordScreen, RoutePaths.rememberMeScreen};
 
-  const HandleTheCaseWhenTheUserIsGuestAndPressJoinUsButton();
+  const HandleTheCaseWhichIsResponsibleForFixingBackgroundWhenTheUserIsGuestAndPressJoinUsButton();
 
   void apply({required String? comingFrom, required String? goingTo, required void Function(Offset) slideOutEndOffset}) {
     if (freezeRegisterBackgroundScreenWhileJoinUs(comingFrom: comingFrom, goingTo: goingTo)) {

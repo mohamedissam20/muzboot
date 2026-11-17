@@ -17,46 +17,35 @@ class LiveAnimationNavigationFlagsManager {
   static final LiveAnimationNavigationFlags isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations = LiveAnimationNavigationFlags();
   static final LiveAnimationNavigationFlags isTapingOnJoinUsToStartRegisterSlideUpAnimation = LiveAnimationNavigationFlags();
 
-  static Animation<double>? animationWithResetListener;
-  static AnimationStatusListener? animationStatusListener;
+  static bool _ifTrueThenAnimationStartsAndIfFalseThenAnimationEnded = false;
 
-  static bool shouldResetLiveAnimationNavigationFlags() {
+  static bool _shouldResetLiveAnimationNavigationFlags() {
     return isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation.value || isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations.value || isTapingOnJoinUsToStartRegisterSlideUpAnimation.value;
   }
 
-  static void resetLiveAnimationNavigationFlags() {
+  static void _resetLiveAnimationNavigationFlags() {
     isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation.resetFlag();
     isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations.resetFlag();
     isTapingOnJoinUsToStartRegisterSlideUpAnimation.resetFlag();
   }
 
   static void resetLiveAnimationNavigationFlagsAfterAnimation(Animation<double> animation) {
-    if (!shouldResetLiveAnimationNavigationFlags() || animation.status == AnimationStatus.completed || identical(animationWithResetListener, animation)) {
+    final bool isAnyOfLiveAnimationNavigationFlagsTrueAndNeedToBeReset = _shouldResetLiveAnimationNavigationFlags();
+
+    if (!isAnyOfLiveAnimationNavigationFlagsTrueAndNeedToBeReset || _ifTrueThenAnimationStartsAndIfFalseThenAnimationEnded) {
       return;
     }
 
-    final Animation<double>? previousAnimation = animationWithResetListener;
-    final AnimationStatusListener? previousListener = animationStatusListener;
-    if (previousAnimation != null && previousListener != null) {
-      previousAnimation.removeStatusListener(previousListener);
-    }
+    _ifTrueThenAnimationStartsAndIfFalseThenAnimationEnded = true;
 
     void listener(AnimationStatus status) {
-      final bool hasAnimationEnded = status == AnimationStatus.completed || status == AnimationStatus.dismissed;
-      if (!hasAnimationEnded) {
-        return;
-      }
-
-      animation.removeStatusListener(listener);
-      if (identical(animationWithResetListener, animation)) {
-        animationWithResetListener = null;
-        animationStatusListener = null;
-        resetLiveAnimationNavigationFlags();
+      if (status == AnimationStatus.completed) {
+        _resetLiveAnimationNavigationFlags();
+        _ifTrueThenAnimationStartsAndIfFalseThenAnimationEnded = false;
+        animation.removeStatusListener(listener);
       }
     }
 
-    animationWithResetListener = animation;
-    animationStatusListener = listener;
     animation.addStatusListener(listener);
   }
 }

@@ -4,16 +4,40 @@ import 'package:go_router/go_router.dart';
 import '../app_navigator_observer.dart';
 import '../route_paths.dart';
 import 'animation_cases/all_animation_cases.dart';
+import 'circular_reveal_clipper.dart';
 import 'live_animation_navigation_flags.dart';
 
 export 'circular_reveal_clipper.dart';
 
+class SlideInAndSlideOutOffsets {
+  final Offset slideInBeginOffset;
+  final Offset slideOutEndOffset;
+
+  SlideInAndSlideOutOffsets({required this.slideInBeginOffset, required this.slideOutEndOffset});
+}
+
 class RouteAnimationManager {
   static const Duration transitionDuration = Duration(milliseconds: 300);
+  static const AllAnimationCases animationCases = AllAnimationCases();
+
+  static SlideInAndSlideOutOffsets _resolveAnimations({required String? goingTo, required String? comingFrom, required AllAnimationCases allAnimationCases}) {
+    Offset? slideInBeginOffset;
+    Offset? slideOutEndOffset;
+    allAnimationCases.apply(
+      goingTo: goingTo,
+      comingFrom: comingFrom,
+      slideInBeginOffset: (Offset offset) {
+        slideInBeginOffset = offset;
+      },
+      slideOutEndOffset: (Offset offset) {
+        slideOutEndOffset = offset;
+      },
+    );
+
+    return SlideInAndSlideOutOffsets(slideInBeginOffset: slideInBeginOffset ?? const Offset(1, 0), slideOutEndOffset: slideOutEndOffset ?? const Offset(-1, 0));
+  }
 
   static CustomTransitionPage buildTransitionPage({required GoRouterState state, required Widget child}) {
-    final AllAnimationCases allAnimationCases = AllAnimationCases();
-
     return CustomTransitionPage(
       name: state.name ?? state.matchedLocation,
       key: state.pageKey,
@@ -21,9 +45,6 @@ class RouteAnimationManager {
       transitionDuration: transitionDuration,
       child: child,
       transitionsBuilder: (BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) {
-        Offset? slideInBeginOffset;
-        Offset? slideOutEndOffset;
-
         final String? goingTo = navTracker.toPath;
         final String? comingFrom = navTracker.fromPath;
         final bool isCurrentRoute = ModalRoute.of(context)?.isCurrent ?? false;
@@ -32,22 +53,28 @@ class RouteAnimationManager {
           LiveAnimationNavigationFlagsManager.resetLiveAnimationNavigationFlagsAfterAnimation(animation);
         }
 
-        if (comingFrom != RoutePaths.splashScreen) {
-          allAnimationCases.apply(
-            goingTo: goingTo,
-            comingFrom: comingFrom,
-            slideInBeginOffset: (Offset offset) {
-              slideInBeginOffset ??= offset;
-            },
-            slideOutEndOffset: (Offset offset) {
-              slideOutEndOffset = offset;
+        // this is fixed animation and is responsible for circle up slide screen
+        if (comingFrom == RoutePaths.splashScreen) {
+          return AnimatedBuilder(
+            animation: animation,
+            child: child,
+            builder: (context, child) {
+              return ClipPath(
+                clipper: CircularRevealClipper(revealPercent: animation.value),
+                child: child,
+              );
             },
           );
         }
 
-        final Animation<Offset> slideOut = Tween<Offset>(begin: Offset.zero, end: slideOutEndOffset ?? const Offset(-1, 0)).chain(CurveTween(curve: Curves.easeInOut)).animate(secondaryAnimation);
+        final SlideInAndSlideOutOffsets slideOffsets = RouteAnimationManager._resolveAnimations(
+          goingTo: goingTo,
+          comingFrom: comingFrom,
+          allAnimationCases: animationCases,
+        );
 
-        final Animation<Offset> slideIn = Tween<Offset>(begin: slideInBeginOffset ?? const Offset(1, 0), end: Offset.zero).chain(CurveTween(curve: Curves.easeInOut)).animate(animation);
+        final Animation<Offset> slideOut = Tween<Offset>(begin: Offset.zero, end: slideOffsets.slideOutEndOffset).chain(CurveTween(curve: Curves.easeInOut)).animate(secondaryAnimation);
+        final Animation<Offset> slideIn = Tween<Offset>(begin: slideOffsets.slideInBeginOffset, end: Offset.zero).chain(CurveTween(curve: Curves.easeInOut)).animate(animation);
 
         return SlideTransition(
           position: slideIn,
