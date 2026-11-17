@@ -8,18 +8,6 @@ import 'handlers/conditional_email_form_field_handler.dart';
 
 enum EmailExistenceCheckResult { exists, doesNotExist, invalid, failed }
 
-bool shouldNavigateToEmailVerification({
-  required EmailExistenceCheckResult checkResult,
-  required bool isEmailShouldBeExists,
-}) {
-  return switch (checkResult) {
-    EmailExistenceCheckResult.exists => isEmailShouldBeExists,
-    EmailExistenceCheckResult.doesNotExist => !isEmailShouldBeExists,
-    EmailExistenceCheckResult.invalid ||
-    EmailExistenceCheckResult.failed => false,
-  };
-}
-
 class ConditionalEmailFormFieldCubit
     extends Cubit<ConditionalEmailFormFieldStates> {
   final CheckEmailExistenceUseCase checkEmailExistenceUseCase;

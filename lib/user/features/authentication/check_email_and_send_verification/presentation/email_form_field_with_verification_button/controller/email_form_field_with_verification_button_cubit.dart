@@ -10,12 +10,11 @@ class EmailFormFieldWithVerificationButtonCubit extends Cubit<EmailFormFieldWith
 
   EmailFormFieldWithVerificationButtonCubit({required this.emailFormFieldCubit}) : super(EmailFormFieldWithVerificationButtonStates.initial()) {
     emailFormFieldWithVerificationButtonHandler = EmailFormFieldWithVerificationButtonHandler(this);
-    emailFormFieldWithVerificationButtonHandler.subscribe();
   }
 
   Future<void> verifyEmail({required bool isEmailShouldBeExists}) => emailFormFieldWithVerificationButtonHandler.verifyEmail(isEmailShouldBeExists: isEmailShouldBeExists);
 
-  void controlButtonState() => emailFormFieldWithVerificationButtonHandler.controlButtonState();
+  void controlButtonState() => emailFormFieldWithVerificationButtonHandler.emailListener();
 
   void updateEmailVerificationState({required EmailVerificationStatus emailVerificationStatus, bool? disableEmailVerificationButton}) {
     emit(state.copyWith(emailVerificationStatus: emailVerificationStatus, disableEmailVerificationButton: disableEmailVerificationButton));

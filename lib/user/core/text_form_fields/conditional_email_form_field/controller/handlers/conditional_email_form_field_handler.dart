@@ -34,7 +34,6 @@ class ConditionalEmailFormFieldHandler {
   void onSubmitInvalidForm() {
     if (cubit.isClosed) return;
     if (cubit.isFirstTime) cubit.isFirstTime = false;
-
     cubit.shake = true;
     cubit.emit(cubit.state.copyWith(isValidField: false));
     WidgetsBinding.instance.addPostFrameCallback((_) {

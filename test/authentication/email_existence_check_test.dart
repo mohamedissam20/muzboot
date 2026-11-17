@@ -8,14 +8,14 @@ void main() {
       EmailExistenceCheckResult.invalid,
     ]) {
       expect(
-        shouldNavigateToEmailVerification(
+        isSuccessState(
           checkResult: result,
           isEmailShouldBeExists: false,
         ),
         isFalse,
       );
       expect(
-        shouldNavigateToEmailVerification(
+        isSuccessState(
           checkResult: result,
           isEmailShouldBeExists: true,
         ),
@@ -26,14 +26,14 @@ void main() {
 
   test('a signup continues only when the email is confirmed unused', () {
     expect(
-      shouldNavigateToEmailVerification(
+      isSuccessState(
         checkResult: EmailExistenceCheckResult.doesNotExist,
         isEmailShouldBeExists: false,
       ),
       isTrue,
     );
     expect(
-      shouldNavigateToEmailVerification(
+      isSuccessState(
         checkResult: EmailExistenceCheckResult.exists,
         isEmailShouldBeExists: false,
       ),
@@ -43,14 +43,14 @@ void main() {
 
   test('password reset continues only when the email exists', () {
     expect(
-      shouldNavigateToEmailVerification(
+      isSuccessState(
         checkResult: EmailExistenceCheckResult.exists,
         isEmailShouldBeExists: true,
       ),
       isTrue,
     );
     expect(
-      shouldNavigateToEmailVerification(
+      isSuccessState(
         checkResult: EmailExistenceCheckResult.doesNotExist,
         isEmailShouldBeExists: true,
       ),
