@@ -173,7 +173,7 @@ class Routes {
           name: registerScreen,
           pageBuilder: (context, state) {
             final bool? guestMode = state.extra as bool?;
-            if(guestMode == true) LiveAnimationNavigationFlagsManager.isTapingOnJoinUsToStartRegisterSlideUpAnimation.prepareForStartingAnimation();
+            if (guestMode == true) LiveAnimationNavigationFlagsManager.isTapingOnJoinUsToStartRegisterSlideUpAnimation.prepareForStartingAnimation();
             return RouteAnimationManager.buildTransitionPage(
               state: state,
               child: BlocProvider(
