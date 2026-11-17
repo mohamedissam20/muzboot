@@ -1,26 +1,55 @@
 import 'dart:ui';
 
-import 'package:shopping/user/core/router/routes.dart';
+import '../../routes.dart';
+import '../live_animation_navigation_flags.dart';
 
-import 'all_animation_cases.dart';
-import 'live_animation_navigation_flags.dart';
+class HandleTheCaseWhenTheUserIsGuestAndPressJoinUsButton {
+  static const Set<String> authScreensWhichCanMoveFromItToRegisterScreen = {
+    Routes.onBoardingScreen,
+    Routes.splashScreen,
+    Routes.checkMailScreen,
+    Routes.checkPhoneScreen,
+    Routes.createAccountScreen,
+    Routes.forgetPasswordScreen,
+    Routes.resetPasswordScreen,
+    Routes.rememberMeScreen,
+  };
 
-class HandleTheCaseWhenTheUserIsGuestAndPressJoinUsButton extends AllAnimationCases {
-  HandleTheCaseWhenTheUserIsGuestAndPressJoinUsButton({required super.goingTo, required super.comingFrom, required super.slideInBeginOffset, required super.slideOutEndOffset}) {
-    final bool freezeRegisterBackgroundScreenWhileJoinUss = freezeRegisterBackgroundScreenWhileJoinUs(comingFrom: comingFrom, goingTo: goingTo);
-
-    if (freezeRegisterBackgroundScreenWhileJoinUss) {
+  HandleTheCaseWhenTheUserIsGuestAndPressJoinUsButton({
+    required String? comingFrom,
+    required String? goingTo,
+    required void Function(Offset?) slideOutEndOffset,
+  }) {
+    if (freezeRegisterBackgroundScreenWhileJoinUs(
+      comingFrom: comingFrom,
+      goingTo: goingTo,
+    )) {
       slideOutEndOffset(Offset.zero);
     }
   }
 
-  final Set<String> _authScreensWhichCanMoveFromItToRegisterScreen = {Routes.onBoardingScreen, Routes.splashScreen, Routes.checkMailScreen, Routes.checkPhoneScreen, Routes.createAccountScreen, Routes.forgetPasswordScreen, Routes.resetPasswordScreen, Routes.rememberMeScreen};
+  bool freezeRegisterBackgroundScreenWhileJoinUs({
+    required String? comingFrom,
+    required String? goingTo,
+  }) {
+    final bool isGoingToGuestMode = LiveAnimationNavigationFlagsManager
+        .isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations
+        .value;
+    final bool isComingFromAnAuthenticationScreen =
+        authScreensWhichCanMoveFromItToRegisterScreen.contains(comingFrom);
+    final bool isGoingToAnAuthenticationScreen =
+        authScreensWhichCanMoveFromItToRegisterScreen.contains(goingTo);
+    final bool isRegisterScreenPartOfTransition =
+        goingTo == Routes.registerScreen || comingFrom == Routes.registerScreen;
+    final bool isHandlingRegisterAuthenticationTransition =
+        LiveAnimationNavigationFlagsManager
+            .isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation
+            .value;
 
-  bool freezeRegisterBackgroundScreenWhileJoinUs({required String? comingFrom, required String? goingTo}) {
-    final bool ifComingFromOrGoingToAuthScreens = _authScreensWhichCanMoveFromItToRegisterScreen.contains(comingFrom) || _authScreensWhichCanMoveFromItToRegisterScreen.contains(goingTo);
-    return LiveAnimationNavigationFlagsManager.isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations.value == false &&
-        !ifComingFromOrGoingToAuthScreens &&
-        (goingTo == Routes.registerScreen || comingFrom == Routes.registerScreen) &&
-        LiveAnimationNavigationFlagsManager.isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation.value == false;
+    return !isGoingToGuestMode &&
+        !isComingFromAnAuthenticationScreen &&
+        !isGoingToAnAuthenticationScreen &&
+        isRegisterScreenPartOfTransition &&
+        !isHandlingRegisterAuthenticationTransition;
   }
 }

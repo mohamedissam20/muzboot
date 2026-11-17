@@ -13,20 +13,22 @@ class LiveAnimationNavigationFlags {
     _flag = true;
   }
 
-  void resetFlag(){
+  void resetFlag() {
     _flag = false;
   }
 }
 
 class LiveAnimationNavigationFlagsManager {
-
   static final LiveAnimationNavigationFlags isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation = LiveAnimationNavigationFlags();
   static final LiveAnimationNavigationFlags isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations = LiveAnimationNavigationFlags();
   static final LiveAnimationNavigationFlags isTapingOnJoinUsToStartRegisterSlideUpAnimation = LiveAnimationNavigationFlags();
 
   static bool _ifTrueThenAnimationStartsAndIfFalseThenAnimationEnded = false;
 
-  static bool _shouldResetLiveAnimationNavigationFlags() => isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation.value == true || isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations.value == true || isTapingOnJoinUsToStartRegisterSlideUpAnimation.value == true;
+  static bool _shouldResetLiveAnimationNavigationFlags() =>
+      isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation.value == true ||
+      isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations.value == true ||
+      isTapingOnJoinUsToStartRegisterSlideUpAnimation.value == true;
 
   static void _resetLiveAnimationNavigationFlags() {
     isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation.resetFlag();
