@@ -31,8 +31,6 @@ class EmailFormFieldWithVerificationButton extends StatelessWidget {
                 Routes.checkMailScreen,
                 extra: EmailParametersModel(email: cubit.emailFormFieldCubit.controller.text.trim(), isComingFromForgetPasswordScreen: isEmailMustBeExists),
               );
-
-              cubit.controlButtonState();
             }
           },
           child: BlocSelector<EmailFormFieldWithVerificationButtonCubit, EmailFormFieldWithVerificationButtonStates, ({bool disableEmailVerificationButton, EmailVerificationStatus emailVerificationStatus})>(
