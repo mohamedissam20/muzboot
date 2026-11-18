@@ -93,18 +93,4 @@ class EmailCheckAndSendVerificationRepositoryImplementation extends EmailCheckAn
 
     return Right(verificationCode);
   }
-
-  @override
-  Future<Either<Failure, Unit>> sendResetPasswordEmail({required String email, required CancelToken cancelToken}) async {
-    final Map<String, dynamic> data = {"requestType": "PASSWORD_RESET", "email": email};
-
-    final Either<Failure, Response> result = await remoteDataSourceAbstraction.sendResetPasswordEmail(data: data, cancelToken: cancelToken);
-
-    if (result.isLeft()) {
-      final Failure failure = result.swap().getOrElse(() => throw Exception());
-      return Left(failure);
-    }
-
-    return Right(unit);
-  }
 }

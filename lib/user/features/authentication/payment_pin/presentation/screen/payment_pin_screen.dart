@@ -19,11 +19,11 @@ class PaymentPinScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext navigationContext) {
-    final cubit = navigationContext.read<PaymentPinCubit>();
+    final PaymentPinCubit cubit = navigationContext.read<PaymentPinCubit>();
 
     return BlocListener<PaymentPinCubit, PaymentPinStates>(
       listener: (context, state) {
-        if (state is SuccessfulState) {
+        if (state is PaymentPinSuccessfulState) {
           context.go(Routes.homeScreen, extra: state.userDataEntity);
         }
       },
@@ -32,7 +32,7 @@ class PaymentPinScreen extends StatelessWidget {
         body: BlocSelector<PaymentPinCubit, PaymentPinStates, bool>(
           selector: (state) => state.startLoading,
           builder: (context, startLoading) {
-            final colors = Theme.of(context).colorScheme;
+            final ColorScheme colors = Theme.of(context).colorScheme;
             return AuthenticationPageContent(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -61,54 +61,106 @@ class PaymentPinScreen extends StatelessWidget {
                       children: [
                         LayoutBuilder(
                           builder: (context, constraints) {
-                            final fieldMargin = 2.w;
-                            final fieldWidth =
+                            final double fieldMargin = 2.w;
+                            final double fieldWidth =
                                 ((constraints.maxWidth - 12 * fieldMargin) / 6)
                                     .clamp(34.r, 50.r)
                                     .toDouble();
 
-                            return OtpTextField(
-                              obscureText: true,
-                              clearText: false,
-                              enabled: !startLoading,
-                              numberOfFields: 6,
-                              keyboardType: TextInputType.number,
-                              inputFormatters: [
-                                FilteringTextInputFormatter.digitsOnly,
-                              ],
-                              borderColor: colors.outlineVariant,
-                              disabledBorderColor: colors.outlineVariant,
-                              enabledBorderColor: colors.outlineVariant,
-                              focusedBorderColor: colors.primary,
-                              cursorColor: colors.primary,
-                              fillColor: colors.surfaceContainerLow,
-                              filled: true,
-                              borderWidth: 1.2,
-                              margin: EdgeInsets.symmetric(
-                                horizontal: fieldMargin,
+                            return Semantics(
+                              label: 'Six-digit payment PIN',
+                              hint: 'Enter six digits. The input is obscured.',
+                              child: OtpTextField(
+                                obscureText: true,
+                                clearText: false,
+                                enabled: !startLoading,
+                                numberOfFields: 6,
+                                keyboardType: TextInputType.number,
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.digitsOnly,
+                                ],
+                                borderColor: colors.outlineVariant,
+                                disabledBorderColor: colors.outlineVariant,
+                                enabledBorderColor: colors.outlineVariant,
+                                focusedBorderColor: colors.primary,
+                                cursorColor: colors.primary,
+                                fillColor: colors.surfaceContainerLow,
+                                filled: true,
+                                borderWidth: 1.2,
+                                margin: EdgeInsets.symmetric(
+                                  horizontal: fieldMargin,
+                                ),
+                                fieldWidth: fieldWidth,
+                                fieldHeight: 52.h,
+                                borderRadius: BorderRadius.circular(14.r),
+                                contentPadding: EdgeInsets.zero,
+                                textStyle: Theme.of(context)
+                                    .textTheme
+                                    .titleLarge
+                                    ?.copyWith(
+                                      color: colors.onSurface,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                showFieldAsBox: true,
+                                onCodeChanged: cubit.onPinCodeChanged,
+                                onSubmit: cubit.onPinCodeChanged,
                               ),
-                              fieldWidth: fieldWidth,
-                              fieldHeight: 52.h,
-                              borderRadius: BorderRadius.circular(14.r),
-                              contentPadding: EdgeInsets.zero,
-                              textStyle: Theme.of(context).textTheme.titleLarge
-                                  ?.copyWith(
-                                    color: colors.onSurface,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                              showFieldAsBox: true,
-                              onCodeChanged: (value) {
-                                if (value.isEmpty) {
-                                  cubit.myCode = null;
-                                  cubit.enableOrDisableContinueButton(false);
-                                }
-                              },
-                              onSubmit: (code) {
-                                cubit.myCode = code;
-                                cubit.enableOrDisableContinueButton(true);
-                              },
                             );
                           },
+                        ),
+                        BlocSelector<
+                          PaymentPinCubit,
+                          PaymentPinStates,
+                          String?
+                        >(
+                          selector: (PaymentPinStates state) =>
+                              state.failure?.message,
+                          builder:
+                              (BuildContext context, String? errorMessage) {
+                                if (errorMessage == null) {
+                                  return const SizedBox.shrink();
+                                }
+
+                                return Padding(
+                                  padding: EdgeInsets.only(bottom: 16.h),
+                                  child: Semantics(
+                                    liveRegion: true,
+                                    child: Container(
+                                      padding: EdgeInsets.all(12.r),
+                                      decoration: BoxDecoration(
+                                        color: colors.errorContainer,
+                                        borderRadius: BorderRadius.circular(
+                                          14.r,
+                                        ),
+                                      ),
+                                      child: Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Icon(
+                                            Icons.error_outline_rounded,
+                                            color: colors.onErrorContainer,
+                                            size: 20.r,
+                                          ),
+                                          SizedBox(width: 9.w),
+                                          Expanded(
+                                            child: Text(
+                                              errorMessage,
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .bodyMedium
+                                                  ?.copyWith(
+                                                    color:
+                                                        colors.onErrorContainer,
+                                                  ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
                         ),
                         SizedBox(height: 20.h),
                         BlocSelector<PaymentPinCubit, PaymentPinStates, bool>(
@@ -122,7 +174,7 @@ class PaymentPinScreen extends StatelessWidget {
                                   func: startLoading || !activeContinueButton
                                       ? null
                                       : () => cubit.createUserPinCaller(
-                                          pin: cubit.myCode,
+                                          pin: cubit.pinCode,
                                           userData: userDataEntity,
                                         ),
                                 ),

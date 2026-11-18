@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../check_email_and_send_verification/domain/domain.dart';
+import '../../domain/domain.dart';
 import 'handlers/reset_password_handler.dart';
 import 'reset_password_states.dart';
 

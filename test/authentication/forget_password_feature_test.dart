@@ -153,7 +153,6 @@ void main() {
     expect(find.text('This email is not exists'), findsOneWidget);
     expect(find.text('check-mail:unknown@example.test:true'), findsNothing);
     expect(repository.verificationEmailCalls, 0);
-    expect(repository.resetEmailCalls, 0);
     expect(tester.takeException(), isNull);
 
     await closeForgetPasswordTestApp(

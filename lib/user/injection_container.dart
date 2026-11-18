@@ -51,14 +51,9 @@ import 'package:shopping/user/core/app_cubit/data/repository_implementation/like
 import 'package:shopping/user/core/app_cubit/domain/repository_abstraction/like_and_dislike_repository_abstraction.dart';
 import 'package:shopping/user/core/app_cubit/domain/use_cases/like_use_case.dart';
 import 'package:shopping/user/core/app_cubit/domain/use_cases/unlike_use_case.dart';
-import 'package:shopping/user/features/authentication/payment_pin/data/data_source/set_pin_remote_data_source_abstraction.dart';
-import 'package:shopping/user/features/authentication/payment_pin/data/data_source/set_pin_remote_data_source_implementation.dart';
-import 'package:shopping/user/features/authentication/payment_pin/data/repository_implementation/set_pin_repo_implementation.dart';
-import 'package:shopping/user/features/authentication/payment_pin/domain/repository_abstraction/set_pin_repo_abstraction.dart';
-import 'package:shopping/user/features/authentication/payment_pin/domain/use_cases/set_pin_use_case.dart';
-import 'package:shopping/user/features/authentication/payment_pin/presentation/controller/payment_pin_cubit.dart';
+import 'package:shopping/user/features/authentication/payment_pin/feature_dependency_injection.dart';
 import 'package:shopping/user/features/authentication/remember_me/feature.dart';
-import 'package:shopping/user/features/authentication/reset_password/controller/reset_password_cubit.dart';
+import 'package:shopping/user/features/authentication/reset_password/feature_dependency_injection.dart';
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_cubit.dart';
 import 'package:shopping/user/features/brands/data/data_source/brands_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/brands/data/data_source/brands_remote_data_source_implementation.dart';
@@ -144,6 +139,8 @@ Future<void> init() async {
   /// 1- Email Check And Send Verification
 
   registerCheckEmailAndSendVerificationFeatureDependencies(serviceLocator: sl);
+
+  registerResetPasswordFeatureDependencies(serviceLocator: sl);
 
   registerForgetPasswordFeatureDependencies(serviceLocator: sl);
 
@@ -350,39 +347,10 @@ Future<void> init() async {
     () => GetUserDataRemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
   );
 
-  // 4- Payment pin
-
-  sl.registerFactory<PaymentPinCubit>(
-    () => PaymentPinCubit(setPinUseCase: sl<SetPinUseCase>()),
-  );
-
-  // UseCases
-  sl.registerLazySingleton<SetPinUseCase>(
-    () => SetPinUseCase(repoAbstraction: sl<SetPinRepoAbstraction>()),
-  );
-
-  // Repository
-  sl.registerLazySingleton<SetPinRepoAbstraction>(
-    () => SetPinRepoImplementation(
-      remoteDataSourceAbstraction: sl<SetPinRemoteDataSourceAbstraction>(),
-    ),
-  );
-
-  // DataSources
-  sl.registerLazySingleton<SetPinRemoteDataSourceAbstraction>(
-    () => SetPinRemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
-  );
+  registerPaymentPinFeatureDependencies(serviceLocator: sl);
 
   // 5- Remember Me
   registerRememberMeFeatureDependencies(serviceLocator: sl);
-
-  // 6- reset password
-
-  sl.registerFactory<ResetPasswordCubit>(
-    () => ResetPasswordCubit(
-      sendResetPasswordEmailUseCase: sl<SendResetPasswordEmailUseCase>(),
-    ),
-  );
 
   sl.registerFactory<BrandItemsCubit>(
     () => BrandItemsCubit(

@@ -23,7 +23,6 @@ class FakeForgetPasswordRepository
   final List<CancelToken> checkTokens = [];
   int checkCalls = 0;
   int verificationEmailCalls = 0;
-  int resetEmailCalls = 0;
 
   @override
   Future<Either<Failure, bool>> checkEmailExistence({
@@ -46,14 +45,6 @@ class FakeForgetPasswordRepository
     return const Right('fake-code');
   }
 
-  @override
-  Future<Either<Failure, Unit>> sendResetPasswordEmail({
-    required String email,
-    required CancelToken cancelToken,
-  }) async {
-    resetEmailCalls++;
-    return const Right(unit);
-  }
 }
 
 ForgetPasswordCubit createForgetPasswordCubit(

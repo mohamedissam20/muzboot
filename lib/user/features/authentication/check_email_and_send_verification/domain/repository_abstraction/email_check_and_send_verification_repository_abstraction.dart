@@ -12,8 +12,4 @@ abstract class EmailCheckAndSendVerificationRepositoryAbstraction {
     required String email,
     required CancelToken cancelToken,
   });
-  Future<Either<Failure, Unit>> sendResetPasswordEmail({
-    required String email,
-    required CancelToken cancelToken,
-  });
 }

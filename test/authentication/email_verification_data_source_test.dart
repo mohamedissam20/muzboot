@@ -1,12 +1,16 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
 import 'package:shopping/user/features/authentication/check_email_and_send_verification/data/data_source/remote/remote_data_source_implementation.dart';
+import 'package:shopping/user/features/authentication/reset_password/data/data_source/remote/remote_data_source_implementation.dart'
+    as reset_password;
 
 void main() {
   late Dio dio;
@@ -78,12 +82,16 @@ void main() {
   test(
     'password reset sends the configured Firebase key and request body',
     () async {
+      final reset_password.RemoteDataSourceImplementation
+      resetPasswordDataSource = reset_password.RemoteDataSourceImplementation(
+        dioHelper: dioHelper,
+      );
       final data = {
         'requestType': 'PASSWORD_RESET',
         'email': 'person@example.test',
       };
 
-      final result = await dataSource.sendResetPasswordEmail(
+      final result = await resetPasswordDataSource.sendResetPasswordEmail(
         data: data,
         cancelToken: CancelToken(),
       );
@@ -106,23 +114,31 @@ void main() {
   test('all provider HTTP failures use the shared failure mapping', () async {
     adapter.statusCode = 503;
     adapter.responseData = {'error': 'provider unavailable'};
-    final cancelToken = CancelToken();
-    final data = {'email': 'person@example.test'};
+    final CancelToken cancelToken = CancelToken();
+    final Map<String, dynamic> data = {'email': 'person@example.test'};
 
-    final results = await Future.wait([
-      dataSource.checkEmailExistence(data: data, cancelToken: cancelToken),
-      dataSource.sendEmailVerification(data: data, cancelToken: cancelToken),
-      dataSource.sendResetPasswordEmail(data: data, cancelToken: cancelToken),
-    ]);
+    final Either<Failure, Response> existenceResult = await dataSource
+        .checkEmailExistence(data: data, cancelToken: cancelToken);
 
-    for (final result in results) {
-      expect(result.isLeft(), isTrue);
-      expect(
-        result.swap().getOrElse(() => throw StateError('expected failure')),
-        isA<ServiceUnavailableFailure>(),
-      );
-    }
-    expect(adapter.requests, hasLength(3));
+    expect(existenceResult.isLeft(), isTrue);
+    expect(
+      existenceResult.swap().getOrElse(
+        () => throw StateError('expected failure'),
+      ),
+      isA<ServiceUnavailableFailure>(),
+    );
+
+    final Either<Failure, Response> verificationResult = await dataSource
+        .sendEmailVerification(data: data, cancelToken: cancelToken);
+
+    expect(verificationResult.isLeft(), isTrue);
+    expect(
+      verificationResult.swap().getOrElse(
+        () => throw StateError('expected failure'),
+      ),
+      isA<ServiceUnavailableFailure>(),
+    );
+    expect(adapter.requests, hasLength(2));
   });
 
   test('a cancelled email request never reaches the adapter', () async {

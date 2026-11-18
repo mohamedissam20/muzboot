@@ -11,8 +11,4 @@ abstract class RemoteDataSourceAbstraction {
     required Map<String, dynamic> data,
     required CancelToken cancelToken,
   });
-  Future<Either<Failure, Response>> sendResetPasswordEmail({
-    required Map<String, dynamic> data,
-    required CancelToken cancelToken,
-  });
 }

@@ -389,9 +389,4 @@ class FakeEmailRepository
     return Future.value(sendResult);
   }
 
-  @override
-  Future<Either<Failure, Unit>> sendResetPasswordEmail({
-    required String email,
-    required CancelToken cancelToken,
-  }) async => const Right(unit);
 }

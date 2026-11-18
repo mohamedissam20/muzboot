@@ -3,15 +3,13 @@ import 'package:shopping/user/core/router/animations/live_animation_navigation_f
 import 'package:shopping/user/core/router/route_paths.dart';
 import 'package:shopping/user/features/authentication/create_account/feature.dart';
 import 'package:shopping/user/features/authentication/forget_password/feature.dart';
-import 'package:shopping/user/features/authentication/payment_pin/presentation/controller/payment_pin_cubit.dart';
-import 'package:shopping/user/features/authentication/payment_pin/presentation/screen/payment_pin_screen.dart';
+import 'package:shopping/user/features/authentication/payment_pin/feature.dart';
 import 'package:shopping/user/features/authentication/register/register.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
 import 'package:shopping/user/features/authentication/remember_me/feature.dart';
-import 'package:shopping/user/features/authentication/reset_password/controller/reset_password_cubit.dart';
-import 'package:shopping/user/features/authentication/reset_password/screen/reset_password_screen.dart';
+import 'package:shopping/user/features/authentication/reset_password/feature.dart';
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_cubit.dart';
 import 'package:shopping/user/features/brand_items/presentation/screen/brand_items_screen.dart';
 import 'package:shopping/user/features/brands/presentation/controller/brands_cubit.dart';
@@ -284,7 +282,7 @@ class Routes {
             return RouteAnimationManager.buildTransitionPage(
               state: state,
               child: BlocProvider(
-                create: (_) => user_di.sl<PaymentPinCubit>(),
+                create: (BuildContext context) => user_di.sl<PaymentPinCubit>(),
                 child: PaymentPinScreen(userDataEntity: user),
               ),
             );

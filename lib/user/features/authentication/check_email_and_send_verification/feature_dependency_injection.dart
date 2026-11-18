@@ -8,7 +8,6 @@ import 'data/repository_implementation/email_check_and_send_verification_reposit
 import 'domain/repository_abstraction/email_check_and_send_verification_repository_abstraction.dart';
 import 'domain/use_cases/check_email_existence_use_case.dart';
 import 'domain/use_cases/send_email_verification_use_case.dart';
-import 'domain/use_cases/send_reset_password_email_use_case.dart';
 import 'presentation/check_email/controller/check_email_cubit.dart';
 import 'presentation/unique_email_form_field_with_verification_button/controller/unique_email_form_field_with_verification_button_cubit.dart';
 
@@ -50,13 +49,6 @@ void registerCheckEmailAndSendVerificationFeatureDependencies({
 
   serviceLocator.registerLazySingleton<SendEmailVerificationUseCase>(
     () => SendEmailVerificationUseCase(
-      repoAbstraction:
-          serviceLocator<EmailCheckAndSendVerificationRepositoryAbstraction>(),
-    ),
-  );
-
-  serviceLocator.registerLazySingleton<SendResetPasswordEmailUseCase>(
-    () => SendResetPasswordEmailUseCase(
       repoAbstraction:
           serviceLocator<EmailCheckAndSendVerificationRepositoryAbstraction>(),
     ),

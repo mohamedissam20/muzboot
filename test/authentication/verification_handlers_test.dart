@@ -535,12 +535,6 @@ class EmailRepositoryFake
     sentEmails.add(email);
     return pendingResult?.future ?? Future.value(sendResult);
   }
-
-  @override
-  Future<Either<Failure, Unit>> sendResetPasswordEmail({
-    required String email,
-    required CancelToken cancelToken,
-  }) async => const Right(unit);
 }
 
 class PhoneRepositoryFake

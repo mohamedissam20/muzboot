@@ -36,10 +36,6 @@ void main() {
         serviceLocator.isRegistered<SendEmailVerificationUseCase>(),
         isTrue,
       );
-      expect(
-        serviceLocator.isRegistered<SendResetPasswordEmailUseCase>(),
-        isTrue,
-      );
       expect(serviceLocator.isRegistered<CheckMailCubit>(), isTrue);
       expect(
         serviceLocator
@@ -104,12 +100,6 @@ class FakeEmailRepository
     required String email,
     required CancelToken cancelToken,
   }) async => const Right('123456');
-
-  @override
-  Future<Either<Failure, Unit>> sendResetPasswordEmail({
-    required String email,
-    required CancelToken cancelToken,
-  }) async => const Right(unit);
 }
 
 class FakeEmailRemoteDataSource extends RemoteDataSourceAbstraction {
@@ -131,12 +121,6 @@ class FakeEmailRemoteDataSource extends RemoteDataSourceAbstraction {
 
   @override
   Future<Either<Failure, Response>> sendEmailVerification({
-    required Map<String, dynamic> data,
-    required CancelToken cancelToken,
-  }) async => Right(Response(requestOptions: RequestOptions(path: '/test')));
-
-  @override
-  Future<Either<Failure, Response>> sendResetPasswordEmail({
     required Map<String, dynamic> data,
     required CancelToken cancelToken,
   }) async => Right(Response(requestOptions: RequestOptions(path: '/test')));

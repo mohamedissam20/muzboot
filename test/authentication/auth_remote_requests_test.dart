@@ -14,6 +14,8 @@ import 'package:shopping/user/core/features/user_data/data/data_source/get_user_
     as user_data;
 import 'package:shopping/user/features/authentication/check_email_and_send_verification/data/data_source/remote/remote_data_source_implementation.dart'
     as email_verification;
+import 'package:shopping/user/features/authentication/reset_password/data/data_source/remote/remote_data_source_implementation.dart'
+    as reset_password;
 import 'package:shopping/user/features/authentication/create_account/data/data_source/remote/remote_data_source_implementation.dart'
     as create_account;
 import 'package:shopping/user/features/authentication/register/data/data_source/remote/remote_data_source_implementation.dart';
@@ -538,9 +540,8 @@ void main() {
   });
 
   test('password reset sends only the email and reset request type', () async {
-    final dataSource = email_verification.RemoteDataSourceImplementation(
-      dioHelper: dioHelper,
-    );
+    final reset_password.RemoteDataSourceImplementation dataSource =
+        reset_password.RemoteDataSourceImplementation(dioHelper: dioHelper);
 
     final result = await dataSource.sendResetPasswordEmail(
       data: {'requestType': 'PASSWORD_RESET', 'email': 'person@example.test'},

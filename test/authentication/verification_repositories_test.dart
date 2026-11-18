@@ -6,12 +6,14 @@ import 'package:shopping/user/core/failures/network_failures/network_failures.da
 import 'package:shopping/user/core/features/user_data/data/models/user_model.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
 import 'package:shopping/user/features/authentication/check_email_and_send_verification/data/data.dart';
+import 'package:shopping/user/features/authentication/reset_password/data/data.dart'
+    as reset_password;
 import 'package:shopping/user/features/check_phone_and_send_verification/data/data_source/remote/remote_data_source_abstraction.dart'
     as phone_data;
 import 'package:shopping/user/features/check_phone_and_send_verification/data/repository_implementation/phone_check_and_send_verification_repository_implementation.dart';
 
 void main() {
-  group('email verification repository', () {
+  group('email and password reset repositories', () {
     test('checks existence with the configured Firestore query', () async {
       final remote = EmailRemoteDataSourceFake();
       final repository = EmailCheckAndSendVerificationRepositoryImplementation(
@@ -74,7 +76,7 @@ void main() {
     test(
       'creates a six-digit code and maps it into the email template',
       () async {
-        final remote = EmailRemoteDataSourceFake();
+        final EmailRemoteDataSourceFake remote = EmailRemoteDataSourceFake();
         final repository =
             EmailCheckAndSendVerificationRepositoryImplementation(
               remoteDataSourceAbstraction: remote,
@@ -247,9 +249,10 @@ void main() {
     test(
       'sends the Firebase password-reset request and returns Unit',
       () async {
-        final remote = EmailRemoteDataSourceFake();
-        final repository =
-            EmailCheckAndSendVerificationRepositoryImplementation(
+        final ResetPasswordRemoteDataSourceFake remote =
+            ResetPasswordRemoteDataSourceFake();
+        final reset_password.ResetPasswordRepositoryImplementation repository =
+            reset_password.ResetPasswordRepositoryImplementation(
               remoteDataSourceAbstraction: remote,
             );
 
@@ -262,7 +265,7 @@ void main() {
           result.getOrElse(() => throw StateError('expected result')),
           unit,
         );
-        expect(remote.resetPasswordData, {
+        expect(remote.requestData, {
           'requestType': 'PASSWORD_RESET',
           'email': 'person@example.test',
         });
@@ -271,11 +274,13 @@ void main() {
 
     test('preserves a Firebase password-reset failure', () async {
       const failure = UnknownFailure(message: 'Firebase unavailable');
-      final remote = EmailRemoteDataSourceFake()
+      final ResetPasswordRemoteDataSourceFake remote =
+          ResetPasswordRemoteDataSourceFake()
         ..resetPasswordResult = const Left(failure);
-      final repository = EmailCheckAndSendVerificationRepositoryImplementation(
-        remoteDataSourceAbstraction: remote,
-      );
+      final reset_password.ResetPasswordRepositoryImplementation repository =
+          reset_password.ResetPasswordRepositoryImplementation(
+            remoteDataSourceAbstraction: remote,
+          );
 
       final result = await repository.sendResetPasswordEmail(
         email: 'person@example.test',
@@ -344,10 +349,8 @@ class EmailRemoteDataSourceFake extends RemoteDataSourceAbstraction {
     createResponse(<dynamic>[]),
   );
   Either<Failure, Response> sendEmailResult = Right(createResponse('OK'));
-  Either<Failure, Response> resetPasswordResult = Right(createResponse('OK'));
   Map<String, dynamic>? existenceData;
   Map<String, dynamic>? sentData;
-  Map<String, dynamic>? resetPasswordData;
 
   @override
   Future<Either<Failure, Response>> checkEmailExistence({
@@ -367,12 +370,24 @@ class EmailRemoteDataSourceFake extends RemoteDataSourceAbstraction {
     return sendEmailResult;
   }
 
+}
+
+class ResetPasswordRemoteDataSourceFake
+    extends reset_password.RemoteDataSourceAbstraction {
+  Either<Failure, Response> resetPasswordResult = Right(
+    createResponse({
+      'email': 'person@example.test',
+      'requestType': 'PASSWORD_RESET',
+    }),
+  );
+  Map<String, dynamic>? requestData;
+
   @override
   Future<Either<Failure, Response>> sendResetPasswordEmail({
     required Map<String, dynamic> data,
     required CancelToken cancelToken,
   }) async {
-    resetPasswordData = data;
+    requestData = data;
     return resetPasswordResult;
   }
 }

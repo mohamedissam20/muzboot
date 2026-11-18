@@ -15,7 +15,7 @@ class PaymentPinCubit extends Cubit<PaymentPinStates> {
     paymentPinHandler = PaymentPinHandler(this, setPinUseCase: setPinUseCase);
   }
 
-  String? myCode;
+  String? pinCode;
 
   @override
   void emit(PaymentPinStates state) {
@@ -34,6 +34,13 @@ class PaymentPinCubit extends Cubit<PaymentPinStates> {
     required UserDataEntity userData,
   }) => paymentPinHandler.createUserPinCaller(pin: pin, userData: userData);
 
-  void enableOrDisableContinueButton(bool activeContinueButton) =>
-      paymentPinHandler.enableOrDisableContinueButton(activeContinueButton);
+  void onPinCodeChanged(String value) {
+    if (isClosed || state.startLoading) return;
+
+    final bool isCompletePin = RegExp(r'^[0-9]{6}$').hasMatch(value);
+    pinCode = isCompletePin ? value : null;
+    emit(
+      state.copyWith(activeContinueButton: isCompletePin, clearFailure: true),
+    );
+  }
 }

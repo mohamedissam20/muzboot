@@ -1,6 +1,5 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
 
@@ -9,63 +8,61 @@ import '../payment_pin_cubit.dart';
 import '../payment_pin_states.dart';
 
 class PaymentPinHandler {
-  final PaymentPinCubit _cubit;
+  final PaymentPinCubit cubit;
   final SetPinUseCase setPinUseCase;
 
   CancelToken? cancelToken;
 
-  PaymentPinHandler(this._cubit, {required this.setPinUseCase});
+  PaymentPinHandler(this.cubit, {required this.setPinUseCase});
 
   Future<void> createUserPinCaller({
     required String? pin,
     required UserDataEntity userData,
   }) async {
-    if (_cubit.isClosed) return;
+    if (cubit.isClosed || cubit.state.startLoading) return;
+    if (cubit.state is PaymentPinSuccessfulState) return;
 
     if (pin == null) {
-      _cubit.emit(
-        SuccessfulState(previousState: _cubit.state, userDataEntity: userData),
-      );
+      cubit.pinCode = null;
+      cubit.emit(PaymentPinSuccessfulState(userDataEntity: userData));
       return;
     }
 
-    _cubit.emit(_cubit.state.copyWith(startLoading: true));
-
+    cubit.emit(cubit.state.copyWith(startLoading: true, clearFailure: true));
+    cancelToken?.cancel();
     cancelToken = CancelToken();
 
-    final Either<Failure, Unit> result = await setPinUseCase.call(
-      pin: pin,
-      userId: userData.userEntity.id!,
-      cancelToken: cancelToken!,
-    );
+    try {
+      final Either<Failure, Unit> result = await setPinUseCase.call(
+        pin: pin,
+        userId: userData.userEntity.id ?? '',
+        cancelToken: cancelToken!,
+      );
 
-    if (_cubit.isClosed) return;
+      if (cubit.isClosed || cancelToken?.isCancelled == true) return;
 
-    result.fold(
-          (Failure failure) {
-        showToast(text: failure.message, state: ToastStates.error);
-        _cubit.emit(_cubit.state.copyWith(startLoading: false));
-      },
-          (_) {
-        final updatedUserData = userData.copyWith(
-          userEntity: userData.userEntity.copyWith(pin: pin),
+      if (result.isLeft()) {
+        final Failure failure = result.swap().getOrElse(
+          () => throw StateError('Expected a payment PIN failure'),
         );
-        _cubit.emit(
-          SuccessfulState(
-            previousState: _cubit.state,
-            userDataEntity: updatedUserData,
-          ),
-        );
-      },
-    );
-  }
+        cubit.emit(cubit.state.copyWith(startLoading: false, failure: failure));
+        return;
+      }
 
-  void enableOrDisableContinueButton(bool activeContinueButton) {
-    if (_cubit.isClosed) return;
-    _cubit.emit(_cubit.state.copyWith(activeContinueButton: activeContinueButton));
+      result.getOrElse(() => throw StateError('Expected a payment PIN result'));
+      final UserDataEntity updatedUserData = userData.copyWith(
+        userEntity: userData.userEntity.copyWith(pin: pin),
+      );
+      cubit.pinCode = null;
+      cubit.emit(PaymentPinSuccessfulState(userDataEntity: updatedUserData));
+    } finally {
+      cancelToken?.cancel();
+      cancelToken = null;
+    }
   }
 
   void dispose() {
     cancelToken?.cancel();
+    cancelToken = null;
   }
 }
