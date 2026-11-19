@@ -1,5 +1,5 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_cubit.dart';
@@ -16,7 +16,6 @@ class CategoriesProductsList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final BrandItemsCubit cubit = context.read<BrandItemsCubit>();
     return Padding(
       padding: EdgeInsetsDirectional.only(start: 11.w, end: 11.w),
       child: BlocSelector<BrandItemsCubit, BrandItemsStates, String>(

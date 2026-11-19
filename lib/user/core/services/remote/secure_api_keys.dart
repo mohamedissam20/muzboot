@@ -6,7 +6,7 @@ class SecureApiKeys {
       "AIzaSyBLoMTNNB7yC4Iq8Xv61tLjkyVd60GaCjM";
 
   /// Public project key only; never place Supabase's secret key in a client app.
-  /// Configure with --dart-define=SUPABASE_PUBLISHABLE_KEY=<public-key>.
+  /// Configure with the `SUPABASE_PUBLISHABLE_KEY` dart-define.
   static const String supabasePublishableKey = String.fromEnvironment(
     'SUPABASE_PUBLISHABLE_KEY',
   );

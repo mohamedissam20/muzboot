@@ -6,7 +6,7 @@ import 'package:shopping/user/core/failures/failure.dart';
 import '../../failures/failure_mapper.dart';
 import '../../failures/media_failures/media_failure_mapper.dart';
 import 'permission_handler.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class GetImagesHelper {
   final PermissionHandlerService permissionHandler;

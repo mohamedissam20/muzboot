@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
+import 'dart:developer' as developer;
+
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:go_router/go_router.dart';
-import 'package:shopping/admin/core/routes.dart';
-import 'package:shopping/user/features/home/domain/entities/partition_entity.dart';
+
 import '../../user/core/utils/color_manager.dart';
 import '../../user/core/utils/contains_arabic.dart';
 import '../../user/core/utils/text_styles.dart';
@@ -46,13 +46,13 @@ class Home extends StatelessWidget {
                   onTap: () {
                     switch (index) {
                       case (0):
-                        print("Add banner");
+                        developer.log("Add banner");
                         break;
                       case (1):
-                        print("Add partition");
+                        developer.log("Add partition");
                         break;
                       case (2):
-                        print("Add top rated item");
+                        developer.log("Add top rated item");
                         break;
                       case (3):
                         // navigationContext.push(
@@ -166,7 +166,7 @@ class Home extends StatelessWidget {
                         BoxShadow(
                           color: ColorManager.themeReverseColor(
                             context: navigationContext,
-                          ).withOpacity(.1),
+                          ).withValues(alpha: .1),
                           blurRadius: 6,
                           offset: Offset(0, 3),
                         ),

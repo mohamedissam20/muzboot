@@ -2,11 +2,12 @@ import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:conditional_builder_null_safety/conditional_builder_null_safety.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/user/core/features/item/presentation/widgets/images_builder/controller/images_builder_cubit.dart';
+
 import 'dart:async';
 
 import 'package:shopping/user/core/utils/color_manager.dart';
@@ -175,7 +176,7 @@ class _ImageNavigatorState extends State<ImageNavigator> {
                   decoration: BoxDecoration(
                     color: isActive
                         ? ColorManager.themeReverseColor(context: context)
-                        : Colors.grey.withOpacity(0.5),
+                        : Colors.grey.withValues(alpha: 0.5),
                     borderRadius: BorderRadius.circular(12),
                   ),
                 );
@@ -209,7 +210,7 @@ class _ImageNavigatorState extends State<ImageNavigator> {
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.15),
+                color: Colors.black.withValues(alpha: 0.15),
                 blurRadius: 6,
                 offset: Offset(0, 3),
               ),

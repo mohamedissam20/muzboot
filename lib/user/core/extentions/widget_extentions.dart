@@ -1,9 +1,11 @@
-import 'package:flutter/material.dart';
+import 'dart:developer' as developer;
 
-extension WidgetExtentions on Widget{
-  Widget printWidgetName({required String widgetName})=> Builder(
-    builder: (_){
-      print("building $widgetName");
+import 'package:material_ui/material_ui.dart';
+
+extension WidgetExtentions on Widget {
+  Widget printWidgetName({required String widgetName}) => Builder(
+    builder: (_) {
+      developer.log("building $widgetName");
       return this;
     },
   );

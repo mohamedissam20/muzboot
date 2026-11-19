@@ -2,8 +2,8 @@ import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:conditional_builder_null_safety/conditional_builder_null_safety.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -106,7 +106,7 @@ class UserBrandsScreen extends StatelessWidget {
                                     BoxShadow(
                                       color: ColorManager.themeReverseColor(
                                         context: blocSelectorContext,
-                                      ).withOpacity(.1),
+                                      ).withValues(alpha: .1),
                                       blurRadius: 6,
                                       offset: Offset(0, 3),
                                     ),

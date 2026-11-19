@@ -1,6 +1,6 @@
 import 'package:shopping/user/core/text_form_fields/shake.dart';
 import 'package:email_validator/email_validator.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/core/text_form_fields/special_condition_entity.dart';
 import '../../utils/color_manager.dart';

@@ -36,9 +36,6 @@ import '../user/core/text_form_fields/price/cubit/price_form_field_cubit.dart';
 import '../user/features/authentication/check_email_and_send_verification/domain/domain.dart';
 import '../user/features/authentication/check_email_and_send_verification/feature_dependency_injection.dart';
 import '../user/core/text_form_fields/unique_email_form_field/controller/unique_email_form_field_cubit.dart';
-import '../user/features/google_maps/data/data_source/remote/remote_data_source_abstraction.dart'
-    as google_maps_remote;
-import '../user/features/google_maps/data/repository_implementation/google_maps_repo_implementation.dart';
 import '../user/features/google_maps/domain/repository_abstraction/google_maps_repo_abstraction.dart';
 import '../user/features/google_maps/domain/use_cases/get_place_name_use_case.dart';
 import '../user/features/google_maps/domain/use_cases/get_searched_places_use_case.dart';

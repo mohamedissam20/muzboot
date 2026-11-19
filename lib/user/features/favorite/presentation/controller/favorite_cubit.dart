@@ -1,7 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
-import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/favorite/domain/use_cases/delete_fake_like_use_case.dart';
 import 'package:shopping/user/features/favorite/presentation/controller/favorite_states.dart';
 

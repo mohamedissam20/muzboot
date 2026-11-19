@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,7 +12,6 @@ import 'package:shopping/user/core/failures/network_failures/network_failures.da
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/features/authentication/reset_password/domain/use_cases/send_reset_password_email_use_case.dart';
 import 'package:shopping/user/features/authentication/reset_password/presentation/controller/reset_password_cubit.dart';
-import 'package:shopping/user/features/authentication/reset_password/presentation/controller/reset_password_states.dart';
 import 'package:shopping/user/features/authentication/reset_password/presentation/screen/reset_password_screen.dart';
 
 import 'reset_password_test_fakes.dart';

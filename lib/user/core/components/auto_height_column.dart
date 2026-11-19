@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Widget that automatically measures and returns the total height of its children
 typedef OnHeightMeasured = void Function(double height);

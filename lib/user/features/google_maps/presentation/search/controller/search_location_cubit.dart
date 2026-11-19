@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/features/google_maps/domain/entities/searched_location_entity.dart';
 import 'package:shopping/user/features/google_maps/domain/use_cases/get_searched_places_use_case.dart';

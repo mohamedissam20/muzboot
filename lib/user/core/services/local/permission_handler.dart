@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:dartz/dartz.dart';
 import 'package:permission_handler/permission_handler.dart' as ph;
@@ -26,13 +27,13 @@ class PermissionHandlerService {
     try {
       switch (type) {
         case AppPermissionType.location:
-          return _handleLocationPermission();
+          return await _handleLocationPermission();
 
         case AppPermissionType.camera:
-          return _handleCameraPermission();
+          return await _handleCameraPermission();
 
         case AppPermissionType.gallery:
-          return _handleGalleryPermission();
+          return await _handleGalleryPermission();
       }
     } catch (e, st) {
       return Left(FailureMapper.fromObject(e, st));
@@ -125,7 +126,7 @@ class PermissionHandlerService {
         final sdk = (await DeviceInfoPlugin().androidInfo).version.sdkInt;
 
         permission =
-        sdk >= 33 ? ph.Permission.photos : ph.Permission.storage;
+            sdk >= 33 ? ph.Permission.photos : ph.Permission.storage;
       } else {
         permission = ph.Permission.photos;
       }

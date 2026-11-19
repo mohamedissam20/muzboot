@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/injection_container.dart' as user_di;
 import 'package:shopping/user/features/authentication/splash/feature.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/muzboot_app.dart';
 import 'core/utils/bloc_observer.dart';
 

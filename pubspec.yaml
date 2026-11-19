@@ -19,7 +19,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.8.1
+  sdk: ^3.13.0
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -81,6 +81,9 @@ dependencies:
   bloc: any
   google_nav_bar: 5.0.7
   phone_numbers_parser: 9.0.29
+  material_ui: ^1.11.1
+  cupertino_ui: ^1.1.7
+  pinput: ^7.0.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

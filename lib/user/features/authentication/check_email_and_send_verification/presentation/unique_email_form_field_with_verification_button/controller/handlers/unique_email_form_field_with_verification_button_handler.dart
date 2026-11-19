@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../../../../core/utils/app_constants.dart';
 import '../../../../../../../core/text_form_fields/unique_email_form_field/controller/unique_email_form_field_cubit.dart';
