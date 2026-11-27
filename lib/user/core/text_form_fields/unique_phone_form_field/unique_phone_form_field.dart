@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:equatable/equatable.dart';
+
 import '../shake.dart';
 import '../shared_field_components.dart';
 import '../../utils/only_english_digits_for_phone.dart';
@@ -13,6 +14,7 @@ import 'cubit/unique_phone_form_field_states.dart';
 class UniquePhoneFormField extends StatelessWidget {
   final UniquePhoneFormFieldCubit cubit;
   final bool isEnabled;
+  final bool isPhoneMustBeUnique;
   final String? labelText;
   final String? hintText;
 
@@ -20,6 +22,7 @@ class UniquePhoneFormField extends StatelessWidget {
     super.key,
     required this.cubit,
     required this.isEnabled,
+    this.isPhoneMustBeUnique = true,
     this.labelText,
     this.hintText,
   });
@@ -34,12 +37,13 @@ class UniquePhoneFormField extends StatelessWidget {
             UniquePhoneFormFieldStates,
             UniquePhoneFormFieldSelectorModel
           >(
-            selector: (UniquePhoneFormFieldStates state) => UniquePhoneFormFieldSelectorModel(
-              isValidField: state.isValidField,
-              countryCode: state.countryCode,
-              writtenPhoneLength: state.writtenPhoneLength,
-              countryKey: state.countryKey,
-            ),
+            selector: (UniquePhoneFormFieldStates state) =>
+                UniquePhoneFormFieldSelectorModel(
+                  isValidField: state.isValidField,
+                  countryCode: state.countryCode,
+                  writtenPhoneLength: state.writtenPhoneLength,
+                  countryKey: state.countryKey,
+                ),
             builder:
                 (
                   BuildContext phoneFormBuilderContext,
@@ -76,7 +80,11 @@ class UniquePhoneFormField extends StatelessWidget {
                           )) {
                             return "Enter a valid mobile number for the selected country";
                           }
-                          if (cubit.isExistsPhone == true || AppConstants.existedPhones.contains(cubit.theCompletePhoneNumber)) {
+                          if (isPhoneMustBeUnique &&
+                              (cubit.isExistsPhone == true ||
+                                  AppConstants.existedPhones.contains(
+                                    cubit.theCompletePhoneNumber,
+                                  ))) {
                             return "This phone already exists";
                           }
                           return null;

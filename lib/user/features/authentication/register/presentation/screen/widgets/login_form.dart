@@ -6,8 +6,11 @@ import 'package:shopping/user/core/components/start_slide_fade_animation_compone
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/features/authentication/register/presentation/controller/register_cubit.dart';
 import 'package:shopping/user/features/authentication/register/presentation/controller/register_states.dart';
+
 import '../../../../../../core/text_form_fields/email/email_form_field.dart';
 import '../../../../../../core/text_form_fields/password/password_form_field.dart';
+import '../../../../../../core/text_form_fields/unique_phone_form_field/unique_phone_form_field.dart';
+import 'email_phone_switcher.dart';
 
 class LoginForm extends StatelessWidget {
   const LoginForm({super.key});
@@ -39,14 +42,58 @@ class LoginForm extends StatelessWidget {
         return Column(
           children: [
             itemBuilder(
-              animationKey: 'signin-email',
-              child: EmailFormField(
-                cubit: cubit.uniqueEmailFormFieldCubit,
-                isEnabled: !startLoading,
-                labelText: "Email",
-              ),
+              animationKey: 'signin-identifier-switcher',
+              child:
+                  BlocSelector<
+                    RegisterCubit,
+                    RegisterStates,
+                    RegistrationIdentifier
+                  >(
+                    selector: (RegisterStates state) => state.loginIdentifier,
+                    builder:
+                        (context, RegistrationIdentifier selectedIdentifier) {
+                          return EmailPhoneSwitcher(
+                            selectedIdentifier: selectedIdentifier,
+                            onChanged: cubit.selectLoginIdentifier,
+                            semanticsLabel: 'Sign-in method',
+                            isEnabled: !startLoading,
+                          );
+                        },
+                  ),
               startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
                   true,
+            ),
+            separatorBuilder(),
+            BlocSelector<RegisterCubit, RegisterStates, RegistrationIdentifier>(
+              selector: (RegisterStates state) => state.loginIdentifier,
+              builder: (context, RegistrationIdentifier selectedIdentifier) {
+                if (selectedIdentifier == RegistrationIdentifier.email) {
+                  return itemBuilder(
+                    animationKey: 'signin-email',
+                    child: EmailFormField(
+                      cubit: cubit.uniqueEmailFormFieldCubit,
+                      isEnabled: !startLoading,
+                      labelText: 'Email',
+                    ),
+                    startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
+                        true,
+                  );
+                }
+
+                return itemBuilder(
+                  animationKey: 'signin-phone',
+                  child: UniquePhoneFormField(
+                    cubit: cubit
+                        .phoneFormFieldWithVerificationButtonCubit
+                        .uniquePhoneFormFieldCubit,
+                    isEnabled: !startLoading,
+                    isPhoneMustBeUnique: false,
+                    labelText: 'Phone number',
+                  ),
+                  startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
+                      true,
+                );
+              },
             ),
             separatorBuilder(),
             itemBuilder(
@@ -124,9 +171,8 @@ class RememberMe extends StatelessWidget {
         SizedBox(width: 7.w),
         Text(
           'Remember me',
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
       ],
     );

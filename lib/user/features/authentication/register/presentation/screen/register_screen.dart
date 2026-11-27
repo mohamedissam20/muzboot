@@ -105,8 +105,8 @@ class RegisterScreen extends StatelessWidget {
                       key: ValueKey(selectedIndex),
                       title: isLogin ? 'Welcome back' : 'Create your account',
                       subtitle: isLogin
-                          ? 'Sign in and get back to the things you love.'
-                          : 'Start with your email. It only takes a minute.',
+                          ? 'Sign in with your email or phone and password.'
+                          : 'Choose email or phone to create your account.',
                     ),
                   );
                 },

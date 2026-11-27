@@ -39,6 +39,13 @@ void registerRegisterFeatureDependencies({required GetIt serviceLocator}) {
       loginUseCase: serviceLocator<LoginUseCase>(),
       uniqueEmailFormFieldCubit: serviceLocator<EmailFormFieldCubit>(),
       passwordFormFieldCubit: serviceLocator<PasswordFormFieldCubit>(),
+      signUpPasswordFormFieldCubit: serviceLocator<PasswordFormFieldCubit>(),
+      firstNameCubit: serviceLocator<NameFormFieldCubit>(),
+      lastNameCubit: serviceLocator<NameFormFieldCubit>(),
+      phoneFormFieldWithVerificationButtonCubit:
+          serviceLocator<PhoneFormFieldWithVerificationButtonCubit>(),
+      signUpPhoneFormFieldWithVerificationButtonCubit:
+          serviceLocator<PhoneFormFieldWithVerificationButtonCubit>(),
       uniqueEmailFormFieldWithVerificationButtonCubit:
           serviceLocator<UniqueEmailFormFieldWithVerificationButtonCubit>(),
     ),
