@@ -1,7 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/text_form_fields/shared_field_components.dart';
-import '../utils/color_manager.dart';
-import '../utils/text_styles.dart';
 
 class NotesOrDescriptionTextField extends StatelessWidget {
   final TextEditingController controller;
@@ -43,10 +41,6 @@ class NotesOrDescriptionTextField extends StatelessWidget {
         isValidField: true,
         isEnabled: enable,
         hintText: label,
-        hintStyle: TextStyles.font14Regular(context: navigationContext)
-            .copyWith(
-              color: ColorManager.themeReverseColor(context: navigationContext),
-            ),
       ),
     );
   }

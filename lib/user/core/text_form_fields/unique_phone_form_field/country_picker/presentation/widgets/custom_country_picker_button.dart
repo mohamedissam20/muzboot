@@ -44,7 +44,7 @@ class CustomCountryPickerButton extends StatelessWidget {
         builder: (context, state) {
           final colors = Theme.of(context).colorScheme;
           final country = state.selectedCountry;
-          final borderRadius = BorderRadius.circular(12.r);
+          final borderRadius = BorderRadius.circular(10.r);
 
           return Semantics(
             button: true,
@@ -68,19 +68,14 @@ class CustomCountryPickerButton extends StatelessWidget {
                   );
                 },
                 child: Container(
-                  constraints: BoxConstraints(minHeight: 52.h),
-                  padding: EdgeInsetsDirectional.fromSTEB(7.w, 4.h, 8.w, 4.h),
-                  decoration: BoxDecoration(
-                    color: colors.surfaceContainerLow,
-                    borderRadius: borderRadius,
-                    border: Border.all(color: colors.outlineVariant),
-                  ),
+                  constraints: BoxConstraints(minHeight: 44.h),
+                  padding: EdgeInsetsDirectional.fromSTEB(5.w, 4.h, 7.w, 4.h),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Container(
-                        width: 27.r,
-                        height: 27.r,
+                        width: 22.r,
+                        height: 22.r,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           border: Border.all(
@@ -94,24 +89,25 @@ class CustomCountryPickerButton extends StatelessWidget {
                           fit: BoxFit.cover,
                           errorBuilder: (context, error, stackTrace) => Icon(
                             Icons.flag_rounded,
-                            size: 15.r,
+                            size: 14.r,
                             color: colors.onSurfaceVariant,
                           ),
                         ),
                       ),
-                      SizedBox(width: 7.w),
+                      SizedBox(width: 6.w),
                       Text(
                         '+${country.phoneCallingCode}',
-                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          color: colors.onSurface,
-                          fontWeight: FontWeight.w700,
-                        ),
+                        style: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(
+                              color: colors.onSurface,
+                              fontWeight: FontWeight.w600,
+                            ),
                       ),
-                      SizedBox(width: 3.w),
+                      SizedBox(width: 1.w),
                       Icon(
                         Icons.keyboard_arrow_down_rounded,
                         color: colors.onSurfaceVariant,
-                        size: 20.r,
+                        size: 17.r,
                       ),
                     ],
                   ),

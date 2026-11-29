@@ -1,8 +1,9 @@
 import 'package:shopping/user/core/text_form_fields/shake.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/user/core/text_form_fields/shared_field_components.dart';
-import '../../utils/color_manager.dart';
+
 import 'cubit/location_form_field_cubit.dart';
 import 'cubit/location_form_field_states.dart';
 
@@ -63,13 +64,11 @@ class LocationFormField extends StatelessWidget {
                           labelText: "location",
                           prefixIcon: Icon(
                             Icons.location_on_outlined,
-                            color: isValidField
-                                ? ColorManager.themeReverseColor(
-                                    context: locationFormBuilderContext,
-                                  )
-                                : ColorManager.error(
-                                    context: locationFormBuilderContext,
-                                  ),
+                            size: 18.r,
+                            color: SharedFieldComponents.iconColor(
+                              context: locationFormBuilderContext,
+                              isValidField: isValidField,
+                            ),
                           ),
                         ),
                       ),

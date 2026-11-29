@@ -9,8 +9,6 @@ import 'package:shopping/user/features/authentication/register/presentation/cont
 
 import '../../../../../../core/text_form_fields/email/email_form_field.dart';
 import '../../../../../../core/text_form_fields/password/password_form_field.dart';
-import '../../../../../../core/text_form_fields/unique_phone_form_field/unique_phone_form_field.dart';
-import 'email_phone_switcher.dart';
 
 class LoginForm extends StatelessWidget {
   const LoginForm({super.key});
@@ -30,7 +28,7 @@ class LoginForm extends StatelessWidget {
         slideVertically: false,
         startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
             startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically,
-        performTheAnimation: cubit.performTheAnimation,
+        performTheAnimation: cubit.shouldAnimateSignIn,
         child: child,
       );
     }
@@ -42,58 +40,14 @@ class LoginForm extends StatelessWidget {
         return Column(
           children: [
             itemBuilder(
-              animationKey: 'signin-identifier-switcher',
-              child:
-                  BlocSelector<
-                    RegisterCubit,
-                    RegisterStates,
-                    RegistrationIdentifier
-                  >(
-                    selector: (RegisterStates state) => state.loginIdentifier,
-                    builder:
-                        (context, RegistrationIdentifier selectedIdentifier) {
-                          return EmailPhoneSwitcher(
-                            selectedIdentifier: selectedIdentifier,
-                            onChanged: cubit.selectLoginIdentifier,
-                            semanticsLabel: 'Sign-in method',
-                            isEnabled: !startLoading,
-                          );
-                        },
-                  ),
+              animationKey: 'signin-email',
+              child: EmailFormField(
+                cubit: cubit.uniqueEmailFormFieldCubit,
+                isEnabled: !startLoading,
+                labelText: 'Email',
+              ),
               startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
                   true,
-            ),
-            separatorBuilder(),
-            BlocSelector<RegisterCubit, RegisterStates, RegistrationIdentifier>(
-              selector: (RegisterStates state) => state.loginIdentifier,
-              builder: (context, RegistrationIdentifier selectedIdentifier) {
-                if (selectedIdentifier == RegistrationIdentifier.email) {
-                  return itemBuilder(
-                    animationKey: 'signin-email',
-                    child: EmailFormField(
-                      cubit: cubit.uniqueEmailFormFieldCubit,
-                      isEnabled: !startLoading,
-                      labelText: 'Email',
-                    ),
-                    startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
-                        true,
-                  );
-                }
-
-                return itemBuilder(
-                  animationKey: 'signin-phone',
-                  child: UniquePhoneFormField(
-                    cubit: cubit
-                        .phoneFormFieldWithVerificationButtonCubit
-                        .uniquePhoneFormFieldCubit,
-                    isEnabled: !startLoading,
-                    isPhoneMustBeUnique: false,
-                    labelText: 'Phone number',
-                  ),
-                  startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
-                      true,
-                );
-              },
             ),
             separatorBuilder(),
             itemBuilder(

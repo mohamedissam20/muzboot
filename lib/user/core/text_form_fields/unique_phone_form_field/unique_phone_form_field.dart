@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:equatable/equatable.dart';
 
@@ -42,6 +43,7 @@ class UniquePhoneFormField extends StatelessWidget {
                   isValidField: state.isValidField,
                   countryCode: state.countryCode,
                   writtenPhoneLength: state.writtenPhoneLength,
+                  finalNumberLength: state.finalNumberLength,
                   countryKey: state.countryKey,
                 ),
             builder:
@@ -105,27 +107,71 @@ class UniquePhoneFormField extends StatelessWidget {
                           context: phoneFormBuilderContext,
                           isValidField: phoneBlocSelectorModel.isValidField,
                           isEnabled: isEnabled,
-                          labelText: labelText,
+                          labelText: labelText ?? 'Phone number',
                           hintText: hintText,
                           prefixIconConstraints: BoxConstraints(
-                            minHeight: AppConstants.formFieldsAndButtonsHeight,
-                            maxHeight: AppConstants.formFieldsAndButtonsHeight,
+                            minHeight: 48.h,
+                            maxHeight: 48.h,
                           ),
-                          prefixIcon: CustomCountryPickerButton(
-                            languageCode: Localizations.localeOf(
-                              phoneFormBuilderContext,
-                            ).languageCode,
-                            initialCountryCode:
-                                phoneBlocSelectorModel.countryCode,
-                            onCountryChanged: (Country country) {
-                              cubit.changePhoneCountry(country: country);
-                            },
+                          prefixIcon: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              CustomCountryPickerButton(
+                                languageCode: Localizations.localeOf(
+                                  phoneFormBuilderContext,
+                                ).languageCode,
+                                initialCountryCode:
+                                    phoneBlocSelectorModel.countryCode,
+                                onCountryChanged: (Country country) {
+                                  cubit.changePhoneCountry(country: country);
+                                },
+                              ),
+                              Container(
+                                width: 1,
+                                height: 20.h,
+                                color: Theme.of(phoneFormBuilderContext)
+                                    .colorScheme
+                                    .outlineVariant,
+                              ),
+                              SizedBox(width: 8.w),
+                            ],
                           ),
-                          counter: Text(
-                            "${phoneBlocSelectorModel.writtenPhoneLength} digits",
-                            style: SharedFieldComponents.fieldStyle(
-                              context: phoneFormBuilderContext,
-                              isValidField: phoneBlocSelectorModel.isValidField,
+                          suffix: Tooltip(
+                            message:
+                                '${phoneBlocSelectorModel.writtenPhoneLength} digits entered; accepted length ${phoneBlocSelectorModel.finalNumberLength}',
+                            child: Semantics(
+                              label:
+                                  '${phoneBlocSelectorModel.writtenPhoneLength} digits entered, accepted length ${phoneBlocSelectorModel.finalNumberLength}',
+                              child: Container(
+                                margin: EdgeInsetsDirectional.only(start: 6.w),
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 7.w,
+                                  vertical: 4.h,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Theme.of(phoneFormBuilderContext)
+                                      .colorScheme
+                                      .surfaceContainerHigh,
+                                  borderRadius: BorderRadius.circular(8.r),
+                                  border: Border.all(
+                                    color: Theme.of(phoneFormBuilderContext)
+                                        .colorScheme
+                                        .outlineVariant,
+                                  ),
+                                ),
+                                child: Text(
+                                  '${phoneBlocSelectorModel.writtenPhoneLength}/${phoneBlocSelectorModel.finalNumberLength.replaceAll(" - ", "–")}',
+                                  style: Theme.of(phoneFormBuilderContext)
+                                      .textTheme
+                                      .labelSmall
+                                      ?.copyWith(
+                                        color: Theme.of(phoneFormBuilderContext)
+                                            .colorScheme
+                                            .onSurfaceVariant,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                ),
+                              ),
                             ),
                           ),
                         ),
@@ -142,12 +188,14 @@ class UniquePhoneFormFieldSelectorModel extends Equatable {
   final bool isValidField;
   final String countryCode;
   final String writtenPhoneLength;
+  final String finalNumberLength;
   final String countryKey;
 
   const UniquePhoneFormFieldSelectorModel({
     required this.isValidField,
     required this.countryCode,
     required this.writtenPhoneLength,
+    required this.finalNumberLength,
     required this.countryKey,
   });
 
@@ -156,6 +204,7 @@ class UniquePhoneFormFieldSelectorModel extends Equatable {
     isValidField,
     countryCode,
     writtenPhoneLength,
+    finalNumberLength,
     countryKey,
   ];
 }

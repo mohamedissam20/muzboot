@@ -1,10 +1,10 @@
 import 'package:email_validator/email_validator.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/user/core/text_form_fields/shake.dart';
 import 'package:shopping/user/core/text_form_fields/shared_field_components.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
-import 'package:shopping/user/core/utils/color_manager.dart';
 import 'package:shopping/user/core/utils/email_text_input_formatter.dart';
 
 import 'controller/unique_email_form_field_cubit.dart';
@@ -39,8 +39,7 @@ class UniqueEmailFormField extends StatelessWidget {
             UniqueEmailFormFieldStates,
             bool
           >(
-            selector: (UniqueEmailFormFieldStates state) =>
-                state.isValidField,
+            selector: (UniqueEmailFormFieldStates state) => state.isValidField,
             builder: (BuildContext emailFormBuilderContext, bool isValidField) {
               return ShakeWidget(
                 shake: cubit.shake,
@@ -77,7 +76,8 @@ class UniqueEmailFormField extends StatelessWidget {
                           return "This email is not exists";
                         }
                       } else {
-                        if (cubit.isExistsEmail == true || AppConstants.existedEmails.contains(value.trim())) {
+                        if (cubit.isExistsEmail == true ||
+                            AppConstants.existedEmails.contains(value.trim())) {
                           return "Email already exists";
                         }
                       }
@@ -98,13 +98,11 @@ class UniqueEmailFormField extends StatelessWidget {
                       hintText: hintText,
                       prefixIcon: Icon(
                         Icons.email_outlined,
-                        color: isValidField
-                            ? ColorManager.themeReverseColor(
-                                context: emailFormBuilderContext,
-                              )
-                            : ColorManager.error(
-                                context: emailFormBuilderContext,
-                              ),
+                        size: 18.r,
+                        color: SharedFieldComponents.iconColor(
+                          context: emailFormBuilderContext,
+                          isValidField: isValidField,
+                        ),
                       ),
                     ),
                   ),

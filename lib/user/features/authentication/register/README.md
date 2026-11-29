@@ -7,11 +7,12 @@ Call `registerRegisterFeatureDependencies(serviceLocator: getIt)` after the app 
 - `DioHelper`
 - `GetUserDataRepositoryAbstraction` from Core
 - `SessionManagementRepositoryAbstraction` from `authentication/session_management`
-- `EmailFormFieldCubit`, `UniqueEmailFormFieldWithVerificationButtonCubit`, two `PasswordFormFieldCubit` instances, two `NameFormFieldCubit` instances, and two `PhoneFormFieldWithVerificationButtonCubit` instances
+- `EmailFormFieldCubit`, `UniqueEmailFormFieldWithVerificationButtonCubit`, and two `PasswordFormFieldCubit` instances
+- `UniquePhoneFormFieldCubit` from Core for the phone entry route
 
-Register those form Cubits as factories. Each `RegisterCubit` receives and closes its own instances, so a shared singleton must not be passed to it. Login and sign-up use separate password and phone-field Cubits because both views stay mounted in the authentication screen.
+Register those form Cubits as factories. Each `RegisterCubit` receives and closes its own instances, so a shared singleton must not be passed to it. Login and sign-up use separate password Cubits because both views stay mounted in the authentication screen.
 
-The registration screen provides independent Email/Phone selectors for Sign in and Create account. The sign-up form lays out first and last name together, then the selected email or phone verification control, and the password field. The current verification controls keep their existing navigation; the host owns any later flow changes.
+The registration screen uses email and password for the primary Sign in and Create account forms. Sign in also offers a separate phone entry page; sign-up offers Phone, Apple, and Google alternatives, plus Continue as a guest. The phone entry page validates and closes with a complete international phone number as its route result. Sending or verifying an OTP and completing phone authentication are not connected by this presentation-only setup.
 
 Register `authentication/session_management` before this feature so `SessionManagementRepositoryAbstraction` is available. The email verification, create-account, routing, and shared form fields remain separate integration dependencies. Their APIs and OTP endpoints are not owned by this feature.
 

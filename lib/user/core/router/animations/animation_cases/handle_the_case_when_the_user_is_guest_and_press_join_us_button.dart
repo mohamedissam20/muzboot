@@ -4,7 +4,17 @@ import '../../route_paths.dart';
 import '../live_animation_navigation_flags.dart';
 
 class HandleTheCaseWhichIsResponsibleForFixingBackgroundWhenTheUserIsGuestAndPressJoinUsButton {
-  static const Set<String> authScreensWhichCanMoveFromItToRegisterScreen = {RoutePaths.onBoardingScreen, RoutePaths.splashScreen, RoutePaths.checkMailScreen, RoutePaths.checkPhoneScreen, RoutePaths.createAccountScreen, RoutePaths.forgetPasswordScreen, RoutePaths.resetPasswordScreen, RoutePaths.rememberMeScreen};
+  static const Set<String> authScreensWhichCanMoveFromItToRegisterScreen = {
+    RoutePaths.onBoardingScreen,
+    RoutePaths.splashScreen,
+    RoutePaths.checkMailScreen,
+    RoutePaths.checkPhoneScreen,
+    RoutePaths.phoneAuthScreen,
+    RoutePaths.createAccountScreen,
+    RoutePaths.forgetPasswordScreen,
+    RoutePaths.resetPasswordScreen,
+    RoutePaths.rememberMeScreen,
+  };
 
   const HandleTheCaseWhichIsResponsibleForFixingBackgroundWhenTheUserIsGuestAndPressJoinUsButton();
 

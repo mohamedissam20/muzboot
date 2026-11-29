@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/user/core/text_form_fields/shared_field_components.dart';
-import '../../utils/color_manager.dart';
+
 import 'cubit/password_form_field_cubit.dart';
 import 'cubit/password_form_field_states.dart';
 
@@ -97,13 +97,11 @@ class PasswordFormField extends StatelessWidget {
                                 : null,
                             prefixIcon: Icon(
                               Icons.lock_outline,
-                              color: isValidField
-                                  ? ColorManager.themeReverseColor(
-                                      context: visibilityIconBuilderContext,
-                                    )
-                                  : ColorManager.error(
-                                      context: visibilityIconBuilderContext,
-                                    ),
+                              size: 18.r,
+                              color: SharedFieldComponents.iconColor(
+                                context: visibilityIconBuilderContext,
+                                isValidField: isValidField,
+                              ),
                             ),
                             suffixIcon: IconButton(
                               tooltip: isVisiblePassword
@@ -114,14 +112,11 @@ class PasswordFormField extends StatelessWidget {
                                 isVisiblePassword
                                     ? Icons.visibility_off_outlined
                                     : Icons.visibility_outlined,
-                                size: 20.r,
-                                color: isValidField
-                                    ? ColorManager.themeReverseColor(
-                                        context: visibilityIconBuilderContext,
-                                      )
-                                    : ColorManager.error(
-                                        context: visibilityIconBuilderContext,
-                                      ),
+                                size: 18.r,
+                                color: SharedFieldComponents.iconColor(
+                                  context: visibilityIconBuilderContext,
+                                  isValidField: isValidField,
+                                ),
                               ),
                             ),
                           ),

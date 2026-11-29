@@ -83,7 +83,11 @@ class CustomCountryPickerDialog extends StatelessWidget {
                     isValidField: true,
                     isEnabled: true,
                     hintText: 'Search country or calling code',
-                    prefixIcon: const Icon(Icons.search_rounded),
+                    prefixIcon: Icon(
+                      Icons.search_rounded,
+                      size: 18.r,
+                      color: colors.onSurfaceVariant,
+                    ),
                   ),
                   onChanged: (value) {
                     context.read<CustomCountryPickerCubit>().searchCountry(

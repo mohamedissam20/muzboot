@@ -66,7 +66,7 @@ class AppThemes {
       bodyColor: colors.onSurface,
       displayColor: colors.onSurface,
     );
-    final radius = BorderRadius.circular(16);
+    final radius = BorderRadius.circular(14);
     final inputBorder = OutlineInputBorder(
       borderRadius: radius,
       borderSide: BorderSide(color: colors.outlineVariant),
@@ -120,14 +120,14 @@ class AppThemes {
         filled: true,
         fillColor: colors.surfaceContainerLow,
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 17,
-          vertical: 16,
+          horizontal: 14,
+          vertical: 11,
         ),
         border: inputBorder,
         enabledBorder: inputBorder,
         focusedBorder: OutlineInputBorder(
           borderRadius: radius,
-          borderSide: BorderSide(color: colors.primary, width: 1.7),
+          borderSide: BorderSide(color: colors.primary, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: radius,
@@ -135,7 +135,7 @@ class AppThemes {
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: radius,
-          borderSide: BorderSide(color: colors.error, width: 1.7),
+          borderSide: BorderSide(color: colors.error, width: 1.5),
         ),
         prefixIconColor: colors.onSurfaceVariant,
         suffixIconColor: colors.onSurfaceVariant,

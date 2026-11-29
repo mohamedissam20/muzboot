@@ -4,6 +4,7 @@ class RoutePaths {
   static const String registerScreen = "/registerScreen";
   static const String checkMailScreen = "/checkMailScreen";
   static const String checkPhoneScreen = "/checkPhoneScreen";
+  static const String phoneAuthScreen = "/phoneAuthScreen";
   static const String createAccountScreen = "/createAccountScreen";
   static const String mapScreen = "/mapScreen";
   static const String searchPlacesScreen = "/searchPlacesScreen";

@@ -45,6 +45,7 @@ import '../../features/google_maps/domain/entities/searched_location_entity.dart
 import '../../features/google_maps/domain/entities/map_selection_boundary_entity.dart';
 import '../../features/check_phone_and_send_verification/presentation/check_phone/controller/check_phone_cubit.dart';
 import '../../features/check_phone_and_send_verification/presentation/check_phone/screen/check_phone_screen.dart';
+import '../text_form_fields/unique_phone_form_field/cubit/unique_phone_form_field_cubit.dart';
 
 GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -56,6 +57,7 @@ class Routes {
   static const String registerScreen = RoutePaths.registerScreen;
   static const String checkMailScreen = RoutePaths.checkMailScreen;
   static const String checkPhoneScreen = RoutePaths.checkPhoneScreen;
+  static const String phoneAuthScreen = RoutePaths.phoneAuthScreen;
   static const String createAccountScreen = RoutePaths.createAccountScreen;
   static const String mapScreen = RoutePaths.mapScreen;
   static const String searchPlacesScreen = RoutePaths.searchPlacesScreen;
@@ -178,6 +180,22 @@ class Routes {
               child: BlocProvider(
                 create: (_) => user_di.sl<RegisterCubit>(),
                 child: RegisterScreen(guestMode: guestMode),
+              ),
+            );
+          },
+        ),
+        GoRoute(
+          parentNavigatorKey: rootNavigatorKey,
+          path: phoneAuthScreen,
+          name: phoneAuthScreen,
+          pageBuilder: (context, state) {
+            final PhoneAuthMode mode =
+                state.extra as PhoneAuthMode? ?? PhoneAuthMode.signIn;
+            return RouteAnimationManager.buildTransitionPage(
+              state: state,
+              child: BlocProvider(
+                create: (_) => user_di.sl<UniquePhoneFormFieldCubit>(),
+                child: PhoneAuthScreen(mode: mode),
               ),
             );
           },

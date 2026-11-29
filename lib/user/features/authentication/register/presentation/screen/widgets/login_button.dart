@@ -21,7 +21,7 @@ class LoginButton extends StatelessWidget {
           slideVertically: true,
           startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
               true,
-          performTheAnimation: cubit.performTheAnimation,
+          performTheAnimation: cubit.shouldAnimateSignIn,
           child: SharedButton(
             text: 'Sign in',
             icon: Icons.arrow_forward_rounded,

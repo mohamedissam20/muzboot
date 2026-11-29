@@ -1,7 +1,8 @@
 import 'package:shopping/user/core/text_form_fields/shake.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../utils/color_manager.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../../utils/restricted_names.dart';
 import '../shared_field_components.dart';
 import 'cubit/name_form_field_cubit.dart';
@@ -68,14 +69,16 @@ class NameFormField extends StatelessWidget {
                   prefixIcon: Icon(
                     normalizedLabel == 'firstname'
                         ? Icons.person
+                        : normalizedLabel == 'fullname'
+                        ? Icons.person_outline_rounded
                         : normalizedLabel == 'lastname'
                         ? Icons.family_restroom
                         : Icons.type_specimen,
-                    color: isValidField
-                        ? ColorManager.themeReverseColor(
-                            context: nameFormBuilderContext,
-                          )
-                        : ColorManager.error(context: nameFormBuilderContext),
+                    size: 18.r,
+                    color: SharedFieldComponents.iconColor(
+                      context: nameFormBuilderContext,
+                      isValidField: isValidField,
+                    ),
                   ),
                 ),
               ),

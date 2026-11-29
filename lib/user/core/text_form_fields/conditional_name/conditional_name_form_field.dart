@@ -1,11 +1,11 @@
 import 'package:shopping/user/core/text_form_fields/shake.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/user/core/text_form_fields/shared_field_components.dart';
 import 'package:shopping/user/core/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/conditional_name/cubit/conditional_name_form_field_states.dart';
 import 'package:shopping/user/core/text_form_fields/special_condition_entity.dart';
-import '../../utils/color_manager.dart';
 
 class ConditionalNameFormField extends StatelessWidget {
   final ConditionalNameFormFieldCubit cubit;
@@ -82,13 +82,11 @@ class ConditionalNameFormField extends StatelessWidget {
                       hintText: hintText,
                       prefixIcon: Icon(
                         Icons.type_specimen,
-                        color: isValidField
-                            ? ColorManager.themeReverseColor(
-                                context: nameFormBuilderContext,
-                              )
-                            : ColorManager.error(
-                                context: nameFormBuilderContext,
-                              ),
+                        size: 18.r,
+                        color: SharedFieldComponents.iconColor(
+                          context: nameFormBuilderContext,
+                          isValidField: isValidField,
+                        ),
                       ),
                     ),
                   ),

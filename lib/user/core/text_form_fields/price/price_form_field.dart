@@ -2,9 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/user/core/utils/english_price.dart';
-import '../../utils/color_manager.dart';
+
 import '../../utils/text_styles.dart';
-import '../../utils/app_constants.dart';
 import '../../utils/is_valid_price.dart';
 import '../shake.dart';
 import '../shared_field_components.dart';
@@ -72,11 +71,11 @@ class PriceFormField extends StatelessWidget {
                   hintText: hintText,
                   prefixIcon: Icon(
                     Icons.price_change,
-                    color: isValidField
-                        ? ColorManager.themeReverseColor(
-                            context: priceFormBuilderContext,
-                          )
-                        : ColorManager.error(context: priceFormBuilderContext),
+                    size: 18.r,
+                    color: SharedFieldComponents.iconColor(
+                      context: priceFormBuilderContext,
+                      isValidField: isValidField,
+                    ),
                   ),
                   suffix: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -84,20 +83,13 @@ class PriceFormField extends StatelessWidget {
                       Text(
                         "EGP",
                         style:
-                            TextStyles.font20Regular(
+                            TextStyles.font13SemiBold(
                               context: priceFormBuilderContext,
                             ).copyWith(
-                              color: isValidField
-                                  ? ColorManager.themeReverseColor(
-                                      context: priceFormBuilderContext,
-                                    )
-                                  : ColorManager.error(
-                                      context: priceFormBuilderContext,
-                                    ),
-                              fontSize:
-                                  (AppConstants.formFieldsAndButtonsHeight.r /
-                                      2) +
-                                  2.r,
+                              color: SharedFieldComponents.iconColor(
+                                context: priceFormBuilderContext,
+                                isValidField: isValidField,
+                              ),
                             ),
                       ),
                     ],

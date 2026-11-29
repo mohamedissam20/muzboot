@@ -1,12 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 import '../utils/color_manager.dart';
 import '../utils/text_styles.dart';
 
 class SharedFieldComponents {
   static TextAlignVertical textAlignVertical = TextAlignVertical.center;
 
-  static double cursorHeight = 18.r;
+  static double cursorHeight = 16.r;
 
   static Color cursorColor({required BuildContext context}) {
     return ColorManager.appMainColor(context: context);
@@ -16,10 +17,18 @@ class SharedFieldComponents {
     required BuildContext context,
     required bool isValidField,
   }) {
-    final colors = Theme.of(context).colorScheme;
-    return TextStyles.font14Regular(
-      context: context,
-    ).copyWith(color: colors.onSurface, height: 1.35);
+    final ColorScheme colors = Theme.of(context).colorScheme;
+    return TextStyles.font14Regular(context: context)
+        .copyWith(color: colors.onSurface, height: 1.2);
+  }
+
+  static Color iconColor({
+    required BuildContext context,
+    required bool isValidField,
+  }) {
+    return isValidField
+        ? Theme.of(context).colorScheme.onSurfaceVariant
+        : ColorManager.error(context: context);
   }
 
   static InputBorder enableBorder({
@@ -32,7 +41,7 @@ class SharedFieldComponents {
         color: isValidField
             ? Theme.of(context).colorScheme.outlineVariant
             : ColorManager.error(context: context).withValues(alpha: 0.75),
-        width: isValidField ? 1 : 1.4,
+        width: isValidField ? 1 : 1.3,
       ),
     );
   }
@@ -47,7 +56,7 @@ class SharedFieldComponents {
         color: isValidField
             ? ColorManager.appMainColor(context: context)
             : ColorManager.error(context: context),
-        width: 1.8,
+        width: 1.5,
       ),
     );
   }
@@ -65,7 +74,7 @@ class SharedFieldComponents {
     );
   }
 
-  static BorderRadius get borderRadius => BorderRadius.circular(16.r);
+  static BorderRadius get borderRadius => BorderRadius.circular(14.r);
 
   static Color formFieldFillColor({
     required bool isEnabled,
@@ -86,7 +95,7 @@ class SharedFieldComponents {
     Widget? suffixIcon,
     Widget? suffix,
     Widget? counter,
-    bool isDense = false,
+    bool isDense = true,
     bool filled = true,
     bool isCollapsed = false,
     String counterText = "",
@@ -101,7 +110,7 @@ class SharedFieldComponents {
       floatingLabelBehavior: FloatingLabelBehavior.auto,
       errorMaxLines: 2,
       helperMaxLines: 2,
-      contentPadding: EdgeInsetsDirectional.fromSTEB(17.w, 16.h, 17.w, 16.h),
+      contentPadding: EdgeInsetsDirectional.fromSTEB(14.w, 11.h, 14.w, 11.h),
       fillColor: formFieldFillColor(isEnabled: isEnabled, context: context),
       enabledBorder: enableBorder(context: context, isValidField: isValidField),
       focusedBorder: focusedBorder(
@@ -113,41 +122,39 @@ class SharedFieldComponents {
       prefixIconConstraints:
           prefixIconConstraints ??
           BoxConstraints(
-            minHeight: 52.h,
-            minWidth: 44.r,
-            maxHeight: 52.h,
+            minHeight: 48.h,
+            minWidth: 42.r,
+            maxHeight: 48.h,
             maxWidth: 44.r,
           ),
       suffixIconConstraints:
           suffixIconConstraints ??
           BoxConstraints(
-            minHeight: 52.h,
+            minHeight: 48.h,
             minWidth: 44.r,
-            maxHeight: 52.h,
+            maxHeight: 48.h,
             maxWidth: 44.r,
           ),
       prefixIcon: prefixIcon,
       suffixIcon: suffixIcon,
-      floatingLabelStyle: TextStyles.font14Regular(context: context).copyWith(
+      floatingLabelStyle: TextStyles.font12Medium(context: context).copyWith(
         color: isValidField
             ? ColorManager.appMainColor(context: context)
             : ColorManager.error(context: context),
-        fontWeight: FontWeight.bold,
+        fontWeight: FontWeight.w600,
       ),
       labelText: labelText,
-      labelStyle: TextStyles.font14Regular(context: context).copyWith(
+      labelStyle: TextStyles.font13Regular(context: context).copyWith(
         color: isValidField
-            ? ColorManager.themeReverseColor(
-                context: context,
-              ).withValues(alpha: 0.6)
+            ? ColorManager.themeReverseColor(context: context)
+                  .withValues(alpha: 0.6)
             : ColorManager.error(context: context),
       ),
       hintText: hintText,
       hintStyle:
           hintStyle ??
-          TextStyles.font14Regular(
-            context: context,
-          ).copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+          TextStyles.font13Regular(context: context)
+              .copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
       suffix: suffix,
       counter: counter,
       counterText: counter == null ? counterText : null,
