@@ -17,48 +17,34 @@ samples, guidance on mobile development, and a full API reference.
 
 ## Supabase client configuration
 
-Build the user app with the project's public anon key:
+The user app now starts with the Supabase Auth/Profile flow. It uses REST through
+Dio and does not use the Supabase Flutter SDK. Run the user flavor with the
+project URL and its public publishable/anon key:
 
 ```powershell
 flutter run --flavor user -t lib/user/main_user.dart `
+  --dart-define=SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co `
   --dart-define=SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
 ```
 
-Use only the public anon/publishable key in the client. Supabase `service_role`
-keys bypass Row Level Security and must stay on a trusted backend. Since this
-app authenticates users with Firebase, configure Firebase as a Supabase third
-party auth provider and add the `authenticated` role claim to Firebase ID
-tokens. Storage uploads, listing, and deletion require narrowly scoped
-user-folder policies; do not grant broad anonymous delete access to make the
-client calls succeed. Without this project setup, the authenticated Storage
-requests intentionally fail closed.
+Never include a Supabase `service_role` or secret key in the client. Apply the
+profile/Auth migration and configure email/SMS delivery, OAuth providers, and
+the redirect allow-list before expecting live sign-in to work. See
+[the implementation guide](supabase/AUTH_PROFILE_IMPLEMENTATION.md) for exact
+setup, security boundaries, and current limitations.
 
 ## Account session behavior
 
-- Every successful account login stores its refresh token in the active-session
-  slot. The app keeps a separate remembered-account token when the user selects
-  Remember Me and no account is already saved. A later sign-in cannot replace
-  that saved account; only Remove saved account deletes it.
-- `isLoggedIn` records whether an authenticated account session is active;
-  guest browsing leaves it false. `wasRememberMe` indicates that a remembered
-  account is available on this device.
-- On startup, an active session refreshes its active token and loads the account
-  before opening Home. A logged-out session with `wasRememberMe == true`
-  refreshes the remembered token and opens the Remember Me screen. A logged-out session with
-  `wasRememberMe == false` opens Register.
-- Logging out always sets `isLoggedIn` to false and removes the active-session
-  token. The remembered token remains and the app opens Remember Me when a
-  saved account exists; it is deleted only through Remove saved account.
-- `AppCubit.clearAppData()` clears in-memory account data. The Remember Me
-  account-switch action clears `AppConstants` token memory in its Cubit; it does
-  not change the remembered token or session preferences.
-- Continue as guest only opens Home in guest mode; it does not change
-  `isLoggedIn`, `wasRememberMe`, or the remembered refresh token. Another
-  account can sign in using the active token slot; their logout leaves the
-  remembered account available. After a restart, `wasRememberMe` decides
-  whether the saved account appears on the Remember Me screen or the app opens
-  Register.
-- These writes span secure storage and local preferences, so the client cannot
-  make them one atomic transaction. Each write is performed sequentially and a
-  failure is returned to the caller; server-backed session coordination can
-  replace this client workflow later.
+- The user app keeps the Supabase refresh token in secure storage and the access
+  token in memory. Startup refreshes the session, then checks for both the
+  user's profile and Home coordinates before routing to the temporary account
+  screen.
+- A missing profile or Home location routes to profile setup. Creating the
+  profile row and Home location uses one database RPC transaction; optional
+  avatar upload is a separate Storage request and its URL is public.
+- This starts a new user system. It does not import Firebase accounts or data,
+  and the legacy Firebase-dependent shopping features are not reachable from
+  this Supabase entry flow yet. The admin entry point remains separate.
+- Phone sign-in always uses OTP. Losing access to a phone without an active
+  session or recovery option can permanently prevent a new login; a reassigned
+  number could receive OTP for the prior account. The app discloses this risk.
