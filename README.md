@@ -1,25 +1,23 @@
 # shopping
 
-A new Flutter project.
+تطبيق Flutter يحتوي مسار مستخدم جديدًا لإدارة الحساب والملف الشخصي عبر Supabase.
 
-## Getting Started
+## دليل Auth/Profile
 
-This project is a starting point for a Flutter application.
+- [الدليل العربي الكامل](supabase/AUTH_PROFILE_COMPLETE_GUIDE_AR.md): سجل القرارات،
+  شرح تدفقات الدخول والجلسات والصورة والخريطة، سياسات قاعدة البيانات، فهرس الملفات،
+  التحقق والحدود.
+- [ملحق المصدر الحرفي](supabase/AUTH_PROFILE_SOURCE_APPENDIX_AR.md): محتوى ملفات
+  التنفيذ الجديدة كما هو، وبصمات SHA-256، وفروق الملفات القائمة.
+- [دليل الإعداد السريع](supabase/AUTH_PROFILE_IMPLEMENTATION.md): تطبيق Migration
+  وإعداد Supabase والبريد والهاتف وGoogle/Apple وتشغيل التطبيق.
+- [وثيقة المعمارية](supabase/AUTH_PROFILE_ARCHITECTURE_DRAFT.md): الحدود والقرارات
+  والعقود المعمارية.
 
-A few resources to get you started if this is your first Flutter project:
+## تشغيل نسخة المستخدم
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
-
-## Supabase client configuration
-
-The user app now starts with the Supabase Auth/Profile flow. It uses REST through
-Dio and does not use the Supabase Flutter SDK. Run the user flavor with the
-project URL and its public publishable/anon key:
+يتصل التطبيق بـSupabase Auth وPostgREST وStorage عبر REST باستخدام Dio. لا يستخدم
+Supabase Flutter SDK في هذا التدفق.
 
 ```powershell
 flutter run --flavor user -t lib/user/main_user.dart `
@@ -27,24 +25,16 @@ flutter run --flavor user -t lib/user/main_user.dart `
   --dart-define=SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
 ```
 
-Never include a Supabase `service_role` or secret key in the client. Apply the
-profile/Auth migration and configure email/SMS delivery, OAuth providers, and
-the redirect allow-list before expecting live sign-in to work. See
-[the implementation guide](supabase/AUTH_PROFILE_IMPLEMENTATION.md) for exact
-setup, security boundaries, and current limitations.
+استخدم publishable key فقط. لا تضع service-role أو secret key في التطبيق. قبل
+توقع الدخول الحي، طبّق Migration واضبط البريد/SMS ومزودي OAuth وروابط الرجوع.
 
-## Account session behavior
+## النطاق الحالي
 
-- The user app keeps the Supabase refresh token in secure storage and the access
-  token in memory. Startup refreshes the session, then checks for both the
-  user's profile and Home coordinates before routing to the temporary account
-  screen.
-- A missing profile or Home location routes to profile setup. Creating the
-  profile row and Home location uses one database RPC transaction; optional
-  avatar upload is a separate Storage request and its URL is public.
-- This starts a new user system. It does not import Firebase accounts or data,
-  and the legacy Firebase-dependent shopping features are not reachable from
-  this Supabase entry flow yet. The admin entry point remains separate.
-- Phone sign-in always uses OTP. Losing access to a phone without an active
-  session or recovery option can permanently prevent a new login; a reassigned
-  number could receive OTP for the prior account. The app discloses this risk.
+- حسابات Supabase جديدة؛ لا ترحيل أو نقل لحسابات أو بيانات Firebase.
+- Email + Password، Phone OTP في كل دخول، Google، Apple.
+- profile يتطلب الاسم وإحداثيات Home؛ صورة عامة اختيارية.
+- لا PIN ولا إدارة هوية ثانوية أو ربط يدوي.
+- شاشة ما بعد الدخول مؤقتة؛ مزايا التسوق القديمة المعتمدة على Firebase مؤجلة.
+- فقد رقم الهاتف أو حساب المزود قد يؤدي لفقد الدخول بعد انتهاء الجلسة؛ التطبيق
+  يوضح مخاطرة إعادة تخصيص الرقم.
+- Migration وإعداد المزودين والاختبارات الحية لم تنفذ بعد.
