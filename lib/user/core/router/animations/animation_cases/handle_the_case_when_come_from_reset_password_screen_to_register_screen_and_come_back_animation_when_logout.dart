@@ -7,18 +7,10 @@ class HandleTheCaseWhenComeFromResetPasswordScreenToRegisterScreenAndComeBackAni
   const HandleTheCaseWhenComeFromResetPasswordScreenToRegisterScreenAndComeBackAnimationWhenLogout();
 
   void apply({required String? goingTo, required String? comingFrom, required void Function(Offset) slideInBeginOffset, required void Function(Offset) slideOutEndOffset}) {
-    final bool isReturningFromPasswordRecovery =
-        LiveAnimationNavigationFlagsManager.isReturningFromPasswordRecovery.value &&
-        comingFrom == RoutePaths.verificationScreen &&
-        goingTo == RoutePaths.authenticationScreen;
-    final bool isLoggingOutToAuthentication =
-        LiveAnimationNavigationFlagsManager
-            .isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation
-            .value &&
-        goingTo == RoutePaths.authenticationScreen &&
-        comingFrom != RoutePaths.verificationScreen;
+    final bool isReturningFromResetPasswordToRegister = comingFrom == RoutePaths.resetPasswordScreen && goingTo == RoutePaths.registerScreen;
+    final bool isLoggingInOrLoggingOutWithRegisterTransition = LiveAnimationNavigationFlagsManager.isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation.value && ((goingTo == RoutePaths.registerScreen && comingFrom != RoutePaths.rememberMeScreen) || goingTo == RoutePaths.rememberMeScreen);
 
-    if (isReturningFromPasswordRecovery || isLoggingOutToAuthentication) {
+    if (isReturningFromResetPasswordToRegister || isLoggingInOrLoggingOutWithRegisterTransition) {
       slideInBeginOffset(const Offset(-1, 0));
       slideOutEndOffset(const Offset(1, 0));
     }

@@ -28,14 +28,6 @@ class AccountAccessRepositoryImplementation
   });
 
   @override
-  Future<Either<Failure, String?>> getRememberedEmail() =>
-      localDataSourceAbstraction.getRememberedEmail();
-
-  @override
-  Future<Either<Failure, Unit>> setRememberedEmail({required String? email}) =>
-      localDataSourceAbstraction.setRememberedEmail(email: email);
-
-  @override
   Future<Either<Failure, VerificationChallengeEntity>> signUpWithEmail({
     required String email,
     required String password,
@@ -73,31 +65,14 @@ class AccountAccessRepositoryImplementation
     required String countryKey,
     required CancelToken cancelToken,
   }) async {
-    final Either<Failure, Unit> initialResult =
-        await remoteDataSourceAbstraction.requestPhoneOtp(
+    final Either<Failure, Unit> result = await remoteDataSourceAbstraction
+        .requestPhoneOtp(
           phone: phone,
           createUser: createUser,
           countryCode: countryCode,
           countryKey: countryKey,
           cancelToken: cancelToken,
         );
-    Either<Failure, Unit> result = initialResult;
-    if (initialResult.isLeft()) {
-      final Failure failure = initialResult.swap().getOrElse(
-        () => throw StateError('Expected phone OTP request failure'),
-      );
-      if (!createUser || failure is! PhoneAlreadyInUseFailure) {
-        return Left(failure);
-      }
-
-      result = await remoteDataSourceAbstraction.requestPhoneOtp(
-        phone: phone,
-        createUser: false,
-        countryCode: countryCode,
-        countryKey: countryKey,
-        cancelToken: cancelToken,
-      );
-    }
     if (result.isLeft()) {
       return Left(
         result.swap().getOrElse(
@@ -109,7 +84,9 @@ class AccountAccessRepositoryImplementation
     return Right(
       VerificationChallengeEntity(
         recipient: phone,
-        purpose: VerificationPurpose.phoneAccess,
+        purpose: createUser
+            ? VerificationPurpose.phoneSignUp
+            : VerificationPurpose.phoneSignIn,
         countryCode: countryCode,
         countryKey: countryKey,
       ),

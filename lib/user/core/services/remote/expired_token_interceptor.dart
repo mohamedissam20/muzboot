@@ -43,7 +43,7 @@ class ExpiredTokenInterceptor extends Interceptor {
     // Don't intercept refresh call itself (avoid infinite loop)
     if (isRefreshCall(err.requestOptions)) return handler.next(err);
 
-    // Only requests marked as user-session requests are refreshed.
+    // Only Firebase user-token requests can be refreshed with this token.
     if (err.requestOptions.extra[DioHelper.userAccessTokenExtraKey] != true) {
       return handler.next(err);
     }

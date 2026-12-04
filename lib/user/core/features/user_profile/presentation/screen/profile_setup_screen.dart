@@ -3,21 +3,18 @@ import 'dart:io';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mime/mime.dart';
-import 'package:shopping/user/core/components/shared_button.dart';
-import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/failure_mapper.dart';
-import 'package:shopping/user/core/features/user_profile/domain/entities/user_profile_lookup_entity.dart';
+import 'package:shopping/user/core/features/user_profile/domain/entities/profile_setup_input_entity.dart';
 import 'package:shopping/user/core/features/user_profile/presentation/controller/profile_setup_cubit.dart';
 import 'package:shopping/user/core/features/user_profile/presentation/controller/profile_setup_states.dart';
-import 'package:shopping/user/core/text_form_fields/name/name_form_field.dart';
 import 'package:shopping/user/features/authentication/account_access/presentation/controller/account_access_cubit.dart';
 import 'package:shopping/user/features/authentication/account_access/presentation/controller/account_access_states.dart';
 import 'package:shopping/user/features/google_maps/domain/entities/searched_location_entity.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 class ProfileSetupScreen extends StatefulWidget {
   const ProfileSetupScreen({super.key});
@@ -27,25 +24,38 @@ class ProfileSetupScreen extends StatefulWidget {
 }
 
 class ProfileSetupScreenState extends State<ProfileSetupScreen> {
+  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+  final TextEditingController fullNameController = TextEditingController();
   final ImagePicker imagePicker = ImagePicker();
 
-  UserProfileLookupEntity? get profileLookup {
-    final AccountAccessState accountState = context
-        .read<AccountAccessCubit>()
-        .state;
-    if (accountState.status != AccountAccessStatus.profileRequired) return null;
-    return accountState.profileLookup;
-  }
+  LatLng? selectedHomeLocation;
+  String? selectedImagePath;
+  String? selectedImageMimeType;
+  String? pickerError;
 
   @override
   void initState() {
     super.initState();
-    final UserProfileLookupEntity? lookup = profileLookup;
-    context.read<ProfileSetupCubit>().initialize(
-      fullName: lookup?.profile?.fullName,
-      homeLatitude: lookup?.homeLocation?.latitude,
-      homeLongitude: lookup?.homeLocation?.longitude,
-    );
+    final AccountAccessStates accountState = context
+        .read<AccountAccessCubit>()
+        .state;
+    if (accountState is AccountAccessProfileRequired) {
+      final String? savedName = accountState.profileLookup.profile?.fullName;
+      if (savedName != null) fullNameController.text = savedName;
+      final double? latitude =
+          accountState.profileLookup.homeLocation?.latitude;
+      final double? longitude =
+          accountState.profileLookup.homeLocation?.longitude;
+      if (latitude != null && longitude != null) {
+        selectedHomeLocation = LatLng(latitude, longitude);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    fullNameController.dispose();
+    super.dispose();
   }
 
   Future<void> chooseProfileImage() async {
@@ -59,248 +69,222 @@ class ProfileSetupScreenState extends State<ProfileSetupScreen> {
       if (mimeType != 'image/jpeg' &&
           mimeType != 'image/png' &&
           mimeType != 'image/webp') {
-        showToast(
-          text: 'Choose a JPEG, PNG, or WebP image.',
-          state: ToastStates.warning,
-        );
+        setState(() {
+          pickerError = 'Choose a JPEG, PNG, or WebP image.';
+        });
         return;
       }
-      context.read<ProfileSetupCubit>().setProfileImage(
-        imagePath: image.path,
-        imageMimeType: mimeType!,
-      );
+      setState(() {
+        selectedImagePath = image.path;
+        selectedImageMimeType = mimeType;
+        pickerError = null;
+      });
     } catch (error, stackTrace) {
       if (!mounted) return;
       final Failure failure = FailureMapper.fromObject(error, stackTrace);
-      showToast(text: failure.message, state: ToastStates.error);
+      setState(() {
+        pickerError = failure.message;
+      });
     }
   }
 
   Future<void> chooseHomeLocation() async {
-    final double? currentLatitude = context
-        .read<ProfileSetupCubit>()
-        .state
-        .homeLatitude;
-    final double? currentLongitude = context
-        .read<ProfileSetupCubit>()
-        .state
-        .homeLongitude;
-    final LatLng? initialLocation =
-        currentLatitude == null || currentLongitude == null
-        ? null
-        : LatLng(currentLatitude, currentLongitude);
     final Object? result = await context.push<Object?>(
       '/profile/map',
-      extra: {'initialLocation': initialLocation, 'dontUpdateRemotely': true},
+      extra: {
+        'initialLocation': selectedHomeLocation,
+        'dontUpdateRemotely': true,
+      },
     );
     if (!mounted || result is! LocationLatLngAndDisplayNameEntity) return;
-    context.read<ProfileSetupCubit>().setHomeLocation(
-      latitude: result.lat.toDouble(),
-      longitude: result.lon.toDouble(),
-    );
+    setState(() {
+      selectedHomeLocation = LatLng(
+        result.lat.toDouble(),
+        result.lon.toDouble(),
+      );
+    });
   }
 
-  Future<void> submitProfile() =>
-      context.read<ProfileSetupCubit>().completeProfile();
+  Future<void> submitProfile() async {
+    if (formKey.currentState?.validate() != true) return;
+    final LatLng? homeLocation = selectedHomeLocation;
+    if (homeLocation == null) {
+      setState(() {
+        pickerError = 'Choose your Home location on the map.';
+      });
+      return;
+    }
+    setState(() {
+      pickerError = null;
+    });
+    await context.read<ProfileSetupCubit>().completeProfile(
+      input: ProfileSetupInputEntity(
+        fullName: fullNameController.text,
+        latitude: homeLocation.latitude,
+        longitude: homeLocation.longitude,
+        imagePath: selectedImagePath,
+        imageMimeType: selectedImageMimeType,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final ColorScheme colors = Theme.of(context).colorScheme;
-    final UserProfileLookupEntity? lookup = profileLookup;
-    if (lookup == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
-    }
-    final String? existingImageLink = lookup.profile?.imageLink;
-    final ProfileSetupCubit cubit = context.read<ProfileSetupCubit>();
+    final AccountAccessProfileRequired accountState =
+        context.read<AccountAccessCubit>().state
+            as AccountAccessProfileRequired;
+    final String? existingImageLink =
+        accountState.profileLookup.profile?.imageLink;
 
-    return BlocListener<ProfileSetupCubit, ProfileSetupState>(
-      listenWhen: (ProfileSetupState previous, ProfileSetupState current) =>
-          previous.status != current.status,
-      listener: (BuildContext context, ProfileSetupState state) {
-        if (state.status == ProfileSetupStatus.completed &&
-            state.completedProfile != null) {
-          context.read<AccountAccessCubit>().markProfileReady(
-            state.completedProfile!,
-          );
+    return BlocListener<ProfileSetupCubit, ProfileSetupStates>(
+      listener: (BuildContext context, ProfileSetupStates state) {
+        if (state is ProfileSetupCompleted) {
+          context.read<AccountAccessCubit>().markProfileReady(state.profile);
         }
       },
       child: Scaffold(
         appBar: AppBar(title: const Text('Set up your profile')),
         body: SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 560),
-              child: ListView(
-                padding: EdgeInsetsDirectional.fromSTEB(20.w, 20.h, 20.w, 32.h),
-                children: [
-                  Text(
-                    'A few details before you start',
-                    style: Theme.of(context).textTheme.headlineSmall
-                        ?.copyWith(fontWeight: FontWeight.w700),
+          child: Form(
+            key: formKey,
+            child: ListView(
+              padding: EdgeInsetsDirectional.fromSTEB(20.w, 14.h, 20.w, 32.h),
+              children: [
+                Text(
+                  'A few details before you start',
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                SizedBox(height: 8.h),
+                Text(
+                  'Your name and Home location help us personalize your account.',
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: colors.onSurfaceVariant),
+                ),
+                SizedBox(height: 24.h),
+                Center(
+                  child: Semantics(
+                    label: 'Profile photo preview',
+                    child: CircleAvatar(
+                      radius: 48.r,
+                      backgroundColor: colors.primaryContainer,
+                      foregroundImage: selectedImagePath != null
+                          ? FileImage(File(selectedImagePath!))
+                          : existingImageLink == null
+                          ? null
+                          : NetworkImage(existingImageLink),
+                      child: Icon(
+                        Icons.person_rounded,
+                        size: 46.r,
+                        color: colors.onPrimaryContainer,
+                      ),
+                    ),
                   ),
+                ),
+                SizedBox(height: 10.h),
+                Center(
+                  child: TextButton.icon(
+                    onPressed: chooseProfileImage,
+                    icon: const Icon(Icons.add_a_photo_outlined),
+                    label: Text(
+                      selectedImagePath == null
+                          ? 'Add an optional photo'
+                          : 'Choose a different photo',
+                    ),
+                  ),
+                ),
+                Text(
+                  'Profile photos use a public image link. Anyone with that link can view the photo.',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: colors.onSurfaceVariant),
+                ),
+                SizedBox(height: 24.h),
+                TextFormField(
+                  controller: fullNameController,
+                  textCapitalization: TextCapitalization.words,
+                  textInputAction: TextInputAction.next,
+                  maxLength: 120,
+                  decoration: const InputDecoration(
+                    labelText: 'Full name',
+                    hintText: 'Your name',
+                    prefixIcon: Icon(Icons.person_outline_rounded),
+                  ),
+                  validator: (String? value) {
+                    final String fullName = value?.trim() ?? '';
+                    if (fullName.isEmpty) return 'Enter your name.';
+                    if (fullName.length > 120) {
+                      return 'Use 120 characters or fewer.';
+                    }
+                    return null;
+                  },
+                ),
+                SizedBox(height: 16.h),
+                OutlinedButton.icon(
+                  onPressed: chooseHomeLocation,
+                  icon: const Icon(Icons.location_on_outlined),
+                  label: Text(
+                    selectedHomeLocation == null
+                        ? 'Choose Home on the map'
+                        : 'Change Home location',
+                  ),
+                ),
+                if (selectedHomeLocation != null) ...[
                   SizedBox(height: 8.h),
                   Text(
-                    'Your name and Home location help us personalize your account.',
-                    style: Theme.of(context).textTheme.bodyMedium
-                        ?.copyWith(color: colors.onSurfaceVariant),
-                  ),
-                  SizedBox(height: 24.h),
-                  BlocSelector<ProfileSetupCubit, ProfileSetupState, String?>(
-                    selector: (ProfileSetupState state) => state.imagePath,
-                    builder: (BuildContext context, String? imagePath) {
-                      return Center(
-                        child: Semantics(
-                          label: 'Profile photo preview',
-                          child: CircleAvatar(
-                            radius: 48.r,
-                            backgroundColor: colors.primaryContainer,
-                            foregroundImage: imagePath != null
-                                ? FileImage(File(imagePath))
-                                : existingImageLink == null
-                                ? null
-                                : NetworkImage(existingImageLink),
-                            child: Icon(
-                              Icons.person_rounded,
-                              size: 46.r,
-                              color: colors.onPrimaryContainer,
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                  SizedBox(height: 10.h),
-                  Center(
-                    child:
-                        BlocSelector<
-                          ProfileSetupCubit,
-                          ProfileSetupState,
-                          bool
-                        >(
-                          selector: (ProfileSetupState state) =>
-                              state.isWorking,
-                          builder: (BuildContext context, bool isWorking) {
-                            return TextButton.icon(
-                              onPressed: isWorking ? null : chooseProfileImage,
-                              icon: const Icon(Icons.add_a_photo_outlined),
-                              label:
-                                  BlocSelector<
-                                    ProfileSetupCubit,
-                                    ProfileSetupState,
-                                    String?
-                                  >(
-                                    selector: (ProfileSetupState state) =>
-                                        state.imagePath,
-                                    builder:
-                                        (
-                                          BuildContext context,
-                                          String? imagePath,
-                                        ) {
-                                          return Text(
-                                            imagePath == null
-                                                ? 'Add an optional photo'
-                                                : 'Choose a different photo',
-                                          );
-                                        },
-                                  ),
-                            );
-                          },
-                        ),
-                  ),
-                  Text(
-                    'Profile photos use a public image link. Anyone with that link can view the photo.',
+                    'Home coordinates: ${selectedHomeLocation!.latitude.toStringAsFixed(5)}, ${selectedHomeLocation!.longitude.toStringAsFixed(5)}',
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodySmall
                         ?.copyWith(color: colors.onSurfaceVariant),
                   ),
-                  SizedBox(height: 24.h),
-                  BlocSelector<ProfileSetupCubit, ProfileSetupState, bool>(
-                    selector: (ProfileSetupState state) => state.isWorking,
-                    builder: (BuildContext context, bool isWorking) {
-                      return NameFormField(
-                        cubit: cubit.nameFormFieldCubit,
-                        isEnabled: !isWorking,
-                        fieldLabel: 'Full name',
-                        maxLength: 120,
-                      );
-                    },
-                  ),
-                  SizedBox(height: 16.h),
-                  BlocSelector<ProfileSetupCubit, ProfileSetupState, bool>(
-                    selector: (ProfileSetupState state) => state.isWorking,
-                    builder: (BuildContext context, bool isWorking) {
-                      return OutlinedButton.icon(
-                        onPressed: isWorking ? null : chooseHomeLocation,
-                        icon: const Icon(Icons.location_on_outlined),
-                        label:
-                            BlocSelector<
-                              ProfileSetupCubit,
-                              ProfileSetupState,
-                              double?
-                            >(
-                              selector: (ProfileSetupState state) =>
-                                  state.homeLatitude,
-                              builder:
-                                  (BuildContext context, double? homeLatitude) {
-                                    return Text(
-                                      homeLatitude == null
-                                          ? 'Choose Home on the map'
-                                          : 'Change Home location',
-                                    );
-                                  },
-                            ),
-                      );
-                    },
-                  ),
-                  const HomeLocationSummary(),
-                  SizedBox(height: 22.h),
-                  BlocSelector<ProfileSetupCubit, ProfileSetupState, bool>(
-                    selector: (ProfileSetupState state) => state.isWorking,
-                    builder: (BuildContext context, bool isWorking) {
-                      return SharedButton(
-                        text: 'Continue',
-                        icon: Icons.arrow_forward_rounded,
-                        isLoading: isWorking,
-                        func: isWorking ? null : submitProfile,
-                      );
-                    },
+                ],
+                if (pickerError != null) ...[
+                  SizedBox(height: 12.h),
+                  Text(
+                    pickerError!,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyMedium
+                        ?.copyWith(color: colors.error),
                   ),
                 ],
-              ),
+                BlocSelector<ProfileSetupCubit, ProfileSetupStates, String?>(
+                  selector: (ProfileSetupStates state) =>
+                      state is ProfileSetupFailure ? state.message : null,
+                  builder: (BuildContext context, String? errorMessage) {
+                    if (errorMessage == null) return const SizedBox.shrink();
+                    return Padding(
+                      padding: EdgeInsets.only(top: 12.h),
+                      child: Text(
+                        errorMessage,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodyMedium
+                            ?.copyWith(color: colors.error),
+                      ),
+                    );
+                  },
+                ),
+                SizedBox(height: 22.h),
+                BlocSelector<ProfileSetupCubit, ProfileSetupStates, bool>(
+                  selector: (ProfileSetupStates state) =>
+                      state is ProfileSetupWorking,
+                  builder: (BuildContext context, bool isWorking) {
+                    return FilledButton(
+                      onPressed: isWorking ? null : submitProfile,
+                      child: isWorking
+                          ? const SizedBox(
+                              width: 22,
+                              height: 22,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Text('Continue'),
+                    );
+                  },
+                ),
+              ],
             ),
           ),
         ),
       ),
-    );
-  }
-}
-
-class HomeLocationSummary extends StatelessWidget {
-  const HomeLocationSummary({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final ColorScheme colors = Theme.of(context).colorScheme;
-    return BlocSelector<ProfileSetupCubit, ProfileSetupState, double?>(
-      selector: (ProfileSetupState state) => state.homeLatitude,
-      builder: (BuildContext context, double? homeLatitude) {
-        if (homeLatitude == null) return const SizedBox.shrink();
-        return BlocSelector<ProfileSetupCubit, ProfileSetupState, double?>(
-          selector: (ProfileSetupState state) => state.homeLongitude,
-          builder: (BuildContext context, double? homeLongitude) {
-            if (homeLongitude == null) return const SizedBox.shrink();
-            return Padding(
-              padding: EdgeInsets.only(top: 8.h),
-              child: Text(
-                'Home coordinates: ${homeLatitude.toStringAsFixed(5)}, ${homeLongitude.toStringAsFixed(5)}',
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: colors.onSurfaceVariant),
-              ),
-            );
-          },
-        );
-      },
     );
   }
 }

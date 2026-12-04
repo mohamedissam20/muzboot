@@ -9,7 +9,7 @@ import 'package:shopping/admin/features/create_brand/presentation/controller/cre
 import 'package:shopping/admin/features/set_delivery_zones/controller/set_delivery_zones_states.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/features/brands/domain/entities/brand_entity.dart';
-import 'package:shopping/admin/features/create_brand/domain/entities/create_brand_account_result_entity.dart';
+import 'package:shopping/user/features/authentication/register/domain/entities/login_or_sign_up_result_entity.dart';
 import 'package:shopping/user/core/text_form_fields/price/cubit/price_form_field_cubit.dart';
 import '../../../../../user/core/components/toast.dart';
 import 'package:shopping/user/features/home/domain/entities/partition_entity.dart';
@@ -381,7 +381,7 @@ class CreateBrandCubit extends Cubit<CreateBrandStates> {
       brandPartition: partitionEntity,
     );
 
-    final Either<Failure, CreateBrandAccountResultEntity> submitBrandDataResult =
+    final Either<Failure, LoginOrSignUpResultEntity> submitBrandDataResult =
         await createBrandUseCase.call(
           brandEntity: brandEntity,
           password: passwordCubit.controller.text,

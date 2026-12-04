@@ -5,10 +5,6 @@ import 'package:shopping/user/features/authentication/account_access/domain/enti
 import 'package:shopping/user/features/authentication/supabase_session_management/domain/entities/supabase_session_entity.dart';
 
 abstract class AccountAccessRepositoryAbstraction {
-  Future<Either<Failure, String?>> getRememberedEmail();
-
-  Future<Either<Failure, Unit>> setRememberedEmail({required String? email});
-
   Future<Either<Failure, VerificationChallengeEntity>> signUpWithEmail({
     required String email,
     required String password,

@@ -1,12 +1,9 @@
 import 'package:app_links/app_links.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shopping/user/core/features/user_profile/domain/repository_abstraction/user_profile_repository_abstraction.dart';
-import 'package:shopping/user/core/services/local/cache_helper.dart';
 import 'package:shopping/user/core/services/local/secure_storage_helper.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/supabase_rest_configuration.dart';
-import 'package:shopping/user/core/text_form_fields/email/cubit/email_form_field_cubit.dart';
-import 'package:shopping/user/core/text_form_fields/password/cubit/password_form_field_cubit.dart';
 import 'package:shopping/user/features/authentication/account_access/data/data.dart'
     as account_access_data;
 import 'package:shopping/user/features/authentication/account_access/domain/domain.dart'
@@ -30,7 +27,6 @@ void registerAccountAccessFeatureDependencies({required GetIt serviceLocator}) {
   serviceLocator
       .registerLazySingleton<account_access_data.LocalDataSourceAbstraction>(
         () => account_access_data.LocalDataSourceImplementation(
-          cacheHelper: serviceLocator<CacheHelper>(),
           secureStorageHelper: serviceLocator<SecureStorageHelper>(),
         ),
       );
@@ -52,25 +48,6 @@ void registerAccountAccessFeatureDependencies({required GetIt serviceLocator}) {
       configuration: serviceLocator<SupabaseRestConfiguration>(),
     ),
   );
-
-  serviceLocator
-      .registerLazySingleton<account_access_domain.LoadRememberedEmailUseCase>(
-        () => account_access_domain.LoadRememberedEmailUseCase(
-          accountAccessRepositoryAbstraction:
-              serviceLocator<
-                account_access_domain.AccountAccessRepositoryAbstraction
-              >(),
-        ),
-      );
-  serviceLocator
-      .registerLazySingleton<account_access_domain.SaveRememberedEmailUseCase>(
-        () => account_access_domain.SaveRememberedEmailUseCase(
-          accountAccessRepositoryAbstraction:
-              serviceLocator<
-                account_access_domain.AccountAccessRepositoryAbstraction
-              >(),
-        ),
-      );
 
   serviceLocator
       .registerLazySingleton<account_access_domain.SignUpWithEmailUseCase>(
@@ -199,7 +176,7 @@ void registerAccountAccessFeatureDependencies({required GetIt serviceLocator}) {
     ),
   );
 
-  serviceLocator.registerLazySingleton<
+  serviceLocator.registerFactory<
     account_access_presentation.AccountAccessCubit
   >(
     () => account_access_presentation.AccountAccessCubit(
@@ -208,14 +185,6 @@ void registerAccountAccessFeatureDependencies({required GetIt serviceLocator}) {
             account_access_domain.OAuthCallbackStreamAbstraction
           >(),
       configuration: serviceLocator<SupabaseRestConfiguration>(),
-      loadRememberedEmailUseCase:
-          serviceLocator<account_access_domain.LoadRememberedEmailUseCase>(),
-      saveRememberedEmailUseCase:
-          serviceLocator<account_access_domain.SaveRememberedEmailUseCase>(),
-      emailFormFieldCubit: serviceLocator<EmailFormFieldCubit>(),
-      passwordFormFieldCubit: serviceLocator<PasswordFormFieldCubit>(),
-      confirmPasswordFormFieldCubit: serviceLocator<PasswordFormFieldCubit>(),
-      recoveryPasswordFormFieldCubit: serviceLocator<PasswordFormFieldCubit>(),
       signUpWithEmailUseCase:
           serviceLocator<account_access_domain.SignUpWithEmailUseCase>(),
       requestPhoneOtpUseCase:
@@ -248,20 +217,4 @@ void registerAccountAccessFeatureDependencies({required GetIt serviceLocator}) {
           >(),
     ),
   );
-
-  serviceLocator.registerLazySingleton<
-    account_access_presentation.AccountAccessSplashVideoPlayer
-  >(
-    account_access_presentation.AccountAccessSplashVideoPlayer.new,
-    dispose: (account_access_presentation.AccountAccessSplashVideoPlayer player) =>
-        player.dispose(),
-  );
-}
-
-Future<void> initializeAccountAccessSplashVideo({
-  required GetIt serviceLocator,
-}) async {
-  await serviceLocator<
-    account_access_presentation.AccountAccessSplashVideoPlayer
-  >().initialize();
 }

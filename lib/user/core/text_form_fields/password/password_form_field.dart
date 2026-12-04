@@ -14,11 +14,6 @@ class PasswordFormField extends StatelessWidget {
   final bool hasLabel;
   final TextEditingController? matchWithController;
   final String mismatchErrorText;
-  final int minimumLength;
-  final String? minimumLengthErrorText;
-  final TextInputAction textInputAction;
-  final Iterable<String>? autofillHints;
-  final ValueChanged<String>? onFieldSubmitted;
 
   const PasswordFormField({
     super.key,
@@ -28,11 +23,6 @@ class PasswordFormField extends StatelessWidget {
     required this.hasLabel,
     this.matchWithController,
     this.mismatchErrorText = "password and confirm password must be the same",
-    this.minimumLength = 6,
-    this.minimumLengthErrorText,
-    this.textInputAction = TextInputAction.next,
-    this.autofillHints,
-    this.onFieldSubmitted,
   });
 
   @override
@@ -76,17 +66,15 @@ class PasswordFormField extends StatelessWidget {
                           autocorrect: false,
                           enableSuggestions: false,
                           obscureText: !isVisiblePassword,
-                          textInputAction: textInputAction,
-                          autofillHints: autofillHints,
+                          textInputAction: TextInputAction.next,
                           validator: (String? value) {
                             if (value == null ||
                                 value.isEmpty ||
                                 value.trim().isEmpty) {
                               return "${isConfirmPassword ? "Confirm Password" : "password"} can't be empty";
                             }
-                            if (value.length < minimumLength) {
-                              return minimumLengthErrorText ??
-                                  "${isConfirmPassword ? "Confirm Password" : "password"} length can't be < $minimumLength";
+                            if (value.length < 6) {
+                              return "${isConfirmPassword ? "Confirm Password" : "password"} length can't be < 6";
                             }
                             if (isConfirmPassword &&
                                 matchWithController != null &&
@@ -95,7 +83,6 @@ class PasswordFormField extends StatelessWidget {
                             }
                             return null;
                           },
-                          onFieldSubmitted: onFieldSubmitted,
                           onChanged: (String _) => cubit.onFieldChange(),
                           enabled: isEnabled,
                           inputFormatters: const [],

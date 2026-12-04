@@ -95,7 +95,7 @@ class ProductBuilder extends StatelessWidget with ProductBottomSheetMixin {
                           onTap: () {
                             if (AppConstants.user == null) {
                               navigationContext.push(
-                                Routes.authenticationScreen,
+                                Routes.registerScreen,
                                 extra: true,
                               );
                               return;

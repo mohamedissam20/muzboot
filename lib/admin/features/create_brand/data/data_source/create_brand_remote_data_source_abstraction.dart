@@ -3,10 +3,10 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 
 import '../../../../../user/features/brands/data/models/brand_model.dart';
-import '../models/create_brand_account_result_model.dart';
+import '../../../../../user/features/authentication/register/data/models/login_or_sign_up_result_model.dart';
 
 abstract class CreateBrandRemoteDataSourceAbstraction {
-  Future<CreateBrandAccountResultModel> createBrand({
+  Future<LoginOrSignUpResultModel> createBrand({
     required BrandModel brandModel,
     required String password,
     required File mainImage,

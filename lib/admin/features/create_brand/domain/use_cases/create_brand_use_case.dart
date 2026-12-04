@@ -6,14 +6,14 @@ import 'package:shopping/admin/features/create_brand/domain/repository_abstracti
 
 import '../../../../../user/core/failures/failure.dart';
 import '../../../../../user/features/brands/domain/entities/brand_entity.dart';
-import '../entities/create_brand_account_result_entity.dart';
+import '../../../../../user/features/authentication/register/data/models/login_or_sign_up_result_model.dart';
 
 class CreateBrandUseCase {
   final CreateBrandRepositoryAbstraction repositoryAbstraction;
 
   const CreateBrandUseCase({required this.repositoryAbstraction});
 
-  Future<Either<Failure, CreateBrandAccountResultEntity>> call({
+  Future<Either<Failure, LoginOrSignUpResultModel>> call({
     required BrandEntity brandEntity,
     required String password,
     required File mainImage,

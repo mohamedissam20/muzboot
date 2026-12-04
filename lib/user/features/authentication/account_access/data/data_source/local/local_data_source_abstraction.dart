@@ -10,8 +10,4 @@ abstract class LocalDataSourceAbstraction {
   Future<Either<Failure, OAuthTransactionModel?>> getOAuthTransaction();
 
   Future<Either<Failure, Unit>> removeOAuthTransaction();
-
-  Future<Either<Failure, String?>> getRememberedEmail();
-
-  Future<Either<Failure, Unit>> setRememberedEmail({required String? email});
 }

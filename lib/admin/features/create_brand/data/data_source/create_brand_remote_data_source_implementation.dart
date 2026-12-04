@@ -7,7 +7,7 @@ import 'package:shopping/user/core/failures/failure.dart';
 
 import '../../../../../shared/network_services/create_brand_helper.dart';
 import '../../../../../user/features/brands/data/models/brand_model.dart';
-import '../models/create_brand_account_result_model.dart';
+import '../../../../../user/features/authentication/register/data/models/login_or_sign_up_result_model.dart';
 
 class CreateBrandRemoteDataSourceImplementation
     extends CreateBrandRemoteDataSourceAbstraction {
@@ -16,14 +16,14 @@ class CreateBrandRemoteDataSourceImplementation
   CreateBrandRemoteDataSourceImplementation({required this.createBrandHelper});
 
   @override
-  Future<CreateBrandAccountResultModel> createBrand({
+  Future<LoginOrSignUpResultModel> createBrand({
     required BrandModel brandModel,
     required String password,
     required File mainImage,
     required File coverImage,
     required CancelToken cancelToken,
   }) async {
-    final Either<Failure, CreateBrandAccountResultModel> result =
+    final Either<Failure, LoginOrSignUpResultModel> result =
         await createBrandHelper.createBrand(
           brandModel: brandModel,
           password: password,
@@ -35,8 +35,8 @@ class CreateBrandRemoteDataSourceImplementation
     return result.fold(
       (Failure failure) => /*throw FailureMapper.toException(failure)*/
           throw Exception(),
-      (CreateBrandAccountResultModel createBrandAccountResultModel) =>
-          createBrandAccountResultModel,
+      (LoginOrSignUpResultModel loginOrSignUpResultModel) =>
+          loginOrSignUpResultModel,
     );
   }
 }

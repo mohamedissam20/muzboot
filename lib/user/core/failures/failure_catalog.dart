@@ -44,7 +44,6 @@ class FailureCatalog {
       'SocialAuthFailure',
       'InsufficientRoleFailure',
       'EmailAlreadyInUseFailure',
-      'PhoneAlreadyInUseFailure',
       'WeakPasswordFailure',
       'InvalidCredentialFailure',
       'UserDisabledFailure',

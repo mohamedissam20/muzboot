@@ -2,7 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/failure_mapper.dart';
-import 'package:shopping/user/core/features/user_profile/domain/entities/completed_user_profile_entity.dart';
+import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/home_layout/domain/use_cases/load_home_layout_user_data_use_case.dart';
 
@@ -16,11 +16,11 @@ class HomeLayoutHandler {
 
   HomeLayoutHandler(this.cubit, {required this.loadHomeLayoutUserDataUseCase});
 
-  Future<void> retry({required CompletedUserProfileEntity? profile}) async {
+  Future<void> retry({required UserDataEntity? userData}) async {
     if (cubit.isClosed) return;
 
-    if (profile != null) {
-      await completeRetry(profile);
+    if (userData != null) {
+      await completeRetry(userData);
       return;
     }
 
@@ -30,9 +30,9 @@ class HomeLayoutHandler {
 
     retryCancelToken?.cancel();
     retryCancelToken = CancelToken();
-    final Either<Failure, CompletedUserProfileEntity?> profileResult;
+    final Either<Failure, UserDataEntity?> userDataResult;
     try {
-      profileResult = await loadHomeLayoutUserDataUseCase.call(
+      userDataResult = await loadHomeLayoutUserDataUseCase.call(
         cancelToken: retryCancelToken!,
       );
     } finally {
@@ -41,17 +41,17 @@ class HomeLayoutHandler {
     }
 
     if (cubit.isClosed) return;
-    if (profileResult.isLeft()) {
-      final Failure failure = profileResult.swap().getOrElse(
-        () => throw StateError('Expected profile loading failure'),
+    if (userDataResult.isLeft()) {
+      final Failure failure = userDataResult.swap().getOrElse(
+        () => throw StateError('Expected account loading failure'),
       );
+      cubit.userDataEntityToRetry ??= userData;
       emitFailure(failure);
       return;
     }
 
-    final CompletedUserProfileEntity? loadedProfile =
-        profileResult.getOrElse(() => null);
-    if (loadedProfile == null) {
+    final UserDataEntity? loadedUserData = userDataResult.getOrElse(() => null);
+    if (loadedUserData == null) {
       cubit.guestMode = true;
       try {
         await AppConstants.appCubit.setPresenceUserId(null);
@@ -64,34 +64,29 @@ class HomeLayoutHandler {
       return;
     }
 
-    await completeRetry(loadedProfile);
+    await completeRetry(loadedUserData);
   }
 
-  Future<void> completeRetry(CompletedUserProfileEntity profile) async {
+  Future<void> completeRetry(UserDataEntity userData) async {
     if (cubit.isClosed) return;
     cubit.guestMode = false;
+    AppConstants.user = userData.userEntity;
 
     try {
-      await AppConstants.appCubit.setPresenceUserId(profile.profile.id);
+      await AppConstants.appCubit.setPresenceUserId(userData.userEntity.id);
     } catch (error, stackTrace) {
       emitFailure(FailureMapper.fromObject(error, stackTrace));
       return;
     }
     if (cubit.isClosed) return;
 
-    final List<String> nameParts = profile.profile.fullName
-        .trim()
-        .split(RegExp(r'\s+'));
-    final String firstName = nameParts.first;
-    final String lastName = nameParts.length > 1
-        ? nameParts.skip(1).join(' ')
-        : '';
     AppConstants.appCubit.emit(
       AppConstants.appCubit.state.copyWith(
-        image: profile.profile.imageLink,
-        firstName: firstName,
-        lastName: lastName,
-        writtenLocation: profile.homeLocation.name,
+        likes: userData.likes,
+        image: userData.userEntity.image,
+        firstName: userData.userEntity.firstname,
+        lastName: userData.userEntity.lastname,
+        writtenLocation: userData.userEntity.writtenLocation,
       ),
     );
     cubit.emit(cubit.state.copyWith(loadingState: SuccessfulLoading()));

@@ -1,9 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shopping/user/core/components/shared_button.dart';
-import 'package:shopping/user/core/router/animations/route_animation_manager.dart';
-import 'package:shopping/user/core/text_form_fields/password/password_form_field.dart';
 import 'package:shopping/user/features/authentication/account_access/domain/entities/account_access_entities.dart';
 import 'package:shopping/user/features/authentication/account_access/presentation/controller/account_access_cubit.dart';
 import 'package:shopping/user/features/authentication/account_access/presentation/controller/account_access_states.dart';
@@ -16,62 +15,85 @@ class VerificationScreen extends StatefulWidget {
 }
 
 class VerificationScreenState extends State<VerificationScreen> {
-  final GlobalKey<FormState> codeFormKey = GlobalKey<FormState>();
+  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
   final TextEditingController codeController = TextEditingController();
+  final TextEditingController newPasswordController = TextEditingController();
+  Timer? resendTimer;
+  int resendSeconds = 60;
 
   VerificationChallengeEntity get challenge {
-    final AccountAccessState state = context.read<AccountAccessCubit>().state;
-    if (state.challenge != null &&
-        (state.status == AccountAccessStatus.verificationRequired ||
-            state.status == AccountAccessStatus.failure ||
-            state.status == AccountAccessStatus.working)) {
+    final AccountAccessStates state = context.read<AccountAccessCubit>().state;
+    if (state is AccountAccessVerificationRequired) return state.challenge;
+    if (state is AccountAccessFailure && state.challenge != null) {
+      return state.challenge!;
+    }
+    if (state is AccountAccessWorking && state.challenge != null) {
       return state.challenge!;
     }
     throw StateError('Verification screen opened without a challenge');
   }
 
+  bool get isPasswordRecovery =>
+      challenge.purpose == VerificationPurpose.passwordRecovery;
+
+  @override
+  void initState() {
+    super.initState();
+    startResendCooldown();
+  }
+
+  void startResendCooldown() {
+    resendTimer?.cancel();
+    setState(() {
+      resendSeconds = 60;
+    });
+    resendTimer = Timer.periodic(const Duration(seconds: 1), (Timer timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      if (resendSeconds <= 1) {
+        timer.cancel();
+        setState(() {
+          resendSeconds = 0;
+        });
+        return;
+      }
+      setState(() {
+        resendSeconds--;
+      });
+    });
+  }
+
   Future<void> submitCode() async {
-    if (codeFormKey.currentState?.validate() != true) return;
+    if (formKey.currentState?.validate() != true) return;
     final AccountAccessCubit cubit = context.read<AccountAccessCubit>();
     final VerificationChallengeEntity currentChallenge = challenge;
-    if (currentChallenge.purpose == VerificationPurpose.passwordRecovery &&
-        cubit.recoveryPasswordFormFieldCubit.formKey.currentState?.validate() !=
-            true) {
-      cubit.recoveryPasswordFormFieldCubit.onSubmitInvalidForm();
-      return;
-    }
-    if (currentChallenge.purpose == VerificationPurpose.passwordRecovery) {
+    if (isPasswordRecovery) {
       await cubit.completePasswordRecovery(
         challenge: currentChallenge,
-        code: codeController.text.trim(),
-        newPassword: cubit.recoveryPasswordFormFieldCubit.controller.text,
+        code: codeController.text,
+        newPassword: newPasswordController.text,
       );
       return;
     }
     await cubit.verifyCode(
       challenge: currentChallenge,
-      code: codeController.text.trim(),
+      code: codeController.text,
     );
   }
 
   Future<void> resendCode() async {
-    final AccountAccessCubit cubit = context.read<AccountAccessCubit>();
-    if (cubit.state.resendSeconds > 0 || cubit.state.isBusy) return;
-    await cubit.resendCode(challenge: challenge);
-  }
-
-  void leaveVerification() {
-    final AccountAccessCubit cubit = context.read<AccountAccessCubit>();
-    if (cubit.state.challenge?.purpose ==
-        VerificationPurpose.passwordRecovery) {
-      RouteAnimationManager.preparePasswordRecoveryReturnTransition();
-    }
-    cubit.leaveVerification();
+    if (resendSeconds > 0) return;
+    startResendCooldown();
+    await context.read<AccountAccessCubit>().resendCode(challenge: challenge);
   }
 
   @override
   void dispose() {
+    resendTimer?.cancel();
     codeController.dispose();
+    newPasswordController.dispose();
     super.dispose();
   }
 
@@ -81,141 +103,137 @@ class VerificationScreenState extends State<VerificationScreen> {
     final VerificationChallengeEntity currentChallenge = challenge;
     final bool recovery =
         currentChallenge.purpose == VerificationPurpose.passwordRecovery;
+    final String destination = currentChallenge.recipient;
 
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
           tooltip: 'Back to sign in',
-          onPressed: leaveVerification,
+          onPressed: context.read<AccountAccessCubit>().leaveVerification,
           icon: const Icon(Icons.arrow_back_rounded),
         ),
-        title: Text(recovery ? 'Reset password' : 'Verify your account'),
+        title: const Text('Verify your account'),
       ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 520),
             child: ListView(
-              padding: EdgeInsetsDirectional.fromSTEB(22.w, 24.h, 22.w, 32.h),
+              padding: EdgeInsetsDirectional.fromSTEB(22.w, 20.h, 22.w, 32.h),
               children: [
                 Icon(
                   recovery
                       ? Icons.lock_reset_rounded
                       : Icons.mark_email_read_outlined,
-                  size: 46.r,
+                  size: 42.r,
                   color: colors.primary,
                 ),
                 SizedBox(height: 18.h),
                 Text(
-                  recovery ? 'Choose a new password' : 'Enter your code',
+                  recovery ? 'Reset your password' : 'Enter your code',
                   textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.headlineSmall
-                      ?.copyWith(fontWeight: FontWeight.w700),
+                  style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 SizedBox(height: 8.h),
                 Text(
-                  'We sent a verification code to ${currentChallenge.recipient}.',
+                  'We sent a verification code to $destination.',
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyMedium
                       ?.copyWith(color: colors.onSurfaceVariant),
                 ),
-                SizedBox(height: 24.h),
+                SizedBox(height: 26.h),
                 Form(
-                  key: codeFormKey,
-                  child: TextFormField(
-                    controller: codeController,
-                    keyboardType: TextInputType.number,
-                    textInputAction: recovery
-                        ? TextInputAction.next
-                        : TextInputAction.done,
-                    autofillHints: const <String>[AutofillHints.oneTimeCode],
-                    maxLength: 10,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.headlineSmall
-                        ?.copyWith(letterSpacing: 6),
-                    decoration: const InputDecoration(
-                      labelText: 'Verification code',
-                      hintText: 'Enter the code',
-                      counterText: '',
-                    ),
-                    validator: (String? value) {
-                      if (!RegExp(r'^\d{4,10}$')
-                          .hasMatch(value?.trim() ?? '')) {
-                        return 'Enter the code from your message.';
-                      }
-                      return null;
-                    },
-                    onFieldSubmitted: (String submittedValue) {
-                      codeController.text = submittedValue;
-                      if (!recovery) submitCode();
-                    },
+                  key: formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      TextFormField(
+                        controller: codeController,
+                        keyboardType: TextInputType.number,
+                        textInputAction: recovery
+                            ? TextInputAction.next
+                            : TextInputAction.done,
+                        autofillHints: const [AutofillHints.oneTimeCode],
+                        maxLength: 10,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.headlineSmall
+                            ?.copyWith(letterSpacing: 6),
+                        decoration: const InputDecoration(
+                          labelText: 'Verification code',
+                          hintText: 'Enter the code',
+                          counterText: '',
+                        ),
+                        validator: (String? value) {
+                          if (!RegExp(r'^\d{4,10}$')
+                              .hasMatch(value?.trim() ?? '')) {
+                            return 'Enter the code from your message.';
+                          }
+                          return null;
+                        },
+                        onFieldSubmitted: (String value) {
+                          if (!recovery) submitCode();
+                        },
+                      ),
+                      if (recovery) ...[
+                        SizedBox(height: 14.h),
+                        TextFormField(
+                          controller: newPasswordController,
+                          obscureText: true,
+                          textInputAction: TextInputAction.done,
+                          autofillHints: const [AutofillHints.newPassword],
+                          decoration: const InputDecoration(
+                            labelText: 'New password',
+                            prefixIcon: Icon(Icons.lock_outline_rounded),
+                          ),
+                          validator: (String? value) {
+                            if ((value ?? '').length < 8) {
+                              return 'Use at least 8 characters.';
+                            }
+                            return null;
+                          },
+                          onFieldSubmitted: (String value) => submitCode(),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
-                if (recovery) ...[
-                  SizedBox(height: 14.h),
-                  BlocSelector<AccountAccessCubit, AccountAccessState, bool>(
-                    selector: (AccountAccessState state) => state.isBusy,
-                    builder: (BuildContext context, bool isBusy) {
-                      final AccountAccessCubit cubit = context
-                          .read<AccountAccessCubit>();
-                      return PasswordFormField(
-                        cubit: cubit.recoveryPasswordFormFieldCubit,
-                        isEnabled: !isBusy,
-                        isConfirmPassword: false,
-                        hasLabel: true,
-                        minimumLength: 8,
-                        minimumLengthErrorText: 'Use at least 8 characters.',
-                        textInputAction: TextInputAction.done,
-                        autofillHints: const <String>[
-                          AutofillHints.newPassword,
-                        ],
-                        onFieldSubmitted: (String submittedValue) {
-                          cubit.recoveryPasswordFormFieldCubit.controller.text =
-                              submittedValue;
-                          submitCode();
-                        },
-                      );
-                    },
-                  ),
-                ],
-                SizedBox(height: 22.h),
-                BlocSelector<AccountAccessCubit, AccountAccessState, bool>(
-                  selector: (AccountAccessState state) => state.isBusy,
-                  builder: (BuildContext context, bool isBusy) {
-                    return SharedButton(
-                      text: recovery ? 'Update password' : 'Verify code',
-                      icon: recovery
-                          ? Icons.lock_reset_rounded
-                          : Icons.verified_user_outlined,
-                      isLoading: isBusy,
-                      func: isBusy ? null : submitCode,
+                BlocSelector<AccountAccessCubit, AccountAccessStates, String?>(
+                  selector: (AccountAccessStates state) =>
+                      state is AccountAccessFailure ? state.message : null,
+                  builder: (BuildContext context, String? errorMessage) {
+                    if (errorMessage == null) return const SizedBox.shrink();
+                    return Padding(
+                      padding: EdgeInsets.only(top: 14.h),
+                      child: Text(
+                        errorMessage,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodyMedium
+                            ?.copyWith(color: colors.error),
+                      ),
+                    );
+                  },
+                ),
+                SizedBox(height: 20.h),
+                BlocSelector<AccountAccessCubit, AccountAccessStates, bool>(
+                  selector: (AccountAccessStates state) =>
+                      state is AccountAccessWorking,
+                  builder: (BuildContext context, bool isWorking) {
+                    return FilledButton(
+                      onPressed: isWorking ? null : submitCode,
+                      child: isWorking
+                          ? const CircularProgressIndicator()
+                          : Text(recovery ? 'Update password' : 'Verify code'),
                     );
                   },
                 ),
                 SizedBox(height: 10.h),
-                BlocSelector<AccountAccessCubit, AccountAccessState, int>(
-                  selector: (AccountAccessState state) => state.resendSeconds,
-                  builder: (BuildContext context, int resendSeconds) {
-                    return BlocSelector<
-                      AccountAccessCubit,
-                      AccountAccessState,
-                      bool
-                    >(
-                      selector: (AccountAccessState state) => state.isBusy,
-                      builder: (BuildContext context, bool isBusy) {
-                        return TextButton(
-                          onPressed: isBusy || resendSeconds > 0
-                              ? null
-                              : resendCode,
-                          child: Text(
-                            resendSeconds > 0
-                                ? 'Resend code in ${resendSeconds}s'
-                                : 'Resend code',
-                          ),
-                        );
-                      },
-                    );
-                  },
+                TextButton(
+                  onPressed: resendSeconds > 0 ? null : resendCode,
+                  child: Text(
+                    resendSeconds > 0
+                        ? 'Resend code in ${resendSeconds}s'
+                        : 'Resend code',
+                  ),
                 ),
                 Padding(
                   padding: EdgeInsets.only(top: 10.h),

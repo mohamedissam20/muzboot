@@ -56,7 +56,7 @@ class ProductBackAndLikeRow extends StatelessWidget {
               return GestureDetector(
                 onTap: () {
                   if (AppConstants.user == null) {
-                    context.push(Routes.authenticationScreen);
+                    context.push(Routes.registerScreen, extra: true);
                     return;
                   }
                   if (isLiked) {

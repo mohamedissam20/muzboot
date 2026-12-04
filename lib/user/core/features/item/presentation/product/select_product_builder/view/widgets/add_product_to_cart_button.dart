@@ -43,7 +43,7 @@ class AddProductToCartButton extends StatelessWidget {
                     ? null
                     : AppConstants.user == null
                     ? () {
-                        context.push(Routes.authenticationScreen);
+                        context.push(Routes.registerScreen, extra: true);
                       }
                     : () => cubit.addButton(product),
               ),

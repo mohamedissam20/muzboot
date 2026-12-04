@@ -1,6 +1,5 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/failure_mapper.dart';
 import 'package:shopping/user/core/services/remote/supabase_rest_configuration.dart';
@@ -19,9 +18,6 @@ class OAuthAccessHandler {
   final CancelOAuthSignInUseCase cancelOAuthSignInUseCase;
 
   CancelToken? activeCancelToken;
-  bool hasProcessedCallback = false;
-  bool isCompletingCallback = false;
-  bool acceptsOAuthCallback = false;
 
   OAuthAccessHandler({
     required this.cubit,
@@ -32,11 +28,10 @@ class OAuthAccessHandler {
 
   Future<void> startSignIn({required OAuthProvider provider}) async {
     if (cubit.isClosed ||
-        cubit.state.isBusy ||
-        cubit.state.status == AccountAccessStatus.oauthWaiting) {
+        cubit.state is AccountAccessWorking ||
+        cubit.state is AccountAccessOAuthWaiting) {
       return;
     }
-    hasProcessedCallback = false;
     cubit.emitWorking(message: 'Opening secure sign-in');
     final Either<Failure, OAuthAuthorizationRequestEntity> requestResult =
         await startOAuthSignInUseCase.call(
@@ -45,86 +40,58 @@ class OAuthAccessHandler {
         );
     if (cubit.isClosed) return;
     if (requestResult.isLeft()) {
-      final Failure failure = requestResult.swap().getOrElse(
-        () => throw StateError('Expected OAuth start failure'),
+      cubit.emitFailure(
+        message: requestResult
+            .swap()
+            .getOrElse(() => throw StateError('Expected OAuth start failure'))
+            .message,
       );
-      cubit.emitFailure(message: failure.message);
-      showToast(text: failure.message, state: ToastStates.error);
       return;
     }
 
     final OAuthAuthorizationRequestEntity request = requestResult.getOrElse(
       () => throw StateError('Expected OAuth authorization URI'),
     );
-    acceptsOAuthCallback = true;
     cubit.emitOAuthWaiting();
     try {
       final bool launched = await launchUrl(
         request.authorizationUri,
         mode: LaunchMode.externalApplication,
       );
-      if (cubit.isClosed ||
-          cubit.state.status != AccountAccessStatus.oauthWaiting) {
-        return;
-      }
+      if (cubit.isClosed || cubit.state is! AccountAccessOAuthWaiting) return;
       if (!launched) {
-        acceptsOAuthCallback = false;
         await cancelPendingSignIn();
-        const String message =
-            'Could not open the sign-in page. Please try again.';
-        cubit.emitFailure(message: message);
-        showToast(text: message, state: ToastStates.error);
+        cubit.emitFailure(
+          message: 'Could not open the sign-in page. Please try again.',
+        );
       }
     } catch (error, stackTrace) {
-      if (cubit.isClosed ||
-          cubit.state.status != AccountAccessStatus.oauthWaiting) {
-        return;
-      }
-      acceptsOAuthCallback = false;
       await cancelPendingSignIn();
-      if (cubit.isClosed ||
-          cubit.state.status != AccountAccessStatus.oauthWaiting) {
-        return;
-      }
-      final Failure failure = FailureMapper.fromObject(error, stackTrace);
-      cubit.emitFailure(message: failure.message);
-      showToast(text: failure.message, state: ToastStates.error);
+      if (cubit.isClosed) return;
+      cubit.emitFailure(
+        message: FailureMapper.fromObject(error, stackTrace).message,
+      );
     }
   }
 
-  Future<void> completeFromCallback({
-    required Uri uri,
-    required bool isInitial,
-  }) async {
-    if (cubit.isClosed ||
-        isCompletingCallback ||
-        (!acceptsOAuthCallback && !isInitial) ||
-        hasProcessedCallback ||
-        cubit.state.status == AccountAccessStatus.working ||
-        cubit.state.status == AccountAccessStatus.ready ||
-        cubit.state.status == AccountAccessStatus.profileRequired ||
-        (cubit.state.status == AccountAccessStatus.signedOut && !isInitial)) {
+  Future<void> completeFromCallback({required Uri uri}) async {
+    if (cubit.isClosed || cubit.state is AccountAccessWorking) return;
+    final String? errorCode = uri.queryParameters['error'];
+    final String? code = uri.queryParameters['code'];
+    final String? state = uri.queryParameters['state'];
+    if (errorCode != null || code == null || state == null) {
+      await cancelPendingSignIn();
+      if (cubit.isClosed) return;
+      cubit.emitFailure(
+        message: 'Sign-in was canceled or could not be completed.',
+      );
       return;
     }
-    hasProcessedCallback = true;
-    isCompletingCallback = true;
-    try {
-      final String? errorCode = uri.queryParameters['error'];
-      final String? code = uri.queryParameters['code'];
-      final String? state = uri.queryParameters['state'];
-      if (errorCode != null || code == null || state == null) {
-        await cancelPendingSignIn();
-        if (cubit.isClosed) return;
-        const String message =
-            'Sign-in was canceled or could not be completed.';
-        cubit.emitFailure(message: message);
-        showToast(text: message, state: ToastStates.error);
-        return;
-      }
 
-      cubit.emitWorking(message: 'Finishing secure sign-in');
-      activeCancelToken?.cancel();
-      activeCancelToken = CancelToken();
+    cubit.emitWorking(message: 'Finishing secure sign-in');
+    activeCancelToken?.cancel();
+    activeCancelToken = CancelToken();
+    try {
       final Either<Failure, AuthenticatedAccountEntity> result =
           await completeOAuthSignInUseCase.call(
             callback: OAuthCallbackEntity(code: code, state: state),
@@ -132,11 +99,14 @@ class OAuthAccessHandler {
           );
       if (cubit.isClosed || activeCancelToken!.isCancelled) return;
       if (result.isLeft()) {
-        final Failure failure = result.swap().getOrElse(
-          () => throw StateError('Expected OAuth completion failure'),
+        cubit.emitFailure(
+          message: result
+              .swap()
+              .getOrElse(
+                () => throw StateError('Expected OAuth completion failure'),
+              )
+              .message,
         );
-        cubit.emitFailure(message: failure.message);
-        showToast(text: failure.message, state: ToastStates.error);
         return;
       }
       cubit.applyAuthenticatedAccount(
@@ -147,35 +117,31 @@ class OAuthAccessHandler {
     } finally {
       activeCancelToken?.cancel();
       activeCancelToken = null;
-      acceptsOAuthCallback = false;
-      isCompletingCallback = false;
     }
   }
 
   Future<void> cancelSignIn() async {
     if (cubit.isClosed) return;
-    acceptsOAuthCallback = false;
     activeCancelToken?.cancel();
     await cancelPendingSignIn();
     if (!cubit.isClosed) {
-      const String message = 'Sign-in was canceled.';
-      cubit.emitFailure(message: message);
-      showToast(text: message, state: ToastStates.warning);
+      cubit.emitFailure(message: 'Sign-in was canceled.');
     }
   }
 
   Future<void> cancelPendingSignIn() async {
     final Either<Failure, Unit> result = await cancelOAuthSignInUseCase.call();
     if (result.isLeft() && !cubit.isClosed) {
-      final Failure failure = result.swap().getOrElse(
-        () => throw StateError('Expected OAuth cleanup failure'),
+      cubit.emitFailure(
+        message: result
+            .swap()
+            .getOrElse(() => throw StateError('Expected OAuth cleanup failure'))
+            .message,
       );
-      showToast(text: failure.message, state: ToastStates.warning);
     }
   }
 
   void dispose() {
-    acceptsOAuthCallback = false;
     activeCancelToken?.cancel();
     activeCancelToken = null;
   }

@@ -10,11 +10,9 @@ import 'package:shopping/admin/features/add_product/domain/repository_abstractio
 import 'package:shopping/admin/features/create_brand/domain/use_cases/create_brand_use_case.dart';
 import 'package:shopping/admin/features/create_brand/presentation/controller/create_brand_cubit.dart';
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
-import 'package:shopping/user/features/authentication/supabase_session_management/feature.dart'
-    as supabase_session_feature;
-import 'package:shopping/user/core/features/email_availability/feature.dart'
-    as email_availability_feature;
-import 'package:shopping/user/core/services/remote/supabase_rest_configuration.dart';
+import 'package:shopping/user/features/authentication/session_management/feature.dart';
+import 'package:shopping/user/core/features/refresh_tokens/feature.dart'
+    as refresh_tokens;
 
 import 'package:shopping/user/features/brand_items/domain/use_cases/load_more_category_products_use_case.dart';
 import 'package:shopping/user/core/features/search_products/data/data_source/get_searched_products_remote_data_source_abstraction.dart';
@@ -35,8 +33,9 @@ import '../user/core/services/local/permission_handler.dart';
 import '../user/core/services/local/secure_storage_helper.dart';
 import '../user/core/services/remote/dio_helper.dart';
 import '../user/core/text_form_fields/price/cubit/price_form_field_cubit.dart';
+import '../user/features/authentication/check_email_and_send_verification/domain/domain.dart';
+import '../user/features/authentication/check_email_and_send_verification/feature_dependency_injection.dart';
 import '../user/core/text_form_fields/unique_email_form_field/controller/unique_email_form_field_cubit.dart';
-import '../user/core/features/email_availability/domain/domain.dart';
 import '../user/features/google_maps/domain/repository_abstraction/google_maps_repo_abstraction.dart';
 import '../user/features/google_maps/domain/use_cases/get_place_name_use_case.dart';
 import '../user/features/google_maps/domain/use_cases/get_searched_places_use_case.dart';
@@ -64,9 +63,7 @@ Future<void> init() async {
 
   /// 1- Email Check And Send Verification
 
-  email_availability_feature.registerEmailAvailabilityFeatureDependencies(
-    serviceLocator: sl,
-  );
+  registerCheckEmailAndSendVerificationFeatureDependencies(serviceLocator: sl);
 
   /// 4-Phone Check And Send Verification
 
@@ -379,9 +376,6 @@ Future<void> init() async {
   sl.registerLazySingleton<SecureStorageHelper>(
     () => SecureStorageHelper(flutterSecureStorage: FlutterSecureStorage()),
   );
-  sl.registerLazySingleton<SupabaseRestConfiguration>(
-    () => const SupabaseRestConfiguration.fromEnvironment(),
-  );
 
   // Remote Data helpers
   sl.registerLazySingleton<Dio>(() {
@@ -398,13 +392,13 @@ Future<void> init() async {
         dio: dio,
         onSessionExpired: () {},
         clearSessionFunction: () async {
-          await sl<supabase_session_feature.SupabaseSessionRepositoryAbstraction>()
-              .logout(cancelToken: CancelToken());
+          await sl<ClearInvalidSessionUseCase>().call();
         },
         refreshSessionFunction: ({required CancelToken cancelToken}) async {
-          final Either<Failure, supabase_session_feature.SupabaseSessionEntity>
-          result = await sl<supabase_session_feature.SupabaseSessionRepositoryAbstraction>()
-              .getValidSession(cancelToken: cancelToken);
+          final Either<Failure, refresh_tokens.SessionRefreshResultEntity>
+          result = await sl<refresh_tokens.RefreshCurrentSessionUseCase>().call(
+            cancelToken: cancelToken,
+          );
           if (result.isLeft()) {
             return Left(
               result.swap().getOrElse(
@@ -412,7 +406,7 @@ Future<void> init() async {
               ),
             );
           }
-          final supabase_session_feature.SupabaseSessionEntity refreshedSession =
+          final refresh_tokens.SessionRefreshResultEntity refreshedSession =
               result.getOrElse(
                 () => throw StateError('Expected refreshed session data'),
               );
@@ -423,9 +417,8 @@ Future<void> init() async {
     return dio;
   });
   sl.registerLazySingleton<DioHelper>(() => DioHelper(dio: sl<Dio>()));
-  supabase_session_feature.registerSupabaseSessionManagementFeatureDependencies(
-    serviceLocator: sl,
-  );
+  registerSessionManagementFeatureDependencies(serviceLocator: sl);
+  refresh_tokens.registerRefreshTokensFeatureDependencies(serviceLocator: sl);
   // Local Helpers
   sl.registerLazySingleton<PermissionHandlerService>(
     () => PermissionHandlerService(),

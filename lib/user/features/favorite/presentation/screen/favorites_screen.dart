@@ -53,7 +53,7 @@ class FavoritesScreen extends StatelessWidget {
                     text: "Join us",
                     func: () {
                       navigationContext.push(
-                        Routes.authenticationScreen,
+                        Routes.registerScreen,
                         extra: true,
                       );
                     },

@@ -6,12 +6,14 @@ import '../live_animation_navigation_flags.dart';
 class HandleTheCaseWhichIsResponsibleForFixingBackgroundWhenTheUserIsGuestAndPressJoinUsButton {
   static const Set<String> authScreensWhichCanMoveFromItToRegisterScreen = {
     RoutePaths.onBoardingScreen,
-    RoutePaths.startupScreen,
-    RoutePaths.authenticationScreen,
-    RoutePaths.verificationScreen,
-    RoutePaths.profileSetupScreen,
-    RoutePaths.profileMapScreen,
+    RoutePaths.splashScreen,
+    RoutePaths.checkMailScreen,
     RoutePaths.checkPhoneScreen,
+    RoutePaths.phoneAuthScreen,
+    RoutePaths.createAccountScreen,
+    RoutePaths.forgetPasswordScreen,
+    RoutePaths.resetPasswordScreen,
+    RoutePaths.rememberMeScreen,
   };
 
   const HandleTheCaseWhichIsResponsibleForFixingBackgroundWhenTheUserIsGuestAndPressJoinUsButton();
@@ -23,24 +25,12 @@ class HandleTheCaseWhichIsResponsibleForFixingBackgroundWhenTheUserIsGuestAndPre
   }
 
   bool freezeRegisterBackgroundScreenWhileJoinUs({required String? comingFrom, required String? goingTo}) {
-    final bool isGoingToGuestMode =
-        LiveAnimationNavigationFlagsManager
-            .isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations
-            .value;
+    final bool isGoingToGuestMode = LiveAnimationNavigationFlagsManager.isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations.value;
     final bool isComingFromAnAuthenticationScreen = authScreensWhichCanMoveFromItToRegisterScreen.contains(comingFrom);
     final bool isGoingToAnAuthenticationScreen = authScreensWhichCanMoveFromItToRegisterScreen.contains(goingTo);
-    final bool isAuthenticationScreenPartOfTransition =
-        goingTo == RoutePaths.authenticationScreen ||
-        comingFrom == RoutePaths.authenticationScreen;
-    final bool isHandlingAuthenticationTransition =
-        LiveAnimationNavigationFlagsManager
-            .isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation
-            .value;
+    final bool isRegisterScreenPartOfTransition = goingTo == RoutePaths.registerScreen || comingFrom == RoutePaths.registerScreen;
+    final bool isHandlingRegisterAuthenticationTransition = LiveAnimationNavigationFlagsManager.isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation.value;
 
-    return !isGoingToGuestMode &&
-        !isComingFromAnAuthenticationScreen &&
-        !isGoingToAnAuthenticationScreen &&
-        isAuthenticationScreenPartOfTransition &&
-        !isHandlingAuthenticationTransition;
+    return !isGoingToGuestMode && !isComingFromAnAuthenticationScreen && !isGoingToAnAuthenticationScreen && isRegisterScreenPartOfTransition && !isHandlingRegisterAuthenticationTransition;
   }
 }

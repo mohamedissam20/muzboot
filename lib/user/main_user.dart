@@ -9,7 +9,6 @@ import 'core/utils/bloc_observer.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final bool initialIsDarkTheme = await user_di.initSupabaseAuth();
-  await user_di.initializeAccountAccessSplashVideo();
   Bloc.observer = MyBlocObserver();
   runApp(
     UserApp(

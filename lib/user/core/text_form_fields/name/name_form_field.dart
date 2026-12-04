@@ -12,14 +12,12 @@ class NameFormField extends StatelessWidget {
   final NameFormFieldCubit cubit;
   final bool isEnabled;
   final String fieldLabel;
-  final int? maxLength;
 
   const NameFormField({
     super.key,
     required this.cubit,
     required this.isEnabled,
     required this.fieldLabel,
-    this.maxLength,
   });
 
   @override
@@ -29,7 +27,7 @@ class NameFormField extends StatelessWidget {
       child: BlocSelector<NameFormFieldCubit, NameFormFieldStates, bool>(
         selector: (NameFormFieldStates state) => state.isValidField,
         builder: (BuildContext nameFormBuilderContext, bool isValidField) {
-          final String normalizedLabel = fieldLabel.toLowerCase().replaceAll(
+          final normalizedLabel = fieldLabel.toLowerCase().replaceAll(
             RegExp(r'[^a-z]'),
             '',
           );
@@ -52,13 +50,9 @@ class NameFormField extends StatelessWidget {
                 keyboardType: TextInputType.name,
                 textCapitalization: TextCapitalization.words,
                 textInputAction: TextInputAction.next,
-                maxLength: maxLength,
                 validator: (String? value) {
                   if (value == null || value.isEmpty || value.trim().isEmpty) {
                     return "$fieldLabel can't be empty";
-                  }
-                  if (maxLength != null && value.trim().length > maxLength!) {
-                    return '$fieldLabel must contain $maxLength characters or fewer';
                   }
                   return null;
                 },

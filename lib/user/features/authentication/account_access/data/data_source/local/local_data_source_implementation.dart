@@ -1,8 +1,6 @@
 import 'package:dartz/dartz.dart';
-import 'package:shopping/user/core/failures/cache_failures/cache_failures.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
-import 'package:shopping/user/core/services/local/cache_helper.dart';
 import 'package:shopping/user/core/services/local/secure_storage_helper.dart';
 import 'package:shopping/user/features/authentication/account_access/data/data_source/local/local_data_source_abstraction.dart';
 import 'package:shopping/user/features/authentication/account_access/data/models/oauth_transaction_model.dart';
@@ -10,15 +8,10 @@ import 'package:shopping/user/features/authentication/account_access/data/models
 class LocalDataSourceImplementation implements LocalDataSourceAbstraction {
   static const String codeVerifierKey = 'supabase_oauth_code_verifier_v1';
   static const String oauthStateKey = 'supabase_oauth_state_v1';
-  static const String rememberedEmailKey = 'supabase_remembered_email_v1';
 
   final SecureStorageHelper secureStorageHelper;
-  final CacheHelper cacheHelper;
 
-  LocalDataSourceImplementation({
-    required this.secureStorageHelper,
-    required this.cacheHelper,
-  });
+  LocalDataSourceImplementation({required this.secureStorageHelper});
 
   @override
   Future<Either<Failure, Unit>> saveOAuthTransaction({
@@ -141,47 +134,5 @@ class LocalDataSourceImplementation implements LocalDataSourceAbstraction {
       );
     }
     return const Right(unit);
-  }
-
-  @override
-  Future<Either<Failure, String?>> getRememberedEmail() async {
-    final Either<Failure, dynamic> result = cacheHelper.getData(
-      key: rememberedEmailKey,
-    );
-    if (result.isLeft()) {
-      final Failure failure = result.swap().getOrElse(
-        () => throw StateError('Expected remembered-email read failure'),
-      );
-      if (failure is CacheKeyNotFoundFailure) return const Right(null);
-      return Left(failure);
-    }
-
-    final dynamic value = result.getOrElse(() => null);
-    if (value is! String) {
-      return Left(
-        InvalidResponseFailure(
-          message: 'The saved email is not valid.',
-          rawError: FormatException('Saved email must be a string'),
-          stackTrace: StackTrace.current,
-        ),
-      );
-    }
-
-    final String email = value.trim().toLowerCase();
-    return Right(email.isEmpty ? null : email);
-  }
-
-  @override
-  Future<Either<Failure, Unit>> setRememberedEmail({
-    required String? email,
-  }) async {
-    final String? normalizedEmail = email?.trim().toLowerCase();
-    if (normalizedEmail == null || normalizedEmail.isEmpty) {
-      return cacheHelper.removeData(key: rememberedEmailKey);
-    }
-    return cacheHelper.saveData(
-      key: rememberedEmailKey,
-      value: normalizedEmail,
-    );
   }
 }

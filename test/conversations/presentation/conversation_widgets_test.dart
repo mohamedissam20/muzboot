@@ -910,7 +910,7 @@ void main() {
           builder: (_, _) => const Scaffold(body: GuestConversationsView()),
         ),
         GoRoute(
-          path: Routes.authenticationScreen,
+          path: Routes.registerScreen,
           builder: (_, state) =>
               Scaffold(body: Text('registration extra: ${state.extra}')),
         ),

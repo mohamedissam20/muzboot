@@ -22,7 +22,7 @@ class GuestConversationsView extends StatelessWidget {
           SizedBox(height: 16.h),
           SharedButton(
             text: 'Join us',
-            func: () => context.push(Routes.authenticationScreen),
+            func: () => context.push(Routes.registerScreen, extra: true),
           ),
         ],
       ),

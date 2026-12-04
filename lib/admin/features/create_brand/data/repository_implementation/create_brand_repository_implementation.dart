@@ -9,7 +9,7 @@ import 'package:shopping/user/features/brands/domain/entities/brand_entity.dart'
 import 'package:shopping/user/features/brands/data/models/brand_model.dart';
 
 import '../../../../../user/core/failures/failure_mapper.dart';
-import '../models/create_brand_account_result_model.dart';
+import '../../../../../user/features/authentication/register/data/models/login_or_sign_up_result_model.dart';
 
 class CreateBrandRepositoryImplementation
     extends CreateBrandRepositoryAbstraction {
@@ -19,7 +19,7 @@ class CreateBrandRepositoryImplementation
   });
 
   @override
-  Future<Either<Failure, CreateBrandAccountResultModel>> createBrand({
+  Future<Either<Failure, LoginOrSignUpResultModel>> createBrand({
     required BrandEntity brandEntity,
     required String password,
     required File mainImage,
@@ -47,7 +47,7 @@ class CreateBrandRepositoryImplementation
         brandPartition: brandEntity.brandPartition,
       );
 
-      final CreateBrandAccountResultModel createBrandAccountResultModel =
+      final LoginOrSignUpResultModel loginOrSignUpResultModel =
           await remoteDataSourceAbstraction.createBrand(
             brandModel: brandModel,
             password: password,
@@ -55,7 +55,7 @@ class CreateBrandRepositoryImplementation
             coverImage: coverImage,
             cancelToken: cancelToken,
           );
-      return Right(createBrandAccountResultModel);
+      return Right(loginOrSignUpResultModel);
     } on Exception catch (e, st) {
       return Left(FailureMapper.fromObject(e, st));
     }

@@ -9,8 +9,7 @@
             "args": [
                 "--flavor",
                 "user",
-                "--dart-define=FLAVOR=user",
-                "--dart-define-from-file=supabase.local.json"
+                "--dart-define=FLAVOR=user"
             ]
         },
         {

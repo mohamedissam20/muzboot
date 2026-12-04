@@ -1,6 +1,5 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/failures/bad_response/auth_failures/auth_failures.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
 import 'package:shopping/user/core/failures/supabase_failure_mapper.dart';
@@ -41,37 +40,10 @@ class RemoteDataSourceImplementation implements RemoteDataSourceAbstraction {
           options: requestOptions(),
           cancelToken: cancelToken,
         );
-    final Either<Failure, Unit> result = unitResult(
+    return unitResult(
       responseResult,
       context: SupabaseFailureContext.emailSignUp,
     );
-    if (result.isLeft()) return result;
-
-    final Response<dynamic> response = responseResult.getOrElse(
-      () => throw StateError('Expected a Supabase email-signup response'),
-    );
-    if (isExistingEmailResponse(response.data)) {
-      return Left(
-        EmailAlreadyInUseFailure(
-          message:
-              'An account with this email already exists. Sign in instead.',
-          rawError: StateError('Supabase returned an existing email identity'),
-          stackTrace: StackTrace.current,
-        ),
-      );
-    }
-
-    return result;
-  }
-
-  bool isExistingEmailResponse(dynamic responseData) {
-    if (responseData is! Map<String, dynamic>) return false;
-    final dynamic user = responseData['user'];
-    final Map<String, dynamic> userData = user is Map<String, dynamic>
-        ? user
-        : responseData;
-    final dynamic identities = userData['identities'];
-    return identities is List && identities.isEmpty;
   }
 
   @override
@@ -136,7 +108,8 @@ class RemoteDataSourceImplementation implements RemoteDataSourceAbstraction {
   }) async {
     final String type = switch (challenge.purpose) {
       VerificationPurpose.emailSignUp => 'signup',
-      VerificationPurpose.phoneAccess => 'sms',
+      VerificationPurpose.phoneSignUp ||
+      VerificationPurpose.phoneSignIn => 'sms',
       VerificationPurpose.passwordRecovery => 'recovery',
     };
     final bool isEmail =
