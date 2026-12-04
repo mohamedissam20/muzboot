@@ -39,7 +39,7 @@ class PasswordRecoveryHandler {
           () => throw StateError('Expected recovery request failure'),
         );
         cubit.emitFailure(message: failure.message);
-        showToast(text: failure.message, state: ToastStates.error);
+        showToast(text: failure.toastMessage, state: ToastStates.error);
         return;
       }
       cubit.emitVerificationRequired(
@@ -76,7 +76,7 @@ class PasswordRecoveryHandler {
           () => throw StateError('Expected password recovery failure'),
         );
         cubit.emitFailure(message: failure.message, challenge: challenge);
-        showToast(text: failure.message, state: ToastStates.error);
+        showToast(text: failure.toastMessage, state: ToastStates.error);
         return;
       }
       cubit.applyAuthenticatedAccount(

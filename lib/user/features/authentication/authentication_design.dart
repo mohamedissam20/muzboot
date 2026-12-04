@@ -9,15 +9,10 @@ class AuthenticationBackdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final ColorScheme colors = Theme.of(context).colorScheme;
     return ColoredBox(
       color: colors.surface,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          child,
-        ],
-      ),
+      child: Stack(fit: StackFit.expand, children: [child]),
     );
   }
 }
@@ -46,22 +41,23 @@ class AuthenticationPageContent extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: LayoutBuilder(
-          builder: (context, constraints) => SingleChildScrollView(
-            physics: physics ?? const BouncingScrollPhysics(),
-            padding:
-                padding ??
-                EdgeInsetsDirectional.fromSTEB(20.w, 14.h, 20.w, 28.h),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: constraints.maxWidth > 540
-                      ? 500
-                      : constraints.maxWidth,
+          builder: (BuildContext context, BoxConstraints constraints) =>
+              SingleChildScrollView(
+                physics: physics ?? const BouncingScrollPhysics(),
+                padding:
+                    padding ??
+                    EdgeInsetsDirectional.fromSTEB(20.w, 14.h, 20.w, 28.h),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: constraints.maxWidth > 540
+                          ? 500
+                          : constraints.maxWidth,
+                    ),
+                    child: child,
+                  ),
                 ),
-                child: child,
               ),
-            ),
-          ),
         ),
       ),
     );
@@ -75,15 +71,15 @@ class AuthenticationMotionBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final reduceMotion = MediaQuery.of(context).disableAnimations;
+    final ColorScheme colors = Theme.of(context).colorScheme;
+    final bool reduceMotion = MediaQuery.of(context).disableAnimations;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0.92, end: 1),
       duration: reduceMotion
           ? Duration.zero
           : const Duration(milliseconds: 520),
       curve: Curves.easeOutBack,
-      builder: (context, scale, child) =>
+      builder: (BuildContext context, double scale, Widget? child) =>
           Transform.scale(scale: scale, child: child),
       child: Container(
         width: 126.r,
@@ -119,7 +115,7 @@ class AuthenticationPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final ColorScheme colors = Theme.of(context).colorScheme;
     return Container(
       padding: padding ?? EdgeInsets.all(22.r),
       decoration: BoxDecoration(
@@ -157,7 +153,7 @@ class AuthenticationIntro extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final ColorScheme colors = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: textAlign == TextAlign.center
           ? CrossAxisAlignment.center
@@ -166,18 +162,15 @@ class AuthenticationIntro extends StatelessWidget {
         Text(
           title,
           textAlign: textAlign,
-          style: Theme.of(
-            context,
-          ).textTheme.headlineSmall?.copyWith(color: colors.onSurface),
+          style: Theme.of(context).textTheme.headlineSmall
+              ?.copyWith(color: colors.onSurface),
         ),
         SizedBox(height: 7.h),
         Text(
           subtitle,
           textAlign: textAlign,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: colors.onSurfaceVariant,
-            height: 1.45,
-          ),
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: colors.onSurfaceVariant, height: 1.45),
         ),
       ],
     );

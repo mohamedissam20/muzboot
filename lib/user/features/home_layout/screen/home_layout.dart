@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:ui' as ui;
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:conditional_builder_null_safety/conditional_builder_null_safety.dart';
 import 'package:equatable/equatable.dart';
@@ -340,7 +341,8 @@ class HomeLayout extends StatelessWidget {
                                                   await navigationContext.push(
                                                     Routes.mapScreen,
                                                     extra: {
-                                                      'dontUpdateRemotely': false,
+                                                      'dontUpdateRemotely':
+                                                          false,
                                                       "initialLocation":
                                                           AppConstants
                                                                       .user!

@@ -16,26 +16,37 @@ class HandleTheCaseWhichIsResponsibleForFixingBackgroundWhenTheUserIsGuestAndPre
 
   const HandleTheCaseWhichIsResponsibleForFixingBackgroundWhenTheUserIsGuestAndPressJoinUsButton();
 
-  void apply({required String? comingFrom, required String? goingTo, required void Function(Offset) slideOutEndOffset}) {
-    if (freezeRegisterBackgroundScreenWhileJoinUs(comingFrom: comingFrom, goingTo: goingTo)) {
+  void apply({
+    required String? comingFrom,
+    required String? goingTo,
+    required void Function(Offset) slideOutEndOffset,
+  }) {
+    if (freezeRegisterBackgroundScreenWhileJoinUs(
+      comingFrom: comingFrom,
+      goingTo: goingTo,
+    )) {
       slideOutEndOffset(Offset.zero);
     }
   }
 
-  bool freezeRegisterBackgroundScreenWhileJoinUs({required String? comingFrom, required String? goingTo}) {
-    final bool isGoingToGuestMode =
-        LiveAnimationNavigationFlagsManager
-            .isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations
-            .value;
-    final bool isComingFromAnAuthenticationScreen = authScreensWhichCanMoveFromItToRegisterScreen.contains(comingFrom);
-    final bool isGoingToAnAuthenticationScreen = authScreensWhichCanMoveFromItToRegisterScreen.contains(goingTo);
+  bool freezeRegisterBackgroundScreenWhileJoinUs({
+    required String? comingFrom,
+    required String? goingTo,
+  }) {
+    final bool isGoingToGuestMode = LiveAnimationNavigationFlagsManager
+        .isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations
+        .value;
+    final bool isComingFromAnAuthenticationScreen =
+        authScreensWhichCanMoveFromItToRegisterScreen.contains(comingFrom);
+    final bool isGoingToAnAuthenticationScreen =
+        authScreensWhichCanMoveFromItToRegisterScreen.contains(goingTo);
     final bool isAuthenticationScreenPartOfTransition =
         goingTo == RoutePaths.authenticationScreen ||
         comingFrom == RoutePaths.authenticationScreen;
-    final bool isHandlingAuthenticationTransition =
-        LiveAnimationNavigationFlagsManager
-            .isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation
-            .value;
+    final bool
+    isHandlingAuthenticationTransition = LiveAnimationNavigationFlagsManager
+        .isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation
+        .value;
 
     return !isGoingToGuestMode &&
         !isComingFromAnAuthenticationScreen &&

@@ -116,14 +116,11 @@ class AuthenticationFlowHandler {
         );
         if (failure is EmailAlreadyInUseFailure) {
           cubit.emitEmailAlreadyExists();
-          showToast(
-            text: 'An account with this email already exists. Sign in instead.',
-            state: ToastStates.error,
-          );
+          showToast(text: failure.toastMessage, state: ToastStates.error);
           return;
         }
         cubit.emitFailure(message: failure.message);
-        showToast(text: failure.message, state: ToastStates.error);
+        showToast(text: failure.toastMessage, state: ToastStates.error);
         return;
       }
       cubit.emitVerificationRequired(
@@ -157,7 +154,7 @@ class AuthenticationFlowHandler {
           () => throw StateError('Expected email sign-in failure'),
         );
         cubit.emitFailure(message: failure.message);
-        showToast(text: failure.message, state: ToastStates.error);
+        showToast(text: failure.toastMessage, state: ToastStates.error);
         return;
       }
       cubit.applyAuthenticatedAccount(
@@ -217,7 +214,7 @@ class AuthenticationFlowHandler {
           () => throw StateError('Expected phone OTP request failure'),
         );
         cubit.emitFailure(message: failure.message);
-        showToast(text: failure.message, state: ToastStates.error);
+        showToast(text: failure.toastMessage, state: ToastStates.error);
         return;
       }
       cubit.emitVerificationRequired(
@@ -252,7 +249,7 @@ class AuthenticationFlowHandler {
           () => throw StateError('Expected verification failure'),
         );
         cubit.emitFailure(message: failure.message, challenge: challenge);
-        showToast(text: failure.message, state: ToastStates.error);
+        showToast(text: failure.toastMessage, state: ToastStates.error);
         return;
       }
       cubit.applyAuthenticatedAccount(
@@ -282,7 +279,7 @@ class AuthenticationFlowHandler {
           () => throw StateError('Expected code-resend failure'),
         );
         cubit.emitFailure(message: failure.message, challenge: challenge);
-        showToast(text: failure.message, state: ToastStates.error);
+        showToast(text: failure.toastMessage, state: ToastStates.error);
         return;
       }
       cubit.emitVerificationRequired(challenge);

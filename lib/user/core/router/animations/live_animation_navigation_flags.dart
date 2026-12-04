@@ -22,21 +22,25 @@ class LiveAnimationNavigationFlagsManager {
   static final LiveAnimationNavigationFlags
   isTapingOnJoinUsToStartRegisterSlideUpAnimation =
       LiveAnimationNavigationFlags();
-  static final LiveAnimationNavigationFlags
-  isReturningFromPasswordRecovery = LiveAnimationNavigationFlags();
+  static final LiveAnimationNavigationFlags isReturningFromPasswordRecovery =
+      LiveAnimationNavigationFlags();
 
   static bool isWaitingForNavigationAnimation = false;
 
   static bool shouldResetLiveAnimationNavigationFlags() {
-    return isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation.value ||
-        isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations.value ||
+    return isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation
+            .value ||
+        isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations
+            .value ||
         isTapingOnJoinUsToStartRegisterSlideUpAnimation.value ||
         isReturningFromPasswordRecovery.value;
   }
 
   static void resetLiveAnimationNavigationFlags() {
-    isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation.resetFlag();
-    isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations.resetFlag();
+    isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation
+        .resetFlag();
+    isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations
+        .resetFlag();
     isTapingOnJoinUsToStartRegisterSlideUpAnimation.resetFlag();
     isReturningFromPasswordRecovery.resetFlag();
   }
@@ -52,7 +56,10 @@ class LiveAnimationNavigationFlagsManager {
     isWaitingForNavigationAnimation = true;
 
     void resetWhenAnimationCompletes(AnimationStatus status) {
-      if (status != AnimationStatus.completed) return;
+      if (status != AnimationStatus.completed &&
+          status != AnimationStatus.dismissed) {
+        return;
+      }
       resetLiveAnimationNavigationFlags();
       isWaitingForNavigationAnimation = false;
       animation.removeStatusListener(resetWhenAnimationCompletes);

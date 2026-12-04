@@ -55,7 +55,7 @@ class ProfileSetupHandler {
           () => throw StateError('Expected profile completion failure'),
         );
         cubit.emitFailure();
-        showToast(text: failure.message, state: ToastStates.error);
+        showToast(text: failure.toastMessage, state: ToastStates.error);
         return;
       }
       cubit.emitCompleted(

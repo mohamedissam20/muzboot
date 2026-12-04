@@ -37,7 +37,7 @@ class SessionAccessHandler {
           () => throw StateError('Expected account restore failure'),
         );
         cubit.emitStartupFailure(failure.message);
-        showToast(text: failure.message, state: ToastStates.error);
+        showToast(text: failure.toastMessage, state: ToastStates.error);
         return;
       }
 
@@ -71,7 +71,7 @@ class SessionAccessHandler {
           () => throw StateError('Expected sign-out failure'),
         );
         cubit.emitSignOutFailed();
-        showToast(text: failure.message, state: ToastStates.error);
+        showToast(text: failure.toastMessage, state: ToastStates.error);
         return;
       }
       final SupabaseLogoutResultEntity logoutResult = result.getOrElse(

@@ -90,7 +90,7 @@ https://YOUR_PROJECT_REF.supabase.co/functions/v1/send-sms
 - `YCLOUD_API_KEY`
 - `YCLOUD_FROM_NUMBER`
 
-قالب EmailJS الواحد يستقبل `to_email` و`otp` و`email_action_type`. اضبط حقل المستلم في قالب EmailJS على `{{to_email}}`، وضع `{{otp}}` في نص الرسالة. يجب أن يدعم القالب النوعين `signup` و`recovery`؛ الكود يرفض أنواع البريد غير المدعومة بدل اعتبار الرسالة غير المرسلة نجاحًا.
+قالب EmailJS الواحد يستقبل `email` و`passcode` و`app_name` و`email_action_type`. اضبط حقل المستلم في قالب EmailJS على `{{email}}`، وضع `{{passcode}}` في نص الرسالة. يجب أن يدعم القالب النوعين `signup` و`recovery`؛ الكود يرفض أنواع البريد غير المدعومة بدل اعتبار الرسالة غير المرسلة نجاحًا.
 
 واجهة YCloud الرسمية لإرسال SMS هي `POST https://api.ycloud.com/v2/sms`، والمصادقة تكون عبر `X-API-Key`. جسم الطلب يدعم `to` و`text` وحقل `senderId` اختياريًا، ولا يحتوي حقلًا منفصلًا اسمه `from`. لذلك تمرر الوظيفة قيمة `YCLOUD_FROM_NUMBER` إلى `senderId`. تأكد من أن YCloud سجّل هذه القيمة وقبلها كـSender ID صالح لحسابك ومنطقة الإرسال؛ اسم المتغير لا يجعل الرقم تلقائيًا رقم إرسال مدعومًا من الـAPI.
 
@@ -113,7 +113,48 @@ Email وPhone providers مفعّلان، وتأكيد البريد والهات�
 معطلين لعدم توفر بيانات اعتمادهما. CAPTCHA غير مفعّل لأن التطبيق لا يرسل CAPTCHA
 token إلى Supabase.
 
-تفعيل Hook يجعل Auth يعتمد على وظيفته في إرسال الرسائل؛ أي خطأ توقيع أو مزود يعيد فشلًا إلى طلب Auth. عند عطل مؤقت يرجع الكود `503` مع `retry-after`، بينما أخطاء بيانات المزود الدائمة ترجع فشلًا من دون إعادة محاولة مؤقتة.
+تفعيل Hook يجعل Auth يعتمد على وظيفته في إرسال الرسائل؛ أي خطأ توقيع أو مزود يعيد فشلًا إلى طلب Auth.
+
+## عقد أخطاء Auth وHooks
+
+كل خطأ محلي من Edge Function يرجع JSON بالشكل التالي:
+
+```json
+{
+  "error": {
+    "http_code": 502,
+    "error_code": "EMAILJS_TEMPLATE_NOT_FOUND",
+    "message": "AUTH_ERROR_CODE=EMAILJS_TEMPLATE_NOT_FOUND; EmailJS could not find the configured email template."
+  }
+}
+```
+
+`error_code` هو الحقل المهيأ للتشخيص المباشر من Edge Function. Supabase Auth لا يمرر كل حقول رد الـHook؛ لذلك تكرر الوظيفة الكود في بداية `message` تحت العلامة `AUTH_ERROR_CODE=`. كود Flutter عبر REST يستخرج العلامة قبل اختيار رسالة الخطأ، ويعرض رسالة مفهومة مع الكود في نهاية الـToast. أخطاء Auth الأصلية تُقرأ من `error_code` أو `code` و`message` أو `msg` بدل الاعتماد على HTTP status وحده.
+
+| الرمز | السبب الذي يوضحه |
+| --- | --- |
+| `EMAILJS_TEMPLATE_ID_MISSING` / `EMAILJS_TEMPLATE_NOT_FOUND` | سر قالب EmailJS ناقص أو أن القالب الذي يشير إليه غير موجود. |
+| `EMAILJS_SERVICE_ID_MISSING` / `EMAILJS_SERVICE_NOT_FOUND` | خدمة EmailJS ناقصة أو أن معرّفها لا يشير لخدمة موجودة. |
+| `EMAILJS_PUBLIC_KEY_MISSING` / `EMAILJS_PUBLIC_KEY_INVALID` | مفتاح EmailJS العام ناقص أو مرفوض. |
+| `EMAILJS_PRIVATE_KEY_MISSING` / `EMAILJS_PRIVATE_KEY_INVALID` | مفتاح EmailJS الخاص ناقص أو مرفوض. |
+| `YCLOUD_API_KEY_MISSING` / `YCLOUD_API_KEY_REJECTED` | مفتاح YCloud ناقص أو غير مقبول. |
+| `YCLOUD_FROM_NUMBER_MISSING` / `YCLOUD_SENDER_ID_UNAVAILABLE` | مرسل SMS ناقص، غير مسجل، أو ما زال قيد المراجعة لدى YCloud. |
+| `YCLOUD_RATE_LIMITED` | YCloud رفض الرسالة بسبب حد الإرسال. |
+| `YCLOUD_ACCOUNT_LIMITED` / `YCLOUD_ACCOUNT_UNAVAILABLE` | YCloud قيّد الحساب أو أوقفه؛ وقد تتطلب الحسابات التجريبية التحقق من رقم المستلم أولًا. |
+| `YCLOUD_BALANCE_INSUFFICIENT` | رصيد حساب YCloud لا يكفي لإرسال الرسالة. |
+| `YCLOUD_REGION_UNSUPPORTED` | YCloud لا يدعم الإرسال إلى منطقة رقم الهاتف الحالية. |
+| `YCLOUD_RECIPIENT_BLOCKED` | الرقم موجود في قائمة الحظر أو ألغى الاشتراك في الرسائل لدى YCloud. |
+| `YCLOUD_PARAMETER_INVALID` / `YCLOUD_CONTENT_PROHIBITED` / `YCLOUD_CONTENT_TOO_LARGE` | YCloud رفض إعدادات الطلب أو محتوى الرسالة. |
+| `EMAILJS_RATE_LIMITED` | EmailJS رفض الرسالة بسبب حد الإرسال. |
+| `EMAILJS_REQUEST_REJECTED` / `YCLOUD_<provider-code>` | المزود رفض الطلب؛ يظهر للمستخدم سبب مُعدّ للعرض مع كود المزود، وتبقى تفاصيل YCloud الداخلية خارج الـToast. |
+| `EMAIL_HOOK_SIGNATURE_INVALID` / `SMS_HOOK_SIGNATURE_INVALID` | توقيع الـHook لا يطابق إعداد Supabase. |
+| `EMAIL_HOOK_PAYLOAD_INVALID` / `SMS_HOOK_PAYLOAD_INVALID` | جسم الطلب الذي أرسله Auth لا يطابق الحقول المتوقعة. |
+| `EMAIL_RECIPIENT_INVALID` / `SMS_RECIPIENT_INVALID` | عنوان البريد أو تنسيق رقم الهاتف في payload غير صالح. |
+| `EMAIL_OTP_INVALID` / `SMS_OTP_INVALID` | طول أو تنسيق الرمز القادم من Auth لا يطابق تنسيق هذا المسار. |
+
+تستخدم أخطاء provider status `502` من دون `retry-after`؛ لا نطلب من Auth إعادة إرسال رسالة آليًا بعد رفض المزود أو مهلة الاتصال، لتجنب تكرار OTP إذا كان المزود قد قبل الرسالة بالفعل لكن الرد لم يصل. يطلب التطبيق من المستخدم إعادة المحاولة يدويًا. قد يظل رد Auth نفسه عامًا إذا انتهت مهلة الـHook قبل أن يعيد JSON؛ عندها يظهر `hook_timeout` أو `hook_timeout_after_retry` بدل كود المزود.
+
+لا تسجل الوظائف البريد أو رقم الهاتف أو OTP أو سرًا. تسجل رمز الخطأ وحالة HTTP ومعرّف الطلب الآمن القادم من YCloud عند توفره. يستقبل التطبيق رسالة صالحة للعرض مع كود ثابت؛ لا يرسل Hook تفاصيل YCloud الداخلية الخام إلى الـToast.
 
 في إعداد Phone، يظهر Twilio كاختيار في قائمة مزود SMS، لكن Supabase يعطّل إعداداته
 ويستخدم Send SMS Hook بدلًا منه ما دام الـHook مفعّلًا. الإرسال الفعلي يمر إلى
@@ -151,13 +192,13 @@ flutter run --flavor user -t lib/user/main_user.dart `
 - إعادة تخصيص شركة الاتصالات للرقم قد تجعل مالكه الجديد يستقبل OTP للحساب القديم؛ التطبيق يحذر من هذا الخطر.
 - قبول HTTP `2xx` من YCloud يعني أن المزود قبل الطلب، وليس تأكيدًا أن الهاتف استلم الرسالة. تتبع حالة التسليم يكون من لوحة YCloud، ولم نضف Delivery webhook.
 - Supabase Auth ينتظر نتيجة Hook ضمن مهلة قصيرة؛ أخطاء الاتصال الخارجية قد تمنع بدء التسجيل/الدخول. لا تسجل OTP أو payloads أو عناوين البريد/الهاتف في logs.
-- إرسال البريد عبر EmailJS محدود بمعدل المزود الحالي، وقد يتكرر إرسال الرسالة إذا قبلها المزود ثم انتهت مهلة Hook قبل استلام الاستجابة. لا يملك EmailJS هنا مفتاح idempotency لهذا النوع من الطلبات.
+- إرسال البريد وSMS يمر عبر مزود خارجي. إذا قبل المزود الرسالة ثم انتهت مهلة الاتصال قبل رجوع استجابته، لا يستطيع التطبيق التأكد هل أُرسلت؛ إعادة الطلب يدويًا قد ترسل رسالة أخرى. لا يستخدم هذا التكامل مفتاح idempotency.
 
 ## حالة الإعداد
 
 - Migration الحساب والملف الشخصي طُبقت على مشروع Supabase الذي اختاره المستخدم.
 - لوحة Edge Function Secrets تعرض أسماء الأسرار الستة لمزودي EmailJS وYCloud، بالإضافة إلى `SEND_EMAIL_HOOK_SECRET` و`SEND_SMS_HOOK_SECRET`. قيم أسرار EmailJS وYCloud لم تُعرض ولم تُنسخ إلى المستودع.
-- الدالتان `send-email` و`send-sms` منشورتان ونشطتان؛ إعداد `verify_jwt` معطل لهما لأنهما تتحققان من توقيع Standard Webhooks.
+- كانت الدالتان `send-email` و`send-sms` منشورتين قبل هذا التعديل، ثم نُشرت النسختان المحدّثتان لعقد الأخطاء إلى مشروع `main` (Production) من لوحة Supabase. أكدت اللوحة نجاح تحديث كل دالة برسالة `Successfully updated edge function`. لم نرسل رسالة بريد أو SMS فعلية أثناء النشر. إعداد `verify_jwt` معطل لهما لأنهما تتحققان من توقيع Standard Webhooks.
 - Send Email Hook وSend SMS Hook مفعّلان ومربوطان بالدالتين؛ secret كل واحد محفوظ في إعداد الـHook وفي Edge Function Secrets المطابق.
 - إعدادات Email: تأكيد البريد مفعّل، أقل طول لكلمة المرور 8، تغيير البريد الآمن وتغيير كلمة المرور الآمن مفعّلان، واشتراط كلمة المرور الحالية عند تغييرها معطّل، ودخول Magic Link/Email OTP معطّل.
 - إعدادات Phone: مزود الهاتف وتأكيد الهاتف مفعّلان، والرمز 6 أرقام وصلاحيته 60 ثانية. إعداد مزود SMS المباشر معطّل تلقائيًا لأن الـHook يتولى الإرسال.

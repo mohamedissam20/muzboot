@@ -26,7 +26,6 @@ class AccountAccessSplashVideoPlayer {
       await videoController.pause();
     } catch (error, stackTrace) {
       initializationFailure = FailureMapper.fromObject(error, stackTrace);
-      reportFailure(initializationFailure!, stackTrace);
     }
   }
 
@@ -50,8 +49,22 @@ class AccountAccessSplashVideoPlayer {
       return null;
     } catch (error, stackTrace) {
       final Failure failure = FailureMapper.fromObject(error, stackTrace);
-      reportFailure(failure, stackTrace);
       return failure;
+    }
+  }
+
+  Future<Failure?> pause() async {
+    if (isDisposed ||
+        !videoController.value.isInitialized ||
+        !videoController.value.isPlaying) {
+      return null;
+    }
+
+    try {
+      await videoController.pause();
+      return null;
+    } catch (error, stackTrace) {
+      return FailureMapper.fromObject(error, stackTrace);
     }
   }
 

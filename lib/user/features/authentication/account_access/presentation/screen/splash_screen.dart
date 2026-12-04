@@ -93,14 +93,24 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
   void initState() {
     super.initState();
     videoController.addListener(handleVideoProgress);
-    startVideoWhenReady();
+    scheduleVideoStart();
   }
 
   @override
   void didUpdateWidget(covariant VideoPlayerWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.autoPlay == widget.autoPlay) return;
-    if (widget.autoPlay) startVideoWhenReady();
+    if (widget.autoPlay) {
+      scheduleVideoStart();
+    } else {
+      unawaited(pauseVideo());
+    }
+  }
+
+  void scheduleVideoStart() {
+    WidgetsBinding.instance.addPostFrameCallback((Duration timeStamp) {
+      if (mounted) startVideoWhenReady();
+    });
   }
 
   void startVideoWhenReady() {
@@ -132,6 +142,12 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
       completeSplash();
     }
     isStartingVideo = false;
+  }
+
+  Future<void> pauseVideo() async {
+    final Failure? failure = await widget.splashVideoPlayer.pause();
+    if (!mounted || failure == null) return;
+    reportVideoFailure(failure, failure.stackTrace ?? StackTrace.current);
   }
 
   void handleVideoProgress() {
