@@ -12,7 +12,6 @@ class AuthFailure extends Failure {
 class EmailAlreadyInUseFailure extends AuthFailure {
   const EmailAlreadyInUseFailure({
     super.message = 'This email is already registered',
-    super.code,
     required super.rawError,
     required super.stackTrace,
   });
@@ -21,7 +20,6 @@ class EmailAlreadyInUseFailure extends AuthFailure {
 class PhoneAlreadyInUseFailure extends AuthFailure {
   const PhoneAlreadyInUseFailure({
     super.message = 'This phone number is already registered',
-    super.code,
     required super.rawError,
     required super.stackTrace,
   });
@@ -30,7 +28,6 @@ class PhoneAlreadyInUseFailure extends AuthFailure {
 class WeakPasswordFailure extends AuthFailure {
   const WeakPasswordFailure({
     super.message = 'Password is too weak. Please choose a stronger one.',
-    super.code,
     required super.rawError,
     required super.stackTrace,
   });
@@ -39,7 +36,6 @@ class WeakPasswordFailure extends AuthFailure {
 class InvalidCredentialFailure extends AuthFailure {
   const InvalidCredentialFailure({
     super.message = 'Incorrect email or password',
-    super.code,
     required super.rawError,
     required super.stackTrace,
   });
@@ -48,7 +44,6 @@ class InvalidCredentialFailure extends AuthFailure {
 class UserDisabledFailure extends AuthFailure {
   const UserDisabledFailure({
     super.message = 'This account is disabled and cannot be used',
-    super.code,
     required super.rawError,
     required super.stackTrace,
   });
@@ -57,7 +52,6 @@ class UserDisabledFailure extends AuthFailure {
 class UserNotFoundFailure extends AuthFailure {
   const UserNotFoundFailure({
     super.message = 'No account was found for this user',
-    super.code,
     required super.rawError,
     required super.stackTrace,
   });
@@ -66,7 +60,6 @@ class UserNotFoundFailure extends AuthFailure {
 class OperationNotAllowedFailure extends AuthFailure {
   const OperationNotAllowedFailure({
     super.message = 'This action is not allowed for this account',
-    super.code,
     required super.rawError,
     required super.stackTrace,
   });
@@ -83,7 +76,6 @@ class UnauthenticatedFailure extends AuthFailure {
 class SessionExpiredFailure extends AuthFailure {
   const SessionExpiredFailure({
     super.message = 'Session expired - please log in again',
-    super.code,
     required super.rawError,
     required super.stackTrace,
   });
@@ -100,7 +92,6 @@ class TokenExpiredFailure extends AuthFailure {
 class RefreshTokenInvalidFailure extends AuthFailure {
   const RefreshTokenInvalidFailure({
     super.message = 'Login session is no longer valid',
-    super.code,
     required super.rawError,
     required super.stackTrace,
   });
@@ -125,7 +116,6 @@ class AccountDisabledFailure extends AuthFailure {
 class AccountLockedFailure extends AuthFailure {
   const AccountLockedFailure({
     super.message = 'Account locked - try again later',
-    super.code,
     required super.rawError,
     required super.stackTrace,
   });
@@ -134,7 +124,6 @@ class AccountLockedFailure extends AuthFailure {
 class EmailNotVerifiedFailure extends AuthFailure {
   const EmailNotVerifiedFailure({
     super.message = 'Please verify your email address first',
-    super.code,
     required super.rawError,
     required super.stackTrace,
   });
@@ -143,7 +132,6 @@ class EmailNotVerifiedFailure extends AuthFailure {
 class PhoneNotVerifiedFailure extends AuthFailure {
   const PhoneNotVerifiedFailure({
     super.message = 'Please verify your phone number first',
-    super.code,
     required super.rawError,
     required super.stackTrace,
   });
@@ -160,7 +148,6 @@ class TwoFactorRequiredFailure extends AuthFailure {
 class InvalidOtpFailure extends AuthFailure {
   const InvalidOtpFailure({
     super.message = 'Invalid or expired verification code',
-    super.code,
     required super.rawError,
     required super.stackTrace,
   });

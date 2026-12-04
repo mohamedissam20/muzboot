@@ -84,61 +84,55 @@ class RouteAnimationManager {
       transitionDuration: transitionDuration,
       reverseTransitionDuration: transitionDuration,
       child: child,
-      transitionsBuilder:
-          (
-            BuildContext context,
-            Animation<double> animation,
-            Animation<double> secondaryAnimation,
-            Widget child,
-          ) {
-            final String goingTo = navTracker.toPath ?? state.matchedLocation;
-            final String? comingFrom = navTracker.fromPath;
-            final bool isCurrentRoute =
-                ModalRoute.of(context)?.isCurrent ?? false;
+      transitionsBuilder: (
+        BuildContext context,
+        Animation<double> animation,
+        Animation<double> secondaryAnimation,
+        Widget child,
+      ) {
+        final String? goingTo = navTracker.toPath ?? state.matchedLocation;
+        final String? comingFrom = navTracker.fromPath;
+        final bool isCurrentRoute = ModalRoute.of(context)?.isCurrent ?? false;
 
-            if (isCurrentRoute) {
-              LiveAnimationNavigationFlagsManager.resetLiveAnimationNavigationFlagsAfterAnimation(
-                animation,
-              );
-            }
+        if (isCurrentRoute) {
+          LiveAnimationNavigationFlagsManager
+              .resetLiveAnimationNavigationFlagsAfterAnimation(animation);
+        }
 
-            if (comingFrom == RoutePaths.startupScreen) {
-              return AnimatedBuilder(
-                animation: animation,
+        if (comingFrom == RoutePaths.startupScreen) {
+          return AnimatedBuilder(
+            animation: animation,
+            child: child,
+            builder: (BuildContext context, Widget? child) {
+              return ClipPath(
+                clipper: CircularRevealClipper(
+                  revealPercent: animation.value,
+                ),
                 child: child,
-                builder: (BuildContext context, Widget? child) {
-                  return ClipPath(
-                    clipper: CircularRevealClipper(
-                      revealPercent: animation.value,
-                    ),
-                    child: child,
-                  );
-                },
               );
-            }
+            },
+          );
+        }
 
-            final SlideInAndSlideOutOffsets slideOffsets = resolveAnimations(
-              goingTo: goingTo,
-              comingFrom: comingFrom,
-              allAnimationCases: animationCases,
-            );
-            final Animation<Offset> slideOut =
-                Tween<Offset>(
-                      begin: Offset.zero,
-                      end: slideOffsets.slideOutEndOffset,
-                    )
-                    .chain(CurveTween(curve: Curves.easeInOut))
-                    .animate(secondaryAnimation);
-            final Animation<Offset> slideIn = Tween<Offset>(
-              begin: slideOffsets.slideInBeginOffset,
-              end: Offset.zero,
-            ).chain(CurveTween(curve: Curves.easeInOut)).animate(animation);
+        final SlideInAndSlideOutOffsets slideOffsets = resolveAnimations(
+          goingTo: goingTo,
+          comingFrom: comingFrom,
+          allAnimationCases: animationCases,
+        );
+        final Animation<Offset> slideOut = Tween<Offset>(
+          begin: Offset.zero,
+          end: slideOffsets.slideOutEndOffset,
+        ).chain(CurveTween(curve: Curves.easeInOut)).animate(secondaryAnimation);
+        final Animation<Offset> slideIn = Tween<Offset>(
+          begin: slideOffsets.slideInBeginOffset,
+          end: Offset.zero,
+        ).chain(CurveTween(curve: Curves.easeInOut)).animate(animation);
 
-            return SlideTransition(
-              position: slideIn,
-              child: SlideTransition(position: slideOut, child: child),
-            );
-          },
+        return SlideTransition(
+          position: slideIn,
+          child: SlideTransition(position: slideOut, child: child),
+        );
+      },
     );
   }
 }

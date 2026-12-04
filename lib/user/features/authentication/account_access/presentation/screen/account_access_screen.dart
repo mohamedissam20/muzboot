@@ -111,19 +111,18 @@ class AccountAccessScreenState extends State<AccountAccessScreen> {
                   duration: const Duration(milliseconds: 280),
                   switchInCurve: Curves.easeOutCubic,
                   switchOutCurve: Curves.easeInCubic,
-                  transitionBuilder:
-                      (Widget child, Animation<double> animation) {
-                        return FadeTransition(
-                          opacity: animation,
-                          child: SlideTransition(
-                            position: Tween<Offset>(
-                              begin: const Offset(0, 0.06),
-                              end: Offset.zero,
-                            ).animate(animation),
-                            child: child,
-                          ),
-                        );
-                      },
+                  transitionBuilder: (Widget child, Animation<double> animation) {
+                    return FadeTransition(
+                      opacity: animation,
+                      child: SlideTransition(
+                        position: Tween<Offset>(
+                          begin: const Offset(0, 0.06),
+                          end: Offset.zero,
+                        ).animate(animation),
+                        child: child,
+                      ),
+                    );
+                  },
                   child: AuthenticationIntro(
                     key: ValueKey<bool>(isCreatingAccount),
                     title: isCreatingAccount
@@ -147,8 +146,9 @@ class AccountAccessScreenState extends State<AccountAccessScreen> {
                 ),
                 child: Text(
                   'This build needs SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY. Pass them with --dart-define before signing in.',
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: colors.onErrorContainer),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: colors.onErrorContainer,
+                  ),
                 ),
               ),
             ],
@@ -159,7 +159,8 @@ class AccountAccessScreenState extends State<AccountAccessScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   BlocSelector<AccountAccessCubit, AccountAccessState, bool>(
-                    selector: (AccountAccessState state) => state.isPhoneMode,
+                    selector: (AccountAccessState state) =>
+                        state.isPhoneMode,
                     builder: (BuildContext context, bool isPhoneMode) {
                       return AnimatedSwitcher(
                         duration: const Duration(milliseconds: 220),
@@ -188,54 +189,53 @@ class AccountAccessScreenState extends State<AccountAccessScreen> {
                     >(
                       selector: (AccountAccessState state) =>
                           (state.isCreatingAccount, state.isBusy),
-                      builder:
-                          (
-                            BuildContext context,
-                            (bool isCreatingAccount, bool isBusy) guestState,
-                          ) {
-                            if (!guestState.$1) return const SizedBox.shrink();
-                            return Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                      builder: (
+                        BuildContext context,
+                        (bool isCreatingAccount, bool isBusy) guestState,
+                      ) {
+                        if (!guestState.$1) return const SizedBox.shrink();
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            SizedBox(height: 16.h),
+                            Row(
                               children: [
-                                SizedBox(height: 16.h),
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: Divider(
-                                        color: colors.outlineVariant,
-                                      ),
-                                    ),
-                                    Padding(
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: 12.w,
-                                      ),
-                                      child: Text(
-                                        'OR',
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .labelSmall
-                                            ?.copyWith(
-                                              color: colors.onSurfaceVariant,
-                                              fontWeight: FontWeight.w700,
-                                              letterSpacing: 1.1,
-                                            ),
-                                      ),
-                                    ),
-                                    Expanded(
-                                      child: Divider(
-                                        color: colors.outlineVariant,
-                                      ),
-                                    ),
-                                  ],
+                                Expanded(
+                                  child: Divider(
+                                    color: colors.outlineVariant,
+                                  ),
                                 ),
-                                SizedBox(height: 16.h),
-                                ContinueAsGuestButton(
-                                  isBusy: guestState.$2,
-                                  onPressed: widget.onContinueAsGuest!,
+                                Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 12.w,
+                                  ),
+                                  child: Text(
+                                    'OR',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelSmall
+                                        ?.copyWith(
+                                          color: colors.onSurfaceVariant,
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: 1.1,
+                                        ),
+                                  ),
+                                ),
+                                Expanded(
+                                  child: Divider(
+                                    color: colors.outlineVariant,
+                                  ),
                                 ),
                               ],
-                            );
-                          },
+                            ),
+                            SizedBox(height: 16.h),
+                            ContinueAsGuestButton(
+                              isBusy: guestState.$2,
+                              onPressed: widget.onContinueAsGuest!,
+                            ),
+                          ],
+                        );
+                      },
                     ),
                   ],
                 ],

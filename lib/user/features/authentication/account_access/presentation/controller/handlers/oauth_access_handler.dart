@@ -49,7 +49,7 @@ class OAuthAccessHandler {
         () => throw StateError('Expected OAuth start failure'),
       );
       cubit.emitFailure(message: failure.message);
-      showToast(text: failure.toastMessage, state: ToastStates.error);
+      showToast(text: failure.message, state: ToastStates.error);
       return;
     }
 
@@ -88,7 +88,7 @@ class OAuthAccessHandler {
       }
       final Failure failure = FailureMapper.fromObject(error, stackTrace);
       cubit.emitFailure(message: failure.message);
-      showToast(text: failure.toastMessage, state: ToastStates.error);
+      showToast(text: failure.message, state: ToastStates.error);
     }
   }
 
@@ -136,7 +136,7 @@ class OAuthAccessHandler {
           () => throw StateError('Expected OAuth completion failure'),
         );
         cubit.emitFailure(message: failure.message);
-        showToast(text: failure.toastMessage, state: ToastStates.error);
+        showToast(text: failure.message, state: ToastStates.error);
         return;
       }
       cubit.applyAuthenticatedAccount(
@@ -170,7 +170,7 @@ class OAuthAccessHandler {
       final Failure failure = result.swap().getOrElse(
         () => throw StateError('Expected OAuth cleanup failure'),
       );
-      showToast(text: failure.toastMessage, state: ToastStates.warning);
+      showToast(text: failure.message, state: ToastStates.warning);
     }
   }
 

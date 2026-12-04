@@ -226,7 +226,8 @@ class ServiceBlockedFailure extends NetworkFailure {
 
 class UnprocessableEntityFailure extends NetworkFailure {
   const UnprocessableEntityFailure({
-    super.message = 'We could not process that request. Please check your information and try again.',
+    super.message =
+        'We could not process that request. Please check your information and try again.',
     super.code = '422',
     required super.rawError,
     required super.stackTrace,
@@ -245,7 +246,6 @@ class FailedDependencyFailure extends NetworkFailure {
 class TooManyRequestsFailure extends NetworkFailure {
   const TooManyRequestsFailure({
     super.message = 'Too many attempts - try again later',
-    super.code,
     required super.rawError,
     required super.stackTrace,
   });

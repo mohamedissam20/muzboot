@@ -253,9 +253,8 @@ void registerAccountAccessFeatureDependencies({required GetIt serviceLocator}) {
     account_access_presentation.AccountAccessSplashVideoPlayer
   >(
     account_access_presentation.AccountAccessSplashVideoPlayer.new,
-    dispose: (
-      account_access_presentation.AccountAccessSplashVideoPlayer player,
-    ) => player.dispose(),
+    dispose: (account_access_presentation.AccountAccessSplashVideoPlayer player) =>
+        player.dispose(),
   );
 }
 
@@ -263,7 +262,6 @@ Future<void> initializeAccountAccessSplashVideo({
   required GetIt serviceLocator,
 }) async {
   await serviceLocator<
-        account_access_presentation.AccountAccessSplashVideoPlayer
-      >()
-      .initialize();
+    account_access_presentation.AccountAccessSplashVideoPlayer
+  >().initialize();
 }

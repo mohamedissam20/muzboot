@@ -57,8 +57,7 @@ class AuthRouterRefreshListenable extends ChangeNotifier {
 
   void handleAccountAccessState(AccountAccessState state) {
     if ((previousAccountAccessStatus == AccountAccessStatus.ready ||
-            previousAccountAccessStatus ==
-                AccountAccessStatus.profileRequired) &&
+            previousAccountAccessStatus == AccountAccessStatus.profileRequired) &&
         state.status == AccountAccessStatus.signedOut) {
       RouteAnimationManager.prepareLogoutTransition();
     }
@@ -119,7 +118,9 @@ class Routes {
   static Object? nextInitialExtra;
 
   static void resetTo(String location, {Object? extra, String? comingFrom}) {
-    RouteAnimationManager.prepareLogoutTransition();
+    if (location == authenticationScreen) {
+      RouteAnimationManager.prepareLogoutTransition();
+    }
     navTracker.fromPath = comingFrom;
     navTracker.toPath = location;
     nextInitialLocation = location;
@@ -137,7 +138,8 @@ class Routes {
   }
 
   static void openAuthenticationFromGuest(BuildContext context) {
-    unawaited(context.push<void>(authenticationScreen, extra: true));
+    RouteAnimationManager.prepareJoinUsTransition();
+    context.push(authenticationScreen, extra: true);
   }
 
   static int? _cachedSessionId;
@@ -156,18 +158,17 @@ class Routes {
     _cachedRouter = null;
     _cachedSessionId = sessionId;
 
-    final String initialLoc = nextInitialLocation;
-    final Object? initialEx = nextInitialExtra;
+    final initialLoc = nextInitialLocation;
+    final initialEx = nextInitialExtra;
     nextInitialExtra = null;
 
-    final GlobalKey<NavigatorState> homeBranchKey = GlobalKey<NavigatorState>();
-    final GlobalKey<NavigatorState> favBranchKey = GlobalKey<NavigatorState>();
-    final GlobalKey<NavigatorState> conversationsBranchKey =
-        GlobalKey<NavigatorState>();
+    final homeBranchKey = GlobalKey<NavigatorState>();
+    final favBranchKey = GlobalKey<NavigatorState>();
+    final conversationsBranchKey = GlobalKey<NavigatorState>();
 
-    final AppNavigatorObserver homeObserver = AppNavigatorObserver();
-    final AppNavigatorObserver favoriteObserver = AppNavigatorObserver();
-    final AppNavigatorObserver conversationsObserver = AppNavigatorObserver();
+    final homeObserver = AppNavigatorObserver();
+    final favoriteObserver = AppNavigatorObserver();
+    final conversationsObserver = AppNavigatorObserver();
 
     _cachedRouter = GoRouter(
       initialLocation: initialLoc,
@@ -252,8 +253,8 @@ class Routes {
               RouteAnimationManager.buildTransitionPage(
                 state: state,
                 child: SplashScreen(
-                  splashVideoPlayer: user_di
-                      .sl<AccountAccessSplashVideoPlayer>(),
+                  splashVideoPlayer:
+                      user_di.sl<AccountAccessSplashVideoPlayer>(),
                   onSplashCompleted: refreshListenable.completeStartupSplash,
                 ),
               ),
@@ -262,22 +263,18 @@ class Routes {
           parentNavigatorKey: rootNavigatorKey,
           path: authenticationScreen,
           name: authenticationScreen,
-          pageBuilder: (context, state) {
-            final bool isGuestEntry = state.extra == true;
-            if (isGuestEntry) {
-              RouteAnimationManager.prepareJoinUsTransition();
-            }
-            return RouteAnimationManager.buildTransitionPage(
-              state: state,
-              child: AccountAccessScreen(
-                guestMode: isGuestEntry || refreshListenable.isGuestMode,
-                onContinueAsGuest: () => Routes.continueAsGuest(
-                  context: context,
-                  refreshListenable: refreshListenable,
+          pageBuilder: (context, state) =>
+              RouteAnimationManager.buildTransitionPage(
+                state: state,
+                child: AccountAccessScreen(
+                  guestMode:
+                      state.extra == true || refreshListenable.isGuestMode,
+                  onContinueAsGuest: () => Routes.continueAsGuest(
+                    context: context,
+                    refreshListenable: refreshListenable,
+                  ),
                 ),
               ),
-            );
-          },
         ),
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
@@ -327,7 +324,7 @@ class Routes {
           path: checkPhoneScreen,
           name: checkPhoneScreen,
           pageBuilder: (context, state) {
-            final String phone = state.extra as String;
+            final phone = state.extra as String;
             return RouteAnimationManager.buildTransitionPage(
               state: state,
               child: BlocProvider(
@@ -493,8 +490,7 @@ class Routes {
           path: brandsScreen,
           name: brandsScreen,
           pageBuilder: (context, state) {
-            final PartitionEntity partitionEntity =
-                state.extra as PartitionEntity;
+            final partitionEntity = state.extra as PartitionEntity;
             return RouteAnimationManager.buildTransitionPage(
               state: state,
               child: BlocProvider(
@@ -511,8 +507,7 @@ class Routes {
           path: brandItemsScreen,
           name: brandItemsScreen,
           pageBuilder: (context, state) {
-            final ItemsScreenParametersEntity entity =
-                state.extra as ItemsScreenParametersEntity;
+            final entity = state.extra as ItemsScreenParametersEntity;
             return RouteAnimationManager.buildTransitionPage(
               state: state,
               child: BlocProvider(
@@ -544,7 +539,7 @@ class Routes {
           path: chatDetailsScreen,
           name: chatDetailsScreen,
           pageBuilder: (context, state) {
-            final ChatParameters params = state.extra is ChatParameters
+            final params = state.extra is ChatParameters
                 ? state.extra as ChatParameters
                 : ChatParameters(
                     conversationId: state.uri.queryParameters['id'] ?? '',
