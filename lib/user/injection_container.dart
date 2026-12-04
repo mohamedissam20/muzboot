@@ -3,15 +3,6 @@ import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
-import 'package:shopping/user/core/features/user_profile/feature.dart'
-    as user_profile_feature;
-import 'package:shopping/user/core/services/remote/supabase_rest_configuration.dart';
-import 'package:shopping/user/features/authentication/account_access/feature.dart'
-    as account_access_feature;
-import 'package:shopping/user/features/authentication/supabase_session_management/feature.dart'
-    as supabase_session_feature;
-import 'package:shopping/user/features/google_maps/feature.dart'
-    as google_maps_feature;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shopping/user/core/app_cubit/controller/app_cubit.dart';
 import 'package:shopping/user/core/app_cubit/controller/app_states.dart';
@@ -139,58 +130,6 @@ import 'features/conversations/domain/repository_abstraction/conversations_repos
 import 'features/conversations/presentation/controller/conversations_cubit.dart';
 
 final GetIt sl = GetIt.instance;
-
-Future<bool> initSupabaseAuth() async {
-  sl.registerLazySingleton<SupabaseRestConfiguration>(
-    () => const SupabaseRestConfiguration.fromEnvironment(),
-  );
-  final SharedPreferences sharedPreferences =
-      await SharedPreferences.getInstance();
-  sl.registerLazySingleton<SharedPreferences>(() => sharedPreferences);
-  sl.registerLazySingleton<CacheHelper>(
-    () => CacheHelper(sharedPreferences: sl<SharedPreferences>()),
-  );
-  sl.registerLazySingleton<SecureStorageHelper>(
-    () => SecureStorageHelper(flutterSecureStorage: FlutterSecureStorage()),
-  );
-  sl.registerLazySingleton<Dio>(() {
-    final Dio dio = Dio(
-      BaseOptions(
-        receiveDataWhenStatusError: true,
-        sendTimeout: const Duration(seconds: 25),
-        connectTimeout: const Duration(seconds: 25),
-        receiveTimeout: const Duration(seconds: 25),
-      ),
-    );
-    dio.interceptors.addAll([
-      DioPrettyLogger.interceptor,
-      ContentTypeInterceptor(),
-    ]);
-    return dio;
-  });
-  sl.registerLazySingleton<DioHelper>(() => DioHelper(dio: sl<Dio>()));
-  sl.registerLazySingleton<PermissionHandlerService>(
-    PermissionHandlerService.new,
-  );
-
-  supabase_session_feature.registerSupabaseSessionManagementFeatureDependencies(
-    serviceLocator: sl,
-  );
-  user_profile_feature.registerUserProfileFeatureDependencies(
-    serviceLocator: sl,
-  );
-  account_access_feature.registerAccountAccessFeatureDependencies(
-    serviceLocator: sl,
-  );
-  google_maps_feature.registerGoogleMapsFeatureDependencies(serviceLocator: sl);
-
-  final Either<Failure, dynamic> themePreferenceResult = sl<CacheHelper>()
-      .getData(key: sl<CacheHelper>().isDarkKey);
-  final dynamic savedThemePreference = themePreferenceResult.getOrElse(
-    () => false,
-  );
-  return savedThemePreference is bool && savedThemePreference;
-}
 
 Future<void> init() async {
   /// Features

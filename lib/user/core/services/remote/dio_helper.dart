@@ -166,8 +166,6 @@ class DioHelper {
   /// Result-based DELETE request for migrated features.
   Future<Either<Failure, Response<T>>> delete<T>({
     required String url,
-    dynamic data,
-    Map<String, dynamic>? queryParameters,
     required AccessTokenType accessToken,
     Options? options,
     CancelToken? cancelToken,
@@ -175,8 +173,6 @@ class DioHelper {
     return _request<T>(
       () => dio.delete<T>(
         url,
-        data: data,
-        queryParameters: queryParameters,
         options: _mergeOptions(options, accessToken),
         cancelToken: cancelToken,
       ),

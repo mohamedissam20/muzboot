@@ -14,10 +14,7 @@ class MyBlocObserver extends BlocObserver {
   @override
   void onChange(BlocBase bloc, Change change) {
     super.onChange(bloc, change);
-    developer.log(
-      '🔸 onChange: ${bloc.runtimeType} '
-      '${change.currentState.runtimeType} -> ${change.nextState.runtimeType}',
-    );
+    developer.log('🔸 onChange: ${bloc.runtimeType} $change');
   }
 
   @override
