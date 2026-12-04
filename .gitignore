@@ -33,6 +33,7 @@ windows/flutter/ephemeral/.plugin_symlinks/
 .pub/
 /build/
 /coverage/
+/supabase.local.json
 
 # Symbolication related
 app.*.symbols

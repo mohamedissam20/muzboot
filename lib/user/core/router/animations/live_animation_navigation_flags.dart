@@ -13,39 +13,51 @@ class LiveAnimationNavigationFlags {
 }
 
 class LiveAnimationNavigationFlagsManager {
-  static final LiveAnimationNavigationFlags isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation = LiveAnimationNavigationFlags();
-  static final LiveAnimationNavigationFlags isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations = LiveAnimationNavigationFlags();
-  static final LiveAnimationNavigationFlags isTapingOnJoinUsToStartRegisterSlideUpAnimation = LiveAnimationNavigationFlags();
+  static final LiveAnimationNavigationFlags
+  isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation =
+      LiveAnimationNavigationFlags();
+  static final LiveAnimationNavigationFlags
+  isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations =
+      LiveAnimationNavigationFlags();
+  static final LiveAnimationNavigationFlags
+  isTapingOnJoinUsToStartRegisterSlideUpAnimation =
+      LiveAnimationNavigationFlags();
+  static final LiveAnimationNavigationFlags
+  isReturningFromPasswordRecovery = LiveAnimationNavigationFlags();
 
-  static bool _ifTrueThenAnimationStartsAndIfFalseThenAnimationEnded = false;
+  static bool isWaitingForNavigationAnimation = false;
 
-  static bool _shouldResetLiveAnimationNavigationFlags() {
-    return isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation.value || isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations.value || isTapingOnJoinUsToStartRegisterSlideUpAnimation.value;
+  static bool shouldResetLiveAnimationNavigationFlags() {
+    return isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation.value ||
+        isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations.value ||
+        isTapingOnJoinUsToStartRegisterSlideUpAnimation.value ||
+        isReturningFromPasswordRecovery.value;
   }
 
-  static void _resetLiveAnimationNavigationFlags() {
+  static void resetLiveAnimationNavigationFlags() {
     isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation.resetFlag();
     isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations.resetFlag();
     isTapingOnJoinUsToStartRegisterSlideUpAnimation.resetFlag();
+    isReturningFromPasswordRecovery.resetFlag();
   }
 
-  static void resetLiveAnimationNavigationFlagsAfterAnimation(Animation<double> animation) {
-    final bool isAnyOfLiveAnimationNavigationFlagsTrueAndNeedToBeReset = _shouldResetLiveAnimationNavigationFlags();
-
-    if (!isAnyOfLiveAnimationNavigationFlagsTrueAndNeedToBeReset || _ifTrueThenAnimationStartsAndIfFalseThenAnimationEnded) {
+  static void resetLiveAnimationNavigationFlagsAfterAnimation(
+    Animation<double> animation,
+  ) {
+    if (!shouldResetLiveAnimationNavigationFlags() ||
+        isWaitingForNavigationAnimation) {
       return;
     }
 
-    _ifTrueThenAnimationStartsAndIfFalseThenAnimationEnded = true;
+    isWaitingForNavigationAnimation = true;
 
-    void listener(AnimationStatus status) {
-      if (status == AnimationStatus.completed) {
-        _resetLiveAnimationNavigationFlags();
-        _ifTrueThenAnimationStartsAndIfFalseThenAnimationEnded = false;
-        animation.removeStatusListener(listener);
-      }
+    void resetWhenAnimationCompletes(AnimationStatus status) {
+      if (status != AnimationStatus.completed) return;
+      resetLiveAnimationNavigationFlags();
+      isWaitingForNavigationAnimation = false;
+      animation.removeStatusListener(resetWhenAnimationCompletes);
     }
 
-    animation.addStatusListener(listener);
+    animation.addStatusListener(resetWhenAnimationCompletes);
   }
 }

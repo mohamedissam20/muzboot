@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/features/home_layout/domain/use_cases/load_home_layout_user_data_use_case.dart';
 import 'package:shopping/user/features/home_layout/controller/home_layout_states.dart';
 
-import '../../../core/features/user_data/domain/entities/user_data_entity.dart';
+import '../../../core/features/user_profile/domain/entities/completed_user_profile_entity.dart';
 import 'handlers/home_layout_handler.dart';
 
 class HomeLayoutCubit extends Cubit<HomeLayoutStates> {
@@ -38,10 +38,8 @@ class HomeLayoutCubit extends Cubit<HomeLayoutStates> {
 
   bool guestMode = false;
 
-  UserDataEntity? userDataEntityToRetry;
-
-  Future<void> retry({required UserDataEntity? userData}) =>
-      homeLayoutHandler.retry(userData: userData);
+  Future<void> retry({required CompletedUserProfileEntity? profile}) =>
+      homeLayoutHandler.retry(profile: profile);
 }
 
 class DrawerTapsModel extends Equatable {

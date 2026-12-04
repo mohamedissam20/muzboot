@@ -39,7 +39,7 @@ class FirebaseSharedHelper {
       return Left(
         UnknownFailure(
           message: 'Authenticated storage access is not available',
-          rawError: StateError('Firebase ID token is missing'),
+          rawError: StateError('Supabase access token is missing'),
           stackTrace: StackTrace.current,
         ),
       );
@@ -90,7 +90,7 @@ class FirebaseSharedHelper {
 
   UnknownFailure _storageAuthenticationFailure() => UnknownFailure(
     message: 'Authenticated storage access is not available',
-    rawError: StateError('Firebase ID token is missing'),
+    rawError: StateError('Supabase access token is missing'),
     stackTrace: StackTrace.current,
   );
 

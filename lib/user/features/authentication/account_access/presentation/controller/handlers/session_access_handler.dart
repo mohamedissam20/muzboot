@@ -1,11 +1,11 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/features/authentication/account_access/domain/entities/account_access_entities.dart';
 import 'package:shopping/user/features/authentication/account_access/domain/use_cases/restore_account_access_use_case.dart';
 import 'package:shopping/user/features/authentication/account_access/domain/use_cases/sign_out_account_use_case.dart';
 import 'package:shopping/user/features/authentication/account_access/presentation/controller/account_access_cubit.dart';
-import 'package:shopping/user/features/authentication/account_access/presentation/controller/account_access_states.dart';
 import 'package:shopping/user/features/authentication/supabase_session_management/domain/entities/supabase_logout_result_entity.dart';
 
 class SessionAccessHandler {
@@ -22,8 +22,8 @@ class SessionAccessHandler {
   });
 
   Future<void> restoreAccount() async {
-    if (cubit.isClosed || cubit.state is AccountAccessWorking) return;
-    cubit.emit(const AccountAccessRestoring());
+    if (cubit.isClosed || cubit.state.isBusy) return;
+    cubit.emitRestoring();
     activeCancelToken?.cancel();
     activeCancelToken = CancelToken();
     try {
@@ -33,14 +33,11 @@ class SessionAccessHandler {
           );
       if (cubit.isClosed || activeCancelToken!.isCancelled) return;
       if (result.isLeft()) {
-        cubit.emitStartupFailure(
-          result
-              .swap()
-              .getOrElse(
-                () => throw StateError('Expected account restore failure'),
-              )
-              .message,
+        final Failure failure = result.swap().getOrElse(
+          () => throw StateError('Expected account restore failure'),
         );
+        cubit.emitStartupFailure(failure.message);
+        showToast(text: failure.message, state: ToastStates.error);
         return;
       }
 
@@ -61,8 +58,8 @@ class SessionAccessHandler {
   }
 
   Future<void> signOut() async {
-    if (cubit.isClosed || cubit.state is AccountAccessWorking) return;
-    cubit.emitWorking(message: 'Signing out');
+    if (cubit.isClosed || cubit.state.isBusy) return;
+    cubit.emitSigningOut();
     activeCancelToken?.cancel();
     activeCancelToken = CancelToken();
     try {
@@ -70,12 +67,11 @@ class SessionAccessHandler {
           await signOutAccountUseCase.call(cancelToken: activeCancelToken!);
       if (cubit.isClosed) return;
       if (result.isLeft()) {
-        cubit.emitFailure(
-          message: result
-              .swap()
-              .getOrElse(() => throw StateError('Expected sign-out failure'))
-              .message,
+        final Failure failure = result.swap().getOrElse(
+          () => throw StateError('Expected sign-out failure'),
         );
+        cubit.emitSignOutFailed();
+        showToast(text: failure.message, state: ToastStates.error);
         return;
       }
       final SupabaseLogoutResultEntity logoutResult = result.getOrElse(
@@ -84,6 +80,12 @@ class SessionAccessHandler {
       cubit.emitSignedOut(
         remoteRevocationConfirmed: logoutResult.remoteRevocationConfirmed,
       );
+      if (!logoutResult.remoteRevocationConfirmed) {
+        showToast(
+          text: 'You are signed out on this device, but remote sign-out was not confirmed.',
+          state: ToastStates.warning,
+        );
+      }
     } finally {
       activeCancelToken?.cancel();
       activeCancelToken = null;

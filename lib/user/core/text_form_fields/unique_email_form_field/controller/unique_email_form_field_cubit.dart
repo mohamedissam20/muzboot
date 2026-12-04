@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../features/authentication/check_email_and_send_verification/domain/domain.dart';
+import 'package:shopping/user/core/features/email_availability/domain/domain.dart';
 import 'unique_email_form_field_states.dart';
 import 'handlers/unique_email_form_field_handler.dart';
 

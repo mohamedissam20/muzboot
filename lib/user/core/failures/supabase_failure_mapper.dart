@@ -81,8 +81,7 @@ class SupabaseFailureMapper {
         (errorCode == 'user_already_exists' ||
             errorCode == 'phone_exists' ||
             errorCode == 'phone_already_exists')) {
-      return AuthFailure(
-        message: 'Could not send a code. If you already have an account, switch to sign in.',
+      return PhoneAlreadyInUseFailure(
         rawError: rawError,
         stackTrace: stackTrace,
       );

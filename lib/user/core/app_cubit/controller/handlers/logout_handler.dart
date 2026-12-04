@@ -1,45 +1,22 @@
-import 'package:dartz/dartz.dart';
-import 'package:shopping/user/core/components/toast.dart';
-import 'package:shopping/user/core/failures/failure.dart';
+import 'package:shopping/user/features/authentication/account_access/presentation/controller/account_access_cubit.dart';
+import 'package:shopping/user/features/authentication/account_access/presentation/controller/account_access_states.dart';
 import 'package:shopping/user/core/router/routes.dart';
-import 'package:shopping/user/features/authentication/session_management/domain/entities/session_logout_result_entity.dart';
-import 'package:shopping/user/features/authentication/session_management/domain/use_cases/logout_session_use_case.dart';
 
 import '../app_cubit.dart';
 
 class LogoutHandler {
   final AppCubit cubit;
-  final LogoutSessionUseCase logoutSessionUseCase;
+  final AccountAccessCubit accountAccessCubit;
 
-  LogoutHandler(this.cubit, {required this.logoutSessionUseCase});
+  LogoutHandler(this.cubit, {required this.accountAccessCubit});
 
   Future<String?> logout() async {
-    final Either<Failure, SessionLogoutResultEntity> logoutResult =
-        await logoutSessionUseCase.call();
-
-    if (logoutResult.isLeft()) {
-      final Failure failure = logoutResult.swap().getOrElse(
-        () => throw StateError('Expected a logout session failure'),
-      );
-      showToast(text: failure.message, state: ToastStates.error);
-      return null;
-    }
-
-    final SessionLogoutResultEntity result = logoutResult.getOrElse(
-      () => throw StateError('Expected a logout session result'),
-    );
+    await accountAccessCubit.signOut();
+    final AccountAccessState accessState = accountAccessCubit.state;
+    if (accessState.status == AccountAccessStatus.failure) return null;
+    if (accessState.status != AccountAccessStatus.signedOut) return null;
     cubit.clearAppData();
 
-    if (result.sessionCleanupFailure != null) {
-      showToast(
-        text:
-            'You are logged out, but session cleanup was incomplete: ${result.sessionCleanupFailure!.message}',
-        state: ToastStates.warning,
-      );
-    }
-
-    return result.wasRememberMe
-        ? Routes.rememberMeScreen
-        : Routes.registerScreen;
+    return Routes.authenticationScreen;
   }
 }

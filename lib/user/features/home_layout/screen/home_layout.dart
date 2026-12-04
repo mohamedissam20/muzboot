@@ -68,7 +68,7 @@ class HomeLayout extends StatelessWidget {
                           GestureDetector(
                             onTap: () {
                               navigationContext.push(
-                                Routes.registerScreen,
+                                Routes.authenticationScreen,
                                 extra: true,
                               );
                             },
@@ -305,9 +305,8 @@ class HomeLayout extends StatelessWidget {
                                   SharedButton(
                                     text: "Join us",
                                     func: () {
-                                      navigationContext.push(
-                                        Routes.registerScreen,
-                                        extra: true,
+                                      Routes.openAuthenticationFromGuest(
+                                        navigationContext,
                                       );
                                     },
                                   ),
@@ -798,7 +797,7 @@ class HomeLayout extends StatelessWidget {
                   ),
                   GestureDetector(
                     onTap: () async {
-                      cubit.retry(userData: cubit.userDataEntityToRetry);
+                      cubit.retry(profile: null);
                     },
                     child: Icon(
                       Icons.refresh,

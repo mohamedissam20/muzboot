@@ -35,7 +35,9 @@
 - نقطة بدء تطبيق المستخدم أصبحت مسار Supabase مستقلًا، من غير استعادة جلسة
   Firebase ومن غير فتح تدفق PIN أو Home القديم.
 - تدفق تسجيل/دخول بالبريد وكلمة المرور، وتأكيد بريد برمز.
-- تدفق تسجيل برقم الهاتف وإرسال رمز، ودخول الهاتف بإرسال OTP في كل مرة.
+- Login وCreate account للبريد في نموذج واحد قابل للتبديل؛ Remember me يخزن
+  البريد وحده. تكرار البريد المؤكد أثناء signup يحول إلى Login.
+- Continue with phone يرسل OTP في كل مرة؛ الرقم المسجل يكمل كدخول للهوية نفسها.
 - تدفق Google وApple من خلال متصفح النظام وOAuth PKCE وdeep link.
 - استعادة كلمة مرور البريد لحساب Email + Password، مع رفض تحويل حساب OAuth-only
   إلى حساب بكلمة مرور.
@@ -50,21 +52,51 @@
   التطبيق.
 - دليل إعداد للمشروع ودليل معماري ودليل عربي تفصيلي.
 
-### ما لم يحدث
+### ما لم يكن قد حدث عند كتابة النسخة الأولى من هذا الدليل
+
+النقاط التالية تسجل الحالة السابقة لإعداد Supabase الذي أُنجز في 2 ديسمبر 2026؛
+هي سجل تاريخي وليست وصفًا للحالة الحالية:
 
 - لم ننقل أي مستخدم أو ملف أو صورة من Firebase.
-- لم نطبق Migration على مشروع Supabase حي.
 - لم نضع project URL أو publishable key أو Google/Apple secrets في المصدر.
-- لم نثبت SMTP أو مزود SMS ولم نرسل OTP حقيقيًا.
 - لم نختبر OAuth بحساب حقيقي، ولم نختبر على جهاز فعلي.
 - لم نعد بناء Home الفعلية أو الكتالوج أو السلة أو الطلبات أو المحادثات أو بقية
   مزايا Firebase.
 - لم نكتب أو نشغل اختبارات حسب تعليمات المشروع التي تقول عدم إضافة/تشغيل اختبارات
   إلا إذا طُلب ذلك.
 
-المعنى: **الكود المحلي ومساراته اكتملت كمرحلة Auth/Profile، لكن الاتصال التشغيلي
-بـSupabase وإعدادات مزودي الهوية والرسائل لم تكتمل.** لا يصح وصفه بأنه جرى نشره أو
-التحقق منه end-to-end على خدمة حية.
+### إعداد Supabase الذي أُنجز لاحقًا — 2 ديسمبر 2026
+
+- Migration الخاصة بـAuth/Profile مطبقة على مشروع Supabase المختار.
+- دالتا Edge Function باسم send-email وsend-sms منشورتان ونشطتان؛ Send Email Hook
+  وSend SMS Hook مفعّلان ومربوطان بهما. إعداد `Verify JWT` معطّل للدالتين؛ التحقق
+  من الطلب يتم بتوقيع الـHook داخل الكود.
+- أسماء أسرار EmailJS وYCloud وأسرار التوقيع الثمانية موجودة في Edge Function
+  Secrets. قيم EmailJS وYCloud لم تُعرض ولم تدخل المستودع أو ملفات التوثيق.
+- أثناء فحص Hooks أظهرت طبقة الوصول للوحة قيم سرّي التوقيع كنص رغم إخفائهما
+  بصريًا. لم تُنسخ القيم إلى المصدر أو التوثيق. طلب المستخدم إبقاء الأسرار
+  الحالية وعدم تدويرها أو إنشاء غيرها الآن، وينوي استبدالها بنفسه بعد تشغيل
+  النظام. عند التدوير يجب تحديث القيمة في إعداد الـHook وفي Edge Function Secret
+  المطابق معًا.
+- التسجيل مسموح، وEmail provider وPhone provider وتأكيد البريد والهاتف مفعّلة.
+  الربط اليدوي وتسجيل الدخول المجهول غير مفعّلين.
+- إعداد كلمة المرور: حد أدنى 8 أحرف، تغيير البريد وتغيير كلمة المرور الآمنان
+  مفعّلان، وMagic Link/Email OTP معطّل. لم يُضبط شرط تركيبة أحرف إضافية. خيار منع
+  كلمات المرور المسرّبة غير متاح في خطة المشروع الحالية. اشتراط كلمة المرور
+  الحالية عند تغييرها معطّل؛ هذا إعداد منفصل عن تغيير كلمة المرور الآمن.
+- الهاتف يستخدم OTP من 6 أرقام وصلاحيته 60 ثانية. Google وApple ما زالا معطلين؛
+  بيانات اعتمادهما لم تجهز.
+- إعداد مزود SMS المباشر ظاهر باسم Twilio لكنه معطّل من Supabase لأن Send SMS Hook
+  مفعّل؛ الدالة ترسل عبر YCloud، ولا تستخدم بيانات Twilio.
+- Site URL هو com.example.shopping.auth://callback، والـredirect allow-list
+  يحتوي com.example.shopping.auth://callback?state=* لمطابقة state المتغير الذي
+  يضيفه التطبيق في طلب OAuth.
+- لم نرسل Email أو SMS حقيقيًا، ولم نختبر تسجيلًا أو دخولًا حيًا من التطبيق؛
+  تفعيل Hook وربط الأسرار لا يثبت نجاح التسليم عند EmailJS أو YCloud.
+
+المعنى الحالي: **Migration وإعدادات Auth الأساسية والدوال والـHooks موجودة على
+Supabase، لكن البريد وSMS وOAuth لم تمر باختبار حي end-to-end.** لا يصح وصف تدفقات
+الدخول بأنها متحققة تشغيليًا قبل إجراء اختبار برسالة حقيقية وبيانات OAuth جاهزة.
 
 ---
 
@@ -199,6 +231,32 @@ token → إذا نجحت القراءة نحفظ refresh token → نعيد ا�
 **سبب التضييق:** إخفاء أزرار الواجهة لا يمنع استدعاء REST يدويًا. تقليل صلاحيات
 Postgres يفرض قرار المنتج من جهة الخادم كذلك.
 
+### 2.12 تحديث تدفق شاشة الدخول والتسجيل بعد التسليم الأول
+
+في 2 ديسمبر 2026 طلبت أن يعيد التطبيق المستخدم إلى Login عند اكتشاف حساب بريد
+مؤكد فقط، وفي حالة signup بالبريد وكلمة المرور. التسجيل الجديد بالبريد وحده لا
+يرجع session عند انتظار تأكيد البريد، لذلك لا يكفي غياب session لمعرفة أن البريد
+مكرر.
+
+**التدفق الحالي:**
+
+- Login: بريد + كلمة مرور، Forgot password، Remember me، وزر Login.
+- Create account: بريد + كلمة مرور + تأكيد كلمة المرور وزر إنشاء الحساب.
+- تعارض البريد المؤكد في signup يعرض رسالة ثم يبدل الشاشة إلى Login مع إبقاء البريد.
+- Continue with phone يبدأ طلب OTP بوضع إنشاء المستخدم. إذا أفاد Supabase أن
+  الرقم مسجل، يطلب الكود مرة أخرى بوضع الدخول ويكمل بعد التحقق بالجلسة.
+- Google وApple يظلان مساري OAuth مستقلين؛ التبديل بين Login وCreate account لا
+  يغير مسار المزود ولا يمنع متابعة جلسة OAuth.
+- Remember me يكتب البريد المنسق إلى CacheHelper على الجهاز فقط. إلغاء الخيار
+  يمسح البريد المحفوظ عند ضغط Login؛ كلمة المرور لا تُحفظ، والجلسة تظل تحت إدارة
+  Supabase session management المعتادة.
+- أزلنا من `CacheHelper` واجهة `isLoggedIn` و`wasRememberMe` القديمة؛ لا يوجد
+  مستهلك لهما في التطبيق. هذا يمنع خلط تذكر البريد بحفظ جلسة Supabase.
+
+تحديث هذا السلوك لا يغير لقطة [ملحق المصدر الحرفي](AUTH_PROFILE_SOURCE_APPENDIX_AR.md)
+المؤرخة في 1 ديسمبر؛ اللقطة تحفظ حالة المصدر في ذلك اليوم. هذا الدليل والكود في
+`lib/` يصفان السلوك الأحدث.
+
 ---
 
 ## 3. ما الذي نملكه في المعمارية؟
@@ -225,7 +283,7 @@ Auth Repository ───── Session Repository ───── User Profile 
 | Domain | Use cases التي تمثل فعلًا كاملًا، كيانات محايدة، عقود repository | لا يعرف endpoint أو DTO Supabase |
 | Data | Dio requests، نماذج JSON، تخزين PKCE، mapping، compensation | لا يقرر وجهة Navigation |
 | Core | DioHelper، FailureMapper، SecureStorageHelper، إعداد المشروع، router | لا يخزن منطق خاص بكل زر |
-| Supabase | Auth وتوثيق OTP، Postgres وRLS، Storage | إعداداته الفعلية لم تُطبّق/تتحقق بعد |
+| Supabase | Auth وتوثيق OTP، Postgres وRLS، Storage | Migration وإعدادات Auth والـHooks والروابط مطبقة؛ الإرسال والدخول الحي لم يُختبرا |
 
 ### 3.3 لماذا نفصل ثلاثة capabilities؟
 
@@ -311,6 +369,17 @@ timeout أو 403 فلا يعني أن profile غير موجود.
 6. تظهر شاشة الرمز. عند نجاح `/verify` تُقرأ بيانات profile ثم تُحفظ الجلسة.
 7. إن لم يوجد profile، يتجه المستخدم لإكمال الاسم وHome.
 
+**لو البريد المؤكد موجود بالفعل:** ينظر Remote source إلى رد signup: إذا كان `user`
+يحتوي `identities: []`، أو رجع خطأ duplicate صريحًا، يرجع
+`EmailAlreadyInUseFailure`. الـhandler يمرر الفشل إلى الـCubit، والـCubit يحدّث
+نفس كائن `AccountAccessState`: يحفظ نص الرسالة، ويضبط
+`isEmailAlreadyExists`، ويحوّل `isCreatingAccount` إلى `false`. الشاشة تقرأ هذه
+المتغيرات بـ`BlocSelector` فتظهر Login مع الاحتفاظ بالبريد. لا نستنتج التكرار من session غائبة؛
+التسجيل الجديد مع تأكيد البريد قد يرجع بلا session أيضًا. هذا القرار يطبق فقط على
+Email + Password signup. طلب إعادة تسجيل بريد غير مؤكد قد يعيد إرسال كود التأكيد
+بدلًا من التحويل إلى Login كي يستطيع المستخدم إكمال التفعيل. الرسالة الصريحة
+تكشف لمقدم الطلب أن البريد المؤكد مسجل؛ هذا trade-off مقصود بناء على طلبك.
+
 **لماذا لا نكتب profile لحظة signup؟** قد يتطلب البريد تأكيدًا. ربط صف بعملية
 غير مؤكدة يترك ملفات غير مكتملة ويسمح بتجاوز إثبات البريد.
 
@@ -335,23 +404,34 @@ POST {projectUrl}/auth/v1/otp
 رقم الهاتف يُرسل بصيغة دولية E.164. بيانات الدولة metadata مساعدة للـUI فقط،
 وليست مصدر تفويض؛ المستخدم يمكن أن يعدل user metadata.
 
-نجاح طلب OTP ينتقل إلى `VerificationRequired` بغرض `phoneSignUp`. التحقق يستخدم
-نوع `sms`. بعد التحقق ثم قراءة profile ثم حفظ الجلسة، ينشأ profile + Home في خطوة
-مستقلة.
+إذا كان الرقم جديدًا ينجح الطلب وينتقل إلى `VerificationRequired` بغرض
+`phoneAccess`. التحقق يستخدم نوع `sms`. بعد التحقق ثم قراءة profile ثم حفظ الجلسة،
+ينشأ profile + Home في خطوة مستقلة.
 
-### 5.3 دخول الهاتف (OTP في كل مرة)
+### 5.3 Continue with phone والدخول برمز في كل مرة
 
-الاختلاف الأمني الحاسم عن التسجيل هو:
+واجهة Continue with phone تبدأ بطلب التسجيل التالي:
+
+```json
+{"phone":"+201000000000","create_user":true}
+```
+
+تبدأ الشاشة بمحاولة `create_user: true` لتسمح بإنشاء هوية جديدة. لو أعاد Supabase
+خطأ أن الرقم مستخدم، يكتشفه `SupabaseFailureMapper` كـ`PhoneAlreadyInUseFailure`
+ويعيد Repository الطلب بالتالي:
 
 ```json
 {"phone":"+201000000000","create_user":false}
 ```
 
-الـ`false` يمنع إدخال رقم غير مسجل من أن يسجل مستخدمًا جديدًا عن طريق واجهة الدخول.
-تأكيد الكود من `/auth/v1/verify` بالنوع `sms` هو الذي ينشئ جلسة دخول.
+الـ`false` يمنع المحاولة الثانية من إنشاء هوية جديدة. سواء نجح الطلب الأول أو
+إعادة المحاولة، يصدر Repository التحدي بغرض `phoneAccess`؛ تأكيد الكود من
+`/auth/v1/verify` بالنوع `sms` يقرأ profile ويحفظ session. توحيد الغرض مهم لأن
+طلب OTP قد يسمح بالدخول على رقم موجود حتى مع `create_user: true`؛ لا نستنتج هل
+هذه هوية جديدة من قيمة الحقل وحدها.
 
-الرد المعروض محايد قدر الإمكان حتى لا نكشف هل رقم معين مسجل. لكن Supabase ومزود
-الرسائل يظلان صاحبي الحد الفعلي للمحاولات والإرسال والتكلفة.
+تكرار الرقم ينتج محاولة إرسال ثانية، وقد تخضع للـrate limits أو التكلفة الخاصة
+بالمزود؛ Supabase ومزود الرسائل يظلان صاحبي الحد الفعلي للمحاولات والإرسال.
 
 **المخاطرة المقبولة:** إعادة تخصيص رقم قديم تسمح لصاحب الرقم الحالي باستلام OTP
 للهوية القديمة. النص في شاشة الدخول يشرح هذه المخاطرة. لا يستطيع العميل معرفة
@@ -362,12 +442,12 @@ POST {projectUrl}/auth/v1/otp
 `VerificationPurpose` يفرق بين:
 
 - `emailSignUp`
-- `phoneSignUp`
-- `phoneSignIn`
+- `phoneAccess`
 - `passwordRecovery`
 
 هذا يمنع استخدام challenge لغرض مختلف. كود البريد يستخدم `type: signup` أو
-`recovery` حسب العملية. كود الهاتف يستخدم `type: sms`.
+`recovery` حسب العملية. كود الهاتف يستخدم `type: sms` سواء أنشأ هوية أو دخل إلى
+هوية موجودة؛ وجود session وprofile بعد التحقق يحسم النتيجة.
 
 التحقق المحلي يقبل 4 إلى 10 أرقام لحقل OTP؛ Supabase هو من يقرر صلاحية الرمز
 الحقيقي وإعداده. واجهة إعادة الإرسال تبدأ cooldown قدره 60 ثانية. هذا حارس UX
@@ -459,7 +539,7 @@ Remote source يبني `/auth/v1/authorize` ويحدد:
 إعداد Supabase يجب أن يقبل قيمة `state` المتغيرة؛ الدليل التشغيلي يذكر:
 
 ```text
-com.example.shopping.auth://callback\?state=*
+com.example.shopping.auth://callback?state=*
 ```
 
 والـscheme نفسها موجودة في AndroidManifest وiOS Info.plist. عند تغيير package أو
@@ -621,7 +701,10 @@ Firebase. لذلك الطلبات تستخدم `SpecialAccessToken` الخاص �
 اعتمدت الشاشات على `AppThemes` و`ColorScheme` و`ScreenUtil` الموجودين بدل إنشاء
 لوحة ألوان أو نظام حقول منفصل. استخدمت القوائم القابلة للتمرير لاستيعاب لوحة
 المفاتيح والشاشات القصيرة، ورسائل validation/errors، و`BlocSelector` للحالات التي
-تغير جزءًا من الواجهة، و`BlocListener` عند نجاح profile setup.
+تغير جزءًا من الواجهة. تدفق Account Access يستخدم كلاس state واحدًا يحتوي
+`AccountAccessStatus` والبيانات/الأعلام اللازمة؛ واجهته تقرأه عبر `BlocSelector`
+بدل كلاس مستقل لكل حالة. `ProfileSetupCubit` منفصل ويستخدم `BlocListener` عند
+اكتمال إعداد الملف الشخصي.
 
 هذا وصف لما طبقه الكود وليس ادعاءً باجتياز اختبار إمكانية وصول أو responsive فعلي
 على كل مقاس جهاز؛ لا توجد مراجعة جهاز حقيقي في هذه المرحلة. النصوص الحالية في
@@ -703,9 +786,10 @@ Auth، والموقع له جدول مستقل.
 
 ### 10.6 حالة تطبيق Migration
 
-الملف SQL موجود بالمصدر ولم يُنفذ على مشروع حقيقي. لم نتحقق من صلاحيات مشروع
-موجود أو bucket سابق. الـMigration ترفض إذا bucket `avatars` موجود لكنه private،
-حتى لا تحوله خفيةً إلى عام.
+طُبقت الـMigration على مشروع Supabase الجديد المختار في 2 ديسمبر 2026، وفُحصت
+بنيتها على المشروع. لم نستخدم `psql`؛ عدم استخدامه لا يعني أن الـMigration لم
+تُنفّذ. ملف SQL يرفض الاستمرار إذا وجد bucket باسم `avatars` موجودًا لكنه خاص،
+بدل تحويله تلقائيًا إلى bucket عام. لا تعِد تطبيقها على المشروع نفسه.
 
 ---
 
@@ -721,7 +805,10 @@ Auth، والموقع له جدول مستقل.
 | الحالة | تفسير التطبيق |
 |---|---|
 | Auth أعاد بيانات جلسة صحيحة | أكمل workflow |
-| Auth OTP request نجح | اعرض شاشة challenge؛ لم يثبت دخول بعد |
+| بريد signup موجود و`identities` فارغة أو duplicate error صريح | حوّل إلى Login برسالة؛ هذا الحكم خاص بـEmail + Password signup |
+| بريد signup جديد لكن بلا session بسبب تأكيد البريد | اعرض شاشة challenge؛ هذا نجاح انتظار تأكيد وليس duplicate |
+| Phone OTP request نجح | اعرض challenge بغرض `phoneAccess`؛ لم يثبت دخول بعد |
+| Phone OTP signup أعاد duplicate صريحًا | أعد طلب OTP بـ`create_user: false` ثم أكمل نفس تحقق SMS |
 | profile GET أعاد قائمة فارغة | ملف جديد/إكمال Profile |
 | profile GET أعاد HTTP 401 | جلسة منتهية أو غير صالحة، لا ملف مفقود |
 | profile GET أعاد 403 | صلاحية/RLS/configuration، أظهر فشلًا |
@@ -737,7 +824,9 @@ Auth، والموقع له جدول مستقل.
 يأخذ failure التي أنشأها DioHelper ويقرأ response status/body بحذر. يحول الشائع
 في سياق العملية: 429 إلى rate-limit، refresh token المرفوض إلى refresh invalid،
 رمز OTP الخاطئ إلى InvalidOtp، بريد غير مؤكد إلى EmailNotVerified، وبيانات اعتماد
-البريد الخاطئة إلى InvalidCredential. إذا لم تنطبق قاعدة، يعيد failure الأصلية
+البريد الخاطئة إلى InvalidCredential، وتكرار الهاتف إلى `PhoneAlreadyInUseFailure`
+كي يقرر Account Access Repository إعادة OTP بوضع الدخول. Remote source يتعرف أيضًا
+على استجابة البريد ذات `identities: []`. إذا لم تنطبق قاعدة، يعيد failure الأصلية
 ليحتفظ بالتفاصيل والـstack trace.
 
 لا نحتاج نظام Failure منفصلًا لـSupabase؛ نستخدم hierarchy الموجودة مثل
@@ -761,8 +850,11 @@ handler خاصًا. لا تغلق الميزة dependency لا تملكه.
 
 ### 12.1 البنية المضافة بحسب الميزة
 
-البنية المتخصصة تحتوي 83 ملفًا: 42 في Account Access، و13 في Session Management،
+البنية المتخصصة عند لقطة 1 ديسمبر احتوت 83 ملفًا: 42 في Account Access، و13 في Session Management،
 و28 في User Profile. أُضيفت أيضًا ملفات دعم مشتركة وملفات تشغيل ومنصات وتوثيق.
+
+تعديل 2 ديسمبر أضاف use cases تذكر البريد، فصار Account Access يحتوي 44 ملفًا.
+الملحق الحرفي يعرض قائمة الملفات وبصماتها التاريخية قبل هذا التعديل.
 
 #### A. `account_access` — 42 ملفًا
 
@@ -785,24 +877,26 @@ handler خاصًا. لا تغلق الميزة dependency لا تملكه.
   عقد طلبات Auth REST.
 - [`data/data_source/remote/remote_data_source_implementation.dart`](../lib/user/features/authentication/account_access/data/data_source/remote/remote_data_source_implementation.dart):
   `/signup`, `/otp`, `/token`, `/verify`, `/resend`, `/recover`, `/user` وروابط
-  OAuth، مع JSON parsing وfailure mapping.
+  OAuth، مع JSON parsing وfailure mapping. فحص `identities: []` يميز البريد
+  الموجود عن signup ينتظر التأكيد، من غير الاستنتاج من session الغائبة.
 - [`data/data_source/local/local_data_source_abstraction.dart`](../lib/user/features/authentication/account_access/data/data_source/local/local_data_source_abstraction.dart):
-  عقد تخزين واسترجاع ومسح معاملة PKCE.
+  عقد معاملة PKCE وقراءة/حفظ البريد المتذكر.
 - [`data/data_source/local/local_data_source_implementation.dart`](../lib/user/features/authentication/account_access/data/data_source/local/local_data_source_implementation.dart):
-  حفظ verifier وstate في SecureStorage، واكتشاف المعاملة الناقصة ومسحها.
+  حفظ verifier وstate في SecureStorage، واكتشاف المعاملة الناقصة ومسحها؛ البريد
+  فقط في CacheHelper العادي، مع حذف البريد إذا أوقف المستخدم Remember me.
 - [`data/data_source/local/oauth_callback_data_source.dart`](../lib/user/features/authentication/account_access/data/data_source/local/oauth_callback_data_source.dart):
   يربط AppLinks برابط البدء وتدفق callbacks.
 - [`data/models/oauth_transaction_model.dart`](../lib/user/features/authentication/account_access/data/models/oauth_transaction_model.dart):
   يحفظ verifier/state كبيانات معاملة Data.
 - [`data/repository_implementation/account_access_repository_implementation.dart`](../lib/user/features/authentication/account_access/data/repository_implementation/account_access_repository_implementation.dart):
-  يطبع المدخلات، ينشئ challenges، يبني PKCE، يطابق state، ويفوض طلب الشبكة إلى
-  المصدر البعيد.
+  يطبع المدخلات، ينشئ تحدي `phoneAccess`، يعيد طلب الهاتف بـ`create_user: false`
+  بعد duplicate error فقط، يبني PKCE، ويطابق state.
 
 **Domain**
 
 - [`domain/entities/account_access_entities.dart`](../lib/user/features/authentication/account_access/domain/entities/account_access_entities.dart):
-  غرض التحقق، مزود OAuth، تحدي الرمز، نتيجة المصادقة، callback والنتائج المحايدة
-  عن JSON.
+  `phoneAccess` الموحد، بقية أغراض التحقق، مزود OAuth، تحدي الرمز، نتيجة المصادقة،
+  callback والنتائج المحايدة عن JSON.
 - [`domain/entities/relied_supabase_session_entity.dart`](../lib/user/features/authentication/account_access/domain/entities/relied_supabase_session_entity.dart):
   thin re-export لكيان الجلسة الذي تملكه ميزة الجلسات.
 - [`domain/entities/relied_user_profile_entities.dart`](../lib/user/features/authentication/account_access/domain/entities/relied_user_profile_entities.dart):
@@ -842,16 +936,22 @@ handler خاصًا. لا تغلق الميزة dependency لا تملكه.
 - [`domain/use_cases/complete_password_recovery_use_case.dart`](../lib/user/features/authentication/account_access/domain/use_cases/complete_password_recovery_use_case.dart):
   يتحقق من الرمز والمزوّد، يغير كلمة المرور عند السماح، يقرأ profile ثم يحفظ
   الجلسة.
+- [`domain/use_cases/load_remembered_email_use_case.dart`](../lib/user/features/authentication/account_access/domain/use_cases/load_remembered_email_use_case.dart)
+  و[`save_remembered_email_use_case.dart`](../lib/user/features/authentication/account_access/domain/use_cases/save_remembered_email_use_case.dart):
+  يقرآن أو يحفظان البريد فقط؛ لا يحفظان كلمة المرور ولا يغيران سياسة حفظ الجلسة.
 
 **Presentation**
 
 - [`presentation/controller/account_access_cubit.dart`](../lib/user/features/authentication/account_access/presentation/controller/account_access_cubit.dart):
-  ينسق handlers ويملك حالات الدخول والـOAuth callback، ولا ينفذ HTTP.
+  ينسق handlers وعمليات تذكر البريد ويملك حالات الدخول والـOAuth callback، ولا
+  ينفذ HTTP.
 - [`presentation/controller/account_access_states.dart`](../lib/user/features/authentication/account_access/presentation/controller/account_access_states.dart):
-  حالات restoring/working/failure/verification/profile/ready/signed-out/OAuth.
+  كلاس `AccountAccessState` واحد فيه `AccountAccessStatus` ورسالة/بيانات المسار
+  وأعلام الواجهة مثل `isCreatingAccount` و`isPhoneMode` و`isEmailAlreadyExists`؛
+  لا توجد subclasses منفصلة لحالات التدفق.
 - [`presentation/controller/handlers/authentication_flow_handler.dart`](../lib/user/features/authentication/account_access/presentation/controller/handlers/authentication_flow_handler.dart):
   تسجيل البريد والهاتف والدخول والتحقق وإعادة الإرسال مع cancel token ومنع
-  التكرار.
+  التكرار؛ duplicate email يطلب من Cubit تحديث نفس كائن الحالة إلى Login.
 - [`presentation/controller/handlers/session_access_handler.dart`](../lib/user/features/authentication/account_access/presentation/controller/handlers/session_access_handler.dart):
   استعادة الجلسة وتسجيل الخروج.
 - [`presentation/controller/handlers/oauth_access_handler.dart`](../lib/user/features/authentication/account_access/presentation/controller/handlers/oauth_access_handler.dart):
@@ -861,7 +961,8 @@ handler خاصًا. لا تغلق الميزة dependency لا تملكه.
 - [`presentation/screen/auth_gate_screen.dart`](../lib/user/features/authentication/account_access/presentation/screen/auth_gate_screen.dart):
   بوابة الاستعادة أثناء معرفة حالة الجلسة.
 - [`presentation/screen/account_access_screen.dart`](../lib/user/features/authentication/account_access/presentation/screen/account_access_screen.dart):
-  نماذج البريد/الهاتف واختيارات Google/Apple ورسائل الحدود/التحذير.
+  Login/Create account، حفظ البريد فقط، استمرار الهاتف كبديل OTP، واختيارات
+  Apple/Google ورسائل الحدود/التحذير.
 - [`presentation/screen/verification_screen.dart`](../lib/user/features/authentication/account_access/presentation/screen/verification_screen.dart):
   إدخال OTP وتغيير كلمة مرور recovery والـcooldown.
 - [`presentation/screen/supabase_home_screen.dart`](../lib/user/features/authentication/account_access/presentation/screen/supabase_home_screen.dart):
@@ -969,7 +1070,15 @@ handler خاصًا. لا تغلق الميزة dependency لا تملكه.
 ### 12.2 ملفات Core/App الموجودة التي تغيرت لدعم المسار
 
 - [`lib/user/core/failures/supabase_failure_mapper.dart`](../lib/user/core/failures/supabase_failure_mapper.dart):
-  يترجم الأخطاء المعروفة حسب Auth operation ويترك غير المعروف دون إخفاء.
+  يترجم الأخطاء المعروفة حسب Auth operation، ومنها duplicate phone، ويترك غير
+  المعروف دون إخفاء.
+- [`lib/user/core/failures/bad_response/auth_failures/auth_failures.dart`](../lib/user/core/failures/bad_response/auth_failures/auth_failures.dart)
+  و[`failure_catalog.dart`](../lib/user/core/failures/failure_catalog.dart):
+  يضيفان `PhoneAlreadyInUseFailure` كي يرجع Account Access Repository بطلب OTP
+  الدخول للحساب الموجود.
+- [`lib/user/core/services/local/cache_helper.dart`](../lib/user/core/services/local/cache_helper.dart):
+  لم يعد يعرّف `isLoggedIn` أو `wasRememberMe` غير المستخدمين؛ Auth الحالي يملك
+  الجلسة، وRemember me يخزن البريد فقط.
 - [`lib/user/core/services/remote/supabase_rest_configuration.dart`](../lib/user/core/services/remote/supabase_rest_configuration.dart):
   يقرأ `SUPABASE_URL` و`SUPABASE_PUBLISHABLE_KEY` من build environment ويبني
   endpoints وcallback.
@@ -1058,13 +1167,14 @@ Firebase لا تُنقل وأن ميزات التسوق القديمة غير م
 
 ---
 
-## 14. أوامر إعداد المشروع الخارجي
+## 14. إعداد وتشغيل مشروع Supabase الخارجي
 
-هذه خطوات مستقبلية على مشروع تملكه؛ لم تُنفذ أثناء تعديل المصدر.
+Migration وإعدادات Auth الأساسية والدوال والـHooks وروابط الرجوع جرى تطبيقها على
+المشروع في 2 ديسمبر 2026. يشرح هذا القسم الحالة الحالية وما بقي.
 
-### 14.1 التطبيق
+### 14.1 تشغيل التطبيق
 
-شغل نسخة المستخدم بقيم build-time:
+استخدم project URL وpublishable key من المشروع وقت التشغيل:
 
 ```powershell
 flutter run --flavor user -t lib/user/main_user.dart `
@@ -1078,38 +1188,51 @@ RLS.
 
 ### 14.2 Migration
 
-راجع SQL أولًا، ثم طبقه مرة واحدة على المشروع الجديد من Supabase SQL Editor أو
-migration workflow. لو bucket `avatars` موجود مسبقًا خاصًا، راجع حالته وسياساته
-يدويًا؛ SQL يرفض التحويل الآلي إلى public.
+Migration الخاصة بـAuth/Profile طُبقت على المشروع المختار في 2 ديسمبر 2026
+وتحققت بنيتها. لا تعِد تطبيقها على المشروع نفسه. إنشاء bucket `avatars` العام
+وسياساته جزء من Migration.
 
 ### 14.3 Email
 
-- فعّل email provider.
-- قرر هل تأكيد البريد مطلوب (المعمارية تفترض التأكيد).
-- اضبط confirmation/recovery templates على OTP token `{{ .Token }}`.
-- جهز SMTP للإرسال الإنتاجي.
-- لا تستنتج حالة SMTP من الملفات؛ إعداد Dashboard غير قابل للفحص في هذا workspace.
+Email provider وتأكيد البريد مفعّلان. الحد الأدنى لكلمة المرور 8، وتغيير البريد
+الآمن وتغيير كلمة المرور الآمن مفعّلان. Magic Link/Email OTP معطّل؛ تسجيل البريد
+يستخدم كلمة المرور ورمز تأكيد البريد فقط.
+اشتراط كلمة المرور الحالية عند تحديثها معطّل. هذا لا يعطّل خيار تغيير كلمة المرور
+الآمن، فهما إعدادان منفصلان.
+
+Send Email Hook مربوط بدالة `send-email` ويستخدم EmailJS. إعدادات مزود EmailJS
+موجودة في Edge Function Secrets. لم تُرسل رسالة حقيقية؛ يجب قبل اعتماد الإرسال
+التأكد من أن قالب EmailJS يقبل `to_email` و`otp` و`email_action_type`.
 
 ### 14.4 SMS
 
-- فعّل phone provider.
-- ثبت مزود SMS أو Send SMS Hook في Supabase.
-- ضع أسرار المزود على server/Hook فقط.
-- اضبط send/rate limits، وجرّب delivery في مشروع مخصص.
-- CAPTCHA غير مدمج في الطلبات؛ لا تجعل Auth يطلب challenge لم يرسله التطبيق.
+Phone provider وتأكيد الهاتف مفعّلان. رمز الهاتف 6 أرقام وصلاحيته 60 ثانية.
+Send SMS Hook مربوط بدالة `send-sms` ويستخدم YCloud، ومفاتيحه محفوظة في Edge
+Function Secrets.
+إعدادات SMS الخاصة بـTwilio معطّلة تلقائيًا بينما الـHook مفعّل؛ لا يرسل هذا
+التدفق عبر Twilio.
 
-### 14.5 Google وApple
+لم نرسل SMS حقيقيًا. لم يُثبت بعد أن YCloud يقبل قيمة `YCLOUD_FROM_NUMBER` التي
+تمررها الدالة إلى حقل `senderId` في منطقة الإرسال الخاصة بالحساب. CAPTCHA غير
+مفعّل لأن التطبيق لا يرسل challenge token.
 
-- فعّل كل provider في Auth.
-- أضف Supabase Auth callback URL في إعدادات المزود وفق لوحة Supabase.
-- أضف deep link المستخدم إلى Supabase redirect allow-list.
-- Apple يحتاج إعداد Services ID / domain / callback / signing credentials وفق
-  منصة Apple. لا تضع signing secret في Flutter.
-- إعداد OAuth لم يُختبر بحساب حقيقي.
+### 14.5 Google وApple وروابط الرجوع
+
+Google وApple ما زالا معطلين لأن بيانات اعتماد المزودين غير جاهزة. عندما تتوفر،
+أضف إعدادات التطبيق إلى Supabase ولوحة المزود؛ Google يحتاج Supabase Auth callback
+في إعداد OAuth، وApple يحتاج Services ID/domain/callback/signing credentials.
+لا تضع أي signing secret في Flutter.
+
+Site URL مضبوط على `com.example.shopping.auth://callback`، والـredirect allow-list
+يحتوي `com.example.shopping.auth://callback?state=*`. scheme مسجلة على Android وiOS.
+لم يُختبر OAuth بحساب حقيقي أو على جهاز فعلي.
 
 ### 14.6 روابط رسمية
 
 - [Supabase Auth REST API](https://github.com/supabase/auth/blob/master/openapi.yaml)
+- [Supabase SignUp: الجلسة تنتظر تأكيد البريد عند تفعيل Confirm Email](https://supabase.com/docs/reference/javascript/v1/auth-signup)
+- [Supabase SignUpAsync: الهويات الفارغة أو خطأ UserAlreadyRegistered للحساب الموجود](https://supabase.com/docs/reference/csharp/auth-signupasync)
+- [مصدر Supabase Auth OTP للهاتف: تعامل مسار OTP مع الهاتف المسجل](https://github.com/supabase/auth/blob/master/internal/api/otp.go)
 - [Phone login](https://supabase.com/docs/guides/auth/phone-login)
 - [OAuth Google](https://supabase.com/docs/guides/auth/social-login/auth-google)
 - [OAuth Apple](https://supabase.com/docs/guides/auth/social-login/auth-apple)
@@ -1124,10 +1247,11 @@ migration workflow. لو bucket `avatars` موجود مسبقًا خاصًا، �
 
 ### تم تشغيله
 
-- `dart format` على use cases الأربعة التي تغير ترتيب حفظ الجلسة: لم يجد تغييرات
-  تنسيق إضافية.
-- `flutter analyze` على ملفات Supabase Auth/Profile والـrouter والـbootstrap:
-  **No issues found**.
+- مراجعة 2 ديسمبر شغلت `dart format` على ملفات Auth التي تغيرت.
+- شُغل `dart analyze lib/user/features/authentication/account_access lib/user/core/failures`
+  بعد تعديل Login/Create account: **No issues found**.
+- `flutter analyze` على ملفات Supabase Auth/Profile والـrouter والـbootstrap في
+  تسليم 1 ديسمبر: **No issues found**.
 - `git diff --check`: لا أخطاء whitespace. Git أصدر تحذيرات line endings من LF إلى
   CRLF لبعض ملفات المنصة، وليست أخطاء whitespace.
 - فحص الملفات الجديدة بحثًا عن trailing whitespace: لم يجدها.
@@ -1138,7 +1262,7 @@ migration workflow. لو bucket `avatars` موجود مسبقًا خاصًا، �
 ### لم يتم تشغيله
 
 - اختبارات unit/widget/integration: لم تُضف ولم تُشغل وفق اتفاق المستودع.
-- `psql` أو تجربة فعلية لـMigration: لم تتم.
+- `psql` لم يُستخدم؛ Migration طُبقت على مشروع Supabase في 2 ديسمبر 2026 وفُحصت بنيويًا.
 - اتصالات Auth/PostgREST/Storage حقيقية: لم تتم.
 - رسائل email/SMS أو رموز حقيقية: لم تُرسل.
 - Google/Apple OAuth وdeep link على الهاتف: لم يُختبرا يدويًا.
@@ -1146,9 +1270,9 @@ migration workflow. لو bucket `avatars` موجود مسبقًا خاصًا، �
 
 ### تفسير الثقة
 
-نجاح analyzer يثبت أن Dart code اجتاز static analysis في النطاق المحدد؛ لا يثبت
-أن Auth Dashboard أو SMS sender أو SQL privileges على مشروع بعيد مضبوطة. إعدادات
-الخدمة والاختبار الحي مراحل منفصلة.
+نجاح analyzer يثبت أن Dart code اجتاز static analysis في النطاق المحدد؛ ومراجعة
+Dashboard أثبتت حفظ إعدادات Auth والـHooks والروابط المرئية. لا يثبت أي منهما وصول
+رسالة فعلية، ولا صحة قبول YCloud لقيمة senderId، ولا نجاح تدفقات REST كاملة.
 
 ---
 
@@ -1163,7 +1287,7 @@ migration workflow. لو bucket `avatars` موجود مسبقًا خاصًا، �
 | تعديل profile بعد الإنشاء | النسخة الأولى تسجل الإنشاء فقط | endpoints/Use Cases وصلاحيات owner محددة |
 | مواقع إضافية | المطلوب الآن Home فقط | توسيع feature والصلاحيات بعد مراجعة |
 | حذف الحساب الكامل | حذف Auth مع Storage/profile يحتاج سيرفر موثوق وتعويض | endpoint server-side؛ لا service key على العميل |
-| provider email/SMS live config | مفاتيح وdashboard خارج المشروع | إعداد dashboard واختبار مرخص |
+| اختبار Email/SMS حي | الـHooks مفعّلان لكن لم يُثبت التسليم أو قبول senderId/قالب EmailJS | اختبار مصرح على بريد ورقم يحددهما المستخدم |
 | CAPTCHA | لا challenge UI ولا token في REST requests | تنفيذ challenge وتمرير token ثم تفعيل Auth setting |
 
 ---
@@ -1209,7 +1333,8 @@ migration workflow. لو bucket `avatars` موجود مسبقًا خاصًا، �
 9. profile غير الموجود يقود إلى `ProfileSetupScreen`.
 10. الإكمال: `CompleteMyProfileUseCase` → profile repository → قراءة صورة محلية
     عند وجودها → Storage upload اختياري → RPC `complete_my_profile` → typed
-    `ProfileSetupCompleted` → Auth state `AccountAccessReady`.
+    `ProfileSetupCompleted` → Auth state واحد بقيمة
+    `status == AccountAccessStatus.ready` وبيانات الحساب داخل `profile`.
 
 ### مثال: الاستعادة عند تشغيل التطبيق
 
@@ -1234,6 +1359,8 @@ Supabase Auth/Profile: Supabase يثبت الهوية، طبقة الجلسة ت
 وGoogle/Apple يعتمدان على حساب المزود، ولا توجد secondary identity أو recovery
 للحالات دي الآن. استعادة كلمة مرور البريد تقتصر على هويات البريد الموجودة أصلًا.
 
-الخطوة التالية لتشغيل فعلي ليست إضافة ميزات تسوق؛ هي إعداد Migration ومفاتيح
-Supabase ومزودي email/SMS/OAuth، ثم اختبار مخطط له على مشروع وجهاز مخصصين. وبعدها
-يُعاد بناء بقية الميزات واحدة واحدة بعقود Supabase مستقلة.
+الخطوة التالية قبل اعتماد الدخول الحي هي اختبار إرسال واحد مضبوط إلى بريد ورقم
+اختبار يحددهما المستخدم، بعد التأكد من إعداد قالب EmailJS وقبول YCloud لقيمة
+senderId. Google وApple يحتاجان بيانات المزودين وإعداد callback لديهما، ثم اختبارًا
+على جهاز فعلي. لم يحدث إرسال أو دخول حي حتى الآن. بعد ذلك يُعاد بناء بقية الميزات
+واحدة واحدة بعقود Supabase مستقلة.

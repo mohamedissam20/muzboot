@@ -2,12 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:shopping/user/core/features/user_profile/domain/entities/user_profile_lookup_entity.dart';
 import 'package:shopping/user/features/authentication/supabase_session_management/domain/entities/supabase_session_entity.dart';
 
-enum VerificationPurpose {
-  emailSignUp,
-  phoneSignUp,
-  phoneSignIn,
-  passwordRecovery,
-}
+enum VerificationPurpose { emailSignUp, phoneAccess, passwordRecovery }
 
 enum OAuthProvider { google, apple }
 
@@ -17,12 +12,7 @@ class VerificationChallengeEntity extends Equatable {
   final String? countryCode;
   final String? countryKey;
 
-  const VerificationChallengeEntity({
-    required this.recipient,
-    required this.purpose,
-    required this.countryCode,
-    required this.countryKey,
-  });
+  const VerificationChallengeEntity({required this.recipient, required this.purpose, required this.countryCode, required this.countryKey});
 
   @override
   List<Object?> get props => [recipient, purpose, countryCode, countryKey];
@@ -41,10 +31,7 @@ class AuthenticatedAccountEntity extends Equatable {
   final String userId;
   final UserProfileLookupEntity profileLookup;
 
-  const AuthenticatedAccountEntity({
-    required this.userId,
-    required this.profileLookup,
-  });
+  const AuthenticatedAccountEntity({required this.userId, required this.profileLookup});
 
   bool get profileReady => profileLookup.isReady;
 

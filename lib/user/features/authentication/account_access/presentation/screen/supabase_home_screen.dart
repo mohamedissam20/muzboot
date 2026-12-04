@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shopping/user/core/features/user_profile/domain/entities/completed_user_profile_entity.dart';
 import 'package:shopping/user/features/authentication/account_access/presentation/controller/account_access_cubit.dart';
 import 'package:shopping/user/features/authentication/account_access/presentation/controller/account_access_states.dart';
 
@@ -9,24 +10,40 @@ class SupabaseHomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final AccountAccessStates state = context.read<AccountAccessCubit>().state;
-    if (state is! AccountAccessReady) {
+    final AccountAccessState state = context.read<AccountAccessCubit>().state;
+    final CompletedUserProfileEntity? profile = state.profile;
+    if (state.status != AccountAccessStatus.ready || profile == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
-    final String fullName = state.profile.profile.fullName;
-    final String? imageLink = state.profile.profile.imageLink;
-    final double latitude = state.profile.homeLocation.latitude;
-    final double longitude = state.profile.homeLocation.longitude;
+    final String fullName = profile.profile.fullName;
+    final String? imageLink = profile.profile.imageLink;
+    final double latitude = profile.homeLocation.latitude;
+    final double longitude = profile.homeLocation.longitude;
     final ColorScheme colors = Theme.of(context).colorScheme;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Your account'),
         actions: [
-          IconButton(
-            tooltip: 'Sign out',
-            onPressed: context.read<AccountAccessCubit>().signOut,
-            icon: const Icon(Icons.logout_rounded),
+          BlocSelector<AccountAccessCubit, AccountAccessState, bool>(
+            selector: (AccountAccessState state) => state.isSigningOut,
+            builder: (BuildContext context, bool isSigningOut) {
+              return IconButton(
+                tooltip: isSigningOut ? 'Signing out' : 'Sign out',
+                onPressed: isSigningOut
+                    ? null
+                    : context.read<AccountAccessCubit>().signOut,
+                icon: isSigningOut
+                    ? SizedBox.square(
+                        dimension: 20.r,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: colors.primary,
+                        ),
+                      )
+                    : const Icon(Icons.logout_rounded),
+              );
+            },
           ),
           SizedBox(width: 8.w),
         ],
@@ -103,22 +120,6 @@ class SupabaseHomeScreen extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyMedium
                       ?.copyWith(color: colors.onSurfaceVariant),
-                ),
-                BlocSelector<AccountAccessCubit, AccountAccessStates, String?>(
-                  selector: (AccountAccessStates state) =>
-                      state is AccountAccessFailure ? state.message : null,
-                  builder: (BuildContext context, String? failureMessage) {
-                    if (failureMessage == null) return const SizedBox.shrink();
-                    return Padding(
-                      padding: EdgeInsets.only(top: 16.h),
-                      child: Text(
-                        failureMessage,
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.bodyMedium
-                            ?.copyWith(color: colors.error),
-                      ),
-                    );
-                  },
                 ),
               ],
             ),

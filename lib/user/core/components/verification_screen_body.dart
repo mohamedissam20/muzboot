@@ -5,7 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/user/core/components/back_screen.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
 import 'package:shopping/user/core/utils/handle_back.dart';
-import 'package:shopping/user/features/authentication/authentication_design.dart';
+import 'package:shopping/user/core/components/verification_design.dart';
 
 /// Shared presentation for email and phone verification.
 /// Channel-specific state and navigation remain in their feature screens.
@@ -90,7 +90,7 @@ class VerificationScreenBody extends StatelessWidget {
             ],
           ),
         ),
-        body: AuthenticationPageContent(
+        body: VerificationPageContent(
           padding: EdgeInsetsDirectional.fromSTEB(20.w, 14.h, 20.w, 30.h),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -101,9 +101,9 @@ class VerificationScreenBody extends StatelessWidget {
                   child: const LinearProgressIndicator(minHeight: 3),
                 ),
               SizedBox(height: 14.h),
-              Center(child: AuthenticationMotionBadge(lottieName: lottieName)),
+              Center(child: VerificationMotionBadge(lottieName: lottieName)),
               SizedBox(height: 23.h),
-              AuthenticationIntro(title: title, subtitle: bodyText),
+              VerificationIntro(title: title, subtitle: bodyText),
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: TextButton.icon(
@@ -122,7 +122,7 @@ class VerificationScreenBody extends StatelessWidget {
                 ),
               ),
               SizedBox(height: 8.h),
-              AuthenticationPanel(
+              VerificationPanel(
                 padding: EdgeInsets.all(20.r),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,

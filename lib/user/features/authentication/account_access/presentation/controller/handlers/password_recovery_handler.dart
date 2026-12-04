@@ -1,11 +1,11 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/features/authentication/account_access/domain/entities/account_access_entities.dart';
 import 'package:shopping/user/features/authentication/account_access/domain/use_cases/complete_password_recovery_use_case.dart';
 import 'package:shopping/user/features/authentication/account_access/domain/use_cases/request_password_recovery_use_case.dart';
 import 'package:shopping/user/features/authentication/account_access/presentation/controller/account_access_cubit.dart';
-import 'package:shopping/user/features/authentication/account_access/presentation/controller/account_access_states.dart';
 
 class PasswordRecoveryHandler {
   final AccountAccessCubit cubit;
@@ -20,7 +20,7 @@ class PasswordRecoveryHandler {
     required this.completePasswordRecoveryUseCase,
   });
 
-  bool get isBusy => cubit.state is AccountAccessWorking;
+  bool get isBusy => cubit.state.isBusy;
 
   Future<void> requestRecovery({required String email}) async {
     if (cubit.isClosed || isBusy) return;
@@ -35,14 +35,11 @@ class PasswordRecoveryHandler {
           );
       if (cubit.isClosed || activeCancelToken!.isCancelled) return;
       if (result.isLeft()) {
-        cubit.emitFailure(
-          message: result
-              .swap()
-              .getOrElse(
-                () => throw StateError('Expected recovery request failure'),
-              )
-              .message,
+        final Failure failure = result.swap().getOrElse(
+          () => throw StateError('Expected recovery request failure'),
         );
+        cubit.emitFailure(message: failure.message);
+        showToast(text: failure.message, state: ToastStates.error);
         return;
       }
       cubit.emitVerificationRequired(
@@ -75,15 +72,11 @@ class PasswordRecoveryHandler {
           );
       if (cubit.isClosed || activeCancelToken!.isCancelled) return;
       if (result.isLeft()) {
-        cubit.emitFailure(
-          message: result
-              .swap()
-              .getOrElse(
-                () => throw StateError('Expected password recovery failure'),
-              )
-              .message,
-          challenge: challenge,
+        final Failure failure = result.swap().getOrElse(
+          () => throw StateError('Expected password recovery failure'),
         );
+        cubit.emitFailure(message: failure.message, challenge: challenge);
+        showToast(text: failure.message, state: ToastStates.error);
         return;
       }
       cubit.applyAuthenticatedAccount(

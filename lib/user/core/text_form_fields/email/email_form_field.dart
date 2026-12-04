@@ -16,6 +16,10 @@ class EmailFormField extends StatelessWidget {
   final SpecialConditionEntity? specialCondition;
   final String? labelText;
   final String? hintText;
+  final Iterable<String>? autofillHints;
+  final TextInputAction textInputAction;
+  final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onFieldSubmitted;
 
   const EmailFormField({
     super.key,
@@ -24,6 +28,10 @@ class EmailFormField extends StatelessWidget {
     this.specialCondition,
     this.labelText,
     this.hintText,
+    this.autofillHints,
+    this.textInputAction = TextInputAction.next,
+    this.onChanged,
+    this.onFieldSubmitted,
   });
 
   @override
@@ -52,7 +60,8 @@ class EmailFormField extends StatelessWidget {
                 keyboardType: TextInputType.emailAddress,
                 autocorrect: false,
                 enableSuggestions: false,
-                textInputAction: TextInputAction.next,
+                textInputAction: textInputAction,
+                autofillHints: autofillHints,
                 validator: (String? value) {
                   if (value == null || value.isEmpty || value.trim().isEmpty) {
                     return "Email can't be empty";
@@ -65,7 +74,11 @@ class EmailFormField extends StatelessWidget {
                   }
                   return null;
                 },
-                onChanged: (String _) => cubit.onFieldChange(),
+                onChanged: (String value) {
+                  cubit.onFieldChange();
+                  onChanged?.call(value);
+                },
+                onFieldSubmitted: onFieldSubmitted,
                 enabled: isEnabled,
                 inputFormatters: [EmailTextInputFormatter()],
                 decoration: SharedFieldComponents.decoration(

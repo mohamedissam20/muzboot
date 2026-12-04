@@ -5,16 +5,18 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shopping/user/core/features/user_profile/feature.dart'
     as user_profile_feature;
+import 'package:shopping/user/core/features/email_availability/feature.dart'
+    as email_availability_feature;
 import 'package:shopping/user/core/services/remote/supabase_rest_configuration.dart';
 import 'package:shopping/user/features/authentication/account_access/feature.dart'
     as account_access_feature;
 import 'package:shopping/user/features/authentication/supabase_session_management/feature.dart'
     as supabase_session_feature;
+import 'package:shopping/user/features/authentication/account_access/presentation/controller/account_access_cubit.dart';
 import 'package:shopping/user/features/google_maps/feature.dart'
     as google_maps_feature;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shopping/user/core/app_cubit/controller/app_cubit.dart';
-import 'package:shopping/user/core/app_cubit/controller/app_states.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/features/item/data/data_source/add_to_cart_remote_data_source_abstraction.dart';
 import 'package:shopping/user/core/features/item/data/data_source/add_to_cart_remote_data_source_implementation.dart';
@@ -22,13 +24,8 @@ import 'package:shopping/user/core/features/item/data/repository_implementation/
 import 'package:shopping/user/core/features/item/presentation/widgets/images_builder/controller/images_builder_cubit.dart';
 import 'package:shopping/user/core/features/search_products/presentation/controller/search_products_cubit.dart';
 import 'package:shopping/user/core/features/user_data/data/repository_implementation/get_user_data_repository_implementation.dart';
-import 'package:shopping/user/core/features/refresh_tokens/feature.dart'
-    as refresh_tokens;
+import 'package:shopping/user/core/features/user_data/domain/repository_abstraction/get_user_data_repository_abstraction.dart';
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
-import 'package:shopping/user/features/authentication/register/register_dependency_injection.dart';
-import 'package:shopping/user/features/authentication/create_account/feature.dart';
-import 'package:shopping/user/features/authentication/session_management/feature.dart';
-import 'package:shopping/user/features/authentication/splash/feature_dependency_injection.dart';
 import 'package:shopping/user/core/services/remote/content_type_interceptor.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/dio_pretty_logger.dart';
@@ -54,15 +51,16 @@ import 'package:shopping/user/core/services/local/permission_handler.dart';
 import 'package:shopping/user/core/services/local/secure_storage_helper.dart';
 import 'package:shopping/user/core/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/email/cubit/email_form_field_cubit.dart';
+import 'package:shopping/user/core/text_form_fields/location_form_field/cubit/location_form_field_cubit.dart';
+import 'package:shopping/user/core/text_form_fields/name/cubit/name_form_field_cubit.dart';
+import 'package:shopping/user/core/text_form_fields/password/cubit/password_form_field_cubit.dart';
+import 'package:shopping/user/features/check_phone_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_cubit.dart';
 import 'package:shopping/user/core/app_cubit/data/data_source/like_and_dislike_remote_data_source_abstraction.dart';
 import 'package:shopping/user/core/app_cubit/data/data_source/like_and_dislike_remote_data_source_implementation.dart';
 import 'package:shopping/user/core/app_cubit/data/repository_implementation/like_and_dislike_repository_implementation.dart';
 import 'package:shopping/user/core/app_cubit/domain/repository_abstraction/like_and_dislike_repository_abstraction.dart';
 import 'package:shopping/user/core/app_cubit/domain/use_cases/like_use_case.dart';
 import 'package:shopping/user/core/app_cubit/domain/use_cases/unlike_use_case.dart';
-import 'package:shopping/user/features/authentication/payment_pin/feature_dependency_injection.dart';
-import 'package:shopping/user/features/authentication/remember_me/feature.dart';
-import 'package:shopping/user/features/authentication/reset_password/feature_dependency_injection.dart';
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_cubit.dart';
 import 'package:shopping/user/features/brands/data/data_source/brands_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/brands/data/data_source/brands_remote_data_source_implementation.dart';
@@ -105,10 +103,8 @@ import 'package:shopping/user/features/home_layout/domain/use_cases/load_home_la
 
 import 'core/features/user_data/data/data_source/get_user_data_remote_data_source_abstraction.dart';
 import 'core/features/user_data/data/data_source/get_user_data_remote_data_source_implementation.dart';
-import 'features/authentication/check_email_and_send_verification/domain/domain.dart';
-import 'features/authentication/check_email_and_send_verification/feature_dependency_injection.dart';
-import 'features/authentication/forget_password/feature_dependency_injection.dart';
 import 'core/text_form_fields/unique_email_form_field/controller/unique_email_form_field_cubit.dart';
+import 'core/features/email_availability/domain/domain.dart';
 import 'core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
 import 'core/features/user_data/domain/use_cases/get_user_profile_use_case.dart';
 import 'features/conversations/domain/entities/chat_parameters.dart';
@@ -139,6 +135,18 @@ import 'features/conversations/domain/repository_abstraction/conversations_repos
 import 'features/conversations/presentation/controller/conversations_cubit.dart';
 
 final GetIt sl = GetIt.instance;
+
+void registerUserAuthFormFieldDependencies() {
+  if (!sl.isRegistered<EmailFormFieldCubit>()) {
+    sl.registerFactory<EmailFormFieldCubit>(() => EmailFormFieldCubit());
+  }
+  if (!sl.isRegistered<PasswordFormFieldCubit>()) {
+    sl.registerFactory<PasswordFormFieldCubit>(() => PasswordFormFieldCubit());
+  }
+  if (!sl.isRegistered<NameFormFieldCubit>()) {
+    sl.registerFactory<NameFormFieldCubit>(() => NameFormFieldCubit());
+  }
+}
 
 Future<bool> initSupabaseAuth() async {
   sl.registerLazySingleton<SupabaseRestConfiguration>(
@@ -173,6 +181,7 @@ Future<bool> initSupabaseAuth() async {
     PermissionHandlerService.new,
   );
 
+  registerUserAuthFormFieldDependencies();
   supabase_session_feature.registerSupabaseSessionManagementFeatureDependencies(
     serviceLocator: sl,
   );
@@ -192,26 +201,19 @@ Future<bool> initSupabaseAuth() async {
   return savedThemePreference is bool && savedThemePreference;
 }
 
+Future<void> initializeAccountAccessSplashVideo() async {
+  await account_access_feature.initializeAccountAccessSplashVideo(
+    serviceLocator: sl,
+  );
+}
+
 Future<void> init() async {
   /// Features
 
-  /// AUTHENTICATION METHODS
-
-  /// 1- Email Check And Send Verification
-
-  registerCheckEmailAndSendVerificationFeatureDependencies(serviceLocator: sl);
-
-  registerResetPasswordFeatureDependencies(serviceLocator: sl);
-
-  registerForgetPasswordFeatureDependencies(serviceLocator: sl);
-
-  registerSessionManagementFeatureDependencies(serviceLocator: sl);
-
-  refresh_tokens.registerRefreshTokensFeatureDependencies(serviceLocator: sl);
-
-  registerRegisterFeatureDependencies(serviceLocator: sl);
-
-  registerCreateAccountFeatureDependencies(serviceLocator: sl);
+  registerUserAuthFormFieldDependencies();
+  email_availability_feature.registerEmailAvailabilityFeatureDependencies(
+    serviceLocator: sl,
+  );
 
   /// 4-Phone Check And Send Verification
 
@@ -306,7 +308,7 @@ Future<void> init() async {
     return AppCubit(
       likeUseCase: sl<LikeUseCase>(),
       unlikeUseCase: sl<UnlikeUseCase>(),
-      logoutSessionUseCase: sl<LogoutSessionUseCase>(),
+      accountAccessCubit: sl<AccountAccessCubit>(),
       updatePresenceUseCase: sl<UpdatePresenceUseCase>(),
       initialIsDarkTheme: initialIsDarkTheme!,
       initialIsPhoneWidth: initialIsPhoneWidth,
@@ -408,10 +410,7 @@ Future<void> init() async {
     () => GetUserDataRemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
   );
 
-  registerPaymentPinFeatureDependencies(serviceLocator: sl);
-
   // 5- Remember Me
-  registerRememberMeFeatureDependencies(serviceLocator: sl);
 
   sl.registerFactory<BrandItemsCubit>(
     () => BrandItemsCubit(
@@ -600,11 +599,10 @@ Future<void> init() async {
 
   sl.registerLazySingleton<LoadHomeLayoutUserDataUseCase>(
     () => LoadHomeLayoutUserDataUseCase(
-      sessionManagementRepositoryAbstraction:
-          sl<SessionManagementRepositoryAbstraction>(),
-      refreshCurrentSessionUseCase:
-          sl<refresh_tokens.RefreshCurrentSessionUseCase>(),
-      getUserDataRepositoryAbstraction: sl<GetUserDataRepositoryAbstraction>(),
+      supabaseSessionRepositoryAbstraction:
+          sl<supabase_session_feature.SupabaseSessionRepositoryAbstraction>(),
+      userProfileRepositoryAbstraction:
+          sl<user_profile_feature.UserProfileRepositoryAbstraction>(),
     ),
   );
 
@@ -743,6 +741,9 @@ Future<void> init() async {
   sl.registerLazySingleton<SecureStorageHelper>(
     () => SecureStorageHelper(flutterSecureStorage: FlutterSecureStorage()),
   );
+  sl.registerLazySingleton<SupabaseRestConfiguration>(
+    () => const SupabaseRestConfiguration.fromEnvironment(),
+  );
 
   // Remote Data helpers
   sl.registerLazySingleton<Dio>(() {
@@ -760,18 +761,21 @@ Future<void> init() async {
       ExpiredTokenInterceptor(
         dio: dio,
         onSessionExpired: () async {
-          sl<AppCubit>().emit(
-            TokenFailedState(previousState: sl<AppCubit>().state),
-          );
+          await sl<AccountAccessCubit>().restoreAccount();
         },
         clearSessionFunction: () async {
-          await sl<ClearInvalidSessionUseCase>().call();
+          await sl<
+                supabase_session_feature.SupabaseSessionRepositoryAbstraction
+              >()
+              .logout(cancelToken: CancelToken());
         },
         refreshSessionFunction: ({required CancelToken cancelToken}) async {
-          final Either<Failure, refresh_tokens.SessionRefreshResultEntity>
-          result = await sl<refresh_tokens.RefreshCurrentSessionUseCase>().call(
-            cancelToken: cancelToken,
-          );
+          final Either<Failure, supabase_session_feature.SupabaseSessionEntity>
+          result =
+              await sl<
+                    supabase_session_feature.SupabaseSessionRepositoryAbstraction
+                  >()
+                  .getValidSession(cancelToken: cancelToken);
           if (result.isLeft()) {
             return Left(
               result.swap().getOrElse(
@@ -779,10 +783,10 @@ Future<void> init() async {
               ),
             );
           }
-          final refresh_tokens.SessionRefreshResultEntity refreshedSession =
-              result.getOrElse(
-                () => throw StateError('Expected refreshed session data'),
-              );
+          final supabase_session_feature.SupabaseSessionEntity
+          refreshedSession = result.getOrElse(
+            () => throw StateError('Expected refreshed session data'),
+          );
           return Right(refreshedSession.accessToken);
         },
       ),
@@ -790,6 +794,15 @@ Future<void> init() async {
     return dio;
   });
   sl.registerLazySingleton<DioHelper>(() => DioHelper(dio: sl<Dio>()));
+  supabase_session_feature.registerSupabaseSessionManagementFeatureDependencies(
+    serviceLocator: sl,
+  );
+  user_profile_feature.registerUserProfileFeatureDependencies(
+    serviceLocator: sl,
+  );
+  account_access_feature.registerAccountAccessFeatureDependencies(
+    serviceLocator: sl,
+  );
   sl.registerLazySingleton<FirebaseSharedHelper>(
     () => FirebaseSharedHelper(dioHelper: sl<DioHelper>()),
   );
@@ -800,8 +813,7 @@ Future<void> init() async {
   );
 
   // Form fields
-  sl.registerFactory<EmailFormFieldCubit>(() => EmailFormFieldCubit());
-  sl.registerFactory<PasswordFormFieldCubit>(() => PasswordFormFieldCubit());
+
   sl.registerFactory<UniqueEmailFormFieldCubit>(
     () => UniqueEmailFormFieldCubit(
       checkEmailExistenceUseCase: sl<CheckEmailExistenceUseCase>(),
@@ -826,11 +838,8 @@ Future<void> init() async {
     ),
   );
 
-  sl.registerFactory<NameFormFieldCubit>(() => NameFormFieldCubit());
   sl.registerFactory<ConditionalNameFormFieldCubit>(
     () => ConditionalNameFormFieldCubit(),
   );
   sl.registerFactory<LocationFormFieldCubit>(() => LocationFormFieldCubit());
-
-  registerSplashFeatureDependencies(serviceLocator: sl);
 }

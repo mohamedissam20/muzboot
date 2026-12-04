@@ -17,6 +17,14 @@ class EmailAlreadyInUseFailure extends AuthFailure {
   });
 }
 
+class PhoneAlreadyInUseFailure extends AuthFailure {
+  const PhoneAlreadyInUseFailure({
+    super.message = 'This phone number is already registered',
+    required super.rawError,
+    required super.stackTrace,
+  });
+}
+
 class WeakPasswordFailure extends AuthFailure {
   const WeakPasswordFailure({
     super.message = 'Password is too weak. Please choose a stronger one.',

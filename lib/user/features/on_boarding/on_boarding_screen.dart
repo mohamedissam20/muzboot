@@ -23,7 +23,7 @@ class OnBoardingScreen extends StatelessWidget {
                   key: "onBoardingSkip",
                   value: true,
                 );
-                context.go(Routes.registerScreen);
+                context.go(Routes.authenticationScreen);
               },
               color: Colors.green,
               minWidth: 30,

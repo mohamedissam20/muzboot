@@ -2,9 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shopping/user/core/router/supabase_routes.dart';
+import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/utils/app_theme.dart';
 import 'package:shopping/user/features/authentication/account_access/presentation/controller/account_access_cubit.dart';
 
@@ -23,25 +22,20 @@ class MuzbootApp extends StatefulWidget {
 }
 
 class MuzbootAppState extends State<MuzbootApp> {
-  late final SupabaseRouterRefreshListenable refreshListenable;
-  late final GoRouter router;
+  late final AuthRouterRefreshListenable refreshListenable;
 
   @override
   void initState() {
     super.initState();
-    refreshListenable = SupabaseRouterRefreshListenable(
+    refreshListenable = AuthRouterRefreshListenable(
       accountAccessCubit: widget.accountAccessCubit,
-    );
-    router = SupabaseRoutes.createRouter(
-      accountAccessCubit: widget.accountAccessCubit,
-      refreshListenable: refreshListenable,
     );
     unawaited(widget.accountAccessCubit.restoreAccount());
   }
 
   @override
   void dispose() {
-    router.dispose();
+    Routes.disposeRouter();
     refreshListenable.dispose();
     super.dispose();
   }
@@ -54,14 +48,23 @@ class MuzbootAppState extends State<MuzbootApp> {
       builder: (BuildContext context, Widget? child) {
         return BlocProvider<AccountAccessCubit>.value(
           value: widget.accountAccessCubit,
-          child: MaterialApp.router(
-            debugShowCheckedModeBanner: false,
-            theme: AppThemes.lightTheme,
-            darkTheme: AppThemes.darkTheme,
-            themeMode: widget.initialIsDarkTheme
-                ? ThemeMode.dark
-                : ThemeMode.light,
-            routerConfig: router,
+          child: ValueListenableBuilder<int>(
+            valueListenable: Routes.session,
+            builder: (BuildContext context, int sessionId, Widget? child) {
+              return MaterialApp.router(
+                debugShowCheckedModeBanner: false,
+                theme: AppThemes.lightTheme,
+                darkTheme: AppThemes.darkTheme,
+                themeMode: widget.initialIsDarkTheme
+                    ? ThemeMode.dark
+                    : ThemeMode.light,
+                routerConfig: Routes.createRouter(
+                  sessionId,
+                  accountAccessCubit: widget.accountAccessCubit,
+                  refreshListenable: refreshListenable,
+                ),
+              );
+            },
           ),
         );
       },
