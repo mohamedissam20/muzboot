@@ -8,11 +8,8 @@ import 'package:shopping/user/core/failures/failure.dart';
 
 import '../../failures/failure_mapper.dart';
 import '../../failures/permission_failures/permission_exceptions.dart';
-
-/// ------------------------------------------------------------
-///                      ENUM TYPES
-/// ------------------------------------------------------------
-enum AppPermissionType { location, camera, gallery }
+import '../../permissions/app_permission_type.dart';
+export '../../permissions/app_permission_type.dart';
 
 /// ------------------------------------------------------------
 ///             GLOBAL + PROFESSIONAL PERMISSIONS SERVICE

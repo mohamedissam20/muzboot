@@ -1,27 +1,47 @@
 import 'dart:io';
 
-import 'package:shopping/user/core/failures/network_failures/socket/socket_failures.dart';
-
 import '../../failure.dart';
+import 'socket_failures.dart';
 
 class FromSocketException {
-  /// Maps SocketException to appropriate connectivity failure
-  static Failure fromSocketException(SocketException e, [StackTrace? st]) {
-    final message = e.message.toLowerCase();
-    final osErrorCode = e.osError?.errorCode;
+  static Failure fromSocketException(
+    SocketException error, [
+    StackTrace? stackTrace,
+  ]) {
+    final String details = '${error.message} ${error.osError?.message ?? ''}'
+        .toLowerCase();
 
-    if (message.contains('failed host lookup') || message.contains('getaddrinfo')) {
-      return DnsResolutionFailure(rawError: e, stackTrace: st);
+    if (details.contains('failed host lookup') ||
+        details.contains('getaddrinfo') ||
+        details.contains('name or service not known') ||
+        details.contains('no address associated with hostname')) {
+      return DnsResolutionFailure(rawError: error, stackTrace: stackTrace);
     }
 
-    if (osErrorCode == 111 || osErrorCode == 61 || message.contains('connection refused')) {
-      return ConnectionRefusedFailure(rawError: e, stackTrace: st);
+    if (details.contains('connection refused')) {
+      return ConnectionRefusedFailure(rawError: error, stackTrace: stackTrace);
     }
 
-    if (osErrorCode == 101 || osErrorCode == 51 || osErrorCode == 113 || osErrorCode == 65 || message.contains('network is unreachable') || message.contains('no route to host')) {
-      return NetworkUnavailableFailure(rawError: e, stackTrace: st);
+    if (details.contains('network is unreachable') ||
+        details.contains('no route to host') ||
+        details.contains('network is down')) {
+      return NetworkUnavailableFailure(rawError: error, stackTrace: stackTrace);
     }
 
-    return NoInternetConnectionFailure(rawError: e, stackTrace: st);
+    if (details.contains('no internet') ||
+        details.contains('network is unavailable')) {
+      return NoInternetConnectionFailure(
+        rawError: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return SocketFailure(
+      message: error.message.isEmpty
+          ? 'The network connection could not be completed'
+          : error.message,
+      rawError: error,
+      stackTrace: stackTrace,
+    );
   }
 }

@@ -5,141 +5,135 @@ import 'dart:isolate';
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/failures/network_failures/socket/from_socket_exception.dart';
-import 'package:shopping/user/core/failures/sqfLite_failures/sqflite_exceptions.dart';
-import 'package:shopping/user/core/failures/sqfLite_failures/sqflite_failure_mapper.dart';
-import 'error_mapper.dart';
 
 import 'cache_failures/cache_exceptions.dart';
 import 'cache_failures/cache_failure_mapper.dart';
+import 'error_failures/error_failure_mapper.dart';
+import 'error_failures/exception_failures.dart';
+import 'failure.dart';
+import 'file_system_failures/file_system_failure_mapper.dart';
 import 'format_failures/format_failure_mapper.dart';
 import 'location_failures/location_failure_mapper.dart';
 import 'network_failures/network_failure_mapper.dart';
+import 'network_failures/socket/from_socket_exception.dart';
 import 'permission_failures/permission_exceptions.dart';
 import 'permission_failures/permission_failure_mapper.dart';
-
 import 'platform_failures/platform_failure_mapper.dart';
 import 'timeout_failures/timeout_failure_mapper.dart';
 
 class FailureMapper {
-  static Failure fromObject(Object error, [StackTrace? st]) {
+  static Failure fromObject(Object error, [StackTrace? stackTrace]) {
     if (error is Failure) return error;
 
     if (error is Exception) {
-      return _fromException(error, st);
+      return fromException(error, stackTrace);
     }
 
     if (error is Error) {
-      return ErrorFailureMapper.fromDartError(error, st);
+      return ErrorFailureMapper.fromDartError(error, stackTrace);
     }
 
-    return ThrownObjectFailure(rawError: error, stackTrace: st);
+    return ThrownObjectFailure(rawError: error, stackTrace: stackTrace);
   }
 
-  static Failure _fromException(Exception e, [StackTrace? st]) {
-    if (e is UnsupportedError) {
-      return UnsupportedOperationFailure(rawError: e, stackTrace: st);
+  static Failure fromException(Exception error, [StackTrace? stackTrace]) {
+    if (error is ProcessException) {
+      return ErrorFailureMapper.fromProcessException(error, stackTrace);
     }
 
-    if (e is ProcessException) {
-      return ErrorFailureMapper.fromProcessException(e, st);
+    if (error is SignalException) {
+      return ErrorFailureMapper.fromSignalException(error, stackTrace);
     }
 
-    if (e is SignalException) {
-      return ErrorFailureMapper.fromSignalException(e, st);
+    if (error is IsolateSpawnException) {
+      return ErrorFailureMapper.fromIsolateSpawnException(error, stackTrace);
     }
 
-    if (e is IsolateSpawnException) {
-      return ErrorFailureMapper.fromIsolateSpawnException(e, st);
+    if (error is DioException) {
+      return NetworkFailureMapper.fromDioException(error, stackTrace);
     }
 
-    if (e is DioException) {
-      return NetworkFailureMapper.fromDioException(e, st);
+    if (error is SocketException) {
+      return FromSocketException.fromSocketException(error, stackTrace);
     }
 
-    // SSE response streams can emit these dart:io exceptions directly,
-    // without Dio wrapping them in a DioException.
-    if (e is SocketException) {
-      return FromSocketException.fromSocketException(e, st);
+    if (error is CertificateException) {
+      return NetworkFailureMapper.fromTlsException(error, stackTrace);
     }
 
-    if (e is CertificateException) {
-      return NetworkFailureMapper.fromTlsException(e, st);
+    if (error is HandshakeException) {
+      return NetworkFailureMapper.fromTlsException(error, stackTrace);
     }
 
-    if (e is HandshakeException) {
-      return NetworkFailureMapper.fromTlsException(e, st);
+    if (error is TlsException) {
+      return NetworkFailureMapper.fromTlsException(error, stackTrace);
     }
 
-    if (e is TlsException) {
-      return NetworkFailureMapper.fromTlsException(e, st);
+    if (error is RedirectException) {
+      return NetworkFailureMapper.fromRedirectException(error, stackTrace);
     }
 
-    if (e is RedirectException) {
-      return NetworkFailureMapper.fromRedirectException(e, st);
+    if (error is HttpException) {
+      return NetworkFailureMapper.fromHttpException(error, stackTrace);
     }
 
-    if (e is HttpException) {
-      return NetworkFailureMapper.fromHttpException(e, st);
+    if (error is KeyNotFoundException) {
+      return CacheFailureMapper.fromKeyNotFoundException(error, stackTrace);
     }
 
-    if (e is KeyNotFoundException) {
-      return CacheFailureMapper.fromKeyNotFoundException(e, st);
-    }
-
-    if (e is DatabaseException) {
-      return SQFLiteFailureMapper.fromDatabaseException(e, st);
-    }
-
-    if (e is LocationServiceDisabledException) {
-      return LocationFailureMapper.fromLocationServiceDisabledException(e, st);
-    }
-
-    if (e is FormatException) {
-      return FormatFailureMapper.fromFormatException(e, st);
-    }
-
-    if (e is FileSystemException) {
-      return FormatFailureMapper.fromFileSystemException(e, st);
-    }
-
-    if (e is PlatformException) {
-      return PlatformFailureMapper.fromPlatformException(e, st);
-    }
-
-    if (e is MissingPluginException) {
-      return PlatformFailureMapper.fromMissingPluginException(e, st);
-    }
-
-    if (e is TimeoutException) {
-      return TimeoutFailureMapper.fromTimeoutException(e, st);
-    }
-
-    if (e is IOException) {
-      return IoFailure(message: e.toString(), rawError: e, stackTrace: st);
-    }
-
-    if (e is PermissionBaseException) {
-      return PermissionFailureMapper.fromPermissionException(
-        e,
-        e.permissionType,
-        st,
+    if (error is LocationServiceDisabledException) {
+      return LocationFailureMapper.fromLocationServiceDisabledException(
+        error,
+        stackTrace,
       );
     }
 
-    if (e is PermissionPermanentlyDeniedBaseException) {
+    if (error is FormatException) {
+      return FormatFailureMapper.fromFormatException(error, stackTrace);
+    }
+
+    if (error is FileSystemException) {
+      return FileSystemFailureMapper.fromFileSystemException(error, stackTrace);
+    }
+
+    if (error is PlatformException) {
+      return PlatformFailureMapper.fromPlatformException(error, stackTrace);
+    }
+
+    if (error is MissingPluginException) {
+      return PlatformFailureMapper.fromMissingPluginException(
+        error,
+        stackTrace,
+      );
+    }
+
+    if (error is TimeoutException) {
+      return TimeoutFailureMapper.fromTimeoutException(error, stackTrace);
+    }
+
+    if (error is IOException) {
+      return IoFailure(
+        message: error.toString(),
+        rawError: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    if (error is PermissionPermanentlyDeniedBaseException) {
       return PermissionFailureMapper.fromPermissionPermanentlyDeniedException(
-        e,
-        e.permissionType,
-        st,
+        error,
+        stackTrace,
       );
+    }
+
+    if (error is PermissionBaseException) {
+      return PermissionFailureMapper.fromPermissionException(error, stackTrace);
     }
 
     return UnhandledExceptionFailure(
-      message: e.toString(),
-      rawError: e,
-      stackTrace: st,
+      message: error.toString(),
+      rawError: error,
+      stackTrace: stackTrace,
     );
   }
 }

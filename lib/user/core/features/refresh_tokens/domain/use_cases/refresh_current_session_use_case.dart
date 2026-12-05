@@ -3,7 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/features/refresh_tokens/domain/entities/session_refresh_result_entity.dart';
 import 'package:shopping/user/core/features/refresh_tokens/domain/repository_abstraction/refresh_tokens_repository_abstraction.dart';
-import 'package:shopping/user/core/failures/bad_response/auth_failures/auth_failures.dart';
+import 'package:shopping/user/core/failures/auth_failures/auth_failures.dart';
 import 'package:shopping/user/core/failures/cache_failures/cache_failures.dart';
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
 import 'package:shopping/user/core/features/refresh_tokens/domain/repository_abstraction/session_management_repository_abstraction.dart';

@@ -1,43 +1,58 @@
-import 'package:shopping/user/core/services/local/permission_handler.dart';
 import '../failure.dart';
-import 'permission_failures.dart';
 import 'permission_exceptions.dart';
+import 'permission_failures.dart';
 
 class PermissionFailureMapper {
-  const PermissionFailureMapper._();
-
-  /// Maps any [PermissionBaseException] to the appropriate [PermissionFailure].
   static Failure fromPermissionException(
-    PermissionBaseException e,
-    AppPermissionType permissionType,
-    StackTrace? st,
-  ) {
-    if (e is CameraPermissionException) {
-      return CameraPermissionFailure(rawError: e, stackTrace: st);
+    PermissionBaseException error, [
+    StackTrace? stackTrace,
+  ]) {
+    if (error is CameraPermissionException) {
+      return CameraPermissionFailure(rawError: error, stackTrace: stackTrace);
     }
-    if (e is GalleryPermissionException) {
-      return GalleryPermissionFailure(rawError: e, stackTrace: st);
+    if (error is GalleryPermissionException) {
+      return GalleryPermissionFailure(rawError: error, stackTrace: stackTrace);
     }
-    if (e is LocationPermissionException) {
-      return LocationPermissionFailure(rawError: e, stackTrace: st);
+    if (error is LocationPermissionException) {
+      return LocationPermissionFailure(rawError: error, stackTrace: stackTrace);
     }
-    return UnknownFailure();
+
+    return PermissionDeniedFailure(
+      permission: error.permissionType,
+      message: error.message,
+      rawError: error,
+      stackTrace: stackTrace,
+    );
   }
 
   static Failure fromPermissionPermanentlyDeniedException(
-      PermissionPermanentlyDeniedBaseException e,
-      AppPermissionType permissionType,
-      StackTrace? st,
-      ) {
-    if (e is CameraPermissionPermanentlyDeniedException) {
-      return CameraPermissionPermanentlyDeniedFailure(rawError: e, stackTrace: st);
+    PermissionPermanentlyDeniedBaseException error, [
+    StackTrace? stackTrace,
+  ]) {
+    if (error is CameraPermissionPermanentlyDeniedException) {
+      return CameraPermissionPermanentlyDeniedFailure(
+        rawError: error,
+        stackTrace: stackTrace,
+      );
     }
-    if (e is GalleryPermissionPermanentlyDeniedException) {
-      return GalleryPermissionPermanentlyDeniedFailure(rawError: e, stackTrace: st);
+    if (error is GalleryPermissionPermanentlyDeniedException) {
+      return GalleryPermissionPermanentlyDeniedFailure(
+        rawError: error,
+        stackTrace: stackTrace,
+      );
     }
-    if (e is LocationPermissionPermanentlyDeniedException) {
-      return LocationPermissionPermanentlyDeniedFailure(rawError: e, stackTrace: st);
+    if (error is LocationPermissionPermanentlyDeniedException) {
+      return LocationPermissionPermanentlyDeniedFailure(
+        rawError: error,
+        stackTrace: stackTrace,
+      );
     }
-    return UnknownFailure();
+
+    return PermissionPermanentlyDeniedFailure(
+      permission: error.permissionType,
+      message: error.message,
+      rawError: error,
+      stackTrace: stackTrace,
+    );
   }
 }

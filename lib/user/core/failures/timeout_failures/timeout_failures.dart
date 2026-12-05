@@ -8,25 +8,32 @@ class TimeoutFailure extends Failure {
     this.operation,
     this.duration,
     required super.message,
+    super.code,
     required super.rawError,
     required super.stackTrace,
   });
 
   @override
-  List<Object?> get props => [
-    message,
-    operation,
-    duration,
-    rawError,
-    stackTrace,
-  ];
+  List<Object?> get props => [...super.props, operation, duration];
 }
 
 class NetworkTimeoutFailure extends TimeoutFailure {
   const NetworkTimeoutFailure({
-    required super.operation,
-    required super.duration,
+    super.operation,
+    super.duration,
     super.message = 'Network request timed out',
+    super.code,
+    required super.rawError,
+    required super.stackTrace,
+  });
+}
+
+class ConnectionTimeoutFailure extends NetworkTimeoutFailure {
+  const ConnectionTimeoutFailure({
+    super.operation,
+    super.duration,
+    super.message = 'Network connection timed out',
+    super.code,
     required super.rawError,
     required super.stackTrace,
   });

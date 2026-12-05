@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shopping/user/core/failures/bad_response/auth_failures/auth_failures.dart';
+import 'package:shopping/user/core/failures/auth_failures/auth_failures.dart';
 import 'package:shopping/user/core/failures/failure_mapper.dart';
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
 import 'package:shopping/user/core/features/refresh_tokens/data/models/session_refresh_result_model.dart';

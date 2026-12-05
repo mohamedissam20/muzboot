@@ -9,7 +9,7 @@ class MediaFailure extends Failure {
   const MediaFailure({
     required super.message,
     required super.rawError,
-    required super.stackTrace
+    required super.stackTrace,
   });
 }
 
@@ -18,7 +18,7 @@ class MediaCancelledFailure extends MediaFailure {
   const MediaCancelledFailure({
     super.message = 'No media selected',
     required super.rawError,
-    required super.stackTrace
+    required super.stackTrace,
   });
 }
 
@@ -27,7 +27,7 @@ class MediaDecodeFailure extends MediaFailure {
   const MediaDecodeFailure({
     super.message = 'Failed to decode media file',
     required super.rawError,
-    required super.stackTrace
+    required super.stackTrace,
   });
 }
 
@@ -36,7 +36,7 @@ class MediaUploadFailure extends MediaFailure {
   const MediaUploadFailure({
     super.message = 'Media upload failed',
     required super.rawError,
-    required super.stackTrace
+    required super.stackTrace,
   });
 }
 
@@ -45,6 +45,6 @@ class MediaCropFailure extends MediaFailure {
   const MediaCropFailure({
     super.message = 'Image crop failed',
     required super.rawError,
-    required super.stackTrace
+    required super.stackTrace,
   });
 }

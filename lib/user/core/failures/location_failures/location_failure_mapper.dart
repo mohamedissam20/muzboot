@@ -4,8 +4,6 @@ import '../failure.dart';
 import 'location_failures.dart';
 
 class LocationFailureMapper {
-  const LocationFailureMapper._();
-
   static Failure fromLocationServiceDisabledException(
     LocationServiceDisabledException e, [
     StackTrace? st,

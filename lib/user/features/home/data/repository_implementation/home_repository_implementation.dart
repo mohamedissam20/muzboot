@@ -1,9 +1,8 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/failures/custom_failures/custom_failures.dart';
-import 'package:shopping/user/core/failures/custom_failures/custom_failure_mapper.dart';
 import 'package:shopping/user/core/features/item/data/models/product_models/product_address_headers_model.dart';
+import 'package:shopping/user/core/features/item/domain/failures/product_failures.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_entity.dart';
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
 import 'package:shopping/user/core/utils/firestore_mapper.dart';
@@ -144,9 +143,10 @@ class HomeRepositoryImplementation implements HomeRepositoryAbstraction {
 
               return product.fold(
                 (failure) => Left(
-                  CustomFailureMapper.fromProductFetchFailure(
+                  FetchProductFailure(
                     productId: header.productId,
                     rawError: failure,
+                    stackTrace: failure.stackTrace,
                   ),
                 ),
                 (product) => Right(product),

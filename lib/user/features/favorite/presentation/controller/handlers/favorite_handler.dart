@@ -1,5 +1,4 @@
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/failures/bad_response/bad_response_failures.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_entity.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_address_headers_entity.dart';

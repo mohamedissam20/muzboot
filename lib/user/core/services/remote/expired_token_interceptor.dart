@@ -7,7 +7,7 @@ import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/failure_mapper.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 
-import '../../failures/bad_response/auth_failures/auth_failures.dart';
+import '../../failures/auth_failures/auth_failures.dart';
 
 class ExpiredTokenInterceptor extends Interceptor {
   final Dio dio;

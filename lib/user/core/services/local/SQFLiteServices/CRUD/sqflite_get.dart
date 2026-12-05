@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/failures/sqfLite_failures/sqflite_failures.dart';
+import 'package:shopping/user/core/failures/resource_failures/resource_failures.dart';
 
 import 'sqflite_crud_service.dart';
 

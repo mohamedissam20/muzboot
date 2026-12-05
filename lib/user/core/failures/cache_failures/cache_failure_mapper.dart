@@ -3,8 +3,6 @@ import 'cache_exceptions.dart';
 import 'cache_failures.dart';
 
 class CacheFailureMapper {
-  const CacheFailureMapper._();
-
   static Failure fromKeyNotFoundException(
     KeyNotFoundException e, [
     StackTrace? st,

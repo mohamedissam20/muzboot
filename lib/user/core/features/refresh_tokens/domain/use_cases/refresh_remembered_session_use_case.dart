@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/failures/bad_response/auth_failures/auth_failures.dart';
+import 'package:shopping/user/core/failures/auth_failures/auth_failures.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/features/refresh_tokens/domain/entities/session_refresh_result_entity.dart';
 import 'package:shopping/user/core/features/refresh_tokens/domain/repository_abstraction/refresh_tokens_repository_abstraction.dart';

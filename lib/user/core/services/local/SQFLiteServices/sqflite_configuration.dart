@@ -2,11 +2,11 @@ import 'package:dartz/dartz.dart';
 import 'package:path/path.dart' as path;
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/failure_mapper.dart';
-import 'package:shopping/user/core/failures/sqfLite_failures/sqflite_failure_mapper.dart';
-import 'package:shopping/user/core/failures/sqfLite_failures/sqflite_failures.dart';
+import 'package:shopping/user/core/failures/database_failures/database_failures.dart';
 import 'package:sqflite/sqflite.dart';
 
 import 'Tables/table_template.dart';
+import 'sqflite_failure_mapper.dart';
 
 typedef SQFLiteUpgradeCallback =
     Future<void> Function(Database database, int oldVersion, int newVersion);
@@ -129,7 +129,7 @@ class SQFLiteDatabaseService {
     }
   }
 
-  static Failure _databaseNotOpenFailure() => DatabaseNotCreatedFailure(
+  static Failure _databaseNotOpenFailure() => DatabaseNotOpenFailure(
     rawError: StateError('SQLite database has not been opened'),
     stackTrace: StackTrace.current,
   );
