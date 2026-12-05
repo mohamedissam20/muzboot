@@ -1,7 +1,10 @@
 import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/bad_response/bad_response_failure_mapper.dart';
 import 'package:shopping/user/core/failures/bad_response/auth_failures/auth_failures.dart';
+import 'package:shopping/user/core/failures/network_failures/socket/from_socket_exception.dart';
+import 'package:shopping/user/core/failures/network_failures/socket/socket_failures.dart';
 
 import '../failure.dart';
 import '../format_failures/format_failures.dart';
@@ -15,7 +18,7 @@ class NetworkFailureMapper {
     switch (e.type) {
       case DioExceptionType.connectionError:
         if (e.error is SocketException) {
-          return fromSocketException(e.error as SocketException, st);
+          return FromSocketException.fromSocketException(e.error as SocketException, st);
         }
         return NoInternetConnectionFailure(rawError: e, stackTrace: st);
 
@@ -34,53 +37,27 @@ class NetworkFailureMapper {
         return _fromBadResponse(e, st);
 
       default:
-        return DioFailure(
-          message: e.message ?? 'Unexpected network error',
-          rawError: e,
-          stackTrace: st,
-        );
+        return DioFailure(message: e.message ?? 'Unexpected network error', rawError: e, stackTrace: st);
     }
-  }
-
-  /// Maps a socket failure whether it came directly from a stream or wrapped
-  /// inside a DioException.
-  static Failure fromSocketException(SocketException e, [StackTrace? st]) {
-    return _fromSocketException(e, st);
   }
 
   /// Maps direct TLS failures emitted while opening a streaming connection.
   static Failure fromTlsException(TlsException e, [StackTrace? st]) {
     final message = e.message.isEmpty ? null : e.message;
     if (e is CertificateException) {
-      return BadCertificateFailure(
-        message: message ?? 'Invalid SSL certificate',
-        rawError: e,
-        stackTrace: st,
-      );
+      return BadCertificateFailure(message: message ?? 'Invalid SSL certificate', rawError: e, stackTrace: st);
     }
-    return SslHandshakeFailure(
-      message: message ?? 'SSL handshake failed',
-      rawError: e,
-      stackTrace: st,
-    );
+    return SslHandshakeFailure(message: message ?? 'SSL handshake failed', rawError: e, stackTrace: st);
   }
 
   /// Maps HTTP protocol errors emitted directly by an I/O stream.
   static Failure fromHttpException(HttpException e, [StackTrace? st]) {
-    return InvalidResponseFailure(
-      message: e.message.isEmpty ? 'Invalid HTTP response' : e.message,
-      rawError: e,
-      stackTrace: st,
-    );
+    return InvalidResponseFailure(message: e.message.isEmpty ? 'Invalid HTTP response' : e.message, rawError: e, stackTrace: st);
   }
 
   /// Maps a redirect-limit error emitted directly by dart:io.
   static Failure fromRedirectException(RedirectException e, [StackTrace? st]) {
-    return RedirectFailure(
-      message: e.message.isEmpty ? 'Too many redirects' : e.message,
-      rawError: e,
-      stackTrace: st,
-    );
+    return RedirectFailure(message: e.message.isEmpty ? 'Too many redirects' : e.message, rawError: e, stackTrace: st);
   }
 
   /// Maps HTTP status codes and response data to network failures
@@ -93,41 +70,25 @@ class NetworkFailureMapper {
     }
 
     if (data is! Map<String, dynamic> && e.response?.statusCode == null) {
-      return DioFailure(
-        message: e.message ?? 'Unknown error',
-        rawError: e,
-        stackTrace: st,
-      );
+      return DioFailure(message: e.message ?? 'Unknown error', rawError: e, stackTrace: st);
     }
 
-    final bodyErrorCode = data is Map<String, dynamic>
-        ? _extractErrorCode(data)
-        : null;
+    final bodyErrorCode = data is Map<String, dynamic> ? _extractErrorCode(data) : null;
     final responseCode = e.response?.statusCode?.toString();
-    final errorCode = bodyErrorCode == null || bodyErrorCode == '400'
-        ? responseCode ?? bodyErrorCode ?? '400'
-        : bodyErrorCode;
+    final errorCode = bodyErrorCode == null || bodyErrorCode == '400' ? responseCode ?? bodyErrorCode ?? '400' : bodyErrorCode;
 
     switch (errorCode) {
       case '400':
         return BadResponseFailureMapper.fromBadResponseFailure(e, st);
       case '401':
-        if (_containsAny(data.toString().toLowerCase(), const <String>[
-          'token',
-          'expired',
-          'session',
-        ])) {
+        if (_containsAny(data.toString().toLowerCase(), const <String>['token', 'expired', 'session'])) {
           return SessionExpiredFailure(rawError: e, stackTrace: st);
         }
         return UnauthorizedFailure(rawError: e, stackTrace: st);
       case '402':
         return PaymentRequiredFailure(rawError: e, stackTrace: st);
       case '403':
-        if (_containsAny(data.toString().toLowerCase(), const <String>[
-          'role',
-          'permission',
-          'not allowed',
-        ])) {
+        if (_containsAny(data.toString().toLowerCase(), const <String>['role', 'permission', 'not allowed'])) {
           return InsufficientRoleFailure(rawError: e, stackTrace: st);
         }
         return ForbiddenFailure(rawError: e, stackTrace: st);
@@ -140,11 +101,7 @@ class NetworkFailureMapper {
       case '407':
         return ProxyAuthenticationRequiredFailure(rawError: e, stackTrace: st);
       case '408':
-        return ConnectionTimeoutFailure(
-          message: 'Request timeout',
-          rawError: e,
-          stackTrace: st,
-        );
+        return ConnectionTimeoutFailure(message: 'Request timeout', rawError: e, stackTrace: st);
       case '409':
         return ConflictFailure(rawError: e, stackTrace: st);
       case '410':
@@ -186,28 +143,13 @@ class NetworkFailureMapper {
       case '499':
         return CancelledRequestFailure(rawError: e, stackTrace: st);
       case '500':
-        return ServerFailure(
-          message: 'Internal server error',
-          code: '500',
-          rawError: e,
-          stackTrace: st,
-        );
+        return ServerFailure(message: 'Internal server error', code: '500', rawError: e, stackTrace: st);
       case '502':
-        return ServerFailure(
-          message: 'Bad gateway',
-          code: '502',
-          rawError: e,
-          stackTrace: st,
-        );
+        return ServerFailure(message: 'Bad gateway', code: '502', rawError: e, stackTrace: st);
       case '503':
         return ServiceUnavailableFailure(rawError: e, stackTrace: st);
       case '504':
-        return ServerFailure(
-          message: 'Gateway timeout',
-          code: '504',
-          rawError: e,
-          stackTrace: st,
-        );
+        return ServerFailure(message: 'Gateway timeout', code: '504', rawError: e, stackTrace: st);
       case '501':
         return HttpNotImplementedFailure(rawError: e, stackTrace: st);
       case '505':
@@ -223,18 +165,10 @@ class NetworkFailureMapper {
       case '510':
         return NotExtendedFailure(rawError: e, stackTrace: st);
       case '511':
-        return NetworkAuthenticationRequiredFailure(
-          rawError: e,
-          stackTrace: st,
-        );
+        return NetworkAuthenticationRequiredFailure(rawError: e, stackTrace: st);
 
       default:
-        return DioFailure(
-          message: e.message ?? 'Unexpected error',
-          code: errorCode,
-          rawError: e,
-          stackTrace: st,
-        );
+        return DioFailure(message: e.message ?? 'Unexpected error', code: errorCode, rawError: e, stackTrace: st);
     }
   }
 
@@ -258,10 +192,7 @@ class NetworkFailureMapper {
     //   "error": "not_found",
     //   "message": "Object not found"
     // }
-    if (data.containsKey('statusCode') &&
-        data.containsKey('error') &&
-        data.containsKey('message') &&
-        data['error'] is String) {
+    if (data.containsKey('statusCode') && data.containsKey('error') && data.containsKey('message') && data['error'] is String) {
       return data['statusCode']?.toString();
     }
 
@@ -276,34 +207,6 @@ class NetworkFailureMapper {
     }
 
     return null;
-  }
-
-  /// Maps SocketException to appropriate connectivity failure
-  static Failure _fromSocketException(SocketException e, [StackTrace? st]) {
-    final message = e.message.toLowerCase();
-    final osErrorCode = e.osError?.errorCode;
-
-    if (message.contains('failed host lookup') ||
-        message.contains('getaddrinfo')) {
-      return DnsResolutionFailure(rawError: e, stackTrace: st);
-    }
-
-    if (osErrorCode == 111 ||
-        osErrorCode == 61 ||
-        message.contains('connection refused')) {
-      return ConnectionRefusedFailure(rawError: e, stackTrace: st);
-    }
-
-    if (osErrorCode == 101 ||
-        osErrorCode == 51 ||
-        osErrorCode == 113 ||
-        osErrorCode == 65 ||
-        message.contains('network is unreachable') ||
-        message.contains('no route to host')) {
-      return NetworkUnavailableFailure(rawError: e, stackTrace: st);
-    }
-
-    return NoInternetConnectionFailure(rawError: e, stackTrace: st);
   }
 
   /// Helper to check if any needle is contained in source

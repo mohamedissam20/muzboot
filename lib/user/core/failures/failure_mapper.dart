@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shopping/user/core/failures/failure.dart';
+import 'package:shopping/user/core/failures/network_failures/socket/from_socket_exception.dart';
 import 'package:shopping/user/core/failures/sqfLite_failures/sqflite_exceptions.dart';
 import 'package:shopping/user/core/failures/sqfLite_failures/sqflite_failure_mapper.dart';
 import 'error_mapper.dart';
@@ -60,7 +61,7 @@ class FailureMapper {
     // SSE response streams can emit these dart:io exceptions directly,
     // without Dio wrapping them in a DioException.
     if (e is SocketException) {
-      return NetworkFailureMapper.fromSocketException(e, st);
+      return FromSocketException.fromSocketException(e, st);
     }
 
     if (e is CertificateException) {

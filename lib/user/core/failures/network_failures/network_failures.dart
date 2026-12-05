@@ -21,14 +21,6 @@ class ConnectivityFailure extends NetworkFailure {
   });
 }
 
-class NoInternetConnectionFailure extends ConnectivityFailure {
-  const NoInternetConnectionFailure({
-    super.message = 'No internet connection',
-    required super.rawError,
-    required super.stackTrace,
-  });
-}
-
 class WifiOnlyRestrictionFailure extends ConnectivityFailure {
   const WifiOnlyRestrictionFailure({
     super.message = 'This operation requires a Wi-Fi connection',
@@ -56,30 +48,6 @@ class ProxyFailure extends ConnectivityFailure {
 class SslHandshakeFailure extends ConnectivityFailure {
   const SslHandshakeFailure({
     super.message = 'SSL handshake failed',
-    required super.rawError,
-    required super.stackTrace,
-  });
-}
-
-class DnsResolutionFailure extends ConnectivityFailure {
-  const DnsResolutionFailure({
-    super.message = 'DNS resolution failed',
-    required super.rawError,
-    required super.stackTrace,
-  });
-}
-
-class ConnectionRefusedFailure extends ConnectivityFailure {
-  const ConnectionRefusedFailure({
-    super.message = 'Connection refused by server',
-    required super.rawError,
-    required super.stackTrace,
-  });
-}
-
-class NetworkUnavailableFailure extends ConnectivityFailure {
-  const NetworkUnavailableFailure({
-    super.message = 'Network is unavailable',
     required super.rawError,
     required super.stackTrace,
   });
