@@ -8,7 +8,6 @@ import 'package:shopping/user/features/authentication/register/presentation/cont
 import 'package:shopping/user/features/authentication/register/presentation/controller/register_states.dart';
 import 'package:shopping/user/features/authentication/register/presentation/screen/widgets/alternative_auth_buttons.dart';
 
-import '../phone_auth_screen.dart';
 import 'login_button.dart';
 import 'login_form.dart';
 
@@ -48,33 +47,6 @@ class SignInView extends StatelessWidget {
                     ),
             );
           },
-        ),
-        SizedBox(height: 20.h),
-        StartSlideFadeAnimationComponent(
-          key: ValueKey('signin-phone-option-${cubit.state.selectedIndex}'),
-          widgetIndexInAllAnimatedComponents: 6,
-          slideVertically: true,
-          startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
-              true,
-          performTheAnimation: cubit.shouldAnimateSignIn,
-          isLastComponent: (bool shouldKeepAnimating) =>
-              cubit.shouldAnimateSignIn = shouldKeepAnimating,
-          child: BlocSelector<RegisterCubit, RegisterStates, bool>(
-            selector: (RegisterStates state) => state.startLoading,
-            builder: (BuildContext context, bool startLoading) {
-              return AlternativeAuthButtons(
-                actionLabel: 'SIGN IN',
-                onPhonePressed: startLoading
-                    ? null
-                    : () {
-                        context.push<String>(
-                          Routes.phoneAuthScreen,
-                          extra: PhoneAuthMode.signIn,
-                        );
-                      },
-              );
-            },
-          ),
         ),
       ],
     );

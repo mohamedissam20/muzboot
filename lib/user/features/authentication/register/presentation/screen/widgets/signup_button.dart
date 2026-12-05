@@ -20,55 +20,29 @@ class SignupFieldAndButton extends StatelessWidget {
       builder: (BuildContext context, bool startLoading) {
         return StartSlideFadeAnimationComponent(
           key: ValueKey('signup-fields-${cubit.state.selectedIndex}'),
-          widgetIndexInAllAnimatedComponents: 4,
+          widgetIndexInAllAnimatedComponents: 1,
           slideVertically: false,
-          startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
-              true,
+          startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically: true,
           performTheAnimation: cubit.shouldAnimateSignUp,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              UniqueEmailFormField(
-                key: const ValueKey('signup-email'),
-                cubit: cubit
-                    .uniqueEmailFormFieldWithVerificationButtonCubit
-                    .uniqueEmailFormFieldCubit,
-                isEnabled: !startLoading,
-                isEmailMustBeExists: false,
-              ),
+              UniqueEmailFormField(key: const ValueKey('signup-email'), cubit: cubit.uniqueEmailFormFieldWithVerificationButtonCubit.uniqueEmailFormFieldCubit, isEnabled: !startLoading, isEmailMustBeExists: false),
               SizedBox(height: 10.h),
-              PasswordFormField(
-                cubit: cubit.signUpPasswordFormFieldCubit,
-                isEnabled: !startLoading,
-                isConfirmPassword: false,
-                hasLabel: true,
-              ),
+              PasswordFormField(cubit: cubit.signUpPasswordFormFieldCubit, isEnabled: !startLoading, isConfirmPassword: false, hasLabel: true),
               SizedBox(height: 10.h),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(
-                    Icons.verified_user_outlined,
-                    size: 16.r,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                  Icon(Icons.verified_user_outlined, size: 16.r, color: Theme.of(context).colorScheme.onSurfaceVariant),
                   SizedBox(width: 7.w),
                   Expanded(
-                    child: Text(
-                      'We’ll send a verification code to this email in the next step.',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                    ),
+                    child: Text('We’ll send a verification code to this email in the next step.', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
                   ),
                 ],
               ),
               SizedBox(height: 14.h),
-              const SharedButton(
-                text: 'Create account',
-                icon: Icons.person_add_alt_1_rounded,
-                func: null,
-              ),
+              const SharedButton(text: 'Create account', icon: Icons.person_add_alt_1_rounded, func: null),
             ],
           ),
         );
