@@ -7,12 +7,12 @@ Call `registerRegisterFeatureDependencies(serviceLocator: getIt)` after the app 
 - `DioHelper`
 - `GetUserDataRepositoryAbstraction` from Core
 - `SessionManagementRepositoryAbstraction` from `authentication/session_management`
-- `EmailFormFieldCubit`, `UniqueEmailFormFieldWithVerificationButtonCubit`, and two `PasswordFormFieldCubit` instances
+- `EmailFormFieldCubit`, `UniqueEmailFormFieldWithVerificationButtonCubit`, and three `PasswordFormFieldCubit` instances for sign-in, sign-up, and confirm-password fields
 - `UniquePhoneFormFieldCubit` from Core for the phone entry route
 
-Register those form Cubits as factories. Each `RegisterCubit` receives and closes its own instances, so a shared singleton must not be passed to it. Login and sign-up use separate password Cubits because both views stay mounted in the authentication screen.
+Register those form Cubits as factories. Each `RegisterCubit` receives and closes its own instances, so a shared singleton must not be passed to it. Login, sign-up, and confirm-password fields use separate password Cubits because both views stay mounted in the authentication screen; the confirmation field compares against the sign-up password controller.
 
-The registration screen uses email and password for the primary Sign in and Create account forms. Sign in also offers a separate phone entry page; sign-up offers Phone, Apple, and Google alternatives, plus Continue as a guest. The phone entry page validates and closes with a complete international phone number as its route result. Sending or verifying an OTP and completing phone authentication are not connected by this presentation-only setup.
+The registration screen uses email and password for Sign in, and email, password, and confirm password for Create account. Sign in also offers a separate phone entry page; sign-up offers Phone, Apple, and Google alternatives, plus Continue as a guest. The phone entry page validates and closes with a complete international phone number as its route result. Sending or verifying an OTP and completing phone authentication are not connected by this presentation-only setup.
 
 Register `authentication/session_management` before this feature so `SessionManagementRepositoryAbstraction` is available. The email verification, create-account, routing, and shared form fields remain separate integration dependencies. Their APIs and OTP endpoints are not owned by this feature.
 

@@ -74,6 +74,8 @@ class RegisterTestFixture {
       ),
       uniqueEmailFormFieldCubit: EmailFormFieldCubit(),
       passwordFormFieldCubit: PasswordFormFieldCubit(),
+      signUpPasswordFormFieldCubit: PasswordFormFieldCubit(),
+      confirmSignUpPasswordFormFieldCubit: PasswordFormFieldCubit(),
       uniqueEmailFormFieldWithVerificationButtonCubit: emailVerificationCubit,
     );
   }

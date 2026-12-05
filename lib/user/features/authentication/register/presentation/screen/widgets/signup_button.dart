@@ -29,7 +29,23 @@ class SignupFieldAndButton extends StatelessWidget {
             children: [
               UniqueEmailFormField(key: const ValueKey('signup-email'), cubit: cubit.uniqueEmailFormFieldWithVerificationButtonCubit.uniqueEmailFormFieldCubit, isEnabled: !startLoading, isEmailMustBeExists: false),
               SizedBox(height: 10.h),
-              PasswordFormField(cubit: cubit.signUpPasswordFormFieldCubit, isEnabled: !startLoading, isConfirmPassword: false, hasLabel: true),
+              PasswordFormField(
+                cubit: cubit.signUpPasswordFormFieldCubit,
+                isEnabled: !startLoading,
+                isConfirmPassword: false,
+                hasLabel: true,
+              ),
+              SizedBox(height: 10.h),
+              PasswordFormField(
+                key: const ValueKey('signup-confirm-password'),
+                cubit: cubit.confirmSignUpPasswordFormFieldCubit,
+                isEnabled: !startLoading,
+                isConfirmPassword: true,
+                hasLabel: true,
+                matchWithController:
+                    cubit.signUpPasswordFormFieldCubit.controller,
+                mismatchErrorText: 'Passwords do not match.',
+              ),
               SizedBox(height: 10.h),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -37,7 +53,12 @@ class SignupFieldAndButton extends StatelessWidget {
                   Icon(Icons.verified_user_outlined, size: 16.r, color: Theme.of(context).colorScheme.onSurfaceVariant),
                   SizedBox(width: 7.w),
                   Expanded(
-                    child: Text('We’ll send a verification code to this email in the next step.', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                    child: Text(
+                      'We’ll send a verification code to this email next. Once you verify it, your account will be ready and you can sign in with the email and password you entered here.',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
                   ),
                 ],
               ),

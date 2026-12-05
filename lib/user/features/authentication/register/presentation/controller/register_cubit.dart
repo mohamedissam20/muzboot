@@ -12,6 +12,7 @@ class RegisterCubit extends Cubit<RegisterStates> {
   final EmailFormFieldCubit uniqueEmailFormFieldCubit;
   final PasswordFormFieldCubit passwordFormFieldCubit;
   final PasswordFormFieldCubit signUpPasswordFormFieldCubit;
+  final PasswordFormFieldCubit confirmSignUpPasswordFormFieldCubit;
   final UniqueEmailFormFieldWithVerificationButtonCubit
   uniqueEmailFormFieldWithVerificationButtonCubit;
 
@@ -27,6 +28,7 @@ class RegisterCubit extends Cubit<RegisterStates> {
     required this.uniqueEmailFormFieldCubit,
     required this.passwordFormFieldCubit,
     required this.signUpPasswordFormFieldCubit,
+    required this.confirmSignUpPasswordFormFieldCubit,
     required this.uniqueEmailFormFieldWithVerificationButtonCubit,
   }) : super(RegisterStates.initial()) {
     loginHandler = LoginHandler(this, loginUseCase: loginUseCase);
@@ -44,6 +46,7 @@ class RegisterCubit extends Cubit<RegisterStates> {
     final Future<void> closeFuture = super.close();
     await passwordFormFieldCubit.close();
     await signUpPasswordFormFieldCubit.close();
+    await confirmSignUpPasswordFormFieldCubit.close();
     await uniqueEmailFormFieldWithVerificationButtonCubit.close();
     await closeFuture;
   }
