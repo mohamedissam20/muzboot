@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shopping/user/core/failures/cache_failures/cache_exceptions.dart';
 
+import '../../failures/cache_failures/cache_failures.dart';
 import '../../failures/failure.dart';
 import '../../failures/failure_mapper.dart';
 import '../../failures/platform_failures/platform_failures.dart';
@@ -17,18 +18,23 @@ class CacheHelper {
   final String isLoggedIn = 'isLoggedIn';
   final String wasRememberMe = 'wasRememberMe';
 
-  bool get hasLoggedInSession {
-    final Either<Failure, dynamic> result = getData(key: isLoggedIn);
-    if (result.isLeft()) return false;
-    final dynamic isLoggedInValue = result.getOrElse(() => false);
-    return isLoggedInValue == true;
-  }
+  Either<Failure, bool> getBooleanPreference({required String key}) {
+    Either<Failure, dynamic> result = getData(key: key);
+    if (result.isLeft()) {
+      final Failure failure = result.swap().getOrElse(() => throw StateError('Expected a preference read failure'));
+      if (failure is CacheKeyNotFoundFailure) {
+        return const Right(false);
+      }
+      return Left(failure);
+    }
 
-  bool get wasRememberMeEnabled {
-    final Either<Failure, dynamic> result = getData(key: wasRememberMe);
-    if (result.isLeft()) return false;
-    final dynamic wasRememberMeValue = result.getOrElse(() => false);
-    return wasRememberMeValue == true;
+    final dynamic value = result.getOrElse(() => false);
+    if (value is! bool) {
+      final FormatException error = FormatException('Cached value for $key is not a boolean');
+      return Left(CacheCorruptedFailure(message: 'A saved cache preference has an invalid value', rawError: error, stackTrace: StackTrace.current));
+    }
+
+    return Right(value);
   }
 
   Either<Failure, dynamic> getData({required String key}) {
