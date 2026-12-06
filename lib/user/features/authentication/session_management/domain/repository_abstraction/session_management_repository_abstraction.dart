@@ -2,7 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/features/authentication/session_management/domain/entities/invalid_session_cleanup_result_entity.dart';
 import 'package:shopping/user/features/authentication/session_management/domain/entities/remove_saved_account_result_entity.dart';
-import 'package:shopping/user/features/authentication/session_management/domain/entities/session_logout_result_entity.dart';
+import 'package:shopping/user/features/authentication/domain/entities/session_logout_result_entity.dart';
 import 'package:shopping/user/features/authentication/session_management/domain/entities/session_status_entity.dart';
 
 abstract class SessionManagementRepositoryAbstraction {

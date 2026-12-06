@@ -45,10 +45,7 @@ class CacheHelper {
     }
   }
 
-  Future<Either<Failure, Unit>> saveData({
-    required String key,
-    required dynamic value,
-  }) async {
+  Future<Either<Failure, Unit>> saveData({required String key, required dynamic value}) async {
     if (value is String) {
       try {
         final bool result = await sharedPreferences.setString(key, value);
@@ -115,13 +112,7 @@ class CacheHelper {
       }
       return Left(UnknownFailure());
     } on PlatformException catch (e, st) {
-      return Left(
-        PlatformFailure(
-          message: e.message ?? 'Platform error',
-          rawError: e,
-          stackTrace: st,
-        ),
-      );
+      return Left(PlatformFailure(message: e.message ?? 'Platform error', rawError: e, stackTrace: st));
     } catch (e, st) {
       return Left(FailureMapper.fromObject(e, st));
     }

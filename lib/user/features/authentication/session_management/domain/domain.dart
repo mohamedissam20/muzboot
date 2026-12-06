@@ -1,6 +1,6 @@
 export 'entities/invalid_session_cleanup_result_entity.dart';
 export 'entities/remove_saved_account_result_entity.dart';
-export 'entities/session_logout_result_entity.dart';
+export '../../domain/entities/session_logout_result_entity.dart';
 export 'entities/session_status_entity.dart';
 export 'repository_abstraction/session_management_repository_abstraction.dart';
 export 'use_cases/logout_session_use_case.dart';
