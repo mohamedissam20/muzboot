@@ -22,7 +22,7 @@ class BrandsRemoteDataSourceImplementation
     final Either<Failure, Response> result = await dioHelper.get(
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/$partitionId/${ServerEndPoints.brandsCollection}",
-      accessToken: UserAccessToken(),
+      jwt: JwtType.stored,
       cancelToken: cancelToken,
     );
 

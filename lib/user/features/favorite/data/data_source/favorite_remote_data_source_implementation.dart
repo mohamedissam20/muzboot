@@ -20,7 +20,7 @@ class FavoriteRemoteDataSourceImplementation
     return await dioHelper.delete(
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId/${ServerEndPoints.likesCollection}/$productId",
-      accessToken: UserAccessToken(),
+      jwt: JwtType.stored,
       cancelToken: cancelToken,
     );
   }

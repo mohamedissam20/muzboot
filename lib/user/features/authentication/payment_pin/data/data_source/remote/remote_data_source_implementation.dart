@@ -22,7 +22,7 @@ class RemoteDataSourceImplementation implements RemoteDataSourceAbstraction {
       url:
           'https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId',
       data: data,
-      accessToken: UserAccessToken(),
+      jwt: JwtType.stored,
       queryParameters: <String, dynamic>{
         'updateMask.fieldPaths': UserModel.pinEndPoint,
       },

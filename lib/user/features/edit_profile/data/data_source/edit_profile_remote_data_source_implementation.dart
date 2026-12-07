@@ -23,7 +23,7 @@ class EditProfileRemoteDataSourceImplementation
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId",
       queryParameters: {"updateMask.fieldPaths": fieldPaths},
       data: data,
-      accessToken: UserAccessToken(),
+      jwt: JwtType.stored,
       cancelToken: cancelToken,
     );
   }

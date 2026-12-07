@@ -33,6 +33,12 @@ migrate_working_dir/
 /build/
 /coverage/
 
+# Local compile-time configuration values (only public client keys belong here).
+.env
+.env.*
+!.env.example
+!.env.example.json
+
 # Symbolication related
 app.*.symbols
 

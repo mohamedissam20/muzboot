@@ -10,7 +10,7 @@ abstract class ServerEndPoints {
   static const String cartCollection = 'cart_items';
   static const String conversationsCollection = 'conversations';
   static const String projectId = 'furniture-1a005';
-  static const String supabaseUrl = "https://lqvuynmnfdlmgieuzrls.supabase.co";
+  static const String supabaseUrl = "https://glninifcfzyhivgmeclj.supabase.co";
   static const String supabaseBucketName = "furniture-1a005.appspot.com";
   static const String productImageEndPoint = "product_image_end_point";
   static const String userImageEndPoint = "users_images";

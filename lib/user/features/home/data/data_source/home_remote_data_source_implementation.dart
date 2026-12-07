@@ -25,7 +25,7 @@ class HomeRemoteDataSourceImplementation
     return await dioHelper.get(
       url:
           'https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.bannersCollection}',
-      accessToken: UserAccessToken(),
+      jwt: JwtType.stored,
       cancelToken: cancelToken,
     );
   }
@@ -37,7 +37,7 @@ class HomeRemoteDataSourceImplementation
     return await dioHelper.get(
       url:
           'https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}',
-      accessToken: UserAccessToken(),
+      jwt: JwtType.stored,
       cancelToken: cancelToken,
     );
   }
@@ -49,7 +49,7 @@ class HomeRemoteDataSourceImplementation
     return await dioHelper.get(
       url:
           'https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.topRatedCollection}',
-      accessToken: UserAccessToken(),
+      jwt: JwtType.stored,
       cancelToken: cancelToken,
     );
   }

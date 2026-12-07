@@ -11,12 +11,8 @@ import 'get_user_data_remote_data_source_abstraction.dart';
 class GetUserDataRemoteDataSourceImplementation
     extends GetUserDataRemoteDataSourceAbstraction {
   final DioHelper dioHelper;
-  final String supabasePublishableKey;
 
-  GetUserDataRemoteDataSourceImplementation({
-    required this.dioHelper,
-    this.supabasePublishableKey = SecureApiKeys.supabasePublishableKey,
-  });
+  GetUserDataRemoteDataSourceImplementation({required this.dioHelper});
 
   @override
   Future<Either<Failure, Response>> getLikes({
@@ -27,7 +23,8 @@ class GetUserDataRemoteDataSourceImplementation
     return dioHelper.get(
       url:
           'https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId/${ServerEndPoints.likesCollection}',
-      accessToken: SpecialAccessToken(accessToken),
+      jwt: JwtType.special,
+      token: accessToken,
       cancelToken: cancelToken,
     );
   }
@@ -41,7 +38,8 @@ class GetUserDataRemoteDataSourceImplementation
     return dioHelper.get(
       url:
           'https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId',
-      accessToken: SpecialAccessToken(accessToken),
+      jwt: JwtType.special,
+      token: accessToken,
       cancelToken: cancelToken,
     );
   }
@@ -54,7 +52,7 @@ class GetUserDataRemoteDataSourceImplementation
     return dioHelper.post(
       url: 'https://identitytoolkit.googleapis.com/v1/accounts:delete',
       data: {'idToken': accessToken},
-      accessToken: NoAccessToken(),
+      jwt: JwtType.non,
       queryParameters: {'key': SecureApiKeys.wepApiKey},
       cancelToken: cancelToken,
     );
@@ -66,9 +64,6 @@ class GetUserDataRemoteDataSourceImplementation
     required String accessToken,
     required CancelToken cancelToken,
   }) async {
-    if (supabasePublishableKey.isEmpty) {
-      return Left(missingSupabasePublicKeyFailure());
-    }
     if (accessToken.trim().isEmpty) {
       return Left(missingStorageAccessTokenFailure());
     }
@@ -76,8 +71,9 @@ class GetUserDataRemoteDataSourceImplementation
     return await dioHelper.delete(
       url:
           '${ServerEndPoints.supabaseUrl}/storage/v1/object/${ServerEndPoints.supabaseBucketName}/${encodeStorageObjectPath(fullPath)}',
-      accessToken: SpecialAccessToken(accessToken),
-      options: Options(headers: {'apikey': supabasePublishableKey}),
+      jwt: JwtType.special,
+      token: accessToken,
+      apiKey: ApiKeyType.stored,
       cancelToken: cancelToken,
     );
   }
@@ -90,9 +86,6 @@ class GetUserDataRemoteDataSourceImplementation
     required String accessToken,
     required CancelToken cancelToken,
   }) async {
-    if (supabasePublishableKey.isEmpty) {
-      return Left(missingSupabasePublicKeyFailure());
-    }
     if (accessToken.trim().isEmpty) {
       return Left(missingStorageAccessTokenFailure());
     }
@@ -101,17 +94,12 @@ class GetUserDataRemoteDataSourceImplementation
       url:
           '${ServerEndPoints.supabaseUrl}/storage/v1/object/list/${ServerEndPoints.supabaseBucketName}',
       data: {'prefix': folderPath, 'limit': limit, 'offset': offset},
-      accessToken: SpecialAccessToken(accessToken),
-      options: Options(headers: {'apikey': supabasePublishableKey}),
+      jwt: JwtType.special,
+      token: accessToken,
+      apiKey: ApiKeyType.stored,
       cancelToken: cancelToken,
     );
   }
-
-  UnknownFailure missingSupabasePublicKeyFailure() => UnknownFailure(
-    message: 'Supabase public key is not configured',
-    rawError: StateError('SUPABASE_PUBLISHABLE_KEY is missing'),
-    stackTrace: StackTrace.current,
-  );
 
   UnknownFailure missingStorageAccessTokenFailure() => UnknownFailure(
     message: 'Authenticated storage access is not available',

@@ -1,28 +1,18 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/failures/failure_mapper.dart';
-import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/failures/failure.dart';
+import 'package:shopping/user/core/failures/failure_mapper.dart';
 
-/// A robust wrapper around [Dio] that centralizes error handling,
-/// token injection, and response mapping across the entire application.
+enum JwtType { non, stored, special }
 
-// Failure
-
-abstract class AccessTokenType {}
-
-class UserAccessToken extends AccessTokenType {}
-
-class SpecialAccessToken extends AccessTokenType {
-  final String token;
-
-  SpecialAccessToken(this.token);
-}
-
-class NoAccessToken extends AccessTokenType {}
+/// API-key authentication is opt-in; omit the `apiKey` argument when unneeded.
+enum ApiKeyType { stored, special }
 
 class DioHelper {
-  static const String userAccessTokenExtraKey = '__user_access_token__';
+  static const String jwtExtraKey = 'jwt';
+  static const String tokenExtraKey = 'token';
+  static const String apiKeyExtraKey = 'apiKey';
+  static const String apiKeyMapExtraKey = 'apiKeyMap';
   static const String refreshSessionRequestExtraKey = '__is_refresh_call__';
 
   final Dio dio;
@@ -30,24 +20,18 @@ class DioHelper {
   const DioHelper({required this.dio});
 
   /// Opens a server-sent event request without buffering its response body.
-  Future<Either<Failure, Response<ResponseBody>>> stream({
-    required String url,
-    Map<String, dynamic>? queryParameters,
-    required AccessTokenType accessToken,
-    Options? options,
-    CancelToken? cancelToken,
-  }) async {
+  Future<Either<Failure, Response<ResponseBody>>> stream({required String url, Map<String, dynamic>? queryParameters, required JwtType jwt, ApiKeyType? apiKey, String? token, Map<String, String>? apiKeyMap, Options? options, CancelToken? cancelToken}) async {
     try {
-      final response = await dio.get<ResponseBody>(
+      final Response<ResponseBody> response = await dio.get<ResponseBody>(
         url,
         queryParameters: queryParameters,
         cancelToken: cancelToken,
-        options: _mergeOptions(
-          (options ?? Options()).copyWith(
-            responseType: ResponseType.stream,
-            receiveTimeout: Duration.zero,
-          ),
-          accessToken,
+        options: mergeOptions(
+          (options ?? Options()).copyWith(responseType: ResponseType.stream, receiveTimeout: Duration.zero),
+          jwt: jwt,
+          apiKey: apiKey,
+          token: token,
+          apiKeyMap: apiKeyMap,
         ),
       );
       return Right(response);
@@ -56,166 +40,114 @@ class DioHelper {
     }
   }
 
-  Options? _mergeOptions(Options? options, AccessTokenType accessToken) {
-    final String? bearerToken = accessToken is UserAccessToken
-        ? AppConstants.accessToken
-        : accessToken is SpecialAccessToken
-        ? accessToken.token
-        : null;
+  Options mergeOptions(Options? options, {required JwtType jwt, ApiKeyType? apiKey, String? token, Map<String, String>? apiKeyMap}) {
+    final Map<String, dynamic> extra = Map<String, dynamic>.from(options?.extra ?? {});
 
-    final Map<String, dynamic> newHeaders = Map<String, dynamic>.from(
-      options?.headers ?? {},
-    );
-    final Map<String, dynamic> newExtra = Map<String, dynamic>.from(
-      options?.extra ?? {},
-    );
-
-    if (bearerToken != null) {
-      newHeaders["Authorization"] = 'Bearer $bearerToken';
-    }
-    if (accessToken is UserAccessToken) {
-      newExtra[userAccessTokenExtraKey] = true;
+    extra[jwtExtraKey] = jwt;
+    if (apiKey == null) {
+      extra.remove(apiKeyExtraKey);
+      extra.remove(apiKeyMapExtraKey);
     } else {
-      newExtra.remove(userAccessTokenExtraKey);
+      extra[apiKeyExtraKey] = apiKey;
     }
 
-    return (options ?? Options()).copyWith(
-      headers: newHeaders,
-      extra: newExtra,
-    );
+    if (jwt == JwtType.special && token != null) {
+      extra[tokenExtraKey] = token;
+    } else {
+      extra.remove(tokenExtraKey);
+    }
+
+    if (apiKey == ApiKeyType.special && apiKeyMap != null) {
+      extra[apiKeyMapExtraKey] = apiKeyMap;
+    } else {
+      extra.remove(apiKeyMapExtraKey);
+    }
+
+    return (options ?? Options()).copyWith(extra: extra);
   }
 
   /// Result-based GET request for migrated features.
-  Future<Either<Failure, Response<T>>> get<T>({
-    required String url,
-    Map<String, dynamic>? queryParameters,
-    required AccessTokenType accessToken,
-    Options? options,
-    CancelToken? cancelToken,
-  }) {
-    return _request<T>(
+  Future<Either<Failure, Response<T>>> get<T>({required String url, Map<String, dynamic>? queryParameters, required JwtType jwt, ApiKeyType? apiKey, String? token, Map<String, String>? apiKeyMap, Options? options, CancelToken? cancelToken}) {
+    return request<T>(
       () => dio.get<T>(
         url,
         queryParameters: queryParameters,
-        options: _mergeOptions(options, accessToken),
+        options: mergeOptions(options, jwt: jwt, apiKey: apiKey, token: token, apiKeyMap: apiKeyMap),
         cancelToken: cancelToken,
       ),
     );
   }
 
   /// Result-based POST request for migrated features.
-  Future<Either<Failure, Response<T>>> post<T>({
-    required String url,
-    dynamic data,
-    Map<String, dynamic>? queryParameters,
-    required AccessTokenType accessToken,
-    Options? options,
-    CancelToken? cancelToken,
-  }) {
-    return _request<T>(
+  Future<Either<Failure, Response<T>>> post<T>({required String url, dynamic data, Map<String, dynamic>? queryParameters, required JwtType jwt, ApiKeyType? apiKey, String? token, Map<String, String>? apiKeyMap, Options? options, CancelToken? cancelToken}) {
+    return request<T>(
       () => dio.post<T>(
         url,
         data: data,
         queryParameters: queryParameters,
-        options: _mergeOptions(options, accessToken),
+        options: mergeOptions(options, jwt: jwt, apiKey: apiKey, token: token, apiKeyMap: apiKeyMap),
         cancelToken: cancelToken,
       ),
     );
   }
 
   /// Result-based PUT request for migrated features.
-  Future<Either<Failure, Response<T>>> put<T>({
-    required String url,
-    dynamic data,
-    Map<String, dynamic>? queryParameters,
-    required AccessTokenType accessToken,
-    Options? options,
-    CancelToken? cancelToken,
-  }) {
-    return _request<T>(
+  Future<Either<Failure, Response<T>>> put<T>({required String url, dynamic data, Map<String, dynamic>? queryParameters, required JwtType jwt, ApiKeyType? apiKey, String? token, Map<String, String>? apiKeyMap, Options? options, CancelToken? cancelToken}) {
+    return request<T>(
       () => dio.put<T>(
         url,
         data: data,
         queryParameters: queryParameters,
-        options: _mergeOptions(options, accessToken),
+        options: mergeOptions(options, jwt: jwt, apiKey: apiKey, token: token, apiKeyMap: apiKeyMap),
         cancelToken: cancelToken,
       ),
     );
   }
 
   /// Result-based PATCH request for migrated features.
-  Future<Either<Failure, Response<T>>> patch<T>({
-    required String url,
-    dynamic data,
-    Map<String, dynamic>? queryParameters,
-    required AccessTokenType accessToken,
-    Options? options,
-    CancelToken? cancelToken,
-  }) {
-    return _request<T>(
+  Future<Either<Failure, Response<T>>> patch<T>({required String url, dynamic data, Map<String, dynamic>? queryParameters, required JwtType jwt, ApiKeyType? apiKey, String? token, Map<String, String>? apiKeyMap, Options? options, CancelToken? cancelToken}) {
+    return request<T>(
       () => dio.patch<T>(
         url,
         data: data,
         queryParameters: queryParameters,
-        options: _mergeOptions(options, accessToken),
+        options: mergeOptions(options, jwt: jwt, apiKey: apiKey, token: token, apiKeyMap: apiKeyMap),
         cancelToken: cancelToken,
       ),
     );
   }
 
   /// Result-based DELETE request for migrated features.
-  Future<Either<Failure, Response<T>>> delete<T>({
-    required String url,
-    required AccessTokenType accessToken,
-    Options? options,
-    CancelToken? cancelToken,
-  }) {
-    return _request<T>(
+  Future<Either<Failure, Response<T>>> delete<T>({required String url, required JwtType jwt, ApiKeyType? apiKey, String? token, Map<String, String>? apiKeyMap, Options? options, CancelToken? cancelToken}) {
+    return request<T>(
       () => dio.delete<T>(
         url,
-        options: _mergeOptions(options, accessToken),
+        options: mergeOptions(options, jwt: jwt, apiKey: apiKey, token: token, apiKeyMap: apiKeyMap),
         cancelToken: cancelToken,
       ),
     );
   }
 
-  /// Fires multiple requests **in parallel** and returns either
-  /// the first [Failure] encountered or a list of all [Response]s
-  /// in the same order as [requests].
-  ///
-  /// Example:
-  /// ```dart
-  /// final result = await dioHelper.parallel([
-  ///   dioHelper.get(url: '...', accessToken: UserAccessToken()),
-  ///   dioHelper.post(url: '...', accessToken: UserAccessToken()),
-  /// ]);
-  /// ```
-  Future<Either<Failure, List<Response<T>>>> parallel<T>(
-    List<Future<Either<Failure, Response<T>>>> requests,
-  ) async {
-    final List<Either<Failure, Response<T>>> results = await Future.wait(
-      requests,
-    );
+  /// Fires multiple requests in parallel and returns the first failure or all
+  /// responses in the same order as [requests].
+  Future<Either<Failure, List<Response<T>>>> parallel<T>(List<Future<Either<Failure, Response<T>>>> requests) async {
+    final List<Either<Failure, Response<T>>> results = await Future.wait(requests);
 
-    for (final result in results) {
+    for (final Either<Failure, Response<T>> result in results) {
       if (result.isLeft()) {
         return Left(result.swap().getOrElse(() => throw Exception()));
       }
     }
 
-    return Right(
-      results.map((r) => r.getOrElse(() => throw Exception())).toList(),
-    );
+    return Right(results.map((result) => result.getOrElse(() => throw Exception())).toList());
   }
 
-  Future<Either<Failure, Response<T>>> _request<T>(
-    Future<Response<T>> Function() requestCallable,
-  ) async {
+  Future<Either<Failure, Response<T>>> request<T>(Future<Response<T>> Function() requestCallable) async {
     try {
-      final response = await requestCallable();
+      final Response<T> response = await requestCallable();
       return Right(response);
-    } catch (e, st) {
-      return Left(FailureMapper.fromObject(e, st));
+    } catch (error, stackTrace) {
+      return Left(FailureMapper.fromObject(error, stackTrace));
     }
   }
 }

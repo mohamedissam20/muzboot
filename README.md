@@ -17,21 +17,21 @@ samples, guidance on mobile development, and a full API reference.
 
 ## Supabase client configuration
 
-Build the user app with the project's public anon key:
+Create the ignored local config file from the example, then set `API_KEY` to
+the project's public anon/publishable key:
 
 ```powershell
+Copy-Item .env.example.json .env.json
+# Edit .env.json and replace the empty API_KEY value.
 flutter run --flavor user -t lib/user/main_user.dart `
-  --dart-define=SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
+  --dart-define-from-file=.env.json
 ```
 
-Use only the public anon/publishable key in the client. Supabase `service_role`
-keys bypass Row Level Security and must stay on a trusted backend. Since this
-app authenticates users with Firebase, configure Firebase as a Supabase third
-party auth provider and add the `authenticated` role claim to Firebase ID
-tokens. Storage uploads, listing, and deletion require narrowly scoped
-user-folder policies; do not grant broad anonymous delete access to make the
-client calls succeed. Without this project setup, the authenticated Storage
-requests intentionally fail closed.
+The token manager sends this value as the `apikey` header for requests marked
+with `ApiKeyType.stored`. The ignored file only keeps local configuration out
+of Git; compile-time values are included in the app binary. Use only a public
+or restricted client key. Supabase `service_role` keys bypass Row Level
+Security and must stay on a trusted backend.
 
 ## Account session behavior
 

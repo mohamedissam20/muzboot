@@ -23,7 +23,7 @@ class AddToCartRemoteDataSourceImplementation
     return await dioHelper.post(
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId/${ServerEndPoints.cartCollection}",
-      accessToken: UserAccessToken(),
+      jwt: JwtType.stored,
       queryParameters: {"documentId": cartProductId},
       data: data,
       cancelToken: cancelToken,
@@ -38,7 +38,7 @@ class AddToCartRemoteDataSourceImplementation
     return dioHelper.get(
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.partitionsCollection}/${productAddressHeaders.productPartition}/${ServerEndPoints.brandsCollection}/${productAddressHeaders.productBrand}/${ServerEndPoints.categoriesCollection}/${productAddressHeaders.productCategory}/${ServerEndPoints.productsCollection}/${productAddressHeaders.productId}",
-      accessToken: UserAccessToken(),
+      jwt: JwtType.stored,
       cancelToken: cancelToken,
     );
   }
@@ -54,8 +54,10 @@ class AddToCartRemoteDataSourceImplementation
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId/${ServerEndPoints.cartCollection}/$cartId",
       data: data,
-      accessToken: UserAccessToken(),
-      queryParameters: {"updateMask.fieldPaths": CartProductModel.productQuantityEndPoint},
+      jwt: JwtType.stored,
+      queryParameters: {
+        "updateMask.fieldPaths": CartProductModel.productQuantityEndPoint,
+      },
       cancelToken: cancelToken,
     );
   }
@@ -71,7 +73,7 @@ class AddToCartRemoteDataSourceImplementation
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId:runQuery",
       cancelToken: cancelToken,
-      accessToken: UserAccessToken(),
+      jwt: JwtType.stored,
       data: {
         "structuredQuery": {
           "from": [

@@ -17,10 +17,9 @@ class RemoteDataSourceImplementation implements RemoteDataSourceAbstraction {
     required CancelToken cancelToken,
   }) {
     return dioHelper.post(
-      url:
-          'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword',
+      url: 'https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword',
       data: data,
-      accessToken: NoAccessToken(),
+      jwt: JwtType.non,
       queryParameters: {'key': SecureApiKeys.wepApiKey},
       cancelToken: cancelToken,
     );

@@ -21,7 +21,7 @@ class RemoteDataSourceImplementation implements RemoteDataSourceAbstraction {
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents:runQuery",
       data: data,
-      accessToken: NoAccessToken(),
+      jwt: JwtType.non,
       cancelToken: cancelToken,
     );
   }
@@ -36,7 +36,7 @@ class RemoteDataSourceImplementation implements RemoteDataSourceAbstraction {
     return await dioHelper.post(
       url: "https://mywhinlite.p.rapidapi.com/sendmsg",
       data: data,
-      accessToken: NoAccessToken(),
+      jwt: JwtType.non,
       options: Options(
         headers: {
           'x-rapidapi-key':

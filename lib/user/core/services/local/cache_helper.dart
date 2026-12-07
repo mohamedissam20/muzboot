@@ -21,7 +21,9 @@ class CacheHelper {
   Either<Failure, bool> getBooleanPreference({required String key}) {
     Either<Failure, dynamic> result = getData(key: key);
     if (result.isLeft()) {
-      final Failure failure = result.swap().getOrElse(() => throw StateError('Expected a preference read failure'));
+      final Failure failure = result.swap().getOrElse(
+        () => throw StateError('Expected a preference read failure'),
+      );
       if (failure is CacheKeyNotFoundFailure) {
         return const Right(false);
       }
@@ -30,8 +32,16 @@ class CacheHelper {
 
     final dynamic value = result.getOrElse(() => false);
     if (value is! bool) {
-      final FormatException error = FormatException('Cached value for $key is not a boolean');
-      return Left(CacheCorruptedFailure(message: 'A saved cache preference has an invalid value', rawError: error, stackTrace: StackTrace.current));
+      final FormatException error = FormatException(
+        'Cached value for $key is not a boolean',
+      );
+      return Left(
+        CacheCorruptedFailure(
+          message: 'A saved cache preference has an invalid value',
+          rawError: error,
+          stackTrace: StackTrace.current,
+        ),
+      );
     }
 
     return Right(value);
@@ -51,7 +61,10 @@ class CacheHelper {
     }
   }
 
-  Future<Either<Failure, Unit>> saveData({required String key, required dynamic value}) async {
+  Future<Either<Failure, Unit>> saveData({
+    required String key,
+    required dynamic value,
+  }) async {
     if (value is String) {
       try {
         final bool result = await sharedPreferences.setString(key, value);
@@ -118,7 +131,13 @@ class CacheHelper {
       }
       return Left(UnknownFailure());
     } on PlatformException catch (e, st) {
-      return Left(PlatformFailure(message: e.message ?? 'Platform error', rawError: e, stackTrace: st));
+      return Left(
+        PlatformFailure(
+          message: e.message ?? 'Platform error',
+          rawError: e,
+          stackTrace: st,
+        ),
+      );
     } catch (e, st) {
       return Left(FailureMapper.fromObject(e, st));
     }

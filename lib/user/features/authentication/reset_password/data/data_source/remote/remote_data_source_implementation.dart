@@ -20,7 +20,7 @@ class RemoteDataSourceImplementation extends RemoteDataSourceAbstraction {
       url: 'https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode',
       data: data,
       queryParameters: {'key': SecureApiKeys.wepApiKey},
-      accessToken: NoAccessToken(),
+      jwt: JwtType.non,
       cancelToken: cancelToken,
     );
   }

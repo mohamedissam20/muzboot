@@ -28,7 +28,6 @@ class AuthenticationUserModel extends AuthenticationUserEntity {
   final Map<String, dynamic> appMetadata;
   final Map<String, dynamic> userMetadata;
   final List<Map<String, dynamic>> identities;
-  final bool? isAnonymous;
 
   const AuthenticationUserModel({
     required super.id,
@@ -36,6 +35,7 @@ class AuthenticationUserModel extends AuthenticationUserEntity {
     super.emailConfirmedAt,
     super.phone,
     super.phoneConfirmedAt,
+    super.isAnonymous = false,
     this.aud,
     this.role,
     this.confirmedAt,
@@ -46,7 +46,6 @@ class AuthenticationUserModel extends AuthenticationUserEntity {
     this.appMetadata = const <String, dynamic>{},
     this.userMetadata = const <String, dynamic>{},
     this.identities = const <Map<String, dynamic>>[],
-    this.isAnonymous,
   });
 
   factory AuthenticationUserModel.fromJson(Map<String, dynamic> json) {
@@ -73,7 +72,7 @@ class AuthenticationUserModel extends AuthenticationUserEntity {
       appMetadata: optionalMap(json, appMetadataEndPoint),
       userMetadata: optionalMap(json, userMetadataEndPoint),
       identities: optionalMapList(json, identitiesEndPoint),
-      isAnonymous: isAnonymous as bool?,
+      isAnonymous: isAnonymous as bool? ?? false,
     );
   }
 
@@ -105,6 +104,7 @@ class AuthenticationUserModel extends AuthenticationUserEntity {
       emailConfirmedAt: emailConfirmedAt,
       phone: phone,
       phoneConfirmedAt: phoneConfirmedAt,
+      isAnonymous: isAnonymous,
     );
   }
 

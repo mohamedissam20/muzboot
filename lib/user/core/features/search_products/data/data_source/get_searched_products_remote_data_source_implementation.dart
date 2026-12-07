@@ -27,7 +27,7 @@ class GetSearchedProductsRemoteDataSourceImplementation
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents:runQuery",
       cancelToken: cancelToken,
-      accessToken: UserAccessToken(),
+      jwt: JwtType.stored,
       data: {
         "structuredQuery": {
           "from": [

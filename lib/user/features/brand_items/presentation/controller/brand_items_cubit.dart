@@ -140,7 +140,7 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
       queryParameters: {'documentId': productId},
       data: data,
       cancelToken: CancelToken(),
-      accessToken: UserAccessToken(),
+      jwt: JwtType.stored,
     );
   }
 

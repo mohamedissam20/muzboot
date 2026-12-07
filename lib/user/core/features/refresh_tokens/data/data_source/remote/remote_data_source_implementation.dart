@@ -19,7 +19,7 @@ class RemoteDataSourceImplementation implements RemoteDataSourceAbstraction {
       url: 'https://securetoken.googleapis.com/v1/token',
       data: data,
       queryParameters: {'key': SecureApiKeys.wepApiKey},
-      accessToken: NoAccessToken(),
+      jwt: JwtType.non,
       options: Options(
         headers: {'Content-Type': Headers.formUrlEncodedContentType},
         extra: {DioHelper.refreshSessionRequestExtraKey: true},

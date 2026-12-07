@@ -6,6 +6,7 @@ class AuthenticationUserEntity extends Equatable {
   final String? emailConfirmedAt;
   final String? phone;
   final String? phoneConfirmedAt;
+  final bool isAnonymous;
 
   const AuthenticationUserEntity({
     required this.id,
@@ -13,6 +14,7 @@ class AuthenticationUserEntity extends Equatable {
     this.emailConfirmedAt,
     this.phone,
     this.phoneConfirmedAt,
+    this.isAnonymous = false,
   });
 
   @override
@@ -22,5 +24,6 @@ class AuthenticationUserEntity extends Equatable {
     emailConfirmedAt,
     phone,
     phoneConfirmedAt,
+    isAnonymous,
   ];
 }

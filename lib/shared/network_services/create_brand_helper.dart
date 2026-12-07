@@ -47,7 +47,7 @@ class CreateBrandHelper {
     //       "${ServerEndPoints.partitionsImagesFolder}/${brandModel.brandPartition.partitionId}/${ServerEndPoints.brandsImagesFolder}/${brandModel.brandId}/${ServerEndPoints.brandMainImageFolder}",
     //   image: image,
     //   cancelToken: cancelToken,
-    //   accessToken: SpecialAccessToken(loginModel.accessToken),
+    //   accessToken: loginModel.accessToken,
     // );
 
     // final String brandMainImageUrl;
@@ -69,7 +69,7 @@ class CreateBrandHelper {
     //       "${ServerEndPoints.partitionsImagesFolder}/${brandModel.brandPartition.partitionId}/${ServerEndPoints.brandsImagesFolder}/${brandModel.brandId}/${ServerEndPoints.brandCoverImageFolder}",
     //   image: coverImage,
     //   cancelToken: cancelToken,
-    //   accessToken: SpecialAccessToken(loginModel.accessToken),
+    //   accessToken: loginModel.accessToken,
     // );
 
     // final String brandCoverImageUrl;

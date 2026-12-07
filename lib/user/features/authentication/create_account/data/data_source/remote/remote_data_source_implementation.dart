@@ -30,7 +30,8 @@ class RemoteDataSourceImplementation implements RemoteDataSourceAbstraction {
       url:
           'https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}',
       data: data,
-      accessToken: SpecialAccessToken(accessToken),
+      jwt: JwtType.special,
+      token: accessToken,
       queryParameters: {'documentId': userId},
       cancelToken: cancelToken,
     );
@@ -45,7 +46,8 @@ class RemoteDataSourceImplementation implements RemoteDataSourceAbstraction {
     return dioHelper.delete(
       url:
           'https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId',
-      accessToken: SpecialAccessToken(accessToken),
+      jwt: JwtType.special,
+      token: accessToken,
       cancelToken: cancelToken,
     );
   }
@@ -87,7 +89,7 @@ class RemoteDataSourceImplementation implements RemoteDataSourceAbstraction {
       url: 'https://identitytoolkit.googleapis.com/v1/accounts:signUp',
       data: data,
       queryParameters: {'key': SecureApiKeys.wepApiKey},
-      accessToken: NoAccessToken(),
+      jwt: JwtType.non,
       cancelToken: cancelToken,
     );
   }
@@ -101,7 +103,7 @@ class RemoteDataSourceImplementation implements RemoteDataSourceAbstraction {
       url: 'https://identitytoolkit.googleapis.com/v1/accounts:delete',
       data: {'idToken': accessToken},
       queryParameters: {'key': SecureApiKeys.wepApiKey},
-      accessToken: NoAccessToken(),
+      jwt: JwtType.non,
       cancelToken: cancelToken,
     );
   }

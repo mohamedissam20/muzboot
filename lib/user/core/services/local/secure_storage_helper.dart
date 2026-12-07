@@ -6,6 +6,7 @@ import '../../failures/cache_failures/cache_exceptions.dart';
 import '../../failures/failure_mapper.dart';
 
 class SecureStorageHelper {
+  final String accessTokenEndPoint = 'access_token';
   final String refreshTokenEndPoint = 'refresh_token';
   final String rememberedRefreshTokenEndPoint = 'remembered_refresh_token';
 

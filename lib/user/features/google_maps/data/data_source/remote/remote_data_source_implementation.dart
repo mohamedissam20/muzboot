@@ -36,7 +36,7 @@ class RemoteDataSourceImplementation implements RemoteDataSourceAbstraction {
         'format': 'json',
       },
       options: Options(headers: {'User-Agent': userAgent}),
-      accessToken: NoAccessToken(),
+      jwt: JwtType.non,
       cancelToken: cancelToken,
     );
   }
@@ -54,7 +54,7 @@ class RemoteDataSourceImplementation implements RemoteDataSourceAbstraction {
       url: "https://nominatim.openstreetmap.org/search",
       queryParameters: {'q': searchText, 'format': 'json'},
       options: Options(headers: {'User-Agent': userAgent}),
-      accessToken: NoAccessToken(),
+      jwt: JwtType.non,
       cancelToken: cancelToken,
     );
   }
@@ -70,7 +70,7 @@ class RemoteDataSourceImplementation implements RemoteDataSourceAbstraction {
       url:
           "https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId",
       data: data,
-      accessToken: UserAccessToken(),
+      jwt: JwtType.stored,
       queryParameters: {"updateMask.fieldPaths": fields},
       cancelToken: cancelToken,
     );

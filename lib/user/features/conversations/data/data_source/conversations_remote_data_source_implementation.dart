@@ -28,7 +28,7 @@ class ConversationsRemoteDataSourceImplementation
   }) {
     return dioHelper.stream(
       url: '$_baseUrl/chats/conversationsByUser/$userId.json',
-      accessToken: NoAccessToken(),
+      jwt: JwtType.non,
       options: Options(
         headers: {HttpHeaders.acceptHeader: 'text/event-stream'},
       ),
@@ -50,7 +50,7 @@ class ConversationsRemoteDataSourceImplementation
     return dioHelper.stream(
       url:
           '$_baseUrl/chats/userChats/$viewerId/$conversationId/messages/$senderId.json',
-      accessToken: NoAccessToken(),
+      jwt: JwtType.non,
       options: Options(
         headers: {HttpHeaders.acceptHeader: 'text/event-stream'},
       ),
@@ -70,7 +70,7 @@ class ConversationsRemoteDataSourceImplementation
   }) {
     return dioHelper.stream(
       url: '$_baseUrl/chats/conversations/$conversationId/typing.json',
-      accessToken: NoAccessToken(),
+      jwt: JwtType.non,
       options: Options(
         headers: {HttpHeaders.acceptHeader: 'text/event-stream'},
       ),
@@ -85,7 +85,7 @@ class ConversationsRemoteDataSourceImplementation
   }) {
     return dioHelper.stream(
       url: '$_baseUrl/chats/presence/$userId.json',
-      accessToken: NoAccessToken(),
+      jwt: JwtType.non,
       options: Options(
         headers: {HttpHeaders.acceptHeader: 'text/event-stream'},
       ),
@@ -101,7 +101,7 @@ class ConversationsRemoteDataSourceImplementation
   }) {
     return dioHelper.get(
       url: '$_baseUrl/chats/conversationsByUser/$userId/$conversationId.json',
-      accessToken: NoAccessToken(),
+      jwt: JwtType.non,
       cancelToken: cancelToken,
     );
   }
@@ -115,7 +115,7 @@ class ConversationsRemoteDataSourceImplementation
     return dioHelper.post(
       url:
           'https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents:runQuery',
-      accessToken: UserAccessToken(),
+      jwt: JwtType.stored,
       cancelToken: cancelToken,
       data: {
         'structuredQuery': {
@@ -170,7 +170,7 @@ class ConversationsRemoteDataSourceImplementation
   }) {
     return dioHelper.get(
       url: '$_baseUrl/chats/conversationsByUser/$userId.json',
-      accessToken: NoAccessToken(),
+      jwt: JwtType.non,
       cancelToken: cancelToken,
     );
   }
@@ -186,7 +186,7 @@ class ConversationsRemoteDataSourceImplementation
     return dioHelper.get(
       url:
           '$_baseUrl/chats/userChats/$messageOwnerId/$conversationId/messages/$senderId/$messageId.json',
-      accessToken: NoAccessToken(),
+      jwt: JwtType.non,
       cancelToken: cancelToken,
     );
   }
@@ -200,7 +200,7 @@ class ConversationsRemoteDataSourceImplementation
   }) {
     return dioHelper.get(
       url: '$_baseUrl/chats/conversationsByUser/$userId.json',
-      accessToken: NoAccessToken(),
+      jwt: JwtType.non,
       queryParameters: {
         'orderBy': '"lastActivityAt"',
         'endAt': '${cursor.timestamp},"${cursor.key}"',
@@ -235,7 +235,7 @@ class ConversationsRemoteDataSourceImplementation
     return dioHelper.get(
       url:
           '$_baseUrl/chats/userChats/$messageOwnerId/$conversationId/messages/$senderId.json',
-      accessToken: NoAccessToken(),
+      jwt: JwtType.non,
       queryParameters: queryParameters,
       cancelToken: cancelToken,
     );
@@ -253,7 +253,7 @@ class ConversationsRemoteDataSourceImplementation
     return dioHelper.get(
       url:
           '$_baseUrl/chats/userChats/$messageOwnerId/$conversationId/messages/$senderId.json',
-      accessToken: NoAccessToken(),
+      jwt: JwtType.non,
       queryParameters: {
         'orderBy': '"submittedAt"',
         'startAt': '${cursor.timestamp},"${cursor.key}"',
@@ -271,7 +271,7 @@ class ConversationsRemoteDataSourceImplementation
     return dioHelper.patch(
       url: '$_baseUrl/chats.json',
       data: data,
-      accessToken: NoAccessToken(),
+      jwt: JwtType.non,
       cancelToken: cancelToken,
     );
   }
@@ -285,7 +285,7 @@ class ConversationsRemoteDataSourceImplementation
     return dioHelper.put(
       url: '$_baseUrl/$path.json',
       data: data,
-      accessToken: NoAccessToken(),
+      jwt: JwtType.non,
       options: Options(
         headers: {HttpHeaders.contentTypeHeader: 'application/json'},
       ),

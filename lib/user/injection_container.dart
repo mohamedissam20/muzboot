@@ -5,7 +5,6 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shopping/user/core/app_cubit/controller/app_cubit.dart';
-import 'package:shopping/user/core/app_cubit/controller/app_states.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/features/item/data/data_source/add_to_cart_remote_data_source_abstraction.dart';
 import 'package:shopping/user/core/features/item/data/data_source/add_to_cart_remote_data_source_implementation.dart';
@@ -32,7 +31,13 @@ import 'package:shopping/user/core/features/search_products/data/data_source/get
 import 'package:shopping/user/core/features/search_products/data/repository_implementation/get_searched_products_repo_implementation.dart';
 import 'package:shopping/user/core/features/search_products/domain/repository_abstraction/get_searched_products_repo_abstraction.dart';
 import 'package:shopping/user/core/features/search_products/domain/use_case/get_searched_products_use_case.dart';
-import 'package:shopping/user/core/services/remote/expired_token_interceptor.dart';
+import 'package:shopping/user/core/services/remote/token_manager_interceptor.dart';
+import 'package:shopping/user/features/authentication/data/data_source/local/authentication_local_data_source_abstraction.dart';
+import 'package:shopping/user/features/authentication/data/data_source/local/authentication_local_data_source_implementation.dart';
+import 'package:shopping/user/features/authentication/domain/domain.dart'
+    as authentication_domain;
+import 'package:shopping/user/features/authentication/feature_dependency_injection.dart'
+    as authentication;
 import 'package:shopping/user/core/features/item/domain/repository_abstraction/add_to_cart_repository_abstraction.dart';
 import 'package:shopping/user/core/features/item/domain/use_cases/add_product_to_cart_use_case.dart';
 import 'package:shopping/user/core/features/item/domain/use_cases/check_cart_product_existence_use_case.dart';
@@ -145,6 +150,8 @@ Future<void> init() async {
   registerForgetPasswordFeatureDependencies(serviceLocator: sl);
 
   registerSessionManagementFeatureDependencies(serviceLocator: sl);
+
+  authentication.registerAuthenticationFeatureDependencies(serviceLocator: sl);
 
   refresh_tokens.registerRefreshTokensFeatureDependencies(serviceLocator: sl);
 
@@ -682,6 +689,14 @@ Future<void> init() async {
   sl.registerLazySingleton<SecureStorageHelper>(
     () => SecureStorageHelper(flutterSecureStorage: FlutterSecureStorage()),
   );
+  if (!sl.isRegistered<AuthenticationLocalDataSourceAbstraction>()) {
+    sl.registerLazySingleton<AuthenticationLocalDataSourceAbstraction>(
+      () => AuthenticationLocalDataSourceImplementation(
+        cacheHelper: sl<CacheHelper>(),
+        secureStorageHelper: sl<SecureStorageHelper>(),
+      ),
+    );
+  }
 
   // Remote Data helpers
   sl.registerLazySingleton<Dio>(() {
@@ -696,33 +711,28 @@ Future<void> init() async {
     dio.interceptors.addAll([
       DioPrettyLogger.interceptor,
       ContentTypeInterceptor(),
-      ExpiredTokenInterceptor(
+      TokenManagerInterceptor(
         dio: dio,
-        onSessionExpired: () async {
-          sl<AppCubit>().emit(
-            TokenFailedState(previousState: sl<AppCubit>().state),
-          );
-        },
-        clearSessionFunction: () async {
-          await sl<ClearInvalidSessionUseCase>().call();
-        },
-        refreshSessionFunction: ({required CancelToken cancelToken}) async {
-          final Either<Failure, refresh_tokens.SessionRefreshResultEntity>
-          result = await sl<refresh_tokens.RefreshCurrentSessionUseCase>().call(
-            cancelToken: cancelToken,
-          );
-          if (result.isLeft()) {
-            return Left(
-              result.swap().getOrElse(
-                () => throw StateError('Expected a session-refresh failure'),
+        // Resolve these use cases only when a request needs them. Resolving
+        // them while Dio is being created would form a Dio/Auth dependency cycle.
+        getStoredAccessTokenUseCase: () =>
+            sl<authentication_domain.GetAccessTokenUseCase>().call(),
+        refreshAccessTokenUseCase: ({required CancelToken cancelToken}) async {
+          final Either<Failure, authentication_domain.SessionEntity>
+          refreshResult =
+              await sl<authentication_domain.RefreshCurrentSessionUseCase>()
+                  .call(cancelToken: cancelToken);
+
+          if (refreshResult.isLeft()) {
+            final Failure failure = refreshResult.swap().getOrElse(
+              () => throw StateError(
+                'Expected a current-session refresh failure',
               ),
             );
+            return Left(failure);
           }
-          final refresh_tokens.SessionRefreshResultEntity refreshedSession =
-              result.getOrElse(
-                () => throw StateError('Expected refreshed session data'),
-              );
-          return Right(refreshedSession.accessToken);
+
+          return Right(unit);
         },
       ),
     ]);
