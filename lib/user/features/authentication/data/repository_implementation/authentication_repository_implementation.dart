@@ -38,30 +38,94 @@ class AuthenticationRepositoryImplementation implements AuthenticationRepository
     final Either<Failure, bool> loggedInResult = localDataSourceAbstraction.getLoggedInPreference();
 
     if (loggedInResult.isLeft()) {
-      final Failure failure = loggedInResult.swap().getOrElse(() => throw StateError('Expected a logged-in preference failure'));
-      return Right(AuthenticationStartupResolutionEntity(destination: AuthenticationStartupDestination.register, warning: failure));
+      final Failure loggedInFailure = loggedInResult.swap().getOrElse(() => throw StateError('Expected a logged-in preference failure'));
+      final Either<Failure, Unit> activeSessionCleanupResult = await localDataSourceAbstraction.logout();
+      final Either<Failure, bool> rememberMeResult = localDataSourceAbstraction.getRememberMePreference();
+      final bool hasSavedAccount = rememberMeResult.isRight() && rememberMeResult.getOrElse(() => false);
+      Failure warning = loggedInFailure;
+
+      if (activeSessionCleanupResult.isLeft()) {
+        final Failure cleanupFailure = activeSessionCleanupResult.swap().getOrElse(() => throw StateError('Expected an active-session cleanup failure'));
+        warning = CacheWriteFailure(message: 'The saved login state could not be read, and the current session could not be fully cleared.', rawError: <String, Object?>{'loggedInPreferenceFailure': loggedInFailure, 'cleanupFailure': cleanupFailure}, stackTrace: loggedInFailure.stackTrace ?? StackTrace.current);
+      }
+
+      return Right(AuthenticationStartupResolutionEntity(destination: hasSavedAccount ? AuthenticationStartupDestination.rememberedAccount : AuthenticationStartupDestination.register, warning: warning));
     }
 
     final bool isLoggedIn = loggedInResult.getOrElse(() => throw StateError('Expected the logged-in preference'));
     if (isLoggedIn) {
-      return const Right(AuthenticationStartupResolutionEntity(destination: AuthenticationStartupDestination.home));
+      Failure? activeSessionFailure;
+      final Either<Failure, String> accessTokenResult = await localDataSourceAbstraction.getAccessTokenPreference();
+
+      if (accessTokenResult.isLeft()) {
+        activeSessionFailure = accessTokenResult.swap().getOrElse(() => throw StateError('Expected an access-token read failure'));
+      } else if (accessTokenResult.getOrElse(() => throw StateError('Expected a stored access token')).trim().isEmpty) {
+        final FormatException error = FormatException('The stored access token is empty');
+        activeSessionFailure = CacheCorruptedFailure(message: 'The current session access token is empty or invalid.', rawError: error, stackTrace: StackTrace.current);
+      }
+
+      if (activeSessionFailure == null) {
+        final Either<Failure, String> activeRefreshTokenResult = await localDataSourceAbstraction.getActiveRefreshToken();
+
+        if (activeRefreshTokenResult.isLeft()) {
+          activeSessionFailure = activeRefreshTokenResult.swap().getOrElse(() => throw StateError('Expected an active refresh-token read failure'));
+        } else if (activeRefreshTokenResult.getOrElse(() => throw StateError('Expected a stored active refresh token')).trim().isEmpty) {
+          final FormatException error = FormatException('The stored active refresh token is empty');
+          activeSessionFailure = CacheCorruptedFailure(message: 'The current session refresh token is empty or invalid.', rawError: error, stackTrace: StackTrace.current);
+        }
+      }
+
+      if (activeSessionFailure == null) {
+        return const Right(AuthenticationStartupResolutionEntity(destination: AuthenticationStartupDestination.home));
+      }
+
+      final Either<Failure, Unit> activeSessionCleanupResult = await localDataSourceAbstraction.logout();
+      final Either<Failure, bool> rememberMeResult = localDataSourceAbstraction.getRememberMePreference();
+      final bool hasSavedAccount = rememberMeResult.isRight() && rememberMeResult.getOrElse(() => false);
+      Failure warning = activeSessionFailure;
+
+      if (activeSessionCleanupResult.isLeft()) {
+        final Failure cleanupFailure = activeSessionCleanupResult.swap().getOrElse(() => throw StateError('Expected cleanup of an invalid active session'));
+        warning = CacheWriteFailure(message: 'The stored session is invalid, and its local tokens could not be fully cleared.', rawError: <String, Object?>{'sessionFailure': activeSessionFailure, 'cleanupFailure': cleanupFailure}, stackTrace: activeSessionFailure.stackTrace ?? StackTrace.current);
+      }
+
+      return Right(AuthenticationStartupResolutionEntity(destination: hasSavedAccount ? AuthenticationStartupDestination.rememberedAccount : AuthenticationStartupDestination.register, warning: warning));
     }
 
+    final Either<Failure, Unit> activeSessionCleanupResult = await localDataSourceAbstraction.logout();
     final Either<Failure, bool> rememberMeResult = localDataSourceAbstraction.getRememberMePreference();
 
     if (rememberMeResult.isLeft()) {
-      final Failure failure = rememberMeResult.swap().getOrElse(() => throw StateError('Expected a saved-account preference failure'));
-      return Right(AuthenticationStartupResolutionEntity(destination: AuthenticationStartupDestination.register, warning: failure));
+      final Failure rememberMeFailure = rememberMeResult.swap().getOrElse(() => throw StateError('Expected a saved-account preference failure'));
+      if (activeSessionCleanupResult.isLeft()) {
+        final Failure cleanupFailure = activeSessionCleanupResult.swap().getOrElse(() => throw StateError('Expected logged-out session cleanup failure'));
+        return Right(
+          AuthenticationStartupResolutionEntity(
+            destination: AuthenticationStartupDestination.register,
+            warning: CacheWriteFailure(message: 'The current session was logged out, but its local tokens could not be fully cleared.', rawError: <String, Object?>{'rememberMeReadFailure': rememberMeFailure, 'cleanupFailure': cleanupFailure}, stackTrace: rememberMeFailure.stackTrace ?? StackTrace.current),
+          ),
+        );
+      }
+
+      return Right(AuthenticationStartupResolutionEntity(destination: AuthenticationStartupDestination.register, warning: rememberMeFailure));
     }
 
     final bool hasSavedAccount = rememberMeResult.getOrElse(() => throw StateError('Expected the saved-account preference'));
     final AuthenticationStartupDestination destination = hasSavedAccount ? AuthenticationStartupDestination.rememberedAccount : AuthenticationStartupDestination.register;
+    if (activeSessionCleanupResult.isLeft()) {
+      final Failure cleanupFailure = activeSessionCleanupResult.swap().getOrElse(() => throw StateError('Expected logged-out session cleanup failure'));
+      return Right(AuthenticationStartupResolutionEntity(destination: destination, warning: cleanupFailure));
+    }
 
     return Right(AuthenticationStartupResolutionEntity(destination: destination));
   }
 
   @override
   Future<Either<Failure, AuthenticationUserEntity>> signUpWithEmailAndPassword({required String email, required String password, required CancelToken cancelToken}) async {
+    if (cancelToken.isCancelled) {
+      return Left(CancelledRequestFailure(message: 'Account creation was cancelled before the request started', rawError: cancelToken, stackTrace: StackTrace.current));
+    }
+
     final Either<Failure, Response> signUpResult = await remoteDataSourceAbstraction.createAccount(email: email, password: password, cancelToken: cancelToken);
 
     if (signUpResult.isLeft()) {
@@ -158,6 +222,18 @@ class AuthenticationRepositoryImplementation implements AuthenticationRepository
       final Either<Failure, Unit> rememberedPreferenceResult = await localDataSourceAbstraction.saveRememberMePreference(value: true);
       if (rememberedPreferenceResult.isLeft()) {
         persistenceFailure = rememberedPreferenceResult.swap().getOrElse(() => throw StateError('Expected a Remember Me preference failure'));
+        Failure? rememberedAccountCleanupFailure;
+        final Either<Failure, Unit> rememberedTokenRemovalResult = await localDataSourceAbstraction.removeRememberedRefreshToken();
+        if (rememberedTokenRemovalResult.isLeft()) {
+          rememberedAccountCleanupFailure = rememberedTokenRemovalResult.swap().getOrElse(() => throw StateError('Expected cleanup of an unmarked remembered token'));
+        }
+
+        final Either<Failure, Unit> rememberedPreferenceRemovalResult = await localDataSourceAbstraction.removeRememberMePreference();
+        rememberedAccountCleanupFailure ??= rememberedPreferenceRemovalResult.isLeft() ? rememberedPreferenceRemovalResult.swap().getOrElse(() => throw StateError('Expected cleanup of a failed Remember Me preference')) : null;
+
+        if (rememberedAccountCleanupFailure != null) {
+          persistenceFailure = CacheWriteFailure(message: 'The Remember Me preference could not be saved, and the incomplete saved account could not be fully cleared.', rawError: <String, Object?>{'preferenceFailure': persistenceFailure, 'cleanupFailure': rememberedAccountCleanupFailure}, stackTrace: persistenceFailure.stackTrace ?? StackTrace.current);
+        }
       }
     }
 
@@ -303,6 +379,18 @@ class AuthenticationRepositoryImplementation implements AuthenticationRepository
       final Either<Failure, Unit> rememberedAccountMarkerResult = await localDataSourceAbstraction.saveRememberMePreference(value: true);
       if (rememberedAccountMarkerResult.isLeft()) {
         persistenceFailure = rememberedAccountMarkerResult.swap().getOrElse(() => throw StateError('Expected a Remember Me preference failure'));
+        Failure? rememberedAccountCleanupFailure;
+        final Either<Failure, Unit> rememberedTokenRemovalResult = await localDataSourceAbstraction.removeRememberedRefreshToken();
+        if (rememberedTokenRemovalResult.isLeft()) {
+          rememberedAccountCleanupFailure = rememberedTokenRemovalResult.swap().getOrElse(() => throw StateError('Expected cleanup of an unmarked remembered token'));
+        }
+
+        final Either<Failure, Unit> rememberedPreferenceRemovalResult = await localDataSourceAbstraction.removeRememberMePreference();
+        rememberedAccountCleanupFailure ??= rememberedPreferenceRemovalResult.isLeft() ? rememberedPreferenceRemovalResult.swap().getOrElse(() => throw StateError('Expected cleanup of a failed Remember Me preference')) : null;
+
+        if (rememberedAccountCleanupFailure != null) {
+          persistenceFailure = CacheWriteFailure(message: 'The new saved account could not be marked, and its incomplete saved data could not be fully cleared.', rawError: <String, Object?>{'preferenceFailure': persistenceFailure, 'cleanupFailure': rememberedAccountCleanupFailure}, stackTrace: persistenceFailure.stackTrace ?? StackTrace.current);
+        }
       }
     }
 
@@ -472,6 +560,22 @@ class AuthenticationRepositoryImplementation implements AuthenticationRepository
 
   @override
   Future<Either<Failure, SessionEntity>> refreshCurrentSession({required CancelToken cancelToken}) async {
+    Future<Failure?> clearRememberedAccount() async {
+      Failure? cleanupFailure;
+
+      final Either<Failure, Unit> rememberedRefreshTokenRemovalResult = await localDataSourceAbstraction.removeRememberedRefreshToken();
+      if (rememberedRefreshTokenRemovalResult.isLeft()) {
+        cleanupFailure = rememberedRefreshTokenRemovalResult.swap().getOrElse(() => throw StateError('Expected a remembered-token cleanup failure'));
+      }
+
+      final Either<Failure, Unit> rememberMePreferenceRemovalResult = await localDataSourceAbstraction.removeRememberMePreference();
+      if (cleanupFailure == null && rememberMePreferenceRemovalResult.isLeft()) {
+        cleanupFailure = rememberMePreferenceRemovalResult.swap().getOrElse(() => throw StateError('Expected a Remember Me cleanup failure'));
+      }
+
+      return cleanupFailure;
+    }
+
     if (cancelToken.isCancelled) {
       return Left(CancelledRequestFailure(message: 'Session refresh was cancelled before it started', rawError: cancelToken, stackTrace: StackTrace.current));
     }
@@ -487,6 +591,19 @@ class AuthenticationRepositoryImplementation implements AuthenticationRepository
       return Left(CacheCorruptedFailure(message: 'The current session refresh token is empty or invalid.', rawError: error, stackTrace: StackTrace.current));
     }
 
+    bool activeSessionIsRemembered = false;
+    final Either<Failure, String> rememberedRefreshTokenResult = await localDataSourceAbstraction.getRememberedRefreshToken();
+
+    if (rememberedRefreshTokenResult.isLeft()) {
+      final Failure failure = rememberedRefreshTokenResult.swap().getOrElse(() => throw StateError('Expected a remembered-refresh-token read failure'));
+      if (failure is! CacheKeyNotFoundFailure) {
+        return Left(failure);
+      }
+    } else {
+      final String rememberedRefreshToken = rememberedRefreshTokenResult.getOrElse(() => throw StateError('Expected a saved refresh token'));
+      activeSessionIsRemembered = activeRefreshToken.trim() == rememberedRefreshToken.trim();
+    }
+
     if (cancelToken.isCancelled) {
       return Left(CancelledRequestFailure(message: 'Session refresh was cancelled before the server request', rawError: cancelToken, stackTrace: StackTrace.current));
     }
@@ -498,9 +615,19 @@ class AuthenticationRepositoryImplementation implements AuthenticationRepository
 
       if (failure is RefreshTokenInvalidFailure) {
         final Either<Failure, Unit> activeSessionCleanupResult = await localDataSourceAbstraction.logout();
+        Failure? cleanupFailure;
+
         if (activeSessionCleanupResult.isLeft()) {
-          final Failure cleanupFailure = activeSessionCleanupResult.swap().getOrElse(() => throw StateError('Expected an invalid-session cleanup failure'));
-          return Left(CacheWriteFailure(message: 'The current session expired, and its local tokens could not be fully cleared.', rawError: <String, Object?>{'refreshFailure': failure, 'cleanupFailure': cleanupFailure}, stackTrace: failure.stackTrace ?? StackTrace.current));
+          cleanupFailure = activeSessionCleanupResult.swap().getOrElse(() => throw StateError('Expected an invalid-session cleanup failure'));
+        }
+
+        if (activeSessionIsRemembered) {
+          final Failure? rememberedAccountCleanupFailure = await clearRememberedAccount();
+          cleanupFailure ??= rememberedAccountCleanupFailure;
+        }
+
+        if (cleanupFailure != null) {
+          return Left(CacheWriteFailure(message: 'The current session expired, and its local session data could not be fully cleared.', rawError: <String, Object?>{'refreshFailure': failure, 'cleanupFailure': cleanupFailure}, stackTrace: failure.stackTrace ?? StackTrace.current));
         }
       }
 
@@ -519,9 +646,19 @@ class AuthenticationRepositoryImplementation implements AuthenticationRepository
     } catch (error, stackTrace) {
       final InvalidResponseFailure failure = InvalidResponseFailure(message: 'Authentication returned an invalid refreshed session', rawError: error, stackTrace: stackTrace);
       final Either<Failure, Unit> activeSessionCleanupResult = await localDataSourceAbstraction.logout();
+      Failure? cleanupFailure;
+
       if (activeSessionCleanupResult.isLeft()) {
-        final Failure cleanupFailure = activeSessionCleanupResult.swap().getOrElse(() => throw StateError('Expected a malformed-session cleanup failure'));
-        return Left(CacheWriteFailure(message: 'The server refreshed the session, but its response was invalid and local cleanup was incomplete.', rawError: <String, Object?>{'sessionFailure': failure, 'cleanupFailure': cleanupFailure}, stackTrace: failure.stackTrace ?? StackTrace.current));
+        cleanupFailure = activeSessionCleanupResult.swap().getOrElse(() => throw StateError('Expected a malformed-session cleanup failure'));
+      }
+
+      if (activeSessionIsRemembered) {
+        final Failure? rememberedAccountCleanupFailure = await clearRememberedAccount();
+        cleanupFailure ??= rememberedAccountCleanupFailure;
+      }
+
+      if (cleanupFailure != null) {
+        return Left(CacheWriteFailure(message: 'The server refreshed the session, but its response was invalid and local session data could not be fully cleared.', rawError: <String, Object?>{'sessionFailure': failure, 'cleanupFailure': cleanupFailure}, stackTrace: failure.stackTrace ?? StackTrace.current));
       }
 
       return Left(failure);
@@ -529,6 +666,26 @@ class AuthenticationRepositoryImplementation implements AuthenticationRepository
 
     final SessionEntity session = sessionModel.toEntity();
     Failure? persistenceFailure;
+
+    if (activeSessionIsRemembered) {
+      final Either<Failure, Unit> rememberedRefreshTokenSaveResult = await localDataSourceAbstraction.saveRememberedRefreshToken(refreshToken: session.refreshToken);
+      if (rememberedRefreshTokenSaveResult.isLeft()) {
+        persistenceFailure = rememberedRefreshTokenSaveResult.swap().getOrElse(() => throw StateError('Expected a rotated remembered-token storage failure'));
+        final Either<Failure, Unit> activeSessionCleanupResult = await localDataSourceAbstraction.logout();
+        final Failure? rememberedAccountCleanupFailure = await clearRememberedAccount();
+        Failure? cleanupFailure = rememberedAccountCleanupFailure;
+
+        if (activeSessionCleanupResult.isLeft()) {
+          cleanupFailure ??= activeSessionCleanupResult.swap().getOrElse(() => throw StateError('Expected cleanup after a remembered-token storage failure'));
+        }
+
+        if (cleanupFailure != null) {
+          return Left(CacheWriteFailure(message: 'The session token was rotated, but it could not be saved and the stale local session data could not be fully cleared.', rawError: <String, Object?>{'tokenStorageFailure': persistenceFailure, 'cleanupFailure': cleanupFailure}, stackTrace: persistenceFailure.stackTrace ?? StackTrace.current));
+        }
+
+        return Left(persistenceFailure);
+      }
+    }
 
     final Either<Failure, Unit> accessTokenSaveResult = await localDataSourceAbstraction.saveAccessTokenPreference(accessToken: session.accessToken);
     if (accessTokenSaveResult.isLeft()) {
@@ -748,12 +905,40 @@ class AuthenticationRepositoryImplementation implements AuthenticationRepository
     }
 
     final bool wasRememberMe = rememberMePreferenceResult.getOrElse(() => throw StateError('Expected the Remember Me preference'));
+    bool shouldRevokeRemoteSession = !wasRememberMe;
+    Failure? sessionReadFailure;
+
+    if (wasRememberMe) {
+      final Either<Failure, String> activeRefreshTokenResult = await localDataSourceAbstraction.getActiveRefreshToken();
+
+      if (activeRefreshTokenResult.isLeft()) {
+        final Failure failure = activeRefreshTokenResult.swap().getOrElse(() => throw StateError('Expected an active refresh-token read failure'));
+        if (failure is! CacheKeyNotFoundFailure) {
+          sessionReadFailure = failure;
+        }
+      } else {
+        final String activeRefreshToken = activeRefreshTokenResult.getOrElse(() => throw StateError('Expected an active refresh token'));
+        final Either<Failure, String> rememberedRefreshTokenResult = await localDataSourceAbstraction.getRememberedRefreshToken();
+
+        if (rememberedRefreshTokenResult.isLeft()) {
+          final Failure failure = rememberedRefreshTokenResult.swap().getOrElse(() => throw StateError('Expected a remembered refresh-token read failure'));
+          if (failure is CacheKeyNotFoundFailure) {
+            shouldRevokeRemoteSession = true;
+          } else {
+            sessionReadFailure = failure;
+          }
+        } else {
+          final String rememberedRefreshToken = rememberedRefreshTokenResult.getOrElse(() => throw StateError('Expected a saved refresh token'));
+          shouldRevokeRemoteSession = activeRefreshToken.trim() != rememberedRefreshToken.trim();
+        }
+      }
+    }
+
     Failure? remoteLogoutFailure;
 
-    // Supabase revokes the current session's refresh token on logout. When a
-    // saved account exists, it may share that token, so preserve it by clearing
-    // only the active local session. Without a saved account, revoke remotely.
-    if (!wasRememberMe) {
+    // Revoking the remote session also invalidates its refresh token. Skip it
+    // when that token is the one retained for the saved account.
+    if (shouldRevokeRemoteSession) {
       final Either<Failure, Unit> remoteLogoutResult = await remoteDataSourceAbstraction.logout(cancelToken: cancelToken);
       if (remoteLogoutResult.isLeft()) {
         remoteLogoutFailure = remoteLogoutResult.swap().getOrElse(() => throw StateError('Expected a remote sign-out failure'));
@@ -769,7 +954,15 @@ class AuthenticationRepositoryImplementation implements AuthenticationRepository
         return Left(CacheWriteFailure(message: 'Remote sign-out failed, and the active session could not be fully cleared on this device.', rawError: <String, Object?>{'remoteLogoutFailure': remoteLogoutFailure, 'sessionCleanupFailure': cleanupFailure}, stackTrace: remoteLogoutFailure.stackTrace ?? StackTrace.current));
       }
 
+      if (sessionReadFailure != null) {
+        return Left(CacheWriteFailure(message: 'The active session could not be safely compared with the saved account, and its local data could not be fully cleared.', rawError: <String, Object?>{'sessionReadFailure': sessionReadFailure, 'sessionCleanupFailure': cleanupFailure}, stackTrace: sessionReadFailure.stackTrace ?? StackTrace.current));
+      }
+
       return Right(SessionLogoutResultEntity(wasRememberMe: wasRememberMe, sessionCleanupFailure: cleanupFailure));
+    }
+
+    if (sessionReadFailure != null) {
+      return Left(sessionReadFailure);
     }
 
     if (remoteLogoutFailure != null) {

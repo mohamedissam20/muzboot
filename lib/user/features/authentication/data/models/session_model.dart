@@ -30,9 +30,9 @@ class SessionModel {
     final Object? expiresAt = json[expiresAtEndPoint];
     final Object? user = json[userEndPoint];
 
-    if (expiresIn is! num ||
+    if (expiresIn is! int ||
         expiresIn <= 0 ||
-        (expiresAt != null && expiresAt is! num) ||
+        (expiresAt != null && expiresAt is! int) ||
         user is! Map) {
       throw const FormatException(
         'Authentication response has an invalid session structure',
@@ -42,8 +42,8 @@ class SessionModel {
     return SessionModel(
       accessToken: requiredString(json, accessTokenEndPoint),
       tokenType: requiredString(json, tokenTypeEndPoint),
-      expiresIn: expiresIn.toInt(),
-      expiresAt: (expiresAt as num?)?.toInt(),
+      expiresIn: expiresIn,
+      expiresAt: expiresAt as int?,
       refreshToken: requiredString(json, refreshTokenEndPoint),
       user: AuthenticationUserModel.fromJson(Map<String, dynamic>.from(user)),
     );
