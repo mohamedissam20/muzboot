@@ -13,6 +13,7 @@ class ForgetPasswordCubit extends Cubit<ForgetPasswordStates> {
   final EmailFormFieldCubit emailCubit;
   final SendPasswordRecoveryEmailUseCase sendPasswordRecoveryEmailUseCase;
 
+  bool performAnimation = true;
   CancelToken? recoveryRequestCancelToken;
 
   ForgetPasswordCubit({required this.emailCubit, required this.sendPasswordRecoveryEmailUseCase}) : super(ForgetPasswordStates.initial());

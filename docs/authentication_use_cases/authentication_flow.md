@@ -29,9 +29,8 @@ flowchart TD
     VALID1 -- لا --> ERR1[أخطاء حقول دون طلب]
     ERR1 --> SIGNUP
     VALID1 -- نعم --> SIGNUPREQ[REST: POST /auth/v1/signup]
-    SIGNUPREQ -- بريد مستخدم --> TOLOGIN[رسالة البريد مستخدم، فتح Login مع حفظ البريد]
-    TOLOGIN --> LOGIN
-    SIGNUPREQ -- حساب جديد --> OTPMAIL[انتظار OTP تأكيد التسجيل]
+    SIGNUPREQ -- خطأ صريح: البريد مستخدم --> DUPLICATE[عرض أن البريد مستخدم؛ Login مع حفظ البريد]
+    SIGNUPREQ -- بيانات User، حقيقية أو مخفية --> OTPMAIL[شاشة Verification؛ نص إنجليزي ثابت لا يعتمد على البيانات]
     OTPMAIL --> SIGNUPOTP{OTP صحيح وساري؟}
     SIGNUPOTP -- لا --> OTPERR[خطأ OTP / إعادة الإرسال حسب الحدود]
     OTPERR --> OTPMAIL
@@ -61,8 +60,7 @@ flowchart TD
     VALID3 -- نعم --> RECREQ[REST: POST /auth/v1/recover]
     RECREQ -- خطأ إرسال/حد خدمة --> ERRREC[عرض خطأ إرسال واضح]
     ERRREC --> REC
-    RECREQ -- نجاح عام --> GENERIC[رسالة محايدة: لو الحساب موجود، هنبعت كود]
-    GENERIC --> RECOTP[إدخال Recovery OTP]
+    RECREQ -- نجاح عام --> RECOTP[شاشة Recovery Verification؛ النص الإنجليزي الثابت نفسه]
     RECOTP --> VALIDOTP{OTP صحيح وساري؟}
     VALIDOTP -- لا --> OTPERR2[خطأ الرمز / طلب كود جديد]
     OTPERR2 --> RECOTP
