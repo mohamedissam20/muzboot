@@ -12,6 +12,10 @@ class PasswordFormField extends StatelessWidget {
   final bool isEnabled;
   final bool isConfirmPassword;
   final bool hasLabel;
+  final String passwordLabel;
+  final String confirmPasswordLabel;
+  final String passwordValidationLabel;
+  final String confirmPasswordValidationLabel;
   final TextEditingController? matchWithController;
   final String mismatchErrorText;
 
@@ -21,6 +25,10 @@ class PasswordFormField extends StatelessWidget {
     required this.isEnabled,
     required this.isConfirmPassword,
     required this.hasLabel,
+    this.passwordLabel = 'Password',
+    this.confirmPasswordLabel = 'Confirm password',
+    this.passwordValidationLabel = 'password',
+    this.confirmPasswordValidationLabel = 'Confirm Password',
     this.matchWithController,
     this.mismatchErrorText = "password and confirm password must be the same",
   });
@@ -68,13 +76,17 @@ class PasswordFormField extends StatelessWidget {
                           obscureText: !isVisiblePassword,
                           textInputAction: TextInputAction.next,
                           validator: (String? value) {
+                            final String fieldValidationLabel =
+                                isConfirmPassword
+                                    ? confirmPasswordValidationLabel
+                                    : passwordValidationLabel;
                             if (value == null ||
                                 value.isEmpty ||
                                 value.trim().isEmpty) {
-                              return "${isConfirmPassword ? "Confirm Password" : "password"} can't be empty";
+                              return "$fieldValidationLabel can't be empty";
                             }
                             if (value.length < 6) {
-                              return "${isConfirmPassword ? "Confirm Password" : "password"} length can't be < 6";
+                              return "$fieldValidationLabel length can't be < 6";
                             }
                             if (isConfirmPassword &&
                                 matchWithController != null &&
@@ -92,8 +104,8 @@ class PasswordFormField extends StatelessWidget {
                             isEnabled: isEnabled,
                             labelText: hasLabel
                                 ? isConfirmPassword
-                                      ? 'Confirm password'
-                                      : 'Password'
+                                      ? confirmPasswordLabel
+                                      : passwordLabel
                                 : null,
                             prefixIcon: Icon(
                               Icons.lock_outline,

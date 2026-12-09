@@ -5,6 +5,7 @@ import 'package:shopping/user/core/components/verification_screen_body.dart';
 import 'package:shopping/user/core/router/route_paths.dart';
 import 'package:shopping/user/features/authentication/presentation/verify_otp/controller/verify_otp_cubit.dart';
 import 'package:shopping/user/features/authentication/presentation/verify_otp/controller/verify_otp_states.dart';
+import 'package:shopping/user/features/authentication/presentation/reset_password/screen/reset_password_screen.dart';
 
 class VerifyOtpScreenParameters {
   final String email;
@@ -28,7 +29,13 @@ class VerifyOtpScreen extends StatelessWidget {
         if (state is NavigateToHomeAfterEmailVerification) {
           // TODO: Navigate after the Home route accepts AuthenticationUserEntity.
         } else if (state is NavigateToResetPasswordAfterRecovery) {
-          // TODO: Navigate after Reset Password accepts email and accessToken.
+          navigationContext.push(
+            RoutePaths.resetPasswordScreen,
+            extra: ResetPasswordScreenParameters(
+              email: state.email,
+              accessToken: state.accessToken,
+            ),
+          );
         }
       },
       child: BlocSelector<VerifyOtpCubit, VerifyOtpStates, ({bool startLoading, int seconds, bool activeContinueButton, bool clearText, String? errorMessage})>(

@@ -9,7 +9,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/features/authentication/remember_me/feature.dart';
-import 'package:shopping/user/features/authentication/reset_password/feature.dart';
+import 'package:shopping/user/features/authentication/reset_password/feature.dart'
+    as legacy_reset_password;
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_cubit.dart';
 import 'package:shopping/user/features/brand_items/presentation/screen/brand_items_screen.dart';
 import 'package:shopping/user/features/brands/presentation/controller/brands_cubit.dart';
@@ -345,12 +346,30 @@ class Routes {
           path: resetPasswordScreen,
           name: resetPasswordScreen,
           pageBuilder: (context, state) {
-            final email = state.extra as String;
+            final Object? extra = state.extra;
+            if (extra
+                is authentication_presentation.ResetPasswordScreenParameters) {
+              return RouteAnimationManager.buildTransitionPage(
+                state: state,
+                child: BlocProvider(
+                  create: (BuildContext providerContext) => user_di.sl<
+                    authentication_presentation.ResetPasswordCubit
+                  >(param1: extra.accessToken),
+                  child: authentication_presentation.ResetPasswordScreen(
+                    email: extra.email,
+                  ),
+                ),
+              );
+            }
+
+            final String email = extra as String;
             return RouteAnimationManager.buildTransitionPage(
               state: state,
               child: BlocProvider(
-                create: (_) => user_di.sl<ResetPasswordCubit>()..sendResetPasswordMessage(email: email),
-                child: ResetPasswordScreen(email: email),
+                create: (BuildContext providerContext) => user_di
+                    .sl<legacy_reset_password.ResetPasswordCubit>()
+                  ..sendResetPasswordMessage(email: email),
+                child: legacy_reset_password.ResetPasswordScreen(email: email),
               ),
             );
           },

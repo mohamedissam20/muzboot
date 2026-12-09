@@ -11,6 +11,7 @@ import 'package:shopping/user/features/authentication/domain/repository_abstract
 import 'package:shopping/user/features/authentication/domain/use_cases/get_access_token_use_case.dart';
 import 'package:shopping/user/features/authentication/domain/use_cases/refresh_current_session_use_case.dart';
 import 'package:shopping/user/features/authentication/domain/use_cases/resend_email_verification_use_case.dart';
+import 'package:shopping/user/features/authentication/domain/use_cases/reset_password_use_case.dart';
 import 'package:shopping/user/features/authentication/domain/use_cases/send_password_recovery_email_use_case.dart';
 import 'package:shopping/user/features/authentication/domain/use_cases/sign_in_anonymously_use_case.dart';
 import 'package:shopping/user/features/authentication/domain/use_cases/sign_in_with_email_and_password_use_case.dart';
@@ -19,6 +20,7 @@ import 'package:shopping/user/features/authentication/domain/use_cases/verify_em
 import 'package:shopping/user/features/authentication/domain/use_cases/verify_password_recovery_otp_use_case.dart';
 import 'package:shopping/user/features/authentication/presentation/forget_password/feature_dependency_injection.dart';
 import 'package:shopping/user/features/authentication/presentation/register/feature_dependency_injection.dart';
+import 'package:shopping/user/features/authentication/presentation/reset_password/feature_dependency_injection.dart';
 import 'package:shopping/user/features/authentication/presentation/verify_otp/feature_dependency_injection.dart';
 
 void registerAuthenticationFeatureDependencies({
@@ -137,9 +139,19 @@ void registerAuthenticationFeatureDependencies({
     );
   }
 
+  if (!serviceLocator.isRegistered<ResetPasswordUseCase>()) {
+    serviceLocator.registerLazySingleton<ResetPasswordUseCase>(
+      () => ResetPasswordUseCase(
+        authenticationRepositoryAbstraction:
+            serviceLocator<AuthenticationRepositoryAbstraction>(),
+      ),
+    );
+  }
+
   registerForgetPasswordPresentationDependencies(
     serviceLocator: serviceLocator,
   );
   registerRegisterPresentationDependencies(serviceLocator: serviceLocator);
+  registerResetPasswordPresentationDependencies(serviceLocator: serviceLocator);
   registerVerifyOtpPresentationDependencies(serviceLocator: serviceLocator);
 }
