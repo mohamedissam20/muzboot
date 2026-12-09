@@ -8,7 +8,6 @@ import 'package:shopping/user/features/authentication/presentation/presentation.
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shopping/user/features/authentication/remember_me/feature.dart';
 import 'package:shopping/user/features/authentication/reset_password/feature.dart'
     as legacy_reset_password;
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_cubit.dart';
@@ -27,6 +26,7 @@ import 'package:shopping/user/features/edit_profile/presentation/screen/edit_pro
 import 'package:shopping/user/features/favorite/presentation/screen/favorites_screen.dart';
 import 'package:shopping/user/features/home/domain/entities/partition_entity.dart';
 import 'package:shopping/user/features/home/presentation/screen/home_screen.dart';
+import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
 import 'package:shopping/user/features/authentication/splash/feature.dart';
 import '../../features/favorite/presentation/controller/favorite_cubit.dart';
 import '../../features/home/presentation/controller/home_cubit.dart';
@@ -165,16 +165,17 @@ class Routes {
           parentNavigatorKey: rootNavigatorKey,
           path: rememberMeScreen,
           name: rememberMeScreen,
-          pageBuilder: (context, state) {
-            final UserDataEntity? user = state.extra as UserDataEntity?;
-            return RouteAnimationManager.buildTransitionPage(
-              state: state,
-              child: BlocProvider(
-                create: (_) => user_di.sl<RememberMeCubit>()..getUserData(userData: user),
-                child: const RememberMeScreen(),
+          pageBuilder: (context, state) =>
+              RouteAnimationManager.buildTransitionPage(
+                state: state,
+                child: BlocProvider(
+                  create: (BuildContext providerContext) =>
+                      user_di.sl<
+                        authentication_presentation.RememberMeCubit
+                      >()..loadSavedAccount(),
+                  child: const authentication_presentation.RememberMeScreen(),
+                ),
               ),
-            );
-          },
         ),
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,

@@ -12,6 +12,7 @@ import 'package:shopping/user/core/features/item/data/repository_implementation/
 import 'package:shopping/user/core/features/item/presentation/widgets/images_builder/controller/images_builder_cubit.dart';
 import 'package:shopping/user/core/features/search_products/presentation/controller/search_products_cubit.dart';
 import 'package:shopping/user/core/features/user_data/data/repository_implementation/get_user_data_repository_implementation.dart';
+import 'package:shopping/user/core/features/user_data/domain/repository_abstraction/get_user_data_repository_abstraction.dart';
 import 'package:shopping/user/core/features/refresh_tokens/feature.dart'
     as refresh_tokens;
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
@@ -58,7 +59,6 @@ import 'package:shopping/user/core/app_cubit/domain/repository_abstraction/like_
 import 'package:shopping/user/core/app_cubit/domain/use_cases/like_use_case.dart';
 import 'package:shopping/user/core/app_cubit/domain/use_cases/unlike_use_case.dart';
 import 'package:shopping/user/features/authentication/payment_pin/feature_dependency_injection.dart';
-import 'package:shopping/user/features/authentication/remember_me/feature.dart';
 import 'package:shopping/user/features/authentication/reset_password/feature_dependency_injection.dart';
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_cubit.dart';
 import 'package:shopping/user/features/brands/data/data_source/brands_remote_data_source_abstraction.dart';
@@ -358,7 +358,6 @@ Future<void> init() async {
   registerPaymentPinFeatureDependencies(serviceLocator: sl);
 
   // 5- Remember Me
-  registerRememberMeFeatureDependencies(serviceLocator: sl);
 
   sl.registerFactory<BrandItemsCubit>(
     () => BrandItemsCubit(
