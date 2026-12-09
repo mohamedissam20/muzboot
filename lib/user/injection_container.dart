@@ -19,6 +19,7 @@ import 'package:shopping/user/features/authentication/register/register_dependen
 import 'package:shopping/user/features/authentication/create_account/feature.dart';
 import 'package:shopping/user/features/authentication/session_management/feature.dart';
 import 'package:shopping/user/features/authentication/splash/feature_dependency_injection.dart';
+import 'package:shopping/user/features/on_boarding/feature_dependency_injection.dart';
 import 'package:shopping/user/core/services/remote/content_type_interceptor.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/dio_pretty_logger.dart';
@@ -233,7 +234,7 @@ Future<void> init() async {
   // Bloc
   sl.registerLazySingleton<AppCubit>(() {
     bool? initialIsDarkTheme;
-    final Either<Failure, dynamic> result = sl<CacheHelper>().getData(
+    final Either<Failure, dynamic> result = sl<CacheHelper>().getBooleanPreference(
       key: sl<CacheHelper>().isDarkKey,
     );
 
@@ -782,4 +783,5 @@ Future<void> init() async {
   sl.registerFactory<LocationFormFieldCubit>(() => LocationFormFieldCubit());
 
   registerSplashFeatureDependencies(serviceLocator: sl);
+  registerOnBoardingFeatureDependencies(serviceLocator: sl);
 }

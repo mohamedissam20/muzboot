@@ -2,9 +2,9 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/user/core/router/animations/live_animation_navigation_flags.dart';
 import 'package:shopping/user/core/router/route_paths.dart';
 import 'package:shopping/user/features/authentication/create_account/feature.dart';
-import 'package:shopping/user/features/authentication/forget_password/feature.dart';
 import 'package:shopping/user/features/authentication/payment_pin/feature.dart';
-import 'package:shopping/user/features/authentication/register/register.dart';
+import 'package:shopping/user/features/authentication/presentation/presentation.dart'
+    as authentication_presentation;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -29,7 +29,8 @@ import 'package:shopping/user/features/home/presentation/screen/home_screen.dart
 import 'package:shopping/user/features/authentication/splash/feature.dart';
 import '../../features/favorite/presentation/controller/favorite_cubit.dart';
 import '../../features/home/presentation/controller/home_cubit.dart';
-import '../../features/on_boarding/on_boarding_screen.dart';
+import 'package:shopping/user/features/on_boarding/feature.dart'
+    show OnBoardingCubit, OnBoardingScreen;
 import 'package:shopping/user/injection_container.dart' as user_di;
 
 import 'app_navigator_observer.dart';
@@ -149,7 +150,14 @@ class Routes {
           parentNavigatorKey: rootNavigatorKey,
           path: onBoardingScreen,
           name: onBoardingScreen,
-          pageBuilder: (context, state) => RouteAnimationManager.buildTransitionPage(state: state, child: OnBoardingScreen()),
+          pageBuilder: (context, state) => RouteAnimationManager.buildTransitionPage(
+            state: state,
+            child: BlocProvider(
+              create: (BuildContext onBoardingContext) =>
+                  user_di.sl<OnBoardingCubit>(),
+              child: const OnBoardingScreen(),
+            ),
+          ),
         ),
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
@@ -176,8 +184,11 @@ class Routes {
             return RouteAnimationManager.buildTransitionPage(
               state: state,
               child: BlocProvider(
-                create: (_) => user_di.sl<RegisterCubit>(),
-                child: RegisterScreen(guestMode: guestMode),
+                create: (_) =>
+                    user_di.sl<authentication_presentation.RegisterCubit>(),
+                child: authentication_presentation.RegisterScreen(
+                  guestMode: guestMode,
+                ),
               ),
             );
           },
@@ -294,7 +305,11 @@ class Routes {
           name: forgetPasswordScreen,
           pageBuilder: (context, state) => RouteAnimationManager.buildTransitionPage(
             state: state,
-            child: BlocProvider(create: (_) => user_di.sl<ForgetPasswordCubit>(), child: const ForgetPasswordScreen()),
+            child: BlocProvider(
+              create: (_) =>
+                  user_di.sl<authentication_presentation.ForgetPasswordCubit>(),
+              child: const authentication_presentation.ForgetPasswordScreen(),
+            ),
           ),
         ),
         GoRoute(
