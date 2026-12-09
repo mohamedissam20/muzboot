@@ -22,7 +22,11 @@ class AuthenticationRepositoryImplementation implements AuthenticationRepository
   AuthenticationRepositoryImplementation({required this.localDataSourceAbstraction, required this.remoteDataSourceAbstraction});
 
   @override
-  Future<Either<Failure, AuthenticationStartupResolutionEntity>> getAuthenticationStartupResolution() async {
+  Future<Either<Failure, AuthenticationStartupResolutionEntity>> getAuthenticationStartupResolution({required CancelToken cancelToken}) async {
+    if (cancelToken.isCancelled) {
+      return Left(CancelledRequestFailure(message: 'Authentication startup was cancelled before it started', rawError: cancelToken, stackTrace: StackTrace.current));
+    }
+
     final Either<Failure, bool> onboardingResult = localDataSourceAbstraction.getOnboardingComplete();
 
     if (onboardingResult.isLeft()) {
@@ -54,32 +58,20 @@ class AuthenticationRepositoryImplementation implements AuthenticationRepository
 
     final bool isLoggedIn = loggedInResult.getOrElse(() => throw StateError('Expected the logged-in preference'));
     if (isLoggedIn) {
-      Failure? activeSessionFailure;
-      final Either<Failure, String> accessTokenResult = await localDataSourceAbstraction.getAccessTokenPreference();
+      final Either<Failure, SessionEntity> refreshedSessionResult = await refreshCurrentSession(cancelToken: cancelToken);
 
-      if (accessTokenResult.isLeft()) {
-        activeSessionFailure = accessTokenResult.swap().getOrElse(() => throw StateError('Expected an access-token read failure'));
-      } else if (accessTokenResult.getOrElse(() => throw StateError('Expected a stored access token')).trim().isEmpty) {
-        final FormatException error = FormatException('The stored access token is empty');
-        activeSessionFailure = CacheCorruptedFailure(message: 'The current session access token is empty or invalid.', rawError: error, stackTrace: StackTrace.current);
+      if (refreshedSessionResult.isRight()) {
+        final SessionEntity session = refreshedSessionResult.getOrElse(() => throw StateError('Expected a refreshed current session'));
+        return Right(AuthenticationStartupResolutionEntity(destination: AuthenticationStartupDestination.home, authenticationUserEntity: session.user));
       }
 
-      if (activeSessionFailure == null) {
-        final Either<Failure, String> activeRefreshTokenResult = await localDataSourceAbstraction.getActiveRefreshToken();
+      final Failure activeSessionFailure = refreshedSessionResult.swap().getOrElse(() => throw StateError('Expected a current-session refresh failure'));
 
-        if (activeRefreshTokenResult.isLeft()) {
-          activeSessionFailure = activeRefreshTokenResult.swap().getOrElse(() => throw StateError('Expected an active refresh-token read failure'));
-        } else if (activeRefreshTokenResult.getOrElse(() => throw StateError('Expected a stored active refresh token')).trim().isEmpty) {
-          final FormatException error = FormatException('The stored active refresh token is empty');
-          activeSessionFailure = CacheCorruptedFailure(message: 'The current session refresh token is empty or invalid.', rawError: error, stackTrace: StackTrace.current);
-        }
+      if (activeSessionFailure is! RefreshTokenInvalidFailure && activeSessionFailure is! CacheKeyNotFoundFailure && activeSessionFailure is! CacheCorruptedFailure) {
+        return Left(activeSessionFailure);
       }
 
-      if (activeSessionFailure == null) {
-        return const Right(AuthenticationStartupResolutionEntity(destination: AuthenticationStartupDestination.home));
-      }
-
-      final Either<Failure, Unit> activeSessionCleanupResult = await localDataSourceAbstraction.logout();
+      final Either<Failure, Unit> activeSessionCleanupResult = activeSessionFailure is RefreshTokenInvalidFailure ? const Right(unit) : await localDataSourceAbstraction.logout();
       final Either<Failure, bool> rememberMeResult = localDataSourceAbstraction.getRememberMePreference();
       final bool hasSavedAccount = rememberMeResult.isRight() && rememberMeResult.getOrElse(() => false);
       Failure warning = activeSessionFailure;
@@ -121,7 +113,7 @@ class AuthenticationRepositoryImplementation implements AuthenticationRepository
   }
 
   @override
-  Future<Either<Failure, AuthenticationUserEntity>> signUpWithEmailAndPassword({required String email, required String password, required CancelToken cancelToken}) async {
+  Future<Either<Failure, Unit>> signUpWithEmailAndPassword({required String email, required String password, required CancelToken cancelToken}) async {
     if (cancelToken.isCancelled) {
       return Left(CancelledRequestFailure(message: 'Account creation was cancelled before the request started', rawError: cancelToken, stackTrace: StackTrace.current));
     }
@@ -153,15 +145,15 @@ class AuthenticationRepositoryImplementation implements AuthenticationRepository
         throw const FormatException('Authentication sign-up response has an invalid user object');
       }
 
-      final AuthenticationUserModel userModel = AuthenticationUserModel.fromJson(Map<String, dynamic>.from(userData));
-      return Right(userModel.toEntity());
+      AuthenticationUserModel.fromJson(Map<String, dynamic>.from(userData));
+      return const Right(unit);
     } catch (error, stackTrace) {
       return Left(InvalidResponseFailure(message: 'Authentication returned an invalid account-creation response', rawError: error, stackTrace: stackTrace));
     }
   }
 
   @override
-  Future<Either<Failure, SessionEntity>> signInWithEmailAndPassword({required String email, required String password, required bool rememberMe, required CancelToken cancelToken}) async {
+  Future<Either<Failure, AuthenticationUserEntity>> signInWithEmailAndPassword({required String email, required String password, required bool rememberMe, required CancelToken cancelToken}) async {
     if (cancelToken.isCancelled) {
       return Left(CancelledRequestFailure(message: 'Sign-in was cancelled before the request started', rawError: cancelToken, stackTrace: StackTrace.current));
     }
@@ -254,11 +246,11 @@ class AuthenticationRepositoryImplementation implements AuthenticationRepository
       return Left(persistenceFailure);
     }
 
-    return Right(session);
+    return Right(session.user);
   }
 
   @override
-  Future<Either<Failure, SessionEntity>> signInAnonymously({required CancelToken cancelToken}) async {
+  Future<Either<Failure, Unit>> signInAnonymously({required CancelToken cancelToken}) async {
     if (cancelToken.isCancelled) {
       return Left(CancelledRequestFailure(message: 'Guest sign-in was cancelled before the request started', rawError: cancelToken, stackTrace: StackTrace.current));
     }
@@ -315,11 +307,11 @@ class AuthenticationRepositoryImplementation implements AuthenticationRepository
       return Left(persistenceFailure);
     }
 
-    return Right(session);
+    return const Right(unit);
   }
 
   @override
-  Future<Either<Failure, SessionEntity>> verifyEmailOtp({required String email, required String token, required CancelToken cancelToken}) async {
+  Future<Either<Failure, AuthenticationUserEntity>> verifyEmailOtp({required String email, required String token, required CancelToken cancelToken}) async {
     if (cancelToken.isCancelled) {
       return Left(CancelledRequestFailure(message: 'Email verification was cancelled before the request started', rawError: cancelToken, stackTrace: StackTrace.current));
     }
@@ -411,7 +403,7 @@ class AuthenticationRepositoryImplementation implements AuthenticationRepository
       return Left(persistenceFailure);
     }
 
-    return Right(session);
+    return Right(session.user);
   }
 
   @override
@@ -822,7 +814,7 @@ class AuthenticationRepositoryImplementation implements AuthenticationRepository
   }
 
   @override
-  Future<Either<Failure, Unit>> activateSavedAccount({required SessionEntity session}) async {
+  Future<Either<Failure, AuthenticationUserEntity>> activateSavedAccount({required SessionEntity session}) async {
     if (session.accessToken.trim().isEmpty || session.refreshToken.trim().isEmpty) {
       final FormatException error = FormatException('The saved account session has an empty token');
       return Left(CacheCorruptedFailure(message: 'The saved account session is missing a valid access or refresh token.', rawError: error, stackTrace: StackTrace.current));
@@ -859,7 +851,7 @@ class AuthenticationRepositoryImplementation implements AuthenticationRepository
       return Left(persistenceFailure);
     }
 
-    return const Right(unit);
+    return Right(session.user);
   }
 
   @override

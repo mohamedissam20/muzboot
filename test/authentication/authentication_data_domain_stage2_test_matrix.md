@@ -34,18 +34,18 @@
 | Recovery وreset | `POST /recover` مع redirect اختياري، و`PUT /user` مع special access token | ناجح | `data/authentication_remote_data_source_test.dart` |
 | Refresh وlogout | refresh grant ووسم منع retry، وlogout المحلي بـ`scope=local` وJWT المخزن | ناجح | `data/authentication_remote_data_source_test.dart` |
 | أخطاء REST | refresh token غير موجود أو مستخدم، إبقاء أخطاء الخادم الأخرى ضمن الـFailure المركزي، HTTP 503، إلغاء طلب قبل وصوله للـadapter | ناجح | `data/authentication_remote_data_source_test.dart` |
-| Startup | onboarding يسبق غيره، Home لا يظهر دون التوكنين، تنظيف guest/recovery المحلية، fallback إلى الحساب المحفوظ أو Register، وتحذير عند فشل التنظيف أو قراءة preference | ناجح | `data/authentication_repository_test.dart` |
+| Startup | عند حالة دخول محفوظة، يعمل refresh بالـrefresh token، يحفظ الـaccess والـrefresh الجديدين، ويحمل `AuthenticationUserEntity` إلى Home؛ خطأ مؤقت لا يمسح الجلسة، والـrefresh غير الصالح أو المفقود يوجّه للحساب المحفوظ أو Register | اجتاز الاختبار الموجّه بعد التعديل | `data/authentication_repository_test.dart` |
 | Email/password | signup دون إنشاء Session، الإيميل المكرر، response غير صالح، إلغاء قبل الطلب، login مع Remember Me وبدونه، منع تلوث الحساب المحفوظ عند فشل marker | ناجح | `data/authentication_repository_test.dart` |
-| Anonymous وOTP | anonymous يكتب النشط فقط، signup OTP يحفظ الحساب عند عدم وجود محفوظ ويحافظ على الحساب الموجود، فشل marker، recovery OTP لا يفعّل تسجيل الدخول ولا يستبدل الحساب المحفوظ | ناجح | `data/authentication_repository_test.dart` |
+| Anonymous وOTP | anonymous يكتب النشط فقط، signup OTP يحفظ الحساب عند عدم وجود محفوظ ويحافظ على الحساب الموجود، فشل marker، recovery OTP لا يفعّل تسجيل الدخول ولا يستبدل الحساب المحفوظ | توقعاته محدثة؛ لم يُعد تشغيله | `data/authentication_repository_test.dart` |
 | Recovery/reset | resend وطلب recovery عمليتان remote-only، reset يمسح الجلسة المؤقتة ويحفظ Remember Me، وresponse reset غير الصالح لا يمنع تنظيف الجلسة | ناجح | `data/authentication_repository_test.dart` |
 | Refresh الحالي | access token الفارغ/المفقود، تدوير النشط، مزامنة saved token المطابق، إزالة جلسة محفوظة منتهية، الحفاظ على حساب مختلف عند انتهاء النشط، الإبقاء على الجلسة عند خطأ شبكي مؤقت، التعامل مع response فاسد | ناجح | `data/authentication_repository_test.dart` |
 | Refresh المحفوظ | تدوير saved token وحده، انتهاء الجلسة، خطأ مؤقت يحفظ الحساب، response فاسد يمسح بيانات الحساب المحفوظ | ناجح | `data/authentication_repository_test.dart` |
-| إدارة الحساب والجلسة | تفعيل الحساب المحفوظ، رفض tokens فارغة، إزالة الحساب المحفوظ قبل الجلسة النشطة، نتيجة جزئية عند فشل حذف بياناته | ناجح | `data/authentication_repository_test.dart` |
+| إدارة الحساب والجلسة | تفعيل الحساب المحفوظ وإرجاع مستخدمه للتنقل إلى Home، رفض tokens فارغة، إزالة الحساب المحفوظ قبل الجلسة النشطة، نتيجة جزئية عند فشل حذف بياناته | توقعاته محدثة؛ لم يُعد تشغيله | `data/authentication_repository_test.dart` |
 | Logout | revoke عند عدم وجود حساب محفوظ، الحفاظ على الجلسة المتطابقة، revoke للحساب النشط المختلف، عدم revoke عند تعذر المقارنة، وتنظيف محلي عند فشل remote مع إظهار فشل التنظيف | ناجح | `data/authentication_repository_test.dart` |
 
 ## مصفوفة Domain
 
-اختُبر كل Use Case موجود في Domain وعددها 15: تمرير `SessionEntity` أو بيانات الطلب أو `CancelToken` إلى الميثود المطابقة في `AuthenticationRepositoryAbstraction`، وإرجاع نفس `Either` دون تحويل أو ابتلاع للـFailure.
+اختُبر كل Use Case موجود في Domain وعددها 15: تمرير بيانات الطلب أو `SessionEntity` أو `CancelToken` إلى الميثود المطابقة في `AuthenticationRepositoryAbstraction`. Login و`verifyEmailOtp` وتفعيل الحساب المحفوظ يرجعون `AuthenticationUserEntity` بعد أن يحفظ Repository الجلسة. وStartup لا يعلن الوصول إلى Home إلا بعد تحميل المستخدم الموثق. Guest وSign Up يرجعان `Unit`؛ Guest لا يمرر User entity، وSign Up لا يعتمد على الهوية غير الموثقة. في كل الحالات يمرر Use Case نفس `Either` دون تحويل أو ابتلاع للـFailure.
 
 - `ActivateSavedAccountUseCase`
 - `GetAccessTokenUseCase`
@@ -63,17 +63,27 @@
 - `VerifyEmailOtpUseCase`
 - `VerifyPasswordRecoveryOtpUseCase`
 
-اختبار إضافي يتحقق صراحةً أن Failure القادم من Repository يرجع بنفس المرجع، من غير إعادة تغليفه أو تبديله.
+اختبار إضافي يتحقق صراحةً أن Failure القادم من Repository يرجع بنفس المرجع، من غير إعادة تغليفه أو تبديله. اختبارات Login وOTP وتفعيل الحساب وStartup تتحقق من عقد `AuthenticationUserEntity` الجديد.
 
 ## نتيجة التشغيل
 
-الأوامر والناتج النهائي بعد آخر تعديل:
+آخر تشغيل كامل سابق لهذا التعديل:
 
 ```text
 flutter test test\authentication\data test\authentication\domain
 95 tests passed
 
 dart analyze lib\user\features\authentication\data lib\user\features\authentication\domain test\authentication\data test\authentication\domain
+No issues found
+```
+
+بعد هذا التعديل شغّلت اختبارات Repository وUse Cases المرتبطة بالعقد الجديد:
+
+```text
+flutter test test/authentication/data/authentication_repository_test.dart test/authentication/domain/authentication_use_cases_test.dart
+67 tests passed
+
+dart analyze lib/user/features/authentication/data/repository_implementation/authentication_repository_implementation.dart lib/user/features/authentication/domain/entities/authentication_startup_resolution_entity.dart lib/user/features/authentication/domain/repository_abstraction/authentication_repository_abstraction.dart lib/user/features/authentication/domain/use_cases/activate_saved_account_use_case.dart lib/user/features/authentication/domain/use_cases/get_authentication_startup_resolution_use_case.dart lib/user/features/authentication/domain/use_cases/sign_in_with_email_and_password_use_case.dart lib/user/features/authentication/domain/use_cases/verify_email_otp_use_case.dart lib/user/features/authentication/presentation/register/controller/register_cubit.dart lib/user/features/authentication/presentation/register/controller/register_states.dart test/authentication/data/authentication_test_fakes.dart test/authentication/data/authentication_repository_test.dart test/authentication/domain/authentication_use_cases_test.dart
 No issues found
 ```
 
@@ -84,5 +94,6 @@ No issues found
 - الإلغاء الذي يصل بعد نجاح الخادم وقبل انتهاء حفظ الجلسة، أو تزامن عمليات دخول مختلفة. Interceptor الحالي يشارك refresh request الجاري عبر `refreshTask`، لكن اختبار ذلك ينتمي إلى تكامل Core/Networking وليس إلى اختبارات Data/Domain هنا.
 - واجهات Authentication والـCubit والـroutes والـtoast وحالات التنقل؛ هذه خارج Stage 2 الحالي وستدخل في مراجعة Presentation.
 - انتهاء صلاحية أو حذف حساب anonymous من جهة الخادم. الاختبار يثبت فقط أن التوكن النشط لا يبقى محفوظًا كتسجيل دخول بعد بدء التطبيق من جديد.
+- التحليل الشامل لكل `lib/user/features/authentication` و`test/authentication` ما زال يفشل بسبب مراجع قديمة في مسارات `create_account` و`remember_me` و`register` إلى ملفات `session_management` المحذوفة. الملفات التي تغيرت في هذا التعديل اجتازت التحليل الموجّه؛ المسارات القديمة خارج نطاقه ولم تُعدّل.
 
 لهذا Stage 2 هنا يثبت سلوك Data/Domain مع ردود تخزين وشبكة مصطنعة، ولا يثبت اكتمال التشغيل الحي أو تدفق Presentation.

@@ -8,10 +8,12 @@ import 'package:shopping/user/features/authentication/domain/entities/session_en
 import 'package:shopping/user/features/authentication/domain/entities/session_logout_result_entity.dart';
 
 abstract class AuthenticationRepositoryAbstraction {
+  /// Resolves the startup destination. If a saved login is active, refreshes it
+  /// and includes its user only when the destination is [AuthenticationStartupDestination.home].
   Future<Either<Failure, AuthenticationStartupResolutionEntity>>
-  getAuthenticationStartupResolution();
+  getAuthenticationStartupResolution({required CancelToken cancelToken});
 
-  Future<Either<Failure, AuthenticationUserEntity>> signUpWithEmailAndPassword({
+  Future<Either<Failure, Unit>> signUpWithEmailAndPassword({
     required String email,
     required String password,
     required CancelToken cancelToken,
@@ -19,7 +21,7 @@ abstract class AuthenticationRepositoryAbstraction {
 
   /// Always replaces the active session. When [rememberMe] is true, also replaces
   /// the saved refresh token and sets its preference; when false, leaves both alone.
-  Future<Either<Failure, SessionEntity>> signInWithEmailAndPassword({
+  Future<Either<Failure, AuthenticationUserEntity>> signInWithEmailAndPassword({
     required String email,
     required String password,
     required bool rememberMe,
@@ -29,13 +31,14 @@ abstract class AuthenticationRepositoryAbstraction {
   /// Creates a Supabase anonymous account and stores only its active session
   /// tokens for authenticated requests. It leaves Remember Me and local login
   /// preferences untouched.
-  Future<Either<Failure, SessionEntity>> signInAnonymously({
+  Future<Either<Failure, Unit>> signInAnonymously({
     required CancelToken cancelToken,
   });
 
-  /// Verifies a newly registered email and persists its resulting active session.
-  /// If no Remember Me account is marked, this session also becomes the saved one.
-  Future<Either<Failure, SessionEntity>> verifyEmailOtp({
+  /// Verifies a newly registered email, persists its active session, and returns
+  /// the verified user. If no Remember Me account is marked, this session also
+  /// becomes the saved one.
+  Future<Either<Failure, AuthenticationUserEntity>> verifyEmailOtp({
     required String email,
     required String token,
     required CancelToken cancelToken,
@@ -77,8 +80,9 @@ abstract class AuthenticationRepositoryAbstraction {
     required CancelToken cancelToken,
   });
 
-  /// Promotes a previously refreshed saved session to the active application session.
-  Future<Either<Failure, Unit>> activateSavedAccount({
+  /// Promotes a previously refreshed saved session to the active application
+  /// session and returns its user for Home navigation.
+  Future<Either<Failure, AuthenticationUserEntity>> activateSavedAccount({
     required SessionEntity session,
   });
 

@@ -35,7 +35,9 @@ void main() {
       () async {
         localDataSource.onboardingComplete = false;
 
-        final result = await repository.getAuthenticationStartupResolution();
+        final result = await repository.getAuthenticationStartupResolution(
+          cancelToken: CancelToken(),
+        );
 
         expect(
           result
@@ -47,31 +49,133 @@ void main() {
       },
     );
 
+    test('an authenticated local session refreshes its stored token and carries its user home', () async {
+      localDataSource.loggedIn = true;
+      localDataSource.accessToken = 'active-access';
+      localDataSource.activeRefreshToken = 'active-refresh';
+      localDataSource.rememberMe = true;
+      localDataSource.rememberedRefreshToken = 'active-refresh';
+
+      final Either<Failure, AuthenticationStartupResolutionEntity> result =
+          await repository.getAuthenticationStartupResolution(
+            cancelToken: CancelToken(),
+          );
+      final AuthenticationStartupResolutionEntity resolution = result.getOrElse(
+        () => throw StateError('Expected startup resolution'),
+      );
+
+      expect(resolution.destination, AuthenticationStartupDestination.home);
+      expect(resolution.authenticationUserEntity?.id, 'test-user-id');
+      expect(localDataSource.calls, contains('getActiveRefreshToken'));
+      expect(remoteDataSource.calls.single.method, 'refreshSession');
+      expect(localDataSource.accessToken, 'test-access-token');
+      expect(localDataSource.activeRefreshToken, 'test-refresh-token');
+      expect(localDataSource.rememberedRefreshToken, 'test-refresh-token');
+      expect(
+        localDataSource.calls,
+        isNot(contains('getAccessTokenPreference')),
+      );
+      expect(localDataSource.calls, isNot(contains('getRememberMePreference')));
+    });
+
     test(
-      'an authenticated local session goes home after both active tokens exist',
+      'a temporary refresh failure keeps the active session for retry',
       () async {
+        final Failure failure = authenticationTestFailure(
+          'refresh service is temporarily unavailable',
+        );
         localDataSource.loggedIn = true;
         localDataSource.accessToken = 'active-access';
         localDataSource.activeRefreshToken = 'active-refresh';
-        localDataSource.rememberMe = true;
-        localDataSource.rememberedRefreshToken = 'saved-refresh';
+        remoteDataSource.responseResults['refreshSession'] = Left(failure);
 
-        final result = await repository.getAuthenticationStartupResolution();
+        final Either<Failure, AuthenticationStartupResolutionEntity> result =
+            await repository.getAuthenticationStartupResolution(
+              cancelToken: CancelToken(),
+            );
 
         expect(
-          result
-              .getOrElse(() => throw StateError('Expected startup resolution'))
-              .destination,
-          AuthenticationStartupDestination.home,
+          result.swap().getOrElse(
+            () => throw StateError('Expected refresh failure'),
+          ),
+          same(failure),
         );
-        expect(localDataSource.calls, contains('getAccessTokenPreference'));
-        expect(localDataSource.calls, contains('getActiveRefreshToken'));
-        expect(
-          localDataSource.calls,
-          isNot(contains('getRememberMePreference')),
-        );
+        expect(localDataSource.accessToken, 'active-access');
+        expect(localDataSource.activeRefreshToken, 'active-refresh');
+        expect(localDataSource.loggedIn, isTrue);
       },
     );
+
+    test(
+      'an expired active session falls back to a different remembered account',
+      () async {
+        final RefreshTokenInvalidFailure failure = RefreshTokenInvalidFailure(
+          message: 'The current session expired',
+          code: 'refresh_token_not_found',
+          rawError: StateError('Refresh token expired'),
+          stackTrace: StackTrace.current,
+        );
+        localDataSource.loggedIn = true;
+        localDataSource.accessToken = 'active-access';
+        localDataSource.activeRefreshToken = 'expired-active-refresh';
+        localDataSource.rememberMe = true;
+        localDataSource.rememberedRefreshToken = 'different-saved-refresh';
+        remoteDataSource.responseResults['refreshSession'] = Left(failure);
+
+        final Either<Failure, AuthenticationStartupResolutionEntity> result =
+            await repository.getAuthenticationStartupResolution(
+              cancelToken: CancelToken(),
+            );
+        final AuthenticationStartupResolutionEntity resolution = result
+            .getOrElse(() => throw StateError('Expected startup resolution'));
+
+        expect(
+          resolution.destination,
+          AuthenticationStartupDestination.rememberedAccount,
+        );
+        expect(resolution.warning, same(failure));
+        expect(localDataSource.accessToken, isNull);
+        expect(localDataSource.activeRefreshToken, isNull);
+        expect(localDataSource.loggedIn, isFalse);
+        expect(
+          localDataSource.rememberedRefreshToken,
+          'different-saved-refresh',
+        );
+        expect(localDataSource.rememberMe, isTrue);
+      },
+    );
+
+    test('an expired remembered session falls back to register without a home user', () async {
+      final RefreshTokenInvalidFailure failure = RefreshTokenInvalidFailure(
+        message: 'The remembered session expired',
+        code: 'refresh_token_not_found',
+        rawError: StateError('Refresh token expired'),
+        stackTrace: StackTrace.current,
+      );
+      localDataSource.loggedIn = true;
+      localDataSource.accessToken = 'active-access';
+      localDataSource.activeRefreshToken = 'remembered-refresh';
+      localDataSource.rememberMe = true;
+      localDataSource.rememberedRefreshToken = 'remembered-refresh';
+      remoteDataSource.responseResults['refreshSession'] = Left(failure);
+
+      final Either<Failure, AuthenticationStartupResolutionEntity> result =
+          await repository.getAuthenticationStartupResolution(
+            cancelToken: CancelToken(),
+          );
+      final AuthenticationStartupResolutionEntity resolution = result.getOrElse(
+        () => throw StateError('Expected startup resolution'),
+      );
+
+      expect(resolution.destination, AuthenticationStartupDestination.register);
+      expect(resolution.authenticationUserEntity, isNull);
+      expect(resolution.warning, same(failure));
+      expect(localDataSource.accessToken, isNull);
+      expect(localDataSource.activeRefreshToken, isNull);
+      expect(localDataSource.rememberedRefreshToken, isNull);
+      expect(localDataSource.rememberMe, isFalse);
+      expect(localDataSource.loggedIn, isFalse);
+    });
 
     test('logged-out startup clears a temporary active session but preserves Remember Me', () async {
       localDataSource.loggedIn = false;
@@ -80,7 +184,9 @@ void main() {
       localDataSource.rememberMe = true;
       localDataSource.rememberedRefreshToken = 'saved-refresh';
 
-      final result = await repository.getAuthenticationStartupResolution();
+      final result = await repository.getAuthenticationStartupResolution(
+        cancelToken: CancelToken(),
+      );
 
       expect(
         result
@@ -100,7 +206,9 @@ void main() {
       () async {
         localDataSource.loggedIn = false;
 
-        final result = await repository.getAuthenticationStartupResolution();
+        final result = await repository.getAuthenticationStartupResolution(
+          cancelToken: CancelToken(),
+        );
 
         expect(
           result
@@ -121,7 +229,9 @@ void main() {
       localDataSource.activeRefreshToken = 'temporary-refresh';
 
       final Either<Failure, AuthenticationStartupResolutionEntity> result =
-          await repository.getAuthenticationStartupResolution();
+          await repository.getAuthenticationStartupResolution(
+            cancelToken: CancelToken(),
+          );
       final AuthenticationStartupResolutionEntity resolution = result.getOrElse(
         () => throw StateError('Expected startup resolution'),
       );
@@ -138,7 +248,9 @@ void main() {
       localDataSource.rememberMe = true;
       localDataSource.rememberedRefreshToken = 'saved-refresh';
 
-      final result = await repository.getAuthenticationStartupResolution();
+      final result = await repository.getAuthenticationStartupResolution(
+        cancelToken: CancelToken(),
+      );
       final AuthenticationStartupResolutionEntity resolution = result.getOrElse(
         () => throw StateError('Expected startup resolution'),
       );
@@ -161,7 +273,9 @@ void main() {
       localDataSource.rememberedRefreshToken = 'saved-refresh';
 
       final Either<Failure, AuthenticationStartupResolutionEntity> result =
-          await repository.getAuthenticationStartupResolution();
+          await repository.getAuthenticationStartupResolution(
+            cancelToken: CancelToken(),
+          );
       final AuthenticationStartupResolutionEntity resolution = result.getOrElse(
         () => throw StateError('Expected startup resolution'),
       );
@@ -183,7 +297,9 @@ void main() {
       );
       localDataSource.failures['getOnboardingComplete'] = failure;
 
-      final result = await repository.getAuthenticationStartupResolution();
+      final result = await repository.getAuthenticationStartupResolution(
+        cancelToken: CancelToken(),
+      );
       final AuthenticationStartupResolutionEntity resolution = result.getOrElse(
         () => throw StateError('Expected startup resolution'),
       );
@@ -200,7 +316,7 @@ void main() {
     test('cancelled account creation does not make a remote request', () async {
       final CancelToken cancelToken = CancelToken()..cancel('cancelled');
 
-      final Either<Failure, AuthenticationUserEntity> result = await repository
+      final Either<Failure, Unit> result = await repository
           .signUpWithEmailAndPassword(
             email: 'new@example.test',
             password: 'test-password',
@@ -217,29 +333,23 @@ void main() {
       expect(localDataSource.calls, isEmpty);
     });
 
-    test(
-      'signup maps a valid nested user and does not create a session',
-      () async {
-        remoteDataSource.responseResults['createAccount'] = Right(
-          remoteDataSource.response(<String, dynamic>{
-            'user': remoteDataSource.userJson(userId: 'created-user'),
-            'session': null,
-          }),
-        );
+    test('signup validates a valid nested user, returns Unit, and does not create a session', () async {
+      remoteDataSource.responseResults['createAccount'] = Right(
+        remoteDataSource.response(<String, dynamic>{
+          'user': remoteDataSource.userJson(userId: 'created-user'),
+          'session': null,
+        }),
+      );
 
-        final result = await repository.signUpWithEmailAndPassword(
-          email: 'new@example.test',
-          password: 'test-password',
-          cancelToken: CancelToken(),
-        );
+      final result = await repository.signUpWithEmailAndPassword(
+        email: 'new@example.test',
+        password: 'test-password',
+        cancelToken: CancelToken(),
+      );
 
-        expect(
-          result.getOrElse(() => throw StateError('Expected user')).id,
-          'created-user',
-        );
-        expect(localDataSource.calls, isEmpty);
-      },
-    );
+      expect(result, const Right(unit));
+      expect(localDataSource.calls, isEmpty);
+    });
 
     test(
       'signup maps an existing email code to EmailAlreadyInUseFailure',
@@ -309,6 +419,12 @@ void main() {
       );
 
       expect(result.isRight(), isTrue);
+      expect(
+        result
+            .getOrElse(() => throw StateError('Expected authenticated user'))
+            .id,
+        'test-user-id',
+      );
       expect(localDataSource.accessToken, 'new-access');
       expect(localDataSource.activeRefreshToken, 'new-refresh');
       expect(localDataSource.rememberedRefreshToken, 'new-refresh');
@@ -358,8 +474,8 @@ void main() {
         );
         localDataSource.failures['saveRememberMePreference'] = failure;
 
-        final Either<Failure, SessionEntity> result = await repository
-            .signInWithEmailAndPassword(
+        final Either<Failure, AuthenticationUserEntity> result =
+            await repository.signInWithEmailAndPassword(
               email: 'person@example.test',
               password: 'test-password',
               rememberMe: true,
@@ -431,11 +547,7 @@ void main() {
       final result = await repository.signInAnonymously(
         cancelToken: CancelToken(),
       );
-      final SessionEntity session = result.getOrElse(
-        () => throw StateError('Expected anonymous session'),
-      );
-
-      expect(session.user.isAnonymous, isTrue);
+      expect(result, const Right(unit));
       expect(localDataSource.accessToken, 'test-access-token');
       expect(localDataSource.activeRefreshToken, 'test-refresh-token');
       expect(localDataSource.loggedIn, isFalse);
@@ -470,13 +582,18 @@ void main() {
 
   group('email verification and recovery', () {
     test('signup OTP verifies with signup type and creates the remembered session if none exists', () async {
-      final result = await repository.verifyEmailOtp(
-        email: 'person@example.test',
-        token: '123456',
-        cancelToken: CancelToken(),
-      );
+      final Either<Failure, AuthenticationUserEntity> result = await repository
+          .verifyEmailOtp(
+            email: 'person@example.test',
+            token: '123456',
+            cancelToken: CancelToken(),
+          );
 
       expect(result.isRight(), isTrue);
+      expect(
+        result.getOrElse(() => throw StateError('Expected verified user')).id,
+        'test-user-id',
+      );
       expect(remoteDataSource.calls.single.method, 'verifyOtp');
       expect(remoteDataSource.calls.single.arguments['type'], 'signup');
       expect(localDataSource.accessToken, 'test-access-token');
@@ -507,7 +624,7 @@ void main() {
       );
       localDataSource.failures['saveRememberMePreference'] = failure;
 
-      final Either<Failure, SessionEntity> result = await repository
+      final Either<Failure, AuthenticationUserEntity> result = await repository
           .verifyEmailOtp(
             email: 'person@example.test',
             token: '123456',
@@ -914,6 +1031,12 @@ void main() {
         final result = await repository.activateSavedAccount(session: session);
 
         expect(result.isRight(), isTrue);
+        expect(
+          result
+              .getOrElse(() => throw StateError('Expected activated user'))
+              .id,
+          'saved-user',
+        );
         expect(localDataSource.accessToken, 'remembered-access');
         expect(localDataSource.activeRefreshToken, 'remembered-refresh');
         expect(localDataSource.loggedIn, isTrue);
@@ -933,8 +1056,8 @@ void main() {
           user: AuthenticationUserEntity(id: 'user-id'),
         );
 
-        final Either<Failure, Unit> result = await repository
-            .activateSavedAccount(session: session);
+        final Either<Failure, AuthenticationUserEntity> result =
+            await repository.activateSavedAccount(session: session);
 
         expect(
           result.swap().getOrElse(

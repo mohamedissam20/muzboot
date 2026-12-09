@@ -41,19 +41,26 @@ void main() {
     );
   });
 
-  test('activate saved account forwards its session and result', () async {
-    final Either<Failure, Unit> expected = const Right(unit);
-    repository.result = Future<Either<Failure, Unit>>.value(expected);
+  test(
+    'activate saved account forwards its session and authentication user',
+    () async {
+      final Either<Failure, AuthenticationUserEntity> expected = Right(
+        session.user,
+      );
+      repository.result =
+          Future<Either<Failure, AuthenticationUserEntity>>.value(expected);
 
-    final Either<Failure, Unit> result = await ActivateSavedAccountUseCase(
-      authenticationRepositoryAbstraction: repository,
-    )(session: session);
+      final Either<Failure, AuthenticationUserEntity> result =
+          await ActivateSavedAccountUseCase(
+            authenticationRepositoryAbstraction: repository,
+          )(session: session);
 
-    expect(result, same(expected));
-    expectForwardedCall(repository, #activateSavedAccount, <Symbol, Object?>{
-      #session: session,
-    });
-  });
+      expect(result, same(expected));
+      expectForwardedCall(repository, #activateSavedAccount, <Symbol, Object?>{
+        #session: session,
+      });
+    },
+  );
 
   test('get access token forwards the call and result', () async {
     final Either<Failure, String> expected = const Right('access-token');
@@ -82,13 +89,13 @@ void main() {
     final Either<Failure, AuthenticationStartupResolutionEntity> result =
         await GetAuthenticationStartupResolutionUseCase(
           authenticationRepositoryAbstraction: repository,
-        )();
+        )(cancelToken: cancelToken);
 
     expect(result, same(expected));
     expectForwardedCall(
       repository,
       #getAuthenticationStartupResolution,
-      <Symbol, Object?>{},
+      <Symbol, Object?>{#cancelToken: cancelToken},
     );
   });
 
@@ -242,17 +249,14 @@ void main() {
   });
 
   test(
-    'anonymous sign-in forwards the cancellation token and result',
+    'anonymous sign-in forwards the cancellation token and Unit result',
     () async {
-      final Either<Failure, SessionEntity> expected = Right(session);
-      repository.result = Future<Either<Failure, SessionEntity>>.value(
-        expected,
-      );
+      final Either<Failure, Unit> expected = const Right(unit);
+      repository.result = Future<Either<Failure, Unit>>.value(expected);
 
-      final Either<Failure, SessionEntity> result =
-          await SignInAnonymouslyUseCase(
-            authenticationRepositoryAbstraction: repository,
-          )(cancelToken: cancelToken);
+      final Either<Failure, Unit> result = await SignInAnonymouslyUseCase(
+        authenticationRepositoryAbstraction: repository,
+      )(cancelToken: cancelToken);
 
       expect(result, same(expected));
       expectForwardedCall(repository, #signInAnonymously, <Symbol, Object?>{
@@ -262,14 +266,15 @@ void main() {
   );
 
   test(
-    'email and password sign-in forwards credentials and Remember Me choice',
+    'email and password sign-in forwards credentials and authentication user',
     () async {
-      final Either<Failure, SessionEntity> expected = Right(session);
-      repository.result = Future<Either<Failure, SessionEntity>>.value(
-        expected,
+      final Either<Failure, AuthenticationUserEntity> expected = Right(
+        session.user,
       );
+      repository.result =
+          Future<Either<Failure, AuthenticationUserEntity>>.value(expected);
 
-      final Either<Failure, SessionEntity> result =
+      final Either<Failure, AuthenticationUserEntity> result =
           await SignInWithEmailAndPasswordUseCase(
             authenticationRepositoryAbstraction: repository,
           )(
@@ -294,18 +299,12 @@ void main() {
   );
 
   test(
-    'email and password sign-up forwards credentials and cancellation',
+    'email and password sign-up forwards credentials and Unit result',
     () async {
-      const AuthenticationUserEntity user = AuthenticationUserEntity(
-        id: 'user-id',
-      );
-      final Either<Failure, AuthenticationUserEntity> expected = const Right(
-        user,
-      );
-      repository.result =
-          Future<Either<Failure, AuthenticationUserEntity>>.value(expected);
+      final Either<Failure, Unit> expected = const Right(unit);
+      repository.result = Future<Either<Failure, Unit>>.value(expected);
 
-      final Either<Failure, AuthenticationUserEntity> result =
+      final Either<Failure, Unit> result =
           await SignUpWithEmailAndPasswordUseCase(
             authenticationRepositoryAbstraction: repository,
           )(
@@ -330,12 +329,13 @@ void main() {
   test(
     'email OTP verification forwards the email, code, and cancellation',
     () async {
-      final Either<Failure, SessionEntity> expected = Right(session);
-      repository.result = Future<Either<Failure, SessionEntity>>.value(
-        expected,
+      final Either<Failure, AuthenticationUserEntity> expected = Right(
+        session.user,
       );
+      repository.result =
+          Future<Either<Failure, AuthenticationUserEntity>>.value(expected);
 
-      final Either<Failure, SessionEntity> result =
+      final Either<Failure, AuthenticationUserEntity> result =
           await VerifyEmailOtpUseCase(
             authenticationRepositoryAbstraction: repository,
           )(
