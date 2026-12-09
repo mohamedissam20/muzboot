@@ -4,9 +4,12 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/components/back_screen.dart';
 import 'package:shopping/user/core/components/start_slide_fade_animation_component.dart';
+import 'package:shopping/user/core/router/route_paths.dart';
 import 'package:shopping/user/features/authentication/authentication_design.dart';
 import 'package:shopping/user/features/authentication/presentation/register/controller/register_cubit.dart';
 import 'package:shopping/user/features/authentication/presentation/register/controller/register_states.dart';
+import 'package:shopping/user/features/authentication/presentation/verify_otp/controller/verify_otp_states.dart';
+import 'package:shopping/user/features/authentication/presentation/verify_otp/screen/verify_otp_screen.dart';
 
 import '../../../../../core/router/animations/live_animation_navigation_flags.dart';
 import 'widgets/register_continue_as_guest_button.dart';
@@ -32,7 +35,13 @@ class RegisterScreen extends StatelessWidget {
           LiveAnimationNavigationFlagsManager.isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations.prepareForStartingAnimation();
           // TODO: Connect anonymous-session navigation to the Home data bootstrap.
         } else if (state is NavigateToEmailVerificationScreen) {
-          // TODO: Add the email verification route and pass state.email to it.
+          listenerContext.push(
+            RoutePaths.verifyOtpScreen,
+            extra: VerifyOtpScreenParameters(
+              email: state.email,
+              flow: VerifyOtpFlow.signUp,
+            ),
+          );
         }
       },
       child: BlocSelector<RegisterCubit, RegisterStates, bool>(

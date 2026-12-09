@@ -62,6 +62,7 @@ class Routes {
   static const String searchPlacesScreen = RoutePaths.searchPlacesScreen;
   static const String paymentPinScreen = RoutePaths.paymentPinScreen;
   static const String forgetPasswordScreen = RoutePaths.forgetPasswordScreen;
+  static const String verifyOtpScreen = RoutePaths.verifyOtpScreen;
   static const String resetPasswordScreen = RoutePaths.resetPasswordScreen;
   static const String homeScreen = RoutePaths.homeScreen;
   static const String favouriteScreen = RoutePaths.favouriteScreen;
@@ -311,6 +312,33 @@ class Routes {
               child: const authentication_presentation.ForgetPasswordScreen(),
             ),
           ),
+        ),
+        GoRoute(
+          parentNavigatorKey: rootNavigatorKey,
+          path: verifyOtpScreen,
+          name: verifyOtpScreen,
+          pageBuilder: (context, state) {
+            final authentication_presentation.VerifyOtpScreenParameters
+                parameters =
+                state.extra
+                    as authentication_presentation.VerifyOtpScreenParameters;
+
+            return RouteAnimationManager.buildTransitionPage(
+              state: state,
+              child: BlocProvider(
+                create: (_) => user_di.sl<
+                  authentication_presentation.VerifyOtpCubit
+                >(
+                  param1: parameters.flow,
+                  param2: parameters.email,
+                ),
+                child: authentication_presentation.VerifyOtpScreen(
+                  email: parameters.email,
+                  flow: parameters.flow,
+                ),
+              ),
+            );
+          },
         ),
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,

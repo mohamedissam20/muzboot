@@ -1,12 +1,16 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/components/back_screen.dart';
 import 'package:shopping/user/core/components/start_slide_fade_animation_component.dart';
+import 'package:shopping/user/core/router/route_paths.dart';
 import 'package:shopping/user/core/utils/handle_back.dart';
 import 'package:shopping/user/features/authentication/authentication_design.dart';
 import 'package:shopping/user/features/authentication/presentation/forget_password/controller/forget_password_cubit.dart';
 import 'package:shopping/user/features/authentication/presentation/forget_password/controller/forget_password_states.dart';
+import 'package:shopping/user/features/authentication/presentation/verify_otp/controller/verify_otp_states.dart';
+import 'package:shopping/user/features/authentication/presentation/verify_otp/screen/verify_otp_screen.dart';
 
 import 'widgets/forget_password_email_form.dart';
 
@@ -18,7 +22,13 @@ class ForgetPasswordScreen extends StatelessWidget {
     return BlocListener<ForgetPasswordCubit, ForgetPasswordStates>(
       listener: (BuildContext listenerContext, ForgetPasswordStates state) {
         if (state is NavigateToRecoveryOtpScreen) {
-          // TODO: Connect this callback to the new Recovery OTP route.
+          listenerContext.push(
+            RoutePaths.verifyOtpScreen,
+            extra: VerifyOtpScreenParameters(
+              email: state.email,
+              flow: VerifyOtpFlow.passwordRecovery,
+            ),
+          );
         }
       },
       child: BlocSelector<ForgetPasswordCubit, ForgetPasswordStates, bool>(

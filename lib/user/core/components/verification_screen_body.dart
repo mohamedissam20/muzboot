@@ -19,6 +19,7 @@ class VerificationScreenBody extends StatelessWidget {
   final String lottieName;
   final String title;
   final String bodyText;
+  final String footnoteMessage;
   final String changeText;
   final VoidCallback onChangeTap;
   final void Function(String value) onCodeChanged;
@@ -37,6 +38,7 @@ class VerificationScreenBody extends StatelessWidget {
     required this.lottieName,
     required this.title,
     required this.bodyText,
+    this.footnoteMessage = 'Your code expires after 5 minutes.',
     required this.changeText,
     required this.onChangeTap,
     required this.onCodeChanged,
@@ -48,6 +50,10 @@ class VerificationScreenBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final int minutes = seconds ~/ 60;
+    final int remainingSeconds = seconds % 60;
+    final String formattedCountdown =
+        '${minutes.toString().padLeft(2, '0')}:${remainingSeconds.toString().padLeft(2, '0')}';
 
     return BackScreen(
       showBackDialog: true,
@@ -254,7 +260,7 @@ class VerificationScreenBody extends StatelessWidget {
                               duration: const Duration(milliseconds: 180),
                               child: Text(
                                 seconds > 0
-                                    ? 'Resend in 00:${seconds.toString().padLeft(2, '0')}'
+                                    ? 'Resend in $formattedCountdown'
                                     : 'Resend code',
                                 key: ValueKey(seconds > 0),
                               ),
@@ -268,11 +274,10 @@ class VerificationScreenBody extends StatelessWidget {
               ),
               SizedBox(height: 14.h),
               Text(
-                'Your code expires after 5 minutes.',
+                footnoteMessage,
                 textAlign: TextAlign.center,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: colors.onSurfaceVariant),
               ),
             ],
           ),

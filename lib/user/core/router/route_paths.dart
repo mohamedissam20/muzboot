@@ -9,6 +9,7 @@ class RoutePaths {
   static const String searchPlacesScreen = "/searchPlacesScreen";
   static const String paymentPinScreen = "/paymentPinScreen";
   static const String forgetPasswordScreen = "/forgetPasswordScreen";
+  static const String verifyOtpScreen = "/verifyOtpScreen";
   static const String resetPasswordScreen = "/resetPasswordScreen";
   static const String homeScreen = "/homeScreen";
   static const String favouriteScreen = "/favouriteScreen";
