@@ -10,6 +10,8 @@ import 'package:shopping/user/features/authentication/data/repository_implementa
 import 'package:shopping/user/features/authentication/domain/repository_abstraction/authentication_repository_abstraction.dart';
 import 'package:shopping/user/features/authentication/domain/use_cases/get_access_token_use_case.dart';
 import 'package:shopping/user/features/authentication/domain/use_cases/refresh_current_session_use_case.dart';
+import 'package:shopping/user/features/authentication/domain/use_cases/send_password_recovery_email_use_case.dart';
+import 'package:shopping/user/features/authentication/presentation/forget_password/feature_dependency_injection.dart';
 
 void registerAuthenticationFeatureDependencies({
   required GetIt serviceLocator,
@@ -63,4 +65,17 @@ void registerAuthenticationFeatureDependencies({
       ),
     );
   }
+
+  if (!serviceLocator.isRegistered<SendPasswordRecoveryEmailUseCase>()) {
+    serviceLocator.registerLazySingleton<SendPasswordRecoveryEmailUseCase>(
+      () => SendPasswordRecoveryEmailUseCase(
+        authenticationRepositoryAbstraction:
+            serviceLocator<AuthenticationRepositoryAbstraction>(),
+      ),
+    );
+  }
+
+  registerForgetPasswordPresentationDependencies(
+    serviceLocator: serviceLocator,
+  );
 }
