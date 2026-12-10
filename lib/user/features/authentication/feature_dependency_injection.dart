@@ -10,6 +10,7 @@ import 'package:shopping/user/features/authentication/data/repository_implementa
 import 'package:shopping/user/features/authentication/domain/repository_abstraction/authentication_repository_abstraction.dart';
 import 'package:shopping/user/features/authentication/domain/use_cases/activate_saved_account_use_case.dart';
 import 'package:shopping/user/features/authentication/domain/use_cases/get_access_token_use_case.dart';
+import 'package:shopping/user/features/authentication/domain/use_cases/get_authentication_startup_resolution_use_case.dart';
 import 'package:shopping/user/features/authentication/domain/use_cases/refresh_current_session_use_case.dart';
 import 'package:shopping/user/features/authentication/domain/use_cases/resend_email_verification_use_case.dart';
 import 'package:shopping/user/features/authentication/domain/use_cases/reset_password_use_case.dart';
@@ -25,6 +26,7 @@ import 'package:shopping/user/features/authentication/presentation/forget_passwo
 import 'package:shopping/user/features/authentication/presentation/register/feature_dependency_injection.dart';
 import 'package:shopping/user/features/authentication/presentation/remember_me/feature_dependency_injection.dart';
 import 'package:shopping/user/features/authentication/presentation/reset_password/feature_dependency_injection.dart';
+import 'package:shopping/user/features/authentication/presentation/splash/feature_dependency_injection.dart';
 import 'package:shopping/user/features/authentication/presentation/verify_otp/feature_dependency_injection.dart';
 
 void registerAuthenticationFeatureDependencies({
@@ -69,6 +71,17 @@ void registerAuthenticationFeatureDependencies({
             serviceLocator<AuthenticationRepositoryAbstraction>(),
       ),
     );
+  }
+
+  if (!serviceLocator
+      .isRegistered<GetAuthenticationStartupResolutionUseCase>()) {
+    serviceLocator
+        .registerLazySingleton<GetAuthenticationStartupResolutionUseCase>(
+          () => GetAuthenticationStartupResolutionUseCase(
+            authenticationRepositoryAbstraction:
+                serviceLocator<AuthenticationRepositoryAbstraction>(),
+          ),
+        );
   }
 
   if (!serviceLocator.isRegistered<RefreshCurrentSessionUseCase>()) {
@@ -185,5 +198,6 @@ void registerAuthenticationFeatureDependencies({
   registerRegisterPresentationDependencies(serviceLocator: serviceLocator);
   registerRememberMePresentationDependencies(serviceLocator: serviceLocator);
   registerResetPasswordPresentationDependencies(serviceLocator: serviceLocator);
+  registerSplashPresentationDependencies(serviceLocator: serviceLocator);
   registerVerifyOtpPresentationDependencies(serviceLocator: serviceLocator);
 }
