@@ -1,8 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/app_cubit/domain/use_cases/like_use_case.dart';
 import 'package:shopping/user/core/app_cubit/domain/use_cases/unlike_use_case.dart';
-import 'package:shopping/user/features/authentication/session_management/domain/use_cases/logout_session_use_case.dart';
+import 'package:shopping/user/features/authentication/domain/use_cases/logout_use_case.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_entity.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/update_presence_use_case.dart';
 import 'app_states.dart';
@@ -16,7 +17,7 @@ import 'handlers/user_presence_handler.dart';
 class AppCubit extends Cubit<AppStates> {
   final LikeUseCase likeUseCase;
   final UnlikeUseCase unlikeUseCase;
-  final LogoutSessionUseCase logoutSessionUseCase;
+  final LogoutUseCase logoutUseCase;
 
   final bool initialIsDarkTheme;
   final bool initialIsPhoneWidth;
@@ -27,11 +28,12 @@ class AppCubit extends Cubit<AppStates> {
   late final UpdateUserDataHandler updateUserDataHandler;
   late final LogoutHandler logoutHandler;
   late final UserPresenceHandler userPresenceHandler;
+  int tokenFailureEventId = 0;
 
   AppCubit({
     required this.likeUseCase,
     required this.unlikeUseCase,
-    required this.logoutSessionUseCase,
+    required this.logoutUseCase,
     required UpdatePresenceUseCase updatePresenceUseCase,
     required this.initialIsDarkTheme,
     required this.initialIsPhoneWidth,
@@ -51,7 +53,7 @@ class AppCubit extends Cubit<AppStates> {
     updateUserDataHandler = UpdateUserDataHandler(this);
     logoutHandler = LogoutHandler(
       this,
-      logoutSessionUseCase: logoutSessionUseCase,
+      logoutUseCase: logoutUseCase,
     );
     userPresenceHandler = UserPresenceHandler(
       updatePresenceUseCase: updatePresenceUseCase,
@@ -68,6 +70,7 @@ class AppCubit extends Cubit<AppStates> {
   Future<void> close() async {
     await userPresenceHandler.dispose();
     likeAndUnlikeHandler.dispose();
+    logoutHandler.dispose();
     await super.close();
   }
 
@@ -105,6 +108,19 @@ class AppCubit extends Cubit<AppStates> {
   void clearAppData() => updateUserDataHandler.clearAppData();
 
   Future<String?> logout() => logoutHandler.logout();
+
+  void tokenRefreshFailed({required Failure failure}) {
+    if (isClosed || state is TokenFailedState) return;
+
+    tokenFailureEventId++;
+    emit(
+      TokenFailedState(
+        previousState: state,
+        failure: failure,
+        eventId: tokenFailureEventId,
+      ),
+    );
+  }
 
   Future<void> setPresenceUserId(String? userId) =>
       userPresenceHandler.setUserId(userId);

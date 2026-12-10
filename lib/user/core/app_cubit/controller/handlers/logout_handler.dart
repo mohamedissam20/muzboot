@@ -1,20 +1,35 @@
 import 'package:dartz/dartz.dart';
+import 'package:dio/dio.dart';
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/features/authentication/domain/entities/session_logout_result_entity.dart';
-import 'package:shopping/user/features/authentication/session_management/domain/use_cases/logout_session_use_case.dart';
+import 'package:shopping/user/features/authentication/domain/use_cases/logout_use_case.dart';
 
 import '../app_cubit.dart';
 
 class LogoutHandler {
   final AppCubit cubit;
-  final LogoutSessionUseCase logoutSessionUseCase;
+  final LogoutUseCase logoutUseCase;
+  CancelToken? requestCancelToken;
 
-  LogoutHandler(this.cubit, {required this.logoutSessionUseCase});
+  LogoutHandler(this.cubit, {required this.logoutUseCase});
 
   Future<String?> logout() async {
-    final Either<Failure, SessionLogoutResultEntity> logoutResult = await logoutSessionUseCase.call();
+    if (cubit.isClosed || requestCancelToken != null) return null;
+
+    requestCancelToken = CancelToken();
+    final Either<Failure, SessionLogoutResultEntity> logoutResult;
+    try {
+      logoutResult = await logoutUseCase.call(
+        cancelToken: requestCancelToken!,
+      );
+    } finally {
+      requestCancelToken?.cancel();
+      requestCancelToken = null;
+    }
+
+    if (cubit.isClosed) return null;
 
     if (logoutResult.isLeft()) {
       final Failure failure = logoutResult.swap().getOrElse(() => throw StateError('Expected a logout session failure'));
@@ -30,5 +45,10 @@ class LogoutHandler {
     }
 
     return result.wasRememberMe ? Routes.rememberMeScreen : Routes.registerScreen;
+  }
+
+  void dispose() {
+    requestCancelToken?.cancel();
+    requestCancelToken = null;
   }
 }

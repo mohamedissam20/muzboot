@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure.dart';
+import 'package:shopping/user/core/failures/auth_failures/auth_failures.dart';
+import 'package:shopping/user/core/failures/cache_failures/cache_failures.dart';
 import 'package:shopping/user/core/services/remote/api_key_configuration.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 
@@ -16,11 +18,12 @@ class TokenManagerInterceptor extends Interceptor {
 
   /// Must persist refreshed access and refresh tokens before returning success.
   final Future<Either<Failure, Unit>> Function({required CancelToken cancelToken})? refreshAccessTokenUseCase;
+  final void Function(Failure failure)? onAuthenticationExpired;
 
   Future<Either<Failure, Unit>>? refreshTask;
   CancelToken? refreshCancelToken;
 
-  TokenManagerInterceptor({required this.dio, this.getStoredAccessTokenUseCase, this.refreshAccessTokenUseCase});
+  TokenManagerInterceptor({required this.dio, this.getStoredAccessTokenUseCase, this.refreshAccessTokenUseCase, this.onAuthenticationExpired});
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
@@ -113,6 +116,9 @@ class TokenManagerInterceptor extends Interceptor {
     final Either<Failure, Unit> refreshResult = await refreshAccessToken(refreshUseCase);
     if (refreshResult.isLeft()) {
       final Failure failure = refreshResult.swap().getOrElse(() => throw StateError('Expected an access-token refresh failure'));
+      if (isTerminalRefreshFailure(failure)) {
+        onAuthenticationExpired?.call(failure);
+      }
       handler.reject(DioException(requestOptions: err.requestOptions, response: err.response, error: failure, type: DioExceptionType.unknown));
       return;
     }
@@ -139,6 +145,23 @@ class TokenManagerInterceptor extends Interceptor {
   bool isReplayable(RequestOptions options) {
     final dynamic data = options.data;
     return data is! FormData && data is! Stream && data is! MultipartFile;
+  }
+
+  bool isTerminalRefreshFailure(Failure failure) {
+    if (failure is RefreshTokenInvalidFailure ||
+        failure is SessionExpiredFailure ||
+        failure is CacheKeyNotFoundFailure ||
+        failure is CacheCorruptedFailure) {
+      return true;
+    }
+
+    if (failure is CacheWriteFailure && failure.rawError is Map) {
+      final Object? refreshFailure = failure.rawError['refreshFailure'];
+      return refreshFailure is Failure &&
+          isTerminalRefreshFailure(refreshFailure);
+    }
+
+    return false;
   }
 
   void setHeader(Map<String, dynamic> headers, String name, String value) {

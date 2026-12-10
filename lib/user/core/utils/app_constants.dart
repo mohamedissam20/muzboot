@@ -16,9 +16,6 @@ class AppConstants {
   static bool? isPhoneWidth;
   static bool? isNormalHeight;
 
-  static String? accessToken;
-  static String? refreshToken;
-
   static List<String> verifiedPhones = [];
   static List<String> existedPhones = [];
   static List<String> verifiedEmails = [];

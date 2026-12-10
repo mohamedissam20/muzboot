@@ -2,12 +2,9 @@ class RoutePaths {
   static const String splashScreen = "/splashScreen";
   static const String onBoardingScreen = "/onBoardingScreen";
   static const String registerScreen = "/registerScreen";
-  static const String checkMailScreen = "/checkMailScreen";
   static const String checkPhoneScreen = "/checkPhoneScreen";
-  static const String createAccountScreen = "/createAccountScreen";
   static const String mapScreen = "/mapScreen";
   static const String searchPlacesScreen = "/searchPlacesScreen";
-  static const String paymentPinScreen = "/paymentPinScreen";
   static const String forgetPasswordScreen = "/forgetPasswordScreen";
   static const String verifyOtpScreen = "/verifyOtpScreen";
   static const String resetPasswordScreen = "/resetPasswordScreen";

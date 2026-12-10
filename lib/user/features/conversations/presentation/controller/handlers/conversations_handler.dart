@@ -286,7 +286,7 @@ class ConversationsHandler {
   void ensureParticipantProfiles(
     Iterable<ConversationSummaryEntity> summaries,
   ) {
-    final accessToken = AppConstants.accessToken;
+    final accessToken = "AppConstants.accessToken";
     if (accessToken == null || accessToken.isEmpty || cubit.isClosed) return;
 
     final participantIds = summaries

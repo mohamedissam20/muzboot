@@ -1,15 +1,12 @@
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/user/core/router/animations/live_animation_navigation_flags.dart';
 import 'package:shopping/user/core/router/route_paths.dart';
-import 'package:shopping/user/features/authentication/create_account/feature.dart';
-import 'package:shopping/user/features/authentication/payment_pin/feature.dart';
 import 'package:shopping/user/features/authentication/presentation/presentation.dart' as authentication_presentation;
 import 'package:shopping/user/features/authentication/domain/entities/authentication_user_entity.dart';
 import 'package:shopping/user/features/authentication/domain/entities/authentication_startup_resolution_entity.dart' as authentication_domain;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shopping/user/features/authentication/reset_password/feature.dart' as legacy_reset_password;
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_cubit.dart';
 import 'package:shopping/user/features/brand_items/presentation/screen/brand_items_screen.dart';
 import 'package:shopping/user/features/brands/presentation/controller/brands_cubit.dart';
@@ -26,7 +23,6 @@ import 'package:shopping/user/features/edit_profile/presentation/screen/edit_pro
 import 'package:shopping/user/features/favorite/presentation/screen/favorites_screen.dart';
 import 'package:shopping/user/features/home/domain/entities/partition_entity.dart';
 import 'package:shopping/user/features/home/presentation/screen/home_screen.dart';
-import 'package:shopping/user/core/features/user_data/domain/entities/user_data_entity.dart';
 
 import '../../features/favorite/presentation/controller/favorite_cubit.dart';
 import '../../features/home/presentation/controller/home_cubit.dart';
@@ -38,12 +34,10 @@ import 'app_navigator_observer.dart';
 import 'animations/route_animation_manager.dart';
 import '../../features/home_layout/controller/home_layout_cubit.dart';
 import '../../features/home_layout/screen/home_layout.dart';
-import '../../features/authentication/check_email_and_send_verification/presentation/presentation.dart';
 import '../../features/google_maps/presentation/map/controller/google_maps_cubit.dart';
 import '../../features/google_maps/presentation/map/screen/map_screen.dart';
 import '../../features/google_maps/presentation/search/controller/search_location_cubit.dart';
 import '../../features/google_maps/presentation/search/screen/search_location_screen.dart';
-import '../../features/google_maps/domain/entities/searched_location_entity.dart';
 import '../../features/google_maps/domain/entities/map_selection_boundary_entity.dart';
 import '../../features/check_phone_and_send_verification/presentation/check_phone/controller/check_phone_cubit.dart';
 import '../../features/check_phone_and_send_verification/presentation/check_phone/screen/check_phone_screen.dart';
@@ -56,12 +50,9 @@ class Routes {
   static const String splashScreen = RoutePaths.splashScreen;
   static const String onBoardingScreen = RoutePaths.onBoardingScreen;
   static const String registerScreen = RoutePaths.registerScreen;
-  static const String checkMailScreen = RoutePaths.checkMailScreen;
   static const String checkPhoneScreen = RoutePaths.checkPhoneScreen;
-  static const String createAccountScreen = RoutePaths.createAccountScreen;
   static const String mapScreen = RoutePaths.mapScreen;
   static const String searchPlacesScreen = RoutePaths.searchPlacesScreen;
-  static const String paymentPinScreen = RoutePaths.paymentPinScreen;
   static const String forgetPasswordScreen = RoutePaths.forgetPasswordScreen;
   static const String verifyOtpScreen = RoutePaths.verifyOtpScreen;
   static const String resetPasswordScreen = RoutePaths.resetPasswordScreen;
@@ -189,21 +180,6 @@ class Routes {
         ),
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
-          path: checkMailScreen,
-          name: checkMailScreen,
-          pageBuilder: (context, state) {
-            final model = state.extra as EmailParametersModel;
-            return RouteAnimationManager.buildTransitionPage(
-              state: state,
-              child: BlocProvider(
-                create: (_) => user_di.sl<CheckMailCubit>()..sendMessage(email: model.email),
-                child: CheckMailScreen(emailParametersModel: model),
-              ),
-            );
-          },
-        ),
-        GoRoute(
-          parentNavigatorKey: rootNavigatorKey,
           path: checkPhoneScreen,
           name: checkPhoneScreen,
           pageBuilder: (context, state) {
@@ -213,31 +189,6 @@ class Routes {
               child: BlocProvider(
                 create: (_) => user_di.sl<CheckPhoneCubit>()..sendMessage(phone: phone),
                 child: CheckPhoneScreen(phone: phone),
-              ),
-            );
-          },
-        ),
-        GoRoute(
-          parentNavigatorKey: rootNavigatorKey,
-          path: createAccountScreen,
-          name: createAccountScreen,
-          pageBuilder: (context, state) {
-            final email = state.extra as String;
-            return RouteAnimationManager.buildTransitionPage(
-              state: state,
-              child: BlocProvider(
-                create: (_) => user_di.sl<CreateAccountCubit>(),
-                child: CreateAccountScreen(
-                  email: email,
-                  onSelectLocation: (mapContext) async {
-                    final result = await mapContext.push(Routes.mapScreen, extra: {'initialLocation': null, 'dontUpdateRemotely': true});
-                    if (result is LocationLatLngAndDisplayNameEntity) {
-                      return CreateAccountLocationEntity(latitude: result.lat, longitude: result.lon, displayName: result.displayName);
-                    }
-                    return null;
-                  },
-                  onSuccess: (userDataEntity) => Routes.resetTo(Routes.paymentPinScreen, comingFrom: Routes.createAccountScreen, extra: userDataEntity),
-                ),
               ),
             );
           },
@@ -272,21 +223,6 @@ class Routes {
         ),
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
-          path: paymentPinScreen,
-          name: paymentPinScreen,
-          pageBuilder: (context, state) {
-            final UserDataEntity user = state.extra as UserDataEntity;
-            return RouteAnimationManager.buildTransitionPage(
-              state: state,
-              child: BlocProvider(
-                create: (BuildContext context) => user_di.sl<PaymentPinCubit>(),
-                child: PaymentPinScreen(userDataEntity: user),
-              ),
-            );
-          },
-        ),
-        GoRoute(
-          parentNavigatorKey: rootNavigatorKey,
           path: forgetPasswordScreen,
           name: forgetPasswordScreen,
           pageBuilder: (context, state) => RouteAnimationManager.buildTransitionPage(
@@ -315,23 +251,20 @@ class Routes {
           path: resetPasswordScreen,
           name: resetPasswordScreen,
           pageBuilder: (context, state) {
-            final Object? extra = state.extra;
-            if (extra is authentication_presentation.ResetPasswordScreenParameters) {
-              return RouteAnimationManager.buildTransitionPage(
-                state: state,
-                child: BlocProvider(
-                  create: (BuildContext providerContext) => user_di.sl<authentication_presentation.ResetPasswordCubit>(param1: extra.accessToken),
-                  child: authentication_presentation.ResetPasswordScreen(email: extra.email),
-                ),
-              );
-            }
-
-            final String email = extra as String;
+            final authentication_presentation.ResetPasswordScreenParameters
+            parameters =
+                state.extra
+                    as authentication_presentation.ResetPasswordScreenParameters;
             return RouteAnimationManager.buildTransitionPage(
               state: state,
               child: BlocProvider(
-                create: (BuildContext providerContext) => user_di.sl<legacy_reset_password.ResetPasswordCubit>()..sendResetPasswordMessage(email: email),
-                child: legacy_reset_password.ResetPasswordScreen(email: email),
+                create: (BuildContext providerContext) => user_di
+                    .sl<authentication_presentation.ResetPasswordCubit>(
+                      param1: parameters.accessToken,
+                    ),
+                child: authentication_presentation.ResetPasswordScreen(
+                  email: parameters.email,
+                ),
               ),
             );
           },
@@ -340,11 +273,15 @@ class Routes {
           parentNavigatorKey: rootNavigatorKey,
           notifyRootObserver: true,
           pageBuilder: (context, state, navigationShell) {
-            final UserDataEntity? user = state.extra as UserDataEntity?;
+            final Object? extra = state.extra;
+            final AuthenticationUserEntity? authenticationUserEntity =
+                extra is AuthenticationUserEntity ? extra : null;
             return RouteAnimationManager.buildTransitionPage(
               state: state,
               child: BlocProvider(
-                create: (_) => user_di.sl<HomeLayoutCubit>()..retry(userData: user),
+                create: (_) => user_di.sl<HomeLayoutCubit>(
+                  param1: authenticationUserEntity,
+                ),
                 child: HomeLayout(navigationShell: navigationShell),
               ),
             );

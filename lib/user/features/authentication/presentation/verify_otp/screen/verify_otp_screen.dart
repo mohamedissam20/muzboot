@@ -27,9 +27,12 @@ class VerifyOtpScreen extends StatelessWidget {
     return BlocListener<VerifyOtpCubit, VerifyOtpStates>(
       listener: (BuildContext listenerContext, VerifyOtpStates state) {
         if (state is NavigateToHomeAfterEmailVerification) {
-          // TODO: Navigate after the Home route accepts AuthenticationUserEntity.
+          listenerContext.go(
+            RoutePaths.homeScreen,
+            extra: state.authenticationUserEntity,
+          );
         } else if (state is NavigateToResetPasswordAfterRecovery) {
-          navigationContext.push(
+          listenerContext.push(
             RoutePaths.resetPasswordScreen,
             extra: ResetPasswordScreenParameters(
               email: state.email,

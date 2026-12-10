@@ -129,7 +129,9 @@ class HomeLayout extends StatelessWidget {
                                         ),
                                       ),
                                       ConditionalBuilder(
-                                        condition: !cubit.guestMode,
+                                        condition:
+                                            !cubit.guestMode &&
+                                            AppConstants.user != null,
                                         builder: (_) => GestureDetector(
                                           onTap: () async {
                                             final result =
@@ -271,7 +273,8 @@ class HomeLayout extends StatelessWidget {
                                             },
                                       ),
                                       Text(
-                                        AppConstants.user?.email ??
+                                        cubit.authenticationUserEntity?.email ??
+                                            AppConstants.user?.email ??
                                             "guest@shopping.com",
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
@@ -527,7 +530,7 @@ class HomeLayout extends StatelessWidget {
                               ),
                             ),
                           ),
-                          if (!cubit.guestMode)
+                          if (!cubit.guestMode && AppConstants.user != null)
                             Column(
                               children: [
                                 Padding(
@@ -784,31 +787,6 @@ class HomeLayout extends StatelessWidget {
                 },
               ),
             ],
-          );
-        } else if (loadingState is FailureLoading) {
-          return Scaffold(
-            body: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    loadingState.message,
-                    style: TextStyles.font14Regular(context: context),
-                    textAlign: TextAlign.center,
-                  ),
-                  GestureDetector(
-                    onTap: () async {
-                      cubit.retry(userData: cubit.userDataEntityToRetry);
-                    },
-                    child: Icon(
-                      Icons.refresh,
-                      size: 20.r,
-                      color: ColorManager.themeReverseColor(context: context),
-                    ),
-                  ),
-                ],
-              ),
-            ),
           );
         }
         return const SizedBox.shrink();

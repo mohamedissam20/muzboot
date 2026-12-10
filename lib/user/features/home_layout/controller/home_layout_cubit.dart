@@ -1,23 +1,16 @@
 import 'package:equatable/equatable.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/user/features/home_layout/domain/use_cases/load_home_layout_user_data_use_case.dart';
+import 'package:shopping/user/features/authentication/domain/entities/authentication_user_entity.dart';
 import 'package:shopping/user/features/home_layout/controller/home_layout_states.dart';
 
-import '../../../core/features/user_data/domain/entities/user_data_entity.dart';
-import 'handlers/home_layout_handler.dart';
-
 class HomeLayoutCubit extends Cubit<HomeLayoutStates> {
-  final LoadHomeLayoutUserDataUseCase loadHomeLayoutUserDataUseCase;
+  final AuthenticationUserEntity? authenticationUserEntity;
+  late final bool guestMode;
 
-  late final HomeLayoutHandler homeLayoutHandler;
-
-  HomeLayoutCubit({required this.loadHomeLayoutUserDataUseCase})
+  HomeLayoutCubit({required this.authenticationUserEntity})
     : super(HomeLayoutStates.initial()) {
-    homeLayoutHandler = HomeLayoutHandler(
-      this,
-      loadHomeLayoutUserDataUseCase: loadHomeLayoutUserDataUseCase,
-    );
+    guestMode = authenticationUserEntity?.isAnonymous ?? true;
   }
 
   final List<String> titles = ['Home', 'Favorites', 'Conversations'];
@@ -30,18 +23,6 @@ class HomeLayoutCubit extends Cubit<HomeLayoutStates> {
     super.emit(state);
   }
 
-  @override
-  Future<void> close() async {
-    homeLayoutHandler.dispose();
-    await super.close();
-  }
-
-  bool guestMode = false;
-
-  UserDataEntity? userDataEntityToRetry;
-
-  Future<void> retry({required UserDataEntity? userData}) =>
-      homeLayoutHandler.retry(userData: userData);
 }
 
 class DrawerTapsModel extends Equatable {

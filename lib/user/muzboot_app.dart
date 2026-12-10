@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -21,9 +19,9 @@ class MuzbootApp extends StatelessWidget {
 
       showAppJustOkDialog(
         context: navContext,
-        title: 'WARNING',
-        content: 'UnAuthorized token:\nlogout',
-        type: DialogType.warning,
+        title: 'Session expired',
+        content: state.failure.message,
+        type: DialogType.error,
         onOk: () async {
           final String? logoutRoute = await AppConstants.appCubit.logout();
           if (logoutRoute == null) return;
@@ -47,16 +45,18 @@ class MuzbootApp extends StatelessWidget {
               return ValueListenableBuilder<int>(
                 valueListenable: Routes.session,
                 builder: (_, sessionId, __) {
-                  return MaterialApp.router(
-                    key: ValueKey(sessionId),
-                    debugShowCheckedModeBanner: false,
-                    theme: AppThemes.lightTheme,
-                    darkTheme: AppThemes.darkTheme,
-                    themeMode: isDarkTheme ? ThemeMode.dark : ThemeMode.light,
-                    routerConfig: Routes.createRouter(sessionId),
-                    builder: (_, child) {
-                      return BlocListener<AppCubit, AppStates>(listener: _listener, child: child!);
-                    },
+                  return BlocListener<AppCubit, AppStates>(
+                    listener: _listener,
+                    child: MaterialApp.router(
+                      key: ValueKey(sessionId),
+                      debugShowCheckedModeBanner: false,
+                      theme: AppThemes.lightTheme,
+                      darkTheme: AppThemes.darkTheme,
+                      themeMode: isDarkTheme
+                          ? ThemeMode.dark
+                          : ThemeMode.light,
+                      routerConfig: Routes.createRouter(sessionId),
+                    ),
                   );
                 },
               );

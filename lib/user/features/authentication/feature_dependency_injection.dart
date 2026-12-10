@@ -11,6 +11,7 @@ import 'package:shopping/user/features/authentication/domain/repository_abstract
 import 'package:shopping/user/features/authentication/domain/use_cases/activate_saved_account_use_case.dart';
 import 'package:shopping/user/features/authentication/domain/use_cases/get_access_token_use_case.dart';
 import 'package:shopping/user/features/authentication/domain/use_cases/get_authentication_startup_resolution_use_case.dart';
+import 'package:shopping/user/features/authentication/domain/use_cases/logout_use_case.dart';
 import 'package:shopping/user/features/authentication/domain/use_cases/refresh_current_session_use_case.dart';
 import 'package:shopping/user/features/authentication/domain/use_cases/resend_email_verification_use_case.dart';
 import 'package:shopping/user/features/authentication/domain/use_cases/reset_password_use_case.dart';
@@ -67,6 +68,15 @@ void registerAuthenticationFeatureDependencies({
   if (!serviceLocator.isRegistered<GetAccessTokenUseCase>()) {
     serviceLocator.registerLazySingleton<GetAccessTokenUseCase>(
       () => GetAccessTokenUseCase(
+        authenticationRepositoryAbstraction:
+            serviceLocator<AuthenticationRepositoryAbstraction>(),
+      ),
+    );
+  }
+
+  if (!serviceLocator.isRegistered<LogoutUseCase>()) {
+    serviceLocator.registerLazySingleton<LogoutUseCase>(
+      () => LogoutUseCase(
         authenticationRepositoryAbstraction:
             serviceLocator<AuthenticationRepositoryAbstraction>(),
       ),

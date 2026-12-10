@@ -13,12 +13,7 @@ import 'package:shopping/user/core/features/item/presentation/widgets/images_bui
 import 'package:shopping/user/core/features/search_products/presentation/controller/search_products_cubit.dart';
 import 'package:shopping/user/core/features/user_data/data/repository_implementation/get_user_data_repository_implementation.dart';
 import 'package:shopping/user/core/features/user_data/domain/repository_abstraction/get_user_data_repository_abstraction.dart';
-import 'package:shopping/user/core/features/refresh_tokens/feature.dart'
-    as refresh_tokens;
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
-import 'package:shopping/user/features/authentication/register/register_dependency_injection.dart';
-import 'package:shopping/user/features/authentication/create_account/feature.dart';
-import 'package:shopping/user/features/authentication/session_management/feature.dart';
 import 'package:shopping/user/features/on_boarding/feature_dependency_injection.dart';
 import 'package:shopping/user/core/services/remote/content_type_interceptor.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
@@ -51,14 +46,15 @@ import 'package:shopping/user/core/services/local/permission_handler.dart';
 import 'package:shopping/user/core/services/local/secure_storage_helper.dart';
 import 'package:shopping/user/core/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/email/cubit/email_form_field_cubit.dart';
+import 'package:shopping/user/core/text_form_fields/name/cubit/name_form_field_cubit.dart';
+import 'package:shopping/user/core/text_form_fields/password/cubit/password_form_field_cubit.dart';
+import 'package:shopping/user/features/check_phone_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_cubit.dart';
 import 'package:shopping/user/core/app_cubit/data/data_source/like_and_dislike_remote_data_source_abstraction.dart';
 import 'package:shopping/user/core/app_cubit/data/data_source/like_and_dislike_remote_data_source_implementation.dart';
 import 'package:shopping/user/core/app_cubit/data/repository_implementation/like_and_dislike_repository_implementation.dart';
 import 'package:shopping/user/core/app_cubit/domain/repository_abstraction/like_and_dislike_repository_abstraction.dart';
 import 'package:shopping/user/core/app_cubit/domain/use_cases/like_use_case.dart';
 import 'package:shopping/user/core/app_cubit/domain/use_cases/unlike_use_case.dart';
-import 'package:shopping/user/features/authentication/payment_pin/feature_dependency_injection.dart';
-import 'package:shopping/user/features/authentication/reset_password/feature_dependency_injection.dart';
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_cubit.dart';
 import 'package:shopping/user/features/brands/data/data_source/brands_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/brands/data/data_source/brands_remote_data_source_implementation.dart';
@@ -97,14 +93,9 @@ import 'package:shopping/user/features/home/domain/use_cases/get_partitions_use_
 import 'package:shopping/user/features/home/domain/use_cases/get_top_rated_use_case.dart';
 import 'package:shopping/user/features/home/presentation/controller/home_cubit.dart';
 import 'package:shopping/user/features/home_layout/controller/home_layout_cubit.dart';
-import 'package:shopping/user/features/home_layout/domain/use_cases/load_home_layout_user_data_use_case.dart';
 
 import 'core/features/user_data/data/data_source/get_user_data_remote_data_source_abstraction.dart';
 import 'core/features/user_data/data/data_source/get_user_data_remote_data_source_implementation.dart';
-import 'features/authentication/check_email_and_send_verification/domain/domain.dart';
-import 'features/authentication/check_email_and_send_verification/feature_dependency_injection.dart';
-import 'features/authentication/forget_password/feature_dependency_injection.dart';
-import 'core/text_form_fields/unique_email_form_field/controller/unique_email_form_field_cubit.dart';
 import 'core/features/user_data/domain/use_cases/get_user_data_use_case.dart';
 import 'core/features/user_data/domain/use_cases/get_user_profile_use_case.dart';
 import 'features/conversations/domain/entities/chat_parameters.dart';
@@ -141,23 +132,7 @@ Future<void> init() async {
 
   /// AUTHENTICATION METHODS
 
-  /// 1- Email Check And Send Verification
-
-  registerCheckEmailAndSendVerificationFeatureDependencies(serviceLocator: sl);
-
-  registerResetPasswordFeatureDependencies(serviceLocator: sl);
-
-  registerForgetPasswordFeatureDependencies(serviceLocator: sl);
-
-  registerSessionManagementFeatureDependencies(serviceLocator: sl);
-
   authentication.registerAuthenticationFeatureDependencies(serviceLocator: sl);
-
-  refresh_tokens.registerRefreshTokensFeatureDependencies(serviceLocator: sl);
-
-  registerRegisterFeatureDependencies(serviceLocator: sl);
-
-  registerCreateAccountFeatureDependencies(serviceLocator: sl);
 
   /// 4-Phone Check And Send Verification
 
@@ -252,7 +227,7 @@ Future<void> init() async {
     return AppCubit(
       likeUseCase: sl<LikeUseCase>(),
       unlikeUseCase: sl<UnlikeUseCase>(),
-      logoutSessionUseCase: sl<LogoutSessionUseCase>(),
+      logoutUseCase: sl<authentication_domain.LogoutUseCase>(),
       updatePresenceUseCase: sl<UpdatePresenceUseCase>(),
       initialIsDarkTheme: initialIsDarkTheme!,
       initialIsPhoneWidth: initialIsPhoneWidth,
@@ -353,8 +328,6 @@ Future<void> init() async {
   sl.registerLazySingleton<GetUserDataRemoteDataSourceAbstraction>(
     () => GetUserDataRemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
   );
-
-  registerPaymentPinFeatureDependencies(serviceLocator: sl);
 
   // 5- Remember Me
 
@@ -537,19 +510,13 @@ Future<void> init() async {
     ),
   );
 
-  sl.registerFactory<HomeLayoutCubit>(
-    () => HomeLayoutCubit(
-      loadHomeLayoutUserDataUseCase: sl<LoadHomeLayoutUserDataUseCase>(),
-    ),
-  );
-
-  sl.registerLazySingleton<LoadHomeLayoutUserDataUseCase>(
-    () => LoadHomeLayoutUserDataUseCase(
-      sessionManagementRepositoryAbstraction:
-          sl<SessionManagementRepositoryAbstraction>(),
-      refreshCurrentSessionUseCase:
-          sl<refresh_tokens.RefreshCurrentSessionUseCase>(),
-      getUserDataRepositoryAbstraction: sl<GetUserDataRepositoryAbstraction>(),
+  sl.registerFactoryParam<
+    HomeLayoutCubit,
+    authentication_domain.AuthenticationUserEntity?,
+    void
+  >(
+    (authenticationUserEntity, _) => HomeLayoutCubit(
+      authenticationUserEntity: authenticationUserEntity,
     ),
   );
 
@@ -733,6 +700,9 @@ Future<void> init() async {
 
           return Right(unit);
         },
+        onAuthenticationExpired: (Failure failure) {
+          sl<AppCubit>().tokenRefreshFailed(failure: failure);
+        },
       ),
     ]);
     return dio;
@@ -750,11 +720,6 @@ Future<void> init() async {
   // Form fields
   sl.registerFactory<EmailFormFieldCubit>(() => EmailFormFieldCubit());
   sl.registerFactory<PasswordFormFieldCubit>(() => PasswordFormFieldCubit());
-  sl.registerFactory<UniqueEmailFormFieldCubit>(
-    () => UniqueEmailFormFieldCubit(
-      checkEmailExistenceUseCase: sl<CheckEmailExistenceUseCase>(),
-    ),
-  );
   sl.registerFactory<UniquePhoneFormFieldCubit>(
     () => UniquePhoneFormFieldCubit(
       checkPhoneAvailability:
@@ -778,7 +743,5 @@ Future<void> init() async {
   sl.registerFactory<ConditionalNameFormFieldCubit>(
     () => ConditionalNameFormFieldCubit(),
   );
-  sl.registerFactory<LocationFormFieldCubit>(() => LocationFormFieldCubit());
-
   registerOnBoardingFeatureDependencies(serviceLocator: sl);
 }

@@ -30,10 +30,13 @@ class RegisterScreen extends StatelessWidget {
     return BlocListener<RegisterCubit, RegisterStates>(
       listener: (BuildContext listenerContext, RegisterStates state) {
         if (state is NavigateToHomeScreen) {
-          // TODO: Navigate to the Home flow after it accepts AuthenticationUserEntity.
+          listenerContext.go(
+            RoutePaths.homeScreen,
+            extra: state.authenticationUserEntity,
+          );
         } else if (state is NavigateGuestToHomeScreen) {
           LiveAnimationNavigationFlagsManager.isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations.prepareForStartingAnimation();
-          // TODO: Connect anonymous-session navigation to the Home data bootstrap.
+          listenerContext.go(RoutePaths.homeScreen);
         } else if (state is NavigateToEmailVerificationScreen) {
           listenerContext.push(
             RoutePaths.verifyOtpScreen,

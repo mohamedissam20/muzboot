@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_address_headers_entity.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_entity.dart';
 
@@ -74,7 +75,14 @@ class AppStates extends Equatable {
 }
 
 class TokenFailedState extends AppStates {
-  TokenFailedState({required AppStates previousState})
+  final Failure failure;
+  final int eventId;
+
+  TokenFailedState({
+    required AppStates previousState,
+    required this.failure,
+    required this.eventId,
+  })
     : super(
         isDarkTheme: previousState.isDarkTheme,
         isPhoneWidth: previousState.isPhoneWidth,
@@ -85,4 +93,7 @@ class TokenFailedState extends AppStates {
         lastName: previousState.lastName,
         writtenLocation: previousState.writtenLocation,
       );
+
+  @override
+  List<Object?> get props => [...super.props, failure, eventId];
 }

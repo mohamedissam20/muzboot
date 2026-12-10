@@ -77,7 +77,7 @@ class EditProfileRepositoryImplementation
             "${ServerEndPoints.userImageEndPoint}/${editProfileEntity.id}/${ServerEndPoints.userImageFolder}/${image.croppedImage.path}",
         image: image.croppedImage,
         cancelToken: cancelToken,
-        accessToken: AppConstants.accessToken ?? '',
+        accessToken: "AppConstants.accessToken" ?? '',
       );
       if (uploadImageResult.isLeft()) {
         final Failure failure = uploadImageResult.swap().getOrElse(

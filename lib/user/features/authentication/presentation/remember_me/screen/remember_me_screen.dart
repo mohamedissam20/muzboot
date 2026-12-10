@@ -25,7 +25,10 @@ class RememberMeScreen extends StatelessWidget {
           showToast(text: state.failure.message, state: ToastStates.warning);
           listenerContext.go(Routes.registerScreen);
         } else if (state is NavigateToHomeAfterSavedAccountActivated) {
-          // TODO: Connect Home after its entry point accepts AuthenticationUserEntity.
+          listenerContext.go(
+            Routes.homeScreen,
+            extra: state.authenticationUserEntity,
+          );
         } else if (state is NavigateToSignInAfterSavedAccountRemoved) {
           final Failure? cleanupFailure = state.sessionCleanupFailure;
           if (cleanupFailure != null) {

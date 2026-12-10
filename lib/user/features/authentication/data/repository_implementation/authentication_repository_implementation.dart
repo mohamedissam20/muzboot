@@ -897,19 +897,24 @@ class AuthenticationRepositoryImplementation implements AuthenticationRepository
     }
 
     final bool wasRememberMe = rememberMePreferenceResult.getOrElse(() => throw StateError('Expected the Remember Me preference'));
-    bool shouldRevokeRemoteSession = !wasRememberMe;
+    bool shouldRevokeRemoteSession = false;
     Failure? sessionReadFailure;
 
-    if (wasRememberMe) {
-      final Either<Failure, String> activeRefreshTokenResult = await localDataSourceAbstraction.getActiveRefreshToken();
+    final Either<Failure, String> activeRefreshTokenResult = await localDataSourceAbstraction.getActiveRefreshToken();
 
-      if (activeRefreshTokenResult.isLeft()) {
-        final Failure failure = activeRefreshTokenResult.swap().getOrElse(() => throw StateError('Expected an active refresh-token read failure'));
-        if (failure is! CacheKeyNotFoundFailure) {
-          sessionReadFailure = failure;
-        }
+    if (activeRefreshTokenResult.isLeft()) {
+      final Failure failure = activeRefreshTokenResult.swap().getOrElse(() => throw StateError('Expected an active refresh-token read failure'));
+      if (failure is! CacheKeyNotFoundFailure) {
+        sessionReadFailure = failure;
+      }
+    } else {
+      final String activeRefreshToken = activeRefreshTokenResult.getOrElse(() => throw StateError('Expected an active refresh token'));
+
+      if (activeRefreshToken.trim().isEmpty) {
+        shouldRevokeRemoteSession = false;
+      } else if (!wasRememberMe) {
+        shouldRevokeRemoteSession = true;
       } else {
-        final String activeRefreshToken = activeRefreshTokenResult.getOrElse(() => throw StateError('Expected an active refresh token'));
         final Either<Failure, String> rememberedRefreshTokenResult = await localDataSourceAbstraction.getRememberedRefreshToken();
 
         if (rememberedRefreshTokenResult.isLeft()) {
