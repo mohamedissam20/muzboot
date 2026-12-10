@@ -6,6 +6,7 @@ import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/features/authentication/domain/entities/session_logout_result_entity.dart';
 import 'package:shopping/user/features/authentication/domain/use_cases/logout_use_case.dart';
 
+import '../../../router/animations/live_animation_navigation_flags.dart';
 import '../app_cubit.dart';
 
 class LogoutHandler {
@@ -43,6 +44,8 @@ class LogoutHandler {
     if (result.sessionCleanupFailure != null) {
       showToast(text: 'You are logged out, but session cleanup was incomplete: ${result.sessionCleanupFailure!.message}', state: ToastStates.warning);
     }
+
+    LiveAnimationNavigationFlagsManager.isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation.prepareForStartingAnimation();
 
     return result.wasRememberMe ? Routes.rememberMeScreen : Routes.registerScreen;
   }

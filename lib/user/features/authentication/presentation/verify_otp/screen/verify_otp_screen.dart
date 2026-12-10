@@ -3,9 +3,12 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/components/verification_screen_body.dart';
 import 'package:shopping/user/core/router/route_paths.dart';
+import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/features/authentication/presentation/verify_otp/controller/verify_otp_cubit.dart';
 import 'package:shopping/user/features/authentication/presentation/verify_otp/controller/verify_otp_states.dart';
 import 'package:shopping/user/features/authentication/presentation/reset_password/screen/reset_password_screen.dart';
+
+import '../../../../../core/router/animations/live_animation_navigation_flags.dart';
 
 class VerifyOtpScreenParameters {
   final String email;
@@ -27,7 +30,8 @@ class VerifyOtpScreen extends StatelessWidget {
     return BlocListener<VerifyOtpCubit, VerifyOtpStates>(
       listener: (BuildContext listenerContext, VerifyOtpStates state) {
         if (state is NavigateToHomeAfterEmailVerification) {
-          listenerContext.go(
+          LiveAnimationNavigationFlagsManager.isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation.prepareForStartingAnimation();
+          Routes.resetTo(
             RoutePaths.homeScreen,
             extra: state.authenticationUserEntity,
           );

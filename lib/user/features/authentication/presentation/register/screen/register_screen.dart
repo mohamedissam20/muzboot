@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/components/back_screen.dart';
 import 'package:shopping/user/core/components/start_slide_fade_animation_component.dart';
 import 'package:shopping/user/core/router/route_paths.dart';
+import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/features/authentication/authentication_design.dart';
 import 'package:shopping/user/features/authentication/presentation/register/controller/register_cubit.dart';
 import 'package:shopping/user/features/authentication/presentation/register/controller/register_states.dart';
@@ -30,7 +31,8 @@ class RegisterScreen extends StatelessWidget {
     return BlocListener<RegisterCubit, RegisterStates>(
       listener: (BuildContext listenerContext, RegisterStates state) {
         if (state is NavigateToHomeScreen) {
-          listenerContext.go(
+          LiveAnimationNavigationFlagsManager.isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation.prepareForStartingAnimation();
+          Routes.resetTo(
             RoutePaths.homeScreen,
             extra: state.authenticationUserEntity,
           );

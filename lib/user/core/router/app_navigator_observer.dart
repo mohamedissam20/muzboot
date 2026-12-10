@@ -9,6 +9,9 @@ class NavTracker {
 
     fromPath = from;
     toPath = to;
+
+    print(fromPath);
+    print(toPath);
   }
 }
 

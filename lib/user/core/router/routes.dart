@@ -71,10 +71,7 @@ class Routes {
   static String nextInitialLocation = splashScreen;
   static Object? nextInitialExtra;
 
-  static void resetTo(String location, {Object? extra, String? comingFrom}) {
-    LiveAnimationNavigationFlagsManager.isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation.prepareForStartingAnimation();
-    navTracker.fromPath = comingFrom;
-    navTracker.toPath = location;
+  static void resetTo(String location, {Object? extra}) {
     nextInitialLocation = location;
     nextInitialExtra = extra;
     session.value++;

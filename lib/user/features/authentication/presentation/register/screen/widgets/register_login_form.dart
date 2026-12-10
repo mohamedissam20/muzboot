@@ -104,7 +104,7 @@ class RegisterLoginForm extends StatelessWidget {
                   TextButton(
                     onPressed: startLoading
                         ? null
-                        : () => formContext.push(Routes.forgetPasswordScreen),
+                        : () => /*formContext.push(Routes.forgetPasswordScreen),*/Routes.resetTo(Routes.forgetPasswordScreen),
                     style: TextButton.styleFrom(
                       padding: EdgeInsets.symmetric(
                         horizontal: 4.w,
