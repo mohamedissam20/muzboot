@@ -15,6 +15,94 @@ For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
 
+## Authentication module architecture
+
+Authentication now lives under `lib/user/modules/authentication/`. The app
+entry point remains `lib/user/main_user.dart`; `AuthenticationMain` wraps the
+child pages in the Authentication route shell.
+
+```text
+lib/user/modules/authentication/
+  data/                         Shared authentication data and providers
+    data_source/
+      local/
+      remote/
+    models/
+    repository_implementation/
+    data.dart
+  domain/                       Shared authentication contracts and use cases
+    entities/
+    repository_abstraction/
+    use_cases/
+    domain.dart
+  main/
+    authentication_main.dart    Module route wrapper
+  routes/
+    authentication_routes.dart  Authentication ShellRoute and flow routes
+  controller/                   Module-scoped AuthenticationCubit and state
+  features/
+    splash/
+      controller/               State and controller for this flow
+      screen/
+        widgets/
+    register/
+      controller/
+      screen/widgets/
+    remember_me/
+      controller/
+      screen/widgets/
+    forget_password/
+      controller/
+      screen/widgets/
+    reset_password/
+      controller/
+      screen/widgets/
+    verify_otp/
+      controller/
+      screen/widgets/
+  presentation.dart             Presentation exports
+  authentication_dependency_injection.dart
+  authentication.dart          Public module exports
+```
+
+The shared Data and Domain layers stay at the Authentication module level.
+Each flow owns its screen controller and its `screen/` widgets. Splash remains
+an Authentication flow. Onboarding stays independent, and screens after
+authentication belong to the application area. Phone verification remains in
+its existing separate feature package. Layers are added only when they own
+real behavior.
+
+`authentication_routes.dart` exposes an Authentication `ShellRoute` that
+provides `AuthenticationCubit` for the lifetime of the Authentication route
+shell. Leaving that shell disposes the cubit. The application router continues
+to own the existing `StatefulShellRoute` and its tab navigation.
+
+Authentication dependency registration is grouped in
+`authentication_dependency_injection.dart`: shared Data and Domain
+dependencies and flow dependencies are registered by one module function. That
+function registers `AuthenticationCubit`, shared data sources, the repository
+and use cases, then the flow dependencies. The application calls it from
+`init()` before registering the shared helper implementations; those helpers
+are resolved lazily when a registered dependency is first created. Layer
+barrels and `authentication.dart` expose supported APIs without making Data
+depend on Presentation. The app router includes `AuthenticationRoutes.shell`
+and continues to own its existing `StatefulShellRoute` tab navigation.
+
+## Adding another module
+
+1. Create `lib/user/modules/<module_name>/` and add only the Data and Domain
+   layers that the module itself owns.
+2. Put each user flow under `features/<flow>/`, with its controller and
+   `screen/`; place screen-specific widgets under `screen/widgets/`.
+3. Add layer barrels, a public module entry point, module dependency
+   registration, and a README describing ownership and host prerequisites.
+4. Register the module from `lib/user/injection_container.dart` after its
+   dependencies have been registered, or earlier when all registrations are
+   lazy and complete before first resolution.
+5. Add a module `ShellRoute` only when flows need a shared route lifecycle or
+   wrapper. Keep application-wide tab navigation in the app's
+   `StatefulShellRoute`.
+
 ## Supabase client configuration
 
 Create the ignored local config file from the example, then set `API_KEY` to

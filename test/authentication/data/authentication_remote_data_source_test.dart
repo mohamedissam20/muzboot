@@ -9,7 +9,7 @@ import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/network_failures/network_transport_failures.dart';
 import 'package:shopping/user/core/failures/network_failures/http/server_error_failures.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
-import 'package:shopping/user/features/authentication/data/data_source/remote/authentication_remote_data_source_implementation.dart';
+import 'package:shopping/user/modules/authentication/data/data_source/remote/authentication_remote_data_source_implementation.dart';
 
 void main() {
   late Dio dio;

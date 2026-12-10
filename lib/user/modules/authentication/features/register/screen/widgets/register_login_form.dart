@@ -1,0 +1,145 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shopping/user/core/components/shared_button.dart';
+import 'package:shopping/user/core/components/start_slide_fade_animation_component.dart';
+import 'package:shopping/user/core/router/routes.dart';
+import 'package:shopping/user/core/text_form_fields/email/email_form_field.dart';
+import 'package:shopping/user/core/text_form_fields/password/password_form_field.dart';
+import 'package:shopping/user/modules/authentication/features/register/controller/register_cubit.dart';
+import 'package:shopping/user/modules/authentication/features/register/controller/register_states.dart';
+
+class RegisterLoginForm extends StatelessWidget {
+  const RegisterLoginForm({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final RegisterCubit registerCubit = context.read<RegisterCubit>();
+
+    return BlocSelector<RegisterCubit, RegisterStates, (bool, bool)>(
+      selector: (RegisterStates state) =>
+          (state.startLoading, state.rememberMe),
+      builder: (BuildContext formContext, (bool, bool) formState) {
+        final bool startLoading = formState.$1;
+        final bool rememberMe = formState.$2;
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            StartSlideFadeAnimationComponent(
+              key: ValueKey(
+                'register-sign-in-email-${registerCubit.state.selectedIndex}',
+              ),
+              widgetIndexInAllAnimatedComponents: 4,
+              slideVertically: false,
+              startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
+                  true,
+              performTheAnimation: registerCubit.shouldAnimateSignIn,
+              child: EmailFormField(
+                cubit: registerCubit.emailCubit,
+                isEnabled: !startLoading,
+                labelText: 'Email',
+                hintText: 'Enter your email address',
+              ),
+            ),
+            SizedBox(height: 10.h),
+            StartSlideFadeAnimationComponent(
+              key: ValueKey(
+                'register-sign-in-password-${registerCubit.state.selectedIndex}',
+              ),
+              widgetIndexInAllAnimatedComponents: 5,
+              slideVertically: false,
+              startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
+                  false,
+              performTheAnimation: registerCubit.shouldAnimateSignIn,
+              child: PasswordFormField(
+                cubit: registerCubit.passwordCubit,
+                isEnabled: !startLoading,
+                isConfirmPassword: false,
+                hasLabel: true,
+              ),
+            ),
+            SizedBox(height: 8.h),
+            StartSlideFadeAnimationComponent(
+              key: ValueKey(
+                'register-sign-in-options-${registerCubit.state.selectedIndex}',
+              ),
+              widgetIndexInAllAnimatedComponents: 6,
+              slideVertically: false,
+              startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
+                  true,
+              performTheAnimation: registerCubit.shouldAnimateSignIn,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Flexible(
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          height: 24.r,
+                          width: 24.r,
+                          child: Checkbox(
+                            value: rememberMe,
+                            onChanged: startLoading
+                                ? null
+                                : registerCubit.setRememberMe,
+                          ),
+                        ),
+                        SizedBox(width: 7.w),
+                        Flexible(
+                          child: Text(
+                            'Remember me',
+                            style: Theme.of(formContext).textTheme.bodyMedium
+                                ?.copyWith(
+                                  color: Theme.of(formContext)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: startLoading
+                        ? null
+                        : () => formContext.push(Routes.forgetPasswordScreen),
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 4.w,
+                        vertical: 8.h,
+                      ),
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: const Text('Forgot password?'),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(height: 16.h),
+            StartSlideFadeAnimationComponent(
+              key: ValueKey(
+                'register-sign-in-button-${registerCubit.state.selectedIndex}',
+              ),
+              widgetIndexInAllAnimatedComponents: 7,
+              slideVertically: true,
+              startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
+                  true,
+              performTheAnimation: registerCubit.shouldAnimateSignIn,
+              isLastComponent: (bool shouldKeepAnimating) =>
+                  registerCubit.shouldAnimateSignIn = shouldKeepAnimating,
+              child: SharedButton(
+                text: 'Log in',
+                icon: Icons.login_rounded,
+                isLoading: startLoading,
+                func: startLoading ? null : registerCubit.signIn,
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}

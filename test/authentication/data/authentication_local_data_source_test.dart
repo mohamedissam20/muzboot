@@ -6,7 +6,7 @@ import 'package:shopping/user/core/failures/cache_failures/cache_failures.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/services/local/cache_helper.dart';
 import 'package:shopping/user/core/services/local/secure_storage_helper.dart';
-import 'package:shopping/user/features/authentication/data/data_source/local/authentication_local_data_source_implementation.dart';
+import 'package:shopping/user/modules/authentication/data/data_source/local/authentication_local_data_source_implementation.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

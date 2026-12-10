@@ -28,11 +28,9 @@ import 'package:shopping/user/core/features/search_products/data/repository_impl
 import 'package:shopping/user/core/features/search_products/domain/repository_abstraction/get_searched_products_repo_abstraction.dart';
 import 'package:shopping/user/core/features/search_products/domain/use_case/get_searched_products_use_case.dart';
 import 'package:shopping/user/core/services/remote/token_manager_interceptor.dart';
-import 'package:shopping/user/features/authentication/data/data_source/local/authentication_local_data_source_abstraction.dart';
-import 'package:shopping/user/features/authentication/data/data_source/local/authentication_local_data_source_implementation.dart';
-import 'package:shopping/user/features/authentication/domain/domain.dart'
+import 'package:shopping/user/modules/authentication/domain/domain.dart'
     as authentication_domain;
-import 'package:shopping/user/features/authentication/feature_dependency_injection.dart'
+import 'package:shopping/user/modules/authentication/authentication_dependency_injection.dart'
     as authentication;
 import 'package:shopping/user/core/features/item/domain/repository_abstraction/add_to_cart_repository_abstraction.dart';
 import 'package:shopping/user/core/features/item/domain/use_cases/add_product_to_cart_use_case.dart';
@@ -655,15 +653,6 @@ Future<void> init() async {
   sl.registerLazySingleton<SecureStorageHelper>(
     () => SecureStorageHelper(flutterSecureStorage: FlutterSecureStorage()),
   );
-  if (!sl.isRegistered<AuthenticationLocalDataSourceAbstraction>()) {
-    sl.registerLazySingleton<AuthenticationLocalDataSourceAbstraction>(
-      () => AuthenticationLocalDataSourceImplementation(
-        cacheHelper: sl<CacheHelper>(),
-        secureStorageHelper: sl<SecureStorageHelper>(),
-      ),
-    );
-  }
-
   // Remote Data helpers
   sl.registerLazySingleton<Dio>(() {
     final Dio dio = Dio(

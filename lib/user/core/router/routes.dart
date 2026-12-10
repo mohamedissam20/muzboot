@@ -1,9 +1,7 @@
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:shopping/user/core/router/animations/live_animation_navigation_flags.dart';
 import 'package:shopping/user/core/router/route_paths.dart';
-import 'package:shopping/user/features/authentication/presentation/presentation.dart' as authentication_presentation;
-import 'package:shopping/user/features/authentication/domain/entities/authentication_user_entity.dart';
-import 'package:shopping/user/features/authentication/domain/entities/authentication_startup_resolution_entity.dart' as authentication_domain;
+import 'package:shopping/user/modules/authentication/routes/authentication_routes.dart';
+import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -107,40 +105,8 @@ class Routes {
       navigatorKey: rootNavigatorKey,
       observers: [rootObserver],
       routes: [
-        GoRoute(
-          parentNavigatorKey: rootNavigatorKey,
-          path: splashScreen,
-          name: splashScreen,
-          pageBuilder: (context, state) => RouteAnimationManager.buildTransitionPage(
-            state: state,
-            child: BlocProvider(
-              create: (splashContext) => user_di.sl<authentication_presentation.SplashCubit>()..start(),
-              child: authentication_presentation.SplashScreen(
-                onNavigate: (BuildContext navigationContext, authentication_domain.AuthenticationStartupResolutionEntity resolution) {
-                  switch (resolution.destination) {
-                    case authentication_domain.AuthenticationStartupDestination.onboarding:
-                      navigationContext.go(onBoardingScreen);
-                      break;
-                    case authentication_domain.AuthenticationStartupDestination.register:
-                      navigationContext.go(registerScreen);
-                      break;
-                    case authentication_domain.AuthenticationStartupDestination.rememberedAccount:
-                      navigationContext.go(rememberMeScreen);
-                      break;
-                    case authentication_domain.AuthenticationStartupDestination.home:
-                      final AuthenticationUserEntity? user = resolution.authenticationUserEntity;
-                      if (user == null) {
-                        navigationContext.go(registerScreen);
-                        break;
-                      }
-                      navigationContext.go(homeScreen, extra: user);
-                      break;
-                  }
-                },
-              ),
-            ),
-          ),
-        ),
+        AuthenticationRoutes.shell,
+
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
           path: onBoardingScreen,
@@ -150,31 +116,7 @@ class Routes {
             child: BlocProvider(create: (BuildContext onBoardingContext) => user_di.sl<OnBoardingCubit>(), child: const OnBoardingScreen()),
           ),
         ),
-        GoRoute(
-          parentNavigatorKey: rootNavigatorKey,
-          path: rememberMeScreen,
-          name: rememberMeScreen,
-          pageBuilder: (context, state) => RouteAnimationManager.buildTransitionPage(
-            state: state,
-            child: BlocProvider(create: (BuildContext providerContext) => user_di.sl<authentication_presentation.RememberMeCubit>()..loadSavedAccount(), child: const authentication_presentation.RememberMeScreen()),
-          ),
-        ),
-        GoRoute(
-          parentNavigatorKey: rootNavigatorKey,
-          path: registerScreen,
-          name: registerScreen,
-          pageBuilder: (context, state) {
-            final bool? guestMode = state.extra as bool?;
-            if (guestMode == true) LiveAnimationNavigationFlagsManager.isTapingOnJoinUsToStartRegisterSlideUpAnimation.prepareForStartingAnimation();
-            return RouteAnimationManager.buildTransitionPage(
-              state: state,
-              child: BlocProvider(
-                create: (_) => user_di.sl<authentication_presentation.RegisterCubit>(),
-                child: authentication_presentation.RegisterScreen(guestMode: guestMode),
-              ),
-            );
-          },
-        ),
+
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
           path: checkPhoneScreen,
@@ -190,6 +132,7 @@ class Routes {
             );
           },
         ),
+
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
           path: mapScreen,
@@ -209,6 +152,7 @@ class Routes {
             );
           },
         ),
+
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
           path: searchPlacesScreen,
@@ -218,54 +162,7 @@ class Routes {
             child: BlocProvider(create: (_) => user_di.sl<SearchLocationCubit>(), child: SearchLocationScreen()),
           ),
         ),
-        GoRoute(
-          parentNavigatorKey: rootNavigatorKey,
-          path: forgetPasswordScreen,
-          name: forgetPasswordScreen,
-          pageBuilder: (context, state) => RouteAnimationManager.buildTransitionPage(
-            state: state,
-            child: BlocProvider(create: (_) => user_di.sl<authentication_presentation.ForgetPasswordCubit>(), child: const authentication_presentation.ForgetPasswordScreen()),
-          ),
-        ),
-        GoRoute(
-          parentNavigatorKey: rootNavigatorKey,
-          path: verifyOtpScreen,
-          name: verifyOtpScreen,
-          pageBuilder: (context, state) {
-            final authentication_presentation.VerifyOtpScreenParameters parameters = state.extra as authentication_presentation.VerifyOtpScreenParameters;
 
-            return RouteAnimationManager.buildTransitionPage(
-              state: state,
-              child: BlocProvider(
-                create: (_) => user_di.sl<authentication_presentation.VerifyOtpCubit>(param1: parameters.flow, param2: parameters.email),
-                child: authentication_presentation.VerifyOtpScreen(email: parameters.email, flow: parameters.flow),
-              ),
-            );
-          },
-        ),
-        GoRoute(
-          parentNavigatorKey: rootNavigatorKey,
-          path: resetPasswordScreen,
-          name: resetPasswordScreen,
-          pageBuilder: (context, state) {
-            final authentication_presentation.ResetPasswordScreenParameters
-            parameters =
-                state.extra
-                    as authentication_presentation.ResetPasswordScreenParameters;
-            return RouteAnimationManager.buildTransitionPage(
-              state: state,
-              child: BlocProvider(
-                create: (BuildContext providerContext) => user_di
-                    .sl<authentication_presentation.ResetPasswordCubit>(
-                      param1: parameters.accessToken,
-                    ),
-                child: authentication_presentation.ResetPasswordScreen(
-                  email: parameters.email,
-                ),
-              ),
-            );
-          },
-        ),
         StatefulShellRoute.indexedStack(
           parentNavigatorKey: rootNavigatorKey,
           notifyRootObserver: true,

@@ -19,7 +19,7 @@ All Forget Password tests use an in-memory fake for the email repository. The se
 
 `flutter test --no-pub --concurrency=1 test/authentication/forget_password_feature_test.dart test/authentication/forget_password_dependency_injection_test.dart test/authentication/check_email_and_send_verification_widgets_test.dart test/authentication/check_email_and_send_verification_dependency_injection_test.dart test/authentication/email_existence_check_test.dart test/authentication/verification_handlers_test.dart test/authentication/verification_repositories_test.dart test/authentication/email_verification_data_source_test.dart test/authentication/verification_code_challenge_test.dart` ran **65 tests across 9 files; all passed**.
 
-`dart analyze --fatal-infos lib/user/features/authentication/forget_password test/authentication/forget_password_feature_test.dart test/authentication/forget_password_test_fakes.dart test/authentication/forget_password_dependency_injection_test.dart` reported **no issues**.
+`dart analyze --fatal-infos lib/user/modules/authentication/features/forget_password test/authentication/forget_password_feature_test.dart test/authentication/forget_password_test_fakes.dart test/authentication/forget_password_dependency_injection_test.dart` reported **no issues**.
 
 The verified-email regression test failed before the fix because entering a cached verified address navigated to Check Mail before the user pressed Continue. Forget Password now only mirrors loading state; the relied email widget owns the Continue and Check Mail navigation effects.
 

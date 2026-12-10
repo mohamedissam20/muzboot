@@ -2,8 +2,8 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/cache_failures/cache_failures.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/features/authentication/data/data_source/local/authentication_local_data_source_abstraction.dart';
-import 'package:shopping/user/features/authentication/data/data_source/remote/authentication_remote_data_source_abstraction.dart';
+import 'package:shopping/user/modules/authentication/data/data_source/local/authentication_local_data_source_abstraction.dart';
+import 'package:shopping/user/modules/authentication/data/data_source/remote/authentication_remote_data_source_abstraction.dart';
 
 class FakeAuthenticationLocalDataSource
     implements AuthenticationLocalDataSourceAbstraction {

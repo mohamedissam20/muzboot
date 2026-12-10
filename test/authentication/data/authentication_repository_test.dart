@@ -5,11 +5,11 @@ import 'package:shopping/user/core/failures/auth_failures/auth_failures.dart';
 import 'package:shopping/user/core/failures/cache_failures/cache_failures.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/network_failures/network_transport_failures.dart';
-import 'package:shopping/user/features/authentication/data/repository_implementation/authentication_repository_implementation.dart';
-import 'package:shopping/user/features/authentication/domain/entities/authentication_startup_resolution_entity.dart';
-import 'package:shopping/user/features/authentication/domain/entities/authentication_user_entity.dart';
-import 'package:shopping/user/features/authentication/domain/entities/session_entity.dart';
-import 'package:shopping/user/features/authentication/domain/entities/session_logout_result_entity.dart';
+import 'package:shopping/user/modules/authentication/data/repository_implementation/authentication_repository_implementation.dart';
+import 'package:shopping/user/modules/authentication/domain/entities/authentication_startup_resolution_entity.dart';
+import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
+import 'package:shopping/user/modules/authentication/domain/entities/session_entity.dart';
+import 'package:shopping/user/modules/authentication/domain/entities/session_logout_result_entity.dart';
 
 import 'authentication_test_fakes.dart';
 

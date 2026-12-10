@@ -1,0 +1,60 @@
+# Authentication module
+
+This module owns the shared authentication Data and Domain layers and the
+presentation flows for Splash, Register, Remember Me, Forget Password, Reset
+Password, and Verify OTP. Phone verification remains in its separate existing
+feature package.
+
+## Structure
+
+```text
+authentication/
+  data/
+    data_source/local/          Shared local authentication I/O
+    data_source/remote/         Shared remote authentication I/O
+    models/                     Authentication DTOs
+    repository_implementation/  Shared repository implementation
+    data.dart
+  domain/
+    entities/                   Shared authentication entities
+    repository_abstraction/     Shared authentication contract
+    use_cases/                  Authentication operations
+    domain.dart
+  main/                         AuthenticationMain route wrapper
+  routes/                       Authentication ShellRoute and child routes
+  controller/                   Shell-scoped AuthenticationCubit and states
+  features/<flow>/              Flow controllers, screens, and widgets
+  authentication_dependency_injection.dart
+  presentation.dart
+  authentication.dart
+```
+
+Each flow owns its controller, screen, and screen widgets. The module Data and
+Domain layers hold the shared authentication repositories and use cases.
+`AuthenticationCubit` is created by the ShellRoute's `BlocProvider`, so leaving
+the authentication route shell closes it. The app's `StatefulShellRoute` stays
+in the application router and continues to manage its tabs.
+
+## Registration and integration
+
+The host registers shared Core dependencies such as `CacheHelper`,
+`SecureStorageHelper`, and `DioHelper`, then calls
+`registerAuthenticationFeatureDependencies` from its dependency container.
+The module function registers Authentication data sources, repository,
+use cases, flow Cubits, and the shell Cubit. The app router adds
+`AuthenticationRoutes.shell` while keeping onboarding and application routes
+at their existing owners.
+
+The `data.dart`, `domain.dart`, and `presentation.dart` barrels expose their
+layer APIs. `authentication.dart` is the public module entry point for those
+barrels, its DI registration, routes, and shared UI components.
+
+## Adding an Authentication flow
+
+1. Add the flow under `features/<flow>/controller/` and
+   `features/<flow>/screen/`, placing screen widgets under `screen/widgets/`.
+2. Add a flow `presentation.dart` barrel and a flow DI registration when the
+   flow owns a Cubit.
+3. Register the flow from `authentication_dependency_injection.dart`.
+4. Add its route to `AuthenticationRoutes.shell` and export its presentation
+   barrel from the module's `presentation.dart` and `authentication.dart`.

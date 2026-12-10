@@ -19,7 +19,7 @@
 5. **فشل حفظ علامة Remember Me بعد حفظ التوكن كان قد يترك توكنًا محفوظًا بلا علامة.** عند فشل كتابة العلامة، نحاول إزالة التوكن والعلامة الجزئية، ثم ننظف الجلسة النشطة. إذا فشل التنظيف أيضًا، نرجع `CacheWriteFailure` يضم سببي الفشل.
 6. **Sign up لم يكن يفحص الإلغاء قبل استدعاء REST.** صار يرجع `CancelledRequestFailure` قبل أي طلب أو كتابة محلية.
 7. **Session model كان يحوّل قيم expiration العشرية بصمت إلى أعداد صحيحة.** صار يرفض `expires_in` و`expires_at` إذا لم يكونا أعدادًا صحيحة، بدل إخفاء response غير مطابق.
-8. أضفت [data.dart](../../lib/user/features/authentication/data/data.dart) كمدخل موحد لطبقة Data؛ وكان `domain.dart` موجودًا بالفعل.
+8. أضفت [data.dart](../../lib/user/modules/authentication/data/data.dart) كمدخل موحد لطبقة Data؛ وكان `domain.dart` موجودًا بالفعل.
 
 ## مصفوفة Data
 
@@ -73,7 +73,7 @@
 flutter test test\authentication\data test\authentication\domain
 95 tests passed
 
-dart analyze lib\user\features\authentication\data lib\user\features\authentication\domain test\authentication\data test\authentication\domain
+dart analyze lib\user\modules\authentication\data lib\user\modules\authentication\domain test\authentication\data test\authentication\domain
 No issues found
 ```
 
@@ -83,7 +83,7 @@ No issues found
 flutter test test/authentication/data/authentication_repository_test.dart test/authentication/domain/authentication_use_cases_test.dart
 67 tests passed
 
-dart analyze lib/user/features/authentication/data/repository_implementation/authentication_repository_implementation.dart lib/user/features/authentication/domain/entities/authentication_startup_resolution_entity.dart lib/user/features/authentication/domain/repository_abstraction/authentication_repository_abstraction.dart lib/user/features/authentication/domain/use_cases/activate_saved_account_use_case.dart lib/user/features/authentication/domain/use_cases/get_authentication_startup_resolution_use_case.dart lib/user/features/authentication/domain/use_cases/sign_in_with_email_and_password_use_case.dart lib/user/features/authentication/domain/use_cases/verify_email_otp_use_case.dart lib/user/features/authentication/presentation/register/controller/register_cubit.dart lib/user/features/authentication/presentation/register/controller/register_states.dart test/authentication/data/authentication_test_fakes.dart test/authentication/data/authentication_repository_test.dart test/authentication/domain/authentication_use_cases_test.dart
+dart analyze lib/user/modules/authentication/data/repository_implementation/authentication_repository_implementation.dart lib/user/modules/authentication/domain/entities/authentication_startup_resolution_entity.dart lib/user/modules/authentication/domain/repository_abstraction/authentication_repository_abstraction.dart lib/user/modules/authentication/domain/use_cases/activate_saved_account_use_case.dart lib/user/modules/authentication/domain/use_cases/get_authentication_startup_resolution_use_case.dart lib/user/modules/authentication/domain/use_cases/sign_in_with_email_and_password_use_case.dart lib/user/modules/authentication/domain/use_cases/verify_email_otp_use_case.dart lib/user/modules/authentication/features/register/controller/register_cubit.dart lib/user/modules/authentication/features/register/controller/register_states.dart test/authentication/data/authentication_test_fakes.dart test/authentication/data/authentication_repository_test.dart test/authentication/domain/authentication_use_cases_test.dart
 No issues found
 ```
 

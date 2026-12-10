@@ -3,8 +3,8 @@ import 'package:dio/dio.dart';
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/router/routes.dart';
-import 'package:shopping/user/features/authentication/domain/entities/session_logout_result_entity.dart';
-import 'package:shopping/user/features/authentication/domain/use_cases/logout_use_case.dart';
+import 'package:shopping/user/modules/authentication/domain/entities/session_logout_result_entity.dart';
+import 'package:shopping/user/modules/authentication/domain/use_cases/logout_use_case.dart';
 
 import '../../../router/animations/live_animation_navigation_flags.dart';
 import '../app_cubit.dart';

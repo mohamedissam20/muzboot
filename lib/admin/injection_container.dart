@@ -9,8 +9,8 @@ import 'package:shopping/admin/features/create_brand/domain/use_cases/create_bra
 import 'package:shopping/admin/features/create_brand/presentation/controller/create_brand_cubit.dart';
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
 // import 'package:shopping/user/features/authentication/session_management/feature.dart';
-import 'package:shopping/user/features/authentication/data/data_source/local/authentication_local_data_source_abstraction.dart';
-import 'package:shopping/user/features/authentication/data/data_source/local/authentication_local_data_source_implementation.dart';
+import 'package:shopping/user/modules/authentication/data/data_source/local/authentication_local_data_source_abstraction.dart';
+import 'package:shopping/user/modules/authentication/data/data_source/local/authentication_local_data_source_implementation.dart';
 // import 'package:shopping/user/core/features/refresh_tokens/feature.dart'
 //     as refresh_tokens;
 
