@@ -9,7 +9,7 @@ import 'package:shopping/admin/features/create_brand/presentation/controller/cre
 import 'package:shopping/admin/features/set_delivery_zones/controller/set_delivery_zones_states.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/features/brands/domain/entities/brand_entity.dart';
-import 'package:shopping/user/features/authentication/register/domain/entities/login_or_sign_up_result_entity.dart';
+// import 'package:shopping/user/features/authentication/register/domain/entities/login_or_sign_up_result_entity.dart';
 import 'package:shopping/user/core/text_form_fields/price/cubit/price_form_field_cubit.dart';
 import '../../../../../user/core/components/toast.dart';
 import 'package:shopping/user/features/home/domain/entities/partition_entity.dart';
@@ -17,7 +17,7 @@ import 'package:shopping/user/core/text_form_fields/conditional_name/cubit/condi
 import 'package:shopping/admin/injection_container.dart' as admin_di;
 import 'package:shopping/user/core/text_form_fields/password/cubit/password_form_field_cubit.dart';
 
-import '../../../../../user/core/text_form_fields/unique_email_form_field/controller/unique_email_form_field_cubit.dart';
+// import '../../../../../user/core/text_form_fields/unique_email_form_field/controller/unique_email_form_field_cubit.dart';
 import '../../../../../user/core/text_form_fields/unique_phone_form_field/cubit/unique_phone_form_field_cubit.dart';
 import '../../../../../user/core/text_form_fields/unique_phone_form_field/cubit/unique_phone_form_field_states.dart';
 
@@ -28,7 +28,7 @@ class CreateBrandCubit extends Cubit<CreateBrandStates> {
     : super(CreateBrandStates.initial()) {
     brandPhoneCubit.stream.listen(phoneStateListener);
     brandPhoneCubit.controller.addListener(phoneControllerListener);
-    brandEmailCubit.controller.addListener(emailControllerListener);
+    // brandEmailCubit.controller.addListener(emailControllerListener);
   }
 
   CancelToken? createBrandCancelToken;
@@ -49,8 +49,8 @@ class CreateBrandCubit extends Cubit<CreateBrandStates> {
 
   final ConditionalNameFormFieldCubit brandNameCubit = admin_di
       .sl<ConditionalNameFormFieldCubit>();
-  final UniqueEmailFormFieldCubit brandEmailCubit = admin_di
-      .sl<UniqueEmailFormFieldCubit>();
+  // final UniqueEmailFormFieldCubit brandEmailCubit = admin_di
+  //     .sl<UniqueEmailFormFieldCubit>();
   List<String> verifiedEmails = [];
   final UniquePhoneFormFieldCubit brandPhoneCubit = admin_di
       .sl<UniquePhoneFormFieldCubit>();
@@ -244,26 +244,26 @@ class CreateBrandCubit extends Cubit<CreateBrandStates> {
   }
 
   void setEmailButtonIfAnyPhoneChangeHappened() {
-    if (!verifiedEmails.contains(brandEmailCubit.controller.text.trim())) {
-      emit(state.copyWith(verifyingEmailState: VerifyingStates.notVerified));
-    } else {
-      emit(state.copyWith(verifyingEmailState: VerifyingStates.verified));
-    }
+    // if (!verifiedEmails.contains(brandEmailCubit.controller.text.trim())) {
+    //   emit(state.copyWith(verifyingEmailState: VerifyingStates.notVerified));
+    // } else {
+    //   emit(state.copyWith(verifyingEmailState: VerifyingStates.verified));
+    // }
   }
 
   Future<void> verifyEmail() async {
-    final EmailExistenceCheckResult checkResult = await brandEmailCubit
-        .isEmailExists(
-          startVerifying: () => emit(
-            state.copyWith(verifyingEmailState: VerifyingStates.verifying),
-          ),
-          isEmailShouldBeExists: false,
-        );
-    if (checkResult == EmailExistenceCheckResult.doesNotExist) {
-      emit(VerifyEmailState(previousState: state));
-    } else {
-      emit(state.copyWith(verifyingEmailState: VerifyingStates.notVerified));
-    }
+    // final EmailExistenceCheckResult checkResult = await brandEmailCubit
+    //     .isEmailExists(
+    //       startVerifying: () => emit(
+    //         state.copyWith(verifyingEmailState: VerifyingStates.verifying),
+    //       ),
+    //       isEmailShouldBeExists: false,
+    //     );
+    // if (checkResult == EmailExistenceCheckResult.doesNotExist) {
+    //   emit(VerifyEmailState(previousState: state));
+    // } else {
+    //   emit(state.copyWith(verifyingEmailState: VerifyingStates.notVerified));
+    // }
   }
 
   void submitWithUnverifiedEmail() {
@@ -365,7 +365,7 @@ class CreateBrandCubit extends Cubit<CreateBrandStates> {
       brandPhone: brandPhoneCubit.theCompletePhoneNumber,
       brandCountryKey: brandPhoneCubit.state.countryKey,
       brandCountryCode: brandPhoneCubit.state.countryCode,
-      brandEmail: brandEmailCubit.controller.text.trim(),
+      brandEmail: "brandEmailCubit.controller.text.trim()",
       brandLatLng: brandLocation!,
       brandWrittenLocation: state.userTextLocation!,
       brandDelivery: BrandDeliveryEntity(
@@ -381,25 +381,25 @@ class CreateBrandCubit extends Cubit<CreateBrandStates> {
       brandPartition: partitionEntity,
     );
 
-    final Either<Failure, LoginOrSignUpResultEntity> submitBrandDataResult =
-        await createBrandUseCase.call(
-          brandEntity: brandEntity,
-          password: passwordCubit.controller.text,
-          mainImage: state.mainImage!,
-          coverImage: state.coverImage!,
-          cancelToken: createBrandCancelToken!,
-        );
-
-    createBrandCancelToken?.cancel();
-
-    if (submitBrandDataResult.isLeft()) {
-      final Failure failure = submitBrandDataResult.swap().getOrElse(
-        () => throw Exception(),
-      );
-      showToast(text: failure.message, state: ToastStates.error);
-      emit(state.copyWith(submitting: false));
-      return;
-    }
+    // final Either<Failure, LoginOrSignUpResultEntity> submitBrandDataResult =
+    //     await createBrandUseCase.call(
+    //       brandEntity: brandEntity,
+    //       password: passwordCubit.controller.text,
+    //       mainImage: state.mainImage!,
+    //       coverImage: state.coverImage!,
+    //       cancelToken: createBrandCancelToken!,
+    //     );
+    //
+    // createBrandCancelToken?.cancel();
+    //
+    // if (submitBrandDataResult.isLeft()) {
+    //   final Failure failure = submitBrandDataResult.swap().getOrElse(
+    //     () => throw Exception(),
+    //   );
+    //   showToast(text: failure.message, state: ToastStates.error);
+    //   emit(state.copyWith(submitting: false));
+    //   return;
+    // }
 
     emit(SuccessCreation(previousState: state));
   }

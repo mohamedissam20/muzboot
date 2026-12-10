@@ -6,21 +6,20 @@ import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 
 import '../../user/features/brands/data/models/brand_model.dart';
-import '../../user/features/authentication/register/data/models/login_or_sign_up_result_model.dart';
 
 class CreateBrandHelper {
   final DioHelper dioHelper;
 
   CreateBrandHelper({required this.dioHelper});
 
-  Future<Either<Failure, LoginOrSignUpResultModel>> createBrand({
-    required BrandModel brandModel,
-    required String password,
-    required File image,
-    required File coverImage,
-    required CancelToken cancelToken,
-  }) async {
-    throw UnimplementedError();
+  // Future<Either<Failure, LoginOrSignUpResultModel>> createBrand({
+  //   required BrandModel brandModel,
+  //   required String password,
+  //   required File image,
+  //   required File coverImage,
+  //   required CancelToken cancelToken,
+  // }) async {
+  //   throw UnimplementedError();
     // final Either<Failure, LoginOrSignUpResultModel> creationResult =
     //     await firebaseSharedService.signUpWithEmailAndPassword(
     //       email: brandModel.brandEmail,
@@ -100,5 +99,5 @@ class CreateBrandHelper {
     //   (Failure failure) => Left(failure),
     //   (_) => Right(loginModel),
     // );
-  }
+  // }
 }

@@ -8,11 +8,11 @@ import 'package:shopping/admin/features/add_product/domain/repository_abstractio
 import 'package:shopping/admin/features/create_brand/domain/use_cases/create_brand_use_case.dart';
 import 'package:shopping/admin/features/create_brand/presentation/controller/create_brand_cubit.dart';
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
-import 'package:shopping/user/features/authentication/session_management/feature.dart';
+// import 'package:shopping/user/features/authentication/session_management/feature.dart';
 import 'package:shopping/user/features/authentication/data/data_source/local/authentication_local_data_source_abstraction.dart';
 import 'package:shopping/user/features/authentication/data/data_source/local/authentication_local_data_source_implementation.dart';
-import 'package:shopping/user/core/features/refresh_tokens/feature.dart'
-    as refresh_tokens;
+// import 'package:shopping/user/core/features/refresh_tokens/feature.dart'
+//     as refresh_tokens;
 
 import 'package:shopping/user/features/brand_items/domain/use_cases/load_more_category_products_use_case.dart';
 import 'package:shopping/user/core/features/search_products/data/data_source/get_searched_products_remote_data_source_abstraction.dart';
@@ -34,9 +34,9 @@ import '../user/core/services/local/permission_handler.dart';
 import '../user/core/services/local/secure_storage_helper.dart';
 import '../user/core/services/remote/dio_helper.dart';
 import '../user/core/text_form_fields/price/cubit/price_form_field_cubit.dart';
-import '../user/features/authentication/check_email_and_send_verification/domain/domain.dart';
-import '../user/features/authentication/check_email_and_send_verification/feature_dependency_injection.dart';
-import '../user/core/text_form_fields/unique_email_form_field/controller/unique_email_form_field_cubit.dart';
+// import '../user/features/authentication/check_email_and_send_verification/domain/domain.dart';
+// import '../user/features/authentication/check_email_and_send_verification/feature_dependency_injection.dart';
+// import '../user/core/text_form_fields/unique_email_form_field/controller/unique_email_form_field_cubit.dart';
 import '../user/features/google_maps/domain/repository_abstraction/google_maps_repo_abstraction.dart';
 import '../user/features/google_maps/domain/use_cases/get_place_name_use_case.dart';
 import '../user/features/google_maps/domain/use_cases/get_searched_places_use_case.dart';
@@ -64,7 +64,7 @@ Future<void> init() async {
 
   /// 1- Email Check And Send Verification
 
-  registerCheckEmailAndSendVerificationFeatureDependencies(serviceLocator: sl);
+  // registerCheckEmailAndSendVerificationFeatureDependencies(serviceLocator: sl);
 
   /// 4-Phone Check And Send Verification
 
@@ -407,8 +407,8 @@ Future<void> init() async {
     return dio;
   });
   sl.registerLazySingleton<DioHelper>(() => DioHelper(dio: sl<Dio>()));
-  registerSessionManagementFeatureDependencies(serviceLocator: sl);
-  refresh_tokens.registerRefreshTokensFeatureDependencies(serviceLocator: sl);
+  // registerSessionManagementFeatureDependencies(serviceLocator: sl);
+  // refresh_tokens.registerRefreshTokensFeatureDependencies(serviceLocator: sl);
   // Local Helpers
   sl.registerLazySingleton<PermissionHandlerService>(
     () => PermissionHandlerService(),
@@ -424,11 +424,11 @@ Future<void> init() async {
   sl.registerFactory<ConditionalNameFormFieldCubit>(
     () => ConditionalNameFormFieldCubit(),
   );
-  sl.registerFactory<UniqueEmailFormFieldCubit>(
-    () => UniqueEmailFormFieldCubit(
-      checkEmailExistenceUseCase: sl<CheckEmailExistenceUseCase>(),
-    ),
-  );
+  // sl.registerFactory<UniqueEmailFormFieldCubit>(
+  //   () => UniqueEmailFormFieldCubit(
+  //     checkEmailExistenceUseCase: sl<CheckEmailExistenceUseCase>(),
+  //   ),
+  // );
   sl.registerFactory<EmailFormFieldCubit>(() => EmailFormFieldCubit());
   sl.registerFactory<UniquePhoneFormFieldCubit>(
     () => UniquePhoneFormFieldCubit(

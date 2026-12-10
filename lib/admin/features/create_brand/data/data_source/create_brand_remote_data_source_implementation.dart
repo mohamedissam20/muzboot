@@ -7,7 +7,6 @@ import 'package:shopping/user/core/failures/failure.dart';
 
 import '../../../../../shared/network_services/create_brand_helper.dart';
 import '../../../../../user/features/brands/data/models/brand_model.dart';
-import '../../../../../user/features/authentication/register/data/models/login_or_sign_up_result_model.dart';
 
 class CreateBrandRemoteDataSourceImplementation
     extends CreateBrandRemoteDataSourceAbstraction {
@@ -15,28 +14,28 @@ class CreateBrandRemoteDataSourceImplementation
 
   CreateBrandRemoteDataSourceImplementation({required this.createBrandHelper});
 
-  @override
-  Future<LoginOrSignUpResultModel> createBrand({
-    required BrandModel brandModel,
-    required String password,
-    required File mainImage,
-    required File coverImage,
-    required CancelToken cancelToken,
-  }) async {
-    final Either<Failure, LoginOrSignUpResultModel> result =
-        await createBrandHelper.createBrand(
-          brandModel: brandModel,
-          password: password,
-          image: mainImage,
-          coverImage: coverImage,
-          cancelToken: cancelToken,
-        );
-
-    return result.fold(
-      (Failure failure) => /*throw FailureMapper.toException(failure)*/
-          throw Exception(),
-      (LoginOrSignUpResultModel loginOrSignUpResultModel) =>
-          loginOrSignUpResultModel,
-    );
-  }
+  // @override
+  // Future<LoginOrSignUpResultModel> createBrand({
+  //   required BrandModel brandModel,
+  //   required String password,
+  //   required File mainImage,
+  //   required File coverImage,
+  //   required CancelToken cancelToken,
+  // }) async {
+  //   final Either<Failure, LoginOrSignUpResultModel> result =
+  //       await createBrandHelper.createBrand(
+  //         brandModel: brandModel,
+  //         password: password,
+  //         image: mainImage,
+  //         coverImage: coverImage,
+  //         cancelToken: cancelToken,
+  //       );
+  //
+  //   return result.fold(
+  //     (Failure failure) => /*throw FailureMapper.toException(failure)*/
+  //         throw Exception(),
+  //     (LoginOrSignUpResultModel loginOrSignUpResultModel) =>
+  //         loginOrSignUpResultModel,
+  //   );
+  // }
 }
