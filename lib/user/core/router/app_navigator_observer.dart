@@ -9,9 +9,6 @@ class NavTracker {
 
     fromPath = from;
     toPath = to;
-
-    print(fromPath);
-    print(toPath);
   }
 }
 
@@ -24,7 +21,7 @@ class AppNavigatorObserver extends RouteObserver<PageRoute<dynamic>> {
 
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    if (previousRoute != null) {
+    if (route is PageRoute<dynamic> && previousRoute is PageRoute<dynamic>) {
       navTracker.update(from: path(previousRoute), to: path(route));
     }
 
@@ -33,13 +30,18 @@ class AppNavigatorObserver extends RouteObserver<PageRoute<dynamic>> {
 
   @override
   void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    navTracker.update(from: path(route), to: path(previousRoute));
+    if (route is PageRoute<dynamic>) {
+      navTracker.update(from: path(route), to: path(previousRoute));
+    }
+
     super.didPop(route, previousRoute);
   }
 
   @override
   void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
-    navTracker.update(from: path(oldRoute), to: path(newRoute));
+    if (newRoute is PageRoute<dynamic> && oldRoute is PageRoute<dynamic>) {
+      navTracker.update(from: path(oldRoute), to: path(newRoute));
+    }
   }
 }
 
