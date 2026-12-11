@@ -65,35 +65,21 @@
 
 اختبار إضافي يتحقق صراحةً أن Failure القادم من Repository يرجع بنفس المرجع، من غير إعادة تغليفه أو تبديله. اختبارات Login وOTP وتفعيل الحساب وStartup تتحقق من عقد `AuthenticationUserEntity` الجديد.
 
-## نتيجة التشغيل
-
-آخر تشغيل كامل سابق لهذا التعديل:
+## نتيجة التشغيل الحالية
 
 ```text
-flutter test test\authentication\data test\authentication\domain
-95 tests passed
-
-dart analyze lib\user\modules\authentication\data lib\user\modules\authentication\domain test\authentication\data test\authentication\domain
-No issues found
+flutter test test/authentication
+136 tests passed
 ```
 
-بعد هذا التعديل شغّلت اختبارات Repository وUse Cases المرتبطة بالعقد الجديد:
+الاختبارات النشطة تغطي Data وDomain وPresentation والتكامل داخل الاختبارات باستخدام بدائل حتمية. لا تتصل الاختبارات بخدمة Supabase الحية ولا ترسل بريدًا أو OTP حقيقيًا.
 
-```text
-flutter test test/authentication/data/authentication_repository_test.dart test/authentication/domain/authentication_use_cases_test.dart
-67 tests passed
+## الاختبارات القديمة المؤرشفة
 
-dart analyze lib/user/modules/authentication/data/repository_implementation/authentication_repository_implementation.dart lib/user/modules/authentication/domain/entities/authentication_startup_resolution_entity.dart lib/user/modules/authentication/domain/repository_abstraction/authentication_repository_abstraction.dart lib/user/modules/authentication/domain/use_cases/activate_saved_account_use_case.dart lib/user/modules/authentication/domain/use_cases/get_authentication_startup_resolution_use_case.dart lib/user/modules/authentication/domain/use_cases/sign_in_with_email_and_password_use_case.dart lib/user/modules/authentication/domain/use_cases/verify_email_otp_use_case.dart lib/user/modules/authentication/features/register/controller/register_cubit.dart lib/user/modules/authentication/features/register/controller/register_states.dart test/authentication/data/authentication_test_fakes.dart test/authentication/data/authentication_repository_test.dart test/authentication/domain/authentication_use_cases_test.dart
-No issues found
-```
+نُقلت 47 ملفًا قديمًا أو خارج نطاق Authentication الحالي إلى `legacy_tests/authentication/` من غير حذفها. تضمنت ملفات تستورد مسارات لم تعد موجودة بعد الانتقال إلى `lib/user/modules/authentication/`، واختبارات لميزات خارج الموديول مثل فحص الهاتف وPayment PIN. هذه الملفات محفوظة للرجوع إليها، لكنها غير مشمولة في نتيجة التشغيل أعلاه. مصفوفتا التغطية النشطتان موجودتان في هذا المجلد وفي `presentation/authentication_presentation_stage2_test_matrix.md`.
 
-## ما لم تختبره هذه المرحلة
+## حدود التحقق
 
-- إعدادات Supabase الفعلية، كشف وجود البريد على المشروع، قوالب البريد، وصول OTP، وطلبات الخدمة الحية. الاختبارات لا تثبت أن إعدادات المشروع أو EmailJS تعمل.
-- التخزين الآمن الحقيقي على جهاز Android/iOS، وانقطاع التطبيق بالقوة بين عمليتي كتابة؛ بديل التخزين يختبر ترتيب العمليات والفشل المعلن، لكنه لا يحاكي قتل العملية أو عطل نظام التشغيل.
-- الإلغاء الذي يصل بعد نجاح الخادم وقبل انتهاء حفظ الجلسة، أو تزامن عمليات دخول مختلفة. Interceptor الحالي يشارك refresh request الجاري عبر `refreshTask`، لكن اختبار ذلك ينتمي إلى تكامل Core/Networking وليس إلى اختبارات Data/Domain هنا.
-- واجهات Authentication والـCubit والـroutes والـtoast وحالات التنقل؛ هذه خارج Stage 2 الحالي وستدخل في مراجعة Presentation.
-- انتهاء صلاحية أو حذف حساب anonymous من جهة الخادم. الاختبار يثبت فقط أن التوكن النشط لا يبقى محفوظًا كتسجيل دخول بعد بدء التطبيق من جديد.
-- التحليل الشامل لكل `lib/user/features/authentication` و`test/authentication` ما زال يفشل بسبب مراجع قديمة في مسارات `create_account` و`remember_me` و`register` إلى ملفات `session_management` المحذوفة. الملفات التي تغيرت في هذا التعديل اجتازت التحليل الموجّه؛ المسارات القديمة خارج نطاقه ولم تُعدّل.
-
-لهذا Stage 2 هنا يثبت سلوك Data/Domain مع ردود تخزين وشبكة مصطنعة، ولا يثبت اكتمال التشغيل الحي أو تدفق Presentation.
+- لم يُختبر مشروع Supabase الحقيقي أو تسليم البريد أو انتهاء OTP من الخدمة.
+- لم يُجر اختبار يدوي على جهاز حقيقي؛ بدائل التخزين لا تحاكي قتل التطبيق أثناء الكتابة أو عطل نظام التشغيل.
+- اعتماد الموديول على ملفات Core وسياسات Supabase/RLS خارج نطاق هذا التحقق، وسيُراجع كل منهما في خطوته المتفق عليها.
