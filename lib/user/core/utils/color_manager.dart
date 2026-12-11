@@ -14,9 +14,7 @@ class ColorManager {
       Theme.of(context).colorScheme.error;
 
   static Color themeSameColor({required BuildContext context}) =>
-      Theme.of(context).brightness == Brightness.light
-      ? Colors.white
-      : Colors.black;
+      Theme.of(context).colorScheme.surfaceContainerLowest;
 
   static Color themeReverseColor({required BuildContext context}) =>
       Theme.of(context).colorScheme.onSurface;

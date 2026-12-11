@@ -1,110 +1,119 @@
 import 'dart:io';
+
 import 'package:dartz/dartz.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:permission_handler/permission_handler.dart' as app_settings;
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/utils/dialog.dart';
+import 'package:shopping/user/core/failures/media_failures/media_failures.dart';
+import 'package:shopping/user/core/failures/permission_failures/permission_failures.dart';
+import 'package:shopping/user/core/services/local/get_images_helper.dart';
 import 'package:shopping/user/core/services/local/permission_handler.dart';
 import 'package:shopping/user/core/utils/color_manager.dart';
+import 'package:shopping/user/core/utils/dialog.dart';
 import 'package:shopping/user/core/utils/text_styles.dart';
-import 'package:shopping/user/core/services/local/get_images_helper.dart';
 
-import '../failures/media_failures/media_failures.dart';
-import '../failures/permission_failures/permission_failures.dart';
-
-/// Shows a stylized bottom sheet to choose between Camera and Gallery.
 Future<void> showImagePickerOptions({
   required BuildContext context1,
-  required Function(File) onGetImage,
+  required ValueChanged<File> onGetImage,
   bool isCover = false,
   bool showDeleteOption = false,
   VoidCallback? onDelete,
-}) {
-  return showModalBottomSheet(
+}) async {
+  if (!context1.mounted) return;
+
+  await showModalBottomSheet<void>(
     context: context1,
     backgroundColor: Colors.transparent,
-    builder: (context) => Container(
-      padding: EdgeInsets.all(24.r),
-      decoration: BoxDecoration(
-        color: ColorManager.themeSameColor(context: context),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(32.r)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Handle bar
-          Container(
-            width: 40.w,
-            height: 4.h,
-            decoration: BoxDecoration(
-              color: ColorManager.grey(context: context).withValues(alpha: 0.3),
-              borderRadius: BorderRadius.circular(2.r),
-            ),
+    builder: (BuildContext sheetContext) {
+      final ColorScheme colorScheme = Theme.of(sheetContext).colorScheme;
+
+      return SafeArea(
+        top: false,
+        child: Container(
+          padding: EdgeInsets.all(24.r),
+          decoration: BoxDecoration(
+            color: ColorManager.themeSameColor(context: sheetContext),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(32.r)),
           ),
-          SizedBox(height: 24.h),
-          Text(
-            "Select Image Source",
-            style: TextStyles.font18Bold(context: context),
-          ),
-          SizedBox(height: 32.h),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              _PickerOption(
-                icon: Icons.camera_alt_rounded,
-                label: "Camera",
-                color: Colors.blue,
-                onTap: () {
-                  Navigator.pop(context);
-                  getImage(
-                    pageContextNotSelectImageSourceDialog: context1,
-                    imageSource: ImageSource.camera,
-                    onGetImage: onGetImage,
-                    isCover: isCover,
-                  );
-                },
-              ),
-              _PickerOption(
-                icon: Icons.photo_library_rounded,
-                label: "Gallery",
-                color: Colors.purple,
-                onTap: () {
-                  Navigator.pop(context);
-                  getImage(
-                    pageContextNotSelectImageSourceDialog: context1,
-                    imageSource: ImageSource.gallery,
-                    onGetImage: onGetImage,
-                    isCover: isCover,
-                  );
-                },
-              ),
-              if (showDeleteOption)
-                _PickerOption(
-                  icon: Icons.delete_outline_rounded,
-                  label: "Delete",
-                  color: Colors.red,
-                  onTap: () {
-                    Navigator.pop(context);
-                    onDelete?.call();
-                  },
+              Container(
+                width: 40.w,
+                height: 4.h,
+                decoration: BoxDecoration(
+                  color: ColorManager.grey(context: sheetContext)
+                      .withValues(alpha: 0.3),
+                  borderRadius: BorderRadius.circular(2.r),
                 ),
+              ),
+              SizedBox(height: 24.h),
+              Text(
+                "Select Image Source",
+                style: TextStyles.font18Bold(context: sheetContext),
+              ),
+              SizedBox(height: 24.h),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 12.w,
+                runSpacing: 12.h,
+                children: [
+                  ImagePickerOption(
+                    icon: Icons.camera_alt_rounded,
+                    label: "Camera",
+                    color: colorScheme.primary,
+                    onTap: () async {
+                      Navigator.pop(sheetContext);
+                      await getImage(
+                        pageContextNotSelectImageSourceDialog: context1,
+                        imageSource: ImageSource.camera,
+                        onGetImage: onGetImage,
+                        isCover: isCover,
+                      );
+                    },
+                  ),
+                  ImagePickerOption(
+                    icon: Icons.photo_library_rounded,
+                    label: "Gallery",
+                    color: colorScheme.tertiary,
+                    onTap: () async {
+                      Navigator.pop(sheetContext);
+                      await getImage(
+                        pageContextNotSelectImageSourceDialog: context1,
+                        imageSource: ImageSource.gallery,
+                        onGetImage: onGetImage,
+                        isCover: isCover,
+                      );
+                    },
+                  ),
+                  if (showDeleteOption && onDelete != null)
+                    ImagePickerOption(
+                      icon: Icons.delete_outline_rounded,
+                      label: "Delete",
+                      color: colorScheme.error,
+                      onTap: () {
+                        Navigator.pop(sheetContext);
+                        onDelete.call();
+                      },
+                    ),
+                ],
+              ),
+              SizedBox(height: 24.h),
             ],
           ),
-          SizedBox(height: 32.h),
-        ],
-      ),
-    ),
+        ),
+      );
+    },
   );
 }
 
-/// Pick image from a specific source.
 Future<void> getImage({
   required BuildContext pageContextNotSelectImageSourceDialog,
   required ImageSource imageSource,
-  required Function(File) onGetImage,
+  required ValueChanged<File> onGetImage,
   bool isCover = false,
 }) async {
   final GetImagesHelper getImagesHelper = GetImagesHelper(
@@ -115,26 +124,40 @@ Future<void> getImage({
     isCover: isCover,
   );
 
-  return result.fold((Failure failure) {
+  if (!pageContextNotSelectImageSourceDialog.mounted) return;
+
+  if (result.isLeft()) {
+    final Failure failure = result.swap().getOrElse(
+      () => throw StateError('Expected an image selection failure'),
+    );
+
     if (failure is MediaCancelledFailure) return;
 
     if (failure is CameraPermissionFailure ||
         failure is GalleryPermissionFailure) {
-      showPermissionDialog(
+      await showPermissionDialog(
         context: pageContextNotSelectImageSourceDialog,
         imageSource: imageSource,
       );
-    } else {
-      showToast(text: failure.message, state: ToastStates.error);
+      return;
     }
-  }, (File file) => onGetImage(file));
+
+    showToast(text: failure.message, state: ToastStates.error);
+    return;
+  }
+
+  final File file = result.getOrElse(
+    () => throw StateError('Expected a selected image'),
+  );
+  onGetImage(file);
 }
 
-/// Global permission dialog runner (usually called from BlocListener).
 Future<void> showPermissionDialog({
   required BuildContext context,
   required ImageSource imageSource,
 }) async {
+  if (!context.mounted) return;
+
   final bool? result = await showAppDialog(
     context: context,
     title: imageSource == ImageSource.camera
@@ -147,42 +170,55 @@ Future<void> showPermissionDialog({
     confirmText: "Open Settings",
   );
 
-  if (result == true) {
-    await app_settings.openAppSettings();
-  }
+  if (result == true) await app_settings.openAppSettings();
 }
 
-/// Private helper widget for source options.
-class _PickerOption extends StatelessWidget {
+class ImagePickerOption extends StatelessWidget {
   final IconData icon;
   final String label;
   final Color color;
   final VoidCallback onTap;
 
-  const _PickerOption({
+  const ImagePickerOption({
     required this.icon,
     required this.label,
     required this.color,
     required this.onTap,
+    super.key,
   });
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Column(
-        children: [
-          Container(
-            padding: EdgeInsets.all(16.r),
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(16.r),
+    return Semantics(
+      button: true,
+      label: label,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16.r),
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minWidth: 84.w, minHeight: 88.h),
+            child: Padding(
+              padding: EdgeInsets.all(8.r),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding: EdgeInsets.all(16.r),
+                    decoration: BoxDecoration(
+                      color: color.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(16.r),
+                    ),
+                    child: Icon(icon, color: color, size: 32.r),
+                  ),
+                  SizedBox(height: 8.h),
+                  Text(label, style: TextStyles.font14Bold(context: context)),
+                ],
+              ),
             ),
-            child: Icon(icon, color: color, size: 32.r),
           ),
-          SizedBox(height: 8.h),
-          Text(label, style: TextStyles.font14Bold(context: context)),
-        ],
+        ),
       ),
     );
   }

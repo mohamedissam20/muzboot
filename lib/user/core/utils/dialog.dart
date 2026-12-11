@@ -15,6 +15,8 @@ Future<bool?> showAppDialog({
   String confirmText = "Confirm",
   DialogType type = DialogType.warning,
 }) async {
+  if (!context.mounted) return null;
+
   return showDialog(
     context: context,
     barrierDismissible: true,
@@ -45,15 +47,15 @@ Future<bool?> showAppDialog({
               Container(
                 padding: EdgeInsets.all(16.r),
                 decoration: BoxDecoration(
-                  color: _getDialogColor(
+                  color: getDialogColor(
                     type,
                     dialogContext,
                   ).withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
-                  _getDialogIcon(type),
-                  color: _getDialogColor(type, dialogContext),
+                  getDialogIcon(type),
+                  color: getDialogColor(type, dialogContext),
                   size: 32.r,
                 ),
               ),
@@ -68,9 +70,12 @@ Future<bool?> showAppDialog({
               // Content
               Text(
                 content,
-                style: TextStyles.font14Regular(
-                  context: dialogContext,
-                ).copyWith(color: ColorManager.grey(context: dialogContext)),
+                style: TextStyles.font14Regular(context: dialogContext)
+                    .copyWith(
+                      color: Theme.of(dialogContext)
+                          .colorScheme
+                          .onSurfaceVariant,
+                    ),
                 textAlign: TextAlign.center,
               ),
               SizedBox(height: 24.h),
@@ -85,9 +90,8 @@ Future<bool?> showAppDialog({
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12.r),
                           side: BorderSide(
-                            color: ColorManager.grey(
-                              context: dialogContext,
-                            ).withValues(alpha: 0.2),
+                            color: ColorManager.grey(context: dialogContext)
+                                .withValues(alpha: 0.2),
                           ),
                         ),
                       ),
@@ -95,7 +99,9 @@ Future<bool?> showAppDialog({
                         cancelText,
                         style: TextStyles.font14Bold(context: dialogContext)
                             .copyWith(
-                              color: ColorManager.grey(context: dialogContext),
+                              color: Theme.of(dialogContext)
+                                  .colorScheme
+                                  .onSurfaceVariant,
                             ),
                       ),
                     ),
@@ -107,7 +113,7 @@ Future<bool?> showAppDialog({
                         Navigator.pop(dialogContext, true);
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: _getDialogColor(type, dialogContext),
+                        backgroundColor: getDialogColor(type, dialogContext),
                         padding: EdgeInsets.symmetric(vertical: 12.h),
                         elevation: 0,
                         shape: RoundedRectangleBorder(
@@ -116,9 +122,13 @@ Future<bool?> showAppDialog({
                       ),
                       child: Text(
                         confirmText,
-                        style: TextStyles.font14Bold(
-                          context: dialogContext,
-                        ).copyWith(color: Colors.white),
+                        style: TextStyles.font14Bold(context: dialogContext)
+                            .copyWith(
+                              color: getDialogForegroundColor(
+                                type,
+                                dialogContext,
+                              ),
+                            ),
                       ),
                     ),
                   ),
@@ -141,6 +151,8 @@ Future<void> showAppJustOkDialog({
   DialogType type = DialogType.info,
   void Function()? onOk,
 }) async {
+  if (!context.mounted) return;
+
   return showDialog<void>(
     context: context,
     barrierDismissible: barrierDismissible,
@@ -170,15 +182,15 @@ Future<void> showAppJustOkDialog({
               Container(
                 padding: EdgeInsets.all(16.r),
                 decoration: BoxDecoration(
-                  color: _getDialogColor(
+                  color: getDialogColor(
                     type,
                     dialogContext,
                   ).withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
-                  _getDialogIcon(type),
-                  color: _getDialogColor(type, dialogContext),
+                  getDialogIcon(type),
+                  color: getDialogColor(type, dialogContext),
                   size: 32.r,
                 ),
               ),
@@ -191,9 +203,12 @@ Future<void> showAppJustOkDialog({
               SizedBox(height: 12.h),
               Text(
                 content,
-                style: TextStyles.font14Regular(
-                  context: dialogContext,
-                ).copyWith(color: ColorManager.grey(context: dialogContext)),
+                style: TextStyles.font14Regular(context: dialogContext)
+                    .copyWith(
+                      color: Theme.of(dialogContext)
+                          .colorScheme
+                          .onSurfaceVariant,
+                    ),
                 textAlign: TextAlign.center,
               ),
               SizedBox(height: 24.h),
@@ -205,7 +220,7 @@ Future<void> showAppJustOkDialog({
                     onOk?.call();
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: _getDialogColor(type, dialogContext),
+                    backgroundColor: getDialogColor(type, dialogContext),
                     padding: EdgeInsets.symmetric(vertical: 12.h),
                     elevation: 0,
                     shape: RoundedRectangleBorder(
@@ -214,9 +229,10 @@ Future<void> showAppJustOkDialog({
                   ),
                   child: Text(
                     okText,
-                    style: TextStyles.font14Bold(
-                      context: dialogContext,
-                    ).copyWith(color: Colors.white),
+                    style: TextStyles.font14Bold(context: dialogContext)
+                        .copyWith(
+                          color: getDialogForegroundColor(type, dialogContext),
+                        ),
                   ),
                 ),
               ),
@@ -237,6 +253,8 @@ Future<AppDialogAction?> showAppMultiActionDialog({
   String confirmText = "Confirm",
   DialogType type = DialogType.warning,
 }) async {
+  if (!context.mounted) return null;
+
   return showDialog<AppDialogAction>(
     context: context,
     barrierDismissible: true,
@@ -266,15 +284,15 @@ Future<AppDialogAction?> showAppMultiActionDialog({
               Container(
                 padding: EdgeInsets.all(16.r),
                 decoration: BoxDecoration(
-                  color: _getDialogColor(
+                  color: getDialogColor(
                     type,
                     dialogContext,
                   ).withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
-                  _getDialogIcon(type),
-                  color: _getDialogColor(type, dialogContext),
+                  getDialogIcon(type),
+                  color: getDialogColor(type, dialogContext),
                   size: 32.r,
                 ),
               ),
@@ -287,9 +305,12 @@ Future<AppDialogAction?> showAppMultiActionDialog({
               SizedBox(height: 12.h),
               Text(
                 content,
-                style: TextStyles.font14Regular(
-                  context: dialogContext,
-                ).copyWith(color: ColorManager.grey(context: dialogContext)),
+                style: TextStyles.font14Regular(context: dialogContext)
+                    .copyWith(
+                      color: Theme.of(dialogContext)
+                          .colorScheme
+                          .onSurfaceVariant,
+                    ),
                 textAlign: TextAlign.center,
               ),
               SizedBox(height: 24.h),
@@ -304,9 +325,8 @@ Future<AppDialogAction?> showAppMultiActionDialog({
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12.r),
                           side: BorderSide(
-                            color: ColorManager.grey(
-                              context: dialogContext,
-                            ).withValues(alpha: 0.2),
+                            color: ColorManager.grey(context: dialogContext)
+                                .withValues(alpha: 0.2),
                           ),
                         ),
                       ),
@@ -314,7 +334,9 @@ Future<AppDialogAction?> showAppMultiActionDialog({
                         cancelText,
                         style: TextStyles.font14Bold(context: dialogContext)
                             .copyWith(
-                              color: ColorManager.grey(context: dialogContext),
+                              color: Theme.of(dialogContext)
+                                  .colorScheme
+                                  .onSurfaceVariant,
                             ),
                       ),
                     ),
@@ -332,7 +354,7 @@ Future<AppDialogAction?> showAppMultiActionDialog({
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12.r),
                             side: BorderSide(
-                              color: _getDialogColor(
+                              color: getDialogColor(
                                 type,
                                 dialogContext,
                               ).withValues(alpha: 0.35),
@@ -343,7 +365,7 @@ Future<AppDialogAction?> showAppMultiActionDialog({
                           secondaryText,
                           style: TextStyles.font14Bold(context: dialogContext)
                               .copyWith(
-                                color: _getDialogColor(type, dialogContext),
+                                color: getDialogColor(type, dialogContext),
                               ),
                         ),
                       ),
@@ -355,7 +377,7 @@ Future<AppDialogAction?> showAppMultiActionDialog({
                       onPressed: () =>
                           Navigator.pop(dialogContext, AppDialogAction.confirm),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: _getDialogColor(type, dialogContext),
+                        backgroundColor: getDialogColor(type, dialogContext),
                         padding: EdgeInsets.symmetric(vertical: 12.h),
                         elevation: 0,
                         shape: RoundedRectangleBorder(
@@ -364,9 +386,13 @@ Future<AppDialogAction?> showAppMultiActionDialog({
                       ),
                       child: Text(
                         confirmText,
-                        style: TextStyles.font14Bold(
-                          context: dialogContext,
-                        ).copyWith(color: Colors.white),
+                        style: TextStyles.font14Bold(context: dialogContext)
+                            .copyWith(
+                              color: getDialogForegroundColor(
+                                type,
+                                dialogContext,
+                              ),
+                            ),
                       ),
                     ),
                   ),
@@ -392,10 +418,14 @@ Future<String?> showAppInputDialog({
   bool disableConfirmIfUnchanged = false,
   DialogType type = DialogType.info,
 }) async {
-  final controller = TextEditingController(text: initialValue ?? "");
-  final initialNormalized = (initialValue ?? "").trim();
+  if (!context.mounted) return null;
 
-  return showDialog<String>(
+  final TextEditingController controller = TextEditingController(
+    text: initialValue ?? "",
+  );
+  final String initialNormalized = (initialValue ?? "").trim();
+
+  final Future<String?> dialogResult = showDialog<String>(
     context: context,
     barrierDismissible: true,
     builder: (BuildContext dialogContext) {
@@ -416,8 +446,8 @@ Future<String?> showAppInputDialog({
 
       return StatefulBuilder(
         builder: (context, setState) {
-          final errorText = computeError(currentValue);
-          final canConfirm =
+          final String? errorText = computeError(currentValue);
+          final bool canConfirm =
               currentValue.trim().isNotEmpty &&
               errorText == null &&
               !isUnchanged(currentValue);
@@ -447,15 +477,15 @@ Future<String?> showAppInputDialog({
                   Container(
                     padding: EdgeInsets.all(16.r),
                     decoration: BoxDecoration(
-                      color: _getDialogColor(
+                      color: getDialogColor(
                         type,
                         dialogContext,
                       ).withValues(alpha: 0.1),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
-                      _getDialogIcon(type),
-                      color: _getDialogColor(type, dialogContext),
+                      getDialogIcon(type),
+                      color: getDialogColor(type, dialogContext),
                       size: 32.r,
                     ),
                   ),
@@ -470,7 +500,9 @@ Future<String?> showAppInputDialog({
                     content,
                     style: TextStyles.font14Regular(context: dialogContext)
                         .copyWith(
-                          color: ColorManager.grey(context: dialogContext),
+                          color: Theme.of(dialogContext)
+                              .colorScheme
+                              .onSurfaceVariant,
                         ),
                     textAlign: TextAlign.center,
                   ),
@@ -502,9 +534,8 @@ Future<String?> showAppInputDialog({
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12.r),
                               side: BorderSide(
-                                color: ColorManager.grey(
-                                  context: dialogContext,
-                                ).withValues(alpha: 0.2),
+                                color: ColorManager.grey(context: dialogContext)
+                                    .withValues(alpha: 0.2),
                               ),
                             ),
                           ),
@@ -512,9 +543,9 @@ Future<String?> showAppInputDialog({
                             cancelText,
                             style: TextStyles.font14Bold(context: dialogContext)
                                 .copyWith(
-                                  color: ColorManager.grey(
-                                    context: dialogContext,
-                                  ),
+                                  color: Theme.of(dialogContext)
+                                      .colorScheme
+                                      .onSurfaceVariant,
                                 ),
                           ),
                         ),
@@ -531,11 +562,11 @@ Future<String?> showAppInputDialog({
                                 }
                               : null,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: _getDialogColor(
+                            backgroundColor: getDialogColor(
                               type,
                               dialogContext,
                             ),
-                            disabledBackgroundColor: _getDialogColor(
+                            disabledBackgroundColor: getDialogColor(
                               type,
                               dialogContext,
                             ).withValues(alpha: 0.4),
@@ -547,9 +578,13 @@ Future<String?> showAppInputDialog({
                           ),
                           child: Text(
                             confirmText,
-                            style: TextStyles.font14Bold(
-                              context: dialogContext,
-                            ).copyWith(color: Colors.white),
+                            style: TextStyles.font14Bold(context: dialogContext)
+                                .copyWith(
+                                  color: getDialogForegroundColor(
+                                    type,
+                                    dialogContext,
+                                  ),
+                                ),
                           ),
                         ),
                       ),
@@ -563,22 +598,41 @@ Future<String?> showAppInputDialog({
       );
     },
   );
+
+  return dialogResult.whenComplete(controller.dispose);
 }
 
-Color _getDialogColor(DialogType type, BuildContext context) {
+Color getDialogColor(DialogType type, BuildContext context) {
+  final ColorScheme colorScheme = Theme.of(context).colorScheme;
+
   switch (type) {
     case DialogType.info:
-      return Colors.blue;
+      return colorScheme.primary;
     case DialogType.warning:
-      return Colors.orange;
+      return colorScheme.tertiary;
     case DialogType.success:
-      return Colors.green;
+      return colorScheme.secondary;
     case DialogType.error:
-      return Colors.red;
+      return colorScheme.error;
   }
 }
 
-IconData _getDialogIcon(DialogType type) {
+Color getDialogForegroundColor(DialogType type, BuildContext context) {
+  final ColorScheme colorScheme = Theme.of(context).colorScheme;
+
+  switch (type) {
+    case DialogType.info:
+      return colorScheme.onPrimary;
+    case DialogType.warning:
+      return colorScheme.onTertiary;
+    case DialogType.success:
+      return colorScheme.onSecondary;
+    case DialogType.error:
+      return colorScheme.onError;
+  }
+}
+
+IconData getDialogIcon(DialogType type) {
   switch (type) {
     case DialogType.info:
       return Icons.info_outline;

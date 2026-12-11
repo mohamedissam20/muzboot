@@ -5,9 +5,11 @@ import 'package:shopping/user/core/utils/dialog.dart';
 Future<void> handleBack({
   required BuildContext navigationContext,
   required bool showBackDialog,
-  Function()? specialBackFunction,
+  VoidCallback? specialBackFunction,
 }) async {
-  if (!showBackDialog && navigationContext.mounted) {
+  if (!navigationContext.mounted) return;
+
+  if (!showBackDialog) {
     if (specialBackFunction != null) {
       specialBackFunction();
     } else {
@@ -16,7 +18,7 @@ Future<void> handleBack({
     return;
   }
 
-  final shouldPop = await showAppDialog(
+  final bool? shouldPop = await showAppDialog(
     context: navigationContext,
     title: 'Back',
     content: 'Are you sure you want to go back?',

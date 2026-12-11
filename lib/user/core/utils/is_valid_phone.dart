@@ -1,13 +1,17 @@
 bool isValidPhone({
   required String value,
-  required bool iSOneLength,
+  required bool isOneLength,
   int? theLength,
   int? minLength,
   int? maxLength,
 }) {
-  if (iSOneLength) {
-    return value.length == theLength!;
+  if (isOneLength) {
+    return theLength != null && value.length == theLength;
   } else {
-    return minLength! <= value.length && value.length <= maxLength!;
+    return minLength != null &&
+        maxLength != null &&
+        minLength <= maxLength &&
+        minLength <= value.length &&
+        value.length <= maxLength;
   }
 }
