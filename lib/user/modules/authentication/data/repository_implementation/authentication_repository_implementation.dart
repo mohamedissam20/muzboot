@@ -904,14 +904,16 @@ class AuthenticationRepositoryImplementation implements AuthenticationRepository
 
     if (activeRefreshTokenResult.isLeft()) {
       final Failure failure = activeRefreshTokenResult.swap().getOrElse(() => throw StateError('Expected an active refresh-token read failure'));
-      if (failure is! CacheKeyNotFoundFailure) {
+      if (failure is CacheKeyNotFoundFailure) {
+        shouldRevokeRemoteSession = !wasRememberMe;
+      } else {
         sessionReadFailure = failure;
       }
     } else {
       final String activeRefreshToken = activeRefreshTokenResult.getOrElse(() => throw StateError('Expected an active refresh token'));
 
       if (activeRefreshToken.trim().isEmpty) {
-        shouldRevokeRemoteSession = false;
+        shouldRevokeRemoteSession = !wasRememberMe;
       } else if (!wasRememberMe) {
         shouldRevokeRemoteSession = true;
       } else {

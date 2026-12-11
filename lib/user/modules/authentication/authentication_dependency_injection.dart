@@ -31,187 +31,84 @@ import 'package:shopping/user/modules/authentication/features/reset_password/fea
 import 'package:shopping/user/modules/authentication/features/splash/feature_dependency_injection.dart';
 import 'package:shopping/user/modules/authentication/features/verify_otp/feature_dependency_injection.dart';
 
-void registerAuthenticationFeatureDependencies({
-  required GetIt serviceLocator,
-}) {
+void registerAuthenticationFeatureDependencies({required GetIt serviceLocator}) {
   if (!serviceLocator.isRegistered<AuthenticationCubit>()) {
-    serviceLocator.registerFactory<AuthenticationCubit>(
-      AuthenticationCubit.new,
-    );
+    serviceLocator.registerFactory<AuthenticationCubit>(AuthenticationCubit.new);
   }
 
-  if (!serviceLocator
-      .isRegistered<AuthenticationLocalDataSourceAbstraction>()) {
-    serviceLocator
-        .registerLazySingleton<AuthenticationLocalDataSourceAbstraction>(
-          () => AuthenticationLocalDataSourceImplementation(
-            cacheHelper: serviceLocator<CacheHelper>(),
-            secureStorageHelper: serviceLocator<SecureStorageHelper>(),
-          ),
-        );
+  if (!serviceLocator.isRegistered<AuthenticationLocalDataSourceAbstraction>()) {
+    serviceLocator.registerLazySingleton<AuthenticationLocalDataSourceAbstraction>(() => AuthenticationLocalDataSourceImplementation(cacheHelper: serviceLocator<CacheHelper>(), secureStorageHelper: serviceLocator<SecureStorageHelper>()));
   }
 
-  if (!serviceLocator
-      .isRegistered<AuthenticationRemoteDataSourceAbstraction>()) {
-    serviceLocator
-        .registerLazySingleton<AuthenticationRemoteDataSourceAbstraction>(
-          () => AuthenticationRemoteDataSourceImplementation(
-            dioHelper: serviceLocator<DioHelper>(),
-          ),
-        );
+  if (!serviceLocator.isRegistered<AuthenticationRemoteDataSourceAbstraction>()) {
+    serviceLocator.registerLazySingleton<AuthenticationRemoteDataSourceAbstraction>(() => AuthenticationRemoteDataSourceImplementation(dioHelper: serviceLocator<DioHelper>()));
   }
 
   if (!serviceLocator.isRegistered<AuthenticationRepositoryAbstraction>()) {
-    serviceLocator.registerLazySingleton<AuthenticationRepositoryAbstraction>(
-      () => AuthenticationRepositoryImplementation(
-        localDataSourceAbstraction:
-            serviceLocator<AuthenticationLocalDataSourceAbstraction>(),
-        remoteDataSourceAbstraction:
-            serviceLocator<AuthenticationRemoteDataSourceAbstraction>(),
-      ),
-    );
+    serviceLocator.registerLazySingleton<AuthenticationRepositoryAbstraction>(() => AuthenticationRepositoryImplementation(localDataSourceAbstraction: serviceLocator<AuthenticationLocalDataSourceAbstraction>(), remoteDataSourceAbstraction: serviceLocator<AuthenticationRemoteDataSourceAbstraction>()));
   }
 
   if (!serviceLocator.isRegistered<GetAccessTokenUseCase>()) {
-    serviceLocator.registerLazySingleton<GetAccessTokenUseCase>(
-      () => GetAccessTokenUseCase(
-        authenticationRepositoryAbstraction:
-            serviceLocator<AuthenticationRepositoryAbstraction>(),
-      ),
-    );
+    serviceLocator.registerLazySingleton<GetAccessTokenUseCase>(() => GetAccessTokenUseCase(authenticationRepositoryAbstraction: serviceLocator<AuthenticationRepositoryAbstraction>()));
   }
 
   if (!serviceLocator.isRegistered<LogoutUseCase>()) {
-    serviceLocator.registerLazySingleton<LogoutUseCase>(
-      () => LogoutUseCase(
-        authenticationRepositoryAbstraction:
-            serviceLocator<AuthenticationRepositoryAbstraction>(),
-      ),
-    );
+    serviceLocator.registerLazySingleton<LogoutUseCase>(() => LogoutUseCase(authenticationRepositoryAbstraction: serviceLocator<AuthenticationRepositoryAbstraction>()));
   }
 
-  if (!serviceLocator
-      .isRegistered<GetAuthenticationStartupResolutionUseCase>()) {
-    serviceLocator
-        .registerLazySingleton<GetAuthenticationStartupResolutionUseCase>(
-          () => GetAuthenticationStartupResolutionUseCase(
-            authenticationRepositoryAbstraction:
-                serviceLocator<AuthenticationRepositoryAbstraction>(),
-          ),
-        );
+  if (!serviceLocator.isRegistered<GetAuthenticationStartupResolutionUseCase>()) {
+    serviceLocator.registerLazySingleton<GetAuthenticationStartupResolutionUseCase>(() => GetAuthenticationStartupResolutionUseCase(authenticationRepositoryAbstraction: serviceLocator<AuthenticationRepositoryAbstraction>()));
   }
 
   if (!serviceLocator.isRegistered<RefreshCurrentSessionUseCase>()) {
-    serviceLocator.registerLazySingleton<RefreshCurrentSessionUseCase>(
-      () => RefreshCurrentSessionUseCase(
-        authenticationRepositoryAbstraction:
-            serviceLocator<AuthenticationRepositoryAbstraction>(),
-      ),
-    );
+    serviceLocator.registerLazySingleton<RefreshCurrentSessionUseCase>(() => RefreshCurrentSessionUseCase(authenticationRepositoryAbstraction: serviceLocator<AuthenticationRepositoryAbstraction>()));
   }
 
   if (!serviceLocator.isRegistered<RefreshRememberedSessionUseCase>()) {
-    serviceLocator.registerLazySingleton<RefreshRememberedSessionUseCase>(
-      () => RefreshRememberedSessionUseCase(
-        authenticationRepositoryAbstraction:
-            serviceLocator<AuthenticationRepositoryAbstraction>(),
-      ),
-    );
+    serviceLocator.registerLazySingleton<RefreshRememberedSessionUseCase>(() => RefreshRememberedSessionUseCase(authenticationRepositoryAbstraction: serviceLocator<AuthenticationRepositoryAbstraction>()));
   }
 
   if (!serviceLocator.isRegistered<ActivateSavedAccountUseCase>()) {
-    serviceLocator.registerLazySingleton<ActivateSavedAccountUseCase>(
-      () => ActivateSavedAccountUseCase(
-        authenticationRepositoryAbstraction:
-            serviceLocator<AuthenticationRepositoryAbstraction>(),
-      ),
-    );
+    serviceLocator.registerLazySingleton<ActivateSavedAccountUseCase>(() => ActivateSavedAccountUseCase(authenticationRepositoryAbstraction: serviceLocator<AuthenticationRepositoryAbstraction>()));
   }
 
   if (!serviceLocator.isRegistered<RemoveSavedAccountUseCase>()) {
-    serviceLocator.registerLazySingleton<RemoveSavedAccountUseCase>(
-      () => RemoveSavedAccountUseCase(
-        authenticationRepositoryAbstraction:
-            serviceLocator<AuthenticationRepositoryAbstraction>(),
-      ),
-    );
+    serviceLocator.registerLazySingleton<RemoveSavedAccountUseCase>(() => RemoveSavedAccountUseCase(authenticationRepositoryAbstraction: serviceLocator<AuthenticationRepositoryAbstraction>()));
   }
 
   if (!serviceLocator.isRegistered<SendPasswordRecoveryEmailUseCase>()) {
-    serviceLocator.registerLazySingleton<SendPasswordRecoveryEmailUseCase>(
-      () => SendPasswordRecoveryEmailUseCase(
-        authenticationRepositoryAbstraction:
-            serviceLocator<AuthenticationRepositoryAbstraction>(),
-      ),
-    );
+    serviceLocator.registerLazySingleton<SendPasswordRecoveryEmailUseCase>(() => SendPasswordRecoveryEmailUseCase(authenticationRepositoryAbstraction: serviceLocator<AuthenticationRepositoryAbstraction>()));
   }
 
   if (!serviceLocator.isRegistered<SignInWithEmailAndPasswordUseCase>()) {
-    serviceLocator.registerLazySingleton<SignInWithEmailAndPasswordUseCase>(
-      () => SignInWithEmailAndPasswordUseCase(
-        authenticationRepositoryAbstraction:
-            serviceLocator<AuthenticationRepositoryAbstraction>(),
-      ),
-    );
+    serviceLocator.registerLazySingleton<SignInWithEmailAndPasswordUseCase>(() => SignInWithEmailAndPasswordUseCase(authenticationRepositoryAbstraction: serviceLocator<AuthenticationRepositoryAbstraction>()));
   }
 
   if (!serviceLocator.isRegistered<SignUpWithEmailAndPasswordUseCase>()) {
-    serviceLocator.registerLazySingleton<SignUpWithEmailAndPasswordUseCase>(
-      () => SignUpWithEmailAndPasswordUseCase(
-        authenticationRepositoryAbstraction:
-            serviceLocator<AuthenticationRepositoryAbstraction>(),
-      ),
-    );
+    serviceLocator.registerLazySingleton<SignUpWithEmailAndPasswordUseCase>(() => SignUpWithEmailAndPasswordUseCase(authenticationRepositoryAbstraction: serviceLocator<AuthenticationRepositoryAbstraction>()));
   }
 
   if (!serviceLocator.isRegistered<SignInAnonymouslyUseCase>()) {
-    serviceLocator.registerLazySingleton<SignInAnonymouslyUseCase>(
-      () => SignInAnonymouslyUseCase(
-        authenticationRepositoryAbstraction:
-            serviceLocator<AuthenticationRepositoryAbstraction>(),
-      ),
-    );
+    serviceLocator.registerLazySingleton<SignInAnonymouslyUseCase>(() => SignInAnonymouslyUseCase(authenticationRepositoryAbstraction: serviceLocator<AuthenticationRepositoryAbstraction>()));
   }
 
   if (!serviceLocator.isRegistered<VerifyEmailOtpUseCase>()) {
-    serviceLocator.registerLazySingleton<VerifyEmailOtpUseCase>(
-      () => VerifyEmailOtpUseCase(
-        authenticationRepositoryAbstraction:
-            serviceLocator<AuthenticationRepositoryAbstraction>(),
-      ),
-    );
+    serviceLocator.registerLazySingleton<VerifyEmailOtpUseCase>(() => VerifyEmailOtpUseCase(authenticationRepositoryAbstraction: serviceLocator<AuthenticationRepositoryAbstraction>()));
   }
 
   if (!serviceLocator.isRegistered<VerifyPasswordRecoveryOtpUseCase>()) {
-    serviceLocator.registerLazySingleton<VerifyPasswordRecoveryOtpUseCase>(
-      () => VerifyPasswordRecoveryOtpUseCase(
-        authenticationRepositoryAbstraction:
-            serviceLocator<AuthenticationRepositoryAbstraction>(),
-      ),
-    );
+    serviceLocator.registerLazySingleton<VerifyPasswordRecoveryOtpUseCase>(() => VerifyPasswordRecoveryOtpUseCase(authenticationRepositoryAbstraction: serviceLocator<AuthenticationRepositoryAbstraction>()));
   }
 
   if (!serviceLocator.isRegistered<ResendEmailVerificationUseCase>()) {
-    serviceLocator.registerLazySingleton<ResendEmailVerificationUseCase>(
-      () => ResendEmailVerificationUseCase(
-        authenticationRepositoryAbstraction:
-            serviceLocator<AuthenticationRepositoryAbstraction>(),
-      ),
-    );
+    serviceLocator.registerLazySingleton<ResendEmailVerificationUseCase>(() => ResendEmailVerificationUseCase(authenticationRepositoryAbstraction: serviceLocator<AuthenticationRepositoryAbstraction>()));
   }
 
   if (!serviceLocator.isRegistered<ResetPasswordUseCase>()) {
-    serviceLocator.registerLazySingleton<ResetPasswordUseCase>(
-      () => ResetPasswordUseCase(
-        authenticationRepositoryAbstraction:
-            serviceLocator<AuthenticationRepositoryAbstraction>(),
-      ),
-    );
+    serviceLocator.registerLazySingleton<ResetPasswordUseCase>(() => ResetPasswordUseCase(authenticationRepositoryAbstraction: serviceLocator<AuthenticationRepositoryAbstraction>()));
   }
 
-  registerForgetPasswordPresentationDependencies(
-    serviceLocator: serviceLocator,
-  );
+  registerForgetPasswordPresentationDependencies(serviceLocator: serviceLocator);
   registerRegisterPresentationDependencies(serviceLocator: serviceLocator);
   registerRememberMePresentationDependencies(serviceLocator: serviceLocator);
   registerResetPasswordPresentationDependencies(serviceLocator: serviceLocator);

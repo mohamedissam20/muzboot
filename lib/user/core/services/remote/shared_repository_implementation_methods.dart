@@ -34,7 +34,7 @@ class SharedRepositoryImplementationMethods {
 
     return result.fold((failure) => Left(failure), (response) {
       final url =
-          "${ServerEndPoints.supabaseUrl}/storage/v1/object/public/${ServerEndPoints.supabaseBucketName}/${encodeStorageObjectPath(fullPath)}";
+          "${ServerEndPoints.supabaseBaseUrl}/storage/v1/object/public/${ServerEndPoints.supabaseBucketName}/${encodeStorageObjectPath(fullPath)}";
       return Right(url);
     });
   }

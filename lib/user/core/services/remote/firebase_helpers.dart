@@ -12,7 +12,7 @@ import 'package:shopping/user/core/services/remote/storage_path_encoding.dart';
 class FirebaseSharedHelper {
   final DioHelper dioHelper;
 
-  const FirebaseSharedHelper({required this.dioHelper});
+  FirebaseSharedHelper({required this.dioHelper});
 
   Future<Either<Failure, Response>> uploadImage({
     required String fullPath,
@@ -33,7 +33,7 @@ class FirebaseSharedHelper {
 
     return await dioHelper.post(
       url:
-          "${ServerEndPoints.supabaseUrl}/storage/v1/object/${ServerEndPoints.supabaseBucketName}/${encodeStorageObjectPath(fullPath)}",
+          "${ServerEndPoints.supabaseBaseUrl}/storage/v1/object/${ServerEndPoints.supabaseBucketName}/${encodeStorageObjectPath(fullPath)}",
       options: Options(
         headers: {
           "Content-Type":
@@ -59,7 +59,7 @@ class FirebaseSharedHelper {
 
     return dioHelper.delete(
       url:
-          '${ServerEndPoints.supabaseUrl}/storage/v1/object/${ServerEndPoints.supabaseBucketName}/${encodeStorageObjectPath(fullPath)}',
+          '${ServerEndPoints.supabaseBaseUrl}/storage/v1/object/${ServerEndPoints.supabaseBucketName}/${encodeStorageObjectPath(fullPath)}',
       cancelToken: cancelToken,
       jwt: JwtType.special,
       token: accessToken,

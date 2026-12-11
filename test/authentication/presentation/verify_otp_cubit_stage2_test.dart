@@ -1,0 +1,217 @@
+import 'dart:async';
+
+import 'package:dartz/dartz.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shopping/user/core/failures/auth_failures/auth_failures.dart';
+import 'package:shopping/user/core/failures/failure.dart';
+import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
+import 'package:shopping/user/modules/authentication/domain/entities/session_entity.dart';
+import 'package:shopping/user/modules/authentication/domain/use_cases/resend_email_verification_use_case.dart';
+import 'package:shopping/user/modules/authentication/domain/use_cases/send_password_recovery_email_use_case.dart';
+import 'package:shopping/user/modules/authentication/domain/use_cases/verify_email_otp_use_case.dart';
+import 'package:shopping/user/modules/authentication/domain/use_cases/verify_password_recovery_otp_use_case.dart';
+import 'package:shopping/user/modules/authentication/features/verify_otp/controller/verify_otp_cubit.dart';
+import 'package:shopping/user/modules/authentication/features/verify_otp/controller/verify_otp_states.dart';
+
+import 'authentication_presentation_test_support.dart';
+
+void main() {
+  test(
+    'accepts only six numeric digits and retains network failures for retry',
+    () async {
+      final AuthenticationPresentationRepositoryFake repository =
+          AuthenticationPresentationRepositoryFake();
+      final VerifyOtpCubit cubit = createVerifyOtpCubit(
+        repository,
+        flow: VerifyOtpFlow.signUp,
+      );
+      addTearDown(() async {
+        if (!cubit.isClosed) await cubit.close();
+      });
+
+      cubit.onCodeChanged('12345');
+      expect(cubit.state.activeContinueButton, isFalse);
+      expect(cubit.enteredCode, isNull);
+      cubit.onCodeComplete('12a456');
+      expect(cubit.state.activeContinueButton, isFalse);
+      cubit.onCodeComplete('123456');
+      expect(cubit.state.activeContinueButton, isTrue);
+
+      repository.result =
+          Future<Either<Failure, AuthenticationUserEntity>>.value(
+            const Left(UnknownFailure(message: 'offline')),
+          );
+      await cubit.verifyCode();
+
+      expect(cubit.state.startLoading, isFalse);
+      expect(cubit.state.activeContinueButton, isTrue);
+      expect(cubit.state.errorMessage, 'offline');
+      expect(cubit.enteredCode, '123456');
+    },
+  );
+
+  test(
+    'clears an invalid code and emits signup navigation on success',
+    () async {
+      final AuthenticationPresentationRepositoryFake repository =
+          AuthenticationPresentationRepositoryFake();
+      final VerifyOtpCubit cubit = createVerifyOtpCubit(
+        repository,
+        flow: VerifyOtpFlow.signUp,
+      );
+      addTearDown(() async {
+        if (!cubit.isClosed) await cubit.close();
+      });
+      cubit.onCodeComplete('123456');
+      repository.result =
+          Future<Either<Failure, AuthenticationUserEntity>>.value(
+            Left(
+              InvalidOtpFailure(
+                message: 'invalid code',
+                rawError: StateError('bad code'),
+                stackTrace: StackTrace.current,
+              ),
+            ),
+          );
+
+      await cubit.verifyCode();
+
+      expect(cubit.state.activeContinueButton, isFalse);
+      expect(cubit.state.clearText, isTrue);
+      expect(cubit.state.errorMessage, 'invalid code');
+      expect(cubit.enteredCode, isNull);
+
+      cubit.onCodeComplete('654321');
+      repository.result =
+          Future<Either<Failure, AuthenticationUserEntity>>.value(
+            Right(authenticationPresentationTestUser()),
+          );
+      await cubit.verifyCode();
+
+      expect(cubit.state, isA<NavigateToHomeAfterEmailVerification>());
+      expect(
+        repository.invocations.map(
+          (Invocation invocation) => invocation.memberName,
+        ),
+        <Symbol>[#verifyEmailOtp, #verifyEmailOtp],
+      );
+      expect(repository.invocations.last.namedArguments[#token], '654321');
+    },
+  );
+
+  test('routes password recovery verification with its access token', () async {
+    final AuthenticationPresentationRepositoryFake repository =
+        AuthenticationPresentationRepositoryFake()
+          ..result = Future<Either<Failure, SessionEntity>>.value(
+            Right(authenticationPresentationTestSession()),
+          );
+    final VerifyOtpCubit cubit = createVerifyOtpCubit(
+      repository,
+      flow: VerifyOtpFlow.passwordRecovery,
+    );
+    addTearDown(() async {
+      if (!cubit.isClosed) await cubit.close();
+    });
+    cubit.onCodeComplete('123456');
+
+    await cubit.verifyCode();
+
+    expect(cubit.state, isA<NavigateToResetPasswordAfterRecovery>());
+    final NavigateToResetPasswordAfterRecovery navigationState =
+        cubit.state as NavigateToResetPasswordAfterRecovery;
+    expect(navigationState.email, 'person@example.test');
+    expect(navigationState.accessToken, 'access-token');
+    expect(
+      repository.invocations.single.memberName,
+      #verifyPasswordRecoveryOtp,
+    );
+  });
+
+  testWidgets(
+    'enforces resend cooldown and resets it after a successful resend',
+    (WidgetTester tester) async {
+      final AuthenticationPresentationRepositoryFake repository =
+          AuthenticationPresentationRepositoryFake();
+      final VerifyOtpCubit cubit = createVerifyOtpCubit(
+        repository,
+        flow: VerifyOtpFlow.passwordRecovery,
+      );
+      addTearDown(() async {
+        if (!cubit.isClosed) await cubit.close();
+      });
+      await tester.pumpWidget(
+        authenticationPresentationTestApp(content: const SizedBox.shrink()),
+      );
+
+      await cubit.resendCode();
+      expect(repository.invocations, isEmpty);
+      await tester.pump(
+        const Duration(seconds: VerifyOtpStates.resendCooldownSeconds),
+      );
+      expect(cubit.state.seconds, 0);
+
+      repository.result = Future<Either<Failure, Unit>>.value(
+        const Right(unit),
+      );
+      await cubit.resendCode();
+
+      expect(
+        repository.invocations.single.memberName,
+        #sendPasswordRecoveryEmail,
+      );
+      expect(cubit.state.seconds, VerifyOtpStates.resendCooldownSeconds);
+      expect(cubit.state.activeContinueButton, isFalse);
+    },
+  );
+
+  test(
+    'cancels pending verification and ignores its result after close',
+    () async {
+      final AuthenticationPresentationRepositoryFake repository =
+          AuthenticationPresentationRepositoryFake();
+      final Completer<Either<Failure, AuthenticationUserEntity>>
+      resultCompleter = Completer<Either<Failure, AuthenticationUserEntity>>();
+      repository.result = resultCompleter.future;
+      final VerifyOtpCubit cubit = createVerifyOtpCubit(
+        repository,
+        flow: VerifyOtpFlow.signUp,
+      );
+      cubit.onCodeComplete('123456');
+
+      final Future<void> verification = cubit.verifyCode();
+      final CancelToken requestCancelToken =
+          repository.invocations.single.namedArguments[#cancelToken]!
+              as CancelToken;
+      await cubit.close();
+      expect(requestCancelToken.isCancelled, isTrue);
+      resultCompleter.complete(Right(authenticationPresentationTestUser()));
+      await verification;
+
+      expect(cubit.state, isNot(isA<NavigateToHomeAfterEmailVerification>()));
+    },
+  );
+}
+
+VerifyOtpCubit createVerifyOtpCubit(
+  AuthenticationPresentationRepositoryFake repository, {
+  required VerifyOtpFlow flow,
+}) {
+  return VerifyOtpCubit(
+    email: ' person@example.test ',
+    flow: flow,
+    verifyEmailOtpUseCase: VerifyEmailOtpUseCase(
+      authenticationRepositoryAbstraction: repository,
+    ),
+    verifyPasswordRecoveryOtpUseCase: VerifyPasswordRecoveryOtpUseCase(
+      authenticationRepositoryAbstraction: repository,
+    ),
+    resendEmailVerificationUseCase: ResendEmailVerificationUseCase(
+      authenticationRepositoryAbstraction: repository,
+    ),
+    sendPasswordRecoveryEmailUseCase: SendPasswordRecoveryEmailUseCase(
+      authenticationRepositoryAbstraction: repository,
+    ),
+  );
+}

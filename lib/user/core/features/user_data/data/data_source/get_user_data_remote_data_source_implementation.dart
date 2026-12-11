@@ -8,102 +8,43 @@ import 'package:shopping/user/core/services/remote/storage_path_encoding.dart';
 
 import 'get_user_data_remote_data_source_abstraction.dart';
 
-class GetUserDataRemoteDataSourceImplementation
-    extends GetUserDataRemoteDataSourceAbstraction {
+class GetUserDataRemoteDataSourceImplementation extends GetUserDataRemoteDataSourceAbstraction {
   final DioHelper dioHelper;
 
   GetUserDataRemoteDataSourceImplementation({required this.dioHelper});
 
   @override
-  Future<Either<Failure, Response>> getLikes({
-    required String accessToken,
-    required String userId,
-    required CancelToken cancelToken,
-  }) {
-    return dioHelper.get(
-      url:
-          'https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId/${ServerEndPoints.likesCollection}',
-      jwt: JwtType.special,
-      token: accessToken,
-      cancelToken: cancelToken,
-    );
+  Future<Either<Failure, Response>> getLikes({required String accessToken, required String userId, required CancelToken cancelToken}) {
+    return dioHelper.get(url: 'https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId/${ServerEndPoints.likesCollection}', jwt: JwtType.special, token: accessToken, cancelToken: cancelToken);
   }
 
   @override
-  Future<Either<Failure, Response>> getUser({
-    required String accessToken,
-    required String userId,
-    required CancelToken cancelToken,
-  }) {
-    return dioHelper.get(
-      url:
-          'https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId',
-      jwt: JwtType.special,
-      token: accessToken,
-      cancelToken: cancelToken,
-    );
+  Future<Either<Failure, Response>> getUser({required String accessToken, required String userId, required CancelToken cancelToken}) {
+    return dioHelper.get(url: 'https://firestore.googleapis.com/v1/projects/${ServerEndPoints.projectId}/databases/(default)/documents/${ServerEndPoints.usersCollection}/$userId', jwt: JwtType.special, token: accessToken, cancelToken: cancelToken);
   }
 
   @override
-  Future<Either<Failure, Response>> deleteAuthAccount({
-    required String accessToken,
-    required CancelToken cancelToken,
-  }) {
-    return dioHelper.post(
-      url: 'https://identitytoolkit.googleapis.com/v1/accounts:delete',
-      data: {'idToken': accessToken},
-      jwt: JwtType.non,
-      queryParameters: {'key': SecureApiKeys.wepApiKey},
-      cancelToken: cancelToken,
-    );
+  Future<Either<Failure, Response>> deleteAuthAccount({required String accessToken, required CancelToken cancelToken}) {
+    return dioHelper.post(url: 'https://identitytoolkit.googleapis.com/v1/accounts:delete', data: {'idToken': accessToken}, jwt: JwtType.non, queryParameters: {'key': SecureApiKeys.wepApiKey}, cancelToken: cancelToken);
   }
 
   @override
-  Future<Either<Failure, Response>> deleteImage({
-    required String fullPath,
-    required String accessToken,
-    required CancelToken cancelToken,
-  }) async {
+  Future<Either<Failure, Response>> deleteImage({required String fullPath, required String accessToken, required CancelToken cancelToken}) async {
     if (accessToken.trim().isEmpty) {
       return Left(missingStorageAccessTokenFailure());
     }
 
-    return await dioHelper.delete(
-      url:
-          '${ServerEndPoints.supabaseUrl}/storage/v1/object/${ServerEndPoints.supabaseBucketName}/${encodeStorageObjectPath(fullPath)}',
-      jwt: JwtType.special,
-      token: accessToken,
-      apiKey: ApiKeyType.stored,
-      cancelToken: cancelToken,
-    );
+    return await dioHelper.delete(url: '${ServerEndPoints.supabaseBaseUrl}/storage/v1/object/${ServerEndPoints.supabaseBucketName}/${encodeStorageObjectPath(fullPath)}', jwt: JwtType.special, token: accessToken, apiKey: ApiKeyType.stored, cancelToken: cancelToken);
   }
 
   @override
-  Future<Either<Failure, Response>> listImageFolderContents({
-    required String folderPath,
-    required int limit,
-    required int offset,
-    required String accessToken,
-    required CancelToken cancelToken,
-  }) async {
+  Future<Either<Failure, Response>> listImageFolderContents({required String folderPath, required int limit, required int offset, required String accessToken, required CancelToken cancelToken}) async {
     if (accessToken.trim().isEmpty) {
       return Left(missingStorageAccessTokenFailure());
     }
 
-    return await dioHelper.post(
-      url:
-          '${ServerEndPoints.supabaseUrl}/storage/v1/object/list/${ServerEndPoints.supabaseBucketName}',
-      data: {'prefix': folderPath, 'limit': limit, 'offset': offset},
-      jwt: JwtType.special,
-      token: accessToken,
-      apiKey: ApiKeyType.stored,
-      cancelToken: cancelToken,
-    );
+    return await dioHelper.post(url: '${ServerEndPoints.supabaseBaseUrl}/storage/v1/object/list/${ServerEndPoints.supabaseBucketName}', data: {'prefix': folderPath, 'limit': limit, 'offset': offset}, jwt: JwtType.special, token: accessToken, apiKey: ApiKeyType.stored, cancelToken: cancelToken);
   }
 
-  UnknownFailure missingStorageAccessTokenFailure() => UnknownFailure(
-    message: 'Authenticated storage access is not available',
-    rawError: StateError('Firebase ID token is missing'),
-    stackTrace: StackTrace.current,
-  );
+  UnknownFailure missingStorageAccessTokenFailure() => UnknownFailure(message: 'Authenticated storage access is not available', rawError: StateError('Firebase ID token is missing'), stackTrace: StackTrace.current);
 }

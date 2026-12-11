@@ -42,12 +42,25 @@ The host registers shared Core dependencies such as `CacheHelper`,
 `registerAuthenticationFeatureDependencies` from its dependency container.
 The module function registers Authentication data sources, repository,
 use cases, flow Cubits, and the shell Cubit. The app router adds
-`AuthenticationRoutes.shell` while keeping onboarding and application routes
-at their existing owners.
+`AuthenticationRoutes.shell(serviceLocator: serviceLocator)` while keeping
+onboarding and application routes at their existing owners. Routes receive the
+host's `GetIt` instance; the module does not import the app's dependency
+container.
 
 The `data.dart`, `domain.dart`, and `presentation.dart` barrels expose their
 layer APIs. `authentication.dart` is the public module entry point for those
 barrels, its DI registration, routes, and shared UI components.
+
+## Host adaptation for another app
+
+The module's route factory accepts the host `GetIt`, but the current screens
+still import this project's Core failure types, cache/secure-storage/Dio
+services, form fields, toast and layout components, route paths/transitions,
+and navigation flags. Splash also expects the app's video asset. A consuming
+app must provide compatible Core APIs and assets or adapt those imports and
+navigation seams before using the module. Stage 2 verifies integration in this
+shopping app; it does not certify a drop-in standalone package for unrelated
+apps.
 
 ## Adding an Authentication flow
 

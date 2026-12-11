@@ -105,7 +105,7 @@ class Routes {
       navigatorKey: rootNavigatorKey,
       observers: [rootObserver],
       routes: [
-        AuthenticationRoutes.shell,
+        AuthenticationRoutes.shell(serviceLocator: user_di.sl),
 
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,

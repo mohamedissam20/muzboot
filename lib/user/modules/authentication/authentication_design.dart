@@ -12,12 +12,7 @@ class AuthenticationBackdrop extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return ColoredBox(
       color: colors.surface,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          child,
-        ],
-      ),
+      child: Stack(fit: StackFit.expand, children: [child]),
     );
   }
 }
@@ -32,13 +27,7 @@ class AuthenticationPageContent extends StatelessWidget {
   final ScrollPhysics? physics;
   final ScrollViewKeyboardDismissBehavior keyboardDismissBehavior;
 
-  const AuthenticationPageContent({
-    super.key,
-    required this.child,
-    this.padding,
-    this.physics,
-    this.keyboardDismissBehavior = ScrollViewKeyboardDismissBehavior.onDrag,
-  });
+  const AuthenticationPageContent({super.key, required this.child, this.padding, this.physics, this.keyboardDismissBehavior = ScrollViewKeyboardDismissBehavior.onDrag});
 
   @override
   Widget build(BuildContext context) {
@@ -48,16 +37,10 @@ class AuthenticationPageContent extends StatelessWidget {
         child: LayoutBuilder(
           builder: (context, constraints) => SingleChildScrollView(
             physics: physics ?? const BouncingScrollPhysics(),
-            padding:
-                padding ??
-                EdgeInsetsDirectional.fromSTEB(20.w, 14.h, 20.w, 28.h),
+            padding: padding ?? EdgeInsetsDirectional.fromSTEB(20.w, 14.h, 20.w, 28.h),
             child: Center(
               child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: constraints.maxWidth > 540
-                      ? 500
-                      : constraints.maxWidth,
-                ),
+                constraints: BoxConstraints(maxWidth: constraints.maxWidth > 540 ? 500 : constraints.maxWidth),
                 child: child,
               ),
             ),
@@ -79,12 +62,9 @@ class AuthenticationMotionBadge extends StatelessWidget {
     final reduceMotion = MediaQuery.of(context).disableAnimations;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0.92, end: 1),
-      duration: reduceMotion
-          ? Duration.zero
-          : const Duration(milliseconds: 520),
+      duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 520),
       curve: Curves.easeOutBack,
-      builder: (context, scale, child) =>
-          Transform.scale(scale: scale, child: child),
+      builder: (context, scale, child) => Transform.scale(scale: scale, child: child),
       child: Container(
         width: 126.r,
         height: 126.r,
@@ -93,19 +73,9 @@ class AuthenticationMotionBadge extends StatelessWidget {
           color: colors.primaryContainer,
           borderRadius: BorderRadius.circular(38.r),
           border: Border.all(color: colors.primary.withValues(alpha: 0.1)),
-          boxShadow: [
-            BoxShadow(
-              color: colors.primary.withValues(alpha: 0.13),
-              blurRadius: 28.r,
-              offset: Offset(0, 12.r),
-            ),
-          ],
+          boxShadow: [BoxShadow(color: colors.primary.withValues(alpha: 0.13), blurRadius: 28.r, offset: Offset(0, 12.r))],
         ),
-        child: Lottie.asset(
-          'assets/lotties/$lottieName.json',
-          fit: BoxFit.contain,
-          repeat: !reduceMotion,
-        ),
+        child: Lottie.asset('assets/lotties/$lottieName.json', fit: BoxFit.contain, repeat: !reduceMotion),
       ),
     );
   }
@@ -128,11 +98,7 @@ class AuthenticationPanel extends StatelessWidget {
         border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.8)),
         boxShadow: [
           BoxShadow(
-            color: colors.shadow.withValues(
-              alpha: Theme.of(context).brightness == Brightness.light
-                  ? 0.07
-                  : 0.22,
-            ),
+            color: colors.shadow.withValues(alpha: Theme.of(context).brightness == Brightness.light ? 0.07 : 0.22),
             blurRadius: 28.r,
             offset: Offset(0, 12.r),
           ),
@@ -148,36 +114,24 @@ class AuthenticationIntro extends StatelessWidget {
   final String subtitle;
   final TextAlign textAlign;
 
-  const AuthenticationIntro({
-    super.key,
-    required this.title,
-    required this.subtitle,
-    this.textAlign = TextAlign.start,
-  });
+  const AuthenticationIntro({super.key, required this.title, required this.subtitle, this.textAlign = TextAlign.start});
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Column(
-      crossAxisAlignment: textAlign == TextAlign.center
-          ? CrossAxisAlignment.center
-          : CrossAxisAlignment.start,
+      crossAxisAlignment: textAlign == TextAlign.center ? CrossAxisAlignment.center : CrossAxisAlignment.start,
       children: [
         Text(
           title,
           textAlign: textAlign,
-          style: Theme.of(
-            context,
-          ).textTheme.headlineSmall?.copyWith(color: colors.onSurface),
+          style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: colors.onSurface),
         ),
         SizedBox(height: 7.h),
         Text(
           subtitle,
           textAlign: textAlign,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: colors.onSurfaceVariant,
-            height: 1.45,
-          ),
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant, height: 1.45),
         ),
       ],
     );

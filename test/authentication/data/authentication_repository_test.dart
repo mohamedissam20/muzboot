@@ -1151,6 +1151,34 @@ void main() {
       expect(localDataSource.activeRefreshToken, isNull);
     });
 
+    test('attempts remote revocation with a blank active refresh token and no saved account', () async {
+      localDataSource.rememberMe = false;
+      localDataSource.accessToken = 'active-access';
+      localDataSource.activeRefreshToken = '  ';
+
+      final Either<Failure, SessionLogoutResultEntity> result = await repository
+          .logout(cancelToken: CancelToken());
+
+      expect(result.isRight(), isTrue);
+      expect(remoteDataSource.calls.single.method, 'logout');
+      expect(localDataSource.accessToken, isNull);
+    });
+
+    test('preserves a saved account when no active refresh token can identify the current account', () async {
+      localDataSource.rememberMe = true;
+      localDataSource.accessToken = 'active-access';
+      localDataSource.rememberedRefreshToken = 'saved-refresh';
+
+      final Either<Failure, SessionLogoutResultEntity> result = await repository
+          .logout(cancelToken: CancelToken());
+
+      expect(result.isRight(), isTrue);
+      expect(remoteDataSource.calls, isEmpty);
+      expect(localDataSource.accessToken, isNull);
+      expect(localDataSource.rememberedRefreshToken, 'saved-refresh');
+      expect(localDataSource.rememberMe, isTrue);
+    });
+
     test('preserves a matching remembered refresh token by skipping remote revocation', () async {
       localDataSource.loggedIn = true;
       localDataSource.rememberMe = true;
