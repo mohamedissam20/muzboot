@@ -2,9 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
-import 'package:shopping/user/core/services/remote/secure_api_keys.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
-import 'package:shopping/user/core/services/remote/storage_path_encoding.dart';
 
 import 'get_user_data_remote_data_source_abstraction.dart';
 
@@ -25,7 +23,7 @@ class GetUserDataRemoteDataSourceImplementation extends GetUserDataRemoteDataSou
 
   @override
   Future<Either<Failure, Response>> deleteAuthAccount({required String accessToken, required CancelToken cancelToken}) {
-    return dioHelper.post(url: 'https://identitytoolkit.googleapis.com/v1/accounts:delete', data: {'idToken': accessToken}, jwt: JwtType.non, queryParameters: {'key': SecureApiKeys.wepApiKey}, cancelToken: cancelToken);
+    return dioHelper.post(url: 'https://identitytoolkit.googleapis.com/v1/accounts:delete', data: {'idToken': accessToken}, jwt: JwtType.non, queryParameters: {'key': 'AIzaSyDCU-3o88WpopUiS-qJlxDqA7XUTtCzS4U'}, cancelToken: cancelToken);
   }
 
   @override
@@ -34,7 +32,7 @@ class GetUserDataRemoteDataSourceImplementation extends GetUserDataRemoteDataSou
       return Left(missingStorageAccessTokenFailure());
     }
 
-    return await dioHelper.delete(url: '${ServerEndPoints.supabaseBaseUrl}/storage/v1/object/${ServerEndPoints.supabaseBucketName}/${encodeStorageObjectPath(fullPath)}', jwt: JwtType.special, token: accessToken, apiKey: ApiKeyType.stored, cancelToken: cancelToken);
+    return await dioHelper.delete(url: '${ServerEndPoints.supabaseBaseUrl}/storage/v1/object/${ServerEndPoints.supabaseBucketName}/${fullPath.split('/').map(Uri.encodeComponent).join('/')}', jwt: JwtType.special, token: accessToken, apiKey: ApiKeyType.stored, cancelToken: cancelToken);
   }
 
   @override

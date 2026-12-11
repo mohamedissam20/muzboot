@@ -5,8 +5,8 @@ import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/auth_failures/auth_failures.dart';
 import 'package:shopping/user/core/failures/cache_failures/cache_failures.dart';
-import 'package:shopping/user/core/services/remote/api_key_configuration.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
+import 'package:shopping/user/core/services/remote/server_end_points.dart';
 
 class TokenManagerInterceptor extends Interceptor {
   static const String retryExtraKey = '__token_retry__';
@@ -67,7 +67,7 @@ class TokenManagerInterceptor extends Interceptor {
     }
 
     if (apiKeyExtra == ApiKeyType.stored) {
-      final String storedApiKey = ApiKeyConfiguration.storedApiKey.trim();
+      final String storedApiKey = ServerEndPoints.storedApiKey.trim();
       if (storedApiKey.isEmpty) {
         rejectWithFailure(options, const UnknownFailure(message: 'A stored API key was requested, but API_KEY is not configured.', code: 'API_KEY_NOT_CONFIGURED'), handler);
         return;

@@ -7,7 +7,6 @@ import 'package:mime/mime.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
-import 'package:shopping/user/core/services/remote/storage_path_encoding.dart';
 
 class FirebaseSharedHelper {
   final DioHelper dioHelper;
@@ -33,7 +32,7 @@ class FirebaseSharedHelper {
 
     return await dioHelper.post(
       url:
-          "${ServerEndPoints.supabaseBaseUrl}/storage/v1/object/${ServerEndPoints.supabaseBucketName}/${encodeStorageObjectPath(fullPath)}",
+          "${ServerEndPoints.supabaseBaseUrl}/storage/v1/object/${ServerEndPoints.supabaseBucketName}/${fullPath.split('/').map(Uri.encodeComponent).join('/')}",
       options: Options(
         headers: {
           "Content-Type":
@@ -47,31 +46,6 @@ class FirebaseSharedHelper {
       apiKey: ApiKeyType.stored,
     );
   }
-
-  Future<Either<Failure, Response>> deleteImage({
-    required String fullPath,
-    required String accessToken,
-    required CancelToken cancelToken,
-  }) async {
-    if (accessToken.trim().isEmpty) {
-      return Left(storageAuthenticationFailure());
-    }
-
-    return dioHelper.delete(
-      url:
-          '${ServerEndPoints.supabaseBaseUrl}/storage/v1/object/${ServerEndPoints.supabaseBucketName}/${encodeStorageObjectPath(fullPath)}',
-      cancelToken: cancelToken,
-      jwt: JwtType.special,
-      token: accessToken,
-      apiKey: ApiKeyType.stored,
-    );
-  }
-
-  UnknownFailure storageAuthenticationFailure() => UnknownFailure(
-    message: 'Authenticated storage access is not available',
-    rawError: StateError('Firebase ID token is missing'),
-    stackTrace: StackTrace.current,
-  );
 
   Future<Either<Failure, Response>> fetchProduct({
     required String partition,

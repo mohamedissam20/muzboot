@@ -12,6 +12,7 @@ abstract class ServerEndPoints {
   static const String projectId = 'furniture-1a005';
   static const String supabaseBaseUrl = String.fromEnvironment('SUPABASE_URL');
   static const String supabaseBucketName = String.fromEnvironment('SUPABASE_BUCKET_NAME');
+  static const String storedApiKey = String.fromEnvironment('API_KEY');
   static const String productImageEndPoint = "product_image_end_point";
   static const String userImageEndPoint = "users_images";
   static const String userImageFolder = "profile_picture";
