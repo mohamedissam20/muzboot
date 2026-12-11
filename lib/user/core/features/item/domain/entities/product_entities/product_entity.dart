@@ -4,7 +4,7 @@ import 'package:shopping/user/features/brand_items/domain/entities/category_enti
 import 'package:shopping/user/features/brands/domain/entities/brand_entity.dart';
 import 'package:shopping/user/features/home/domain/entities/partition_entity.dart';
 
-class ProductEntity extends Equatable{
+class ProductEntity extends Equatable {
   final String? productId;
   final num productFullStars;
   final num productHalfStars;
@@ -16,10 +16,9 @@ class ProductEntity extends Equatable{
   final PartitionEntity productPartition;
   final BrandEntity productBrand;
   final CategoryEntity productCategory;
-  final Map<String,dynamic> productSpecifies;
-  final Map<String,dynamic> productAdditions;
+  final Map<String, dynamic> productSpecifies;
+  final Map<String, dynamic> productAdditions;
   final num? productMaxPieces;
-
 
   const ProductEntity({
     required this.productId,

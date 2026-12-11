@@ -7,6 +7,7 @@ export 'drop_down_menu.dart';
 export 'free_draggable_container.dart';
 export 'glass_button.dart';
 export 'if_text_big_then_slide.dart';
+export 'image_carousel.dart';
 export 'labeled_container.dart';
 export 'loading_dialog.dart';
 export 'loading_screen.dart';

@@ -6,10 +6,7 @@ import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shopping/user/core/app_cubit/controller/app_cubit.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/features/item/data/data_source/add_to_cart_remote_data_source_abstraction.dart';
-import 'package:shopping/user/core/features/item/data/data_source/add_to_cart_remote_data_source_implementation.dart';
-import 'package:shopping/user/core/features/item/data/repository_implementation/add_to_cart_repository_implementation.dart';
-import 'package:shopping/user/core/features/item/presentation/widgets/images_builder/controller/images_builder_cubit.dart';
+import 'package:shopping/user/core/features/item/feature_dependency_injection.dart';
 import 'package:shopping/user/core/features/search_products/presentation/controller/search_products_cubit.dart';
 import 'package:shopping/user/core/features/user_data/data/repository_implementation/get_user_data_repository_implementation.dart';
 import 'package:shopping/user/core/features/user_data/domain/repository_abstraction/get_user_data_repository_abstraction.dart';
@@ -32,12 +29,6 @@ import 'package:shopping/user/modules/authentication/domain/domain.dart'
     as authentication_domain;
 import 'package:shopping/user/modules/authentication/authentication_dependency_injection.dart'
     as authentication;
-import 'package:shopping/user/core/features/item/domain/repository_abstraction/add_to_cart_repository_abstraction.dart';
-import 'package:shopping/user/core/features/item/domain/use_cases/add_product_to_cart_use_case.dart';
-import 'package:shopping/user/core/features/item/domain/use_cases/check_cart_product_existence_use_case.dart';
-import 'package:shopping/user/core/features/item/domain/use_cases/check_product_existence_use_case.dart';
-import 'package:shopping/user/core/features/item/domain/use_cases/increase_cart_product_quantity_use_case.dart';
-import 'package:shopping/user/core/features/item/presentation/product/select_product_builder/controller/select_product_cubit.dart';
 import 'package:shopping/user/core/services/local/cache_helper.dart';
 import 'package:shopping/user/core/services/local/get_images_helper.dart';
 import 'package:shopping/user/core/services/local/permission_handler.dart';
@@ -60,13 +51,7 @@ import 'package:shopping/user/features/brands/data/repository_implementation/bra
 import 'package:shopping/user/features/brands/domain/repository_abstraction/brands_repository_abstraction.dart';
 import 'package:shopping/user/features/brands/domain/use_cases/get_brands_use_case.dart';
 import 'package:shopping/user/features/brands/presentation/controller/brands_cubit.dart';
-import 'package:shopping/user/features/cart/data/data_source/cart_remote_data_source_abstraction.dart';
-import 'package:shopping/user/features/cart/data/data_source/cart_remote_data_source_implementation.dart';
-import 'package:shopping/user/features/cart/data/repository_implementation/cart_repository_implementation.dart';
-import 'package:shopping/user/features/cart/domain/repository_abstraction/cart_repository_abstraction.dart';
-import 'package:shopping/user/features/cart/domain/use_cases/get_cart_products_use_case.dart';
-import 'package:shopping/user/features/cart/domain/use_cases/remove_item_from_cart_use_case.dart';
-import 'package:shopping/user/features/cart/presentation/controller/cart_cubit.dart';
+import 'package:shopping/user/features/cart/feature_dependency_injection.dart';
 import 'package:shopping/user/features/conversations/data/data_source/conversations_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/conversations/data/data_source/pending_messages_local_data_source.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/listen_conversations_use_case.dart';
@@ -131,6 +116,8 @@ Future<void> init() async {
   /// AUTHENTICATION METHODS
 
   authentication.registerAuthenticationFeatureDependencies(serviceLocator: sl);
+  registerCartFeatureDependencies(serviceLocator: sl);
+  registerItemFeatureDependencies(serviceLocator: sl);
 
   /// 4-Phone Check And Send Verification
 
@@ -206,9 +193,8 @@ Future<void> init() async {
   // Bloc
   sl.registerLazySingleton<AppCubit>(() {
     bool? initialIsDarkTheme;
-    final Either<Failure, dynamic> result = sl<CacheHelper>().getBooleanPreference(
-      key: sl<CacheHelper>().isDarkKey,
-    );
+    final Either<Failure, dynamic> result = sl<CacheHelper>()
+        .getBooleanPreference(key: sl<CacheHelper>().isDarkKey);
 
     result.fold(
       (_) {
@@ -257,50 +243,6 @@ Future<void> init() async {
     () => LikeAndDislikeRemoteDataSourceImplementation(
       dioHelper: sl<DioHelper>(),
     ),
-  );
-
-  sl.registerFactory<SelectProductCubit>(
-    () => SelectProductCubit(
-      addProductToCartUseCase: sl<AddProductToCartUseCase>(),
-      checkProductExistenceUseCase: sl<CheckProductExistenceUseCase>(),
-      increaseCartProductQuantityUseCase:
-          sl<IncreaseCartProductQuantityUseCase>(),
-      checkCartProductExistenceUseCase: sl<CheckCartProductExistenceUseCase>(),
-    ),
-  );
-
-  sl.registerFactory<ImagesBuilderCubit>(() => ImagesBuilderCubit());
-
-  sl.registerLazySingleton<AddProductToCartUseCase>(
-    () => AddProductToCartUseCase(
-      repositoryAbstraction: sl<AddToCartRepositoryAbstraction>(),
-    ),
-  );
-  sl.registerLazySingleton<CheckCartProductExistenceUseCase>(
-    () => CheckCartProductExistenceUseCase(
-      repositoryAbstraction: sl<AddToCartRepositoryAbstraction>(),
-    ),
-  );
-
-  sl.registerLazySingleton<CheckProductExistenceUseCase>(
-    () => CheckProductExistenceUseCase(
-      repositoryAbstraction: sl<AddToCartRepositoryAbstraction>(),
-    ),
-  );
-  sl.registerLazySingleton<IncreaseCartProductQuantityUseCase>(
-    () => IncreaseCartProductQuantityUseCase(
-      repositoryAbstraction: sl<AddToCartRepositoryAbstraction>(),
-    ),
-  );
-
-  sl.registerLazySingleton<AddToCartRepositoryAbstraction>(
-    () => AddToCartRepositoryImplementation(
-      remoteDataSourceAbstraction: sl<AddToCartRemoteDataSourceAbstraction>(),
-    ),
-  );
-
-  sl.registerLazySingleton<AddToCartRemoteDataSourceAbstraction>(
-    () => AddToCartRemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
   );
 
   // UseCases
@@ -366,43 +308,6 @@ Future<void> init() async {
   // DataSources
   sl.registerLazySingleton<BrandsRemoteDataSourceAbstraction>(
     () => BrandsRemoteDataSourceImplementation(dioHelper: sl<DioHelper>()),
-  );
-
-  sl.registerFactory<CartCubit>(
-    () => CartCubit(
-      getCartProductsUseCase: sl<GetCartProductsUseCase>(),
-      removeItemFromCartUseCase: sl<RemoveItemFromCartUseCase>(),
-    ),
-  );
-
-  // UseCases
-  sl.registerLazySingleton<GetCartProductsUseCase>(
-    () => GetCartProductsUseCase(
-      repositoryAbstraction: sl<CartRepositoryAbstraction>(),
-    ),
-  );
-  sl.registerLazySingleton<RemoveItemFromCartUseCase>(
-    () => RemoveItemFromCartUseCase(
-      repositoryAbstraction: sl<CartRepositoryAbstraction>(),
-    ),
-  );
-
-  // Repository
-  sl.registerLazySingleton<CartRepositoryAbstraction>(
-    () => CartRepositoryImplementation(
-      remoteDataSourceAbstraction: sl<CartRemoteDataSourceAbstraction>(),
-      sharedRepositoryImplementationMethods:
-          sl<SharedRepositoryImplementationMethods>(),
-    ),
-  );
-
-  // DataSources
-  sl.registerLazySingleton<CartRemoteDataSourceAbstraction>(
-    () => CartRemoteDataSourceImplementation(
-      dioHelper: sl<DioHelper>(),
-      sharedRepositoryImplementationMethods:
-          sl<SharedRepositoryImplementationMethods>(),
-    ),
   );
 
   sl.registerFactory<EditProfileCubit>(
@@ -513,9 +418,8 @@ Future<void> init() async {
     authentication_domain.AuthenticationUserEntity?,
     void
   >(
-    (authenticationUserEntity, _) => HomeLayoutCubit(
-      authenticationUserEntity: authenticationUserEntity,
-    ),
+    (authenticationUserEntity, _) =>
+        HomeLayoutCubit(authenticationUserEntity: authenticationUserEntity),
   );
 
   /// Chat & Conversations

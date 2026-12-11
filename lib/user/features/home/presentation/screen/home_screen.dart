@@ -12,13 +12,13 @@ import 'package:go_router/go_router.dart';
 import 'package:shopping/user/core/app_cubit/controller/app_cubit.dart';
 import 'package:shopping/user/core/app_cubit/controller/app_states.dart';
 import 'package:shopping/user/core/components/if_text_big_then_slide.dart';
-import 'package:shopping/user/core/features/item/presentation/product/product_builder/product_builder.dart';
+import 'package:shopping/user/core/features/item/presentation/product_card/product_builder.dart';
 import 'package:shopping/user/core/features/search_products/presentation/views/search_products_builder.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 
-import '../../../../core/features/item/presentation/product/select_product_builder/view/product_bottom_sheet.dart';
 import '../../../../core/utils/color_manager.dart';
+import '../../../../core/features/item/presentation/product_details/view/product_bottom_sheet.dart';
 import '../../../../core/utils/contains_arabic.dart';
 import '../../../../core/utils/text_styles.dart';
 import '../controller/home_cubit.dart';

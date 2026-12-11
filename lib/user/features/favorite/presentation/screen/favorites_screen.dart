@@ -15,7 +15,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/utils/color_manager.dart';
 import '../../../../core/utils/text_styles.dart';
 import '../../../../core/utils/app_constants.dart';
-import '../../../../core/features/item/presentation/product/product_builder/product_builder.dart';
+import 'package:shopping/user/core/features/item/presentation/product_card/product_builder.dart';
 import '../../../../core/router/routes.dart';
 import '../controller/favorite_cubit.dart';
 

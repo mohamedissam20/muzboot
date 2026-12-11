@@ -1,0 +1,9 @@
+export 'domain/entities/cart_item_with_real_values.dart';
+export 'domain/entities/cart_product_entity.dart';
+export 'domain/repository_abstraction/cart_repository_abstraction.dart';
+export 'domain/use_cases/add_product_to_cart_use_case.dart';
+export 'domain/use_cases/check_cart_product_existence_use_case.dart';
+export 'domain/use_cases/check_product_existence_use_case.dart';
+export 'domain/use_cases/get_cart_products_use_case.dart';
+export 'domain/use_cases/increase_cart_product_quantity_use_case.dart';
+export 'domain/use_cases/remove_item_from_cart_use_case.dart';

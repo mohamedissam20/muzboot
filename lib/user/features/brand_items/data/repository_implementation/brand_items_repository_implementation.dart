@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/features/item/data/models/product_models/product_model.dart';
+import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_entity.dart';
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/utils/firestore_mapper.dart';
@@ -9,7 +10,6 @@ import 'package:shopping/user/features/brand_items/data/models/category_model.da
 import 'package:shopping/user/features/brand_items/domain/entities/category_entity.dart';
 import 'package:shopping/user/features/brand_items/domain/repository_abstraction/brand_items_repository_abstraction.dart';
 
-import '../../../../core/features/item/domain/entities/product_entities/product_entity.dart';
 import '../../domain/entities/product_list_and_load_more_entity.dart';
 import '../data_source/brand_items_remote_data_source_abstraction.dart';
 

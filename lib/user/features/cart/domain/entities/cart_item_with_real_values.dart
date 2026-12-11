@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_entity.dart';
-import 'package:shopping/user/core/features/item/domain/entities/product_entities/cart_product_entity.dart';
+import 'package:shopping/user/features/cart/domain/entities/cart_product_entity.dart';
 
 class CartProductWithRealValues extends Equatable {
   final CartProductEntity cartProductEntity;

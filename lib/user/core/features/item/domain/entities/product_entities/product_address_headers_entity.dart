@@ -1,8 +1,6 @@
-
 import 'package:equatable/equatable.dart';
 
 class ProductAddressHeadersEntity extends Equatable {
-
   final String productPartition;
   final String productBrand;
   final String productCategory;

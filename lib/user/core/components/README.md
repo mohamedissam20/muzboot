@@ -39,4 +39,8 @@ setup alongside the component.
 
 Depending on which widgets are used, the host also needs `flutter_bloc`,
 `flutter_screenutil`, `flutter_animate`, `marquee`, `lottie`,
-`flutter_otp_text_field`, and `fluttertoast`.
+`flutter_otp_text_field`, `fluttertoast`, and `cached_network_image`.
+
+`ImageCarousel` owns its page controller, current image selection, and temporary
+navigation controls. It reads colors from the active theme, accepts an optional
+square dimension, and renders an empty state when its image list is empty.

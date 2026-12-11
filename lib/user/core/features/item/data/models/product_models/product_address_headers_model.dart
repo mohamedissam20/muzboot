@@ -1,5 +1,5 @@
 import 'package:shopping/user/core/features/item/data/models/product_models/product_model.dart';
-import '../../../domain/entities/product_entities/product_address_headers_entity.dart';
+import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_address_headers_entity.dart';
 
 class ProductAddressHeadersModel extends ProductAddressHeadersEntity {
   const ProductAddressHeadersModel({

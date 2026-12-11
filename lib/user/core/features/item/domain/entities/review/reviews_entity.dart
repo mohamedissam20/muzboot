@@ -1,12 +1,11 @@
 import 'package:equatable/equatable.dart';
 
-class ReviewsEntity extends Equatable{
+class ReviewsEntity extends Equatable {
   final String reviewId;
   final String? reviewerImage;
   final String reviewerName;
   final DateTime reviewDate;
   final String reviewText;
-
 
   const ReviewsEntity({
     required this.reviewerImage,

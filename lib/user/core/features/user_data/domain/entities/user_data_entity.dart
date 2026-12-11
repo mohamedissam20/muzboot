@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_entity.dart';
 
-import '../../../item/domain/entities/product_entities/product_address_headers_entity.dart';
+import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_address_headers_entity.dart';
 
 class UserDataEntity extends Equatable {
   final UserEntity userEntity;

@@ -1,8 +1,7 @@
 import 'package:shopping/user/features/brand_items/data/models/category_model.dart';
 import 'package:shopping/user/features/brands/data/models/brand_model.dart';
 import 'package:shopping/user/features/home/data/models/partition_model.dart';
-
-import '../../../domain/entities/product_entities/product_entity.dart';
+import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_entity.dart';
 
 class ProductModel extends ProductEntity {
   static const String productIdEndPoint = 'product_id';
@@ -44,9 +43,9 @@ class ProductModel extends ProductEntity {
       productHalfStars: json[productHalfStarsEndPoint],
       productEmptyStars: json[productEmptyStarsEndPoint],
       productDescription: json[productDescriptionEndPoint],
-      productImages: List<String>.from(
-        json[productImagesEndPoint],
-      ).map((x) => x.toString()).toList(),
+      productImages: List<String>.from(json[productImagesEndPoint])
+          .map((x) => x.toString())
+          .toList(),
       productName: json[productNameEndPoint],
       productPrice: json[productPriceEndPoint],
       productPartition: PartitionModel.fromJson(json[productPartitionEndPoint]),

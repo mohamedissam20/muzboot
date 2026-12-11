@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_entity.dart';
-import 'package:shopping/user/core/features/item/presentation/product/product_builder/product_builder.dart';
+import 'package:shopping/user/core/features/item/presentation/product_card/product_builder.dart';
 import 'package:shopping/user/core/features/search_products/presentation/controller/search_products_cubit.dart';
 import 'package:shopping/user/core/features/search_products/presentation/controller/search_products_states.dart';
 import 'package:shopping/user/core/features/search_products/presentation/views/search_toggleable_view.dart';
