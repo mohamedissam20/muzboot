@@ -10,10 +10,10 @@ import 'package:shopping/user/core/services/remote/sse_service/sse_parser.dart';
 
 /// Converts an SSE response into a stream and owns its reconnect lifecycle.
 abstract final class SseStreamingMethod {
-  static const int _maxRetryDelaySeconds = 30;
-  static const Duration _stableConnectionDuration = Duration(seconds: 30);
-  static final Random _random = Random();
-  static final Connectivity _connectivity = Connectivity();
+  static const int maxRetryDelaySeconds = 30;
+  static const Duration stableConnectionDuration = Duration(seconds: 30);
+  static final Random random = Random();
+  static final Connectivity connectivity = Connectivity();
 
   static Future<Either<Failure, Stream<Either<Failure, T>>>> listen<T>({
     required Future<Either<Failure, Response<ResponseBody>>> Function(
@@ -24,7 +24,7 @@ abstract final class SseStreamingMethod {
     required CancelToken cancelToken,
   }) async {
     return Right(
-      _listenWithReconnect<T>(
+      streamWithReconnect<T>(
         request: request,
         mapper: mapper,
         cancelToken: cancelToken,
@@ -32,7 +32,7 @@ abstract final class SseStreamingMethod {
     );
   }
 
-  static Stream<Either<Failure, T>> _listenWithReconnect<T>({
+  static Stream<Either<Failure, T>> streamWithReconnect<T>({
     required Future<Either<Failure, Response<ResponseBody>>> Function(
       CancelToken attemptToken,
     )
@@ -40,54 +40,64 @@ abstract final class SseStreamingMethod {
     required Stream<T> Function(Stream<SseEventModel> events) mapper,
     required CancelToken cancelToken,
   }) async* {
-    var retryAttempt = 0;
+    int retryAttempt = 0;
+    Duration? serverRetryDelay;
     CancelToken? activeAttemptToken;
     Completer<bool>? activeRetryCompleter;
-    cancelToken.whenCancel.then<void>((reason) {
-      final attemptToken = activeAttemptToken;
+
+    cancelToken.whenCancel.then<void>((DioException reason) {
+      final CancelToken? attemptToken = activeAttemptToken;
       if (attemptToken != null && !attemptToken.isCancelled) {
         attemptToken.cancel(reason);
       }
-      final retryCompleter = activeRetryCompleter;
+
+      final Completer<bool>? retryCompleter = activeRetryCompleter;
       if (retryCompleter != null && !retryCompleter.isCompleted) {
         retryCompleter.complete(false);
       }
     });
 
     while (!cancelToken.isCancelled) {
-      final attemptToken = CancelToken();
+      final CancelToken attemptToken = CancelToken();
       activeAttemptToken = attemptToken;
-      var connectivityInterrupted = false;
-      var networkAvailable = false;
+      bool connectivityInterrupted = false;
+      bool networkAvailable = false;
       bool? previousNetworkAvailability;
-      try {
-        previousNetworkAvailability = _hasNetwork(
-          await _connectivity.checkConnectivity(),
-        );
-      } catch (_) {
-        // Retry backoff remains available if the platform check is unavailable.
-      }
-      final connectivitySubscription = _connectivity.onConnectivityChanged
-          .listen((results) {
-            final currentNetworkAvailability = _hasNetwork(results);
-            final connectivityChanged =
-                previousNetworkAvailability != null &&
-                previousNetworkAvailability != currentNetworkAvailability;
-            previousNetworkAvailability = currentNetworkAvailability;
-            if (!connectivityChanged) return;
-
-            connectivityInterrupted = true;
-            networkAvailable = currentNetworkAvailability;
-            // Abort a stale socket on both loss and return of connectivity.
-            if (!attemptToken.isCancelled) {
-              attemptToken.cancel('Connectivity changed');
-            }
-          });
+      StreamSubscription<List<ConnectivityResult>>? connectivitySubscription;
 
       try {
+        try {
+          previousNetworkAvailability = hasNetwork(
+            await connectivity.checkConnectivity(),
+          );
+        } on Object {
+          // Backoff and request cancellation still work without this check.
+        }
+
+        if (cancelToken.isCancelled) return;
+
+        connectivitySubscription = connectivity.onConnectivityChanged.listen((
+          List<ConnectivityResult> results,
+        ) {
+          final bool currentNetworkAvailability = hasNetwork(results);
+          final bool connectivityChanged =
+              previousNetworkAvailability != null &&
+              previousNetworkAvailability != currentNetworkAvailability;
+          previousNetworkAvailability = currentNetworkAvailability;
+          if (!connectivityChanged) return;
+
+          connectivityInterrupted = true;
+          networkAvailable = currentNetworkAvailability;
+          // Abort a stale socket on both loss and return of connectivity.
+          if (!attemptToken.isCancelled) {
+            attemptToken.cancel('Connectivity changed');
+          }
+        });
+
+        if (cancelToken.isCancelled) return;
+
         final Either<Failure, Response<ResponseBody>> responseResult =
             await request(attemptToken);
-
         if (cancelToken.isCancelled) return;
 
         if (connectivityInterrupted && networkAvailable) {
@@ -96,10 +106,17 @@ abstract final class SseStreamingMethod {
         }
 
         if (responseResult.isLeft()) {
-          yield Left(responseResult.swap().getOrElse(() => throw Exception()));
+          if (!connectivityInterrupted || !attemptToken.isCancelled) {
+            final Failure failure = responseResult.swap().getOrElse(
+              () => throw StateError('Expected an SSE request failure'),
+            );
+            yield Left(failure);
+          }
         } else {
-          final response = responseResult.getOrElse(() => throw Exception());
-          final body = response.data;
+          final Response<ResponseBody> response = responseResult.getOrElse(
+            () => throw StateError('Expected an SSE response'),
+          );
+          final ResponseBody? body = response.data;
           if (body == null) {
             yield Left(
               FailureMapper.fromObject(
@@ -108,12 +125,15 @@ abstract final class SseStreamingMethod {
               ),
             );
           } else {
-            final connectedAt = DateTime.now();
-            var streamFailed = false;
-            await for (final item in _mapResponse<T>(
+            final DateTime connectedAt = DateTime.now();
+            bool streamFailed = false;
+            await for (final Either<Failure, T> item in mapResponse<T>(
               body: body,
               mapper: mapper,
               cancelToken: attemptToken,
+              onRetryDelay: (Duration retryDelay) {
+                serverRetryDelay = retryDelay;
+              },
             )) {
               if (cancelToken.isCancelled) return;
               if (item.isLeft()) {
@@ -139,13 +159,13 @@ abstract final class SseStreamingMethod {
             }
 
             if (DateTime.now().difference(connectedAt) >=
-                _stableConnectionDuration) {
+                stableConnectionDuration) {
               retryAttempt = 0;
             }
           }
         }
       } finally {
-        await connectivitySubscription.cancel();
+        await connectivitySubscription?.cancel();
         if (!attemptToken.isCancelled) {
           attemptToken.cancel('SSE attempt completed');
         }
@@ -155,22 +175,31 @@ abstract final class SseStreamingMethod {
       }
 
       if (cancelToken.isCancelled) return;
-      final retryImmediately = await _waitBeforeRetry(
-        retryAttempt,
-        (completer) => activeRetryCompleter = completer,
+      final bool retryImmediately = await waitBeforeRetry(
+        retryAttempt: retryAttempt,
+        serverRetryDelay: serverRetryDelay,
+        cancelToken: cancelToken,
+        setActiveCompleter: (Completer<bool>? completer) {
+          activeRetryCompleter = completer;
+        },
       );
       if (cancelToken.isCancelled) return;
-      retryAttempt = retryImmediately ? 0 : _nextRetryAttempt(retryAttempt);
+      retryAttempt = retryImmediately ? 0 : nextRetryAttempt(retryAttempt);
     }
   }
 
-  static Stream<Either<Failure, T>> _mapResponse<T>({
+  static Stream<Either<Failure, T>> mapResponse<T>({
     required ResponseBody body,
     required Stream<T> Function(Stream<SseEventModel> events) mapper,
     required CancelToken cancelToken,
+    required void Function(Duration retryDelay) onRetryDelay,
   }) async* {
     try {
-      await for (final value in mapper(SseParser.parse(body.stream))) {
+      final Stream<SseEventModel> events = SseParser.parse(
+        body.stream,
+        onRetry: onRetryDelay,
+      );
+      await for (final T value in mapper(events)) {
         if (cancelToken.isCancelled) return;
         yield Right(value);
       }
@@ -180,78 +209,103 @@ abstract final class SseStreamingMethod {
     }
   }
 
-  static bool _hasNetwork(List<ConnectivityResult> results) {
-    return results.any((result) => result != ConnectivityResult.none);
+  static bool hasNetwork(List<ConnectivityResult> results) {
+    return results.any(
+      (ConnectivityResult result) => result != ConnectivityResult.none,
+    );
   }
 
-  static int _nextRetryAttempt(int retryAttempt) {
+  static int nextRetryAttempt(int retryAttempt) {
     return retryAttempt < 5 ? retryAttempt + 1 : 5;
   }
 
-  /// Returns true when connectivity returned, false when the backoff elapsed.
-  static Future<bool> _waitBeforeRetry(
-    int retryAttempt,
-    void Function(Completer<bool>? completer) setActiveCompleter,
-  ) async {
-    final exponent = retryAttempt < 5 ? retryAttempt : 5;
-    final seconds = 1 << exponent;
-    final baseDelay = Duration(
-      seconds: seconds < _maxRetryDelaySeconds
-          ? seconds
-          : _maxRetryDelaySeconds,
-    );
-    final jitterRange = baseDelay.inMilliseconds ~/ 4;
-    final jitter = jitterRange == 0
-        ? 0
-        : _random.nextInt(jitterRange * 2 + 1) - jitterRange;
-    final delay = Duration(
-      milliseconds: (baseDelay.inMilliseconds + jitter)
-          .clamp(1, _maxRetryDelaySeconds * 1000)
-          .toInt(),
-    );
+  /// Returns true when connectivity returned, false when backoff elapsed.
+  static Future<bool> waitBeforeRetry({
+    required int retryAttempt,
+    required Duration? serverRetryDelay,
+    required CancelToken cancelToken,
+    required void Function(Completer<bool>? completer) setActiveCompleter,
+  }) async {
+    final Duration delay;
+    if (serverRetryDelay != null) {
+      const Duration maximumDelay = Duration(seconds: maxRetryDelaySeconds);
+      delay = serverRetryDelay > maximumDelay ? maximumDelay : serverRetryDelay;
+    } else {
+      final int exponent = retryAttempt < 5 ? retryAttempt : 5;
+      final int seconds = 1 << exponent;
+      final Duration baseDelay = Duration(
+        seconds: seconds < maxRetryDelaySeconds
+            ? seconds
+            : maxRetryDelaySeconds,
+      );
+      final int jitterRange = baseDelay.inMilliseconds ~/ 4;
+      final int jitter = jitterRange == 0
+          ? 0
+          : random.nextInt(jitterRange * 2 + 1) - jitterRange;
+      delay = Duration(
+        milliseconds: (baseDelay.inMilliseconds + jitter)
+            .clamp(1, maxRetryDelaySeconds * 1000)
+            .toInt(),
+      );
+    }
 
     bool? previousNetworkAvailability;
     try {
-      previousNetworkAvailability = _hasNetwork(
-        await _connectivity.checkConnectivity(),
+      previousNetworkAvailability = hasNetwork(
+        await connectivity.checkConnectivity(),
       );
-    } catch (_) {
-      // A connectivity event will still update the retry path when available.
+    } on Object {
+      // The timer and connectivity stream remain the fallback.
     }
 
-    final completer = Completer<bool>();
+    if (cancelToken.isCancelled) return false;
+
+    final Completer<bool> completer = Completer<bool>();
     setActiveCompleter(completer);
-    final timer = Timer(delay, () {
+    final Timer timer = Timer(delay, () {
       if (!completer.isCompleted) completer.complete(false);
     });
-    final subscription = _connectivity.onConnectivityChanged.listen((results) {
-      final currentNetworkAvailability = _hasNetwork(results);
-      final networkWasRestored =
-          previousNetworkAvailability == false && currentNetworkAvailability;
-      previousNetworkAvailability = currentNetworkAvailability;
-      if (networkWasRestored && !completer.isCompleted) {
-        completer.complete(true);
-      }
-    });
+    StreamSubscription<List<ConnectivityResult>>? subscription;
 
     try {
-      // Close the small race between the initial check and stream subscription.
-      if (previousNetworkAvailability == false) {
+      try {
+        subscription = connectivity.onConnectivityChanged.listen((
+          List<ConnectivityResult> results,
+        ) {
+          final bool currentNetworkAvailability = hasNetwork(results);
+          final bool networkWasRestored =
+              previousNetworkAvailability == false &&
+              currentNetworkAvailability;
+          previousNetworkAvailability = currentNetworkAvailability;
+          if (networkWasRestored && !completer.isCompleted) {
+            completer.complete(true);
+          }
+        });
+      } on Object {
+        // The retry timer still bounds this wait if the stream is unavailable.
+      }
+
+      if (cancelToken.isCancelled && !completer.isCompleted) {
+        completer.complete(false);
+      }
+
+      // Close the race between the initial check and stream subscription.
+      if (previousNetworkAvailability == false && !completer.isCompleted) {
         try {
-          final isCurrentlyAvailable = _hasNetwork(
-            await _connectivity.checkConnectivity(),
+          final bool isCurrentlyAvailable = hasNetwork(
+            await connectivity.checkConnectivity(),
           );
           if (isCurrentlyAvailable && !completer.isCompleted) {
             completer.complete(true);
           }
-        } catch (_) {
+        } on Object {
           // The timer and connectivity stream remain the fallback.
         }
       }
       return await completer.future;
     } finally {
       timer.cancel();
-      await subscription.cancel();
+      await subscription?.cancel();
       setActiveCompleter(null);
     }
   }

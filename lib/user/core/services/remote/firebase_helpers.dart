@@ -18,19 +18,8 @@ class FirebaseSharedHelper {
     required File image,
     required CancelToken cancelToken,
     required Uint8List data,
-    required String accessToken,
-  }) async {
-    if (accessToken.trim().isEmpty) {
-      return Left(
-        UnknownFailure(
-          message: 'Authenticated storage access is not available',
-          rawError: StateError('Firebase ID token is missing'),
-          stackTrace: StackTrace.current,
-        ),
-      );
-    }
-
-    return await dioHelper.post(
+  }) {
+    return dioHelper.post(
       url:
           "${ServerEndPoints.supabaseBaseUrl}/storage/v1/object/${ServerEndPoints.supabaseBucketName}/${fullPath.split('/').map(Uri.encodeComponent).join('/')}",
       options: Options(
@@ -39,10 +28,9 @@ class FirebaseSharedHelper {
               lookupMimeType(image.path) ?? "application/octet-stream",
         },
       ),
-      data: Stream.fromIterable([data]),
+      data: data,
       cancelToken: cancelToken,
-      jwt: JwtType.special,
-      token: accessToken,
+      jwt: JwtType.stored,
       apiKey: ApiKeyType.stored,
     );
   }

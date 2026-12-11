@@ -6,7 +6,6 @@ import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/features/user_data/data/models/user_model.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
-import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/utils/firestore_mapper.dart';
 import 'package:shopping/user/features/edit_profile/domain/entity/edit_profile_entity.dart';
 import 'package:shopping/user/features/edit_profile/domain/repository_abstraction/edit_profile_repository_abstraction.dart';
@@ -71,13 +70,13 @@ class EditProfileRepositoryImplementation
     String? imageUrl;
 
     if (image is NewImage) {
+      final String imageFileName = image.croppedImage.uri.pathSegments.last;
       final Either<Failure, String>
       uploadImageResult = await sharedRepositoryImplementationMethods.uploadImage(
         fullPath:
-            "${ServerEndPoints.userImageEndPoint}/${editProfileEntity.id}/${ServerEndPoints.userImageFolder}/${image.croppedImage.path}",
+            "${ServerEndPoints.userImageEndPoint}/${editProfileEntity.id}/${ServerEndPoints.userImageFolder}/$imageFileName",
         image: image.croppedImage,
         cancelToken: cancelToken,
-        accessToken: "AppConstants.accessToken" ?? '',
       );
       if (uploadImageResult.isLeft()) {
         final Failure failure = uploadImageResult.swap().getOrElse(

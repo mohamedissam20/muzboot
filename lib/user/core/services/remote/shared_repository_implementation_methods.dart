@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure.dart';
+import 'package:shopping/user/core/failures/failure_mapper.dart';
 import 'package:shopping/user/core/services/remote/firebase_helpers.dart';
 import 'package:shopping/user/core/utils/firestore_mapper.dart';
 import 'package:shopping/user/core/features/item/data/models/product_models/product_model.dart';
@@ -18,24 +19,32 @@ class SharedRepositoryImplementationMethods {
     required String fullPath,
     required File image,
     required CancelToken cancelToken,
-    required String accessToken,
   }) async {
-    final Uint8List data = await image.readAsBytes();
+    final Uint8List data;
+    try {
+      data = await image.readAsBytes();
+    } catch (error, stackTrace) {
+      return Left(FailureMapper.fromObject(error, stackTrace));
+    }
+
     final Either<Failure, Response> result = await firebaseSharedHelper
         .uploadImage(
           fullPath: fullPath,
           image: image,
           cancelToken: cancelToken,
           data: data,
-          accessToken: accessToken,
         );
 
-    return result.fold((failure) => Left(failure), (response) {
-      final url =
-          "${ServerEndPoints.supabaseBaseUrl}/storage/v1/object/public/${ServerEndPoints.supabaseBucketName}/${fullPath.split('/').map(Uri.encodeComponent).join('/')}";
+    if (result.isLeft()) {
+      final Failure failure = result.swap().getOrElse(
+        () => throw StateError('Expected an image upload failure'),
+      );
+      return Left(failure);
+    }
 
-      return Right(url);
-    });
+    final String url =
+        "${ServerEndPoints.supabaseBaseUrl}/storage/v1/object/public/${ServerEndPoints.supabaseBucketName}/${fullPath.split('/').map(Uri.encodeComponent).join('/')}";
+    return Right(url);
   }
 
   Future<Either<Failure, ProductModel>> fetchProduct({
