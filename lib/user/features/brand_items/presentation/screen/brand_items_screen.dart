@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shopping/user/core/components/back_screen.dart';
 import 'package:shopping/user/core/components/after_loading_custom_widget.dart';
+import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_cubit.dart';
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_states.dart';
 import 'package:shopping/user/features/brand_items/presentation/screen/widgets/app_bar_leading_button.dart';
@@ -41,14 +42,19 @@ class BrandItemsScreen extends StatelessWidget {
         ),
       ),
       body: AfterLoadingCustomWidget<BrandItemsCubit, BrandItemsStates>(
-        selector: (BrandItemsStates state) => state.loadingState,
+        isLoading: (BrandItemsStates state) => state.loadingState is Loading,
+        failureMessage: (BrandItemsStates state) =>
+            state.loadingState is FailureLoading
+                ? (state.loadingState as FailureLoading).message
+                : null,
         refreshFunction: () async {
           await cubit.getCategories(
             partitionId: itemsScreenParametersEntity.partitionId,
             brandEntity: itemsScreenParametersEntity.brandEntity,
           );
         },
-        builder: (_) => BlocSelector<BrandItemsCubit, BrandItemsStates, bool>(
+        builder: (BuildContext pageContext, BrandItemsStates currentState) =>
+            BlocSelector<BrandItemsCubit, BrandItemsStates, bool>(
           selector: (BrandItemsStates state) => state.isSearchState,
           builder: (BuildContext screenContext, bool isSearchState) {
             return BackScreen(

@@ -1,22 +1,23 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_otp_text_field/flutter_otp_text_field.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/user/core/components/back_screen.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
-import 'package:shopping/user/core/utils/handle_back.dart';
-import 'package:shopping/user/modules/authentication/authentication_design.dart';
+import 'package:shopping/user/core/components/authentication_visual_components.dart';
 
 /// Shared presentation for email and phone verification.
 /// Channel-specific state and navigation remain in their feature screens.
 class VerificationScreenBody extends StatelessWidget {
-  final BuildContext navigationContext;
   final bool startLoading;
   final int seconds;
   final bool activeContinueButton;
   final bool clearText;
   final String? errorMessage;
   final String lottieName;
+  final String brandName;
   final String title;
   final String bodyText;
   final String footnoteMessage;
@@ -29,13 +30,13 @@ class VerificationScreenBody extends StatelessWidget {
 
   const VerificationScreenBody({
     super.key,
-    required this.navigationContext,
     required this.startLoading,
     required this.seconds,
     required this.activeContinueButton,
     required this.clearText,
     required this.errorMessage,
     required this.lottieName,
+    this.brandName = 'Muzboot',
     required this.title,
     required this.bodyText,
     this.footnoteMessage = 'Your code expires after 5 minutes.',
@@ -49,9 +50,10 @@ class VerificationScreenBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final int minutes = seconds ~/ 60;
-    final int remainingSeconds = seconds % 60;
+    final ColorScheme colors = Theme.of(context).colorScheme;
+    final int safeSeconds = seconds < 0 ? 0 : seconds;
+    final int minutes = safeSeconds ~/ 60;
+    final int remainingSeconds = safeSeconds % 60;
     final String formattedCountdown =
         '${minutes.toString().padLeft(2, '0')}:${remainingSeconds.toString().padLeft(2, '0')}';
 
@@ -66,10 +68,9 @@ class VerificationScreenBody extends StatelessWidget {
             tooltip: 'Go back',
             onPressed: startLoading
                 ? null
-                : () => handleBack(
-                    showBackDialog: true,
-                    navigationContext: navigationContext,
-                  ),
+                : () {
+                    Navigator.of(context).maybePop();
+                  },
             icon: Icon(
               Icons.arrow_back_rounded,
               color: startLoading ? colors.onSurfaceVariant : colors.onSurface,
@@ -92,7 +93,7 @@ class VerificationScreenBody extends StatelessWidget {
                 ),
               ),
               SizedBox(width: 10.w),
-              Text('Muzboot', style: Theme.of(context).textTheme.titleLarge),
+              Text(brandName, style: Theme.of(context).textTheme.titleLarge),
             ],
           ),
         ),
@@ -143,44 +144,57 @@ class VerificationScreenBody extends StatelessWidget {
                     ),
                     SizedBox(height: 18.h),
                     LayoutBuilder(
-                      builder: (context, fieldConstraints) {
-                        final fieldMargin = 2.w;
-                        final fieldWidth =
-                            ((fieldConstraints.maxWidth - 12 * fieldMargin) / 6)
-                                .clamp(34.r, 50.r)
+                      builder:
+                          (
+                            BuildContext context,
+                            BoxConstraints fieldConstraints,
+                          ) {
+                            final double fieldMargin = 2.w;
+                            final double availableFieldWidth = math
+                                .max(
+                                  0.0,
+                                  fieldConstraints.maxWidth - 12 * fieldMargin,
+                                )
+                                .toDouble();
+                            final double preferredFieldWidth =
+                                availableFieldWidth / 6;
+                            final double fieldWidth = math
+                                .min(preferredFieldWidth, 50.r)
                                 .toDouble();
 
-                        return OtpTextField(
-                          clearText: clearText,
-                          enabled: !startLoading,
-                          numberOfFields: 6,
-                          keyboardType: TextInputType.number,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                          ],
-                          borderColor: colors.outlineVariant,
-                          disabledBorderColor: colors.outlineVariant,
-                          enabledBorderColor: colors.outlineVariant,
-                          focusedBorderColor: colors.primary,
-                          cursorColor: colors.primary,
-                          fillColor: colors.surfaceContainerLow,
-                          filled: true,
-                          borderWidth: 1.2,
-                          margin: EdgeInsets.symmetric(horizontal: fieldMargin),
-                          fieldWidth: fieldWidth,
-                          fieldHeight: 52.h,
-                          borderRadius: BorderRadius.circular(14.r),
-                          contentPadding: EdgeInsets.zero,
-                          textStyle: Theme.of(context).textTheme.titleLarge
-                              ?.copyWith(
-                                color: colors.onSurface,
-                                fontWeight: FontWeight.w700,
+                            return OtpTextField(
+                              clearText: clearText,
+                              enabled: !startLoading,
+                              numberOfFields: 6,
+                              keyboardType: TextInputType.number,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                              ],
+                              borderColor: colors.outlineVariant,
+                              disabledBorderColor: colors.outlineVariant,
+                              enabledBorderColor: colors.outlineVariant,
+                              focusedBorderColor: colors.primary,
+                              cursorColor: colors.primary,
+                              fillColor: colors.surfaceContainerLow,
+                              filled: true,
+                              borderWidth: 1.2,
+                              margin: EdgeInsets.symmetric(
+                                horizontal: fieldMargin,
                               ),
-                          showFieldAsBox: true,
-                          onCodeChanged: onCodeChanged,
-                          onSubmit: onCodeComplete,
-                        );
-                      },
+                              fieldWidth: fieldWidth,
+                              fieldHeight: 52.h,
+                              borderRadius: BorderRadius.circular(14.r),
+                              contentPadding: EdgeInsets.zero,
+                              textStyle: Theme.of(context).textTheme.titleLarge
+                                  ?.copyWith(
+                                    color: colors.onSurface,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                              showFieldAsBox: true,
+                              onCodeChanged: onCodeChanged,
+                              onSubmit: onCodeComplete,
+                            );
+                          },
                     ),
                     AnimatedSize(
                       duration: const Duration(milliseconds: 180),
@@ -190,36 +204,40 @@ class VerificationScreenBody extends StatelessWidget {
                           ? const SizedBox.shrink()
                           : Padding(
                               padding: EdgeInsets.only(top: 14.h),
-                              child: Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 12.w,
-                                  vertical: 10.h,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: colors.errorContainer,
-                                  borderRadius: BorderRadius.circular(14.r),
-                                ),
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Icon(
-                                      Icons.error_outline_rounded,
-                                      size: 18.r,
-                                      color: colors.onErrorContainer,
-                                    ),
-                                    SizedBox(width: 8.w),
-                                    Expanded(
-                                      child: Text(
-                                        errorMessage!,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodySmall
-                                            ?.copyWith(
-                                              color: colors.onErrorContainer,
-                                            ),
+                              child: Semantics(
+                                liveRegion: true,
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 12.w,
+                                    vertical: 10.h,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: colors.errorContainer,
+                                    borderRadius: BorderRadius.circular(14.r),
+                                  ),
+                                  child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Icon(
+                                        Icons.error_outline_rounded,
+                                        size: 18.r,
+                                        color: colors.onErrorContainer,
                                       ),
-                                    ),
-                                  ],
+                                      SizedBox(width: 8.w),
+                                      Expanded(
+                                        child: Text(
+                                          errorMessage!,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodySmall
+                                              ?.copyWith(
+                                                color: colors.onErrorContainer,
+                                              ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
@@ -228,9 +246,9 @@ class VerificationScreenBody extends StatelessWidget {
                     SharedButton(
                       text: 'Continue',
                       icon: Icons.arrow_forward_rounded,
-                      func: startLoading || !activeContinueButton
-                          ? null
-                          : onContinueTap,
+                      isLoading: startLoading,
+                      loadingLabel: 'Verifying code',
+                      func: activeContinueButton ? onContinueTap : null,
                     ),
                     SizedBox(height: 12.h),
                     Center(

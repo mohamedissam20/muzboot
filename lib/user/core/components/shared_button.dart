@@ -1,14 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../utils/app_constants.dart';
-
 class SharedButton extends StatelessWidget {
   final String text;
-  final void Function()? func;
+  final VoidCallback? func;
   final IconData? icon;
   final bool isLoading;
   final bool isSuccess;
+  final String loadingLabel;
 
   const SharedButton({
     super.key,
@@ -17,32 +16,35 @@ class SharedButton extends StatelessWidget {
     this.icon,
     this.isLoading = false,
     this.isSuccess = false,
+    this.loadingLabel = 'Loading',
   });
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final minimumHeight = AppConstants.formFieldsAndButtonsHeight < 54.h
-        ? 54.h
-        : AppConstants.formFieldsAndButtonsHeight;
+    final ColorScheme colors = Theme.of(context).colorScheme;
+    final bool showSuccess = isSuccess && !isLoading;
+    final IconData? displayedIcon = showSuccess
+        ? Icons.check_circle_rounded
+        : icon;
+    final double minimumHeight = 54.h;
 
     return SizedBox(
       width: double.infinity,
       child: ElevatedButton(
-        onPressed: func,
+        onPressed: isLoading ? null : func,
         style: ElevatedButton.styleFrom(
-          backgroundColor: isSuccess
+          backgroundColor: showSuccess
               ? colors.secondaryContainer
               : colors.primary,
-          foregroundColor: isSuccess
+          foregroundColor: showSuccess
               ? colors.onSecondaryContainer
               : colors.onPrimary,
-          disabledBackgroundColor: isSuccess
+          disabledBackgroundColor: showSuccess
               ? colors.secondaryContainer
               : isLoading
               ? colors.primary
               : colors.surfaceContainerHigh,
-          disabledForegroundColor: isSuccess
+          disabledForegroundColor: showSuccess
               ? colors.onSecondaryContainer
               : isLoading
               ? colors.onPrimary
@@ -64,11 +66,12 @@ class SharedButton extends StatelessWidget {
                 child: CircularProgressIndicator(
                   strokeWidth: 2.2,
                   color: colors.onPrimary,
+                  semanticsLabel: loadingLabel,
                 ),
               ),
               SizedBox(width: 8.w),
-            ] else if (icon != null) ...[
-              Icon(icon, size: 20.r),
+            ] else if (displayedIcon != null) ...[
+              Icon(displayedIcon, size: 20.r),
               SizedBox(width: 8.w),
             ],
             Flexible(
@@ -78,11 +81,11 @@ class SharedButton extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: isSuccess
+                  color: showSuccess
                       ? colors.onSecondaryContainer
-                      : func == null && !isLoading
-                      ? colors.onSurfaceVariant
-                      : colors.onPrimary,
+                      : isLoading || func != null
+                      ? colors.onPrimary
+                      : colors.onSurfaceVariant,
                   fontWeight: FontWeight.w700,
                 ),
               ),

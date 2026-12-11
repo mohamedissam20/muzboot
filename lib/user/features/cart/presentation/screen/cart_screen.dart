@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/utils/text_styles.dart';
 import 'package:shopping/user/core/components/after_loading_custom_widget.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
@@ -35,9 +36,13 @@ class CartScreen extends StatelessWidget {
         title: Text("Cart"),
       ),
       body: AfterLoadingCustomWidget<CartCubit, CartStates>(
-        selector: (CartStates state) => state.startLoading,
+        isLoading: (CartStates state) => state.startLoading is Loading,
+        failureMessage: (CartStates state) =>
+            state.startLoading is FailureLoading
+                ? (state.startLoading as FailureLoading).message
+                : null,
         refreshFunction: cubit.start,
-        builder: (BuildContext pageContext) {
+        builder: (BuildContext pageContext, CartStates currentState) {
           return ConditionalBuilder(
             condition: cubit.cartProducts.isNotEmpty,
             builder: (_) => Padding(

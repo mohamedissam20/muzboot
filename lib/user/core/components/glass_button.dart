@@ -1,10 +1,10 @@
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:material_ui/material_ui.dart';
 
 class GlassButton extends StatelessWidget {
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final Widget child;
   final Color? buttonColor;
 
@@ -17,25 +17,42 @@ class GlassButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(14.r),
-        child: BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-          child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+    final ColorScheme colors = Theme.of(context).colorScheme;
+    final BorderRadius borderRadius = BorderRadius.circular(14.r);
+    final Color backgroundColor = buttonColor == null
+        ? colors.surfaceContainerLow.withValues(alpha: 0.78)
+        : buttonColor!.withValues(alpha: 0.22);
+
+    return ClipRRect(
+      borderRadius: borderRadius,
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Material(
+          color: Colors.transparent,
+          child: Ink(
             decoration: BoxDecoration(
-              color: buttonColor != null
-                  ? buttonColor!.withValues(alpha: .22)
-                  : Colors.transparent,
-              borderRadius: BorderRadius.circular(14.r),
+              color: backgroundColor,
+              borderRadius: borderRadius,
               border: Border.all(
-                color: Colors.white.withValues(alpha: 0.3),
+                color: colors.outlineVariant.withValues(alpha: 0.7),
                 width: 1,
               ),
             ),
-            child: child,
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: borderRadius,
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+                child: DefaultTextStyle.merge(
+                  style: Theme.of(context).textTheme.labelLarge
+                      ?.copyWith(color: colors.onSurface),
+                  child: IconTheme.merge(
+                    data: IconThemeData(color: colors.onSurface),
+                    child: child,
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       ),

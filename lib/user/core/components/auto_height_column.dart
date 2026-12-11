@@ -1,11 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Widget that automatically measures and returns the total height of its children
-typedef OnHeightMeasured = void Function(double height);
-
 class AutoHeightColumn extends StatefulWidget {
   final List<Widget> children;
-  final OnHeightMeasured onHeightMeasured;
+  final void Function(double height) onHeightMeasured;
   final Color? backgroundColor;
   final MainAxisAlignment mainAxisAlignment;
   final MainAxisSize mainAxisSize;
@@ -22,33 +19,69 @@ class AutoHeightColumn extends StatefulWidget {
   });
 
   @override
-  State<AutoHeightColumn> createState() => _AutoHeightColumnState();
+  State<AutoHeightColumn> createState() => AutoHeightColumnState();
 }
 
-class _AutoHeightColumnState extends State<AutoHeightColumn> {
+class AutoHeightColumnState extends State<AutoHeightColumn> {
+  double? lastMeasuredHeight;
+  bool measurementScheduled = false;
+
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _measureHeight());
+    scheduleHeightMeasurement();
   }
 
-  void _measureHeight() {
-    final RenderBox renderBox = context.findRenderObject() as RenderBox;
-    final height = renderBox.size.height;
-    widget.onHeightMeasured(height);
+  @override
+  void didUpdateWidget(covariant AutoHeightColumn oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.onHeightMeasured != widget.onHeightMeasured) {
+      lastMeasuredHeight = null;
+      scheduleHeightMeasurement();
+    }
+  }
+
+  void scheduleHeightMeasurement() {
+    if (measurementScheduled) return;
+    measurementScheduled = true;
+
+    WidgetsBinding.instance.addPostFrameCallback((Duration timeStamp) {
+      measurementScheduled = false;
+      if (!mounted) return;
+
+      final RenderObject? renderObject = context.findRenderObject();
+      if (renderObject is! RenderBox || !renderObject.hasSize) return;
+
+      final double measuredHeight = renderObject.size.height;
+      if (lastMeasuredHeight == measuredHeight) return;
+
+      lastMeasuredHeight = measuredHeight;
+      widget.onHeightMeasured(measuredHeight);
+    });
+  }
+
+  bool handleSizeChanged(SizeChangedLayoutNotification notification) {
+    scheduleHeightMeasurement();
+    return false;
   }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: widget.backgroundColor ?? Theme.of(context).scaffoldBackgroundColor,
-      child: Column(
-        mainAxisAlignment: widget.mainAxisAlignment,
-        mainAxisSize: widget.mainAxisSize,
-        crossAxisAlignment: widget.crossAxisAlignment,
-        children: widget.children,
+    return NotificationListener<SizeChangedLayoutNotification>(
+      onNotification: handleSizeChanged,
+      child: Container(
+        color:
+            widget.backgroundColor ?? Theme.of(context).scaffoldBackgroundColor,
+        child: SizeChangedLayoutNotifier(
+          child: Column(
+            mainAxisAlignment: widget.mainAxisAlignment,
+            mainAxisSize: widget.mainAxisSize,
+            crossAxisAlignment: widget.crossAxisAlignment,
+            children: widget.children,
+          ),
+        ),
       ),
     );
   }
 }
-

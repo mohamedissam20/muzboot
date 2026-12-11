@@ -10,8 +10,7 @@ class CustomSlideFadeInAnimation extends StatelessWidget {
   final SlideAxis slideAxis;
   final double slideFromOffset;
   final bool animate;
-  final Function(AnimationController controller)? onComplete;
-
+  final void Function(AnimationController controller)? onComplete;
 
   const CustomSlideFadeInAnimation({
     super.key,
@@ -26,21 +25,32 @@ class CustomSlideFadeInAnimation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if(!animate)
-    {
-      return child;
-    }
-    else
-    {
-      final animation = child
-          .animate(onComplete: onComplete,delay: animationDelay)
-          .fadeIn(duration: animationDuration,delay: animationDelay);
+    if (!animate) return child;
 
-      if (slideAxis == SlideAxis.x) {
-        return animation.slideX(begin: slideFromOffset, end: 0, duration: animationDuration,);
-      } else {
-        return animation.slideY(begin: slideFromOffset, end: 0, duration: animationDuration,);
-      }
+    final bool disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final Duration effectiveDuration = disableAnimations
+        ? Duration.zero
+        : animationDuration;
+    final Duration effectiveDelay = disableAnimations
+        ? Duration.zero
+        : animationDelay;
+
+    final Animate animation = child
+        .animate(onComplete: onComplete, delay: effectiveDelay)
+        .fadeIn(duration: effectiveDuration);
+
+    if (slideAxis == SlideAxis.x) {
+      return animation.slideX(
+        begin: slideFromOffset,
+        end: 0,
+        duration: effectiveDuration,
+      );
     }
+
+    return animation.slideY(
+      begin: slideFromOffset,
+      end: 0,
+      duration: effectiveDuration,
+    );
   }
 }

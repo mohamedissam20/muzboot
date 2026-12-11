@@ -1,12 +1,12 @@
-import 'package:material_ui/material_ui.dart';
+import 'dart:math' as math;
+
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:shopping/user/core/utils/app_constants.dart';
-import 'package:shopping/user/core/utils/text_styles.dart';
+import 'package:material_ui/material_ui.dart';
 
 class DropDownMenuHelper extends StatelessWidget {
   final bool enable;
-  final List dropdownList;
-  final void Function(String) onSelectedFunction;
+  final List<String> dropdownList;
+  final ValueChanged<String> onSelectedFunction;
   final String? initialSelection;
   final String label;
   final bool isFullWidth;
@@ -27,25 +27,70 @@ class DropDownMenuHelper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final borderRadius = BorderRadius.circular(16.r);
-    final fieldHeight = AppConstants.formFieldsAndButtonsHeight;
-    final borderColor = successColor ? colors.outlineVariant : colors.error;
+    final ColorScheme colors = Theme.of(context).colorScheme;
+    final BorderRadius borderRadius = BorderRadius.circular(16.r);
+    final Color borderColor = successColor
+        ? colors.outlineVariant
+        : colors.error;
+    final List<String> optionValues = dropdownList.toSet().toList();
+
+    final List<DropdownMenuEntry<String>> dropdownMenuEntries = [
+      for (final String item in optionValues)
+        DropdownMenuEntry<String>(
+          value: item,
+          label: item,
+          labelWidget: Text(
+            item,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: colors.onSurface),
+          ),
+        ),
+      if (hasOtherString && !optionValues.contains(''))
+        DropdownMenuEntry<String>(
+          value: '',
+          label: 'Other',
+          labelWidget: Text(
+            'Other',
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: colors.onSurface),
+          ),
+        ),
+    ];
+    final String? safeInitialSelection =
+        initialSelection != null &&
+            dropdownMenuEntries.any(
+              (DropdownMenuEntry<String> entry) =>
+                  entry.value == initialSelection,
+            )
+        ? initialSelection
+        : null;
 
     return LayoutBuilder(
-      builder: (context, constraints) {
-        final availableWidth = constraints.maxWidth.isFinite
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final double screenWidth = MediaQuery.sizeOf(context).width;
+        final double availableWidth = constraints.maxWidth.isFinite
             ? constraints.maxWidth
-            : MediaQuery.sizeOf(context).width;
-        final menuWidth = isFullWidth
+            : screenWidth;
+        final double menuWidth = isFullWidth
             ? availableWidth
-            : ((availableWidth - 3.w) / 2)
-                  .clamp(0.0, availableWidth)
-                  .toDouble();
+            : math.max(0.0, (availableWidth - 3.w) / 2);
+        final double screenHeight = MediaQuery.sizeOf(context).height;
+        final double availableMenuHeight = math.max(
+          0.0,
+          screenHeight - MediaQuery.paddingOf(context).vertical,
+        );
+        final double maximumMenuHeight = math.min(420.h, availableMenuHeight);
+        final double minimumMenuHeight = math.min(220.h, maximumMenuHeight);
+        final double desiredMenuHeight = screenHeight * 0.42;
+        final double menuHeight = desiredMenuHeight
+            .clamp(minimumMenuHeight, maximumMenuHeight)
+            .toDouble();
 
         return DropdownMenu<String>(
           enabled: enable,
-          initialSelection: initialSelection,
+          initialSelection: safeInitialSelection,
           width: menuWidth,
           inputDecorationTheme: InputDecorationTheme(
             isDense: false,
@@ -81,10 +126,9 @@ class DropDownMenuHelper extends StatelessWidget {
               borderRadius: borderRadius,
               borderSide: BorderSide(color: colors.outlineVariant),
             ),
-            constraints: BoxConstraints(
-              minHeight: fieldHeight,
-              maxHeight: fieldHeight,
-            ),
+            constraints: BoxConstraints(minHeight: 54.h, maxHeight: 54.h),
+            labelStyle: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: colors.onSurfaceVariant),
           ),
           label: Text(label),
           trailingIcon: Icon(
@@ -92,9 +136,7 @@ class DropDownMenuHelper extends StatelessWidget {
             color: enable ? colors.onSurfaceVariant : colors.outline,
             size: 21.r,
           ),
-          menuHeight: (MediaQuery.sizeOf(context).height * 0.42)
-              .clamp(220.h, 420.h)
-              .toDouble(),
+          menuHeight: menuHeight,
           menuStyle: MenuStyle(
             backgroundColor: WidgetStatePropertyAll(colors.surfaceContainerLow),
             padding: const WidgetStatePropertyAll(EdgeInsets.zero),
@@ -104,38 +146,11 @@ class DropDownMenuHelper extends StatelessWidget {
             ),
             elevation: const WidgetStatePropertyAll(8),
           ),
-          textStyle: TextStyles.font14Regular(
-            context: context,
-          ).copyWith(color: colors.onSurface),
+          textStyle: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: colors.onSurface),
           enableSearch: false,
-          dropdownMenuEntries: [
-            ...dropdownList.map(
-              (item) => DropdownMenuEntry<String>(
-                value: item.toString(),
-                label: item.toString(),
-                labelWidget: Text(
-                  item.toString(),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyles.font14Regular(
-                    context: context,
-                  ).copyWith(color: colors.onSurface),
-                ),
-              ),
-            ),
-            if (hasOtherString)
-              DropdownMenuEntry<String>(
-                value: '',
-                label: 'Other',
-                labelWidget: Text(
-                  'Other',
-                  style: TextStyles.font14Regular(
-                    context: context,
-                  ).copyWith(color: colors.onSurface),
-                ),
-              ),
-          ],
-          onSelected: (value) {
+          dropdownMenuEntries: dropdownMenuEntries,
+          onSelected: (String? value) {
             if (value != null) onSelectedFunction(value);
           },
         );

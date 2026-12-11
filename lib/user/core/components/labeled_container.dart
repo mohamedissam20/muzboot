@@ -1,3 +1,4 @@
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LabeledContainer extends StatelessWidget {
@@ -8,28 +9,34 @@ class LabeledContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
+    final BorderRadius borderRadius = BorderRadius.circular(14.r);
+
     return Stack(
+      clipBehavior: Clip.none,
       children: [
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          margin: const EdgeInsets.only(top: 10),
+          margin: EdgeInsets.only(top: 10.h),
+          padding: EdgeInsetsDirectional.fromSTEB(10.w, 14.h, 10.w, 10.h),
           decoration: BoxDecoration(
-            border: Border.all(color: Colors.grey),
-            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: colors.outlineVariant),
+            borderRadius: borderRadius,
           ),
           child: child,
         ),
-
-        Positioned(
-          left: 12,
+        PositionedDirectional(
+          start: 12.w,
           top: 0,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6),
-            color: Colors.white,
-            child: Text(
-              title,
-              style: const TextStyle(fontSize: 12, color: Colors.grey),
+          child: DecoratedBox(
+            decoration: BoxDecoration(color: colors.surface),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 6.w),
+              child: Text(
+                title,
+                style: Theme.of(context).textTheme.labelSmall
+                    ?.copyWith(color: colors.onSurfaceVariant),
+              ),
             ),
           ),
         ),

@@ -2,11 +2,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class LoadingDialog extends StatelessWidget {
-  const LoadingDialog({super.key});
+  final String message;
+
+  const LoadingDialog({super.key, this.message = 'Please wait…'});
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final ColorScheme colors = Theme.of(context).colorScheme;
 
     return Dialog(
       backgroundColor: colors.surfaceContainerLowest,
@@ -22,15 +24,19 @@ class LoadingDialog extends StatelessWidget {
               child: CircularProgressIndicator(
                 strokeWidth: 2.6,
                 color: colors.primary,
+                semanticsLabel: message,
               ),
             ),
             SizedBox(width: 16.w),
             Flexible(
-              child: Text(
-                'Please wait…',
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  color: colors.onSurface,
-                  fontWeight: FontWeight.w600,
+              child: Semantics(
+                liveRegion: true,
+                child: Text(
+                  message,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    color: colors.onSurface,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),

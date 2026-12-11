@@ -41,7 +41,6 @@ class CheckPhoneScreen extends StatelessWidget {
             ),
             builder: (context, data) {
               return VerificationScreenBody(
-                navigationContext: navigationContext,
                 startLoading: data.startLoading,
                 seconds: data.seconds,
                 activeContinueButton: data.activeContinueButton,
@@ -55,10 +54,10 @@ class CheckPhoneScreen extends StatelessWidget {
                   showBackDialog: true,
                   navigationContext: navigationContext,
                 ),
-                onCodeChanged: (_) => cubit.handleCodeChanged(),
+                onCodeChanged: (String code) => cubit.handleCodeChanged(),
                 onCodeComplete: cubit.handleCodeComplete,
                 onContinueTap: () {
-                  final code = cubit.myCode;
+                  final String? code = cubit.myCode;
                   if (code != null) cubit.submitCode(code);
                 },
                 onResendTap: () => cubit.sendMessage(phone: phone),

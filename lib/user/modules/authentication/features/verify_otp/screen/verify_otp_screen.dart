@@ -51,7 +51,6 @@ class VerifyOtpScreen extends StatelessWidget {
           final VerifyOtpCubit cubit = screenContext.read<VerifyOtpCubit>();
 
           return VerificationScreenBody(
-            navigationContext: navigationContext,
             startLoading: state.startLoading,
             seconds: state.seconds,
             activeContinueButton: state.activeContinueButton,
