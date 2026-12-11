@@ -1,12 +1,10 @@
 import 'package:dartz/dartz.dart';
-import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shopping/user/core/failures/cache_failures/cache_exceptions.dart';
 
 import '../../failures/cache_failures/cache_failures.dart';
 import '../../failures/failure.dart';
 import '../../failures/failure_mapper.dart';
-import '../../failures/platform_failures/platform_failures.dart';
 
 class CacheHelper {
   final SharedPreferences sharedPreferences;
@@ -65,79 +63,58 @@ class CacheHelper {
     required String key,
     required dynamic value,
   }) async {
-    if (value is String) {
-      try {
-        final bool result = await sharedPreferences.setString(key, value);
-        if (result) {
-          return Right(unit);
-        }
-        return Left(UnknownFailure());
-      } catch (e, st) {
-        return Left(FailureMapper.fromObject(e, st));
+    try {
+      final bool saved;
+      if (value is String) {
+        saved = await sharedPreferences.setString(key, value);
+      } else if (value is int) {
+        saved = await sharedPreferences.setInt(key, value);
+      } else if (value is bool) {
+        saved = await sharedPreferences.setBool(key, value);
+      } else if (value is double) {
+        saved = await sharedPreferences.setDouble(key, value);
+      } else if (value is List<String>) {
+        saved = await sharedPreferences.setStringList(key, value);
+      } else {
+        return Left(
+          CacheWriteFailure(
+            message: 'The cache value type is not supported',
+            rawError: ArgumentError(
+              'SharedPreferences supports String, int, bool, double, and List<String>',
+            ),
+            stackTrace: StackTrace.current,
+          ),
+        );
       }
-    }
-    if (value is int) {
-      try {
-        final bool result = await sharedPreferences.setInt(key, value);
-        if (result) {
-          return Right(unit);
-        }
-        return Left(UnknownFailure());
-      } catch (e, st) {
-        return Left(FailureMapper.fromObject(e, st));
+
+      if (!saved) {
+        return Left(
+          CacheWriteFailure(
+            rawError: StateError('SharedPreferences did not save the value'),
+            stackTrace: StackTrace.current,
+          ),
+        );
       }
+
+      return const Right(unit);
+    } catch (e, st) {
+      return Left(FailureMapper.fromObject(e, st));
     }
-    if (value is bool) {
-      try {
-        final bool result = await sharedPreferences.setBool(key, value);
-        if (result) {
-          return Right(unit);
-        }
-        return Left(UnknownFailure());
-      } catch (e, st) {
-        return Left(FailureMapper.fromObject(e, st));
-      }
-    }
-    if (value is double) {
-      try {
-        final bool result = await sharedPreferences.setDouble(key, value);
-        if (result) {
-          return Right(unit);
-        }
-        return Left(UnknownFailure());
-      } catch (e, st) {
-        return Left(FailureMapper.fromObject(e, st));
-      }
-    }
-    if (value is List<String>) {
-      try {
-        final bool result = await sharedPreferences.setStringList(key, value);
-        if (result) {
-          return Right(unit);
-        }
-        return Left(UnknownFailure());
-      } catch (e, st) {
-        return Left(FailureMapper.fromObject(e, st));
-      }
-    }
-    return Right(unit);
   }
 
   Future<Either<Failure, Unit>> removeData({required String key}) async {
     try {
       final bool result = await sharedPreferences.remove(key);
-      if (result) {
-        return Right(unit);
+      if (!result) {
+        return Left(
+          CacheWriteFailure(
+            rawError: StateError('SharedPreferences did not remove the value'),
+            stackTrace: StackTrace.current,
+          ),
+        );
       }
-      return Left(UnknownFailure());
-    } on PlatformException catch (e, st) {
-      return Left(
-        PlatformFailure(
-          message: e.message ?? 'Platform error',
-          rawError: e,
-          stackTrace: st,
-        ),
-      );
+
+      return const Right(unit);
     } catch (e, st) {
       return Left(FailureMapper.fromObject(e, st));
     }

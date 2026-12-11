@@ -8,46 +8,45 @@ import 'package:sqflite/sqflite.dart';
 import 'Tables/table_template.dart';
 import 'sqflite_failure_mapper.dart';
 
-typedef SQFLiteUpgradeCallback =
-    Future<void> Function(Database database, int oldVersion, int newVersion);
-
 /// Owns the SQLite connection and its lifecycle.
 class SQFLiteDatabaseService {
   SQFLiteDatabaseService({Database? initialDatabase})
-    : _database = initialDatabase;
+    : databaseConnection = initialDatabase;
 
   static final SQFLiteDatabaseService shared = SQFLiteDatabaseService();
 
-  Database? _database;
+  Database? databaseConnection;
 
-  Database? get database => _database;
-  bool get isOpen => _database?.isOpen ?? false;
+  Database? get database => databaseConnection;
+  bool get isOpen => databaseConnection?.isOpen ?? false;
 
   Future<Either<Failure, Database>> open({
     required List<SQFLiteTable> tables,
     String databaseName = 'trainingDB.db',
     int version = 1,
     String? directory,
-    SQFLiteUpgradeCallback? onUpgrade,
+    Future<void> Function(Database database, int oldVersion, int newVersion)?
+    onUpgrade,
   }) async {
     try {
-      _validateDatabaseConfiguration(tables, databaseName, version);
-      final databaseDirectory = directory ?? await getDatabasesPath();
-      final databasePath = path.join(databaseDirectory, databaseName);
-      final openedDatabase = await openDatabase(
+      validateDatabaseConfiguration(tables, databaseName, version);
+      final String databaseDirectory = directory ?? await getDatabasesPath();
+      final String databasePath = path.join(databaseDirectory, databaseName);
+      final Database openedDatabase = await openDatabase(
         databasePath,
         version: version,
         onConfigure: (database) async {
           await database.execute('PRAGMA foreign_keys = ON');
         },
-        onCreate: (database, _) => _createTables(database, tables),
+        onCreate: (database, createdVersion) => createTables(database, tables),
         // New tables are safe to add automatically. Column changes still need
         // an explicit migration callback.
         onUpgrade:
             onUpgrade ??
-            (database, _, _) async => _createTables(database, tables),
+            (database, oldVersion, newVersion) async =>
+                createTables(database, tables),
       );
-      _database = openedDatabase;
+      databaseConnection = openedDatabase;
       return Right(openedDatabase);
     } on DatabaseException catch (error, stackTrace) {
       return Left(
@@ -62,9 +61,9 @@ class SQFLiteDatabaseService {
     Future<T> Function(Transaction transaction) action, {
     bool exclusive = false,
   }) async {
-    final currentDatabase = _database;
+    final Database? currentDatabase = databaseConnection;
     if (currentDatabase == null || !currentDatabase.isOpen) {
-      return Left(_databaseNotOpenFailure());
+      return Left(databaseNotOpenFailure());
     }
     try {
       return Right(
@@ -80,25 +79,25 @@ class SQFLiteDatabaseService {
   }
 
   Future<Either<Failure, Unit>> close() async {
-    final currentDatabase = _database;
+    final Database? currentDatabase = databaseConnection;
     if (currentDatabase == null || !currentDatabase.isOpen) {
-      _database = null;
+      databaseConnection = null;
       return const Right(unit);
     }
     try {
       await currentDatabase.close();
-      _database = null;
+      databaseConnection = null;
       return const Right(unit);
     } on DatabaseException catch (error, stackTrace) {
       return Left(
-        SQFLiteFailureMapper.fromDatabaseException(error, stackTrace),
+        DatabaseCloseFailure(rawError: error, stackTrace: stackTrace),
       );
     } catch (error, stackTrace) {
       return Left(FailureMapper.fromObject(error, stackTrace));
     }
   }
 
-  static void _validateDatabaseConfiguration(
+  static void validateDatabaseConfiguration(
     List<SQFLiteTable> tables,
     String databaseName,
     int version,
@@ -111,7 +110,9 @@ class SQFLiteDatabaseService {
     }
     if (version < 1) throw ArgumentError.value(version, 'version');
     if (tables.isEmpty) throw ArgumentError.value(tables, 'tables');
-    final tableNames = tables.map((table) => table.tableName.toLowerCase());
+    final Iterable<String> tableNames = tables.map(
+      (SQFLiteTable table) => table.tableName.toLowerCase(),
+    );
     if (tableNames.toSet().length != tables.length) {
       throw ArgumentError('Database configuration contains duplicate tables');
     }
@@ -120,16 +121,16 @@ class SQFLiteDatabaseService {
     }
   }
 
-  static Future<void> _createTables(
+  static Future<void> createTables(
     Database database,
     List<SQFLiteTable> tables,
   ) async {
-    for (final table in tables) {
+    for (final SQFLiteTable table in tables) {
       await database.execute(table.createStatement);
     }
   }
 
-  static Failure _databaseNotOpenFailure() => DatabaseNotOpenFailure(
+  static Failure databaseNotOpenFailure() => DatabaseNotOpenFailure(
     rawError: StateError('SQLite database has not been opened'),
     stackTrace: StackTrace.current,
   );
@@ -137,14 +138,15 @@ class SQFLiteDatabaseService {
 
 /// Backward-compatible entry point for the original database setup call.
 class CreatingDatabase {
-  const CreatingDatabase._();
+  const CreatingDatabase();
 
   static Future<Either<Failure, Database>> createDatabase({
     required List<SQFLiteTable> tables,
     String databaseName = 'trainingDB.db',
     int version = 1,
     String? directory,
-    SQFLiteUpgradeCallback? onUpgrade,
+    Future<void> Function(Database database, int oldVersion, int newVersion)?
+    onUpgrade,
   }) {
     return SQFLiteDatabaseService.shared.open(
       tables: tables,

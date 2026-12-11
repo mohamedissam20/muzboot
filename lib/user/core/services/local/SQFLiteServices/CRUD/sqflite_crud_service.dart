@@ -7,24 +7,24 @@ import 'package:sqflite/sqflite.dart';
 import '../sqflite_configuration.dart';
 import '../sqflite_failure_mapper.dart';
 
-typedef DatabaseProvider = Database? Function();
-
-Database? _globalDatabaseProvider() => SQFLiteDatabaseService.shared.database;
+Database? globalDatabaseProvider() => SQFLiteDatabaseService.shared.database;
 
 /// Shared database access and error handling for the SQLite CRUD services.
 abstract class SQFLiteCrudService {
-  final DatabaseProvider databaseProvider;
+  final Database? Function() databaseProvider;
 
-  const SQFLiteCrudService({DatabaseProvider? databaseProvider})
-    : databaseProvider = databaseProvider ?? _globalDatabaseProvider;
+  const SQFLiteCrudService({Database? Function()? databaseProvider})
+    : databaseProvider = databaseProvider ?? globalDatabaseProvider;
 
   Future<Either<Failure, T>> withDatabase<T>(
     Future<T> Function(Database database) operation,
   ) async {
     try {
-      final database = databaseProvider();
+      final Database? database = databaseProvider();
       if (database == null || !database.isOpen) {
-        final error = StateError('SQLite database has not been opened');
+        final StateError error = StateError(
+          'SQLite database has not been opened',
+        );
         return Left(
           DatabaseNotOpenFailure(
             rawError: error,
@@ -52,11 +52,11 @@ abstract class SQFLiteCrudService {
   }
 
   List<String>? validateColumns(List<String>? columns) => columns
-      ?.map((column) => validateIdentifier(column, label: 'column'))
+      ?.map((String column) => validateIdentifier(column, label: 'column'))
       .toList();
 
   Map<String, Object?> validateValues(Map<String, Object?> values) {
-    for (final key in values.keys) {
+    for (final String key in values.keys) {
       validateIdentifier(key, label: 'column');
     }
     return values;

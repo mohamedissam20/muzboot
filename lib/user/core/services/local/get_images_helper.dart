@@ -1,11 +1,14 @@
 import 'dart:io';
+
 import 'package:dartz/dartz.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shopping/user/core/failures/failure.dart';
+
 import '../../failures/failure_mapper.dart';
 import '../../failures/media_failures/media_failure_mapper.dart';
 import 'permission_handler.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 class GetImagesHelper {
@@ -22,26 +25,44 @@ class GetImagesHelper {
               ? AppPermissionType.camera
               : AppPermissionType.gallery,
         );
-    return await granted.fold((Failure failure) => Left(failure), (_) async {
-      final Either<Failure, XFile> picked = await _pickImage(
-        imageSource: imageSource,
+    if (granted.isLeft()) {
+      final Failure failure = granted.swap().getOrElse(
+        () => throw StateError('Expected a permission failure'),
       );
-      return await picked.fold((Failure failure) => Left(failure), (
-        XFile pickedImage,
-      ) async {
-        final Either<Failure, CroppedFile> crop = await _cropImage(
-          pickedImage.path,
-          isCover: isCover,
-        );
-        return crop.fold(
-          (Failure failure) => Left(failure),
-          (CroppedFile croppedFile) => Right(File(croppedFile.path)),
-        );
-      });
-    });
+      return Left(failure);
+    }
+
+    final Either<Failure, XFile> picked = await pickImage(
+      imageSource: imageSource,
+    );
+    if (picked.isLeft()) {
+      final Failure failure = picked.swap().getOrElse(
+        () => throw StateError('Expected an image-picking failure'),
+      );
+      return Left(failure);
+    }
+
+    final XFile pickedImage = picked.getOrElse(
+      () => throw StateError('Expected a picked image'),
+    );
+    final Either<Failure, CroppedFile> crop = await cropImage(
+      pickedImage.path,
+      isCover: isCover,
+    );
+    if (crop.isLeft()) {
+      final Failure failure = crop.swap().getOrElse(
+        () => throw StateError('Expected an image-cropping failure'),
+      );
+      return Left(failure);
+    }
+
+    final CroppedFile croppedFile = crop.getOrElse(
+      () => throw StateError('Expected a cropped image'),
+    );
+    return Right(File(croppedFile.path));
   }
 
-  Future<Either<Failure, XFile>> _pickImage({
+  Future<Either<Failure, XFile>> pickImage({
     required ImageSource imageSource,
   }) async {
     try {
@@ -56,7 +77,7 @@ class GetImagesHelper {
     }
   }
 
-  Future<Either<Failure, CroppedFile>> _cropImage(
+  Future<Either<Failure, CroppedFile>> cropImage(
     String path, {
     bool isCover = false,
   }) async {

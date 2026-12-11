@@ -29,10 +29,10 @@ class SecureStorageHelper {
 
   Future<Either<Failure, Unit>> saveData({
     required String key,
-    required dynamic value,
+    required String value,
   }) async {
     try {
-      await flutterSecureStorage.write(key: key, value: value.toString());
+      await flutterSecureStorage.write(key: key, value: value);
       return const Right(unit);
     } catch (e, st) {
       return Left(FailureMapper.fromObject(e, st));

@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/resource_failures/resource_failures.dart';
+import 'package:sqflite/sqflite.dart';
 
 import 'sqflite_crud_service.dart';
 
@@ -39,7 +40,8 @@ class SQFLiteGet extends SQFLiteCrudService {
     required Object? primaryKeyValue,
     List<String>? columns,
   }) async {
-    final result = await withDatabase((database) {
+    final Either<Failure, List<Map<String, Object?>>>
+    result = await withDatabase((Database database) {
       return database.query(
         validateIdentifier(tableName, label: 'tableName'),
         columns: validateColumns(columns),
@@ -50,17 +52,26 @@ class SQFLiteGet extends SQFLiteCrudService {
       );
     });
 
-    return result.fold(
-      (failure) => Left(failure),
-      (rows) => rows.isEmpty
-          ? Left(
-              NotFoundFailure(
-                message: 'No record found for key "$primaryKeyValue"',
-                rawError: StateError('SQLite record was not found'),
-                stackTrace: StackTrace.current,
-              ),
-            )
-          : Right(rows.first),
+    if (result.isLeft()) {
+      final Failure failure = result.swap().getOrElse(
+        () => throw StateError('Expected a database query failure'),
+      );
+      return Left(failure);
+    }
+
+    final List<Map<String, Object?>> rows = result.getOrElse(
+      () => throw StateError('Expected database query rows'),
     );
+    if (rows.isEmpty) {
+      return Left(
+        NotFoundFailure(
+          message: 'No record found for key "$primaryKeyValue"',
+          rawError: StateError('SQLite record was not found'),
+          stackTrace: StackTrace.current,
+        ),
+      );
+    }
+
+    return Right(rows.first);
   }
 }
