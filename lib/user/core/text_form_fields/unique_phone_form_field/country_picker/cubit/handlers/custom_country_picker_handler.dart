@@ -3,17 +3,17 @@ import '../custom_country_picker_cubit.dart';
 import '../helpers.dart';
 
 class CustomCountryPickerHandler {
-  final CustomCountryPickerCubit _cubit;
+  final CustomCountryPickerCubit cubit;
 
-  CustomCountryPickerHandler(this._cubit);
+  CustomCountryPickerHandler(this.cubit);
 
   void selectCountry(Country country) {
-    if (_cubit.isClosed) return;
-    _cubit.applySelectedCountry(country);
+    if (cubit.isClosed) return;
+    cubit.applySelectedCountry(country);
   }
 
   void searchCountry(String query, {String languageCode = 'en'}) {
-    if (_cubit.isClosed) return;
+    if (cubit.isClosed) return;
 
     List<Country> filtered;
     if (query.isEmpty) {
@@ -28,11 +28,11 @@ class CustomCountryPickerHandler {
           .compareTo(b.localizedName(languageCode)),
     );
 
-    _cubit.applySearch(query, filtered);
+    cubit.applySearch(query, filtered);
   }
 
   void resetSearch() {
-    if (_cubit.isClosed) return;
-    _cubit.applySearch('', countriesWithPhoneMetadata);
+    if (cubit.isClosed) return;
+    cubit.applySearch('', countriesWithPhoneMetadata);
   }
 }

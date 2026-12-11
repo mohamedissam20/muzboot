@@ -28,7 +28,7 @@ class NotesOrDescriptionTextField extends StatelessWidget {
       ),
       cursorHeight: SharedFieldComponents.cursorHeight,
       keyboardType: TextInputType.text,
-      onTapOutside: (_) {
+      onTapOutside: (event) {
         FocusScope.of(navigationContext).unfocus();
       },
       onEditingComplete: () {

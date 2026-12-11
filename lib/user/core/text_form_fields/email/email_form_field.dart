@@ -27,67 +27,82 @@ class EmailFormField extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext _) {
+  Widget build(BuildContext context) {
     return BlocProvider.value(
       value: cubit,
-      child: BlocSelector<EmailFormFieldCubit, EmailFormFieldStates, bool>(
-        selector: (EmailFormFieldStates state) => state.isValidField,
-        builder: (BuildContext emailFormBuilderContext, bool isValidField) {
-          return ShakeWidget(
-            shake: cubit.shake,
-            child: Form(
-              key: cubit.formKey,
-              child: TextFormField(
-                controller: cubit.controller,
-                focusNode: cubit.focusNode,
-                textAlignVertical: SharedFieldComponents.textAlignVertical,
-                style: SharedFieldComponents.fieldStyle(
-                  context: emailFormBuilderContext,
-                  isValidField: isValidField,
-                ),
-                cursorColor: SharedFieldComponents.cursorColor(
-                  context: emailFormBuilderContext,
-                ),
-                cursorHeight: SharedFieldComponents.cursorHeight,
-                keyboardType: TextInputType.emailAddress,
-                autocorrect: false,
-                enableSuggestions: false,
-                textInputAction: TextInputAction.next,
-                validator: (String? value) {
-                  if (value == null || value.isEmpty || value.trim().isEmpty) {
-                    return "Email can't be empty";
-                  }
-                  if (!EmailValidator.validate(value.trim())) {
-                    return "Wrong email format";
-                  }
-                  if (specialCondition != null && specialCondition!.condition) {
-                    return specialCondition!.message;
-                  }
-                  return null;
-                },
-                onChanged: (String _) => cubit.onFieldChange(),
-                enabled: isEnabled,
-                inputFormatters: [EmailTextInputFormatter()],
-                decoration: SharedFieldComponents.decoration(
-                  context: emailFormBuilderContext,
-                  isValidField: isValidField,
-                  isEnabled: isEnabled,
-                  labelText: labelText,
-                  hintText: hintText,
-                  prefixIcon: Icon(
-                    Icons.email_outlined,
-                    size: 18.r,
-                    color: SharedFieldComponents.iconColor(
-                      context: emailFormBuilderContext,
-                      isValidField: isValidField,
+      child:
+          BlocSelector<
+            EmailFormFieldCubit,
+            EmailFormFieldStates,
+            EmailFormFieldStates
+          >(
+            selector: (EmailFormFieldStates state) => state,
+            builder:
+                (
+                  BuildContext emailFormBuilderContext,
+                  EmailFormFieldStates state,
+                ) {
+                  final bool isValidField = state.isValidField;
+                  return ShakeWidget(
+                    shakeRevision: state.shakeRevision,
+                    child: Form(
+                      key: cubit.formKey,
+                      child: TextFormField(
+                        controller: cubit.controller,
+                        focusNode: cubit.focusNode,
+                        textAlignVertical:
+                            SharedFieldComponents.textAlignVertical,
+                        style: SharedFieldComponents.fieldStyle(
+                          context: emailFormBuilderContext,
+                          isValidField: isValidField,
+                        ),
+                        cursorColor: SharedFieldComponents.cursorColor(
+                          context: emailFormBuilderContext,
+                        ),
+                        cursorHeight: SharedFieldComponents.cursorHeight,
+                        keyboardType: TextInputType.emailAddress,
+                        autocorrect: false,
+                        enableSuggestions: false,
+                        textInputAction: TextInputAction.next,
+                        validator: (String? value) {
+                          if (value == null ||
+                              value.isEmpty ||
+                              value.trim().isEmpty) {
+                            return "Email can't be empty";
+                          }
+                          if (!EmailValidator.validate(value.trim())) {
+                            return "Wrong email format";
+                          }
+                          if (specialCondition != null &&
+                              specialCondition!.condition) {
+                            return specialCondition!.message;
+                          }
+                          return null;
+                        },
+                        onChanged: (String changedValue) =>
+                            cubit.onFieldChange(),
+                        enabled: isEnabled,
+                        inputFormatters: [EmailTextInputFormatter()],
+                        decoration: SharedFieldComponents.decoration(
+                          context: emailFormBuilderContext,
+                          isValidField: isValidField,
+                          isEnabled: isEnabled,
+                          labelText: labelText,
+                          hintText: hintText,
+                          prefixIcon: Icon(
+                            Icons.email_outlined,
+                            size: 18.r,
+                            color: SharedFieldComponents.iconColor(
+                              context: emailFormBuilderContext,
+                              isValidField: isValidField,
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-              ),
-            ),
-          );
-        },
-      ),
+                  );
+                },
+          ),
     );
   }
 }

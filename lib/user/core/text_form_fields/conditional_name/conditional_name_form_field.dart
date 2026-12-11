@@ -24,75 +24,81 @@ class ConditionalNameFormField extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext _) {
+  Widget build(BuildContext context) {
     return BlocProvider.value(
       value: cubit,
       child:
           BlocSelector<
             ConditionalNameFormFieldCubit,
             ConditionalNameFormFieldStates,
-            bool
+            ConditionalNameFormFieldStates
           >(
-            selector: (ConditionalNameFormFieldStates state) =>
-                state.isValidField,
-            builder: (BuildContext nameFormBuilderContext, bool isValidField) {
-              return ShakeWidget(
-                shake: cubit.shake,
-                child: Form(
-                  key: cubit.formKey,
-                  child: TextFormField(
-                    controller: cubit.controller,
-                    focusNode: cubit.focusNode,
-                    textAlignVertical: SharedFieldComponents.textAlignVertical,
-                    style: SharedFieldComponents.fieldStyle(
-                      context: nameFormBuilderContext,
-                      isValidField: isValidField,
-                    ),
-                    cursorColor: SharedFieldComponents.cursorColor(
-                      context: nameFormBuilderContext,
-                    ),
-                    cursorHeight: SharedFieldComponents.cursorHeight,
-                    keyboardType: TextInputType.name,
-                    textInputAction: TextInputAction.next,
-                    validator: (String? value) {
-                      if (value == null ||
-                          value.isEmpty ||
-                          value.trim().isEmpty) {
-                        return "${fieldLabel ?? 'name'} can't be empty";
-                      }
-                      if (cubit.isExistsName == true) {
-                        return "${fieldLabel ?? 'name'} already exists";
-                      }
-                      if (specialCondition != null &&
-                          specialCondition!.condition) {
-                        return specialCondition!.message;
-                      }
-                      return null;
-                    },
-                    onChanged: (String _) => cubit.onFieldChange(),
-                    enabled: isEnabled,
-                    inputFormatters: [
-                      // RestrictedNames(),
-                    ],
-                    decoration: SharedFieldComponents.decoration(
-                      context: nameFormBuilderContext,
-                      isValidField: isValidField,
-                      isEnabled: isEnabled,
-                      labelText: fieldLabel,
-                      hintText: hintText,
-                      prefixIcon: Icon(
-                        Icons.type_specimen,
-                        size: 18.r,
-                        color: SharedFieldComponents.iconColor(
+            selector: (ConditionalNameFormFieldStates state) => state,
+            builder:
+                (
+                  BuildContext nameFormBuilderContext,
+                  ConditionalNameFormFieldStates state,
+                ) {
+                  final bool isValidField = state.isValidField;
+                  return ShakeWidget(
+                    shakeRevision: state.shakeRevision,
+                    child: Form(
+                      key: cubit.formKey,
+                      child: TextFormField(
+                        controller: cubit.controller,
+                        focusNode: cubit.focusNode,
+                        textAlignVertical:
+                            SharedFieldComponents.textAlignVertical,
+                        style: SharedFieldComponents.fieldStyle(
                           context: nameFormBuilderContext,
                           isValidField: isValidField,
                         ),
+                        cursorColor: SharedFieldComponents.cursorColor(
+                          context: nameFormBuilderContext,
+                        ),
+                        cursorHeight: SharedFieldComponents.cursorHeight,
+                        keyboardType: TextInputType.name,
+                        textInputAction: TextInputAction.next,
+                        validator: (String? value) {
+                          if (value == null ||
+                              value.isEmpty ||
+                              value.trim().isEmpty) {
+                            return "${fieldLabel ?? 'name'} can't be empty";
+                          }
+                          if (cubit.isExistsName == true) {
+                            return "${fieldLabel ?? 'name'} already exists";
+                          }
+                          if (specialCondition != null &&
+                              specialCondition!.condition) {
+                            return specialCondition!.message;
+                          }
+                          return null;
+                        },
+                        onChanged: (String changedValue) =>
+                            cubit.onFieldChange(),
+                        enabled: isEnabled,
+                        inputFormatters: [
+                          // RestrictedNames(),
+                        ],
+                        decoration: SharedFieldComponents.decoration(
+                          context: nameFormBuilderContext,
+                          isValidField: isValidField,
+                          isEnabled: isEnabled,
+                          labelText: fieldLabel,
+                          hintText: hintText,
+                          prefixIcon: Icon(
+                            Icons.type_specimen,
+                            size: 18.r,
+                            color: SharedFieldComponents.iconColor(
+                              context: nameFormBuilderContext,
+                              isValidField: isValidField,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
-              );
-            },
+                  );
+                },
           ),
     );
   }

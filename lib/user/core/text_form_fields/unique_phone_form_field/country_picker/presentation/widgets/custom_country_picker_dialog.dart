@@ -135,13 +135,14 @@ class CustomCountryPickerDialog extends StatelessWidget {
                             shrinkWrap: true,
                             padding: EdgeInsets.zero,
                             itemCount: state.filteredCountries.length,
-                            separatorBuilder: (_, _) => Divider(
-                              height: 1,
-                              indent: 52.w,
-                              color: colors.outlineVariant.withValues(
-                                alpha: 0.65,
-                              ),
-                            ),
+                            separatorBuilder:
+                                (BuildContext context, int index) => Divider(
+                                  height: 1,
+                                  indent: 52.w,
+                                  color: colors.outlineVariant.withValues(
+                                    alpha: 0.65,
+                                  ),
+                                ),
                             itemBuilder: (context, index) {
                               final country = state.filteredCountries[index];
                               final selected =

@@ -22,13 +22,19 @@ class UniquePhoneFormFieldHandler {
     cubit.isExistsPhone = false;
     updateCanonicalPhone(country.code);
 
-    final List<int> lengthRange = cubit.numberLengthRangeForCountry(country.code);
+    final List<int> lengthRange = cubit.numberLengthRangeForCountry(
+      country.code,
+    );
 
     cubit.emit(
       cubit.state.copyWith(
-        isValidField: cubit.isFirstTime ? cubit.state.isValidField : cubit.isValidPhoneNumber(countryCode: country.code),
+        isValidField: cubit.isFirstTime
+            ? cubit.state.isValidField
+            : cubit.isValidPhoneNumber(countryCode: country.code),
         writtenPhoneLength: '${cubit.controller.text.length}',
-        finalNumberLength: lengthRange.length == 1 ? '${lengthRange.first}' : '${lengthRange.first} - ${lengthRange.last}',
+        finalNumberLength: lengthRange.length == 1
+            ? '${lengthRange.first}'
+            : '${lengthRange.first} - ${lengthRange.last}',
         countryKey: '+${country.phoneCallingCode}',
         countryCode: country.code,
       ),
@@ -49,7 +55,8 @@ class UniquePhoneFormFieldHandler {
 
     cubit.emit(
       cubit.state.copyWith(
-        isValidField: isCurrentFormValid ??
+        isValidField:
+            isCurrentFormValid ??
             (cubit.isFirstTime
                 ? cubit.state.isValidField
                 : cubit.isValidPhoneNumber(
@@ -77,7 +84,9 @@ class UniquePhoneFormFieldHandler {
   }
 
   void updateCanonicalPhone(String countryCode) {
-    final PhoneNumber? parsedNumber = cubit.parsedPhoneNumber(countryCode: countryCode);
+    final PhoneNumber? parsedNumber = cubit.parsedPhoneNumber(
+      countryCode: countryCode,
+    );
     cubit.isValidPhoneLength = parsedNumber != null;
     cubit.theCompletePhoneNumber = parsedNumber?.international ?? '';
   }
@@ -85,16 +94,20 @@ class UniquePhoneFormFieldHandler {
   void onSubmitInvalidForm() {
     if (cubit.isClosed) return;
     cubit.isFirstTime = false;
-    cubit.shake = true;
-    cubit.emit(cubit.state.copyWith(isValidField: false));
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (cubit.isClosed) return;
-      cubit.shake = false;
-    });
+    cubit.emit(
+      cubit.state.copyWith(
+        isValidField: false,
+        shakeRevision: cubit.state.shakeRevision + 1,
+      ),
+    );
   }
 
-  Future<Either<Failure, bool>> isPhoneAvailable({required VoidCallback startLoading}) async {
-    if (cubit.isClosed || (cubit.cancelCheckingToken != null && !cubit.cancelCheckingToken!.isCancelled)) {
+  Future<Either<Failure, bool>> isPhoneAvailable({
+    required VoidCallback startLoading,
+  }) async {
+    if (cubit.isClosed ||
+        (cubit.cancelCheckingToken != null &&
+            !cubit.cancelCheckingToken!.isCancelled)) {
       return const Right(false);
     }
 
@@ -112,17 +125,25 @@ class UniquePhoneFormFieldHandler {
     final int requestId = ++activeRequestId;
     cubit.cancelCheckingToken?.cancel('Replacing previous phone check');
     cubit.cancelCheckingToken = CancelToken();
-    startLoading();
 
     try {
-      final Either<Failure, bool> result = await cubit.checkPhoneAvailability(fullPhoneNumberWithPlusAndCountryKey: cubit.theCompletePhoneNumber, cancelToken: cubit.cancelCheckingToken!);
+      startLoading();
+      final Either<Failure, bool> result = await cubit.checkPhoneAvailability(
+        fullPhoneNumberWithPlusAndCountryKey: cubit.theCompletePhoneNumber,
+        cancelToken: cubit.cancelCheckingToken!,
+      );
 
-      if (cubit.isClosed || requestId != activeRequestId || cubit.cancelCheckingToken == null || cubit.cancelCheckingToken!.isCancelled) {
+      if (cubit.isClosed ||
+          requestId != activeRequestId ||
+          cubit.cancelCheckingToken == null ||
+          cubit.cancelCheckingToken!.isCancelled) {
         return const Right(false);
       }
 
       if (result.isLeft()) {
-        final Failure failure = result.swap().getOrElse(() => throw Exception());
+        final Failure failure = result.swap().getOrElse(
+          () => throw Exception(),
+        );
         return Left(failure);
       }
 

@@ -31,7 +31,6 @@ class UniquePhoneFormFieldCubit extends Cubit<UniquePhoneFormFieldStates> {
   GlobalKey<FormState> formKey = GlobalKey<FormState>();
   TextEditingController controller = TextEditingController();
   FocusNode focusNode = FocusNode();
-  bool shake = false;
 
   bool isFirstTime = true;
 
@@ -107,11 +106,13 @@ class UniquePhoneFormFieldCubit extends Cubit<UniquePhoneFormFieldStates> {
   void onChangePhoneButDoNotAffectsState() =>
       uniquePhoneFormFieldHandler.onChangePhoneButDoNotAffectsState();
 
-  void onSubmitInvalidForm() => uniquePhoneFormFieldHandler.onSubmitInvalidForm();
+  void onSubmitInvalidForm() =>
+      uniquePhoneFormFieldHandler.onSubmitInvalidForm();
 
   Future<Either<Failure, bool>> isPhoneAvailable({
     required VoidCallback startLoading,
-  }) => uniquePhoneFormFieldHandler.isPhoneAvailable(startLoading: startLoading);
+  }) =>
+      uniquePhoneFormFieldHandler.isPhoneAvailable(startLoading: startLoading);
 
   /// Legacy name retained for the admin app; true means the number is unused.
   Future<Either<Failure, bool>> isPhoneExists({

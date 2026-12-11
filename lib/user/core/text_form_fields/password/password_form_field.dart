@@ -34,110 +34,126 @@ class PasswordFormField extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext _) {
+  Widget build(BuildContext context) {
     return BlocProvider.value(
       value: cubit,
-      child: BlocSelector<PasswordFormFieldCubit, PasswordFormFieldStates, bool>(
-        selector: (PasswordFormFieldStates state) => state.isValidField,
-        builder: (BuildContext passwordContext, bool isValidField) {
-          return ShakeWidget(
-            shake: cubit.shake,
-            child: Form(
-              key: cubit.formKey,
-              child:
-                  BlocSelector<
-                    PasswordFormFieldCubit,
-                    PasswordFormFieldStates,
-                    bool
-                  >(
-                    selector: (PasswordFormFieldStates state) =>
-                        state.isVisiblePassword,
-                    builder:
-                        (
-                          BuildContext visibilityIconBuilderContext,
-                          bool isVisiblePassword,
-                        ) => TextFormField(
-                          controller: cubit.controller,
-                          focusNode: cubit.focusNode,
-                          textAlignVertical:
-                              SharedFieldComponents.textAlignVertical,
-                          style: SharedFieldComponents.fieldStyle(
-                            context: visibilityIconBuilderContext,
-                            isValidField: isValidField,
-                          ),
-                          cursorColor: SharedFieldComponents.cursorColor(
-                            context: visibilityIconBuilderContext,
-                          ),
-                          cursorHeight: SharedFieldComponents.cursorHeight,
-                          keyboardType: TextInputType.visiblePassword,
-                          textCapitalization: TextCapitalization.none,
-                          autocorrect: false,
-                          enableSuggestions: false,
-                          obscureText: !isVisiblePassword,
-                          textInputAction: TextInputAction.next,
-                          validator: (String? value) {
-                            final String fieldValidationLabel =
-                                isConfirmPassword
-                                    ? confirmPasswordValidationLabel
-                                    : passwordValidationLabel;
-                            if (value == null ||
-                                value.isEmpty ||
-                                value.trim().isEmpty) {
-                              return "$fieldValidationLabel can't be empty";
-                            }
-                            if (value.length < 6) {
-                              return "$fieldValidationLabel length can't be < 6";
-                            }
-                            if (isConfirmPassword &&
-                                matchWithController != null &&
-                                value != matchWithController!.text) {
-                              return mismatchErrorText;
-                            }
-                            return null;
-                          },
-                          onChanged: (String _) => cubit.onFieldChange(),
-                          enabled: isEnabled,
-                          inputFormatters: const [],
-                          decoration: SharedFieldComponents.decoration(
-                            context: visibilityIconBuilderContext,
-                            isValidField: isValidField,
-                            isEnabled: isEnabled,
-                            labelText: hasLabel
-                                ? isConfirmPassword
-                                      ? confirmPasswordLabel
-                                      : passwordLabel
-                                : null,
-                            prefixIcon: Icon(
-                              Icons.lock_outline,
-                              size: 18.r,
-                              color: SharedFieldComponents.iconColor(
-                                context: visibilityIconBuilderContext,
-                                isValidField: isValidField,
-                              ),
-                            ),
-                            suffixIcon: IconButton(
-                              tooltip: isVisiblePassword
-                                  ? 'Hide password'
-                                  : 'Show password',
-                              onPressed: cubit.passwordVisibilityToggle,
-                              icon: Icon(
-                                isVisiblePassword
-                                    ? Icons.visibility_off_outlined
-                                    : Icons.visibility_outlined,
-                                size: 18.r,
-                                color: SharedFieldComponents.iconColor(
-                                  context: visibilityIconBuilderContext,
-                                  isValidField: isValidField,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                  ),
+      child:
+          BlocSelector<
+            PasswordFormFieldCubit,
+            PasswordFormFieldStates,
+            ({bool isValidField, int shakeRevision})
+          >(
+            selector: (PasswordFormFieldStates state) => (
+              isValidField: state.isValidField,
+              shakeRevision: state.shakeRevision,
             ),
-          );
-        },
-      ),
+            builder:
+                (
+                  BuildContext passwordContext,
+                  ({bool isValidField, int shakeRevision}) state,
+                ) {
+                  final bool isValidField = state.isValidField;
+                  return ShakeWidget(
+                    shakeRevision: state.shakeRevision,
+                    child: Form(
+                      key: cubit.formKey,
+                      child:
+                          BlocSelector<
+                            PasswordFormFieldCubit,
+                            PasswordFormFieldStates,
+                            bool
+                          >(
+                            selector: (PasswordFormFieldStates state) =>
+                                state.isVisiblePassword,
+                            builder:
+                                (
+                                  BuildContext visibilityIconBuilderContext,
+                                  bool isVisiblePassword,
+                                ) => TextFormField(
+                                  controller: cubit.controller,
+                                  focusNode: cubit.focusNode,
+                                  textAlignVertical:
+                                      SharedFieldComponents.textAlignVertical,
+                                  style: SharedFieldComponents.fieldStyle(
+                                    context: visibilityIconBuilderContext,
+                                    isValidField: isValidField,
+                                  ),
+                                  cursorColor:
+                                      SharedFieldComponents.cursorColor(
+                                        context: visibilityIconBuilderContext,
+                                      ),
+                                  cursorHeight:
+                                      SharedFieldComponents.cursorHeight,
+                                  keyboardType: TextInputType.visiblePassword,
+                                  textCapitalization: TextCapitalization.none,
+                                  autocorrect: false,
+                                  enableSuggestions: false,
+                                  obscureText: !isVisiblePassword,
+                                  textInputAction: TextInputAction.next,
+                                  validator: (String? value) {
+                                    final String fieldValidationLabel =
+                                        isConfirmPassword
+                                        ? confirmPasswordValidationLabel
+                                        : passwordValidationLabel;
+                                    if (value == null ||
+                                        value.isEmpty ||
+                                        value.trim().isEmpty) {
+                                      return "$fieldValidationLabel can't be empty";
+                                    }
+                                    if (value.length < 6) {
+                                      return "$fieldValidationLabel length can't be < 6";
+                                    }
+                                    if (isConfirmPassword &&
+                                        matchWithController != null &&
+                                        value != matchWithController!.text) {
+                                      return mismatchErrorText;
+                                    }
+                                    return null;
+                                  },
+                                  onChanged: (String changedValue) =>
+                                      cubit.onFieldChange(),
+                                  enabled: isEnabled,
+                                  inputFormatters: const [],
+                                  decoration: SharedFieldComponents.decoration(
+                                    context: visibilityIconBuilderContext,
+                                    isValidField: isValidField,
+                                    isEnabled: isEnabled,
+                                    labelText: hasLabel
+                                        ? isConfirmPassword
+                                              ? confirmPasswordLabel
+                                              : passwordLabel
+                                        : null,
+                                    prefixIcon: Icon(
+                                      Icons.lock_outline,
+                                      size: 18.r,
+                                      color: SharedFieldComponents.iconColor(
+                                        context: visibilityIconBuilderContext,
+                                        isValidField: isValidField,
+                                      ),
+                                    ),
+                                    suffixIcon: IconButton(
+                                      tooltip: isVisiblePassword
+                                          ? 'Hide password'
+                                          : 'Show password',
+                                      onPressed: cubit.passwordVisibilityToggle,
+                                      icon: Icon(
+                                        isVisiblePassword
+                                            ? Icons.visibility_off_outlined
+                                            : Icons.visibility_outlined,
+                                        size: 18.r,
+                                        color: SharedFieldComponents.iconColor(
+                                          context: visibilityIconBuilderContext,
+                                          isValidField: isValidField,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                          ),
+                    ),
+                  );
+                },
+          ),
     );
   }
 }

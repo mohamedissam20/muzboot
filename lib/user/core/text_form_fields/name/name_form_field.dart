@@ -21,71 +21,84 @@ class NameFormField extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext _) {
+  Widget build(BuildContext context) {
     return BlocProvider.value(
       value: cubit,
-      child: BlocSelector<NameFormFieldCubit, NameFormFieldStates, bool>(
-        selector: (NameFormFieldStates state) => state.isValidField,
-        builder: (BuildContext nameFormBuilderContext, bool isValidField) {
-          final normalizedLabel = fieldLabel.toLowerCase().replaceAll(
-            RegExp(r'[^a-z]'),
-            '',
-          );
-          return ShakeWidget(
-            shake: cubit.shake,
-            child: Form(
-              key: cubit.formKey,
-              child: TextFormField(
-                controller: cubit.controller,
-                focusNode: cubit.focusNode,
-                textAlignVertical: SharedFieldComponents.textAlignVertical,
-                style: SharedFieldComponents.fieldStyle(
-                  context: nameFormBuilderContext,
-                  isValidField: isValidField,
-                ),
-                cursorColor: SharedFieldComponents.cursorColor(
-                  context: nameFormBuilderContext,
-                ),
-                cursorHeight: SharedFieldComponents.cursorHeight,
-                keyboardType: TextInputType.name,
-                textCapitalization: TextCapitalization.words,
-                textInputAction: TextInputAction.next,
-                validator: (String? value) {
-                  if (value == null || value.isEmpty || value.trim().isEmpty) {
-                    return "$fieldLabel can't be empty";
-                  }
-                  return null;
-                },
-                onChanged: (String value) {
-                  cubit.onFieldChange();
-                },
-                enabled: isEnabled,
-                inputFormatters: [RestrictedNames()],
-                decoration: SharedFieldComponents.decoration(
-                  context: nameFormBuilderContext,
-                  isValidField: isValidField,
-                  isEnabled: isEnabled,
-                  labelText: fieldLabel,
-                  prefixIcon: Icon(
-                    normalizedLabel == 'firstname'
-                        ? Icons.person
-                        : normalizedLabel == 'fullname'
-                        ? Icons.person_outline_rounded
-                        : normalizedLabel == 'lastname'
-                        ? Icons.family_restroom
-                        : Icons.type_specimen,
-                    size: 18.r,
-                    color: SharedFieldComponents.iconColor(
-                      context: nameFormBuilderContext,
-                      isValidField: isValidField,
+      child:
+          BlocSelector<
+            NameFormFieldCubit,
+            NameFormFieldStates,
+            NameFormFieldStates
+          >(
+            selector: (NameFormFieldStates state) => state,
+            builder:
+                (
+                  BuildContext nameFormBuilderContext,
+                  NameFormFieldStates state,
+                ) {
+                  final bool isValidField = state.isValidField;
+                  final normalizedLabel = fieldLabel.toLowerCase().replaceAll(
+                    RegExp(r'[^a-z]'),
+                    '',
+                  );
+                  return ShakeWidget(
+                    shakeRevision: state.shakeRevision,
+                    child: Form(
+                      key: cubit.formKey,
+                      child: TextFormField(
+                        controller: cubit.controller,
+                        focusNode: cubit.focusNode,
+                        textAlignVertical:
+                            SharedFieldComponents.textAlignVertical,
+                        style: SharedFieldComponents.fieldStyle(
+                          context: nameFormBuilderContext,
+                          isValidField: isValidField,
+                        ),
+                        cursorColor: SharedFieldComponents.cursorColor(
+                          context: nameFormBuilderContext,
+                        ),
+                        cursorHeight: SharedFieldComponents.cursorHeight,
+                        keyboardType: TextInputType.name,
+                        textCapitalization: TextCapitalization.words,
+                        textInputAction: TextInputAction.next,
+                        validator: (String? value) {
+                          if (value == null ||
+                              value.isEmpty ||
+                              value.trim().isEmpty) {
+                            return "$fieldLabel can't be empty";
+                          }
+                          return null;
+                        },
+                        onChanged: (String value) {
+                          cubit.onFieldChange();
+                        },
+                        enabled: isEnabled,
+                        inputFormatters: [RestrictedNames()],
+                        decoration: SharedFieldComponents.decoration(
+                          context: nameFormBuilderContext,
+                          isValidField: isValidField,
+                          isEnabled: isEnabled,
+                          labelText: fieldLabel,
+                          prefixIcon: Icon(
+                            normalizedLabel == 'firstname'
+                                ? Icons.person
+                                : normalizedLabel == 'fullname'
+                                ? Icons.person_outline_rounded
+                                : normalizedLabel == 'lastname'
+                                ? Icons.family_restroom
+                                : Icons.type_specimen,
+                            size: 18.r,
+                            color: SharedFieldComponents.iconColor(
+                              context: nameFormBuilderContext,
+                              isValidField: isValidField,
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-              ),
-            ),
-          );
-        },
-      ),
+                  );
+                },
+          ),
     );
   }
 }

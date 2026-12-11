@@ -14,7 +14,6 @@ class PasswordFormFieldCubit extends Cubit<PasswordFormFieldStates> {
   GlobalKey<FormState> formKey = GlobalKey<FormState>();
   TextEditingController controller = TextEditingController();
   FocusNode focusNode = FocusNode();
-  bool shake = false;
 
   bool isFirstTime = true;
 

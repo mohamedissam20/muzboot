@@ -14,7 +14,6 @@ class LocationFormFieldCubit extends Cubit<LocationFormFieldStates> {
   GlobalKey<FormState> formKey = GlobalKey<FormState>();
   TextEditingController controller = TextEditingController();
   FocusNode focusNode = FocusNode();
-  bool shake = false;
 
   bool isFirstTime = true;
 
@@ -35,5 +34,6 @@ class LocationFormFieldCubit extends Cubit<LocationFormFieldStates> {
 
   void onSubmitInvalidForm() => locationFormFieldHandler.onSubmitInvalidForm();
 
-  void correctFormFieldColor() => locationFormFieldHandler.correctFormFieldColor();
+  void correctFormFieldColor() =>
+      locationFormFieldHandler.correctFormFieldColor();
 }

@@ -1,39 +1,37 @@
-import 'package:material_ui/material_ui.dart';
-
 import '../location_form_field_cubit.dart';
 
 class LocationFormFieldHandler {
-  final LocationFormFieldCubit _cubit;
+  final LocationFormFieldCubit cubit;
 
-  LocationFormFieldHandler(this._cubit);
+  LocationFormFieldHandler(this.cubit);
 
   void onFieldChange() {
-    if (_cubit.isClosed) return;
-    if (!_cubit.isFirstTime) {
-      if (_cubit.formKey.currentState != null) {
-        if (_cubit.formKey.currentState!.validate()) {
-          _cubit.emit(_cubit.state.copyWith(isValidField: true));
+    if (cubit.isClosed) return;
+    if (!cubit.isFirstTime) {
+      if (cubit.formKey.currentState != null) {
+        if (cubit.formKey.currentState!.validate()) {
+          cubit.emit(cubit.state.copyWith(isValidField: true));
         } else {
-          _cubit.emit(_cubit.state.copyWith(isValidField: false));
+          cubit.emit(cubit.state.copyWith(isValidField: false));
         }
       }
     }
   }
 
   void onSubmitInvalidForm() {
-    if (_cubit.isClosed) return;
-    if (_cubit.isFirstTime) _cubit.isFirstTime = false;
+    if (cubit.isClosed) return;
+    if (cubit.isFirstTime) cubit.isFirstTime = false;
 
-    _cubit.shake = true;
-    _cubit.emit(_cubit.state.copyWith(isValidField: false));
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_cubit.isClosed) return;
-      _cubit.shake = false;
-    });
+    cubit.emit(
+      cubit.state.copyWith(
+        isValidField: false,
+        shakeRevision: cubit.state.shakeRevision + 1,
+      ),
+    );
   }
 
   void correctFormFieldColor() {
-    if (_cubit.isClosed) return;
-    _cubit.emit(_cubit.state.copyWith(isValidField: true));
+    if (cubit.isClosed) return;
+    cubit.emit(cubit.state.copyWith(isValidField: true));
   }
 }

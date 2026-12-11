@@ -14,7 +14,6 @@ class NameFormFieldCubit extends Cubit<NameFormFieldStates> {
   GlobalKey<FormState> formKey = GlobalKey<FormState>();
   TextEditingController controller = TextEditingController();
   FocusNode focusNode = FocusNode();
-  bool shake = false;
 
   bool isFirstTime = true;
 

@@ -29,7 +29,7 @@ class UniquePhoneFormField extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext _) {
+  Widget build(BuildContext context) {
     return BlocProvider.value(
       value: cubit,
       child:
@@ -45,6 +45,7 @@ class UniquePhoneFormField extends StatelessWidget {
                   writtenPhoneLength: state.writtenPhoneLength,
                   finalNumberLength: state.finalNumberLength,
                   countryKey: state.countryKey,
+                  shakeRevision: state.shakeRevision,
                 ),
             builder:
                 (
@@ -52,7 +53,7 @@ class UniquePhoneFormField extends StatelessWidget {
                   UniquePhoneFormFieldSelectorModel phoneBlocSelectorModel,
                 ) {
                   return ShakeWidget(
-                    shake: cubit.shake,
+                    shakeRevision: phoneBlocSelectorModel.shakeRevision,
                     child: Form(
                       key: cubit.formKey,
                       child: TextFormField(
@@ -190,6 +191,7 @@ class UniquePhoneFormFieldSelectorModel extends Equatable {
   final String writtenPhoneLength;
   final String finalNumberLength;
   final String countryKey;
+  final int shakeRevision;
 
   const UniquePhoneFormFieldSelectorModel({
     required this.isValidField,
@@ -197,6 +199,7 @@ class UniquePhoneFormFieldSelectorModel extends Equatable {
     required this.writtenPhoneLength,
     required this.finalNumberLength,
     required this.countryKey,
+    required this.shakeRevision,
   });
 
   @override
@@ -206,5 +209,6 @@ class UniquePhoneFormFieldSelectorModel extends Equatable {
     writtenPhoneLength,
     finalNumberLength,
     countryKey,
+    shakeRevision,
   ];
 }

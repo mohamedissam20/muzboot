@@ -25,81 +25,94 @@ class PriceFormField extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext _) {
+  Widget build(BuildContext context) {
     return BlocProvider.value(
       value: cubit,
-      child: BlocSelector<PriceFormFieldCubit, PriceFormFieldStates, bool>(
-        selector: (PriceFormFieldStates state) => state.isValidField,
-        builder: (BuildContext priceFormBuilderContext, bool isValidField) {
-          return ShakeWidget(
-            shake: cubit.shake,
-            child: Form(
-              key: cubit.formKey,
-              child: TextFormField(
-                controller: cubit.controller,
-                focusNode: cubit.focusNode,
-                textAlignVertical: SharedFieldComponents.textAlignVertical,
-                style: SharedFieldComponents.fieldStyle(
-                  context: priceFormBuilderContext,
-                  isValidField: isValidField,
-                ),
-                cursorColor: SharedFieldComponents.cursorColor(
-                  context: priceFormBuilderContext,
-                ),
-                cursorHeight: SharedFieldComponents.cursorHeight,
-                keyboardType: TextInputType.number,
-                textInputAction: TextInputAction.next,
-                validator: (String? value) {
-                  if (value == null || value.isEmpty || value.trim().isEmpty) {
-                    return "Price name can't be empty";
-                  }
-                  if (!isValidPrice(price: value)) {
-                    return "Wrong price format";
-                  }
-                  return null;
-                },
-                onChanged: (String value) {
-                  cubit.onFieldChange();
-                },
-                enabled: isEnabled,
-                inputFormatters: [EnglishPrices()],
-                decoration: SharedFieldComponents.decoration(
-                  context: priceFormBuilderContext,
-                  isValidField: isValidField,
-                  isEnabled: isEnabled,
-                  labelText: labelText,
-                  hintText: hintText,
-                  prefixIcon: Icon(
-                    Icons.price_change,
-                    size: 18.r,
-                    color: SharedFieldComponents.iconColor(
-                      context: priceFormBuilderContext,
-                      isValidField: isValidField,
-                    ),
-                  ),
-                  suffix: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        "EGP",
-                        style:
-                            TextStyles.font13SemiBold(
+      child:
+          BlocSelector<
+            PriceFormFieldCubit,
+            PriceFormFieldStates,
+            PriceFormFieldStates
+          >(
+            selector: (PriceFormFieldStates state) => state,
+            builder:
+                (
+                  BuildContext priceFormBuilderContext,
+                  PriceFormFieldStates state,
+                ) {
+                  final bool isValidField = state.isValidField;
+                  return ShakeWidget(
+                    shakeRevision: state.shakeRevision,
+                    child: Form(
+                      key: cubit.formKey,
+                      child: TextFormField(
+                        controller: cubit.controller,
+                        focusNode: cubit.focusNode,
+                        textAlignVertical:
+                            SharedFieldComponents.textAlignVertical,
+                        style: SharedFieldComponents.fieldStyle(
+                          context: priceFormBuilderContext,
+                          isValidField: isValidField,
+                        ),
+                        cursorColor: SharedFieldComponents.cursorColor(
+                          context: priceFormBuilderContext,
+                        ),
+                        cursorHeight: SharedFieldComponents.cursorHeight,
+                        keyboardType: TextInputType.number,
+                        textInputAction: TextInputAction.next,
+                        validator: (String? value) {
+                          if (value == null ||
+                              value.isEmpty ||
+                              value.trim().isEmpty) {
+                            return "Price can't be empty";
+                          }
+                          if (!isValidPrice(price: value)) {
+                            return "Wrong price format";
+                          }
+                          return null;
+                        },
+                        onChanged: (String value) {
+                          cubit.onFieldChange();
+                        },
+                        enabled: isEnabled,
+                        inputFormatters: [EnglishPrices()],
+                        decoration: SharedFieldComponents.decoration(
+                          context: priceFormBuilderContext,
+                          isValidField: isValidField,
+                          isEnabled: isEnabled,
+                          labelText: labelText,
+                          hintText: hintText,
+                          prefixIcon: Icon(
+                            Icons.price_change,
+                            size: 18.r,
+                            color: SharedFieldComponents.iconColor(
                               context: priceFormBuilderContext,
-                            ).copyWith(
-                              color: SharedFieldComponents.iconColor(
-                                context: priceFormBuilderContext,
-                                isValidField: isValidField,
-                              ),
+                              isValidField: isValidField,
                             ),
+                          ),
+                          suffix: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                "EGP",
+                                style:
+                                    TextStyles.font13SemiBold(
+                                      context: priceFormBuilderContext,
+                                    ).copyWith(
+                                      color: SharedFieldComponents.iconColor(
+                                        context: priceFormBuilderContext,
+                                        isValidField: isValidField,
+                                      ),
+                                    ),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          );
-        },
-      ),
+                    ),
+                  );
+                },
+          ),
     );
   }
 }

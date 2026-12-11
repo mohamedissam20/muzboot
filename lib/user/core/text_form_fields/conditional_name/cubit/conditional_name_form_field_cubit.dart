@@ -16,7 +16,6 @@ class ConditionalNameFormFieldCubit
   GlobalKey<FormState> formKey = GlobalKey<FormState>();
   TextEditingController controller = TextEditingController();
   FocusNode focusNode = FocusNode();
-  bool shake = false;
 
   bool isFirstTime = true;
 
@@ -37,5 +36,6 @@ class ConditionalNameFormFieldCubit
 
   void onFieldChange() => conditionalNameFormFieldHandler.onFieldChange();
 
-  void onSubmitInvalidForm() => conditionalNameFormFieldHandler.onSubmitInvalidForm();
+  void onSubmitInvalidForm() =>
+      conditionalNameFormFieldHandler.onSubmitInvalidForm();
 }

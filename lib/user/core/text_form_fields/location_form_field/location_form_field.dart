@@ -18,16 +18,24 @@ class LocationFormField extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext _) {
+  Widget build(BuildContext context) {
     return BlocProvider.value(
       value: cubit,
       child:
-          BlocSelector<LocationFormFieldCubit, LocationFormFieldStates, bool>(
-            selector: (LocationFormFieldStates state) => state.isValidField,
+          BlocSelector<
+            LocationFormFieldCubit,
+            LocationFormFieldStates,
+            LocationFormFieldStates
+          >(
+            selector: (LocationFormFieldStates state) => state,
             builder:
-                (BuildContext locationFormBuilderContext, bool isValidField) {
+                (
+                  BuildContext locationFormBuilderContext,
+                  LocationFormFieldStates state,
+                ) {
+                  final bool isValidField = state.isValidField;
                   return ShakeWidget(
-                    shake: cubit.shake,
+                    shakeRevision: state.shakeRevision,
                     child: Form(
                       key: cubit.formKey,
                       child: TextFormField(
@@ -54,7 +62,8 @@ class LocationFormField extends StatelessWidget {
                           }
                           return null;
                         },
-                        onChanged: (String _) => cubit.onFieldChange(),
+                        onChanged: (String changedValue) =>
+                            cubit.onFieldChange(),
                         enabled: isEnabled,
                         inputFormatters: const [],
                         decoration: SharedFieldComponents.decoration(
