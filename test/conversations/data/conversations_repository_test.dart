@@ -27,7 +27,7 @@ void main() {
   });
 
   group('MessageModel', () {
-    test('keeps legacy messages readable when submittedAt is missing', () {
+    test('keeps legacy messages readable when postedAt is missing', () {
       final createdAt = DateTime(2026, 10, 31, 12);
 
       final message = MessageModel.fromJson({
@@ -39,7 +39,7 @@ void main() {
         'isSeen': false,
       });
 
-      expect(message.submittedAt, createdAt);
+      expect(message.postedAt, createdAt);
       expect(message.deliveredAt, isNull);
     });
 
@@ -53,7 +53,7 @@ void main() {
           type: type,
           senderId: 'sender',
           createdAt: timestamp,
-          submittedAt: timestamp.add(const Duration(milliseconds: 12)),
+          postedAt: timestamp.add(const Duration(milliseconds: 12)),
           deliveredAt: timestamp.add(const Duration(milliseconds: 20)),
           isSeen: true,
         );
@@ -68,7 +68,7 @@ void main() {
         expect(decoded.content, original.content);
         expect(decoded.senderId, original.senderId);
         expect(decoded.createdAt, original.createdAt);
-        expect(decoded.submittedAt, original.submittedAt);
+        expect(decoded.postedAt, original.postedAt);
         expect(decoded.deliveredAt, original.deliveredAt);
         expect(decoded.isSeen, isTrue);
       }
@@ -79,13 +79,13 @@ void main() {
         'id': 'malformed',
         'type': 'unsupported',
         'createdAt': true,
-        'submittedAt': 'also-not-a-date',
+        'postedAt': 'also-not-a-date',
         'deliveredAt': <String, Object>{'unexpected': true},
       });
 
       expect(message.type, MessageType.text);
       expect(message.createdAt.millisecondsSinceEpoch, 0);
-      expect(message.submittedAt.millisecondsSinceEpoch, 0);
+      expect(message.postedAt.millisecondsSinceEpoch, 0);
       expect(message.deliveredAt, isNull);
       expect(message.isSeen, isFalse);
     });
@@ -203,9 +203,9 @@ void main() {
       'loads newer pages in chronological order and advances the cursor',
       () async {
         remote.pageData = {
-          'later': {'submittedAt': 300},
-          'cursor': {'submittedAt': 100},
-          'between': {'submittedAt': 200},
+          'later': {'postedAt': 300},
+          'cursor': {'postedAt': 100},
+          'between': {'postedAt': 200},
         };
 
         final result = await repository.getNewerMessagesPage(
@@ -299,7 +299,7 @@ void main() {
         const orderFields = [
           MessageModel.createdAtEndPoint,
           MessageModel.deliveredAtEndPoint,
-          MessageModel.submittedAtEndPoint,
+          MessageModel.postedAtEndPoint,
         ];
 
         for (final orderField in orderFields) {
@@ -308,7 +308,7 @@ void main() {
             (index) => MapEntry('message-${index.toString().padLeft(3, '0')}', {
               MessageModel.createdAtEndPoint: (index * 17) % 23,
               MessageModel.deliveredAtEndPoint: (index * 11) % 19,
-              MessageModel.submittedAtEndPoint: (index * 7) % 13,
+              MessageModel.postedAtEndPoint: (index * 7) % 13,
             }),
           );
           final expected = allRows.toList()
@@ -564,7 +564,7 @@ void main() {
           'type': message.type.name,
           'senderId': message.senderId,
           'createdAt': message.createdAt.millisecondsSinceEpoch,
-          'submittedAt': message.submittedAt.millisecondsSinceEpoch,
+          'postedAt': message.postedAt.millisecondsSinceEpoch,
           'isSeen': false,
         };
 
@@ -1006,7 +1006,7 @@ MessageEntity _message({required String id, required String senderId}) {
     type: MessageType.text,
     senderId: senderId,
     createdAt: createdAt,
-    submittedAt: createdAt.add(const Duration(milliseconds: 1)),
+    postedAt: createdAt.add(const Duration(milliseconds: 1)),
     deliveredAt: null,
     isSeen: false,
   );

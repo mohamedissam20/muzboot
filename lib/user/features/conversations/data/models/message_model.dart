@@ -45,11 +45,11 @@ class MessageModel extends MessageEntity {
   Map<String, dynamic> toMap() {
     return {
       if (deliveredAt != null)
-        deliveredAtEndPoint: deliveredAt!.millisecondsSinceEpoch,
+        deliveredAtEndPoint: deliveredAt!.toUtc().millisecondsSinceEpoch,
       contentEndPoint: content,
       typeEndPoint: type.name,
-      createdAtEndPoint: createdAt.millisecondsSinceEpoch,
-      postedAtEndPoint: postedAt.millisecondsSinceEpoch,
+      createdAtEndPoint: createdAt.toUtc().millisecondsSinceEpoch,
+      postedAtEndPoint: postedAt.toUtc().millisecondsSinceEpoch,
       senderIdEndPoint: senderId,
       isSeenEndPoint: isSeen,
     };
@@ -98,15 +98,18 @@ class MessageModel extends MessageEntity {
 
   static DateTime _parseDateTime(dynamic value) {
     if (value is DateTime) {
-      return value;
+      return value.toUtc();
     }
     if (value is String) {
-      return DateTime.tryParse(value) ?? DateTime.fromMillisecondsSinceEpoch(0);
+      final DateTime? parsed = DateTime.tryParse(value);
+      return parsed == null
+          ? DateTime.fromMillisecondsSinceEpoch(0, isUtc: true)
+          : normalizeUtc(parsed);
     }
     if (value is num) {
-      return DateTime.fromMillisecondsSinceEpoch(value.toInt());
+      return DateTime.fromMillisecondsSinceEpoch(value.toInt(), isUtc: true);
     }
-    return DateTime.fromMillisecondsSinceEpoch(0);
+    return DateTime.fromMillisecondsSinceEpoch(0, isUtc: true);
   }
 
   static DateTime? _parseNullableDateTime(dynamic value) {
@@ -114,14 +117,29 @@ class MessageModel extends MessageEntity {
       return null;
     }
     if (value is DateTime) {
-      return value;
+      return value.toUtc();
     }
     if (value is String) {
-      return DateTime.tryParse(value);
+      final DateTime? parsed = DateTime.tryParse(value);
+      return parsed == null ? null : normalizeUtc(parsed);
     }
     if (value is num) {
-      return DateTime.fromMillisecondsSinceEpoch(value.toInt());
+      return DateTime.fromMillisecondsSinceEpoch(value.toInt(), isUtc: true);
     }
     return null;
+  }
+
+  static DateTime normalizeUtc(DateTime value) {
+    if (value.isUtc) return value;
+    return DateTime.utc(
+      value.year,
+      value.month,
+      value.day,
+      value.hour,
+      value.minute,
+      value.second,
+      value.millisecond,
+      value.microsecond,
+    );
   }
 }

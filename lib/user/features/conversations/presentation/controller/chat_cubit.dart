@@ -11,6 +11,8 @@ import 'package:shopping/user/features/conversations/domain/use_cases/listen_typ
 import 'package:shopping/user/features/conversations/domain/use_cases/set_typing_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/send_message_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/update_message_receipt_use_case.dart';
+import 'package:shopping/user/features/conversations/services/conversation_clock.dart';
+
 import 'chat_states.dart';
 import 'handlers/chat_handler.dart';
 
@@ -37,6 +39,7 @@ class ChatCubit extends Cubit<ChatStates> {
     required SendMessageUseCase sendMessageUseCase,
     required UpdateMessageReceiptUseCase updateMessageReceiptUseCase,
     required PendingMessagesLocalDataSource pendingMessagesLocalDataSource,
+    required ConversationClock conversationClock,
   }) : super(
          ChatStates.initial(
            conversationId: conversationId,
@@ -56,6 +59,7 @@ class ChatCubit extends Cubit<ChatStates> {
       sendMessageUseCase: sendMessageUseCase,
       updateMessageReceiptUseCase: updateMessageReceiptUseCase,
       pendingMessagesLocalDataSource: pendingMessagesLocalDataSource,
+      conversationClock: conversationClock,
     );
   }
 

@@ -94,7 +94,9 @@ import 'features/conversations/domain/use_cases/listen_typing_use_case.dart';
 import 'features/conversations/domain/use_cases/listen_presence_use_case.dart';
 import 'features/conversations/domain/use_cases/set_typing_use_case.dart';
 import 'features/conversations/domain/use_cases/update_presence_use_case.dart';
+import 'features/conversations/domain/use_cases/synchronize_conversation_clock_use_case.dart';
 import 'features/conversations/presentation/controller/chat_cubit.dart';
+import 'features/conversations/services/conversation_clock.dart';
 import 'features/google_maps/feature_dependency_injection.dart';
 import 'features/check_phone_and_send_verification/feature_dependency_injection.dart';
 import 'features/check_phone_and_send_verification/domain/use_cases/check_phone_existence_use_case.dart';
@@ -450,6 +452,7 @@ Future<void> init() async {
       sendMessageUseCase: sl<SendMessageUseCase>(),
       updateMessageReceiptUseCase: sl<UpdateMessageReceiptUseCase>(),
       pendingMessagesLocalDataSource: sl<PendingMessagesLocalDataSource>(),
+      conversationClock: sl<ConversationClock>(),
     ),
   );
 
@@ -521,6 +524,19 @@ Future<void> init() async {
   sl.registerLazySingleton<UpdateMessageReceiptUseCase>(
     () => UpdateMessageReceiptUseCase(
       repository: sl<ConversationsRepositoryAbstraction>(),
+    ),
+  );
+
+  sl.registerLazySingleton<SynchronizeConversationClockUseCase>(
+    () => SynchronizeConversationClockUseCase(
+      repository: sl<ConversationsRepositoryAbstraction>(),
+    ),
+  );
+
+  sl.registerLazySingleton<ConversationClock>(
+    () => ConversationClock(
+      synchronizeConversationClockUseCase:
+          sl<SynchronizeConversationClockUseCase>(),
     ),
   );
 

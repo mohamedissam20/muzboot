@@ -73,7 +73,7 @@ void main() {
           '/chats/userChats/viewer/conversation/messages/sender.json',
         );
         expect(requests[1].queryParameters, {
-          'orderBy': '"submittedAt"',
+          'orderBy': '"postedAt"',
           'limitToLast': '50',
         });
         expect(
@@ -201,7 +201,7 @@ void main() {
       );
 
       expect(requests.single.queryParameters, {
-        'orderBy': '"submittedAt"',
+        'orderBy': '"postedAt"',
         'startAt': '456,"cursor"',
         'limitToFirst': '42',
       });

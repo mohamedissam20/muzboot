@@ -217,6 +217,20 @@ extension LoadInitialStartPagesPart on ChatHandler {
     // getting my and his messages to merge
     final results = await _requestInitialStartPages(userId, partnerId, token);
     if (!_isStartRequestCurrent(requestId, token)) return false;
+
+    final bool hasSuccessfulPage = results.any((result) => result.isRight());
+    if (hasSuccessfulPage && !conversationClock.isSynchronized) {
+      final Either<Failure, DateTime> clockResult = await conversationClock
+          .synchronizeIfNeeded(userId: userId);
+      if (!_isStartRequestCurrent(requestId, token)) return false;
+      if (clockResult.isLeft()) {
+        final Failure failure = clockResult.swap().getOrElse(
+          () => throw StateError('Expected a conversation clock failure.'),
+        );
+        showToast(text: failure.message, state: ToastStates.error);
+      }
+    }
+
     String? failure;
     final candidates = cubit.state.messages.toList();
     final presentationUpdates = <MessageEntity>[];

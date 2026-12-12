@@ -305,10 +305,29 @@ extension SendMessagePart on ChatHandler {
       );
       return;
     }
+    DateTime? trustedTimestamp = nextConversationTimestamp();
+    if (trustedTimestamp == null) {
+      final Either<Failure, DateTime> synchronizationResult =
+          await conversationClock.synchronizeIfNeeded(userId: senderId);
+      if (cubit.isClosed) return;
+      if (synchronizationResult.isLeft()) {
+        final Failure failure = synchronizationResult.swap().getOrElse(
+          () => throw StateError('Expected a conversation clock failure.'),
+        );
+        showToast(text: failure.message, state: ToastStates.error);
+        return;
+      }
+      trustedTimestamp = nextConversationTimestamp();
+    }
+    if (trustedTimestamp == null) {
+      showToast(
+        text: 'A trusted message time is not available yet.',
+        state: ToastStates.error,
+      );
+      return;
+    }
+    final DateTime createdAt = trustedTimestamp;
     statusHandler.updateTyping('');
-    final createdAt = DateTime.fromMillisecondsSinceEpoch(
-      _nextLocalTimelineTimestamp(),
-    );
     final message = _createOptimisticMessage(
       trimmed,
       type,

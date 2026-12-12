@@ -19,6 +19,8 @@ import 'package:shopping/user/features/conversations/domain/use_cases/listen_typ
 import 'package:shopping/user/features/conversations/domain/use_cases/send_message_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/set_typing_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/update_message_receipt_use_case.dart';
+import 'package:shopping/user/features/conversations/domain/use_cases/synchronize_conversation_clock_use_case.dart';
+import 'package:shopping/user/features/conversations/services/conversation_clock.dart';
 import 'package:shopping/user/features/conversations/presentation/controller/chat_cubit.dart';
 import 'package:shopping/user/features/conversations/presentation/controller/chat_states.dart';
 
@@ -86,7 +88,7 @@ MessageEntity _message() => MessageEntity(
   content: 'cached message',
   type: MessageType.text,
   createdAt: DateTime.fromMillisecondsSinceEpoch(1),
-  submittedAt: DateTime.fromMillisecondsSinceEpoch(1),
+  postedAt: DateTime.fromMillisecondsSinceEpoch(1),
   senderId: 'current-user',
   isSeen: false,
 );
@@ -112,6 +114,11 @@ ChatCubit _createCubit(_ConnectivityRepository repository) => ChatCubit(
     repository: repository,
   ),
   pendingMessagesLocalDataSource: _PendingMessages(),
+  conversationClock: ConversationClock(
+    synchronizeConversationClockUseCase: SynchronizeConversationClockUseCase(
+      repository: repository,
+    ),
+  ),
 );
 
 class _ConnectivityRepository implements ConversationsRepositoryAbstraction {
@@ -128,6 +135,12 @@ class _ConnectivityRepository implements ConversationsRepositoryAbstraction {
     listenMessageCalls++;
     return Right(Stream<Either<Failure, Map<String, dynamic>>>.empty());
   }
+
+  @override
+  Future<Either<Failure, DateTime>> synchronizeConversationClock({
+    required String userId,
+    required CancelToken cancelToken,
+  }) async => Right(DateTime.now().toUtc());
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

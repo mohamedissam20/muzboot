@@ -101,9 +101,9 @@ class PendingMessagesLocalDataSourceImpl
       'sender_id': message.senderId,
       'content': message.content,
       'type': message.type.name,
-      'created_at': message.createdAt.millisecondsSinceEpoch,
-      'submitted_at': message.postedAt.millisecondsSinceEpoch,
-      'delivered_at': message.deliveredAt?.millisecondsSinceEpoch,
+      'created_at': message.createdAt.toUtc().millisecondsSinceEpoch,
+      'submitted_at': message.postedAt.toUtc().millisecondsSinceEpoch,
+      'delivered_at': message.deliveredAt?.toUtc().millisecondsSinceEpoch,
       'is_seen': message.isSeen ? 1 : 0,
       'status': message.isFailed ? 'failed' : 'pending',
     }, conflictAlgorithm: ConflictAlgorithm.replace);
@@ -191,8 +191,12 @@ class PendingMessagesLocalDataSourceImpl
   }
 
   DateTime? _dateTime(Object? value) {
-    if (value is int) return DateTime.fromMillisecondsSinceEpoch(value);
-    if (value is num) return DateTime.fromMillisecondsSinceEpoch(value.toInt());
+    if (value is int) {
+      return DateTime.fromMillisecondsSinceEpoch(value, isUtc: true);
+    }
+    if (value is num) {
+      return DateTime.fromMillisecondsSinceEpoch(value.toInt(), isUtc: true);
+    }
     return null;
   }
 }

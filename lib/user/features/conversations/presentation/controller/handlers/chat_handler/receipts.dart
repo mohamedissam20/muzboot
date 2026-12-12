@@ -92,9 +92,8 @@ extension MarkReceiptPart on ChatHandler {
     final actionKey = '$key/${markSeen ? 'seen' : 'delivered'}';
     if (receiptTokens.containsKey(actionKey)) return;
     final markDeliveredAt = markSeen ? message.deliveredAt == null : true;
-    final deliveredAt = markDeliveredAt
-        ? DateTime.fromMillisecondsSinceEpoch(_nextLocalTimelineTimestamp())
-        : null;
+    final deliveredAt = markDeliveredAt ? nextConversationTimestamp() : null;
+    if (markDeliveredAt && deliveredAt == null) return;
     final token = CancelToken();
     receiptTokens[actionKey] = token;
     unawaited(

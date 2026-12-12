@@ -21,6 +21,8 @@ import 'package:shopping/user/features/conversations/domain/use_cases/listen_typ
 import 'package:shopping/user/features/conversations/domain/use_cases/send_message_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/set_typing_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/update_message_receipt_use_case.dart';
+import 'package:shopping/user/features/conversations/domain/use_cases/synchronize_conversation_clock_use_case.dart';
+import 'package:shopping/user/features/conversations/services/conversation_clock.dart';
 import 'package:shopping/user/features/conversations/presentation/controller/chat_cubit.dart';
 import 'package:shopping/user/features/conversations/presentation/controller/chat_states.dart';
 import 'package:shopping/user/features/conversations/presentation/controller/handlers/chat_handler.dart';
@@ -741,7 +743,7 @@ MessageEntity _testMessage({
   content: 'cached',
   type: MessageType.text,
   createdAt: DateTime.fromMillisecondsSinceEpoch(1),
-  submittedAt: DateTime.fromMillisecondsSinceEpoch(1),
+  postedAt: DateTime.fromMillisecondsSinceEpoch(1),
   senderId: 'current-user',
   isSeen: false,
   isPending: isPending,
@@ -785,6 +787,10 @@ ChatCubit _createCubit(
   ),
   pendingMessagesLocalDataSource:
       pendingDataSource ?? _PendingMessagesDataSource(),
+  conversationClock: ConversationClock(
+    synchronizeConversationClockUseCase:
+        SynchronizeConversationClockUseCase(repository: repository),
+  ),
 );
 
 class _StatusRepository implements ConversationsRepositoryAbstraction {
@@ -858,6 +864,12 @@ class _StatusRepository implements ConversationsRepositoryAbstraction {
     typingWrites++;
     return const Right(true);
   }
+
+  @override
+  Future<Either<Failure, DateTime>> synchronizeConversationClock({
+    required String userId,
+    required CancelToken cancelToken,
+  }) async => Right(DateTime.now().toUtc());
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

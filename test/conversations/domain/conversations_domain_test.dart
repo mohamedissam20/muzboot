@@ -76,7 +76,7 @@ void main() {
       'timeline uses sender created time and recipient delivery fallback',
       () {
         final createdAt = DateTime.fromMillisecondsSinceEpoch(100);
-        final submittedAt = DateTime.fromMillisecondsSinceEpoch(200);
+        final postedAt = DateTime.fromMillisecondsSinceEpoch(200);
         final deliveredAt = DateTime.fromMillisecondsSinceEpoch(300);
 
         expect(
@@ -84,7 +84,7 @@ void main() {
             _message(
               senderId: 'me',
               createdAt: createdAt,
-              submittedAt: submittedAt,
+              postedAt: postedAt,
             ),
             'me',
           ),
@@ -95,7 +95,7 @@ void main() {
             _message(
               senderId: 'other',
               createdAt: createdAt,
-              submittedAt: submittedAt,
+              postedAt: postedAt,
             ),
             'me',
           ),
@@ -106,7 +106,7 @@ void main() {
             _message(
               senderId: 'other',
               createdAt: createdAt,
-              submittedAt: submittedAt,
+              postedAt: postedAt,
               deliveredAt: deliveredAt,
             ),
             'me',
@@ -185,7 +185,7 @@ UserEntity _user(String id) => UserEntity(
 MessageEntity _message({
   required String senderId,
   required DateTime createdAt,
-  required DateTime submittedAt,
+  required DateTime postedAt,
   DateTime? deliveredAt,
 }) => MessageEntity(
   id: 'message',
@@ -193,7 +193,7 @@ MessageEntity _message({
   content: 'body',
   type: MessageType.text,
   createdAt: createdAt,
-  submittedAt: submittedAt,
+  postedAt: postedAt,
   senderId: senderId,
   isSeen: false,
 );

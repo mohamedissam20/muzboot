@@ -78,6 +78,11 @@ abstract class ConversationsRepositoryAbstraction {
     required CancelToken cancelToken,
   });
 
+  Future<Either<Failure, DateTime>> synchronizeConversationClock({
+    required String userId,
+    required CancelToken cancelToken,
+  });
+
   Future<Either<Failure, bool>> updateMessageReceipt({
     required String viewerId,
     required String conversationId,

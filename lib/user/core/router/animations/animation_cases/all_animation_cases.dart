@@ -8,7 +8,7 @@ import 'handle_the_case_when_taping_on_join_us_to_start_register_slide_up_animat
 class AllAnimationCases {
   const AllAnimationCases();
 
-  static const Set<String> authScreensWhichCanMoveFromItToRegisterScreen = {RoutePaths.onBoardingScreen, RoutePaths.splashScreen, RoutePaths.registerScreen, RoutePaths.checkPhoneScreen, RoutePaths.forgetPasswordScreen, RoutePaths.resetPasswordScreen, RoutePaths.rememberMeScreen};
+  static const Set<String> authScreens = {RoutePaths.onBoardingScreen, RoutePaths.splashScreen, RoutePaths.registerScreen, RoutePaths.checkPhoneScreen, RoutePaths.forgetPasswordScreen, RoutePaths.resetPasswordScreen, RoutePaths.rememberMeScreen};
 
   final HandleTheCaseWhenComeFromResetPasswordScreenToRegisterScreenAndComeBackAnimationWhenLogout handleTheCaseWhenComeFromResetPasswordScreenToRegisterScreenAndComeBackAnimationWhenLogout = const HandleTheCaseWhenComeFromResetPasswordScreenToRegisterScreenAndComeBackAnimationWhenLogout();
   final HandleTheCaseWhenTapingOnJoinUsToStartRegisterSlideUpAnimation handleTheCaseWhenTapingOnJoinUsToStartRegisterSlideUpAnimation = const HandleTheCaseWhenTapingOnJoinUsToStartRegisterSlideUpAnimation();
@@ -17,6 +17,6 @@ class AllAnimationCases {
   void apply({required String? goingTo, required String? comingFrom, required void Function(Offset) slideInBeginOffset, required void Function(Offset) slideOutEndOffset}) {
     handleTheCaseWhenComeFromResetPasswordScreenToRegisterScreenAndComeBackAnimationWhenLogout.apply(goingTo: goingTo, comingFrom: comingFrom, slideInBeginOffset: slideInBeginOffset, slideOutEndOffset: slideOutEndOffset);
     handleTheCaseWhenTapingOnJoinUsToStartRegisterSlideUpAnimation.apply(slideInBeginOffset: slideInBeginOffset, slideOutEndOffset: slideOutEndOffset);
-    handleTheCaseWhenCancelSlideUpJoinUsOffer.apply(goingTo: goingTo, comingFrom: comingFrom, slideInBeginOffset: slideInBeginOffset, slideOutEndOffset: slideOutEndOffset, authScreensWhichCanMoveFromItToRegisterScreen: authScreensWhichCanMoveFromItToRegisterScreen);
+    handleTheCaseWhenCancelSlideUpJoinUsOffer.apply(goingTo: goingTo, comingFrom: comingFrom, slideInBeginOffset: slideInBeginOffset, slideOutEndOffset: slideOutEndOffset, authScreens: authScreens);
   }
 }

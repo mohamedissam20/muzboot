@@ -229,7 +229,7 @@ MessageEntity _message({
   type: MessageType.text,
   senderId: 'account-a',
   createdAt: createdAt,
-  submittedAt: createdAt,
+  postedAt: createdAt,
   deliveredAt: null,
   isSeen: false,
   isPending: isPending,

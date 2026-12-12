@@ -11,7 +11,6 @@ import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/conversations/data/data_source/pending_messages_local_data_source.dart';
 import 'package:shopping/user/features/conversations/data/models/message_model.dart';
 import 'package:shopping/user/features/conversations/domain/entities/message_entity.dart';
-import 'package:shopping/user/features/conversations/domain/entities/local_message_timeline_clock.dart';
 import 'package:shopping/user/features/conversations/domain/entities/message_timeline_order.dart';
 import 'package:shopping/user/features/conversations/domain/entities/page_cursor.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/get_conversation_summary_use_case.dart';
@@ -23,6 +22,7 @@ import 'package:shopping/user/features/conversations/domain/use_cases/listen_typ
 import 'package:shopping/user/features/conversations/domain/use_cases/send_message_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/set_typing_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/update_message_receipt_use_case.dart';
+import 'package:shopping/user/features/conversations/services/conversation_clock.dart';
 
 import '../chat_cubit.dart';
 import '../chat_states.dart';
@@ -56,6 +56,7 @@ class ChatHandler {
   final SendMessageUseCase sendMessageUseCase;
   final UpdateMessageReceiptUseCase updateMessageReceiptUseCase;
   final PendingMessagesLocalDataSource pendingMessagesLocalDataSource;
+  final ConversationClock conversationClock;
 
   late final ChatStatusHandler statusHandler;
 
@@ -71,6 +72,7 @@ class ChatHandler {
     required this.sendMessageUseCase,
     required this.updateMessageReceiptUseCase,
     required this.pendingMessagesLocalDataSource,
+    required this.conversationClock,
   }) {
     statusHandler = ChatStatusHandler(
       cubit,
@@ -108,8 +110,6 @@ class ChatHandler {
   final Set<String> sendInFlightKeys = {};
   final Map<String, Timer> sendFailureTimers = {};
   final Map<String, MessageEntity> paginationBuffer = {};
-  final LocalMessageTimelineClock localTimelineClock =
-      LocalMessageTimelineClock();
 
   // مؤشرات التصفح وعرض الرسائل
   bool isCatchingUpIncoming = false;

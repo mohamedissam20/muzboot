@@ -35,6 +35,8 @@ import 'package:shopping/user/features/conversations/domain/use_cases/send_messa
 import 'package:shopping/user/features/conversations/domain/use_cases/set_typing_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/search_conversations_by_name_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/update_message_receipt_use_case.dart';
+import 'package:shopping/user/features/conversations/domain/use_cases/synchronize_conversation_clock_use_case.dart';
+import 'package:shopping/user/features/conversations/services/conversation_clock.dart';
 import 'package:shopping/user/features/conversations/presentation/controller/chat_cubit.dart';
 import 'package:shopping/user/features/conversations/presentation/controller/chat_states.dart';
 import 'package:shopping/user/features/conversations/presentation/controller/conversations_cubit.dart';
@@ -1694,7 +1696,7 @@ MessageEntity _incomingMessage(int index) {
     type: MessageType.text,
     senderId: 'other-user',
     createdAt: timestamp,
-    submittedAt: timestamp,
+    postedAt: timestamp,
     deliveredAt: timestamp,
     isSeen: false,
   );
@@ -1708,7 +1710,7 @@ MessageEntity _messageWithId(int index) {
     type: MessageType.text,
     senderId: 'current-user',
     createdAt: timestamp,
-    submittedAt: timestamp,
+    postedAt: timestamp,
     deliveredAt: timestamp,
     isSeen: false,
   );
@@ -1728,7 +1730,7 @@ MessageEntity _olderMessageWithId(int index) {
     type: MessageType.text,
     senderId: 'current-user',
     createdAt: timestamp,
-    submittedAt: timestamp,
+    postedAt: timestamp,
     deliveredAt: timestamp,
     isSeen: false,
   );
@@ -1742,7 +1744,7 @@ MessageEntity _message({bool isPending = false, bool isFailed = false}) {
     type: MessageType.text,
     senderId: 'current-user',
     createdAt: now,
-    submittedAt: now,
+    postedAt: now,
     deliveredAt: null,
     isSeen: false,
     isPending: isPending,
@@ -1811,6 +1813,11 @@ ChatCubit _createChatCubit([_WidgetRepository? providedRepository]) {
       repository: repository,
     ),
     pendingMessagesLocalDataSource: _WidgetPendingMessagesDataSource(),
+    conversationClock: ConversationClock(
+      synchronizeConversationClockUseCase: SynchronizeConversationClockUseCase(
+        repository: repository,
+      ),
+    ),
   );
 }
 
@@ -1950,6 +1957,12 @@ class _WidgetRepository implements ConversationsRepositoryAbstraction {
     required bool markSeen,
     required CancelToken cancelToken,
   }) async => const Right(true);
+
+  @override
+  Future<Either<Failure, DateTime>> synchronizeConversationClock({
+    required String userId,
+    required CancelToken cancelToken,
+  }) async => Right(DateTime.now().toUtc());
 
   @override
   Future<Either<Failure, bool>> clearConversationUnreadCount({

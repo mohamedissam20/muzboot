@@ -40,7 +40,9 @@ class ConversationItemCard extends StatelessWidget {
     final imageUrl = otherUserImage?.trim();
     final activityAt = summary.lastActivityAt;
     final timeStr = activityAt > 0
-        ? _formatDateTime(DateTime.fromMillisecondsSinceEpoch(activityAt))
+        ? _formatDateTime(
+            DateTime.fromMillisecondsSinceEpoch(activityAt, isUtc: true),
+          )
         : '';
     final snippet = isOtherUserTyping
         ? 'Typing...'
@@ -196,17 +198,20 @@ class ConversationItemCard extends StatelessWidget {
   }
 
   String _formatDateTime(DateTime dt) {
-    final now = DateTime.now();
-    final diff = now.difference(dt);
+    final DateTime utcDateTime = dt.toUtc();
+    final DateTime nowUtc = DateTime.now().toUtc();
+    final Duration diff = nowUtc.difference(utcDateTime);
     if (diff.inDays == 0) {
-      final hour = dt.hour > 12 ? dt.hour - 12 : (dt.hour == 0 ? 12 : dt.hour);
-      final period = dt.hour >= 12 ? 'PM' : 'AM';
-      final min = dt.minute.toString().padLeft(2, '0');
+      final int hour = utcDateTime.hour > 12
+          ? utcDateTime.hour - 12
+          : (utcDateTime.hour == 0 ? 12 : utcDateTime.hour);
+      final String period = utcDateTime.hour >= 12 ? 'PM' : 'AM';
+      final String min = utcDateTime.minute.toString().padLeft(2, '0');
       return '$hour:$min $period';
     } else if (diff.inDays == 1) {
       return 'Yesterday';
     } else {
-      return '${dt.day}/${dt.month}';
+      return '${utcDateTime.day}/${utcDateTime.month}';
     }
   }
 }

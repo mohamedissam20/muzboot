@@ -53,7 +53,7 @@ void main() {
       deliveredAt: null,
       senderId: 'account-a',
       createdAt: DateTime.fromMillisecondsSinceEpoch(timestamp),
-      submittedAt: DateTime.fromMillisecondsSinceEpoch(timestamp),
+      postedAt: DateTime.fromMillisecondsSinceEpoch(timestamp),
       isSeen: false,
       isPending: true,
     );

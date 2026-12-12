@@ -74,6 +74,18 @@ extension ReconnectPart on ChatHandler {
       return;
     }
 
+    if (!conversationClock.isSynchronized) {
+      final Either<Failure, DateTime> clockResult = await conversationClock
+          .synchronizeIfNeeded(userId: userId);
+      if (cubit.isClosed || currentRequestId != startRequestId) return;
+      if (clockResult.isLeft()) {
+        final Failure failure = clockResult.swap().getOrElse(
+          () => throw StateError('Expected a conversation clock failure.'),
+        );
+        showToast(text: failure.message, state: ToastStates.error);
+      }
+    }
+
     await connectIncomingMessageStream(partnerId, currentRequestId);
     if (cubit.isClosed || currentRequestId != startRequestId) return;
     await connectOwnMessageStatusStream(partnerId, userId, currentRequestId);

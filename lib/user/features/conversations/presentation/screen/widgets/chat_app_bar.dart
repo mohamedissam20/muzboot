@@ -164,8 +164,11 @@ class _PresenceStatusTextState extends State<_PresenceStatusText> {
     if (widget.isOnline) return 'Online';
     final timestamp = widget.lastSeenAt;
     if (timestamp != null) {
-      final lastSeen = DateTime.fromMillisecondsSinceEpoch(timestamp);
-      final difference = DateTime.now().difference(lastSeen);
+      final lastSeen = DateTime.fromMillisecondsSinceEpoch(
+        timestamp,
+        isUtc: true,
+      );
+      final difference = DateTime.now().toUtc().difference(lastSeen);
       if (difference.isNegative || difference.inMinutes < 1) {
         return 'Last seen just now';
       }

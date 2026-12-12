@@ -218,7 +218,8 @@ class ConversationsRepositoryImplementation implements ConversationsRepositoryAb
       if (deliveredAt == null) {
         return Left(FailureMapper.fromObject(ArgumentError('deliveredAt is required when marking delivery.'), StackTrace.current));
       }
-      updates['$messagePath/deliveredAt'] = deliveredAt.millisecondsSinceEpoch;
+      updates['$messagePath/deliveredAt'] =
+          deliveredAt.toUtc().millisecondsSinceEpoch;
     }
     if (markSeen) {
       updates['$messagePath/isSeen'] = true;
@@ -249,6 +250,40 @@ class ConversationsRepositoryImplementation implements ConversationsRepositoryAb
     final result = await remoteDataSource.putChatData(path: 'chats/presence/$userId', data: {'lastSeen': _serverTimestamp}, cancelToken: cancelToken);
 
     return result.fold(Left.new, (_) => const Right(true));
+  }
+
+  @override
+  Future<Either<Failure, DateTime>> synchronizeConversationClock({required String userId, required CancelToken cancelToken}) async {
+    final Either<Failure, Response<dynamic>> result =
+        await remoteDataSource.putChatData(
+          path: 'chats/presence/$userId/lastSeen',
+          data: _serverTimestamp,
+          cancelToken: cancelToken,
+        );
+    if (result.isLeft()) {
+      return Left(
+        result.swap().getOrElse(
+          () => throw StateError('Expected a conversation clock sync failure.'),
+        ),
+      );
+    }
+
+    final Response<dynamic> response = result.getOrElse(
+      () => throw StateError('Expected a conversation clock sync response.'),
+    );
+    try {
+      final Object? timestamp = response.data;
+      if (timestamp is! num || !timestamp.isFinite) {
+        throw const FormatException(
+          'Firebase did not return its resolved server timestamp.',
+        );
+      }
+      return Right(
+        DateTime.fromMillisecondsSinceEpoch(timestamp.toInt(), isUtc: true),
+      );
+    } catch (error, stackTrace) {
+      return Left(FailureMapper.fromObject(error, stackTrace));
+    }
   }
 
   @override
@@ -292,7 +327,7 @@ class ConversationsRepositoryImplementation implements ConversationsRepositoryAb
       'content': messageModel.content,
       'senderId': senderId,
       // نحافظ على تطابق وقت آخر رسالة في الملخص مع وقت الرسالة نفسها.
-      'createdAt': messageModel.createdAt.millisecondsSinceEpoch,
+      'createdAt': messageModel.createdAt.toUtc().millisecondsSinceEpoch,
     };
 
     final updates = <String, dynamic>{

@@ -12,7 +12,6 @@ import 'package:shopping/user/features/conversations/data/data_source/conversati
 import 'package:shopping/user/features/conversations/data/data_source/conversations_remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/conversations/data/repository_implementation/conversations_repository_implementation.dart';
 import 'package:shopping/user/features/conversations/data/data_source/pending_messages_local_data_source.dart';
-import 'package:shopping/user/features/conversations/domain/entities/local_message_timeline_clock.dart';
 import 'package:shopping/user/features/conversations/domain/entities/message_entity.dart';
 import 'package:shopping/user/features/conversations/domain/entities/message_timeline_order.dart';
 import 'package:shopping/user/features/conversations/domain/entities/page_cursor.dart';
@@ -26,6 +25,8 @@ import 'package:shopping/user/features/conversations/domain/use_cases/listen_typ
 import 'package:shopping/user/features/conversations/domain/use_cases/send_message_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/set_typing_use_case.dart';
 import 'package:shopping/user/features/conversations/domain/use_cases/update_message_receipt_use_case.dart';
+import 'package:shopping/user/features/conversations/domain/use_cases/synchronize_conversation_clock_use_case.dart';
+import 'package:shopping/user/features/conversations/services/conversation_clock.dart';
 import 'package:shopping/user/core/features/user_data/domain/entities/user_entity.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/features/conversations/presentation/controller/chat_cubit.dart';
@@ -52,37 +53,6 @@ void main() {
         );
   });
 
-  group('LocalMessageTimelineClock', () {
-    test(
-      'keeps offline sends before later receipts when the wall clock moves back',
-      () {
-        final clock = LocalMessageTimelineClock();
-        final offlineCreatedAt = DateTime(2026, 10, 25, 10, 5);
-        final delayedIncomingDeliveredAt = DateTime(2026, 10, 25, 10, 2);
-
-        final sentAt = clock.next(now: offlineCreatedAt);
-        final deliveredAt = clock.next(now: delayedIncomingDeliveredAt);
-        final nextSentAt = clock.next(
-          now: DateTime(2026, 10, 25, 10, 1),
-          lowerBounds: [sentAt, deliveredAt],
-        );
-
-        expect(deliveredAt, greaterThan(sentAt));
-        expect(nextSentAt, greaterThan(deliveredAt));
-      },
-    );
-
-    test('uses a loaded local timeline value as a lower bound', () {
-      final clock = LocalMessageTimelineClock();
-      final lowerBound = DateTime(2026, 10, 25, 10).millisecondsSinceEpoch;
-
-      expect(
-        clock.next(now: DateTime(2026, 10, 25, 9), lowerBounds: [lowerBound]),
-        lowerBound + 1,
-      );
-    });
-  });
-
   test('orders offline outgoing messages before later received messages', () {
     final ownMessage = MessageEntity(
       id: 'offline',
@@ -90,7 +60,7 @@ void main() {
       type: MessageType.text,
       senderId: 'me',
       createdAt: DateTime(2026, 10, 25, 10, 5),
-      submittedAt: DateTime(2026, 10, 25, 10, 5),
+      postedAt: DateTime(2026, 10, 25, 10, 5),
       deliveredAt: null,
       isSeen: false,
     );
@@ -100,7 +70,7 @@ void main() {
       type: MessageType.text,
       senderId: 'them',
       createdAt: DateTime(2026, 10, 25, 9, 50),
-      submittedAt: DateTime(2026, 10, 25, 9, 51),
+      postedAt: DateTime(2026, 10, 25, 9, 51),
       deliveredAt: DateTime(2026, 10, 25, 10, 5, 0, 1),
       isSeen: false,
     );
@@ -272,6 +242,10 @@ void main() {
           repository: repository,
         ),
         pendingMessagesLocalDataSource: pendingMessages,
+        conversationClock: ConversationClock(
+          synchronizeConversationClockUseCase:
+              SynchronizeConversationClockUseCase(repository: repository),
+        ),
       );
 
       try {
@@ -331,7 +305,7 @@ void main() {
         type: MessageType.text,
         senderId: 'me',
         createdAt: DateTime.now().add(const Duration(days: 1)),
-        submittedAt: DateTime.now().add(const Duration(days: 1)),
+        postedAt: DateTime.now().add(const Duration(days: 1)),
         deliveredAt: null,
         isSeen: false,
         isFailed: true,
@@ -345,7 +319,7 @@ void main() {
         type: MessageType.text,
         senderId: 'them',
         createdAt: DateTime.now().subtract(const Duration(days: 1)),
-        submittedAt: DateTime.now().subtract(const Duration(hours: 1)),
+        postedAt: DateTime.now().subtract(const Duration(hours: 1)),
         deliveredAt: null,
         isSeen: false,
       );
@@ -369,7 +343,7 @@ void main() {
               'content': incoming.content,
               'type': incoming.type.name,
               'createdAt': incoming.createdAt.millisecondsSinceEpoch,
-              'submittedAt': incoming.submittedAt.millisecondsSinceEpoch,
+              'postedAt': incoming.postedAt.millisecondsSinceEpoch,
               'deliveredAt': receiptTime.millisecondsSinceEpoch,
               'isSeen': false,
             },
@@ -401,7 +375,7 @@ void main() {
         _FakePendingMessagesLocalDataSource(),
       );
       final createdAt = DateTime(2026, 10, 25, 12);
-      final submittedAt = createdAt.add(const Duration(seconds: 1));
+      final postedAt = createdAt.add(const Duration(seconds: 1));
 
       Map<String, dynamic> snapshot({int? deliveredAt}) => {
         'incoming-1': {
@@ -409,7 +383,7 @@ void main() {
           'content': 'hello',
           'type': 'text',
           'createdAt': createdAt.millisecondsSinceEpoch,
-          'submittedAt': submittedAt.millisecondsSinceEpoch,
+          'postedAt': postedAt.millisecondsSinceEpoch,
           if (deliveredAt != null) 'deliveredAt': deliveredAt,
           'isSeen': false,
         },
@@ -490,7 +464,7 @@ void main() {
       type: MessageType.text,
       senderId: 'them',
       createdAt: DateTime.fromMillisecondsSinceEpoch(100),
-      submittedAt: DateTime.fromMillisecondsSinceEpoch(100),
+      postedAt: DateTime.fromMillisecondsSinceEpoch(100),
       deliveredAt: DateTime.fromMillisecondsSinceEpoch(101),
       isSeen: false,
     );
@@ -613,7 +587,7 @@ void main() {
               'content': 'later',
               'type': 'text',
               'createdAt': 2000,
-              'submittedAt': 2000,
+              'postedAt': 2000,
               'deliveredAt': 2000,
               'isSeen': false,
             },
@@ -621,7 +595,7 @@ void main() {
               'content': 'earlier',
               'type': 'text',
               'createdAt': 1000,
-              'submittedAt': 1000,
+              'postedAt': 1000,
               'deliveredAt': 1000,
               'isSeen': false,
             },
@@ -662,7 +636,7 @@ void main() {
         type: MessageType.text,
         senderId: senderId,
         createdAt: time,
-        submittedAt: time,
+        postedAt: time,
         deliveredAt: time,
         isSeen: false,
         isPending: isPending,
@@ -680,7 +654,7 @@ void main() {
           'content': content,
           'type': 'text',
           'createdAt': timestamp,
-          'submittedAt': timestamp,
+          'postedAt': timestamp,
           if (delivered) 'deliveredAt': timestamp,
           'isSeen': malformedSeen ? 'invalid' : false,
         },
@@ -806,7 +780,7 @@ void main() {
         type: MessageType.text,
         senderId: 'them',
         createdAt: before,
-        submittedAt: before,
+        postedAt: before,
         deliveredAt: before,
         isSeen: true,
       );
@@ -818,7 +792,7 @@ void main() {
             'content': 'updated content',
             'type': 'text',
             'createdAt': 1000,
-            'submittedAt': 2000,
+            'postedAt': 2000,
             'deliveredAt': 2000,
             'isSeen': true,
           },
@@ -855,7 +829,7 @@ void main() {
         type: MessageType.text,
         senderId: 'them',
         createdAt: timestamp,
-        submittedAt: timestamp,
+        postedAt: timestamp,
         deliveredAt: null,
         isSeen: false,
       );
@@ -893,7 +867,7 @@ void main() {
             type: MessageType.text,
             senderId: senderId,
             createdAt: time,
-            submittedAt: time,
+            postedAt: time,
             deliveredAt: time,
             isSeen: false,
           );
@@ -979,7 +953,7 @@ void main() {
         type: MessageType.text,
         senderId: 'me',
         createdAt: DateTime.fromMillisecondsSinceEpoch(timestamp),
-        submittedAt: DateTime.fromMillisecondsSinceEpoch(timestamp),
+        postedAt: DateTime.fromMillisecondsSinceEpoch(timestamp),
         deliveredAt: null,
         isSeen: isSeen,
         isPending: isPending,
@@ -989,7 +963,7 @@ void main() {
         'content': 'server status',
         'type': 'text',
         'createdAt': timestamp,
-        'submittedAt': timestamp,
+        'postedAt': timestamp,
         'deliveredAt': timestamp + 1,
         'isSeen': isSeen,
       };
@@ -1087,7 +1061,7 @@ void main() {
                 'content': 'old',
                 'type': 'text',
                 'createdAt': 1100,
-                'submittedAt': 1100,
+                'postedAt': 1100,
                 'deliveredAt': 1100,
                 'isSeen': false,
               },
@@ -1106,7 +1080,7 @@ void main() {
                 'content': 'middle',
                 'type': 'text',
                 'createdAt': 1200,
-                'submittedAt': 1200,
+                'postedAt': 1200,
                 'deliveredAt': 1200,
                 'isSeen': false,
               },
@@ -1126,7 +1100,7 @@ void main() {
               'content': 'latest',
               'type': 'text',
               'createdAt': 1400,
-              'submittedAt': 1400,
+              'postedAt': 1400,
               'deliveredAt': 1400,
               'isSeen': false,
             },
@@ -1192,7 +1166,7 @@ void main() {
             'content': 'own-$index',
             'type': 'text',
             'createdAt': timestamp,
-            'submittedAt': timestamp,
+            'postedAt': timestamp,
             'isSeen': false,
           },
         );
@@ -1205,7 +1179,7 @@ void main() {
             'content': 'incoming-$index',
             'type': 'text',
             'createdAt': timestamp,
-            'submittedAt': timestamp,
+            'postedAt': timestamp,
             'deliveredAt': timestamp,
             'isSeen': false,
           },
@@ -1219,7 +1193,7 @@ void main() {
             'content': 'own-older-$index',
             'type': 'text',
             'createdAt': timestamp,
-            'submittedAt': timestamp,
+            'postedAt': timestamp,
             'isSeen': false,
           },
         );
@@ -1232,7 +1206,7 @@ void main() {
             'content': 'incoming-older-$index',
             'type': 'text',
             'createdAt': timestamp,
-            'submittedAt': timestamp,
+            'postedAt': timestamp,
             'deliveredAt': timestamp,
             'isSeen': false,
           },
@@ -1310,7 +1284,7 @@ void main() {
             'content': 'own-30',
             'type': 'text',
             'createdAt': 1030,
-            'submittedAt': 1030,
+            'postedAt': 1030,
             'deliveredAt': 1040,
             'isSeen': true,
           },
@@ -1419,7 +1393,7 @@ void main() {
                 'content': '$prefix-$index',
                 'type': 'text',
                 'createdAt': timestamp,
-                'submittedAt': timestamp,
+                'postedAt': timestamp,
                 if (incoming) 'deliveredAt': timestamp,
                 'isSeen': false,
               },
@@ -1450,7 +1424,7 @@ void main() {
                 'content': '$sender-$index-at-$timestamp',
                 'type': 'text',
                 'createdAt': timestamp,
-                'submittedAt': timestamp,
+                'postedAt': timestamp,
                 if (sender == 'incoming') 'deliveredAt': timestamp,
                 'isSeen': false,
               },
@@ -1597,7 +1571,7 @@ void main() {
             'content': '$prefix-$index',
             'type': 'text',
             'createdAt': timestamp,
-            'submittedAt': timestamp,
+            'postedAt': timestamp,
             if (incoming) 'deliveredAt': timestamp,
             'isSeen': false,
           },
@@ -1781,6 +1755,10 @@ ChatCubit _createChatCubit(
     repository: repository,
   ),
   pendingMessagesLocalDataSource: pendingMessages,
+  conversationClock: ConversationClock(
+    synchronizeConversationClockUseCase:
+        SynchronizeConversationClockUseCase(repository: repository),
+  ),
 );
 
 class _FakeConversationsRemoteDataSource
@@ -1965,7 +1943,7 @@ class _FakeConversationRepository
               'content': message.content,
               'type': message.type.name,
               'createdAt': message.createdAt.millisecondsSinceEpoch,
-              'submittedAt': message.submittedAt.millisecondsSinceEpoch,
+              'postedAt': message.postedAt.millisecondsSinceEpoch,
               'isSeen': message.isSeen,
             },
           ),
@@ -1984,6 +1962,12 @@ class _FakeConversationRepository
     required ChatPaginationCursor cursor,
     required CancelToken cancelToken,
   }) async => _getNewerMessagesPage(cursor);
+
+  @override
+  Future<Either<Failure, DateTime>> synchronizeConversationClock({
+    required String userId,
+    required CancelToken cancelToken,
+  }) async => Right(DateTime.now().toUtc());
 
   Either<Failure, ChatPage> _getNewerMessagesPage(ChatPaginationCursor cursor) {
     newerMessageCursors.add(cursor);
