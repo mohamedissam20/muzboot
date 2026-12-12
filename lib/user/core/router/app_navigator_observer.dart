@@ -42,6 +42,7 @@ class AppNavigatorObserver extends RouteObserver<PageRoute<dynamic>> {
     if (newRoute is PageRoute<dynamic> && oldRoute is PageRoute<dynamic>) {
       navTracker.update(from: path(oldRoute), to: path(newRoute));
     }
+    super.didReplace(newRoute: newRoute, oldRoute: oldRoute);
   }
 }
 

@@ -2,10 +2,10 @@ import 'package:dartz/dartz.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:sqflite/sqflite.dart';
 
-import 'sqflite_crud_service.dart';
+import 'sqlite_crud_service.dart';
 
-class SQFLiteInsert extends SQFLiteCrudService {
-  const SQFLiteInsert({super.databaseProvider});
+class SQLiteInsertService extends SQLiteCrudService {
+  const SQLiteInsertService({required super.databaseProvider});
 
   /// Inserts a row and returns its SQLite row id.
   Future<Either<Failure, int>> insert({

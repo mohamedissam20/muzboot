@@ -1,10 +1,10 @@
 import 'package:dartz/dartz.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 
-import 'sqflite_crud_service.dart';
+import 'sqlite_crud_service.dart';
 
-class SQFLiteDelete extends SQFLiteCrudService {
-  const SQFLiteDelete({super.databaseProvider});
+class SQLiteDeleteService extends SQLiteCrudService {
+  const SQLiteDeleteService({required super.databaseProvider});
 
   /// Deletes matching rows and returns the number of affected rows.
   ///

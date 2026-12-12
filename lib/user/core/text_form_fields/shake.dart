@@ -42,6 +42,7 @@ class ShakeWidgetState extends State<ShakeWidget>
         controller.reset();
       }
     });
+    if (widget.shake) controller.forward();
   }
 
   Animation<double> createOffsetAnimation() {

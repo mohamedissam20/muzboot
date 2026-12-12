@@ -25,9 +25,16 @@ class FirebaseStreamingMapper {
         throw FormatException('Invalid Firebase event data: ${event.data}');
       }
 
+      final Object? pathValue = decoded['path'];
+      if (pathValue != null && pathValue is! String) {
+        throw const FormatException(
+          'Firebase event path must be a string or null.',
+        );
+      }
+
       return FirebaseStreamEvent(
         event: event.event,
-        path: decoded['path'] as String?,
+        path: pathValue as String?,
         data: decoded['data'],
       );
     });

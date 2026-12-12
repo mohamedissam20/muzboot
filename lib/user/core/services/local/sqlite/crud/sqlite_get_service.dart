@@ -3,10 +3,10 @@ import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/resource_failures/resource_failures.dart';
 import 'package:sqflite/sqflite.dart';
 
-import 'sqflite_crud_service.dart';
+import 'sqlite_crud_service.dart';
 
-class SQFLiteGet extends SQFLiteCrudService {
-  const SQFLiteGet({super.databaseProvider});
+class SQLiteGetService extends SQLiteCrudService {
+  const SQLiteGetService({required super.databaseProvider});
 
   /// Queries rows using sqflite's standard filtering and pagination options.
   /// Use `?` placeholders in [where] and provide values through [whereArgs].
@@ -65,7 +65,7 @@ class SQFLiteGet extends SQFLiteCrudService {
     if (rows.isEmpty) {
       return Left(
         NotFoundFailure(
-          message: 'No record found for key "$primaryKeyValue"',
+          message: 'No record found for the requested primary key',
           rawError: StateError('SQLite record was not found'),
           stackTrace: StackTrace.current,
         ),

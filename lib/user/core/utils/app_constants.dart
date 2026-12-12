@@ -44,11 +44,18 @@ abstract class LoadMoreButtonStatus extends Equatable {
 class ShowButton extends LoadMoreButtonStatus {
   final String nextPageToken;
   const ShowButton({required this.nextPageToken});
+
+  @override
+  List<Object?> get props => [nextPageToken];
 }
 
-class HideButton extends LoadMoreButtonStatus {}
+class HideButton extends LoadMoreButtonStatus {
+  const HideButton();
+}
 
-class LoadingButton extends LoadMoreButtonStatus {}
+class LoadingButton extends LoadMoreButtonStatus {
+  const LoadingButton();
+}
 
 class ErrorButton extends LoadMoreButtonStatus {
   final String message;
@@ -56,7 +63,7 @@ class ErrorButton extends LoadMoreButtonStatus {
   const ErrorButton(this.message, [this.nextPageToken]);
 
   @override
-  List<Object?> get props => [];
+  List<Object?> get props => [message, nextPageToken];
 }
 
 sealed class LoadingState extends Equatable {
@@ -66,9 +73,13 @@ sealed class LoadingState extends Equatable {
   List<Object?> get props => [];
 }
 
-class Loading extends LoadingState {}
+class Loading extends LoadingState {
+  const Loading();
+}
 
-class SuccessfulLoading extends LoadingState {}
+class SuccessfulLoading extends LoadingState {
+  const SuccessfulLoading();
+}
 
 class FailureLoading extends LoadingState {
   final String message;

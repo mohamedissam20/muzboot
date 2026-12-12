@@ -2,7 +2,7 @@ import 'package:shopping/user/core/failures/database_failures/database_failures.
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/resource_failures/resource_failures.dart';
 
-class SQFLiteFailureMapper {
+class SQLiteFailureMapper {
   static Failure fromDatabaseException(Object error, [StackTrace? stackTrace]) {
     final String rawMessage = error.toString();
     final String message = rawMessage.toLowerCase();
@@ -10,7 +10,8 @@ class SQFLiteFailureMapper {
     if (message.contains('not created') || message.contains('not opened')) {
       return DatabaseNotOpenFailure(rawError: error, stackTrace: stackTrace);
     }
-    if (message.contains('unable to open') || message.contains('open database')) {
+    if (message.contains('unable to open') ||
+        message.contains('open database')) {
       return DatabaseOpenFailure(rawError: error, stackTrace: stackTrace);
     }
     if (message.contains('no such table')) {
@@ -49,7 +50,10 @@ class SQFLiteFailureMapper {
     if (message.contains('locked') ||
         message.contains('busy') ||
         message.contains('transaction')) {
-      return DatabaseTransactionFailure(rawError: error, stackTrace: stackTrace);
+      return DatabaseTransactionFailure(
+        rawError: error,
+        stackTrace: stackTrace,
+      );
     }
     if (message.contains('read') || message.contains('query')) {
       return DatabaseReadFailure(
