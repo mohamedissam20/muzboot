@@ -30,8 +30,10 @@ content, actions, and state that belong to the host workflow.
 - Authentication motion components load named Lottie assets from the host
   asset bundle. Add the selected files to the consuming app's asset manifest.
 - `VerificationScreenBody` uses the host's OTP input package and shared button.
-  The authentication module keeps a compatibility export at
-  `modules/authentication/authentication_design.dart`.
+  Keep its shared visual components in app Core because both Authentication
+  email verification and the separate phone-verification flow use this body.
+  The module-facing component API is exported from
+  `modules/authentication/core/components/authentication_design.dart`.
 
 `components.dart` exports the supported widgets and helpers. Add new shared
 components there, and document any host-owned observer, asset, or controller

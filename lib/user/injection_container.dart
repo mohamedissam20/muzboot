@@ -27,7 +27,7 @@ import 'package:shopping/user/core/features/search_products/domain/use_case/get_
 import 'package:shopping/user/core/services/remote/token_manager_interceptor.dart';
 import 'package:shopping/user/modules/authentication/domain/domain.dart'
     as authentication_domain;
-import 'package:shopping/user/modules/authentication/authentication_dependency_injection.dart'
+import 'package:shopping/user/modules/authentication/authentication.dart'
     as authentication;
 import 'package:shopping/user/core/services/local/cache_helper.dart';
 import 'package:shopping/user/core/services/local/get_images_helper.dart';

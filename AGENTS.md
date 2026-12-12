@@ -226,3 +226,62 @@ This section records the current `lib/user/core` package map and host integratio
 - `router/` owns app route paths, observers, and transition rules. Preserve root and branch navigators, `StatefulShellRoute` behavior, transition tracking, and route-specific animation cases when changing navigation.
 - `utils/` contains app theme/color/text helpers, formatting and validation utilities, dialog/back helpers, and other small cross-cutting functions. Prefer keeping deterministic formatting and validation logic pure; route UI and plugin work through their existing integration seams.
 The deterministic cross-cutting suite lives under `test/core/`. Its README lists the test matrix, fake boundaries, and the platform behaviors that still need device validation.
+
+## Shopping Authentication module reference
+
+This project-specific section records the adopted structure for
+`lib/user/modules/authentication/`. It does not change the universal package
+layout for other applications.
+
+- Keep the Authentication module organized around `core/`, `data/`, `domain/`,
+  `controller/`, and `features/`. Shared Authentication Data and Domain
+  capabilities stay at the module level; do not create empty layers.
+- `core/` owns Authentication-only startup/wrapper code, routes, styles, themes,
+  and components. Keep app-wide infrastructure and design resources in
+  `lib/user/core/`; move an item into Authentication Core only when it belongs
+  exclusively to this module. Preserve the existing `AuthenticationMain`
+  behavior when its file is placed under module Core.
+- Each Authentication feature owns its screen controller and state, its
+  `screen/` files, and screen-specific widgets under `screen/widgets/`.
+  Feature-only helpers and services belong inside that feature, in a focused
+  folder such as `services/`. Do not create another `core/` inside every
+  feature by default.
+- Splash remains an Authentication feature. Onboarding and phone verification
+  keep their existing independent ownership. Screens after authentication
+  belong to the application area.
+- The Authentication `ShellRoute` owns the lifetime of
+  `AuthenticationCubit`; leaving that route shell closes it. Preserve the app's
+  `StatefulShellRoute` and its tab behavior. Keep feature DI beside each feature
+  and aggregate it in
+  `core/dependency_injection/authentication_dependency_injection.dart`.
+  Re-export module DI through root `authentication.dart`; keep `presentation.dart`
+  at the module root as the presentation barrel and `README.md` there as module
+  documentation. The host imports the public module entry point and registers it
+  after its Core prerequisites. Keep layer barrels and public exports synchronized.
+- Authentication-specific design components may use the active application
+  theme, but remain in module Core when no other module consumes them. Truly
+  shared components and `AppThemes` remain app-owned.
+
+### Conversation timestamps
+
+These rules apply to the Conversations feature's timestamp source and must not
+change its sender-time ordering contract.
+
+- Keep `createdAt` as the sender-time ordering value, but generate it from a
+  trusted UTC server-time anchor plus monotonic elapsed time rather than the
+  device wall clock. Keep `postedAt` server/database-generated. Generate
+  `deliveredAt` and other timestamps that the client currently sends from the
+  same synchronized feature clock. Store full UTC instants, including date and
+  time, and display them in Greenwich/UTC.
+- First use a trustworthy server UTC value already returned by the successful
+  messages request if the API contract confirms its meaning. Otherwise sync
+  once when Conversations first reaches a connected state. Use one lazy clock
+  shared across chats, reuse its anchor, and refresh it when a later connected
+  response safely supplies a trusted value. Do not create a clock per chat or
+  run a periodic timer; calculate the current instant on demand from the anchor
+  and a monotonic clock.
+- After a successful sync, the clock can continue advancing offline while the
+  app process and monotonic source remain alive. After a cold start with no
+  network and no persisted trusted anchor, the client cannot guarantee the
+  correct UTC instant; document this limit instead of treating the device wall
+  clock as trusted.

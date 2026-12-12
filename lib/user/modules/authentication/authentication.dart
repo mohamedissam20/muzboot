@@ -1,5 +1,6 @@
-export 'authentication_dependency_injection.dart';
-export 'authentication_design.dart';
+export 'core/dependency_injection/authentication_dependency_injection.dart';
+export 'core/components/authentication_design.dart';
+export 'core/components/widgets.dart';
 export 'controller/controller.dart';
 export 'data/data.dart';
 export 'domain/domain.dart';
@@ -9,7 +10,6 @@ export 'features/remember_me/presentation.dart';
 export 'features/reset_password/presentation.dart';
 export 'features/splash/presentation.dart';
 export 'features/verify_otp/presentation.dart';
-export 'main/authentication_main.dart';
+export 'core/main/authentication_main.dart';
 export 'presentation.dart';
-export 'routes/authentication_routes.dart';
-export 'widgets.dart';
+export 'core/routes/authentication_routes.dart';

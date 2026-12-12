@@ -9,7 +9,7 @@ import 'package:shopping/user/modules/authentication/domain/entities/authenticat
 import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
 import 'package:shopping/user/modules/authentication/presentation.dart' as authentication_presentation;
 
-import '../controller/authentication_cubit.dart';
+import '../../controller/authentication_cubit.dart';
 import '../main/authentication_main.dart';
 
 class AuthenticationRoutes {

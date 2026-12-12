@@ -23,6 +23,13 @@ child pages in the Authentication route shell.
 
 ```text
 lib/user/modules/authentication/
+  core/                         Authentication-only bootstrap and UI APIs
+    main/                       Authentication route wrapper
+    routes/                     Authentication ShellRoute and flow routes
+    components/                 Module component facade
+    dependency_injection/       Module dependency composition
+    styles/                     Module-only styles when needed
+    themes/                     Module-only themes when needed
   data/                         Shared authentication data and providers
     data_source/
       local/
@@ -35,10 +42,6 @@ lib/user/modules/authentication/
     repository_abstraction/
     use_cases/
     domain.dart
-  main/
-    authentication_main.dart    Module route wrapper
-  routes/
-    authentication_routes.dart  Authentication ShellRoute and flow routes
   controller/                   Module-scoped AuthenticationCubit and state
   features/
     splash/
@@ -61,31 +64,34 @@ lib/user/modules/authentication/
       controller/
       screen/widgets/
   presentation.dart             Presentation exports
-  authentication_dependency_injection.dart
   authentication.dart          Public module exports
 ```
 
 The shared Data and Domain layers stay at the Authentication module level.
+Authentication-only bootstrap, routes, and UI APIs live under `core/`.
+Application-wide theme tokens remain in `lib/user/core`; Authentication reads
+the active app theme. Shared visual pieces used by the generic verification
+screen remain app-wide components.
 Each flow owns its screen controller and its `screen/` widgets. Splash remains
 an Authentication flow. Onboarding stays independent, and screens after
 authentication belong to the application area. Phone verification remains in
 its existing separate feature package. Layers are added only when they own
 real behavior.
 
-`authentication_routes.dart` exposes an Authentication `ShellRoute` that
+`core/routes/authentication_routes.dart` exposes an Authentication `ShellRoute` that
 provides `AuthenticationCubit` for the lifetime of the Authentication route
 shell. Leaving that shell disposes the cubit. The application router continues
 to own the existing `StatefulShellRoute` and its tab navigation.
 
 Authentication dependency registration is grouped in
-`authentication_dependency_injection.dart`: shared Data and Domain
+`core/dependency_injection/authentication_dependency_injection.dart`: shared Data and Domain
 dependencies and flow dependencies are registered by one module function. That
 function registers `AuthenticationCubit`, shared data sources, the repository
 and use cases, then the flow dependencies. The application calls it from
 `init()` before registering the shared helper implementations; those helpers
 are resolved lazily when a registered dependency is first created. Layer
-barrels and `authentication.dart` expose supported APIs without making Data
-depend on Presentation. The app router includes `AuthenticationRoutes.shell`
+barrels and root `authentication.dart` expose supported APIs without making
+Data depend on Presentation. The app router includes `AuthenticationRoutes.shell`
 and continues to own its existing `StatefulShellRoute` tab navigation.
 
 ## Adding another module

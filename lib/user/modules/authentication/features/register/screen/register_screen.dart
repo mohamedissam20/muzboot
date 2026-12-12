@@ -6,7 +6,7 @@ import 'package:shopping/user/core/components/back_screen.dart';
 import 'package:shopping/user/core/components/start_slide_fade_animation_component.dart';
 import 'package:shopping/user/core/router/route_paths.dart';
 import 'package:shopping/user/core/router/routes.dart';
-import 'package:shopping/user/modules/authentication/authentication_design.dart';
+import 'package:shopping/user/modules/authentication/core/components/authentication_design.dart';
 import 'package:shopping/user/modules/authentication/features/register/controller/register_cubit.dart';
 import 'package:shopping/user/modules/authentication/features/register/controller/register_states.dart';
 import 'package:shopping/user/modules/authentication/features/verify_otp/controller/verify_otp_states.dart';

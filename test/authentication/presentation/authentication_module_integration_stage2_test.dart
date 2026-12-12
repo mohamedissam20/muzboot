@@ -12,23 +12,7 @@ import 'package:shopping/user/core/services/local/secure_storage_helper.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/text_form_fields/email/cubit/email_form_field_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/password/cubit/password_form_field_cubit.dart';
-import 'package:shopping/user/modules/authentication/authentication_dependency_injection.dart';
-import 'package:shopping/user/modules/authentication/controller/authentication_cubit.dart';
-import 'package:shopping/user/modules/authentication/data/data_source/local/authentication_local_data_source_abstraction.dart';
-import 'package:shopping/user/modules/authentication/data/data_source/remote/authentication_remote_data_source_abstraction.dart';
-import 'package:shopping/user/modules/authentication/data/repository_implementation/authentication_repository_implementation.dart';
-import 'package:shopping/user/modules/authentication/domain/repository_abstraction/authentication_repository_abstraction.dart';
-import 'package:shopping/user/modules/authentication/domain/use_cases/get_authentication_startup_resolution_use_case.dart';
-import 'package:shopping/user/modules/authentication/features/forget_password/controller/forget_password_cubit.dart';
-import 'package:shopping/user/modules/authentication/domain/use_cases/sign_in_anonymously_use_case.dart';
-import 'package:shopping/user/modules/authentication/domain/use_cases/sign_in_with_email_and_password_use_case.dart';
-import 'package:shopping/user/modules/authentication/domain/use_cases/sign_up_with_email_and_password_use_case.dart';
-import 'package:shopping/user/modules/authentication/features/register/presentation.dart';
-import 'package:shopping/user/modules/authentication/features/remember_me/controller/remember_me_cubit.dart';
-import 'package:shopping/user/modules/authentication/features/reset_password/controller/reset_password_cubit.dart';
-import 'package:shopping/user/modules/authentication/features/splash/controller/splash_cubit.dart';
-import 'package:shopping/user/modules/authentication/features/verify_otp/controller/verify_otp_cubit.dart';
-import 'package:shopping/user/modules/authentication/routes/authentication_routes.dart';
+import 'package:shopping/user/modules/authentication/authentication.dart';
 
 import 'authentication_presentation_test_support.dart';
 

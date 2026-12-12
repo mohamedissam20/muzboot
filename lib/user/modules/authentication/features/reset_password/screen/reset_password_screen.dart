@@ -8,7 +8,7 @@ import 'package:shopping/user/core/components/start_slide_fade_animation_compone
 import 'package:shopping/user/core/router/route_paths.dart';
 import 'package:shopping/user/core/text_form_fields/password/password_form_field.dart';
 import 'package:shopping/user/core/utils/handle_back.dart';
-import 'package:shopping/user/modules/authentication/authentication_design.dart';
+import 'package:shopping/user/modules/authentication/core/components/authentication_design.dart';
 import 'package:shopping/user/modules/authentication/features/reset_password/controller/reset_password_cubit.dart';
 import 'package:shopping/user/modules/authentication/features/reset_password/controller/reset_password_states.dart';
 
