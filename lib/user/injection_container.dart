@@ -24,7 +24,7 @@ import 'package:shopping/user/core/features/search_products/data/data_source/get
 import 'package:shopping/user/core/features/search_products/data/repository_implementation/get_searched_products_repo_implementation.dart';
 import 'package:shopping/user/core/features/search_products/domain/repository_abstraction/get_searched_products_repo_abstraction.dart';
 import 'package:shopping/user/core/features/search_products/domain/use_case/get_searched_products_use_case.dart';
-import 'package:shopping/user/core/services/remote/token_manager_interceptor.dart';
+import 'package:shopping/user/modules/authentication/core/services/remote/token_manager_interceptor.dart';
 import 'package:shopping/user/modules/authentication/domain/domain.dart'
     as authentication_domain;
 import 'package:shopping/user/modules/authentication/authentication.dart'

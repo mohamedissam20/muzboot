@@ -7,7 +7,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
-import 'package:shopping/user/core/services/remote/token_manager_interceptor.dart';
+import 'package:shopping/user/modules/authentication/core/services/remote/token_manager_interceptor.dart';
 
 void main() {
   group('TokenManagerInterceptor request credentials', () {

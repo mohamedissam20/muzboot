@@ -29,7 +29,7 @@ import 'package:shopping/user/core/text_form_fields/password/cubit/password_form
 import '../user/core/services/local/cache_helper.dart';
 import '../user/core/services/local/get_images_helper.dart';
 import '../user/core/components/loading_dialog.dart';
-import '../user/core/services/remote/token_manager_interceptor.dart';
+import '../user/modules/authentication/core/services/remote/token_manager_interceptor.dart';
 import '../user/core/services/local/permission_handler.dart';
 import '../user/core/services/local/secure_storage_helper.dart';
 import '../user/core/services/remote/dio_helper.dart';
