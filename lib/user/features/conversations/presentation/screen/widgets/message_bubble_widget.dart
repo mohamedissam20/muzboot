@@ -82,7 +82,7 @@ class MessageBubbleWidget extends StatelessWidget {
                         _formatTime(
                           isMe
                               ? message.createdAt
-                              : (message.deliveredAt ?? message.submittedAt),
+                              : (message.deliveredAt ?? message.postedAt),
                         ),
                         style: TextStyles.font10Regular(context: context)
                             .copyWith(

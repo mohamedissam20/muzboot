@@ -102,7 +102,7 @@ class PendingMessagesLocalDataSourceImpl
       'content': message.content,
       'type': message.type.name,
       'created_at': message.createdAt.millisecondsSinceEpoch,
-      'submitted_at': message.submittedAt.millisecondsSinceEpoch,
+      'submitted_at': message.postedAt.millisecondsSinceEpoch,
       'delivered_at': message.deliveredAt?.millisecondsSinceEpoch,
       'is_seen': message.isSeen ? 1 : 0,
       'status': message.isFailed ? 'failed' : 'pending',
@@ -176,7 +176,7 @@ class PendingMessagesLocalDataSourceImpl
       content: row['content'] as String,
       type: type,
       createdAt: _dateTime(row['created_at'])!,
-      submittedAt: _dateTime(row['submitted_at'])!,
+      postedAt: _dateTime(row['submitted_at'])!,
       senderId: row['sender_id'] as String,
       isSeen: row['is_seen'] == 1,
       // After a restart there is no active request, so expose the row as

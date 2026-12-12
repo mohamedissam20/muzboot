@@ -81,14 +81,14 @@ extension MergeMessagePart on ChatHandler {
               ? inDelivered
               : curDelivered);
 
-    final submittedAt =
-        incomingMessage.submittedAt.isAfter(currentMessage.submittedAt)
-        ? incomingMessage.submittedAt
-        : currentMessage.submittedAt;
+    final postedAt =
+        incomingMessage.postedAt.isAfter(currentMessage.postedAt)
+        ? incomingMessage.postedAt
+        : currentMessage.postedAt;
 
     return incomingMessage.copyWith(
       deliveredAt: deliveredAt,
-      submittedAt: submittedAt,
+      postedAt: postedAt,
       isSeen: incomingMessage.isSeen || currentMessage.isSeen,
       isPending: false,
       isFailed: false,
@@ -162,7 +162,7 @@ extension MergePageItemPart on ChatHandler {
 extension SortAndMarkPageIncomingPart on ChatHandler {
   void _sortAndMarkPageIncoming(List<MessageEntity> incoming) {
     incoming.sort((a, b) {
-      final result = a.submittedAt.compareTo(b.submittedAt);
+      final result = a.postedAt.compareTo(b.postedAt);
       return result != 0 ? result : a.id.compareTo(b.id);
     });
     for (final message in incoming) {

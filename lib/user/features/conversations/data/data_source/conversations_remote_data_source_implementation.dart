@@ -54,9 +54,9 @@ class ConversationsRemoteDataSourceImplementation
       options: Options(
         headers: {HttpHeaders.acceptHeader: 'text/event-stream'},
       ),
-      // submittedAt بوقت قبول الرسالة على الخادم، لذلك يكشف كل الجديد بعد الانقطاع.
+      // postedAt بوقت قبول الرسالة على الخادم، لذلك يكشف كل الجديد بعد الانقطاع.
       queryParameters: {
-        'orderBy': '"submittedAt"',
+        'orderBy': '"postedAt"',
         'limitToLast': '$defaultPageSize',
       },
       cancelToken: cancelToken,
@@ -255,7 +255,7 @@ class ConversationsRemoteDataSourceImplementation
           '$_baseUrl/chats/userChats/$messageOwnerId/$conversationId/messages/$senderId.json',
       jwt: JwtType.non,
       queryParameters: {
-        'orderBy': '"submittedAt"',
+        'orderBy': '"postedAt"',
         'startAt': '${cursor.timestamp},"${cursor.key}"',
         'limitToFirst': '${pageSize + 2}',
       },

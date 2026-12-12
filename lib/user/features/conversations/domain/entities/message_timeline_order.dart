@@ -7,6 +7,6 @@ class MessageTimelineOrder {
     if (message.senderId == currentUserId) {
       return message.createdAt.millisecondsSinceEpoch;
     }
-    return (message.deliveredAt ?? message.submittedAt).millisecondsSinceEpoch;
+    return (message.deliveredAt ?? message.postedAt).millisecondsSinceEpoch;
   }
 }

@@ -247,7 +247,7 @@ extension CreateOptimisticMessagePart on ChatHandler {
     type: type,
     senderId: senderId,
     createdAt: createdAt,
-    submittedAt: createdAt,
+    postedAt: createdAt,
     deliveredAt: null,
     isSeen: false,
     isPending: true,

@@ -6,7 +6,7 @@ class MessageModel extends MessageEntity {
   static const String contentEndPoint = 'content';
   static const String typeEndPoint = 'type';
   static const String createdAtEndPoint = 'createdAt';
-  static const String submittedAtEndPoint = 'submittedAt';
+  static const String postedAtEndPoint = 'postedAt';
   static const String senderIdEndPoint = 'senderId';
   static const String isSeenEndPoint = 'isSeen';
 
@@ -16,7 +16,7 @@ class MessageModel extends MessageEntity {
     required super.content,
     required super.type,
     required super.createdAt,
-    required super.submittedAt,
+    required super.postedAt,
     required super.senderId,
     required super.isSeen,
     super.isPending = false,
@@ -32,9 +32,9 @@ class MessageModel extends MessageEntity {
       content: json[contentEndPoint]?.toString() ?? '',
       type: _parseMessageType(json[typeEndPoint]),
       createdAt: createdAt,
-      // الرسائل القديمة قد لا تحتوي submittedAt.
-      submittedAt:
-          _parseNullableDateTime(json[submittedAtEndPoint]) ?? createdAt,
+      // الرسائل القديمة قد لا تحتوي postedAt.
+      postedAt:
+          _parseNullableDateTime(json[postedAtEndPoint]) ?? createdAt,
       senderId: json[senderIdEndPoint]?.toString() ?? '',
       isSeen: json[isSeenEndPoint] as bool? ?? false,
       isPending: false,
@@ -49,7 +49,7 @@ class MessageModel extends MessageEntity {
       contentEndPoint: content,
       typeEndPoint: type.name,
       createdAtEndPoint: createdAt.millisecondsSinceEpoch,
-      submittedAtEndPoint: submittedAt.millisecondsSinceEpoch,
+      postedAtEndPoint: postedAt.millisecondsSinceEpoch,
       senderIdEndPoint: senderId,
       isSeenEndPoint: isSeen,
     };
@@ -62,7 +62,7 @@ class MessageModel extends MessageEntity {
       content: entity.content,
       type: entity.type,
       createdAt: entity.createdAt,
-      submittedAt: entity.submittedAt,
+      postedAt: entity.postedAt,
       senderId: entity.senderId,
       isSeen: entity.isSeen,
       isPending: entity.isPending,
@@ -77,7 +77,7 @@ class MessageModel extends MessageEntity {
       content: content,
       type: type,
       createdAt: createdAt,
-      submittedAt: submittedAt,
+      postedAt: postedAt,
       senderId: senderId,
       isSeen: isSeen,
       isPending: isPending,

@@ -291,7 +291,7 @@ extension LatestSubmittedCursorPart on ChatHandler {
     ChatPaginationCursor? latest;
     for (final msg in messages) {
       final cursor = ChatPaginationCursor(
-        timestamp: msg.submittedAt.millisecondsSinceEpoch,
+        timestamp: msg.postedAt.millisecondsSinceEpoch,
         key: msg.id,
       );
       if (latest == null || compareCursors(cursor, latest) > 0) {

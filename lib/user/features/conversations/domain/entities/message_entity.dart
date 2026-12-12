@@ -8,7 +8,7 @@ class MessageEntity extends Equatable {
   final String content;
   final MessageType type;
   final DateTime createdAt;
-  final DateTime submittedAt;
+  final DateTime postedAt;
   final String senderId;
   final bool isSeen;
   final bool isPending;
@@ -20,7 +20,7 @@ class MessageEntity extends Equatable {
     required this.content,
     required this.type,
     required this.createdAt,
-    required this.submittedAt,
+    required this.postedAt,
     required this.senderId,
     required this.isSeen,
     this.isPending = false,
@@ -30,7 +30,7 @@ class MessageEntity extends Equatable {
   MessageEntity copyWith({
     DateTime? deliveredAt,
     DateTime? createdAt,
-    DateTime? submittedAt,
+    DateTime? postedAt,
     String? content,
     MessageType? type,
     bool? isSeen,
@@ -43,7 +43,7 @@ class MessageEntity extends Equatable {
       content: content ?? this.content,
       type: type ?? this.type,
       createdAt: createdAt ?? this.createdAt,
-      submittedAt: submittedAt ?? this.submittedAt,
+      postedAt: postedAt ?? this.postedAt,
       senderId: senderId,
       isSeen: isSeen ?? this.isSeen,
       isPending: isPending ?? this.isPending,
@@ -58,7 +58,7 @@ class MessageEntity extends Equatable {
     content,
     type,
     createdAt,
-    submittedAt,
+    postedAt,
     senderId,
     isSeen,
     isPending,

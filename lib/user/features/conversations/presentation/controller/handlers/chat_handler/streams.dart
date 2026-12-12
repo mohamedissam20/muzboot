@@ -195,7 +195,7 @@ extension MergeIncomingSnapshotEntryPart on ChatHandler {
 extension SortAndMarkIncomingSnapshotPart on ChatHandler {
   void _sortAndMarkIncomingSnapshot(List<MessageEntity> messages) {
     messages.sort((a, b) {
-      final result = a.submittedAt.compareTo(b.submittedAt);
+      final result = a.postedAt.compareTo(b.postedAt);
       return result != 0 ? result : a.id.compareTo(b.id);
     });
     for (final message in messages) {
