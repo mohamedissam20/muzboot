@@ -8,6 +8,7 @@ import 'package:shopping/user/core/router/route_paths.dart';
 import 'package:shopping/user/modules/authentication/domain/entities/authentication_startup_resolution_entity.dart' as authentication_domain;
 import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
 import 'package:shopping/user/modules/authentication/presentation.dart' as authentication_presentation;
+import 'package:shopping/user/modules/authentication/features/authentication_test/screen/authentication_test_screen.dart';
 
 import '../../controller/authentication_cubit.dart';
 import '../main/authentication_main.dart';
@@ -19,6 +20,7 @@ class AuthenticationRoutes {
   static const String verifyOtpScreen = RoutePaths.verifyOtpScreen;
   static const String resetPasswordScreen = RoutePaths.resetPasswordScreen;
   static const String rememberMeScreen = RoutePaths.rememberMeScreen;
+  static const String authenticationTestResultScreen = '/authentication-test-result';
 
   static ShellRoute shell({required GetIt serviceLocator}) => ShellRoute(
     builder: (BuildContext context, GoRouterState state, Widget child) {
@@ -28,6 +30,20 @@ class AuthenticationRoutes {
       );
     },
     routes: [
+      GoRoute(
+        path: authenticationTestResultScreen,
+        name: authenticationTestResultScreen,
+        pageBuilder: (BuildContext context, GoRouterState state) {
+          final Object? extra = state.extra;
+          final AuthenticationUserEntity? user =
+              extra is AuthenticationUserEntity ? extra : null;
+
+          return RouteAnimationManager.buildTransitionPage(
+            state: state,
+            child: AuthenticationTestScreen(user: user),
+          );
+        },
+      ),
       GoRoute(
         path: splashScreen,
         name: splashScreen,
@@ -52,7 +68,7 @@ class AuthenticationRoutes {
                     if (user == null) {
                       navigationContext.go(registerScreen);
                     } else {
-                      navigationContext.go(RoutePaths.homeScreen, extra: user);
+                      navigationContext.go(authenticationTestResultScreen, extra: user);
                     }
                     break;
                 }

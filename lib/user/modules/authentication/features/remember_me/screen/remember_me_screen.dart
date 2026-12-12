@@ -7,6 +7,7 @@ import 'package:shopping/user/core/components/start_slide_fade_animation_compone
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/router/routes.dart';
+import 'package:shopping/user/modules/authentication/core/routes/authentication_routes.dart';
 import 'package:shopping/user/modules/authentication/core/components/authentication_design.dart';
 import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
 import 'package:shopping/user/modules/authentication/domain/entities/session_entity.dart';
@@ -26,7 +27,7 @@ class RememberMeScreen extends StatelessWidget {
           listenerContext.go(Routes.registerScreen);
         } else if (state is NavigateToHomeAfterSavedAccountActivated) {
           listenerContext.go(
-            Routes.homeScreen,
+            AuthenticationRoutes.authenticationTestResultScreen,
             extra: state.authenticationUserEntity,
           );
         } else if (state is NavigateToSignInAfterSavedAccountRemoved) {

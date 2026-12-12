@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/components/verification_screen_body.dart';
 import 'package:shopping/user/core/router/route_paths.dart';
 import 'package:shopping/user/core/router/routes.dart';
+import 'package:shopping/user/modules/authentication/core/routes/authentication_routes.dart';
 import 'package:shopping/user/modules/authentication/features/verify_otp/controller/verify_otp_cubit.dart';
 import 'package:shopping/user/modules/authentication/features/verify_otp/controller/verify_otp_states.dart';
 import 'package:shopping/user/modules/authentication/features/reset_password/screen/reset_password_screen.dart';
@@ -32,7 +33,7 @@ class VerifyOtpScreen extends StatelessWidget {
         if (state is NavigateToHomeAfterEmailVerification) {
           LiveAnimationNavigationFlagsManager.isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation.prepareForStartingAnimation();
           Routes.resetTo(
-            RoutePaths.homeScreen,
+            AuthenticationRoutes.authenticationTestResultScreen,
             extra: state.authenticationUserEntity,
           );
         } else if (state is NavigateToResetPasswordAfterRecovery) {

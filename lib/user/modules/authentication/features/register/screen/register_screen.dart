@@ -7,6 +7,7 @@ import 'package:shopping/user/core/components/start_slide_fade_animation_compone
 import 'package:shopping/user/core/router/route_paths.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/modules/authentication/core/components/authentication_design.dart';
+import 'package:shopping/user/modules/authentication/core/routes/authentication_routes.dart';
 import 'package:shopping/user/modules/authentication/features/register/controller/register_cubit.dart';
 import 'package:shopping/user/modules/authentication/features/register/controller/register_states.dart';
 import 'package:shopping/user/modules/authentication/features/verify_otp/controller/verify_otp_states.dart';
@@ -33,12 +34,12 @@ class RegisterScreen extends StatelessWidget {
         if (state is NavigateToHomeScreen) {
           LiveAnimationNavigationFlagsManager.isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation.prepareForStartingAnimation();
           Routes.resetTo(
-            RoutePaths.homeScreen,
+            AuthenticationRoutes.authenticationTestResultScreen,
             extra: state.authenticationUserEntity,
           );
         } else if (state is NavigateGuestToHomeScreen) {
           LiveAnimationNavigationFlagsManager.isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations.prepareForStartingAnimation();
-          listenerContext.go(RoutePaths.homeScreen);
+          listenerContext.go(AuthenticationRoutes.authenticationTestResultScreen);
         } else if (state is NavigateToEmailVerificationScreen) {
           listenerContext.push(
             RoutePaths.verifyOtpScreen,
