@@ -1,7 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shopping/user/core/failures/auth_failures/auth_failures.dart';
+import 'package:shopping/user/modules/authentication/failures/authentication_failures.dart';
 import 'package:shopping/user/core/failures/cache_failures/cache_failures.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/network_failures/network_transport_failures.dart';

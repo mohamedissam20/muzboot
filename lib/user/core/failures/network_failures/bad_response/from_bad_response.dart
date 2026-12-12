@@ -1,7 +1,5 @@
 import 'package:dio/dio.dart';
 
-import '../../auth_failures/auth_failures.dart';
-import '../../authorization_failures/authorization_failures.dart';
 import '../../failure.dart';
 import '../../resource_failures/resource_failures.dart';
 import '../http/client_error_failures.dart';
@@ -64,130 +62,8 @@ class FromBadResponse {
         .replaceAll(' ', '_');
     final String message =
         responseMessage ?? 'The request could not be completed';
-
     // These are app-level codes. Unknown or vendor-specific codes use the HTTP status.
     switch (normalizedCode) {
-      case 'email_already_in_use':
-        return EmailAlreadyInUseFailure(
-          message: message,
-          code: responseCode,
-          rawError: rawError,
-          stackTrace: stackTrace,
-        );
-      case 'weak_password':
-        return WeakPasswordFailure(
-          message: message,
-          code: responseCode,
-          rawError: rawError,
-          stackTrace: stackTrace,
-        );
-      case 'invalid_credential':
-      case 'invalid_credentials':
-        return InvalidCredentialFailure(
-          message: message,
-          code: responseCode,
-          rawError: rawError,
-          stackTrace: stackTrace,
-        );
-      case 'refresh_token_invalid':
-        return RefreshTokenInvalidFailure(
-          message: message,
-          code: responseCode,
-          rawError: rawError,
-          stackTrace: stackTrace,
-        );
-      case 'user_disabled':
-      case 'account_disabled':
-        return UserDisabledFailure(
-          message: message,
-          code: responseCode,
-          rawError: rawError,
-          stackTrace: stackTrace,
-        );
-      case 'user_not_found':
-        return UserNotFoundFailure(
-          message: message,
-          code: responseCode,
-          rawError: rawError,
-          stackTrace: stackTrace,
-        );
-      case 'token_expired':
-        return TokenExpiredFailure(
-          message: message,
-          code: responseCode,
-          rawError: rawError,
-          stackTrace: stackTrace,
-        );
-      case 'session_expired':
-        return SessionExpiredFailure(
-          message: message,
-          code: responseCode,
-          rawError: rawError,
-          stackTrace: stackTrace,
-        );
-      case 'unauthenticated':
-        return UnauthenticatedFailure(
-          message: message,
-          code: responseCode,
-          rawError: rawError,
-          stackTrace: stackTrace,
-        );
-      case 'operation_not_allowed':
-        return OperationNotAllowedFailure(
-          message: message,
-          code: responseCode,
-          rawError: rawError,
-          stackTrace: stackTrace,
-        );
-      case 'account_locked':
-        return AccountLockedFailure(
-          message: message,
-          code: responseCode,
-          rawError: rawError,
-          stackTrace: stackTrace,
-        );
-      case 'email_not_verified':
-        return EmailNotVerifiedFailure(
-          message: message,
-          code: responseCode,
-          rawError: rawError,
-          stackTrace: stackTrace,
-        );
-      case 'phone_not_verified':
-        return PhoneNotVerifiedFailure(
-          message: message,
-          code: responseCode,
-          rawError: rawError,
-          stackTrace: stackTrace,
-        );
-      case 'two_factor_required':
-        return TwoFactorRequiredFailure(
-          message: message,
-          code: responseCode,
-          rawError: rawError,
-          stackTrace: stackTrace,
-        );
-      case 'invalid_otp':
-        return InvalidOtpFailure(
-          message: message,
-          code: responseCode,
-          rawError: rawError,
-          stackTrace: stackTrace,
-        );
-      case 'insufficient_role':
-        return InsufficientRoleFailure(
-          message: message,
-          code: responseCode,
-          rawError: rawError,
-          stackTrace: stackTrace,
-        );
-      case 'access_denied':
-        return AccessDeniedFailure(
-          message: message,
-          code: responseCode,
-          rawError: rawError,
-          stackTrace: stackTrace,
-        );
       case 'not_found':
         return NotFoundFailure(
           message: message,

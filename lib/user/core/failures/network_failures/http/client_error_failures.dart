@@ -9,10 +9,10 @@ class BadRequestFailure extends HttpStatusFailure {
   });
 }
 
-class UnauthorizedFailure extends HttpStatusFailure {
-  const UnauthorizedFailure({
-    super.message = 'Authentication is required to access this resource',
-    super.code = '401',
+class GenericClientErrorFailure extends HttpStatusFailure {
+  const GenericClientErrorFailure({
+    super.message = 'The server rejected this client request',
+    required super.code,
     required super.rawError,
     required super.stackTrace,
   });
@@ -22,15 +22,6 @@ class PaymentRequiredFailure extends HttpStatusFailure {
   const PaymentRequiredFailure({
     super.message = 'Payment is required to access this resource',
     super.code = '402',
-    required super.rawError,
-    required super.stackTrace,
-  });
-}
-
-class ForbiddenFailure extends HttpStatusFailure {
-  const ForbiddenFailure({
-    super.message = 'Access to this resource is forbidden',
-    super.code = '403',
     required super.rawError,
     required super.stackTrace,
   });
@@ -49,15 +40,6 @@ class NotAcceptableFailure extends HttpStatusFailure {
   const NotAcceptableFailure({
     super.message = 'The server cannot provide an acceptable response',
     super.code = '406',
-    required super.rawError,
-    required super.stackTrace,
-  });
-}
-
-class ProxyAuthenticationRequiredFailure extends HttpStatusFailure {
-  const ProxyAuthenticationRequiredFailure({
-    super.message = 'Proxy authentication is required',
-    super.code = '407',
     required super.rawError,
     required super.stackTrace,
   });

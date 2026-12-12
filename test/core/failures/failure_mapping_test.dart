@@ -10,7 +10,6 @@ import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/failure_mapper.dart';
 import 'package:shopping/user/core/failures/file_system_failures/file_system_failures.dart';
 import 'package:shopping/user/core/failures/format_failures/format_failures.dart';
-import 'package:shopping/user/core/failures/auth_failures/auth_failures.dart';
 import 'package:shopping/user/core/failures/network_failures/bad_response/bad_response_failures.dart';
 import 'package:shopping/user/core/failures/network_failures/bad_response/from_bad_response.dart';
 import 'package:shopping/user/core/failures/network_failures/http/from_http_status.dart';
@@ -92,7 +91,7 @@ void main() {
 
     test('maps representative client, server, and unknown statuses', () {
       expect(mapStatus(400), isA<InvalidArgumentFailure>());
-      expect(mapStatus(401), isA<UnauthorizedFailure>());
+      expect(mapStatus(401), isA<GenericClientErrorFailure>());
       expect(mapStatus(404), isA<NotFoundFailure>());
       expect(mapStatus(429), isA<TooManyRequestsFailure>());
       expect(mapStatus(500), isA<ServerFailure>());
@@ -103,13 +102,13 @@ void main() {
     test('classifies every explicitly supported status code', () {
       final Map<int, Type> expectedTypes = <int, Type>{
         400: InvalidArgumentFailure,
-        401: UnauthorizedFailure,
+        401: GenericClientErrorFailure,
         402: PaymentRequiredFailure,
-        403: ForbiddenFailure,
+        403: GenericClientErrorFailure,
         404: NotFoundFailure,
         405: MethodNotAllowedFailure,
         406: NotAcceptableFailure,
-        407: ProxyAuthenticationRequiredFailure,
+        407: GenericClientErrorFailure,
         408: RequestTimeoutFailure,
         409: ConflictFailure,
         410: GoneFailure,
@@ -142,7 +141,7 @@ void main() {
         508: LoopDetectedFailure,
         509: BandwidthLimitExceededFailure,
         510: NotExtendedFailure,
-        511: NetworkAuthenticationRequiredFailure,
+        511: ServerFailure,
       };
 
       for (final MapEntry<int, Type> entry in expectedTypes.entries) {
@@ -168,30 +167,22 @@ void main() {
     });
   });
 
-  test(
-    'maps known server response codes without inventing vendor failures',
-    () {
-      final Failure authFailure = FromBadResponse.failureFromApplicationCode(
-        httpStatusCode: 400,
-        responseCode: 'weak-password',
-        responseMessage: 'Choose a stronger password',
-        rawError: StateError('bad request'),
-      )!;
-      final Failure? unknownFailure =
-          FromBadResponse.failureFromApplicationCode(
-            httpStatusCode: 400,
-            responseCode: 'provider-specific-code',
-            responseMessage: null,
-            rawError: StateError('bad request'),
-          );
+  test('leaves authentication response codes to the Authentication module', () {
+    final Failure? authFailure = FromBadResponse.failureFromApplicationCode(
+      httpStatusCode: 400,
+      responseCode: 'weak-password',
+      responseMessage: 'Choose a stronger password',
+      rawError: StateError('bad request'),
+    );
+    final Failure? unknownFailure = FromBadResponse.failureFromApplicationCode(
+      httpStatusCode: 400,
+      responseCode: 'provider-specific-code',
+      responseMessage: null,
+      rawError: StateError('bad request'),
+    );
 
-      expect(authFailure, isA<WeakPasswordFailure>());
-      expect(authFailure.message, 'Choose a stronger password');
-      expect(unknownFailure, isNull);
-      expect(
-        FromBadResponse.messageFromData('<html>proxy error</html>'),
-        isNull,
-      );
-    },
-  );
+    expect(authFailure, isNull);
+    expect(unknownFailure, isNull);
+    expect(FromBadResponse.messageFromData('<html>proxy error</html>'), isNull);
+  });
 }

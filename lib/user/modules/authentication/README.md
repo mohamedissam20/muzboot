@@ -28,6 +28,7 @@ authentication/
     use_cases/                  Authentication operations
     domain.dart
   controller/                   Shell-scoped AuthenticationCubit and states
+  failures/                      Authentication and authorization failures and mapping
   features/<flow>/              Flow controllers, screens, and widgets
   presentation.dart
   authentication.dart
@@ -35,7 +36,10 @@ authentication/
 
 Each flow owns its controller, screen, and screen widgets. The module Data and
 Domain layers hold the shared authentication repositories and use cases.
-Authentication-only bootstrap, routes, and component APIs live under `core/`.
+Authentication-only bootstrap, routes, component APIs, and dependency setup live
+under `core/`. Authentication and authorization failures, including response
+code mapping for authentication requests, live under `failures/`; the shared
+Core network layer only classifies generic transport and HTTP failures.
 Authentication uses the active app theme instead of copying app-wide theme
 tokens. Shared visual components used by `VerificationScreenBody` remain in
 `lib/user/core/components/` because that body is also used by phone verification.

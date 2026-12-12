@@ -19,9 +19,10 @@ class FromClientHttpStatus {
           stackTrace: stackTrace,
         );
       case 401:
-        return UnauthorizedFailure(
-          message:
-              message ?? 'Authentication is required to access this resource',
+      case 403:
+      case 407:
+        return GenericClientErrorFailure(
+          message: message ?? 'The server rejected this client request',
           code: responseCode,
           rawError: rawError,
           stackTrace: stackTrace,
@@ -29,13 +30,6 @@ class FromClientHttpStatus {
       case 402:
         return PaymentRequiredFailure(
           message: message ?? 'Payment is required to access this resource',
-          code: responseCode,
-          rawError: rawError,
-          stackTrace: stackTrace,
-        );
-      case 403:
-        return ForbiddenFailure(
-          message: message ?? 'Access to this resource is forbidden',
           code: responseCode,
           rawError: rawError,
           stackTrace: stackTrace,
@@ -51,13 +45,6 @@ class FromClientHttpStatus {
         return NotAcceptableFailure(
           message:
               message ?? 'The server cannot provide an acceptable response',
-          code: responseCode,
-          rawError: rawError,
-          stackTrace: stackTrace,
-        );
-      case 407:
-        return ProxyAuthenticationRequiredFailure(
-          message: message ?? 'Proxy authentication is required',
           code: responseCode,
           rawError: rawError,
           stackTrace: stackTrace,

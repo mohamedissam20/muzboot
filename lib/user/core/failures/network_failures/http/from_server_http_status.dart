@@ -79,8 +79,8 @@ class FromServerHttpStatus {
           stackTrace: stackTrace,
         );
       case 511:
-        return NetworkAuthenticationRequiredFailure(
-          message: message ?? 'Network authentication is required',
+        return ServerFailure(
+          message: message ?? 'The server rejected the request',
           code: responseCode,
           rawError: rawError,
           stackTrace: stackTrace,

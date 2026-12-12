@@ -4,7 +4,7 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shopping/user/core/failures/auth_failures/auth_failures.dart';
+import 'package:shopping/user/modules/authentication/failures/authentication_failures.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
 import 'package:shopping/user/modules/authentication/domain/entities/session_entity.dart';

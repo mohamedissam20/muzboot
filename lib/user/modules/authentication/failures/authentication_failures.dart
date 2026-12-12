@@ -36,6 +36,24 @@ class InvalidCredentialFailure extends AuthFailure {
   });
 }
 
+class AuthenticationRequestFailure extends AuthFailure {
+  const AuthenticationRequestFailure({
+    super.message = 'The authentication request could not be completed',
+    super.code,
+    required super.rawError,
+    required super.stackTrace,
+  });
+}
+
+class AuthenticationRateLimitFailure extends AuthFailure {
+  const AuthenticationRateLimitFailure({
+    super.message = 'Too many authentication requests. Try again later',
+    super.code = '429',
+    required super.rawError,
+    required super.stackTrace,
+  });
+}
+
 class UserDisabledFailure extends AuthFailure {
   const UserDisabledFailure({
     super.message = 'This account is disabled and cannot be used',
@@ -67,6 +85,15 @@ class UnauthenticatedFailure extends AuthFailure {
   const UnauthenticatedFailure({
     super.message = 'You must be logged in to continue',
     super.code,
+    required super.rawError,
+    required super.stackTrace,
+  });
+}
+
+class UnauthorizedFailure extends AuthFailure {
+  const UnauthorizedFailure({
+    super.message = 'Authentication is required to access this resource',
+    super.code = '401',
     required super.rawError,
     required super.stackTrace,
   });
@@ -175,4 +202,22 @@ class SocialAuthFailure extends AuthFailure {
 
   @override
   List<Object?> get props => <Object?>[...super.props, provider];
+}
+
+class ProxyAuthenticationRequiredFailure extends AuthFailure {
+  const ProxyAuthenticationRequiredFailure({
+    super.message = 'Proxy authentication is required',
+    super.code = '407',
+    required super.rawError,
+    required super.stackTrace,
+  });
+}
+
+class NetworkAuthenticationRequiredFailure extends AuthFailure {
+  const NetworkAuthenticationRequiredFailure({
+    super.message = 'Authentication is required to access this network',
+    super.code = '511',
+    required super.rawError,
+    required super.stackTrace,
+  });
 }

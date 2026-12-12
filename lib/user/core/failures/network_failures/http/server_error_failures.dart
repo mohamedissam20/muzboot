@@ -81,12 +81,3 @@ class NotExtendedFailure extends ServerFailure {
     required super.stackTrace,
   });
 }
-
-class NetworkAuthenticationRequiredFailure extends ServerFailure {
-  const NetworkAuthenticationRequiredFailure({
-    super.message = 'Network authentication is required',
-    super.code = '511',
-    required super.rawError,
-    required super.stackTrace,
-  });
-}
