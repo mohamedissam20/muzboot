@@ -8,7 +8,7 @@ import 'handle_the_case_when_taping_on_join_us_to_start_register_slide_up_animat
 class AllAnimationCases {
   const AllAnimationCases();
 
-  static const Set<String> authScreens = {RoutePaths.onBoardingScreen, RoutePaths.splashScreen, RoutePaths.registerScreen, RoutePaths.checkPhoneScreen, RoutePaths.forgetPasswordScreen, RoutePaths.resetPasswordScreen, RoutePaths.rememberMeScreen};
+  static const Set<String> authScreens = {RoutePaths.splashScreen, RoutePaths.registerScreen, RoutePaths.forgetPasswordScreen, RoutePaths.resetPasswordScreen, RoutePaths.rememberMeScreen, RoutePaths.verifyOtpScreen};
 
   final HandleTheCaseWhenComeFromResetPasswordScreenToRegisterScreenAndComeBackAnimationWhenLogout handleTheCaseWhenComeFromResetPasswordScreenToRegisterScreenAndComeBackAnimationWhenLogout = const HandleTheCaseWhenComeFromResetPasswordScreenToRegisterScreenAndComeBackAnimationWhenLogout();
   final HandleTheCaseWhenTapingOnJoinUsToStartRegisterSlideUpAnimation handleTheCaseWhenTapingOnJoinUsToStartRegisterSlideUpAnimation = const HandleTheCaseWhenTapingOnJoinUsToStartRegisterSlideUpAnimation();
