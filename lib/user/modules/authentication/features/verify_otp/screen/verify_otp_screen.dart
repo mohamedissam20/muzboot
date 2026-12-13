@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/components/verification_screen_body.dart';
@@ -73,16 +74,39 @@ class VerifyOtpScreen extends StatelessWidget {
             footnoteMessage: 'For your security, never share this code.',
             changeText: 'Change email',
             onChangeTap: () {
-              if (isPasswordRecovery) {
-                navigationContext.pushReplacement(RoutePaths.forgetPasswordScreen);
-              } else {
-                navigationContext.pushReplacement(RoutePaths.registerScreen);
-              }
+              navigationContext.pop();
             },
             onCodeChanged: cubit.onCodeChanged,
             onCodeComplete: cubit.onCodeComplete,
             onResendTap: cubit.resendCode,
             onContinueTap: cubit.verifyCode,
+            secondaryAction: isPasswordRecovery
+                ? null
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        'Already have a verified account? A sign-up code may not arrive. Use Forgot password to regain access.',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(screenContext).textTheme.bodySmall?.copyWith(
+                              color: Theme.of(screenContext).colorScheme.onSurfaceVariant,
+                              height: 1.4,
+                            ),
+                      ),
+                      SizedBox(height: 2.h),
+                      TextButton.icon(
+                        onPressed: state.startLoading
+                            ? null
+                            : () => screenContext.pushReplacement(
+                                  RoutePaths.forgetPasswordScreen,
+                                  extra: email,
+                                ),
+                        icon: const Icon(Icons.lock_reset_rounded),
+                        label: const Text('Forgot password?'),
+                      ),
+                    ],
+                  ),
           );
         },
       ),

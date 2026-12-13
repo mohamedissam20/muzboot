@@ -60,7 +60,7 @@ class RegisterCubit extends Cubit<RegisterStates> {
   }
 
   void tapsToggle({required int selectedIndex}) {
-    if (state.startLoading || (selectedIndex != signInIndex && selectedIndex != signUpIndex) || selectedIndex == state.selectedIndex || state is NavigateToHomeScreen || state is NavigateGuestToHomeScreen || state is NavigateToEmailVerificationScreen) {
+    if (state.isAnyActionLoading || (selectedIndex != signInIndex && selectedIndex != signUpIndex) || selectedIndex == state.selectedIndex || state is NavigateToHomeScreen || state is NavigateGuestToHomeScreen || state is NavigateToEmailVerificationScreen) {
       return;
     }
 
@@ -74,7 +74,7 @@ class RegisterCubit extends Cubit<RegisterStates> {
   }
 
   void setRememberMe(bool? value) {
-    if (state.startLoading || value == null || state is NavigateToHomeScreen || state is NavigateGuestToHomeScreen || state is NavigateToEmailVerificationScreen) {
+    if (state.isAnyActionLoading || value == null || state is NavigateToHomeScreen || state is NavigateGuestToHomeScreen || state is NavigateToEmailVerificationScreen) {
       return;
     }
 
@@ -82,7 +82,7 @@ class RegisterCubit extends Cubit<RegisterStates> {
   }
 
   Future<void> signIn() async {
-    if (isClosed || state.startLoading || state is NavigateToHomeScreen || state is NavigateGuestToHomeScreen || state is NavigateToEmailVerificationScreen) {
+    if (isClosed || state.isAnyActionLoading || state is NavigateToHomeScreen || state is NavigateGuestToHomeScreen || state is NavigateToEmailVerificationScreen) {
       return;
     }
     if (!validateSignInForm()) return;
@@ -90,7 +90,7 @@ class RegisterCubit extends Cubit<RegisterStates> {
     final String email = emailCubit.controller.text.trim();
     final String password = passwordCubit.controller.text;
 
-    emit(state.copyWith(startLoading: true));
+    emit(state.copyWith(isSigningIn: true));
     requestCancelToken?.cancel();
     requestCancelToken = CancelToken();
 
@@ -106,7 +106,7 @@ class RegisterCubit extends Cubit<RegisterStates> {
 
     if (result.isLeft()) {
       final Failure failure = result.swap().getOrElse(() => throw StateError('Expected a sign-in failure'));
-      emit(state.copyWith(startLoading: false));
+      emit(state.copyWith(isSigningIn: false));
       final String failureMessage = failure is InvalidCredentialFailure
           ? '${failure.message}, or the email is not confirmed.'
           : failure.message;
@@ -119,7 +119,7 @@ class RegisterCubit extends Cubit<RegisterStates> {
   }
 
   Future<void> signUp() async {
-    if (isClosed || state.startLoading || state is NavigateToHomeScreen || state is NavigateGuestToHomeScreen || state is NavigateToEmailVerificationScreen) {
+    if (isClosed || state.isAnyActionLoading || state is NavigateToHomeScreen || state is NavigateGuestToHomeScreen || state is NavigateToEmailVerificationScreen) {
       return;
     }
     if (!validateSignUpForm()) return;
@@ -127,7 +127,7 @@ class RegisterCubit extends Cubit<RegisterStates> {
     final String email = signUpEmailCubit.controller.text.trim();
     final String password = signUpPasswordCubit.controller.text;
 
-    emit(state.copyWith(startLoading: true));
+    emit(state.copyWith(isCreatingAccount: true));
     requestCancelToken?.cancel();
     requestCancelToken = CancelToken();
 
@@ -144,7 +144,7 @@ class RegisterCubit extends Cubit<RegisterStates> {
 
     if (result.isLeft()) {
       final Failure failure = result.swap().getOrElse(() => throw StateError('Expected an account-creation failure'));
-      emit(state.copyWith(startLoading: false));
+      emit(state.copyWith(isCreatingAccount: false));
       showToast(text: failure.message, state: ToastStates.error);
       return;
     }
@@ -154,11 +154,11 @@ class RegisterCubit extends Cubit<RegisterStates> {
   }
 
   Future<void> continueAsGuest() async {
-    if (isClosed || state.startLoading || state is NavigateToHomeScreen || state is NavigateGuestToHomeScreen || state is NavigateToEmailVerificationScreen) {
+    if (isClosed || state.isAnyActionLoading || state is NavigateToHomeScreen || state is NavigateGuestToHomeScreen || state is NavigateToEmailVerificationScreen) {
       return;
     }
 
-    emit(state.copyWith(startLoading: true));
+    emit(state.copyWith(isContinuingAsGuest: true));
     requestCancelToken?.cancel();
     requestCancelToken = CancelToken();
 
@@ -174,13 +174,25 @@ class RegisterCubit extends Cubit<RegisterStates> {
 
     if (result.isLeft()) {
       final Failure failure = result.swap().getOrElse(() => throw StateError('Expected a guest sign-in failure'));
-      emit(state.copyWith(startLoading: false));
+      emit(state.copyWith(isContinuingAsGuest: false));
       showToast(text: failure.message, state: ToastStates.error);
       return;
     }
 
     result.getOrElse(() => throw StateError('Expected successful guest sign-in'));
     emit(NavigateGuestToHomeScreen(previousState: state));
+  }
+
+  void stopLoading() {
+    if (isClosed || !state.isAnyActionLoading) return;
+
+    emit(
+      state.copyWith(
+        isSigningIn: false,
+        isCreatingAccount: false,
+        isContinuingAsGuest: false,
+      ),
+    );
   }
 
   bool validateSignInForm() {

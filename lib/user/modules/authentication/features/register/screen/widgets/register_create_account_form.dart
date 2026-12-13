@@ -20,9 +20,19 @@ class RegisterCreateAccountForm extends StatelessWidget {
   Widget build(BuildContext context) {
     final RegisterCubit registerCubit = context.read<RegisterCubit>();
 
-    return BlocSelector<RegisterCubit, RegisterStates, bool>(
-      selector: (RegisterStates state) => state.startLoading,
-      builder: (BuildContext formContext, bool startLoading) => Column(
+    return BlocSelector<
+      RegisterCubit,
+      RegisterStates,
+      ({bool isCreatingAccount, bool isAnyActionLoading})
+    >(
+      selector: (RegisterStates state) => (
+        isCreatingAccount: state.isCreatingAccount,
+        isAnyActionLoading: state.isAnyActionLoading,
+      ),
+      builder: (
+        BuildContext formContext,
+        ({bool isCreatingAccount, bool isAnyActionLoading}) state,
+      ) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           StartSlideFadeAnimationComponent(
@@ -36,7 +46,7 @@ class RegisterCreateAccountForm extends StatelessWidget {
             performTheAnimation: registerCubit.shouldAnimateSignUp,
             child: EmailFormField(
               cubit: registerCubit.signUpEmailCubit,
-              isEnabled: !startLoading,
+              isEnabled: !state.isCreatingAccount,
               labelText: 'Email',
               hintText: 'Enter your email address',
             ),
@@ -53,7 +63,7 @@ class RegisterCreateAccountForm extends StatelessWidget {
             performTheAnimation: registerCubit.shouldAnimateSignUp,
             child: PasswordFormField(
               cubit: registerCubit.signUpPasswordCubit,
-              isEnabled: !startLoading,
+              isEnabled: !state.isCreatingAccount,
               isConfirmPassword: false,
               hasLabel: true,
             ),
@@ -70,7 +80,7 @@ class RegisterCreateAccountForm extends StatelessWidget {
             performTheAnimation: registerCubit.shouldAnimateSignUp,
             child: PasswordFormField(
               cubit: registerCubit.confirmPasswordCubit,
-              isEnabled: !startLoading,
+              isEnabled: !state.isCreatingAccount,
               isConfirmPassword: true,
               hasLabel: true,
               matchWithController: registerCubit.signUpPasswordCubit.controller,
@@ -91,14 +101,14 @@ class RegisterCreateAccountForm extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(
-                  Icons.verified_user_outlined,
+                  Icons.info_outline_rounded,
                   size: 17.r,
                   color: Theme.of(formContext).colorScheme.primary,
                 ),
                 SizedBox(width: 8.w),
                 Expanded(
                   child: Text(
-                    'We’ll send a verification code to this email next. Once you verify it, your account will be ready and you can sign in with the email and password you entered here.',
+                    'If this email is already registered and verified, we won’t send a sign-up code. If you don’t receive one, try signing in or use Forgot password.',
                     style: Theme.of(formContext).textTheme.bodySmall?.copyWith(
                       color: Theme.of(formContext).colorScheme.onSurfaceVariant,
                       height: 1.4,
@@ -125,8 +135,8 @@ class RegisterCreateAccountForm extends StatelessWidget {
             child: SharedButton(
               text: 'Create account',
               icon: Icons.person_add_alt_1_rounded,
-              isLoading: startLoading,
-              func: startLoading ? null : registerCubit.signUp,
+              isLoading: state.isCreatingAccount,
+              func: state.isAnyActionLoading ? null : registerCubit.signUp,
             ),
           ),
         ],

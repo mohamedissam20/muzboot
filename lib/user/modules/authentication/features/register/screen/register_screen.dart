@@ -54,14 +54,14 @@ class RegisterScreen extends StatelessWidget {
         }
       },
       child: BlocSelector<RegisterCubit, RegisterStates, bool>(
-        selector: (RegisterStates state) => state.startLoading,
-        builder: (BuildContext screenContext, bool startLoading) {
+        selector: (RegisterStates state) => state.isAnyActionLoading,
+        builder: (BuildContext screenContext, bool isAnyActionLoading) {
           final RegisterCubit registerCubit = screenContext
               .read<RegisterCubit>();
 
           return BackScreen(
             showBackDialog: true,
-            blockBackWhileLoading: startLoading,
+            blockBackWhileLoading: isAnyActionLoading,
             child: Scaffold(
               appBar: AppBar(
                 automaticallyImplyLeading: false,
@@ -103,10 +103,10 @@ class RegisterScreen extends StatelessWidget {
                     ? [
                         IconButton(
                           tooltip: 'Close',
-                          onPressed: startLoading ? null : screenContext.pop,
+                          onPressed: isAnyActionLoading ? null : screenContext.pop,
                           icon: Icon(
                             Icons.close_rounded,
-                            color: startLoading
+                            color: isAnyActionLoading
                                 ? colors.onSurfaceVariant
                                 : colors.onSurface,
                           ),
@@ -119,13 +119,6 @@ class RegisterScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (startLoading) ...[
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(99.r),
-                        child: const LinearProgressIndicator(minHeight: 3),
-                      ),
-                      SizedBox(height: 14.h),
-                    ],
                     const Center(
                       child: AuthenticationMotionBadge(
                         lottieName: 'signUpLottie',

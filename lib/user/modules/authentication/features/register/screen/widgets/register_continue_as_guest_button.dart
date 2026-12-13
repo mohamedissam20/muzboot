@@ -13,9 +13,19 @@ class RegisterContinueAsGuestButton extends StatelessWidget {
     final RegisterCubit registerCubit = context.read<RegisterCubit>();
     final ColorScheme colors = Theme.of(context).colorScheme;
 
-    return BlocSelector<RegisterCubit, RegisterStates, bool>(
-      selector: (RegisterStates state) => state.startLoading,
-      builder: (BuildContext buttonContext, bool startLoading) => Column(
+    return BlocSelector<
+      RegisterCubit,
+      RegisterStates,
+      ({bool isContinuingAsGuest, bool isAnyActionLoading})
+    >(
+      selector: (RegisterStates state) => (
+        isContinuingAsGuest: state.isContinuingAsGuest,
+        isAnyActionLoading: state.isAnyActionLoading,
+      ),
+      builder: (
+        BuildContext buttonContext,
+        ({bool isContinuingAsGuest, bool isAnyActionLoading}) state,
+      ) => Column(
         children: [
           SizedBox(height: 16.h),
           Row(
@@ -50,7 +60,7 @@ class RegisterContinueAsGuestButton extends StatelessWidget {
             child: SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
-                onPressed: startLoading ? null : registerCubit.continueAsGuest,
+                onPressed: state.isAnyActionLoading ? null : registerCubit.continueAsGuest,
                 style: OutlinedButton.styleFrom(
                   foregroundColor: colors.onSurface,
                   side: BorderSide(color: colors.outline),
@@ -63,7 +73,7 @@ class RegisterContinueAsGuestButton extends StatelessWidget {
                     borderRadius: BorderRadius.circular(16.r),
                   ),
                 ),
-                icon: startLoading
+                icon: state.isContinuingAsGuest
                     ? SizedBox.square(
                         dimension: 18.r,
                         child: CircularProgressIndicator(
@@ -73,7 +83,7 @@ class RegisterContinueAsGuestButton extends StatelessWidget {
                       )
                     : Icon(Icons.visibility_outlined, size: 19.r),
                 label: Text(
-                  startLoading ? 'Please wait...' : 'Continue as a guest',
+                  state.isContinuingAsGuest ? 'Please wait...' : 'Continue as a guest',
                   textAlign: TextAlign.center,
                   style: Theme.of(buttonContext).textTheme.labelLarge
                       ?.copyWith(fontWeight: FontWeight.w700),

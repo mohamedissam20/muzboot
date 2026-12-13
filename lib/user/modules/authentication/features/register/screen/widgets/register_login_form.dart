@@ -17,13 +17,20 @@ class RegisterLoginForm extends StatelessWidget {
   Widget build(BuildContext context) {
     final RegisterCubit registerCubit = context.read<RegisterCubit>();
 
-    return BlocSelector<RegisterCubit, RegisterStates, (bool, bool)>(
-      selector: (RegisterStates state) =>
-          (state.startLoading, state.rememberMe),
-      builder: (BuildContext formContext, (bool, bool) formState) {
-        final bool startLoading = formState.$1;
-        final bool rememberMe = formState.$2;
-
+    return BlocSelector<
+      RegisterCubit,
+      RegisterStates,
+      ({bool isSigningIn, bool isAnyActionLoading, bool rememberMe})
+    >(
+      selector: (RegisterStates state) => (
+        isSigningIn: state.isSigningIn,
+        isAnyActionLoading: state.isAnyActionLoading,
+        rememberMe: state.rememberMe,
+      ),
+      builder: (
+        BuildContext formContext,
+        ({bool isSigningIn, bool isAnyActionLoading, bool rememberMe}) formState,
+      ) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -38,7 +45,7 @@ class RegisterLoginForm extends StatelessWidget {
               performTheAnimation: registerCubit.shouldAnimateSignIn,
               child: EmailFormField(
                 cubit: registerCubit.emailCubit,
-                isEnabled: !startLoading,
+                isEnabled: !formState.isSigningIn,
                 labelText: 'Email',
                 hintText: 'Enter your email address',
               ),
@@ -55,7 +62,7 @@ class RegisterLoginForm extends StatelessWidget {
               performTheAnimation: registerCubit.shouldAnimateSignIn,
               child: PasswordFormField(
                 cubit: registerCubit.passwordCubit,
-                isEnabled: !startLoading,
+                isEnabled: !formState.isSigningIn,
                 isConfirmPassword: false,
                 hasLabel: true,
               ),
@@ -80,8 +87,8 @@ class RegisterLoginForm extends StatelessWidget {
                           height: 24.r,
                           width: 24.r,
                           child: Checkbox(
-                            value: rememberMe,
-                            onChanged: startLoading
+                            value: formState.rememberMe,
+                            onChanged: formState.isAnyActionLoading
                                 ? null
                                 : registerCubit.setRememberMe,
                           ),
@@ -102,7 +109,7 @@ class RegisterLoginForm extends StatelessWidget {
                     ),
                   ),
                   TextButton(
-                    onPressed: startLoading
+                    onPressed: formState.isAnyActionLoading
                         ? null
                         : () => formContext.push(Routes.forgetPasswordScreen),
                     style: TextButton.styleFrom(
@@ -133,8 +140,8 @@ class RegisterLoginForm extends StatelessWidget {
               child: SharedButton(
                 text: 'Log in',
                 icon: Icons.login_rounded,
-                isLoading: startLoading,
-                func: startLoading ? null : registerCubit.signIn,
+                isLoading: formState.isSigningIn,
+                func: formState.isAnyActionLoading ? null : registerCubit.signIn,
               ),
             ),
           ],

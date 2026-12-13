@@ -7,11 +7,12 @@ void registerForgetPasswordPresentationDependencies({
   required GetIt serviceLocator,
 }) {
   if (!serviceLocator.isRegistered<ForgetPasswordCubit>()) {
-    serviceLocator.registerFactory<ForgetPasswordCubit>(
-      () => ForgetPasswordCubit(
+    serviceLocator.registerFactoryParam<ForgetPasswordCubit, String?, void>(
+      (String? initialEmail, void secondParameter) => ForgetPasswordCubit(
         emailCubit: serviceLocator<EmailFormFieldCubit>(),
         sendPasswordRecoveryEmailUseCase:
             serviceLocator<SendPasswordRecoveryEmailUseCase>(),
+        initialEmail: initialEmail,
       ),
     );
   }

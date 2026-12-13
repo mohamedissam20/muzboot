@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shopping/user/core/components/route_return_listener.dart';
 import 'package:shopping/user/core/router/animations/live_animation_navigation_flags.dart';
 import 'package:shopping/user/core/router/animations/route_animation_manager.dart';
 import 'package:shopping/user/core/router/route_paths.dart';
@@ -16,6 +17,9 @@ import '../../controller/authentication_cubit.dart';
 import '../main/authentication_main.dart';
 
 class AuthenticationRoutes {
+  static final RouteObserver<PageRoute<dynamic>> registerRouteObserver =
+      RouteObserver<PageRoute<dynamic>>();
+
   static const String splashScreen = RoutePaths.splashScreen;
   static const String registerScreen = RoutePaths.registerScreen;
   static const String forgetPasswordScreen = RoutePaths.forgetPasswordScreen;
@@ -25,6 +29,7 @@ class AuthenticationRoutes {
   static const String authenticationTestResultScreen = '/authentication-test-result';
 
   static ShellRoute shell({required GetIt serviceLocator, required String Function(AuthenticationUserEntity authenticationUserEntity) getAuthenticatedDestination, required String Function() getGuestDestination}) => ShellRoute(
+    observers: [registerRouteObserver],
     builder: (BuildContext context, GoRouterState state, Widget child) {
       return BlocProvider(
         create: (BuildContext providerContext) => serviceLocator<AuthenticationCubit>(),
@@ -99,14 +104,20 @@ class AuthenticationRoutes {
         name: registerScreen,
         pageBuilder: (BuildContext context, GoRouterState state) {
           final bool? guestMode = state.extra as bool?;
+          final authentication_presentation.RegisterCubit registerCubit =
+              serviceLocator<authentication_presentation.RegisterCubit>();
           if (guestMode == true) {
             LiveAnimationNavigationFlagsManager.isTapingOnJoinUsToStartRegisterSlideUpAnimation.prepareForStartingAnimation();
           }
           return RouteAnimationManager.buildTransitionPage(
             state: state,
             child: BlocProvider(
-              create: (BuildContext providerContext) => serviceLocator<authentication_presentation.RegisterCubit>(),
-              child: authentication_presentation.RegisterScreen(guestMode: guestMode, getAuthenticatedDestination: getAuthenticatedDestination, getGuestDestination: getGuestDestination),
+              create: (BuildContext providerContext) => registerCubit,
+              child: RouteReturnListener(
+                routeObserver: registerRouteObserver,
+                onRouteReturn: registerCubit.stopLoading,
+                child: authentication_presentation.RegisterScreen(guestMode: guestMode, getAuthenticatedDestination: getAuthenticatedDestination, getGuestDestination: getGuestDestination),
+              ),
             ),
           );
         },
@@ -114,10 +125,16 @@ class AuthenticationRoutes {
       GoRoute(
         path: forgetPasswordScreen,
         name: forgetPasswordScreen,
-        pageBuilder: (BuildContext context, GoRouterState state) => RouteAnimationManager.buildTransitionPage(
-          state: state,
-          child: BlocProvider(create: (BuildContext providerContext) => serviceLocator<authentication_presentation.ForgetPasswordCubit>(), child: const authentication_presentation.ForgetPasswordScreen()),
-        ),
+        pageBuilder: (BuildContext context, GoRouterState state) {
+          final String? initialEmail = state.extra is String ? state.extra as String : null;
+          return RouteAnimationManager.buildTransitionPage(
+            state: state,
+            child: BlocProvider(
+              create: (BuildContext providerContext) => serviceLocator<authentication_presentation.ForgetPasswordCubit>(param1: initialEmail),
+              child: const authentication_presentation.ForgetPasswordScreen(),
+            ),
+          );
+        },
       ),
       GoRoute(
         path: verifyOtpScreen,

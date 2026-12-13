@@ -219,6 +219,7 @@ class VerificationScreenBody extends StatelessWidget {
   final void Function(String code) onCodeComplete;
   final VoidCallback onResendTap;
   final VoidCallback onContinueTap;
+  final Widget? secondaryAction;
 
   const VerificationScreenBody({
     super.key,
@@ -238,6 +239,7 @@ class VerificationScreenBody extends StatelessWidget {
     required this.onCodeComplete,
     required this.onResendTap,
     required this.onContinueTap,
+    this.secondaryAction,
   });
 
   @override
@@ -456,6 +458,10 @@ class VerificationScreenBody extends StatelessWidget {
                         ],
                       ),
                     ),
+                    if (secondaryAction != null) ...[
+                      SizedBox(height: 4.h),
+                      Center(child: secondaryAction!),
+                    ],
                   ],
                 ),
               ),

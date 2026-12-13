@@ -16,7 +16,9 @@ class ForgetPasswordCubit extends Cubit<ForgetPasswordStates> {
   bool performAnimation = true;
   CancelToken? recoveryRequestCancelToken;
 
-  ForgetPasswordCubit({required this.emailCubit, required this.sendPasswordRecoveryEmailUseCase}) : super(ForgetPasswordStates.initial());
+  ForgetPasswordCubit({required this.emailCubit, required this.sendPasswordRecoveryEmailUseCase, String? initialEmail}) : super(ForgetPasswordStates.initial()) {
+    if (initialEmail != null) emailCubit.controller.text = initialEmail;
+  }
 
   @override
   void emit(ForgetPasswordStates state) {

@@ -15,10 +15,10 @@ class RegisterToggle extends StatelessWidget {
 
     return BlocSelector<RegisterCubit, RegisterStates, (int, bool)>(
       selector: (RegisterStates state) =>
-          (state.selectedIndex, state.startLoading),
+          (state.selectedIndex, state.isAnyActionLoading),
       builder: (BuildContext toggleContext, (int, bool) toggleState) {
         final int selectedIndex = toggleState.$1;
-        final bool startLoading = toggleState.$2;
+        final bool isAnyActionLoading = toggleState.$2;
 
         return StartSlideFadeAnimationComponent(
           widgetIndexInAllAnimatedComponents: 3,
@@ -41,7 +41,7 @@ class RegisterToggle extends StatelessWidget {
                     label: 'Log in',
                     icon: Icons.login_rounded,
                     selected: selectedIndex == RegisterCubit.signInIndex,
-                    enabled: !startLoading,
+                    enabled: !isAnyActionLoading,
                     onTap: () => registerCubit.tapsToggle(
                       selectedIndex: RegisterCubit.signInIndex,
                     ),
@@ -50,7 +50,7 @@ class RegisterToggle extends StatelessWidget {
                     label: 'Create account',
                     icon: Icons.person_add_alt_1_rounded,
                     selected: selectedIndex == RegisterCubit.signUpIndex,
-                    enabled: !startLoading,
+                    enabled: !isAnyActionLoading,
                     onTap: () => registerCubit.tapsToggle(
                       selectedIndex: RegisterCubit.signUpIndex,
                     ),
