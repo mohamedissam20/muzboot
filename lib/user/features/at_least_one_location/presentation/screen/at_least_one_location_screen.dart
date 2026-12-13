@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
+import 'package:shopping/user/core/components/onboarding_account_card.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/features/google_maps/domain/entities/searched_location_entity.dart';
 
@@ -17,6 +18,8 @@ class AtLeastOneLocationScreen extends StatelessWidget {
     final AtLeastOneLocationCubit cubit = context
         .read<AtLeastOneLocationCubit>();
     final ColorScheme colors = Theme.of(context).colorScheme;
+    final String? email = cubit.authenticationUserEntity.email;
+    final bool hasEmail = email != null && email.trim().isNotEmpty;
 
     return BlocListener<AtLeastOneLocationCubit, AtLeastOneLocationStates>(
       listener: (BuildContext listenerContext, AtLeastOneLocationStates state) {
@@ -84,6 +87,14 @@ class AtLeastOneLocationScreen extends StatelessWidget {
                                   .textTheme
                                   .bodyMedium
                                   ?.copyWith(color: colors.onSurfaceVariant),
+                            ),
+                            SizedBox(height: 18.h),
+                            OnboardingAccountCard(
+                              title: 'Your Shopping profile',
+                              description: hasEmail
+                                  ? 'This saved place will be linked to the account using the email below.'
+                                  : 'This saved place will be linked to your Shopping profile.',
+                              email: email,
                             ),
                             SizedBox(height: 22.h),
                             Material(

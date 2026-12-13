@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/failures/failure.dart';
+import 'package:shopping/user/core/text_form_fields/age/cubit/age_form_field_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/name/cubit/name_form_field_cubit.dart';
 import 'package:shopping/user/core/features/user_profile/domain/entities/gender_type.dart';
 import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
@@ -15,19 +16,21 @@ class BasicInfoCubit extends Cubit<BasicInfoStates> {
   final AuthenticationUserEntity authenticationUserEntity;
   final NameFormFieldCubit firstnameCubit;
   final NameFormFieldCubit lastnameCubit;
+  final AgeFormFieldCubit ageCubit;
+  final GlobalKey<FormState> genderFormKey = GlobalKey<FormState>();
   final SaveBasicInfoUseCase saveBasicInfoUseCase;
   final SkipBasicInfoUseCase skipBasicInfoUseCase;
-  final GlobalKey<FormState> ageFormKey = GlobalKey<FormState>();
-  final TextEditingController ageController = TextEditingController();
   CancelToken? requestCancelToken;
 
   BasicInfoCubit({
     required this.authenticationUserEntity,
     required this.firstnameCubit,
     required this.lastnameCubit,
+    AgeFormFieldCubit? ageCubit,
     required this.saveBasicInfoUseCase,
     required this.skipBasicInfoUseCase,
-  }) : super(BasicInfoStates.initial());
+  }) : ageCubit = ageCubit ?? AgeFormFieldCubit(),
+       super(BasicInfoStates.initial());
 
   @override
   void emit(BasicInfoStates state) {
@@ -39,9 +42,9 @@ class BasicInfoCubit extends Cubit<BasicInfoStates> {
   Future<void> close() async {
     requestCancelToken?.cancel();
     requestCancelToken = null;
-    ageController.dispose();
     await firstnameCubit.close();
     await lastnameCubit.close();
+    await ageCubit.close();
     await super.close();
   }
 
@@ -53,14 +56,14 @@ class BasicInfoCubit extends Cubit<BasicInfoStates> {
   Future<void> save() async {
     if (isClosed || state.isLoading || !validateForm()) return;
 
-    final int? age = int.tryParse(ageController.text.trim());
+    final int? age = int.tryParse(ageCubit.controller.text.trim());
     final GenderType? gender = state.gender;
     if (age == null || age < 1 || age > 120) {
       emit(state.copyWith(errorMessage: 'Enter an age between 1 and 120.'));
       return;
     }
     if (gender == null) {
-      emit(state.copyWith(errorMessage: 'Choose a gender to continue.'));
+      genderFormKey.currentState?.validate();
       return;
     }
 
@@ -134,10 +137,19 @@ class BasicInfoCubit extends Cubit<BasicInfoStates> {
         firstnameCubit.formKey.currentState?.validate() ?? false;
     final bool lastnameValid =
         lastnameCubit.formKey.currentState?.validate() ?? false;
-    final bool ageValid = ageFormKey.currentState?.validate() ?? false;
+    final bool ageValid = ageCubit.formKey.currentState?.validate() ?? false;
+    final bool genderValid = genderFormKey.currentState?.validate() ?? false;
     if (!firstnameValid) firstnameCubit.onSubmitInvalidForm();
     if (!lastnameValid) lastnameCubit.onSubmitInvalidForm();
-    return firstnameValid && lastnameValid && ageValid && !isClosed;
+    if (!ageValid) ageCubit.onSubmitInvalidForm();
+    if (!genderValid) {
+      emit(state.copyWith(genderShakeRevision: state.genderShakeRevision + 1));
+    }
+    return firstnameValid &&
+        lastnameValid &&
+        ageValid &&
+        genderValid &&
+        !isClosed;
   }
 
   void complete() {

@@ -37,6 +37,7 @@ import 'package:shopping/user/core/services/local/get_images_helper.dart';
 import 'package:shopping/user/core/services/local/permission_handler.dart';
 import 'package:shopping/user/core/services/local/secure_storage_helper.dart';
 import 'package:shopping/user/core/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';
+import 'package:shopping/user/core/text_form_fields/age/cubit/age_form_field_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/email/cubit/email_form_field_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/name/cubit/name_form_field_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/password/cubit/password_form_field_cubit.dart';
@@ -655,6 +656,7 @@ Future<void> init() async {
   );
 
   sl.registerFactory<NameFormFieldCubit>(() => NameFormFieldCubit());
+  sl.registerFactory<AgeFormFieldCubit>(() => AgeFormFieldCubit());
   sl.registerFactory<ConditionalNameFormFieldCubit>(
     () => ConditionalNameFormFieldCubit(),
   );

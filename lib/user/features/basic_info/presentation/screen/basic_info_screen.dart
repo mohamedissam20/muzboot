@@ -1,9 +1,12 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
+import 'package:shopping/user/core/components/drop_down_menu.dart';
+import 'package:shopping/user/core/components/onboarding_account_card.dart';
+import 'package:shopping/user/core/text_form_fields/age/age_form_field.dart';
 import 'package:shopping/user/core/text_form_fields/name/name_form_field.dart';
+import 'package:shopping/user/core/text_form_fields/shake.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/features/user_profile/domain/entities/gender_type.dart';
 
@@ -17,6 +20,8 @@ class BasicInfoScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final BasicInfoCubit cubit = context.read<BasicInfoCubit>();
     final ColorScheme colors = Theme.of(context).colorScheme;
+    final String? email = cubit.authenticationUserEntity.email;
+    final bool hasEmail = email != null && email.trim().isNotEmpty;
 
     return BlocListener<BasicInfoCubit, BasicInfoStates>(
       listener: (BuildContext listenerContext, BasicInfoStates state) {
@@ -33,11 +38,17 @@ class BasicInfoScreen extends StatelessWidget {
             BlocSelector<
               BasicInfoCubit,
               BasicInfoStates,
-              ({bool isLoading, GenderType? gender, String? errorMessage})
+              ({
+                bool isLoading,
+                GenderType? gender,
+                int genderShakeRevision,
+                String? errorMessage,
+              })
             >(
               selector: (BasicInfoStates state) => (
                 isLoading: state.isLoading,
                 gender: state.gender,
+                genderShakeRevision: state.genderShakeRevision,
                 errorMessage: state.errorMessage,
               ),
               builder: (BuildContext screenContext, state) {
@@ -65,51 +76,12 @@ class BasicInfoScreen extends StatelessWidget {
                               ),
                             ),
                             SizedBox(height: 22.h),
-                            Container(
-                              padding: EdgeInsets.all(18.r),
-                              decoration: BoxDecoration(
-                                color: colors.primaryContainer,
-                                borderRadius: BorderRadius.circular(22.r),
-                              ),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    Icons.person_outline_rounded,
-                                    size: 30.r,
-                                    color: colors.onPrimaryContainer,
-                                  ),
-                                  SizedBox(width: 14.w),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          'A little about you',
-                                          style: Theme.of(screenContext)
-                                              .textTheme
-                                              .titleMedium
-                                              ?.copyWith(
-                                                color:
-                                                    colors.onPrimaryContainer,
-                                              ),
-                                        ),
-                                        SizedBox(height: 4.h),
-                                        Text(
-                                          'This helps us personalize your shopping experience.',
-                                          style: Theme.of(screenContext)
-                                              .textTheme
-                                              .bodySmall
-                                              ?.copyWith(
-                                                color:
-                                                    colors.onPrimaryContainer,
-                                              ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
+                            OnboardingAccountCard(
+                              title: 'Create your Shopping profile',
+                              description: hasEmail
+                                  ? 'Add your details to set up your profile. You’ll use this email to sign in.'
+                                  : 'Add your details to set up your profile and personalize your shopping experience.',
+                              email: email,
                             ),
                             SizedBox(height: 24.h),
                             Text(
@@ -120,7 +92,7 @@ class BasicInfoScreen extends StatelessWidget {
                             ),
                             SizedBox(height: 7.h),
                             Text(
-                              'You can skip this step and add it later.',
+                              'Share a few details so we can personalize your shopping experience.',
                               style: Theme.of(screenContext)
                                   .textTheme
                                   .bodyMedium
@@ -139,50 +111,48 @@ class BasicInfoScreen extends StatelessWidget {
                               fieldLabel: 'Last name',
                             ),
                             SizedBox(height: 14.h),
-                            Form(
-                              key: cubit.ageFormKey,
-                              child: TextFormField(
-                                controller: cubit.ageController,
-                                enabled: !state.isLoading,
-                                keyboardType: TextInputType.number,
-                                textInputAction: TextInputAction.next,
-                                inputFormatters: <TextInputFormatter>[
-                                  FilteringTextInputFormatter.digitsOnly,
-                                ],
-                                decoration: const InputDecoration(
-                                  labelText: 'Age',
-                                  prefixIcon: Icon(Icons.cake_outlined),
-                                ),
-                                validator: (String? value) {
-                                  final int? age = int.tryParse(
-                                    value?.trim() ?? '',
-                                  );
-                                  if (age == null || age < 1 || age > 120) {
-                                    return 'Enter an age between 1 and 120.';
-                                  }
-                                  return null;
-                                },
-                              ),
+                            AgeFormField(
+                              cubit: cubit.ageCubit,
+                              isEnabled: !state.isLoading,
                             ),
                             SizedBox(height: 14.h),
-                            DropdownButtonFormField<GenderType>(
-                              initialValue: state.gender,
-                              decoration: const InputDecoration(
-                                labelText: 'Gender',
-                                prefixIcon: Icon(Icons.wc_outlined),
+                            ShakeWidget(
+                              shakeRevision: state.genderShakeRevision,
+                              child: Form(
+                                key: cubit.genderFormKey,
+                                child: DropDownMenuHelper(
+                                  enable: !state.isLoading,
+                                  dropdownList: GenderType.values
+                                      .map(
+                                        (GenderType gender) =>
+                                            genderLabel(gender),
+                                      )
+                                      .toList(),
+                                  onSelectedFunction: (String value) {
+                                    final GenderType selectedGender = GenderType
+                                        .values
+                                        .firstWhere(
+                                          (GenderType gender) =>
+                                              genderLabel(gender) == value,
+                                        );
+                                    cubit.selectGender(selectedGender);
+                                  },
+                                  initialSelection: state.gender == null
+                                      ? null
+                                      : genderLabel(state.gender!),
+                                  label: 'Gender',
+                                  isFullWidth: true,
+                                  hasOtherString: false,
+                                  successColor: true,
+                                  leadingIcon: Icons.wc_outlined,
+                                  validator: (String? value) {
+                                    if (value == null || value.isEmpty) {
+                                      return "Gender can't be empty";
+                                    }
+                                    return null;
+                                  },
+                                ),
                               ),
-                              items: GenderType.values.map((GenderType gender) {
-                                return DropdownMenuItem<GenderType>(
-                                  value: gender,
-                                  child: Text(
-                                    gender.name[0].toUpperCase() +
-                                        gender.name.substring(1),
-                                  ),
-                                );
-                              }).toList(),
-                              onChanged: state.isLoading
-                                  ? null
-                                  : cubit.selectGender,
                             ),
                             if (state.errorMessage != null) ...[
                               SizedBox(height: 14.h),
@@ -211,11 +181,6 @@ class BasicInfoScreen extends StatelessWidget {
                               loadingLabel: 'Saving your information',
                               func: cubit.save,
                             ),
-                            SizedBox(height: 8.h),
-                            TextButton(
-                              onPressed: state.isLoading ? null : cubit.skip,
-                              child: const Text('Skip for now'),
-                            ),
                           ],
                         ),
                       ),
@@ -226,5 +191,10 @@ class BasicInfoScreen extends StatelessWidget {
             ),
       ),
     );
+  }
+
+  String genderLabel(GenderType gender) {
+    final String name = gender.name;
+    return '${name[0].toUpperCase()}${name.substring(1)}';
   }
 }

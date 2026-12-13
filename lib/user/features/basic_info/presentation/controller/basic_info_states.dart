@@ -5,11 +5,13 @@ import 'package:shopping/user/core/features/user_profile/domain/entities/gender_
 class BasicInfoStates extends Equatable {
   final bool isLoading;
   final GenderType? gender;
+  final int genderShakeRevision;
   final String? errorMessage;
 
   const BasicInfoStates({
     required this.isLoading,
     this.gender,
+    this.genderShakeRevision = 0,
     this.errorMessage,
   });
 
@@ -20,6 +22,7 @@ class BasicInfoStates extends Equatable {
   BasicInfoStates copyWith({
     bool? isLoading,
     GenderType? gender,
+    int? genderShakeRevision,
     bool clearGender = false,
     String? errorMessage,
     bool clearError = false,
@@ -27,12 +30,18 @@ class BasicInfoStates extends Equatable {
     return BasicInfoStates(
       isLoading: isLoading ?? this.isLoading,
       gender: clearGender ? null : gender ?? this.gender,
+      genderShakeRevision: genderShakeRevision ?? this.genderShakeRevision,
       errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
     );
   }
 
   @override
-  List<Object?> get props => [isLoading, gender, errorMessage];
+  List<Object?> get props => [
+    isLoading,
+    gender,
+    genderShakeRevision,
+    errorMessage,
+  ];
 }
 
 class BasicInfoCompleted extends BasicInfoStates {

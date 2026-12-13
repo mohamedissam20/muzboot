@@ -160,4 +160,48 @@ class SharedFieldComponents {
       counterText: counter == null ? counterText : null,
     );
   }
+
+  static InputDecorationTheme dropdownInputDecorationTheme({
+    required BuildContext context,
+    required bool isValidField,
+    required bool isEnabled,
+  }) {
+    final InputDecoration sharedDecoration = decoration(
+      context: context,
+      isValidField: isValidField,
+      isEnabled: isEnabled,
+    );
+    final InputDecorationThemeData appInputDecorationTheme = Theme.of(context)
+        .inputDecorationTheme;
+
+    return InputDecorationTheme(
+      isDense: sharedDecoration.isDense,
+      filled: sharedDecoration.filled,
+      fillColor: sharedDecoration.fillColor,
+      isCollapsed: sharedDecoration.isCollapsed,
+      alignLabelWithHint: sharedDecoration.alignLabelWithHint,
+      floatingLabelBehavior: sharedDecoration.floatingLabelBehavior,
+      errorMaxLines: sharedDecoration.errorMaxLines,
+      helperMaxLines: sharedDecoration.helperMaxLines,
+      contentPadding: sharedDecoration.contentPadding,
+      prefixIconConstraints: sharedDecoration.prefixIconConstraints,
+      suffixIconConstraints: sharedDecoration.suffixIconConstraints,
+      border: sharedDecoration.border,
+      enabledBorder: isValidField
+          ? sharedDecoration.enabledBorder
+          : appInputDecorationTheme.errorBorder ??
+                sharedDecoration.enabledBorder,
+      focusedBorder: isValidField
+          ? sharedDecoration.focusedBorder
+          : appInputDecorationTheme.focusedErrorBorder ??
+                sharedDecoration.focusedBorder,
+      disabledBorder: sharedDecoration.disabledBorder,
+      errorBorder: appInputDecorationTheme.errorBorder,
+      focusedErrorBorder: appInputDecorationTheme.focusedErrorBorder,
+      floatingLabelStyle: sharedDecoration.floatingLabelStyle,
+      labelStyle: sharedDecoration.labelStyle,
+      hintStyle: sharedDecoration.hintStyle,
+      errorStyle: appInputDecorationTheme.errorStyle,
+    );
+  }
 }

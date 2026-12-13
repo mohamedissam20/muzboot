@@ -1,4 +1,5 @@
 import 'package:get_it/get_it.dart';
+import 'package:shopping/user/core/text_form_fields/age/cubit/age_form_field_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/name/cubit/name_form_field_cubit.dart';
 import 'package:shopping/user/core/features/user_profile/domain/use_cases/save_basic_info_use_case.dart';
 import 'package:shopping/user/core/features/user_profile/domain/use_cases/skip_basic_info_use_case.dart';
@@ -15,6 +16,7 @@ void registerBasicInfoFeatureDependencies({required GetIt serviceLocator}) {
                 authenticationUserEntity: authenticationUserEntity,
                 firstnameCubit: serviceLocator<NameFormFieldCubit>(),
                 lastnameCubit: serviceLocator<NameFormFieldCubit>(),
+                ageCubit: serviceLocator<AgeFormFieldCubit>(),
                 saveBasicInfoUseCase: serviceLocator<SaveBasicInfoUseCase>(),
                 skipBasicInfoUseCase: serviceLocator<SkipBasicInfoUseCase>(),
               ),
