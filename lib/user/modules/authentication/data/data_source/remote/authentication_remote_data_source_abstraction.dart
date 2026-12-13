@@ -5,7 +5,7 @@ import 'package:shopping/user/core/failures/failure.dart';
 abstract class AuthenticationRemoteDataSourceAbstraction {
   Future<Either<Failure, Response>> login({required String email, required String password, required CancelToken cancelToken});
 
-  Future<Either<Failure, Response>> createAccount({required String email, required String password, required CancelToken cancelToken});
+  Future<Either<Failure, Response>> createAccount({required String email, required String password, required String registrationAttemptId, required CancelToken cancelToken});
 
   Future<Either<Failure, Response>> signInAnonymously({required CancelToken cancelToken});
 

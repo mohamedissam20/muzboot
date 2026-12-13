@@ -16,6 +16,7 @@ abstract class AuthenticationRepositoryAbstraction {
   Future<Either<Failure, Unit>> signUpWithEmailAndPassword({
     required String email,
     required String password,
+    required String registrationAttemptId,
     required CancelToken cancelToken,
   });
 

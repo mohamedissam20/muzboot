@@ -299,7 +299,7 @@ void main() {
   );
 
   test(
-    'email and password sign-up forwards credentials and Unit result',
+    'email and password sign-up forwards credentials and registration attempt',
     () async {
       final Either<Failure, Unit> expected = const Right(unit);
       repository.result = Future<Either<Failure, Unit>>.value(expected);
@@ -310,6 +310,7 @@ void main() {
           )(
             email: 'person@example.test',
             password: 'test-password',
+            registrationAttemptId: 'registration-attempt-1',
             cancelToken: cancelToken,
           );
 
@@ -320,6 +321,7 @@ void main() {
         <Symbol, Object?>{
           #email: 'person@example.test',
           #password: 'test-password',
+          #registrationAttemptId: 'registration-attempt-1',
           #cancelToken: cancelToken,
         },
       );

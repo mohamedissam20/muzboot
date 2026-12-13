@@ -1,0 +1,2 @@
+[functions.user-profile]
+verify_jwt = true

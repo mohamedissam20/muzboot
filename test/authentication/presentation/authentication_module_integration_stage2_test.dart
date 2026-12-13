@@ -119,7 +119,12 @@ void main() {
       final GoRouter router = GoRouter(
         initialLocation: AuthenticationRoutes.registerScreen,
         routes: [
-          AuthenticationRoutes.shell(serviceLocator: serviceLocator),
+          AuthenticationRoutes.shell(
+            serviceLocator: serviceLocator,
+            getAuthenticatedDestination: (AuthenticationUserEntity user) =>
+                '/outside-authentication',
+            getGuestDestination: () => '/outside-authentication',
+          ),
           GoRoute(
             path: '/outside-authentication',
             builder: (BuildContext context, GoRouterState state) =>

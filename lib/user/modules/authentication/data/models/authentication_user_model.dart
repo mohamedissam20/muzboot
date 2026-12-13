@@ -1,4 +1,5 @@
 import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
+import 'package:shopping/user/modules/authentication/domain/entities/remote_preferences_entity.dart';
 
 class AuthenticationUserModel extends AuthenticationUserEntity {
   static const String idEndPoint = 'id';
@@ -46,6 +47,7 @@ class AuthenticationUserModel extends AuthenticationUserEntity {
     this.appMetadata = const <String, dynamic>{},
     this.userMetadata = const <String, dynamic>{},
     this.identities = const <Map<String, dynamic>>[],
+    super.registrationAttemptId,
   });
 
   factory AuthenticationUserModel.fromJson(Map<String, dynamic> json) {
@@ -53,6 +55,36 @@ class AuthenticationUserModel extends AuthenticationUserEntity {
     if (isAnonymous != null && isAnonymous is! bool) {
       throw const FormatException(
         'Authentication response has an invalid anonymous-user value',
+      );
+    }
+
+    final Map<String, dynamic> userMetadata = optionalMap(
+      json,
+      userMetadataEndPoint,
+    );
+    final Map<String, dynamic> remotePreferences = optionalMap(
+      userMetadata,
+      'remote_preferences',
+    );
+    final Object? basicInfoSkipped = remotePreferences['basic_info_skipped'];
+    final Object? atLeastOneLocationSkipped =
+        remotePreferences['at_least_one_location_skipped'];
+    final Object? registrationAttemptId =
+        userMetadata['registration_attempt_id'];
+    if (basicInfoSkipped != null && basicInfoSkipped is! bool) {
+      throw const FormatException(
+        'Authentication response has an invalid basic_info_skipped value',
+      );
+    }
+    if (atLeastOneLocationSkipped != null &&
+        atLeastOneLocationSkipped is! bool) {
+      throw const FormatException(
+        'Authentication response has an invalid at_least_one_location_skipped value',
+      );
+    }
+    if (registrationAttemptId != null && registrationAttemptId is! String) {
+      throw const FormatException(
+        'Authentication response has an invalid registration_attempt_id value',
       );
     }
 
@@ -70,7 +102,8 @@ class AuthenticationUserModel extends AuthenticationUserEntity {
       updatedAt: optionalString(json, updatedAtEndPoint),
       lastSignInAt: optionalString(json, lastSignInAtEndPoint),
       appMetadata: optionalMap(json, appMetadataEndPoint),
-      userMetadata: optionalMap(json, userMetadataEndPoint),
+      userMetadata: userMetadata,
+      registrationAttemptId: registrationAttemptId as String?,
       identities: optionalMapList(json, identitiesEndPoint),
       isAnonymous: isAnonymous as bool? ?? false,
     );
@@ -98,6 +131,27 @@ class AuthenticationUserModel extends AuthenticationUserEntity {
   }
 
   AuthenticationUserEntity toEntity() {
+    final Map<String, dynamic> remotePreferencesJson = optionalMap(
+      userMetadata,
+      'remote_preferences',
+    );
+    final Object? basicInfoSkipped =
+        remotePreferencesJson['basic_info_skipped'];
+    final Object? atLeastOneLocationSkipped =
+        remotePreferencesJson['at_least_one_location_skipped'];
+
+    if (basicInfoSkipped != null && basicInfoSkipped is! bool) {
+      throw const FormatException(
+        'Authentication response has an invalid basic_info_skipped value',
+      );
+    }
+    if (atLeastOneLocationSkipped != null &&
+        atLeastOneLocationSkipped is! bool) {
+      throw const FormatException(
+        'Authentication response has an invalid at_least_one_location_skipped value',
+      );
+    }
+
     return AuthenticationUserEntity(
       id: id,
       email: email,
@@ -105,6 +159,11 @@ class AuthenticationUserModel extends AuthenticationUserEntity {
       phone: phone,
       phoneConfirmedAt: phoneConfirmedAt,
       isAnonymous: isAnonymous,
+      remotePreferences: RemotePreferencesEntity(
+        basicInfoSkipped: basicInfoSkipped as bool? ?? false,
+        atLeastOneLocationSkipped: atLeastOneLocationSkipped as bool? ?? false,
+      ),
+      registrationAttemptId: registrationAttemptId,
     );
   }
 

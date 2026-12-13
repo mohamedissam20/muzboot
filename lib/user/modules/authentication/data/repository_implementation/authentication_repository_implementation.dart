@@ -113,22 +113,15 @@ class AuthenticationRepositoryImplementation implements AuthenticationRepository
   }
 
   @override
-  Future<Either<Failure, Unit>> signUpWithEmailAndPassword({required String email, required String password, required CancelToken cancelToken}) async {
+  Future<Either<Failure, Unit>> signUpWithEmailAndPassword({required String email, required String password, required String registrationAttemptId, required CancelToken cancelToken}) async {
     if (cancelToken.isCancelled) {
       return Left(CancelledRequestFailure(message: 'Account creation was cancelled before the request started', rawError: cancelToken, stackTrace: StackTrace.current));
     }
 
-    final Either<Failure, Response> signUpResult = await remoteDataSourceAbstraction.createAccount(email: email, password: password, cancelToken: cancelToken);
+    final Either<Failure, Response> signUpResult = await remoteDataSourceAbstraction.createAccount(email: email, password: password, registrationAttemptId: registrationAttemptId, cancelToken: cancelToken);
 
     if (signUpResult.isLeft()) {
-      final Failure failure = signUpResult.swap().getOrElse(() => throw StateError('Expected an account-creation failure'));
-      final String normalizedCode = failure.code?.trim().toLowerCase() ?? '';
-
-      if (failure is EmailAlreadyInUseFailure || normalizedCode == 'email_exists' || normalizedCode == 'user_already_exists') {
-        return Left(EmailAlreadyInUseFailure(message: failure.message, code: failure.code, rawError: failure.rawError ?? failure, stackTrace: failure.stackTrace ?? StackTrace.current));
-      }
-
-      return Left(failure);
+      return Left(signUpResult.swap().getOrElse(() => throw StateError('Expected an account-creation failure')));
     }
 
     final Response response = signUpResult.getOrElse(() => throw StateError('Expected an account-creation response'));
@@ -145,7 +138,13 @@ class AuthenticationRepositoryImplementation implements AuthenticationRepository
         throw const FormatException('Authentication sign-up response has an invalid user object');
       }
 
-      AuthenticationUserModel.fromJson(Map<String, dynamic>.from(userData));
+      final Map<String, dynamic> userJson = Map<String, dynamic>.from(userData);
+      final Object? userId = userJson['id'];
+      if (userId is! String || userId.trim().isEmpty) {
+        throw const FormatException(
+          'Authentication sign-up response has no valid user id',
+        );
+      }
       return const Right(unit);
     } catch (error, stackTrace) {
       return Left(InvalidResponseFailure(message: 'Authentication returned an invalid account-creation response', rawError: error, stackTrace: stackTrace));

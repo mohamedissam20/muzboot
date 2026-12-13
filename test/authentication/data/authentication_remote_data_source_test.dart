@@ -53,22 +53,33 @@ void main() {
     },
   );
 
-  test('signup posts only email and password to the signup endpoint', () async {
-    await dataSource.createAccount(
-      email: 'new@example.test',
-      password: 'test-password',
-      cancelToken: CancelToken(),
-    );
+  test(
+    'signup posts email, password, and initial metadata to the signup endpoint',
+    () async {
+      await dataSource.createAccount(
+        email: 'new@example.test',
+        password: 'test-password',
+        registrationAttemptId: 'registration-attempt-1',
+        cancelToken: CancelToken(),
+      );
 
-    final RequestOptions request = adapter.requests.single;
-    expect(request.method, 'POST');
-    expect(request.uri.path, '/auth/v1/signup');
-    expect(request.data, <String, String>{
-      'email': 'new@example.test',
-      'password': 'test-password',
-    });
-    expect(request.extra[DioHelper.jwtExtraKey], JwtType.non);
-  });
+      final RequestOptions request = adapter.requests.single;
+      expect(request.method, 'POST');
+      expect(request.uri.path, '/auth/v1/signup');
+      expect(request.data, <String, dynamic>{
+        'email': 'new@example.test',
+        'password': 'test-password',
+        'data': <String, dynamic>{
+          'remote_preferences': <String, bool>{
+            'basic_info_skipped': false,
+            'at_least_one_location_skipped': false,
+          },
+          'registration_attempt_id': 'registration-attempt-1',
+        },
+      });
+      expect(request.extra[DioHelper.jwtExtraKey], JwtType.non);
+    },
+  );
 
   test('anonymous signup sends an empty JSON object', () async {
     await dataSource.signInAnonymously(cancelToken: CancelToken());

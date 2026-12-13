@@ -10,13 +10,22 @@ import 'package:video_player_platform_interface/video_player_platform_interface.
 const MethodChannel authenticationToastChannel = MethodChannel(
   'PonnamKarthik/fluttertoast',
 );
+final List<MethodCall> authenticationToastMethodCalls = <MethodCall>[];
 
 void setAuthenticationToastMethodHandler() {
+  authenticationToastMethodCalls.clear();
   TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
       .setMockMethodCallHandler(
         authenticationToastChannel,
-        (MethodCall methodCall) async => null,
+        (MethodCall methodCall) async {
+          authenticationToastMethodCalls.add(methodCall);
+          return null;
+        },
       );
+}
+
+void clearAuthenticationToastMethodCalls() {
+  authenticationToastMethodCalls.clear();
 }
 
 void clearAuthenticationToastMethodHandler() {
@@ -42,11 +51,15 @@ Widget authenticationPresentationTestApp({required Widget content}) {
 class AuthenticationPresentationRepositoryFake
     implements AuthenticationRepositoryAbstraction {
   final List<Invocation> invocations = <Invocation>[];
+  final Map<Symbol, Object?> methodResults = <Symbol, Object?>{};
   Object? result;
 
   @override
   dynamic noSuchMethod(Invocation invocation) {
     invocations.add(invocation);
+    if (methodResults.containsKey(invocation.memberName)) {
+      return methodResults[invocation.memberName];
+    }
     return result;
   }
 }

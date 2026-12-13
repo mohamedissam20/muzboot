@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/failures/failure.dart';
+import 'package:shopping/user/modules/authentication/failures/authentication_failures.dart';
 import 'package:shopping/user/core/text_form_fields/email/cubit/email_form_field_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/email/email_form_field.dart';
 import 'package:shopping/user/core/text_form_fields/password/cubit/password_form_field_cubit.dart';
@@ -124,8 +125,59 @@ void main() {
         'new@example.test',
       );
       expect(
+        (cubit.state as NavigateToEmailVerificationScreen)
+            .registrationAttemptId,
+        isNotEmpty,
+      );
+      expect(
         repository.invocations.single.memberName,
         #signUpWithEmailAndPassword,
+      );
+    },
+  );
+
+  testWidgets(
+    'keeps the login error and explains that email may not be confirmed',
+    (WidgetTester tester) async {
+      clearAuthenticationToastMethodCalls();
+      final AuthenticationPresentationRepositoryFake repository =
+          AuthenticationPresentationRepositoryFake()
+            ..methodResults[#signInWithEmailAndPassword] =
+                Future<Either<Failure, AuthenticationUserEntity>>.value(
+                  const Left(
+                    InvalidCredentialFailure(
+                      message: 'Incorrect email or password',
+                      rawError: 'opaque-provider-response',
+                      stackTrace: null,
+                    ),
+                  ),
+                );
+      final RegisterCubit cubit = createRegisterCubit(repository);
+      addTearDown(() async {
+        if (!cubit.isClosed) await cubit.close();
+      });
+      await tester.pumpWidget(
+        authenticationPresentationTestApp(content: registerTestFields(cubit)),
+      );
+      cubit.emailCubit.controller.text = 'person@example.test';
+      cubit.passwordCubit.controller.text = 'wrong-or-unconfirmed-password';
+
+      await cubit.signIn();
+      await tester.pump(const Duration(seconds: 5));
+
+      expect(cubit.state, isNot(isA<NavigateToEmailVerificationScreen>()));
+      expect(cubit.state.startLoading, isFalse);
+      expect(repository.invocations, hasLength(1));
+      expect(
+        repository.invocations.single.memberName,
+        #signInWithEmailAndPassword,
+      );
+      final Map<dynamic, dynamic> toastArguments = Map<dynamic, dynamic>.from(
+        authenticationToastMethodCalls.single.arguments as Map,
+      );
+      expect(
+        toastArguments['msg'],
+        'Incorrect email or password, or the email is not confirmed.',
       );
     },
   );

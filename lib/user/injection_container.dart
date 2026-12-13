@@ -12,6 +12,9 @@ import 'package:shopping/user/core/features/user_data/data/repository_implementa
 import 'package:shopping/user/core/features/user_data/domain/repository_abstraction/get_user_data_repository_abstraction.dart';
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
 import 'package:shopping/user/features/on_boarding/feature_dependency_injection.dart';
+import 'package:shopping/user/core/features/user_profile/feature_dependency_injection.dart';
+import 'package:shopping/user/features/basic_info/feature_dependency_injection.dart';
+import 'package:shopping/user/features/at_least_one_location/feature_dependency_injection.dart';
 import 'package:shopping/user/core/services/remote/content_type_interceptor.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/dio_pretty_logger.dart';
@@ -118,6 +121,9 @@ Future<void> init() async {
   /// AUTHENTICATION METHODS
 
   authentication.registerAuthenticationFeatureDependencies(serviceLocator: sl);
+  registerUserProfileFeatureDependencies(serviceLocator: sl);
+  registerBasicInfoFeatureDependencies(serviceLocator: sl);
+  registerAtLeastOneLocationFeatureDependencies(serviceLocator: sl);
   registerCartFeatureDependencies(serviceLocator: sl);
   registerItemFeatureDependencies(serviceLocator: sl);
 

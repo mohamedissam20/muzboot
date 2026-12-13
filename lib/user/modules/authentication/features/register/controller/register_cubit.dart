@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -10,6 +12,7 @@ import 'package:shopping/user/modules/authentication/domain/entities/authenticat
 import 'package:shopping/user/modules/authentication/domain/use_cases/sign_in_anonymously_use_case.dart';
 import 'package:shopping/user/modules/authentication/domain/use_cases/sign_in_with_email_and_password_use_case.dart';
 import 'package:shopping/user/modules/authentication/domain/use_cases/sign_up_with_email_and_password_use_case.dart';
+import 'package:shopping/user/modules/authentication/failures/authentication_failures.dart';
 
 import 'register_states.dart';
 
@@ -104,7 +107,10 @@ class RegisterCubit extends Cubit<RegisterStates> {
     if (result.isLeft()) {
       final Failure failure = result.swap().getOrElse(() => throw StateError('Expected a sign-in failure'));
       emit(state.copyWith(startLoading: false));
-      showToast(text: failure.message, state: ToastStates.error);
+      final String failureMessage = failure is InvalidCredentialFailure
+          ? '${failure.message}, or the email is not confirmed.'
+          : failure.message;
+      showToast(text: failureMessage, state: ToastStates.error);
       return;
     }
 
@@ -125,9 +131,10 @@ class RegisterCubit extends Cubit<RegisterStates> {
     requestCancelToken?.cancel();
     requestCancelToken = CancelToken();
 
+    final String registrationAttemptId = createRegistrationAttemptId();
     final Either<Failure, Unit> result;
     try {
-      result = await signUpWithEmailAndPasswordUseCase.call(email: email, password: password, cancelToken: requestCancelToken!);
+      result = await signUpWithEmailAndPasswordUseCase.call(email: email, password: password, registrationAttemptId: registrationAttemptId, cancelToken: requestCancelToken!);
     } finally {
       requestCancelToken?.cancel();
       requestCancelToken = null;
@@ -143,7 +150,7 @@ class RegisterCubit extends Cubit<RegisterStates> {
     }
 
     result.getOrElse(() => throw StateError('Expected successful account creation'));
-    emit(NavigateToEmailVerificationScreen(previousState: state, email: email));
+    emit(NavigateToEmailVerificationScreen(previousState: state, email: email, registrationAttemptId: registrationAttemptId));
   }
 
   Future<void> continueAsGuest() async {
@@ -220,5 +227,11 @@ class RegisterCubit extends Cubit<RegisterStates> {
     }
 
     return areAllFieldsValid && !isClosed;
+  }
+
+  String createRegistrationAttemptId() {
+    final Random secureRandom = Random.secure();
+    final List<int> bytes = List<int>.generate(24, (int index) => secureRandom.nextInt(256));
+    return bytes.map((int byte) => byte.toRadixString(16).padLeft(2, '0')).join();
   }
 }

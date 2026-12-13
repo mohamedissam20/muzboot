@@ -50,6 +50,28 @@ void main() {
       );
     });
 
+    test('maps remote onboarding preferences and registration attempt metadata', () {
+      final AuthenticationUserModel model = AuthenticationUserModel.fromJson(
+        <String, dynamic>{
+          'id': 'user-1',
+          'user_metadata': <String, dynamic>{
+            'remote_preferences': <String, dynamic>{
+              'basic_info_skipped': true,
+              'at_least_one_location_skipped': false,
+            },
+            'registration_attempt_id': 'attempt-1',
+          },
+        },
+      );
+
+      expect(model.toEntity().remotePreferences.basicInfoSkipped, isTrue);
+      expect(
+        model.toEntity().remotePreferences.atLeastOneLocationSkipped,
+        isFalse,
+      );
+      expect(model.toEntity().registrationAttemptId, 'attempt-1');
+    });
+
     test('rejects a missing or blank required user id', () {
       for (final Map<String, dynamic> json in <Map<String, dynamic>>[
         <String, dynamic>{},
@@ -71,6 +93,14 @@ void main() {
         <String, dynamic>{
           'id': 'user-1',
           'identities': <Object?>['bad'],
+        },
+        <String, dynamic>{
+          'id': 'user-1',
+          'user_metadata': <String, dynamic>{
+            'remote_preferences': <String, dynamic>{
+              'basic_info_skipped': 'true',
+            },
+          },
         },
       ];
 

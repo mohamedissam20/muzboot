@@ -320,6 +320,7 @@ void main() {
           .signUpWithEmailAndPassword(
             email: 'new@example.test',
             password: 'test-password',
+            registrationAttemptId: 'registration-attempt-1',
             cancelToken: cancelToken,
           );
 
@@ -333,7 +334,7 @@ void main() {
       expect(localDataSource.calls, isEmpty);
     });
 
-    test('signup validates a valid nested user, returns Unit, and does not create a session', () async {
+    test('signup validates a new user and does not create a session', () async {
       remoteDataSource.responseResults['createAccount'] = Right(
         remoteDataSource.response(<String, dynamic>{
           'user': remoteDataSource.userJson(userId: 'created-user'),
@@ -341,37 +342,66 @@ void main() {
         }),
       );
 
-      final result = await repository.signUpWithEmailAndPassword(
-        email: 'new@example.test',
-        password: 'test-password',
-        cancelToken: CancelToken(),
+      final Either<Failure, Unit> result = await repository
+          .signUpWithEmailAndPassword(
+            email: 'new@example.test',
+            password: 'test-password',
+            registrationAttemptId: 'registration-attempt-1',
+            cancelToken: CancelToken(),
+          );
+
+      expect(result.isRight(), isTrue);
+      expect(localDataSource.calls, isEmpty);
+    });
+
+    test('does not infer account existence from empty identities', () async {
+      remoteDataSource.responseResults['createAccount'] = Right(
+        remoteDataSource.response(<String, dynamic>{
+          'user': <String, dynamic>{
+            ...remoteDataSource.userJson(userId: 'existing-user'),
+            'identities': <dynamic>[],
+          },
+          'session': null,
+        }),
       );
 
-      expect(result, const Right(unit));
+      final Either<Failure, Unit> result = await repository
+          .signUpWithEmailAndPassword(
+            email: 'used@example.test',
+            password: 'new-password-is-not-applied',
+            registrationAttemptId: 'registration-attempt-2',
+            cancelToken: CancelToken(),
+          );
+
+      expect(result.isRight(), isTrue);
       expect(localDataSource.calls, isEmpty);
     });
 
     test(
-      'signup maps an existing email code to EmailAlreadyInUseFailure',
+      'sign-up failures are propagated without email-existence inference',
       () async {
+        final Failure expectedFailure = UnknownFailure(
+          code: 'email_exists',
+          message: 'The provider returned an opaque sign-up failure',
+        );
         remoteDataSource.responseResults['createAccount'] = Left(
-          UnknownFailure(code: 'email_exists', message: 'Email exists'),
+          expectedFailure,
         );
 
-        final result = await repository.signUpWithEmailAndPassword(
-          email: 'used@example.test',
-          password: 'test-password',
-          cancelToken: CancelToken(),
-        );
+        final Either<Failure, Unit> result = await repository
+            .signUpWithEmailAndPassword(
+              email: 'used@example.test',
+              password: 'test-password',
+              registrationAttemptId: 'registration-attempt-3',
+              cancelToken: CancelToken(),
+            );
 
-        expect(result.isLeft(), isTrue);
         expect(
           result.swap().getOrElse(
-            () => throw StateError('Expected signup failure'),
+            () => throw StateError('Expected sign-up failure'),
           ),
-          isA<EmailAlreadyInUseFailure>(),
+          same(expectedFailure),
         );
-        expect(localDataSource.calls, isEmpty);
       },
     );
 
@@ -387,6 +417,7 @@ void main() {
         final result = await repository.signUpWithEmailAndPassword(
           email: 'new@example.test',
           password: 'test-password',
+          registrationAttemptId: 'registration-attempt-4',
           cancelToken: CancelToken(),
         );
 

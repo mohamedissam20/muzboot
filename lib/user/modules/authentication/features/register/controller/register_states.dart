@@ -35,9 +35,10 @@ class NavigateGuestToHomeScreen extends RegisterStates {
 
 class NavigateToEmailVerificationScreen extends RegisterStates {
   final String email;
+  final String? registrationAttemptId;
 
-  NavigateToEmailVerificationScreen({required RegisterStates previousState, required this.email}) : super(startLoading: previousState.startLoading, selectedIndex: previousState.selectedIndex, rememberMe: previousState.rememberMe);
+  NavigateToEmailVerificationScreen({required RegisterStates previousState, required this.email, this.registrationAttemptId}) : super(startLoading: previousState.startLoading, selectedIndex: previousState.selectedIndex, rememberMe: previousState.rememberMe);
 
   @override
-  List<Object?> get props => [...super.props, email];
+  List<Object?> get props => [...super.props, email, registrationAttemptId];
 }

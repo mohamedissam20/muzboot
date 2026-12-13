@@ -2,6 +2,8 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/user/core/router/route_paths.dart';
 import 'package:shopping/user/modules/authentication/core/routes/authentication_routes.dart';
 import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
+import 'package:shopping/user/features/basic_info/feature.dart' show BasicInfoCubit, BasicInfoScreen;
+import 'package:shopping/user/features/at_least_one_location/feature.dart' show AtLeastOneLocationCubit, AtLeastOneLocationScreen;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -60,6 +62,8 @@ class Routes {
   static const String brandsScreen = RoutePaths.brandsScreen;
   static const String brandItemsScreen = RoutePaths.brandItemsScreen;
   static const String rememberMeScreen = RoutePaths.rememberMeScreen;
+  static const String basicInfoScreen = RoutePaths.basicInfoScreen;
+  static const String atLeastOneLocationScreen = RoutePaths.atLeastOneLocationScreen;
   static const String cartScreen = RoutePaths.cartScreen;
   static const String chatScreen = RoutePaths.chatScreen;
   static const String chatDetailsScreen = RoutePaths.chatDetailsScreen;
@@ -105,7 +109,45 @@ class Routes {
       navigatorKey: rootNavigatorKey,
       observers: [rootObserver],
       routes: [
-        AuthenticationRoutes.shell(serviceLocator: user_di.sl),
+        AuthenticationRoutes.shell(
+          serviceLocator: user_di.sl,
+          getAuthenticatedDestination: authenticatedDestination,
+          getGuestDestination: () => homeScreen,
+        ),
+
+        GoRoute(
+          parentNavigatorKey: rootNavigatorKey,
+          path: basicInfoScreen,
+          name: basicInfoScreen,
+          redirect: (context, state) => state.extra is AuthenticationUserEntity ? null : registerScreen,
+          pageBuilder: (context, state) {
+            final AuthenticationUserEntity authenticationUserEntity = state.extra as AuthenticationUserEntity;
+            return RouteAnimationManager.buildTransitionPage(
+              state: state,
+              child: BlocProvider(
+                create: (BuildContext basicInfoContext) => user_di.sl<BasicInfoCubit>(param1: authenticationUserEntity),
+                child: const BasicInfoScreen(),
+              ),
+            );
+          },
+        ),
+
+        GoRoute(
+          parentNavigatorKey: rootNavigatorKey,
+          path: atLeastOneLocationScreen,
+          name: atLeastOneLocationScreen,
+          redirect: (context, state) => state.extra is AuthenticationUserEntity ? null : registerScreen,
+          pageBuilder: (context, state) {
+            final AuthenticationUserEntity authenticationUserEntity = state.extra as AuthenticationUserEntity;
+            return RouteAnimationManager.buildTransitionPage(
+              state: state,
+              child: BlocProvider(
+                create: (BuildContext locationContext) => user_di.sl<AtLeastOneLocationCubit>(param1: authenticationUserEntity),
+                child: const AtLeastOneLocationScreen(),
+              ),
+            );
+          },
+        ),
 
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
@@ -292,5 +334,12 @@ class Routes {
     );
 
     return _cachedRouter!;
+  }
+
+  static String authenticatedDestination(AuthenticationUserEntity authenticationUserEntity) {
+    if (authenticationUserEntity.isAnonymous) return homeScreen;
+    if (!authenticationUserEntity.remotePreferences.basicInfoSkipped) return basicInfoScreen;
+    if (!authenticationUserEntity.remotePreferences.atLeastOneLocationSkipped) return atLeastOneLocationScreen;
+    return homeScreen;
   }
 }

@@ -303,6 +303,7 @@ class FakeAuthenticationRemoteDataSource
   Future<Either<Failure, Response>> createAccount({
     required String email,
     required String password,
+    required String registrationAttemptId,
     required CancelToken cancelToken,
   }) {
     return responseResult(
@@ -310,6 +311,7 @@ class FakeAuthenticationRemoteDataSource
       <String, Object?>{
         'email': email,
         'password': password,
+        'registrationAttemptId': registrationAttemptId,
         'cancelToken': cancelToken,
       },
       defaultData: <String, dynamic>{'user': userJson()},

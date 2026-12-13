@@ -24,7 +24,7 @@ class AuthenticationRoutes {
   static const String rememberMeScreen = RoutePaths.rememberMeScreen;
   static const String authenticationTestResultScreen = '/authentication-test-result';
 
-  static ShellRoute shell({required GetIt serviceLocator}) => ShellRoute(
+  static ShellRoute shell({required GetIt serviceLocator, required String Function(AuthenticationUserEntity authenticationUserEntity) getAuthenticatedDestination, required String Function() getGuestDestination}) => ShellRoute(
     builder: (BuildContext context, GoRouterState state, Widget child) {
       return BlocProvider(
         create: (BuildContext providerContext) => serviceLocator<AuthenticationCubit>(),
@@ -77,7 +77,7 @@ class AuthenticationRoutes {
                     if (user == null) {
                       navigationContext.go(registerScreen);
                     } else {
-                      navigationContext.go(authenticationTestResultScreen, extra: user);
+                      navigationContext.go(getAuthenticatedDestination(user), extra: user);
                     }
                     break;
                 }
@@ -91,7 +91,7 @@ class AuthenticationRoutes {
         name: rememberMeScreen,
         pageBuilder: (BuildContext context, GoRouterState state) => RouteAnimationManager.buildTransitionPage(
           state: state,
-          child: BlocProvider(create: (BuildContext providerContext) => serviceLocator<authentication_presentation.RememberMeCubit>()..loadSavedAccount(), child: const authentication_presentation.RememberMeScreen()),
+          child: BlocProvider(create: (BuildContext providerContext) => serviceLocator<authentication_presentation.RememberMeCubit>()..loadSavedAccount(), child: authentication_presentation.RememberMeScreen(getAuthenticatedDestination: getAuthenticatedDestination)),
         ),
       ),
       GoRoute(
@@ -106,7 +106,7 @@ class AuthenticationRoutes {
             state: state,
             child: BlocProvider(
               create: (BuildContext providerContext) => serviceLocator<authentication_presentation.RegisterCubit>(),
-              child: authentication_presentation.RegisterScreen(guestMode: guestMode),
+              child: authentication_presentation.RegisterScreen(guestMode: guestMode, getAuthenticatedDestination: getAuthenticatedDestination, getGuestDestination: getGuestDestination),
             ),
           );
         },
@@ -128,7 +128,7 @@ class AuthenticationRoutes {
             state: state,
             child: BlocProvider(
               create: (BuildContext providerContext) => serviceLocator<authentication_presentation.VerifyOtpCubit>(param1: parameters.flow, param2: parameters.email),
-              child: authentication_presentation.VerifyOtpScreen(email: parameters.email, flow: parameters.flow),
+              child: authentication_presentation.VerifyOtpScreen(email: parameters.email, flow: parameters.flow, registrationAttemptId: parameters.registrationAttemptId, getAuthenticatedDestination: getAuthenticatedDestination),
             ),
           );
         },

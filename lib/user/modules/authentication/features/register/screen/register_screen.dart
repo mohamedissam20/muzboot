@@ -6,8 +6,8 @@ import 'package:shopping/user/core/components/back_screen.dart';
 import 'package:shopping/user/core/components/start_slide_fade_animation_component.dart';
 import 'package:shopping/user/core/router/route_paths.dart';
 import 'package:shopping/user/core/router/routes.dart';
+import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
 import 'package:shopping/user/modules/authentication/core/components/authentication_design.dart';
-import 'package:shopping/user/modules/authentication/core/routes/authentication_routes.dart';
 import 'package:shopping/user/modules/authentication/features/register/controller/register_cubit.dart';
 import 'package:shopping/user/modules/authentication/features/register/controller/register_states.dart';
 import 'package:shopping/user/modules/authentication/features/verify_otp/controller/verify_otp_states.dart';
@@ -21,8 +21,10 @@ import 'widgets/register_toggle.dart';
 
 class RegisterScreen extends StatelessWidget {
   final bool? guestMode;
+  final String Function(AuthenticationUserEntity authenticationUserEntity) getAuthenticatedDestination;
+  final String Function() getGuestDestination;
 
-  const RegisterScreen({super.key, this.guestMode});
+  const RegisterScreen({super.key, this.guestMode, required this.getAuthenticatedDestination, required this.getGuestDestination});
 
   @override
   Widget build(BuildContext navigationContext) {
@@ -34,18 +36,19 @@ class RegisterScreen extends StatelessWidget {
         if (state is NavigateToHomeScreen) {
           LiveAnimationNavigationFlagsManager.isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation.prepareForStartingAnimation();
           Routes.resetTo(
-            AuthenticationRoutes.authenticationTestResultScreen,
+            getAuthenticatedDestination(state.authenticationUserEntity),
             extra: state.authenticationUserEntity,
           );
         } else if (state is NavigateGuestToHomeScreen) {
           LiveAnimationNavigationFlagsManager.isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations.prepareForStartingAnimation();
-          listenerContext.go(AuthenticationRoutes.authenticationTestResultScreen);
+          listenerContext.go(getGuestDestination());
         } else if (state is NavigateToEmailVerificationScreen) {
           listenerContext.push(
             RoutePaths.verifyOtpScreen,
             extra: VerifyOtpScreenParameters(
               email: state.email,
               flow: VerifyOtpFlow.signUp,
+              registrationAttemptId: state.registrationAttemptId,
             ),
           );
         }

@@ -1,0 +1,124 @@
+import 'package:dartz/dartz.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shopping/user/core/failures/failure.dart';
+import 'package:shopping/user/core/features/user_profile/data/data_source/remote/remote_data_source_implementation.dart';
+import 'package:shopping/user/core/services/remote/dio_helper.dart';
+
+void main() {
+  late UserProfileDioHelperFake dioHelper;
+  late RemoteDataSourceImplementation dataSource;
+
+  setUp(() {
+    dioHelper = UserProfileDioHelperFake();
+    dataSource = RemoteDataSourceImplementation(dioHelper: dioHelper);
+  });
+
+  tearDown(() => dioHelper.dio.close(force: true));
+
+  test(
+    'sends profile actions through the authenticated profile function',
+    () async {
+      final CancelToken cancelToken = CancelToken();
+
+      await dataSource.saveBasicInfo(
+        firstname: 'Ada',
+        lastname: 'Lovelace',
+        age: 36,
+        gender: 'female',
+        cancelToken: cancelToken,
+      );
+      await dataSource.skipBasicInfo(cancelToken: cancelToken);
+      await dataSource.saveLocation(
+        latitude: 30.1,
+        longitude: 31.2,
+        name: 'Home',
+        written: 'Cairo, Egypt',
+        cancelToken: cancelToken,
+      );
+      await dataSource.skipLocation(cancelToken: cancelToken);
+      await dataSource.getUserProfile(cancelToken: cancelToken);
+
+      expect(dioHelper.requests, hasLength(5));
+      expect(
+        dioHelper.requests.map(
+          (UserProfileRequestRecord request) => request.data,
+        ),
+        <Map<String, Object?>>[
+          <String, Object?>{
+            'action': 'save_basic_info',
+            'firstname': 'Ada',
+            'lastname': 'Lovelace',
+            'age': 36,
+            'gender': 'female',
+          },
+          <String, Object?>{'action': 'skip_basic_info'},
+          <String, Object?>{
+            'action': 'save_location',
+            'latitude': 30.1,
+            'longitude': 31.2,
+            'name': 'Home',
+            'written': 'Cairo, Egypt',
+          },
+          <String, Object?>{'action': 'skip_location'},
+          <String, Object?>{'action': 'get_profile'},
+        ],
+      );
+
+      for (final UserProfileRequestRecord request in dioHelper.requests) {
+        expect(request.url, dataSource.userProfileUrl);
+        expect(request.jwt, JwtType.stored);
+        expect(request.apiKey, ApiKeyType.stored);
+        expect(request.cancelToken, same(cancelToken));
+      }
+    },
+  );
+}
+
+class UserProfileRequestRecord {
+  final String url;
+  final Object? data;
+  final JwtType jwt;
+  final ApiKeyType? apiKey;
+  final CancelToken? cancelToken;
+
+  const UserProfileRequestRecord({
+    required this.url,
+    required this.data,
+    required this.jwt,
+    required this.apiKey,
+    required this.cancelToken,
+  });
+}
+
+class UserProfileDioHelperFake extends DioHelper {
+  final List<UserProfileRequestRecord> requests = <UserProfileRequestRecord>[];
+
+  UserProfileDioHelperFake() : super(dio: Dio());
+
+  @override
+  Future<Either<Failure, Response<T>>> post<T>({
+    required String url,
+    dynamic data,
+    Map<String, dynamic>? queryParameters,
+    required JwtType jwt,
+    ApiKeyType? apiKey,
+    String? token,
+    Map<String, String>? apiKeyMap,
+    Options? options,
+    CancelToken? cancelToken,
+  }) async {
+    requests.add(
+      UserProfileRequestRecord(
+        url: url,
+        data: data,
+        jwt: jwt,
+        apiKey: apiKey,
+        cancelToken: cancelToken,
+      ),
+    );
+    return Right<Failure, Response<T>>(
+      Response<T>(requestOptions: RequestOptions(path: url)),
+    );
+  }
+}

@@ -8,7 +8,7 @@ class SignUpWithEmailAndPasswordUseCase {
 
   SignUpWithEmailAndPasswordUseCase({required this.authenticationRepositoryAbstraction});
 
-  Future<Either<Failure, Unit>> call({required String email, required String password, required CancelToken cancelToken}) {
-    return authenticationRepositoryAbstraction.signUpWithEmailAndPassword(email: email, password: password, cancelToken: cancelToken);
+  Future<Either<Failure, Unit>> call({required String email, required String password, required String registrationAttemptId, required CancelToken cancelToken}) {
+    return authenticationRepositoryAbstraction.signUpWithEmailAndPassword(email: email, password: password, registrationAttemptId: registrationAttemptId, cancelToken: cancelToken);
   }
 }

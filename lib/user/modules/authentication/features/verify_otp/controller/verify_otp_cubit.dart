@@ -76,7 +76,7 @@ class VerifyOtpCubit extends Cubit<VerifyOtpStates> {
     requestCancelToken?.cancel();
     requestCancelToken = CancelToken();
 
-    if (flow == VerifyOtpFlow.signUp) {
+    if (flow != VerifyOtpFlow.passwordRecovery) {
       final Either<Failure, AuthenticationUserEntity> result;
       try {
         result = await verifyEmailOtpUseCase.call(email: email, token: code, cancelToken: requestCancelToken!);
@@ -135,7 +135,7 @@ class VerifyOtpCubit extends Cubit<VerifyOtpStates> {
 
     final Either<Failure, Unit> result;
     try {
-      if (flow == VerifyOtpFlow.signUp) {
+      if (flow != VerifyOtpFlow.passwordRecovery) {
         result = await resendEmailVerificationUseCase.call(email: email, cancelToken: requestCancelToken!);
       } else {
         result = await sendPasswordRecoveryEmailUseCase.call(email: email, cancelToken: requestCancelToken!);

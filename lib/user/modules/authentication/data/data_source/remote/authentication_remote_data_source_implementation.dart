@@ -3,7 +3,6 @@ import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/modules/authentication/failures/authentication_failure_mapper.dart';
-import 'package:shopping/user/modules/authentication/failures/authentication_failures.dart';
 
 import '../../../../../core/services/remote/server_end_points.dart';
 import 'authentication_remote_data_source_abstraction.dart';
@@ -26,8 +25,18 @@ class AuthenticationRemoteDataSourceImplementation implements AuthenticationRemo
   }
 
   @override
-  Future<Either<Failure, Response>> createAccount({required String email, required String password, required CancelToken cancelToken}) async {
-    return mapAuthenticationResponse(dioHelper.post(url: '$authenticationUrl/signup', data: {'email': email, 'password': password}, jwt: JwtType.non, apiKey: ApiKeyType.stored, cancelToken: cancelToken));
+  Future<Either<Failure, Response>> createAccount({required String email, required String password, required String registrationAttemptId, required CancelToken cancelToken}) async {
+    return mapAuthenticationResponse(dioHelper.post(url: '$authenticationUrl/signup', data: {
+      'email': email,
+      'password': password,
+      'data': {
+        'remote_preferences': {
+          'basic_info_skipped': false,
+          'at_least_one_location_skipped': false,
+        },
+        'registration_attempt_id': registrationAttemptId,
+      },
+    }, jwt: JwtType.non, apiKey: ApiKeyType.stored, cancelToken: cancelToken));
   }
 
   @override

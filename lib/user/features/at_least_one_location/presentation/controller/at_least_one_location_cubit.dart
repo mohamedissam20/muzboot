@@ -1,0 +1,140 @@
+import 'package:dartz/dartz.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shopping/user/core/failures/failure.dart';
+import 'package:shopping/user/core/features/user_profile/domain/entities/location_entity.dart';
+import 'package:shopping/user/core/features/user_profile/domain/use_cases/save_location_use_case.dart';
+import 'package:shopping/user/core/features/user_profile/domain/use_cases/skip_location_use_case.dart';
+import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
+import 'package:shopping/user/features/google_maps/domain/entities/searched_location_entity.dart';
+
+import 'at_least_one_location_states.dart';
+
+class AtLeastOneLocationCubit extends Cubit<AtLeastOneLocationStates> {
+  final AuthenticationUserEntity authenticationUserEntity;
+  final SaveLocationUseCase saveLocationUseCase;
+  final SkipLocationUseCase skipLocationUseCase;
+  final TextEditingController nameController = TextEditingController();
+  CancelToken? requestCancelToken;
+
+  AtLeastOneLocationCubit({
+    required this.authenticationUserEntity,
+    required this.saveLocationUseCase,
+    required this.skipLocationUseCase,
+  }) : super(AtLeastOneLocationStates.initial());
+
+  @override
+  void emit(AtLeastOneLocationStates state) {
+    if (isClosed) return;
+    super.emit(state);
+  }
+
+  @override
+  Future<void> close() async {
+    requestCancelToken?.cancel();
+    requestCancelToken = null;
+    nameController.dispose();
+    await super.close();
+  }
+
+  void selectLocation(LocationLatLngAndDisplayNameEntity? location) {
+    if (isClosed || state.isLoading || location == null) return;
+    emit(state.copyWith(selectedLocation: location, clearError: true));
+  }
+
+  void onNameChanged(String value) {
+    if (isClosed || state.isLoading) return;
+    if (value.trim().isNotEmpty && state.errorMessage != null) {
+      emit(state.copyWith(clearError: true));
+    }
+  }
+
+  Future<void> save() async {
+    if (isClosed || state.isLoading) return;
+
+    final LocationLatLngAndDisplayNameEntity? location = state.selectedLocation;
+    final String name = nameController.text.trim();
+    if (location == null) {
+      emit(state.copyWith(errorMessage: 'Choose a location on the map.'));
+      return;
+    }
+    if (name.isEmpty || name.length > 80) {
+      emit(
+        state.copyWith(
+          errorMessage: 'Enter a location name up to 80 characters.',
+        ),
+      );
+      return;
+    }
+
+    emit(state.copyWith(isLoading: true, clearError: true));
+    requestCancelToken?.cancel();
+    requestCancelToken = CancelToken();
+
+    final Either<Failure, LocationEntity> result;
+    try {
+      result = await saveLocationUseCase.call(
+        latitude: location.lat.toDouble(),
+        longitude: location.lon.toDouble(),
+        name: name,
+        written: location.displayName,
+        cancelToken: requestCancelToken!,
+      );
+    } finally {
+      requestCancelToken?.cancel();
+      requestCancelToken = null;
+    }
+
+    if (isClosed) return;
+    if (result.isLeft()) {
+      final Failure failure = result.swap().getOrElse(
+        () => throw StateError('Expected a location save failure'),
+      );
+      emit(state.copyWith(isLoading: false, errorMessage: failure.message));
+      return;
+    }
+
+    result.getOrElse(() => throw StateError('Expected a saved location'));
+    complete();
+  }
+
+  Future<void> skip() async {
+    if (isClosed || state.isLoading) return;
+
+    emit(state.copyWith(isLoading: true, clearError: true));
+    requestCancelToken?.cancel();
+    requestCancelToken = CancelToken();
+
+    final Either<Failure, Unit> result;
+    try {
+      result = await skipLocationUseCase.call(cancelToken: requestCancelToken!);
+    } finally {
+      requestCancelToken?.cancel();
+      requestCancelToken = null;
+    }
+
+    if (isClosed) return;
+    if (result.isLeft()) {
+      final Failure failure = result.swap().getOrElse(
+        () => throw StateError('Expected a location skip failure'),
+      );
+      emit(state.copyWith(isLoading: false, errorMessage: failure.message));
+      return;
+    }
+
+    result.getOrElse(() => throw StateError('Expected a location skip result'));
+    complete();
+  }
+
+  void complete() {
+    emit(
+      AtLeastOneLocationCompleted(
+        authenticationUserEntity: authenticationUserEntity.copyWith(
+          remotePreferences: authenticationUserEntity.remotePreferences
+              .copyWith(atLeastOneLocationSkipped: true),
+        ),
+      ),
+    );
+  }
+}

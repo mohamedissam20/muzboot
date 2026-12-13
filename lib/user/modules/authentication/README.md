@@ -54,16 +54,47 @@ The host registers shared Core dependencies such as `CacheHelper`,
 `registerAuthenticationFeatureDependencies` from its dependency container.
 The module function registers Authentication data sources, repository,
 use cases, flow Cubits, and the shell Cubit. The app router imports
-`core/routes/authentication_routes.dart` and adds
-`AuthenticationRoutes.shell(serviceLocator: serviceLocator)` while keeping
-onboarding and application routes at their existing owners. Routes receive the
-host's `GetIt` instance; the module does not import the app's dependency
-container. The host imports the public `authentication.dart` entry point for
-module registration; its implementation lives under `core/dependency_injection/`.
+`core/routes/authentication_routes.dart` and adds `AuthenticationRoutes.shell`
+while keeping the two onboarding routes at their application-owned paths. The
+route factory receives callbacks that choose the authenticated destination and
+the Guest destination; Authentication keeps its existing reset/go behavior and
+animation flags. Routes receive the host's `GetIt` instance; the module does not
+import the app's dependency container. The host imports the public
+`authentication.dart` entry point for module registration; its implementation
+lives under `core/dependency_injection/`.
 
 The `data.dart`, `domain.dart`, and `presentation.dart` barrels expose their
 layer APIs. `authentication.dart` is the public module entry point for those
 barrels, its DI registration, Core APIs, and feature presentations.
+
+## Post-authentication onboarding
+
+After a non-Guest sign-in, signup verification, saved-account activation, or
+session restore, the router reads the two boolean flags in the returned user
+metadata. A `false` `basic_info_skipped` flag opens the app-owned Basic Info
+screen; after it is saved or skipped, a `false`
+`at_least_one_location_skipped` flag opens the app-owned location screen. A
+`true` flag means that step is complete or was skipped. Guest accounts go
+straight to Home Layout.
+
+These screens use the shared `user_profile` Core capability and the local
+Supabase setup under `/supabase`. Apply its migration and deploy the
+`user-profile` Edge Function before using the pages against a live project. The
+database trigger updates Auth metadata in the same transaction as a profile or
+location insert. The client never writes those tables directly.
+
+During signup, the module sends both skip flags as `false` and includes a
+random registration-attempt marker in user metadata. After OTP verification,
+the app compares the verified account's marker with the current attempt. If
+they differ or the verified account has no marker, the existing-account dialog
+explains that the submitted password was not applied and the original password
+must be used. The marker is only a UI hint and is not trusted for
+authorization. The client does not infer account existence from `identities`
+or an `email already exists` error. Supabase may hide confirmed duplicate
+signup details in its response; without a distinct backend response or a
+different verified marker, the client cannot reliably identify that case or
+show the dialog for it. Login keeps its original credential error and adds
+that the email may not be confirmed.
 
 ## Host adaptation for another app
 

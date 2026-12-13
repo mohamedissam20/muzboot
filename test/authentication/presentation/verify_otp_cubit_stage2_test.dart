@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/modules/authentication/failures/authentication_failures.dart';
 import 'package:shopping/user/core/failures/failure.dart';
@@ -14,6 +15,7 @@ import 'package:shopping/user/modules/authentication/domain/use_cases/verify_ema
 import 'package:shopping/user/modules/authentication/domain/use_cases/verify_password_recovery_otp_use_case.dart';
 import 'package:shopping/user/modules/authentication/features/verify_otp/controller/verify_otp_cubit.dart';
 import 'package:shopping/user/modules/authentication/features/verify_otp/controller/verify_otp_states.dart';
+import 'package:shopping/user/modules/authentication/features/verify_otp/screen/verify_otp_screen.dart';
 
 import 'authentication_presentation_test_support.dart';
 
@@ -98,6 +100,67 @@ void main() {
         <Symbol>[#verifyEmailOtp, #verifyEmailOtp],
       );
       expect(repository.invocations.last.namedArguments[#token], '654321');
+    },
+  );
+
+  testWidgets(
+    'explains the original password when the verified account has no attempt marker',
+    (WidgetTester tester) async {
+      final AuthenticationPresentationRepositoryFake repository =
+          AuthenticationPresentationRepositoryFake()
+            ..result = Future<Either<Failure, AuthenticationUserEntity>>.value(
+              const Right(
+                AuthenticationUserEntity(
+                  id: 'existing-user',
+                  email: 'person@example.test',
+                ),
+              ),
+            );
+      final VerifyOtpCubit cubit = createVerifyOtpCubit(
+        repository,
+        flow: VerifyOtpFlow.signUp,
+      );
+      addTearDown(() async {
+        if (!cubit.isClosed) await cubit.close();
+      });
+
+      await tester.pumpWidget(
+        authenticationPresentationTestApp(
+          content: BlocProvider<VerifyOtpCubit>.value(
+            value: cubit,
+            child: SizedBox(
+              height: 600,
+              child: VerifyOtpScreen(
+                email: 'person@example.test',
+                flow: VerifyOtpFlow.signUp,
+                registrationAttemptId: 'current-attempt',
+                getAuthenticatedDestination: (AuthenticationUserEntity user) =>
+                    '/${user.id}',
+              ),
+            ),
+          ),
+        ),
+      );
+      cubit.onCodeComplete('123456');
+      await cubit.verifyCode();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+
+      expect(find.text('This email is already registered'), findsOneWidget);
+      expect(
+        find.textContaining(
+          'password entered in this sign-up attempt was not applied',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('original password'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Continue'),
+        ),
+        findsOneWidget,
+      );
     },
   );
 

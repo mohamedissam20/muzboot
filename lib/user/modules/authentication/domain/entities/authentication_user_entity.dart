@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:shopping/user/modules/authentication/domain/entities/remote_preferences_entity.dart';
 
 class AuthenticationUserEntity extends Equatable {
   final String id;
@@ -7,6 +8,8 @@ class AuthenticationUserEntity extends Equatable {
   final String? phone;
   final String? phoneConfirmedAt;
   final bool isAnonymous;
+  final RemotePreferencesEntity remotePreferences;
+  final String? registrationAttemptId;
 
   const AuthenticationUserEntity({
     required this.id,
@@ -15,7 +18,24 @@ class AuthenticationUserEntity extends Equatable {
     this.phone,
     this.phoneConfirmedAt,
     this.isAnonymous = false,
+    this.remotePreferences = const RemotePreferencesEntity(),
+    this.registrationAttemptId,
   });
+
+  AuthenticationUserEntity copyWith({
+    RemotePreferencesEntity? remotePreferences,
+  }) {
+    return AuthenticationUserEntity(
+      id: id,
+      email: email,
+      emailConfirmedAt: emailConfirmedAt,
+      phone: phone,
+      phoneConfirmedAt: phoneConfirmedAt,
+      isAnonymous: isAnonymous,
+      remotePreferences: remotePreferences ?? this.remotePreferences,
+      registrationAttemptId: registrationAttemptId,
+    );
+  }
 
   @override
   List<Object?> get props => [
@@ -25,5 +45,7 @@ class AuthenticationUserEntity extends Equatable {
     phone,
     phoneConfirmedAt,
     isAnonymous,
+    remotePreferences,
+    registrationAttemptId,
   ];
 }

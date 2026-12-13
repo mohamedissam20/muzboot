@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/components/verification_screen_body.dart';
 import 'package:shopping/user/core/router/route_paths.dart';
 import 'package:shopping/user/core/router/routes.dart';
-import 'package:shopping/user/modules/authentication/core/routes/authentication_routes.dart';
+import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
 import 'package:shopping/user/modules/authentication/features/verify_otp/controller/verify_otp_cubit.dart';
 import 'package:shopping/user/modules/authentication/features/verify_otp/controller/verify_otp_states.dart';
 import 'package:shopping/user/modules/authentication/features/reset_password/screen/reset_password_screen.dart';
@@ -14,26 +14,34 @@ import '../../../../../core/router/animations/live_animation_navigation_flags.da
 class VerifyOtpScreenParameters {
   final String email;
   final VerifyOtpFlow flow;
+  final String? registrationAttemptId;
 
-  const VerifyOtpScreenParameters({required this.email, required this.flow});
+  const VerifyOtpScreenParameters({required this.email, required this.flow, this.registrationAttemptId});
 }
 
 class VerifyOtpScreen extends StatelessWidget {
   final String email;
   final VerifyOtpFlow flow;
+  final String? registrationAttemptId;
+  final String Function(AuthenticationUserEntity authenticationUserEntity) getAuthenticatedDestination;
 
-  const VerifyOtpScreen({super.key, required this.email, required this.flow});
+  const VerifyOtpScreen({super.key, required this.email, required this.flow, this.registrationAttemptId, required this.getAuthenticatedDestination});
 
   @override
   Widget build(BuildContext navigationContext) {
     final bool isPasswordRecovery = flow == VerifyOtpFlow.passwordRecovery;
 
     return BlocListener<VerifyOtpCubit, VerifyOtpStates>(
-      listener: (BuildContext listenerContext, VerifyOtpStates state) {
+      listener: (BuildContext listenerContext, VerifyOtpStates state) async {
         if (state is NavigateToHomeAfterEmailVerification) {
+          final bool registrationBelongsToEarlierAttempt = flow == VerifyOtpFlow.signUp && registrationAttemptId != null && state.authenticationUserEntity.registrationAttemptId != registrationAttemptId;
+          if (registrationBelongsToEarlierAttempt) {
+            final bool shouldContinue = await showExistingAccountDialog(listenerContext);
+            if (!listenerContext.mounted || !shouldContinue) return;
+          }
           LiveAnimationNavigationFlagsManager.isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation.prepareForStartingAnimation();
           Routes.resetTo(
-            AuthenticationRoutes.authenticationTestResultScreen,
+            getAuthenticatedDestination(state.authenticationUserEntity),
             extra: state.authenticationUserEntity,
           );
         } else if (state is NavigateToResetPasswordAfterRecovery) {
@@ -59,7 +67,9 @@ class VerifyOtpScreen extends StatelessWidget {
             errorMessage: state.errorMessage,
             lottieName: 'emailVerificationLottie',
             title: isPasswordRecovery ? 'Check your email' : 'Verify your email',
-            bodyText: isPasswordRecovery ? 'If this email is registered with us, a verification code has been sent. Please check your inbox.' : 'Enter the 6-digit code sent to $email. After verification, your account will be ready to sign in with your email and password.',
+            bodyText: isPasswordRecovery
+                ? 'If this email is registered with us, a verification code has been sent. Please check your inbox.'
+                : 'Enter the 6-digit code sent to $email to verify your email and continue.',
             footnoteMessage: 'For your security, never share this code.',
             changeText: 'Change email',
             onChangeTap: () {
@@ -77,5 +87,37 @@ class VerifyOtpScreen extends StatelessWidget {
         },
       ),
     );
+  }
+
+  Future<bool> showExistingAccountDialog(BuildContext context) async {
+    final bool? shouldContinue = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext dialogContext) {
+        final ColorScheme colors = Theme.of(dialogContext).colorScheme;
+        return AlertDialog(
+          icon: Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(color: colors.tertiaryContainer, shape: BoxShape.circle),
+            child: Icon(Icons.mark_email_read_outlined, color: colors.onTertiaryContainer),
+          ),
+          title: const Text('This email is already registered'),
+          content: const Text(
+            'This email already has an account. The password entered in this sign-up attempt was not applied. You are now signed in after verifying this email; use your original password the next time you sign in.',
+            textAlign: TextAlign.center,
+          ),
+          actionsAlignment: MainAxisAlignment.center,
+          actions: [
+            FilledButton.icon(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              icon: const Icon(Icons.arrow_forward_rounded),
+              label: const Text('Continue'),
+            ),
+          ],
+        );
+      },
+    );
+    return shouldContinue == true;
   }
 }
