@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/router/animations/live_animation_navigation_flags.dart';
 import 'package:shopping/user/core/router/animations/route_animation_manager.dart';
 import 'package:shopping/user/core/router/route_paths.dart';
+import 'package:shopping/user/core/router/routes.dart';
+import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/modules/authentication/domain/entities/authentication_startup_resolution_entity.dart' as authentication_domain;
 import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
 import 'package:shopping/user/modules/authentication/presentation.dart' as authentication_presentation;
@@ -40,7 +42,14 @@ class AuthenticationRoutes {
 
           return RouteAnimationManager.buildTransitionPage(
             state: state,
-            child: AuthenticationTestScreen(user: user),
+            child: AuthenticationTestScreen(
+              user: user,
+              onLogout: () async {
+                final String? logoutRoute = await AppConstants.appCubit.logout();
+                if (logoutRoute == null) return;
+                Routes.resetTo(logoutRoute);
+              },
+            ),
           );
         },
       ),

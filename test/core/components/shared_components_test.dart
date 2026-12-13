@@ -9,6 +9,7 @@ import 'package:shopping/user/core/components/back_screen.dart';
 import 'package:shopping/user/core/components/image_carousel.dart';
 import 'package:shopping/user/core/components/loading_screen.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
+import 'package:shopping/user/core/components/verification_screen_body.dart';
 import 'package:shopping/user/core/text_form_fields/notes_or_description_text_field.dart';
 import 'package:shopping/user/core/text_form_fields/shake.dart';
 
@@ -51,6 +52,98 @@ void main() {
             )
             .semanticsLabel,
         'Saving item',
+      );
+    });
+  });
+
+  group('VerificationCodeFields', () {
+    testWidgets('distributes a pasted code and reports completion', (
+      WidgetTester tester,
+    ) async {
+      String changedCode = '';
+      String completedCode = '';
+      await tester.pumpWidget(
+        testApp(
+          Scaffold(
+            body: VerificationCodeFields(
+              clearText: false,
+              enabled: true,
+              fieldMargin: 2,
+              fieldWidth: 45,
+              fieldHeight: 52,
+              onCodeChanged: (String value) => changedCode = value,
+              onCodeComplete: (String code) => completedCode = code,
+            ),
+          ),
+        ),
+      );
+
+      final Finder fields = find.byType(TextField);
+      expect(fields, findsNWidgets(6));
+      await tester.enterText(fields.first, '123456');
+      await tester.pump();
+
+      final List<TextField> codeFields = tester
+          .widgetList<TextField>(fields)
+          .toList();
+      expect(
+        codeFields.map((TextField field) => field.controller!.text).toList(),
+        <String>['1', '2', '3', '4', '5', '6'],
+      );
+      expect(changedCode, '123456');
+      expect(completedCode, '123456');
+    });
+
+    testWidgets('filters non-digits and clears all fields when requested', (
+      WidgetTester tester,
+    ) async {
+      String changedCode = '';
+      String completedCode = '';
+      await tester.pumpWidget(
+        testApp(
+          Scaffold(
+            body: VerificationCodeFields(
+              clearText: false,
+              enabled: true,
+              fieldMargin: 2,
+              fieldWidth: 45,
+              fieldHeight: 52,
+              onCodeChanged: (String value) => changedCode = value,
+              onCodeComplete: (String code) => completedCode = code,
+            ),
+          ),
+        ),
+      );
+
+      final Finder fields = find.byType(TextField);
+      await tester.enterText(fields.first, '12a345');
+      await tester.pump();
+      expect(changedCode, '12345');
+      expect(completedCode, isEmpty);
+
+      await tester.pumpWidget(
+        testApp(
+          Scaffold(
+            body: VerificationCodeFields(
+              clearText: true,
+              enabled: true,
+              fieldMargin: 2,
+              fieldWidth: 45,
+              fieldHeight: 52,
+              onCodeChanged: (String value) => changedCode = value,
+              onCodeComplete: (String code) => completedCode = code,
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final List<TextField> codeFields = tester
+          .widgetList<TextField>(fields)
+          .toList();
+      expect(
+        codeFields.map((TextField field) => field.controller!.text).toList(),
+        <String>['', '', '', '', '', ''],
       );
     });
   });

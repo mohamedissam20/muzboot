@@ -29,10 +29,10 @@ content, actions, and state that belong to the host workflow.
   has no inherited widget context.
 - Authentication motion components load named Lottie assets from the host
   asset bundle. Add the selected files to the consuming app's asset manifest.
-- `VerificationScreenBody` uses the host's OTP input package and shared button.
-  Keep its shared visual components in app Core because both Authentication
-  email verification and the separate phone-verification flow use this body.
-  The module-facing component API is exported from
+- `VerificationScreenBody` builds its six OTP fields with `material_ui` and
+  uses the shared button. Keep its shared visual components in app Core because
+  both Authentication email verification and the separate phone-verification
+  flow use this body. The module-facing component API is exported from
   `modules/authentication/core/components/authentication_design.dart`.
 
 `components.dart` exports the supported widgets and helpers. Add new shared
@@ -41,7 +41,7 @@ setup alongside the component.
 
 Depending on which widgets are used, the host also needs `flutter_bloc`,
 `flutter_screenutil`, `flutter_animate`, `marquee`, `lottie`,
-`flutter_otp_text_field`, `fluttertoast`, and `cached_network_image`.
+`fluttertoast`, and `cached_network_image`.
 
 `ImageCarousel` owns its page controller, current image selection, and temporary
 navigation controls. It reads colors from the active theme, accepts an optional

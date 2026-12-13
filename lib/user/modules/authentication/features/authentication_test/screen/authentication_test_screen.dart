@@ -4,8 +4,13 @@ import 'package:shopping/user/modules/authentication/domain/entities/authenticat
 
 class AuthenticationTestScreen extends StatelessWidget {
   final AuthenticationUserEntity? user;
+  final Future<void> Function() onLogout;
 
-  const AuthenticationTestScreen({required this.user, super.key});
+  const AuthenticationTestScreen({
+    required this.user,
+    required this.onLogout,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -69,6 +74,12 @@ class AuthenticationTestScreen extends StatelessWidget {
                     ],
                   ),
                 ),
+              ),
+              SizedBox(height: 20.h),
+              FilledButton.icon(
+                onPressed: onLogout,
+                icon: const Icon(Icons.logout_rounded),
+                label: const Text('Log out'),
               ),
             ],
           ),

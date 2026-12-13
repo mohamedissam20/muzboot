@@ -2,11 +2,203 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_otp_text_field/flutter_otp_text_field.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/user/core/components/back_screen.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
 import 'package:shopping/user/core/components/authentication_visual_components.dart';
+
+class VerificationCodeFields extends StatefulWidget {
+  final bool clearText;
+  final bool enabled;
+  final double fieldMargin;
+  final double fieldWidth;
+  final double fieldHeight;
+  final void Function(String value) onCodeChanged;
+  final void Function(String code) onCodeComplete;
+
+  const VerificationCodeFields({
+    super.key,
+    required this.clearText,
+    required this.enabled,
+    required this.fieldMargin,
+    required this.fieldWidth,
+    required this.fieldHeight,
+    required this.onCodeChanged,
+    required this.onCodeComplete,
+  });
+
+  @override
+  State<VerificationCodeFields> createState() => VerificationCodeFieldsState();
+}
+
+class VerificationCodeFieldsState extends State<VerificationCodeFields> {
+  late final List<TextEditingController> codeControllers;
+  late final List<FocusNode> codeFocusNodes;
+
+  @override
+  void initState() {
+    super.initState();
+    codeControllers = List<TextEditingController>.generate(
+      6,
+      (int index) => TextEditingController(),
+    );
+    codeFocusNodes = List<FocusNode>.generate(6, (int index) => FocusNode());
+  }
+
+  @override
+  void didUpdateWidget(VerificationCodeFields oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.clearText && !oldWidget.clearText) clearCode();
+  }
+
+  @override
+  void dispose() {
+    for (final TextEditingController controller in codeControllers) {
+      controller.dispose();
+    }
+    for (final FocusNode focusNode in codeFocusNodes) {
+      focusNode.dispose();
+    }
+    super.dispose();
+  }
+
+  void clearCode() {
+    for (final TextEditingController controller in codeControllers) {
+      controller.clear();
+    }
+  }
+
+  void handleCodeChanged(int index, String value) {
+    if (value.length > 1) {
+      final int startIndex = value.length == 6 ? 0 : index;
+      for (
+        int digitPosition = 0;
+        digitPosition < value.length && startIndex + digitPosition < 6;
+        digitPosition++
+      ) {
+        final String digit = value[digitPosition];
+        final TextEditingController controller =
+            codeControllers[startIndex + digitPosition];
+        controller.value = TextEditingValue(
+          text: digit,
+          selection: TextSelection.collapsed(offset: digit.length),
+        );
+      }
+      for (
+        int fieldIndex = startIndex + value.length;
+        fieldIndex < 6;
+        fieldIndex++
+      ) {
+        codeControllers[fieldIndex].clear();
+      }
+      final int lastUpdatedIndex = math
+          .min(startIndex + value.length - 1, 5)
+          .toInt();
+      codeFocusNodes[lastUpdatedIndex].requestFocus();
+    } else if (value.isNotEmpty && index < 5) {
+      codeFocusNodes[index + 1].requestFocus();
+    }
+
+    final String code = codeControllers
+        .map((TextEditingController controller) => controller.text)
+        .join();
+    widget.onCodeChanged(code);
+    if (code.length == 6) widget.onCodeComplete(code);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
+    final TextStyle? codeStyle = Theme.of(context).textTheme.titleLarge
+        ?.copyWith(color: colors.onSurface, fontWeight: FontWeight.w700);
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: List<Widget>.generate(6, (int index) {
+        final TextEditingController controller = codeControllers[index];
+        final FocusNode focusNode = codeFocusNodes[index];
+        final BorderRadius borderRadius = BorderRadius.circular(14.r);
+
+        return Padding(
+          padding: EdgeInsets.symmetric(horizontal: widget.fieldMargin),
+          child: SizedBox(
+            width: widget.fieldWidth,
+            height: widget.fieldHeight,
+            child: Semantics(
+              label: 'Digit ${index + 1} of 6',
+              child: Focus(
+                onKeyEvent: (FocusNode node, KeyEvent event) {
+                  if (event is KeyDownEvent &&
+                      event.logicalKey == LogicalKeyboardKey.backspace &&
+                      controller.text.isEmpty &&
+                      index > 0) {
+                    codeFocusNodes[index - 1].requestFocus();
+                    return KeyEventResult.handled;
+                  }
+                  return KeyEventResult.ignored;
+                },
+                child: TextField(
+                  controller: controller,
+                  focusNode: focusNode,
+                  enabled: widget.enabled,
+                  autofocus: index == 0,
+                  keyboardType: TextInputType.number,
+                  textInputAction: index == 5
+                      ? TextInputAction.done
+                      : TextInputAction.next,
+                  textAlign: TextAlign.center,
+                  style: codeStyle,
+                  cursorColor: colors.primary,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  autofillHints: index == 0
+                      ? const <String>[AutofillHints.oneTimeCode]
+                      : null,
+                  onTap: () {
+                    controller.selection = TextSelection.collapsed(
+                      offset: controller.text.length,
+                    );
+                  },
+                  onChanged: (String value) => handleCodeChanged(index, value),
+                  onSubmitted: (String value) {
+                    if (index < 5) {
+                      codeFocusNodes[index + 1].requestFocus();
+                    } else {
+                      focusNode.unfocus();
+                    }
+                  },
+                  decoration: InputDecoration(
+                    filled: true,
+                    fillColor: colors.surfaceContainerLow,
+                    contentPadding: EdgeInsets.zero,
+                    border: OutlineInputBorder(
+                      borderRadius: borderRadius,
+                      borderSide: BorderSide(color: colors.outlineVariant),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: borderRadius,
+                      borderSide: BorderSide(
+                        color: colors.outlineVariant,
+                        width: 1.2,
+                      ),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: borderRadius,
+                      borderSide: BorderSide(color: colors.primary, width: 1.6),
+                    ),
+                    disabledBorder: OutlineInputBorder(
+                      borderRadius: borderRadius,
+                      borderSide: BorderSide(color: colors.outlineVariant),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      }),
+    );
+  }
+}
 
 /// Shared presentation for email and phone verification.
 /// Channel-specific state and navigation remain in their feature screens.
@@ -162,37 +354,14 @@ class VerificationScreenBody extends StatelessWidget {
                                 .min(preferredFieldWidth, 50.r)
                                 .toDouble();
 
-                            return OtpTextField(
+                            return VerificationCodeFields(
                               clearText: clearText,
                               enabled: !startLoading,
-                              numberOfFields: 6,
-                              keyboardType: TextInputType.number,
-                              inputFormatters: [
-                                FilteringTextInputFormatter.digitsOnly,
-                              ],
-                              borderColor: colors.outlineVariant,
-                              disabledBorderColor: colors.outlineVariant,
-                              enabledBorderColor: colors.outlineVariant,
-                              focusedBorderColor: colors.primary,
-                              cursorColor: colors.primary,
-                              fillColor: colors.surfaceContainerLow,
-                              filled: true,
-                              borderWidth: 1.2,
-                              margin: EdgeInsets.symmetric(
-                                horizontal: fieldMargin,
-                              ),
+                              fieldMargin: fieldMargin,
                               fieldWidth: fieldWidth,
                               fieldHeight: 52.h,
-                              borderRadius: BorderRadius.circular(14.r),
-                              contentPadding: EdgeInsets.zero,
-                              textStyle: Theme.of(context).textTheme.titleLarge
-                                  ?.copyWith(
-                                    color: colors.onSurface,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                              showFieldAsBox: true,
                               onCodeChanged: onCodeChanged,
-                              onSubmit: onCodeComplete,
+                              onCodeComplete: onCodeComplete,
                             );
                           },
                     ),
