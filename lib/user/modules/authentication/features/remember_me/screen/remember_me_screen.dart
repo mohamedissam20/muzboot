@@ -8,6 +8,7 @@ import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/modules/authentication/core/components/authentication_design.dart';
+import 'package:shopping/user/modules/authentication/failures/authentication_failures.dart';
 import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
 import 'package:shopping/user/modules/authentication/domain/entities/session_entity.dart';
 
@@ -24,7 +25,9 @@ class RememberMeScreen extends StatelessWidget {
     return BlocListener<RememberMeCubit, RememberMeStates>(
       listener: (BuildContext listenerContext, RememberMeStates state) {
         if (state is RememberMeFailureState && state.shouldGoToSignIn) {
-          showToast(text: state.failure.message, state: ToastStates.warning);
+          if (state.failure is RememberedAccountSessionRemovedFailure) {
+            showToast(text: state.failure.message, state: ToastStates.warning);
+          }
           listenerContext.go(Routes.registerScreen);
         } else if (state is NavigateToHomeAfterSavedAccountActivated) {
           listenerContext.go(

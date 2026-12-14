@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
 import 'package:shopping/user/core/components/onboarding_account_card.dart';
 import 'package:shopping/user/core/router/routes.dart';
+import 'package:shopping/user/core/text_form_fields/location_name/location_name_form_field.dart';
 import 'package:shopping/user/features/google_maps/domain/entities/searched_location_entity.dart';
 
 import '../controller/at_least_one_location_cubit.dart';
@@ -18,6 +19,9 @@ class AtLeastOneLocationScreen extends StatelessWidget {
     final AtLeastOneLocationCubit cubit = context
         .read<AtLeastOneLocationCubit>();
     final ColorScheme colors = Theme.of(context).colorScheme;
+    final Color completedStepColor = colors.onSurfaceVariant.withValues(
+      alpha: 0.84,
+    );
     final String? email = cubit.authenticationUserEntity.email;
     final bool hasEmail = email != null && email.trim().isNotEmpty;
 
@@ -39,12 +43,14 @@ class AtLeastOneLocationScreen extends StatelessWidget {
               ({
                 bool isLoading,
                 LocationLatLngAndDisplayNameEntity? selectedLocation,
+                bool isLocationNameValid,
                 String? errorMessage,
               })
             >(
               selector: (AtLeastOneLocationStates state) => (
                 isLoading: state.isLoading,
                 selectedLocation: state.selectedLocation,
+                isLocationNameValid: state.isLocationNameValid,
                 errorMessage: state.errorMessage,
               ),
               builder: (BuildContext screenContext, state) {
@@ -71,6 +77,44 @@ class AtLeastOneLocationScreen extends StatelessWidget {
                                 value: 1,
                                 minHeight: 5.h,
                                 backgroundColor: colors.surfaceContainerHigh,
+                              ),
+                            ),
+                            SizedBox(height: 10.h),
+                            Container(
+                              padding: EdgeInsetsDirectional.fromSTEB(
+                                11.w,
+                                8.h,
+                                11.w,
+                                8.h,
+                              ),
+                              decoration: BoxDecoration(
+                                color: colors.surfaceContainerLow,
+                                borderRadius: BorderRadius.circular(13.r),
+                                border: Border.all(
+                                  color: colors.outlineVariant.withValues(
+                                    alpha: 0.7,
+                                  ),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.check_circle_outline_rounded,
+                                    size: 17.r,
+                                    color: completedStepColor,
+                                  ),
+                                  SizedBox(width: 7.w),
+                                  Text(
+                                    'Basic information complete',
+                                    style: Theme.of(screenContext)
+                                        .textTheme
+                                        .labelMedium
+                                        ?.copyWith(
+                                          color: completedStepColor,
+                                        ),
+                                  ),
+                                ],
                               ),
                             ),
                             SizedBox(height: 22.h),
@@ -179,19 +223,13 @@ class AtLeastOneLocationScreen extends StatelessWidget {
                             ),
                             if (location != null) ...[
                               SizedBox(height: 18.h),
-                              TextField(
-                                controller: cubit.nameController,
-                                enabled: !state.isLoading,
-                                maxLength: 80,
-                                onChanged: cubit.onNameChanged,
-                                textCapitalization: TextCapitalization.words,
-                                textInputAction: TextInputAction.done,
-                                decoration: const InputDecoration(
-                                  labelText: 'Location name',
-                                  hintText: 'Home, Work, or another name',
-                                  prefixIcon: Icon(
-                                    Icons.bookmark_outline_rounded,
-                                  ),
+                              Form(
+                                key: cubit.locationNameFormKey,
+                                child: LocationNameFormField(
+                                  controller: cubit.nameController,
+                                  isEnabled: !state.isLoading,
+                                  isValidField: state.isLocationNameValid,
+                                  onChanged: cubit.onNameChanged,
                                 ),
                               ),
                             ],

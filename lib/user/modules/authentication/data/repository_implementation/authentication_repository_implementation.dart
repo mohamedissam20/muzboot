@@ -4,6 +4,7 @@ import 'package:shopping/user/core/failures/cache_failures/cache_failures.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
 import 'package:shopping/user/modules/authentication/failures/authentication_failures.dart';
+import 'package:shopping/user/modules/authentication/failures/authentication_failure_mapper.dart';
 import 'package:shopping/user/modules/authentication/data/data_source/local/authentication_local_data_source_abstraction.dart';
 import 'package:shopping/user/modules/authentication/data/data_source/remote/authentication_remote_data_source_abstraction.dart';
 import 'package:shopping/user/modules/authentication/data/models/authentication_user_model.dart';
@@ -67,21 +68,44 @@ class AuthenticationRepositoryImplementation implements AuthenticationRepository
 
       final Failure activeSessionFailure = refreshedSessionResult.swap().getOrElse(() => throw StateError('Expected a current-session refresh failure'));
 
-      if (activeSessionFailure is! RefreshTokenInvalidFailure && activeSessionFailure is! CacheKeyNotFoundFailure && activeSessionFailure is! CacheCorruptedFailure) {
+      final bool hasTerminalRefreshFailure =
+          AuthenticationFailureMapper.isTerminalRefreshFailure(
+            activeSessionFailure,
+          );
+      final bool hasInvalidStoredToken =
+          activeSessionFailure is CacheKeyNotFoundFailure ||
+          activeSessionFailure is CacheCorruptedFailure;
+
+      if (!hasTerminalRefreshFailure && !hasInvalidStoredToken) {
         return Left(activeSessionFailure);
       }
 
-      final Either<Failure, Unit> activeSessionCleanupResult = activeSessionFailure is RefreshTokenInvalidFailure ? const Right(unit) : await localDataSourceAbstraction.logout();
+      final Either<Failure, Unit> activeSessionCleanupResult =
+          hasTerminalRefreshFailure
+          ? const Right(unit)
+          : await localDataSourceAbstraction.logout();
       final Either<Failure, bool> rememberMeResult = localDataSourceAbstraction.getRememberMePreference();
       final bool hasSavedAccount = rememberMeResult.isRight() && rememberMeResult.getOrElse(() => false);
-      Failure warning = activeSessionFailure;
+      final bool savedSessionCleanupIsPending =
+          hasTerminalRefreshFailure &&
+          activeSessionFailure is CacheWriteFailure;
+      Failure? warning = savedSessionCleanupIsPending
+          ? null
+          : activeSessionFailure;
 
       if (activeSessionCleanupResult.isLeft()) {
         final Failure cleanupFailure = activeSessionCleanupResult.swap().getOrElse(() => throw StateError('Expected cleanup of an invalid active session'));
         warning = CacheWriteFailure(message: 'The stored session is invalid, and its local tokens could not be fully cleared.', rawError: <String, Object?>{'sessionFailure': activeSessionFailure, 'cleanupFailure': cleanupFailure}, stackTrace: activeSessionFailure.stackTrace ?? StackTrace.current);
       }
 
-      return Right(AuthenticationStartupResolutionEntity(destination: hasSavedAccount ? AuthenticationStartupDestination.rememberedAccount : AuthenticationStartupDestination.register, warning: warning));
+      return Right(
+        AuthenticationStartupResolutionEntity(
+          destination: savedSessionCleanupIsPending || !hasSavedAccount
+              ? AuthenticationStartupDestination.register
+              : AuthenticationStartupDestination.rememberedAccount,
+          warning: warning,
+        ),
+      );
     }
 
     final Either<Failure, Unit> activeSessionCleanupResult = await localDataSourceAbstraction.logout();
@@ -620,6 +644,16 @@ class AuthenticationRepositoryImplementation implements AuthenticationRepository
         if (cleanupFailure != null) {
           return Left(CacheWriteFailure(message: 'The current session expired, and its local session data could not be fully cleared.', rawError: <String, Object?>{'refreshFailure': failure, 'cleanupFailure': cleanupFailure}, stackTrace: failure.stackTrace ?? StackTrace.current));
         }
+
+        if (activeSessionIsRemembered) {
+          return Left(
+            RememberedAccountSessionRemovedFailure(
+              code: failure.code,
+              rawError: failure,
+              stackTrace: failure.stackTrace ?? StackTrace.current,
+            ),
+          );
+        }
       }
 
       return Left(failure);
@@ -739,7 +773,13 @@ class AuthenticationRepositoryImplementation implements AuthenticationRepository
         return Left(CacheWriteFailure(message: 'The saved account has no refresh token, and its saved-account data could not be fully cleared.', rawError: <String, Object?>{'missingTokenFailure': failure, 'cleanupFailure': cleanupFailure}, stackTrace: failure.stackTrace ?? StackTrace.current));
       }
 
-      return Left(failure);
+      return Left(
+        RememberedAccountSessionRemovedFailure(
+          code: failure.code,
+          rawError: failure,
+          stackTrace: failure.stackTrace ?? StackTrace.current,
+        ),
+      );
     }
 
     final String rememberedRefreshToken = rememberedRefreshTokenResult.getOrElse(() => throw StateError('Expected a saved refresh token'));
@@ -752,7 +792,13 @@ class AuthenticationRepositoryImplementation implements AuthenticationRepository
         return Left(CacheWriteFailure(message: 'The saved account refresh token is invalid, and its saved-account data could not be fully cleared.', rawError: <String, Object?>{'tokenFailure': failure, 'cleanupFailure': cleanupFailure}, stackTrace: failure.stackTrace ?? StackTrace.current));
       }
 
-      return Left(failure);
+      return Left(
+        RememberedAccountSessionRemovedFailure(
+          code: failure.code,
+          rawError: failure,
+          stackTrace: failure.stackTrace ?? StackTrace.current,
+        ),
+      );
     }
 
     if (cancelToken.isCancelled) {
@@ -769,6 +815,14 @@ class AuthenticationRepositoryImplementation implements AuthenticationRepository
         if (cleanupFailure != null) {
           return Left(CacheWriteFailure(message: 'The saved account session expired, and its saved-account data could not be fully cleared.', rawError: <String, Object?>{'refreshFailure': failure, 'cleanupFailure': cleanupFailure}, stackTrace: failure.stackTrace ?? StackTrace.current));
         }
+
+        return Left(
+          RememberedAccountSessionRemovedFailure(
+            code: failure.code,
+            rawError: failure,
+            stackTrace: failure.stackTrace ?? StackTrace.current,
+          ),
+        );
       }
 
       return Left(failure);

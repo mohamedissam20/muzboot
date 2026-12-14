@@ -15,6 +15,7 @@ class AtLeastOneLocationCubit extends Cubit<AtLeastOneLocationStates> {
   final AuthenticationUserEntity authenticationUserEntity;
   final SaveLocationUseCase saveLocationUseCase;
   final SkipLocationUseCase skipLocationUseCase;
+  final GlobalKey<FormState> locationNameFormKey = GlobalKey<FormState>();
   final TextEditingController nameController = TextEditingController();
   CancelToken? requestCancelToken;
 
@@ -45,8 +46,12 @@ class AtLeastOneLocationCubit extends Cubit<AtLeastOneLocationStates> {
 
   void onNameChanged(String value) {
     if (isClosed || state.isLoading) return;
-    if (value.trim().isNotEmpty && state.errorMessage != null) {
-      emit(state.copyWith(clearError: true));
+    final String normalizedName = value.trim();
+    final bool isValid =
+        normalizedName.isNotEmpty && normalizedName.length <= 80;
+    if ((isValid && !state.isLocationNameValid) ||
+        (isValid && state.errorMessage != null)) {
+      emit(state.copyWith(isLocationNameValid: true, clearError: true));
     }
   }
 
@@ -59,12 +64,10 @@ class AtLeastOneLocationCubit extends Cubit<AtLeastOneLocationStates> {
       emit(state.copyWith(errorMessage: 'Choose a location on the map.'));
       return;
     }
-    if (name.isEmpty || name.length > 80) {
-      emit(
-        state.copyWith(
-          errorMessage: 'Enter a location name up to 80 characters.',
-        ),
-      );
+    final bool isValidLocationName =
+        locationNameFormKey.currentState?.validate() ?? false;
+    emit(state.copyWith(isLocationNameValid: isValidLocationName));
+    if (!isValidLocationName) {
       return;
     }
 

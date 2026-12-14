@@ -6,10 +6,14 @@ repository, or `.env.example.json`.
 
 ## Deploy
 
-1. Apply `migrations/202612130001_user_profiles_and_onboarding.sql` to the
-   database. It creates private profile/location/likes tables, owner-scoped RLS,
-   signup metadata defaults, atomic profile/location triggers, and server-only
-   RPCs. It also backfills the two onboarding flags for existing accounts.
+1. Apply the migrations in order. First apply
+   `migrations/202612130001_user_profiles_and_onboarding.sql` to create private
+   profile/location/likes tables, owner-scoped RLS, signup metadata defaults,
+   atomic profile/location triggers, and server-only RPCs. Then apply
+   `migrations/202612140001_normalize_onboarding_remote_preferences.sql` to
+   normalize historical onboarding metadata values to JSON booleans. The
+   second migration is required for projects where the first migration has
+   already run.
 2. Deploy `user-profile` and keep `verify_jwt = true`. It uses
    `@supabase/server` with `auth: 'user'`, rejects Guest sessions, gets the user
    ID only from the verified JWT, reads through caller-scoped RLS, and performs
@@ -37,12 +41,19 @@ the SQL RPCs are executable only by `service_role`.
 
 On signup, a database trigger initializes both `user_metadata.remote_preferences`
 flags to `false`, preserving unrelated metadata. Existing accounts are
-backfilled from profile/location rows and their prior location-skip flag. Saving
-Basic Info writes the profile and sets `basic_info_skipped` to `true` in the same
-database transaction. Basic Info has no skip endpoint. Saving or skipping the
-location step sets `at_least_one_location_skipped` to `true`; location actions
-are rejected until a profile exists. A trigger failure rolls back the related
-write.
+backfilled from profile/location rows and their prior location-skip flag. The
+wire keys retain their historical `*_skipped` names: `true` means the step was
+resolved by an action, and `false` means no action has resolved it. Saving Basic
+Info writes the profile and sets `basic_info_skipped` to `true` in the same
+database transaction. Basic Info is required and has no skip endpoint. Saving a
+place or choosing Skip sets `at_least_one_location_skipped` to `true`; only the
+location step is skippable. Location actions are rejected until a profile
+exists. A trigger failure rolls back the related write.
+
+The follow-up migration converts any historical `null` or missing preference
+to a boolean. It sets Basic Info from whether a profile exists, and sets the
+location flag to `true` when a location exists or a previous explicit Skip was
+recorded; otherwise it sets the flag to `false`.
 
 The metadata flags are navigation hints, not authorization data: a user can
 change `user_metadata` from the client. RLS and server authorization therefore

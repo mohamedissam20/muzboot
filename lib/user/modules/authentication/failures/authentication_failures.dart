@@ -126,6 +126,17 @@ class RefreshTokenInvalidFailure extends AuthFailure {
   });
 }
 
+class RememberedAccountSessionRemovedFailure
+    extends RefreshTokenInvalidFailure {
+  const RememberedAccountSessionRemovedFailure({
+    super.message =
+        'The saved account session on this device could not be restored and was cleared. Please sign in again.',
+    super.code,
+    required super.rawError,
+    required super.stackTrace,
+  });
+}
+
 class AccountLockedFailure extends AuthFailure {
   const AccountLockedFailure({
     super.message = 'Account locked - try again later',

@@ -71,16 +71,20 @@ barrels, its DI registration, Core APIs, and feature presentations.
 
 After a non-Guest sign-in, signup verification, saved-account activation, or
 session restore, the router reads the two boolean flags in the returned user
-metadata. A `false` `basic_info_skipped` flag opens the app-owned Basic Info
-screen. It is unskippable; the server sets its flag to `true` only after the
-profile is saved. A `false` `at_least_one_location_skipped` flag opens the
-app-owned location screen. Saving a location or choosing Skip sets its flag to
-`true`. Guest accounts go straight to Home Layout and cannot use profile
+metadata. Their historical `*_skipped` names do not mean that `true` always
+means the user skipped the step: `true` means the step has been resolved, while
+`false` means no action has resolved it yet. A `false` `basic_info_skipped`
+flag opens the app-owned Basic Info screen. It is required, so saving the profile
+sets its flag to `true`; there is no Basic Info skip action. A `false`
+`at_least_one_location_skipped` flag opens the app-owned location screen. Saving
+a location or choosing Skip sets its flag to `true`; this is the only skippable
+step. Guest accounts go straight to Home Layout and cannot use profile
 endpoints.
 
 These screens use the shared `user_profile` Core capability and the local
-Supabase setup under `/supabase`. Apply its migration and deploy the
-`user-profile` Edge Function before using the pages against a live project. The
+Supabase setup under `/supabase`. Apply all ordered migrations, including the
+onboarding preference normalization migration, and deploy the `user-profile`
+Edge Function before using the pages against a live project. The
 database trigger updates Auth metadata in the same transaction as a profile or
 location write. The client never writes those tables directly. The metadata
 flags only guide routing; they are not trusted for authorization.

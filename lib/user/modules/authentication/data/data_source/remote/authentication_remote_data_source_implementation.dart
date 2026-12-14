@@ -78,7 +78,7 @@ class AuthenticationRemoteDataSourceImplementation implements AuthenticationRemo
 
     if (refreshResult.isLeft()) {
       final Failure failure = refreshResult.swap().getOrElse(() => throw StateError('Expected a refresh-session failure'));
-      return Left(failure);
+      return Left(AuthenticationFailureMapper.fromRefreshFailure(failure));
     }
 
     return Right(refreshResult.getOrElse(() => throw StateError('Expected a refresh-session response')));

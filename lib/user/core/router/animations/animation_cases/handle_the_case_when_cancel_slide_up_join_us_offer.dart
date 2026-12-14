@@ -9,6 +9,7 @@ class HandleTheCaseWhenCancelSlideUpJoinUsOffer {
 
   void apply({required String? goingTo,required String? comingFrom, required void Function(Offset) slideOutEndOffset, required void Function(Offset) slideInBeginOffset, required Set<String> authScreens}) {
     if (!LiveAnimationNavigationFlagsManager.isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations.value && !LiveAnimationNavigationFlagsManager.isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation.value && !authScreens.contains(goingTo) && comingFrom == RoutePaths.onBoardingScreen) {
+
       slideOutEndOffset(Offset.zero);
       slideInBeginOffset(const Offset(0, 1));
     }

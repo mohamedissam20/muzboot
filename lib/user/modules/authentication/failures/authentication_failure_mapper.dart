@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:shopping/user/core/failures/cache_failures/cache_failures.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/network_failures/bad_response/from_bad_response.dart';
 
@@ -6,6 +7,92 @@ import 'authentication_failures.dart';
 import 'authorization_failures.dart';
 
 class AuthenticationFailureMapper {
+  static bool isTerminalRefreshFailure(Failure failure) {
+    if (failure is RefreshTokenInvalidFailure ||
+        failure is SessionExpiredFailure ||
+        failure is UserDisabledFailure ||
+        failure is UserNotFoundFailure) {
+      return true;
+    }
+
+    if (failure is CacheWriteFailure && failure.rawError is Map) {
+      final Object? refreshFailure = failure.rawError['refreshFailure'];
+      return refreshFailure is Failure &&
+          isTerminalRefreshFailure(refreshFailure);
+    }
+
+    return false;
+  }
+
+  static bool isSavedAccountUnavailableFailure(Failure failure) {
+    if (failure is CacheKeyNotFoundFailure ||
+        failure is CacheCorruptedFailure ||
+        isTerminalRefreshFailure(failure)) {
+      return true;
+    }
+
+    if (failure is CacheWriteFailure && failure.rawError is Map) {
+      final Map<Object?, Object?> cleanupContext =
+          Map<Object?, Object?>.from(failure.rawError as Map);
+      final Object? refreshFailure = cleanupContext['refreshFailure'];
+      final Object? missingTokenFailure = cleanupContext['missingTokenFailure'];
+      final Object? tokenFailure = cleanupContext['tokenFailure'];
+
+      return (refreshFailure is Failure &&
+              isTerminalRefreshFailure(refreshFailure)) ||
+          (missingTokenFailure is Failure &&
+              isSavedAccountUnavailableFailure(missingTokenFailure)) ||
+          (tokenFailure is Failure &&
+              isSavedAccountUnavailableFailure(tokenFailure));
+    }
+
+    return false;
+  }
+
+  static Failure fromRefreshFailure(Failure failure) {
+    if (failure is RefreshTokenInvalidFailure) return failure;
+
+    final Object? rawError = failure.rawError;
+    final DioException? dioException = rawError is DioException
+        ? rawError
+        : null;
+    final Object? responseData = dioException?.response?.data;
+    final String? responseCode = responseData is Map
+        ? FromBadResponse.nonEmptyString(
+                responseData['error_code'] ?? responseData['errorCode'],
+              ) ??
+              FromBadResponse.codeFromData(responseData)
+        : null;
+    if (responseCode == null) return failure;
+
+    final String? responseMessage = responseData is Map
+        ? FromBadResponse.nonEmptyString(
+                responseData['msg'] ?? responseData['message'],
+              ) ??
+              FromBadResponse.messageFromData(responseData)
+        : FromBadResponse.messageFromData(responseData);
+    final Failure? applicationFailure = failureFromApplicationCode(
+      responseCode: responseCode,
+      responseMessage: responseMessage,
+      rawError: rawError ?? failure,
+      stackTrace: failure.stackTrace ?? StackTrace.current,
+    );
+
+    if (applicationFailure is RefreshTokenInvalidFailure ||
+        applicationFailure is SessionExpiredFailure ||
+        applicationFailure is UserDisabledFailure ||
+        applicationFailure is UserNotFoundFailure) {
+      return RefreshTokenInvalidFailure(
+        message: 'Your saved session is no longer valid. Please sign in again.',
+        code: responseCode,
+        rawError: rawError ?? failure,
+        stackTrace: failure.stackTrace ?? StackTrace.current,
+      );
+    }
+
+    return failure;
+  }
+
   static Failure fromFailure(Failure failure) {
     if (failure is AuthFailure || failure is AuthorizationFailure) {
       return failure;
@@ -131,8 +218,10 @@ class AuthenticationFailureMapper {
           stackTrace: stackTrace,
         );
       case 'refresh_token_invalid':
+      case 'invalid_refresh_token':
       case 'refresh_token_not_found':
       case 'refresh_token_already_used':
+      case 'session_not_found':
         return RefreshTokenInvalidFailure(
           message: responseMessage ?? 'Login session is no longer valid',
           code: responseCode,
@@ -141,6 +230,7 @@ class AuthenticationFailureMapper {
         );
       case 'user_disabled':
       case 'account_disabled':
+      case 'user_banned':
         return UserDisabledFailure(
           message:
               responseMessage ?? 'This account is disabled and cannot be used',
