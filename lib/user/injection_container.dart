@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite/sqflite.dart';
 import 'package:shopping/user/core/app_cubit/controller/app_cubit.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/features/item/feature_dependency_injection.dart';
@@ -15,6 +16,8 @@ import 'package:shopping/user/features/on_boarding/feature_dependency_injection.
 import 'package:shopping/user/core/features/user_profile/feature_dependency_injection.dart';
 import 'package:shopping/user/features/basic_info/feature_dependency_injection.dart';
 import 'package:shopping/user/features/at_least_one_location/feature_dependency_injection.dart';
+import 'package:shopping/user/features/at_least_one_location/data/data.dart'
+    as at_least_one_location_data;
 import 'package:shopping/user/core/services/remote/content_type_interceptor.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/dio_pretty_logger.dart';
@@ -36,6 +39,9 @@ import 'package:shopping/user/core/services/local/cache_helper.dart';
 import 'package:shopping/user/core/services/local/get_images_helper.dart';
 import 'package:shopping/user/core/services/local/permission_handler.dart';
 import 'package:shopping/user/core/services/local/secure_storage_helper.dart';
+import 'package:shopping/user/core/services/local/sqlite/sqlite_database_service.dart';
+import 'package:shopping/user/core/services/local/sqlite/tables/sqlite_database_migration_table.dart';
+import 'package:shopping/user/core/services/local/sqlite/tables/sqlite_table.dart';
 import 'package:shopping/user/core/text_form_fields/conditional_name/cubit/conditional_name_form_field_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/age/cubit/age_form_field_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/email/cubit/email_form_field_cubit.dart';
@@ -117,6 +123,26 @@ import 'features/conversations/presentation/controller/conversations_cubit.dart'
 final GetIt sl = GetIt.instance;
 
 Future<void> init() async {
+  if (!sl.isRegistered<SQLiteDatabaseService>()) {
+    sl.registerLazySingleton<SQLiteDatabaseService>(
+      SQLiteDatabaseService.new,
+      dispose: (SQLiteDatabaseService sqliteDatabaseService) async {
+        final Either<Failure, Unit> result = await sqliteDatabaseService
+            .close();
+        if (result.isLeft()) {
+          final Failure failure = result.swap().getOrElse(
+            () => throw StateError(
+              'Expected an application database close failure',
+            ),
+          );
+          throw StateError(
+            'Unable to close the application database: ${failure.message}',
+          );
+        }
+      },
+    );
+  }
+
   /// Features
 
   /// AUTHENTICATION METHODS
@@ -661,4 +687,39 @@ Future<void> init() async {
     () => ConditionalNameFormFieldCubit(),
   );
   registerOnBoardingFeatureDependencies(serviceLocator: sl);
+
+  final SQLiteDatabaseService sqliteDatabaseService =
+      sl<SQLiteDatabaseService>();
+  final List<SQLiteTable> applicationDatabaseTables = <SQLiteTable>[
+    const at_least_one_location_data.AtLeastOneLocationDraftSQLiteTable(),
+    const SQLiteDatabaseMigrationTable(),
+  ];
+  final Either<Failure, Database> databaseResult = await sqliteDatabaseService
+      .open(
+        tables: applicationDatabaseTables,
+        databaseName: 'shopping.db',
+        version: 2,
+      );
+  if (databaseResult.isLeft()) {
+    final Failure failure = databaseResult.swap().getOrElse(
+      () => throw StateError('Expected an application database open failure'),
+    );
+    throw StateError(
+      'Unable to initialize the application database: ${failure.message}',
+    );
+  }
+
+  final at_least_one_location_data.AtLeastOneLocationDraftDatabaseMigration
+  migration =
+      at_least_one_location_data.AtLeastOneLocationDraftDatabaseMigration();
+  final Either<Failure, Unit> migrationResult = await migration
+      .migrateLegacyDatabase(sqliteDatabaseService: sqliteDatabaseService);
+  if (migrationResult.isLeft()) {
+    final Failure failure = migrationResult.swap().getOrElse(
+      () => throw StateError('Expected a location draft migration failure'),
+    );
+    throw StateError(
+      'Unable to migrate the saved location draft: ${failure.message}',
+    );
+  }
 }

@@ -46,18 +46,21 @@ class MuzbootApp extends StatelessWidget {
               return ValueListenableBuilder<int>(
                 valueListenable: RouteSessionResetManager.session,
                 builder: (_, sessionId, __) {
-                  return RouteSessionResetTransitionHost(
-                    child: BlocListener<AppCubit, AppStates>(
-                      listener: _listener,
-                      child: MaterialApp.router(
-                        key: ValueKey(sessionId),
-                        debugShowCheckedModeBanner: false,
-                        theme: AppThemes.lightTheme,
-                        darkTheme: AppThemes.darkTheme,
-                        themeMode: isDarkTheme
-                            ? ThemeMode.dark
-                            : ThemeMode.light,
-                        routerConfig: Routes.createRouter(sessionId),
+                  return Directionality(
+                    textDirection: TextDirection.rtl,
+                    child: RouteSessionResetTransitionHost(
+                      child: BlocListener<AppCubit, AppStates>(
+                        listener: _listener,
+                        child: MaterialApp.router(
+                          key: ValueKey(sessionId),
+                          debugShowCheckedModeBanner: false,
+                          theme: AppThemes.lightTheme,
+                          darkTheme: AppThemes.darkTheme,
+                          themeMode: isDarkTheme
+                              ? ThemeMode.dark
+                              : ThemeMode.light,
+                          routerConfig: Routes.createRouter(sessionId),
+                        ),
                       ),
                     ),
                   );

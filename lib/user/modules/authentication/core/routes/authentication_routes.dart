@@ -3,6 +3,7 @@ import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/components/route_return_listener.dart';
+import 'package:shopping/user/core/router/app_navigator_observer.dart';
 import 'package:shopping/user/core/router/animations/live_animation_navigation_flags.dart';
 import 'package:shopping/user/core/router/animations/route_animation_manager.dart';
 import 'package:shopping/user/core/router/route_paths.dart';
@@ -17,8 +18,8 @@ import '../../controller/authentication_cubit.dart';
 import '../main/authentication_main.dart';
 
 class AuthenticationRoutes {
-  static final RouteObserver<PageRoute<dynamic>> registerRouteObserver =
-      RouteObserver<PageRoute<dynamic>>();
+  static final AppNavigatorObserver registerRouteObserver =
+      AppNavigatorObserver();
 
   static const String splashScreen = RoutePaths.splashScreen;
   static const String registerScreen = RoutePaths.registerScreen;

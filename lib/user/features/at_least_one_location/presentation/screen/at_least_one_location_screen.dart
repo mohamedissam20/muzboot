@@ -162,7 +162,7 @@ class AtLeastOneLocationScreen extends StatelessWidget {
                                                 is! LocationLatLngAndDisplayNameEntity) {
                                           return;
                                         }
-                                        cubit.selectLocation(result);
+                                        await cubit.selectLocation(result);
                                       },
                                 child: Padding(
                                   padding: EdgeInsets.all(18.r),
