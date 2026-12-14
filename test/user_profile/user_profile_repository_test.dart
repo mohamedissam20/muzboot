@@ -239,15 +239,6 @@ class UserProfileRemoteDataSourceFake implements RemoteDataSourceAbstraction {
   }
 
   @override
-  Future<Either<Failure, Response>> skipBasicInfo({
-    required CancelToken cancelToken,
-  }) {
-    return record('skipBasicInfo', <String, Object?>{
-      'cancelToken': cancelToken,
-    });
-  }
-
-  @override
   Future<Either<Failure, Response>> saveLocation({
     required double latitude,
     required double longitude,

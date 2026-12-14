@@ -15,10 +15,6 @@ abstract class UserProfileRepositoryAbstraction {
     required CancelToken cancelToken,
   });
 
-  Future<Either<Failure, Unit>> skipBasicInfo({
-    required CancelToken cancelToken,
-  });
-
   Future<Either<Failure, LocationEntity>> saveLocation({
     required double latitude,
     required double longitude,

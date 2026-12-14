@@ -28,7 +28,6 @@ void main() {
         gender: 'female',
         cancelToken: cancelToken,
       );
-      await dataSource.skipBasicInfo(cancelToken: cancelToken);
       await dataSource.saveLocation(
         latitude: 30.1,
         longitude: 31.2,
@@ -39,7 +38,7 @@ void main() {
       await dataSource.skipLocation(cancelToken: cancelToken);
       await dataSource.getUserProfile(cancelToken: cancelToken);
 
-      expect(dioHelper.requests, hasLength(5));
+      expect(dioHelper.requests, hasLength(4));
       expect(
         dioHelper.requests.map(
           (UserProfileRequestRecord request) => request.data,
@@ -52,7 +51,6 @@ void main() {
             'age': 36,
             'gender': 'female',
           },
-          <String, Object?>{'action': 'skip_basic_info'},
           <String, Object?>{
             'action': 'save_location',
             'latitude': 30.1,

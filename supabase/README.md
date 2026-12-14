@@ -1,18 +1,54 @@
-# User profile service
+# Supabase authentication and profile backend
 
-This service backs the app's basic-information and first-location onboarding screens. It is local project code only; apply the database migration and deploy the Edge Function in the Supabase project before using these screens against a live project.
+This project uses Supabase Auth plus a private profile service. Keep all secret
+keys in Supabase Edge Function secrets; never put them in Flutter, this
+repository, or `.env.example.json`.
 
-## Install
+## Deploy
 
-1. Apply `migrations/202612130001_user_profiles_and_onboarding.sql` to the project database.
-2. Deploy the `user-profile` Edge Function. Supabase provides `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to the function runtime; do not put the service role key in the Flutter app.
-3. Keep JWT verification enabled for the function. The function also validates the caller's access token and gets the user ID from Supabase Auth; it never accepts a user ID from the request body.
-4. Configure the Supabase Auth email template to include the numeric OTP (`{{ .Token }}`) for email confirmation. Keep Auth's email-enumeration protection enabled.
+1. Apply `migrations/202612130001_user_profiles_and_onboarding.sql` to the
+   database. It creates private profile/location/likes tables, owner-scoped RLS,
+   signup metadata defaults, atomic profile/location triggers, and server-only
+   RPCs. It also backfills the two onboarding flags for existing accounts.
+2. Deploy `user-profile` and keep `verify_jwt = true`. It uses
+   `@supabase/server` with `auth: 'user'`, rejects Guest sessions, gets the user
+   ID only from the verified JWT, reads through caller-scoped RLS, and performs
+   writes through `supabaseAdmin` RPCs. It never accepts a user ID from the body.
+3. Deploy `send-email` with `verify_jwt = false`. Supabase Auth signs Send Email
+   Hook requests with Standard Webhooks headers; the function validates that
+   signature before contacting EmailJS. The function needs these secret names:
+   `SEND_EMAIL_HOOK_SECRET`, `EMAILJS_SERVICE_ID`, `EMAILJS_PUBLIC_KEY`,
+   `EMAILJS_PRIVATE_KEY`, `EMAILJS_TEMPLATE_ID`, and
+   `EMAILJS_RECOVERY_TEMPLATE_ID`. Store values only in Supabase.
+4. Keep the Supabase Send Email Auth Hook enabled. It replaces Supabase's
+   built-in email delivery, so verify the signup and recovery templates inside
+   EmailJS instead of relying on Auth's default email templates. Do not send a
+   live test email unless the destination and test are authorized.
+5. Keep email confirmation and anonymous sign-in enabled as configured for the
+   app. No CAPTCHA is configured. Phone sign-in remains outside this setup.
 
-## Atomic preference updates
+## Profile privacy and onboarding
 
-The database functions write either the profile/location or the corresponding `raw_user_meta_data.remote_preferences` flag. The profile and location triggers update the metadata in the same database transaction. A trigger error rolls back the related row write. Skipping a step updates only its flag to `true`. The app interprets `false` as “show this step” and `true` as “do not show it again.”
+`user_profiles`, `user_locations`, and `user_liked_products` have RLS enabled
+and forced. Only authenticated, non-anonymous users receive SELECT privileges,
+and each policy restricts reads to `auth.uid()`. Direct client writes are
+revoked. The Edge Function accepts only a verified user JWT and rejects Guests;
+the SQL RPCs are executable only by `service_role`.
 
-The app calls only the authenticated Edge Function. Direct client writes to profile, location, and liked-product tables are revoked; authenticated clients have owner-scoped read policies, and the service role is held only by the Edge Function.
+On signup, a database trigger initializes both `user_metadata.remote_preferences`
+flags to `false`, preserving unrelated metadata. Existing accounts are
+backfilled from profile/location rows and their prior location-skip flag. Saving
+Basic Info writes the profile and sets `basic_info_skipped` to `true` in the same
+database transaction. Basic Info has no skip endpoint. Saving or skipping the
+location step sets `at_least_one_location_skipped` to `true`; location actions
+are rejected until a profile exists. A trigger failure rolls back the related
+write.
 
-The `user_liked_products` table establishes an owner-scoped link for future product likes. This feature currently reads that list; it does not add/remove liked products.
+The metadata flags are navigation hints, not authorization data: a user can
+change `user_metadata` from the client. RLS and server authorization therefore
+check the authenticated user and the presence of the profile row directly.
+Guest users bypass these onboarding screens in the app but cannot read or write
+profile data through this service.
+
+`user_liked_products` is owner-private and currently read-only in this feature;
+there are no endpoint actions to add or remove likes yet.

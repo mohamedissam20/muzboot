@@ -11,10 +11,6 @@ abstract class RemoteDataSourceAbstraction {
     required CancelToken cancelToken,
   });
 
-  Future<Either<Failure, Response>> skipBasicInfo({
-    required CancelToken cancelToken,
-  });
-
   Future<Either<Failure, Response>> saveLocation({
     required double latitude,
     required double longitude,

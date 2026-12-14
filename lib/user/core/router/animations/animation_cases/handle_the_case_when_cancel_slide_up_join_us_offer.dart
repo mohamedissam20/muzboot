@@ -8,7 +8,8 @@ class HandleTheCaseWhenCancelSlideUpJoinUsOffer {
   const HandleTheCaseWhenCancelSlideUpJoinUsOffer();
 
   void apply({required String? goingTo,required String? comingFrom, required void Function(Offset) slideOutEndOffset, required void Function(Offset) slideInBeginOffset, required Set<String> authScreens}) {
-    if (!LiveAnimationNavigationFlagsManager.isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations.value && !LiveAnimationNavigationFlagsManager.isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation.value && !authScreens.contains(goingTo) && comingFrom != RoutePaths.onBoardingScreen) {
+    if (!LiveAnimationNavigationFlagsManager.isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations.value && !LiveAnimationNavigationFlagsManager.isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation.value && !authScreens.contains(goingTo) && comingFrom == RoutePaths.onBoardingScreen) {
+      print("sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss");
       slideOutEndOffset(Offset.zero);
       slideInBeginOffset(const Offset(0, 1));
     }

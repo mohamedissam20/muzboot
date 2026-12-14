@@ -8,7 +8,6 @@ import 'package:shopping/user/core/features/user_profile/domain/entities/user_pr
 import 'package:shopping/user/core/features/user_profile/domain/repository_abstraction/user_profile_repository_abstraction.dart';
 import 'package:shopping/user/core/features/user_profile/domain/use_cases/save_basic_info_use_case.dart';
 import 'package:shopping/user/core/features/user_profile/domain/use_cases/save_location_use_case.dart';
-import 'package:shopping/user/core/features/user_profile/domain/use_cases/skip_basic_info_use_case.dart';
 import 'package:shopping/user/core/features/user_profile/domain/use_cases/skip_location_use_case.dart';
 import 'package:shopping/user/core/router/route_paths.dart';
 import 'package:shopping/user/core/router/routes.dart';
@@ -22,50 +21,6 @@ import 'package:shopping/user/modules/authentication/domain/entities/authenticat
 import 'package:shopping/user/modules/authentication/domain/entities/remote_preferences_entity.dart';
 
 void main() {
-  test('basic-information skip marks only its own completion flag', () async {
-    final UserProfileRepositoryFake repository = UserProfileRepositoryFake();
-    final BasicInfoCubit cubit = createBasicInfoCubit(repository);
-    addTearDown(() async {
-      if (!cubit.isClosed) await cubit.close();
-    });
-
-    await cubit.skip();
-
-    expect(cubit.state, isA<BasicInfoCompleted>());
-    final BasicInfoCompleted state = cubit.state as BasicInfoCompleted;
-    expect(
-      state.authenticationUserEntity.remotePreferences.basicInfoSkipped,
-      isTrue,
-    );
-    expect(
-      state
-          .authenticationUserEntity
-          .remotePreferences
-          .atLeastOneLocationSkipped,
-      isFalse,
-    );
-    expect(repository.calls, <String>['skipBasicInfo']);
-    expect(repository.lastCancelToken?.isCancelled, isTrue);
-  });
-
-  test(
-    'basic-information skip failure remains visible and does not navigate',
-    () async {
-      final UserProfileRepositoryFake repository = UserProfileRepositoryFake()
-        ..skipBasicInfoResult = const Left(UnknownFailure(message: 'offline'));
-      final BasicInfoCubit cubit = createBasicInfoCubit(repository);
-      addTearDown(() async {
-        if (!cubit.isClosed) await cubit.close();
-      });
-
-      await cubit.skip();
-
-      expect(cubit.state, isA<BasicInfoStates>());
-      expect(cubit.state.isLoading, isFalse);
-      expect(cubit.state.errorMessage, 'offline');
-    },
-  );
-
   test(
     'location step validates selection and saves the named map result',
     () async {
@@ -172,9 +127,6 @@ BasicInfoCubit createBasicInfoCubit(UserProfileRepositoryFake repository) {
     saveBasicInfoUseCase: SaveBasicInfoUseCase(
       userProfileRepositoryAbstraction: repository,
     ),
-    skipBasicInfoUseCase: SkipBasicInfoUseCase(
-      userProfileRepositoryAbstraction: repository,
-    ),
   );
 }
 
@@ -197,7 +149,6 @@ AtLeastOneLocationCubit createLocationCubit(
 
 class UserProfileRepositoryFake implements UserProfileRepositoryAbstraction {
   final List<String> calls = <String>[];
-  Either<Failure, Unit> skipBasicInfoResult = const Right(unit);
   Either<Failure, Unit> skipLocationResult = const Right(unit);
   Either<Failure, LocationEntity> saveLocationResult = const Right(
     LocationEntity(
@@ -225,15 +176,6 @@ class UserProfileRepositoryFake implements UserProfileRepositoryAbstraction {
     calls.add('saveBasicInfo');
     lastCancelToken = cancelToken;
     return const Right(unit);
-  }
-
-  @override
-  Future<Either<Failure, Unit>> skipBasicInfo({
-    required CancelToken cancelToken,
-  }) async {
-    calls.add('skipBasicInfo');
-    lastCancelToken = cancelToken;
-    return skipBasicInfoResult;
   }
 
   @override

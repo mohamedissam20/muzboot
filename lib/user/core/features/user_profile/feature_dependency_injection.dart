@@ -7,7 +7,6 @@ import 'package:shopping/user/core/features/user_profile/domain/repository_abstr
 import 'package:shopping/user/core/features/user_profile/domain/use_cases/get_user_profile_use_case.dart';
 import 'package:shopping/user/core/features/user_profile/domain/use_cases/save_basic_info_use_case.dart';
 import 'package:shopping/user/core/features/user_profile/domain/use_cases/save_location_use_case.dart';
-import 'package:shopping/user/core/features/user_profile/domain/use_cases/skip_basic_info_use_case.dart';
 import 'package:shopping/user/core/features/user_profile/domain/use_cases/skip_location_use_case.dart';
 
 void registerUserProfileFeatureDependencies({required GetIt serviceLocator}) {
@@ -37,14 +36,6 @@ void registerUserProfileFeatureDependencies({required GetIt serviceLocator}) {
   if (!serviceLocator.isRegistered<SaveBasicInfoUseCase>()) {
     serviceLocator.registerLazySingleton<SaveBasicInfoUseCase>(
       () => SaveBasicInfoUseCase(
-        userProfileRepositoryAbstraction:
-            serviceLocator<UserProfileRepositoryAbstraction>(),
-      ),
-    );
-  }
-  if (!serviceLocator.isRegistered<SkipBasicInfoUseCase>()) {
-    serviceLocator.registerLazySingleton<SkipBasicInfoUseCase>(
-      () => SkipBasicInfoUseCase(
         userProfileRepositoryAbstraction:
             serviceLocator<UserProfileRepositoryAbstraction>(),
       ),

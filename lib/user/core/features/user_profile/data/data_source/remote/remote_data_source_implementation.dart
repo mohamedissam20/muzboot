@@ -38,19 +38,6 @@ class RemoteDataSourceImplementation implements RemoteDataSourceAbstraction {
   }
 
   @override
-  Future<Either<Failure, Response>> skipBasicInfo({
-    required CancelToken cancelToken,
-  }) {
-    return dioHelper.post(
-      url: userProfileUrl,
-      data: <String, dynamic>{'action': 'skip_basic_info'},
-      jwt: JwtType.stored,
-      apiKey: ApiKeyType.stored,
-      cancelToken: cancelToken,
-    );
-  }
-
-  @override
   Future<Either<Failure, Response>> saveLocation({
     required double latitude,
     required double longitude,

@@ -8,7 +8,6 @@ import 'package:shopping/user/core/text_form_fields/name/cubit/name_form_field_c
 import 'package:shopping/user/core/features/user_profile/domain/entities/gender_type.dart';
 import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
 import 'package:shopping/user/core/features/user_profile/domain/use_cases/save_basic_info_use_case.dart';
-import 'package:shopping/user/core/features/user_profile/domain/use_cases/skip_basic_info_use_case.dart';
 
 import 'basic_info_states.dart';
 
@@ -19,7 +18,6 @@ class BasicInfoCubit extends Cubit<BasicInfoStates> {
   final AgeFormFieldCubit ageCubit;
   final GlobalKey<FormState> genderFormKey = GlobalKey<FormState>();
   final SaveBasicInfoUseCase saveBasicInfoUseCase;
-  final SkipBasicInfoUseCase skipBasicInfoUseCase;
   CancelToken? requestCancelToken;
 
   BasicInfoCubit({
@@ -28,7 +26,6 @@ class BasicInfoCubit extends Cubit<BasicInfoStates> {
     required this.lastnameCubit,
     AgeFormFieldCubit? ageCubit,
     required this.saveBasicInfoUseCase,
-    required this.skipBasicInfoUseCase,
   }) : ageCubit = ageCubit ?? AgeFormFieldCubit(),
        super(BasicInfoStates.initial());
 
@@ -96,38 +93,6 @@ class BasicInfoCubit extends Cubit<BasicInfoStates> {
 
     result.getOrElse(
       () => throw StateError('Expected a basic-information save result'),
-    );
-    complete();
-  }
-
-  Future<void> skip() async {
-    if (isClosed || state.isLoading) return;
-
-    emit(state.copyWith(isLoading: true, clearError: true));
-    requestCancelToken?.cancel();
-    requestCancelToken = CancelToken();
-
-    final Either<Failure, Unit> result;
-    try {
-      result = await skipBasicInfoUseCase.call(
-        cancelToken: requestCancelToken!,
-      );
-    } finally {
-      requestCancelToken?.cancel();
-      requestCancelToken = null;
-    }
-
-    if (isClosed) return;
-    if (result.isLeft()) {
-      final Failure failure = result.swap().getOrElse(
-        () => throw StateError('Expected a basic-information skip failure'),
-      );
-      emit(state.copyWith(isLoading: false, errorMessage: failure.message));
-      return;
-    }
-
-    result.getOrElse(
-      () => throw StateError('Expected a basic-information skip result'),
     );
     complete();
   }

@@ -2,6 +2,7 @@ export 'after_loading_custom_widget.dart';
 export 'authentication_visual_components.dart';
 export 'auto_height_column.dart';
 export 'back_screen.dart';
+export 'camera_picker_widget.dart';
 export 'custom_slide_fade_in_animation.dart';
 export 'drop_down_menu.dart';
 export 'free_draggable_container.dart';

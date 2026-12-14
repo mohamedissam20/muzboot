@@ -20,7 +20,7 @@ class SlideInAndSlideOutOffsets {
 }
 
 class RouteAnimationManager {
-  static const Duration transitionDuration = Duration(milliseconds: 400);
+  static const Duration transitionDuration = Duration(milliseconds: 4000);
   static const AllAnimationCases animationCases = AllAnimationCases();
 
   static SlideInAndSlideOutOffsets _resolveAnimations({

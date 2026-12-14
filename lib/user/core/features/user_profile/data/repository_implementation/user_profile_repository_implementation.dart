@@ -52,28 +52,6 @@ class UserProfileRepositoryImplementation
   }
 
   @override
-  Future<Either<Failure, Unit>> skipBasicInfo({
-    required CancelToken cancelToken,
-  }) async {
-    final Either<Failure, Response> result = await remoteDataSourceAbstraction
-        .skipBasicInfo(cancelToken: cancelToken);
-    if (result.isLeft()) {
-      return Left(
-        result.swap().getOrElse(
-          () => throw StateError('Expected a basic-information skip failure'),
-        ),
-      );
-    }
-
-    final Response response = result.getOrElse(
-      () => throw StateError('Expected a basic-information skip response'),
-    );
-    final Failure? failure = validateSuccessResponse(response);
-    if (failure != null) return Left(failure);
-    return const Right(unit);
-  }
-
-  @override
   Future<Either<Failure, LocationEntity>> saveLocation({
     required double latitude,
     required double longitude,

@@ -31,25 +31,37 @@ create table if not exists public.user_liked_products (
 alter table public.user_profiles enable row level security;
 alter table public.user_locations enable row level security;
 alter table public.user_liked_products enable row level security;
+alter table public.user_profiles force row level security;
+alter table public.user_locations force row level security;
+alter table public.user_liked_products force row level security;
 
 drop policy if exists "Users can read their own profile" on public.user_profiles;
 create policy "Users can read their own profile"
   on public.user_profiles for select to authenticated
-  using ((select auth.uid()) = id);
+  using (
+    id = (select auth.uid())
+    and (select auth.jwt() ->> 'is_anonymous') = 'false'
+  );
 
 drop policy if exists "Users can read their own locations" on public.user_locations;
 create policy "Users can read their own locations"
   on public.user_locations for select to authenticated
-  using ((select auth.uid()) = user_id);
+  using (
+    user_id = (select auth.uid())
+    and (select auth.jwt() ->> 'is_anonymous') = 'false'
+  );
 
 drop policy if exists "Users can read their own liked products" on public.user_liked_products;
 create policy "Users can read their own liked products"
   on public.user_liked_products for select to authenticated
-  using ((select auth.uid()) = user_id);
+  using (
+    user_id = (select auth.uid())
+    and (select auth.jwt() ->> 'is_anonymous') = 'false'
+  );
 
-revoke all on table public.user_profiles from anon, authenticated;
-revoke all on table public.user_locations from anon, authenticated;
-revoke all on table public.user_liked_products from anon, authenticated;
+revoke all on table public.user_profiles from public, anon, authenticated;
+revoke all on table public.user_locations from public, anon, authenticated;
+revoke all on table public.user_liked_products from public, anon, authenticated;
 grant select on table public.user_profiles to authenticated;
 grant select on table public.user_locations to authenticated;
 grant select on table public.user_liked_products to authenticated;
@@ -57,46 +69,85 @@ grant all on table public.user_profiles to service_role;
 grant all on table public.user_locations to service_role;
 grant all on table public.user_liked_products to service_role;
 
-create or replace function public.set_user_remote_preference(
-  p_user_id uuid,
-  p_preference_name text
-)
-returns void
+create or replace function public.initialize_user_remote_preferences()
+returns trigger
 language plpgsql
-security definer
 set search_path = ''
 as $$
+declare
+  v_user_metadata jsonb;
+  v_remote_preferences jsonb;
 begin
-  if p_preference_name not in (
-    'basic_info_skipped',
-    'at_least_one_location_skipped'
-  ) then
-    raise exception 'Unsupported remote preference';
-  end if;
+  v_user_metadata := case
+    when jsonb_typeof(new.raw_user_meta_data) = 'object'
+      then new.raw_user_meta_data
+    else '{}'::jsonb
+  end;
 
-  update auth.users
-  set raw_user_meta_data = jsonb_set(
-    jsonb_set(
-      coalesce(raw_user_meta_data, '{}'::jsonb),
-      '{remote_preferences}',
-      case
-        when jsonb_typeof(raw_user_meta_data -> 'remote_preferences') = 'object'
-          then raw_user_meta_data -> 'remote_preferences'
-        else '{}'::jsonb
-      end,
-      true
+  v_remote_preferences := case
+    when jsonb_typeof(v_user_metadata -> 'remote_preferences') = 'object'
+      then v_user_metadata -> 'remote_preferences'
+    else '{}'::jsonb
+  end;
+
+  new.raw_user_meta_data := jsonb_set(
+    v_user_metadata,
+    '{remote_preferences}',
+    v_remote_preferences || jsonb_build_object(
+      'basic_info_skipped', false,
+      'at_least_one_location_skipped', false
     ),
-    array['remote_preferences', p_preference_name],
-    'true'::jsonb,
     true
-  )
-  where id = p_user_id;
+  );
 
-  if not found then
-    raise exception 'The authenticated user does not exist';
-  end if;
+  return new;
 end;
 $$;
+
+drop trigger if exists users_initialize_remote_preferences on auth.users;
+create trigger users_initialize_remote_preferences
+  before insert on auth.users
+  for each row execute function public.initialize_user_remote_preferences();
+
+with current_metadata as (
+  select
+    auth_user.id,
+    case
+      when jsonb_typeof(auth_user.raw_user_meta_data) = 'object'
+        then auth_user.raw_user_meta_data
+      else '{}'::jsonb
+    end as user_metadata,
+    case
+      when jsonb_typeof(auth_user.raw_user_meta_data -> 'remote_preferences') = 'object'
+        then auth_user.raw_user_meta_data -> 'remote_preferences'
+      else '{}'::jsonb
+    end as remote_preferences,
+    exists (
+      select 1
+      from public.user_profiles profile
+      where profile.id = auth_user.id
+    ) as has_profile,
+    exists (
+      select 1
+      from public.user_locations location
+      where location.user_id = auth_user.id
+    ) as has_location
+  from auth.users auth_user
+)
+update auth.users auth_user
+set raw_user_meta_data = jsonb_set(
+  current_metadata.user_metadata,
+  '{remote_preferences}',
+  current_metadata.remote_preferences || jsonb_build_object(
+    'basic_info_skipped', current_metadata.has_profile,
+    'at_least_one_location_skipped',
+      current_metadata.has_location
+      or current_metadata.remote_preferences ->> 'at_least_one_location_skipped' = 'true'
+  ),
+  true
+)
+from current_metadata
+where auth_user.id = current_metadata.id;
 
 create or replace function public.mark_basic_info_complete_from_profile()
 returns trigger
@@ -105,7 +156,32 @@ security definer
 set search_path = ''
 as $$
 begin
-  perform public.set_user_remote_preference(new.id, 'basic_info_skipped');
+  update auth.users
+  set raw_user_meta_data = jsonb_set(
+    jsonb_set(
+      case
+        when jsonb_typeof(raw_user_meta_data) = 'object'
+          then raw_user_meta_data
+        else '{}'::jsonb
+      end,
+      '{remote_preferences}',
+      case
+        when jsonb_typeof(raw_user_meta_data -> 'remote_preferences') = 'object'
+          then raw_user_meta_data -> 'remote_preferences'
+        else '{}'::jsonb
+      end,
+      true
+    ),
+    '{remote_preferences,basic_info_skipped}',
+    'true'::jsonb,
+    true
+  )
+  where id = new.id and is_anonymous is false;
+
+  if not found then
+    raise exception using errcode = '42501', message = 'A full user account is required';
+  end if;
+
   return new;
 end;
 $$;
@@ -124,7 +200,32 @@ security definer
 set search_path = ''
 as $$
 begin
-  perform public.set_user_remote_preference(new.user_id, 'at_least_one_location_skipped');
+  update auth.users
+  set raw_user_meta_data = jsonb_set(
+    jsonb_set(
+      case
+        when jsonb_typeof(raw_user_meta_data) = 'object'
+          then raw_user_meta_data
+        else '{}'::jsonb
+      end,
+      '{remote_preferences}',
+      case
+        when jsonb_typeof(raw_user_meta_data -> 'remote_preferences') = 'object'
+          then raw_user_meta_data -> 'remote_preferences'
+        else '{}'::jsonb
+      end,
+      true
+    ),
+    '{remote_preferences,at_least_one_location_skipped}',
+    'true'::jsonb,
+    true
+  )
+  where id = new.user_id and is_anonymous is false;
+
+  if not found then
+    raise exception using errcode = '42501', message = 'A full user account is required';
+  end if;
+
   return new;
 end;
 $$;
@@ -152,9 +253,17 @@ declare
 begin
   if p_firstname is null or length(trim(p_firstname)) not between 1 and 80
     or p_lastname is null or length(trim(p_lastname)) not between 1 and 80
-    or p_age not between 1 and 120
-    or p_gender not in ('male', 'female', 'other') then
-    raise exception 'Basic information is invalid';
+    or p_age is null or p_age not between 1 and 120
+    or p_gender is null or p_gender not in ('male', 'female', 'other') then
+    raise exception using errcode = '22023', message = 'Basic information is invalid';
+  end if;
+
+  if not exists (
+    select 1
+    from auth.users auth_user
+    where auth_user.id = p_user_id and auth_user.is_anonymous is false
+  ) then
+    raise exception using errcode = '42501', message = 'A full user account is required';
   end if;
 
   insert into public.user_profiles (id, firstname, lastname, age, gender)
@@ -180,18 +289,6 @@ begin
 end;
 $$;
 
-create or replace function public.skip_user_basic_info(p_user_id uuid)
-returns jsonb
-language plpgsql
-security definer
-set search_path = ''
-as $$
-begin
-  perform public.set_user_remote_preference(p_user_id, 'basic_info_skipped');
-  return jsonb_build_object('success', true);
-end;
-$$;
-
 create or replace function public.save_user_location(
   p_user_id uuid,
   p_latitude double precision,
@@ -207,11 +304,25 @@ as $$
 declare
   v_location public.user_locations%rowtype;
 begin
-  if p_latitude not between -90 and 90
-    or p_longitude not between -180 and 180
+  if p_latitude is null or p_latitude not between -90 and 90
+    or p_longitude is null or p_longitude not between -180 and 180
     or p_name is null or length(trim(p_name)) not between 1 and 80
     or p_written is null or length(trim(p_written)) not between 1 and 1000 then
-    raise exception 'Location is invalid';
+    raise exception using errcode = '22023', message = 'Location is invalid';
+  end if;
+
+  if not exists (
+    select 1
+    from auth.users auth_user
+    where auth_user.id = p_user_id and auth_user.is_anonymous is false
+  ) then
+    raise exception using errcode = '42501', message = 'A full user account is required';
+  end if;
+
+  if not exists (
+    select 1 from public.user_profiles profile where profile.id = p_user_id
+  ) then
+    raise exception using errcode = '23514', message = 'Basic information must be saved first';
   end if;
 
   insert into public.user_locations (
@@ -240,21 +351,57 @@ security definer
 set search_path = ''
 as $$
 begin
-  perform public.set_user_remote_preference(p_user_id, 'at_least_one_location_skipped');
+  if not exists (
+    select 1
+    from auth.users auth_user
+    where auth_user.id = p_user_id and auth_user.is_anonymous is false
+  ) then
+    raise exception using errcode = '42501', message = 'A full user account is required';
+  end if;
+
+  if not exists (
+    select 1 from public.user_profiles profile where profile.id = p_user_id
+  ) then
+    raise exception using errcode = '23514', message = 'Basic information must be saved first';
+  end if;
+
+  update auth.users
+  set raw_user_meta_data = jsonb_set(
+    jsonb_set(
+      case
+        when jsonb_typeof(raw_user_meta_data) = 'object'
+          then raw_user_meta_data
+        else '{}'::jsonb
+      end,
+      '{remote_preferences}',
+      case
+        when jsonb_typeof(raw_user_meta_data -> 'remote_preferences') = 'object'
+          then raw_user_meta_data -> 'remote_preferences'
+        else '{}'::jsonb
+      end,
+      true
+    ),
+    '{remote_preferences,at_least_one_location_skipped}',
+    'true'::jsonb,
+    true
+  )
+  where id = p_user_id and is_anonymous is false;
+
+  if not found then
+    raise exception using errcode = '42501', message = 'A full user account is required';
+  end if;
+
   return jsonb_build_object('success', true);
 end;
 $$;
 
-revoke all on function public.set_user_remote_preference(uuid, text) from public, anon, authenticated;
+revoke all on function public.initialize_user_remote_preferences() from public, anon, authenticated;
 revoke all on function public.mark_basic_info_complete_from_profile() from public, anon, authenticated;
 revoke all on function public.mark_location_complete_from_location() from public, anon, authenticated;
 revoke all on function public.save_user_basic_info(uuid, text, text, integer, text) from public, anon, authenticated;
-revoke all on function public.skip_user_basic_info(uuid) from public, anon, authenticated;
 revoke all on function public.save_user_location(uuid, double precision, double precision, text, text) from public, anon, authenticated;
 revoke all on function public.skip_user_location(uuid) from public, anon, authenticated;
 
-grant execute on function public.set_user_remote_preference(uuid, text) to service_role;
 grant execute on function public.save_user_basic_info(uuid, text, text, integer, text) to service_role;
-grant execute on function public.skip_user_basic_info(uuid) to service_role;
 grant execute on function public.save_user_location(uuid, double precision, double precision, text, text) to service_role;
 grant execute on function public.skip_user_location(uuid) to service_role;
