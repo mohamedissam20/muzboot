@@ -32,6 +32,7 @@ import 'package:shopping/user/injection_container.dart' as user_di;
 
 import 'app_navigator_observer.dart';
 import 'animations/route_animation_manager.dart';
+import 'route_session_reset_manager.dart';
 import '../../features/home_layout/controller/home_layout_cubit.dart';
 import '../../features/home_layout/screen/home_layout.dart';
 import '../../features/google_maps/presentation/map/controller/google_maps_cubit.dart';
@@ -68,21 +69,19 @@ class Routes {
   static const String chatScreen = RoutePaths.chatScreen;
   static const String chatDetailsScreen = RoutePaths.chatDetailsScreen;
 
-  static final ValueNotifier<int> session = ValueNotifier<int>(0);
-
-  static String nextInitialLocation = splashScreen;
-  static Object? nextInitialExtra;
+  static ValueNotifier<int> get session => RouteSessionResetManager.session;
 
   static void resetTo(String location, {Object? extra}) {
-    nextInitialLocation = location;
-    nextInitialExtra = extra;
-    session.value++;
+    RouteSessionResetManager.resetTo(location, extra: extra);
   }
 
   static int? _cachedSessionId;
   static GoRouter? _cachedRouter;
 
   static GoRouter createRouter(int sessionId) {
+    RouteSessionResetManager.currentPathProvider =
+        () => _cachedRouter?.routeInformationProvider.value.uri.path;
+
     if (_cachedRouter != null && _cachedSessionId == sessionId) {
       return _cachedRouter!;
     }
@@ -91,9 +90,8 @@ class Routes {
     _cachedRouter = null;
     _cachedSessionId = sessionId;
 
-    final initialLoc = nextInitialLocation;
-    final initialEx = nextInitialExtra;
-    nextInitialExtra = null;
+    final String initialLoc = RouteSessionResetManager.nextInitialLocation;
+    final Object? initialEx = RouteSessionResetManager.consumeInitialExtra();
 
     final homeBranchKey = GlobalKey<NavigatorState>();
     final favBranchKey = GlobalKey<NavigatorState>();

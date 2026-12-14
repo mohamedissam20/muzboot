@@ -25,6 +25,8 @@ class LiveAnimationNavigationFlagsManager {
 
   static bool _ifTrueThenAnimationStartsAndIfFalseThenAnimationEnded = false;
 
+  static bool isRouteSessionResetTransitionActive = false;
+
   static bool _shouldResetLiveAnimationNavigationFlags() {
     return isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation
             .value ||
@@ -41,9 +43,17 @@ class LiveAnimationNavigationFlagsManager {
     isTapingOnJoinUsToStartRegisterSlideUpAnimation.resetFlag();
   }
 
+  static void resetAfterRouteSessionTransitionDisposal() {
+    _resetLiveAnimationNavigationFlags();
+    _ifTrueThenAnimationStartsAndIfFalseThenAnimationEnded = false;
+    isRouteSessionResetTransitionActive = false;
+  }
+
   static void resetLiveAnimationNavigationFlagsAfterAnimation(
     Animation<double> animation,
   ) {
+    if (isRouteSessionResetTransitionActive) return;
+
     final bool isAnyOfLiveAnimationNavigationFlagsTrueAndNeedToBeReset =
         _shouldResetLiveAnimationNavigationFlags();
 

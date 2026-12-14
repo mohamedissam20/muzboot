@@ -23,7 +23,7 @@ class RouteAnimationManager {
   static const Duration transitionDuration = Duration(milliseconds: 4000);
   static const AllAnimationCases animationCases = AllAnimationCases();
 
-  static SlideInAndSlideOutOffsets _resolveAnimations({
+  static SlideInAndSlideOutOffsets resolveTransitionOffsets({
     required String? goingTo,
     required String? comingFrom,
     required AllAnimationCases allAnimationCases,
@@ -45,6 +45,26 @@ class RouteAnimationManager {
       slideInBeginOffset: slideInBeginOffset ?? const Offset(1, 0),
       slideOutEndOffset: slideOutEndOffset ?? const Offset(-1, 0),
     );
+  }
+
+  static Animation<Offset> buildSlideInAnimation({
+    required Animation<double> animation,
+    required Offset beginOffset,
+  }) {
+    return Tween<Offset>(
+      begin: beginOffset,
+      end: Offset.zero,
+    ).chain(CurveTween(curve: Curves.easeInOut)).animate(animation);
+  }
+
+  static Animation<Offset> buildSlideOutAnimation({
+    required Animation<double> animation,
+    required Offset endOffset,
+  }) {
+    return Tween<Offset>(
+      begin: Offset.zero,
+      end: endOffset,
+    ).chain(CurveTween(curve: Curves.easeInOut)).animate(animation);
   }
 
   static CustomTransitionPage buildTransitionPage({
@@ -93,27 +113,24 @@ class RouteAnimationManager {
             }
 
             final SlideInAndSlideOutOffsets slideOffsets =
-                RouteAnimationManager._resolveAnimations(
+                RouteAnimationManager.resolveTransitionOffsets(
                   goingTo: goingTo,
                   comingFrom: comingFrom,
                   allAnimationCases: animationCases,
                 );
 
-            final Animation<Offset> slideOut =
-                Tween<Offset>(
-                      begin: Offset.zero,
-                      end: slideOffsets.slideOutEndOffset,
-                    )
-                    .chain(CurveTween(curve: Curves.easeInOut))
-                    .animate(secondaryAnimation);
-            final Animation<Offset> slideIn = Tween<Offset>(
-              begin: slideOffsets.slideInBeginOffset,
-              end: Offset.zero,
-            ).chain(CurveTween(curve: Curves.easeInOut)).animate(animation);
-
             return SlideTransition(
-              position: slideIn,
-              child: SlideTransition(position: slideOut, child: child),
+              position: buildSlideInAnimation(
+                animation: animation,
+                beginOffset: slideOffsets.slideInBeginOffset,
+              ),
+              child: SlideTransition(
+                position: buildSlideOutAnimation(
+                  animation: secondaryAnimation,
+                  endOffset: slideOffsets.slideOutEndOffset,
+                ),
+                child: child,
+              ),
             );
           },
     );
