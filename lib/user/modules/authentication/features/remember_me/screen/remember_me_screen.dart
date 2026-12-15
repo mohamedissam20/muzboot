@@ -8,7 +8,7 @@ import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/modules/authentication/core/components/authentication_design.dart';
-import 'package:shopping/user/modules/authentication/core/failures/authentication_failures.dart';
+import 'package:shopping/user/modules/authentication/failures/authentication_failures.dart';
 import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
 import 'package:shopping/user/modules/authentication/domain/entities/session_entity.dart';
 
