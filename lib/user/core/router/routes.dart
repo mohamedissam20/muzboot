@@ -78,8 +78,7 @@ class Routes {
     final conversationsBranchKey = GlobalKey<NavigatorState>();
 
     final AppNavigatorObserver rootNavigatorObserver = AppNavigatorObserver();
-    final AppNavigatorObserver authenticationNavigatorObserver =
-        AppNavigatorObserver();
+
     final homeObserver = AppNavigatorObserver();
     final favoriteObserver = AppNavigatorObserver();
     final conversationsObserver = AppNavigatorObserver();
@@ -94,7 +93,7 @@ class Routes {
           serviceLocator: user_di.sl,
           getAuthenticatedDestination: authenticatedDestination,
           getGuestDestination: () => homeScreen,
-          authenticationNavigatorObserver: authenticationNavigatorObserver,
+          rootNavigatorKey: rootNavigatorKey,
         ),
 
         GoRoute(
