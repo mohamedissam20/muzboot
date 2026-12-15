@@ -43,9 +43,8 @@ import '../../features/google_maps/domain/entities/map_selection_boundary_entity
 import '../../features/check_phone_and_send_verification/presentation/check_phone/controller/check_phone_cubit.dart';
 import '../../features/check_phone_and_send_verification/presentation/check_phone/screen/check_phone_screen.dart';
 
-GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
-
 class Routes {
+  static final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
   static const Duration transitionDuration = RouteAnimationManager.transitionDuration;
 
   static const String splashScreen = RoutePaths.splashScreen;
@@ -70,9 +69,7 @@ class Routes {
   static const String chatDetailsScreen = RoutePaths.chatDetailsScreen;
 
   static GoRouter createRouter() {
-    return RouteSessionResetManager.createRouter(
-      buildRouter: buildRouterForSession,
-    );
+    return RouteSessionResetManager.createRouter(buildRouter: buildRouterForSession);
   }
 
   static GoRouter buildRouterForSession(String initialLoc, Object? initialEx) {
@@ -90,11 +87,7 @@ class Routes {
       navigatorKey: rootNavigatorKey,
       observers: [rootObserver],
       routes: [
-        AuthenticationRoutes.shell(
-          serviceLocator: user_di.sl,
-          getAuthenticatedDestination: authenticatedDestination,
-          getGuestDestination: () => homeScreen,
-        ),
+        AuthenticationRoutes.shell(serviceLocator: user_di.sl, getAuthenticatedDestination: authenticatedDestination, getGuestDestination: () => homeScreen),
 
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
@@ -191,14 +184,11 @@ class Routes {
           notifyRootObserver: true,
           pageBuilder: (context, state, navigationShell) {
             final Object? extra = state.extra;
-            final AuthenticationUserEntity? authenticationUserEntity =
-                extra is AuthenticationUserEntity ? extra : null;
+            final AuthenticationUserEntity? authenticationUserEntity = extra is AuthenticationUserEntity ? extra : null;
             return RouteAnimationManager.buildTransitionPage(
               state: state,
               child: BlocProvider(
-                create: (_) => user_di.sl<HomeLayoutCubit>(
-                  param1: authenticationUserEntity,
-                ),
+                create: (_) => user_di.sl<HomeLayoutCubit>(param1: authenticationUserEntity),
                 child: HomeLayout(navigationShell: navigationShell),
               ),
             );
@@ -313,7 +303,6 @@ class Routes {
         ),
       ],
     );
-
   }
 
   static String authenticatedDestination(AuthenticationUserEntity authenticationUserEntity) {
