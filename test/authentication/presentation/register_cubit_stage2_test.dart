@@ -5,7 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/modules/authentication/failures/authentication_failures.dart';
+import 'package:shopping/user/modules/authentication/core/failures/authentication_failures.dart';
 import 'package:shopping/user/core/text_form_fields/email/cubit/email_form_field_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/email/email_form_field.dart';
 import 'package:shopping/user/core/text_form_fields/password/cubit/password_form_field_cubit.dart';

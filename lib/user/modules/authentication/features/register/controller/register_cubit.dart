@@ -12,7 +12,7 @@ import 'package:shopping/user/modules/authentication/domain/entities/authenticat
 import 'package:shopping/user/modules/authentication/domain/use_cases/sign_in_anonymously_use_case.dart';
 import 'package:shopping/user/modules/authentication/domain/use_cases/sign_in_with_email_and_password_use_case.dart';
 import 'package:shopping/user/modules/authentication/domain/use_cases/sign_up_with_email_and_password_use_case.dart';
-import 'package:shopping/user/modules/authentication/failures/authentication_failures.dart';
+import 'package:shopping/user/modules/authentication/core/failures/authentication_failures.dart';
 
 import 'register_states.dart';
 

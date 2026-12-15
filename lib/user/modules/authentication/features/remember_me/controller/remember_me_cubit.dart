@@ -3,7 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/modules/authentication/failures/authentication_failure_mapper.dart';
+import 'package:shopping/user/modules/authentication/core/failures/authentication_failure_mapper.dart';
 import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
 import 'package:shopping/user/modules/authentication/domain/entities/remove_saved_account_result_entity.dart';
 import 'package:shopping/user/modules/authentication/domain/entities/session_entity.dart';

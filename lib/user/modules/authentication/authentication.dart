@@ -4,7 +4,7 @@ export 'core/components/widgets.dart';
 export 'controller/controller.dart';
 export 'data/data.dart';
 export 'domain/domain.dart';
-export 'failures/failures.dart';
+export 'core/failures/failures.dart';
 export 'features/forget_password/presentation.dart';
 export 'features/register/presentation.dart';
 export 'features/remember_me/presentation.dart';

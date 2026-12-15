@@ -6,7 +6,7 @@ import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/cache_failures/cache_failures.dart';
 import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
-import 'package:shopping/user/modules/authentication/failures/authentication_failures.dart';
+import 'package:shopping/user/modules/authentication/core/failures/authentication_failures.dart';
 
 class TokenManagerInterceptor extends Interceptor {
   static const String retryExtraKey = '__token_retry__';
