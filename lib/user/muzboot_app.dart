@@ -15,7 +15,7 @@ class MuzbootApp extends StatelessWidget {
 
   void _listener(BuildContext context, AppStates state) {
     if (state is TokenFailedState) {
-      final navContext = Routes.rootNavigatorKey.currentContext;
+      final BuildContext? navContext = Routes.rootNavigatorContext;
       if (navContext == null) return;
 
       showAppJustOkDialog(

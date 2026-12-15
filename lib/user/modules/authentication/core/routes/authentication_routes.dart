@@ -2,7 +2,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shopping/user/core/components/route_return_listener.dart';
 import 'package:shopping/user/core/router/app_navigator_observer.dart';
 import 'package:shopping/user/core/router/animations/live_animation_navigation_flags.dart';
 import 'package:shopping/user/core/router/animations/route_animation_manager.dart';
@@ -18,7 +17,6 @@ import '../../controller/authentication_cubit.dart';
 import '../main/authentication_main.dart';
 
 class AuthenticationRoutes {
-  static AppNavigatorObserver authenticationNavigatorObserver = AppNavigatorObserver();
 
   static const String splashScreen = RoutePaths.splashScreen;
   static const String registerScreen = RoutePaths.registerScreen;
@@ -28,13 +26,15 @@ class AuthenticationRoutes {
   static const String rememberMeScreen = RoutePaths.rememberMeScreen;
   static const String authenticationTestResultScreen = '/authentication-test-result';
 
-  static ShellRoute shell({required GetIt serviceLocator, required String Function(AuthenticationUserEntity authenticationUserEntity) getAuthenticatedDestination, required String Function() getGuestDestination, required GlobalKey<NavigatorState> rootNavigatorKey}) => ShellRoute(
-    parentNavigatorKey: rootNavigatorKey,
-    observers: [authenticationNavigatorObserver],
-    builder: (BuildContext context, GoRouterState state, Widget child) {
-      return BlocProvider(
-        create: (BuildContext providerContext) => serviceLocator<AuthenticationCubit>(),
-        child: AuthenticationMain(child: child),
+  static ShellRoute shell({required GetIt serviceLocator, required String Function(AuthenticationUserEntity authenticationUserEntity) getAuthenticatedDestination, required String Function() getGuestDestination, required AppNavigatorObserver rootNavigatorObserver}) => ShellRoute(
+    notifyRootObserver: true,
+    pageBuilder: (BuildContext context, GoRouterState state, Widget child) {
+      return RouteAnimationManager.buildTransitionPage(
+        state: state,
+        child: BlocProvider(
+          create: (BuildContext providerContext) => serviceLocator<AuthenticationCubit>(),
+          child: AuthenticationMain(child: child),
+        ),
       );
     },
     routes: [
@@ -43,8 +43,7 @@ class AuthenticationRoutes {
         name: authenticationTestResultScreen,
         pageBuilder: (BuildContext context, GoRouterState state) {
           final Object? extra = state.extra;
-          final AuthenticationUserEntity? user =
-              extra is AuthenticationUserEntity ? extra : null;
+          final AuthenticationUserEntity? user = extra is AuthenticationUserEntity ? extra : null;
 
           return RouteAnimationManager.buildTransitionPage(
             state: state,
@@ -97,7 +96,10 @@ class AuthenticationRoutes {
         name: rememberMeScreen,
         pageBuilder: (BuildContext context, GoRouterState state) => RouteAnimationManager.buildTransitionPage(
           state: state,
-          child: BlocProvider(create: (BuildContext providerContext) => serviceLocator<authentication_presentation.RememberMeCubit>()..loadSavedAccount(), child: authentication_presentation.RememberMeScreen(getAuthenticatedDestination: getAuthenticatedDestination)),
+          child: BlocProvider(
+            create: (BuildContext providerContext) => serviceLocator<authentication_presentation.RememberMeCubit>()..loadSavedAccount(),
+            child: authentication_presentation.RememberMeScreen(getAuthenticatedDestination: getAuthenticatedDestination),
+          ),
         ),
       ),
       GoRoute(
@@ -105,8 +107,7 @@ class AuthenticationRoutes {
         name: registerScreen,
         pageBuilder: (BuildContext context, GoRouterState state) {
           final bool? guestMode = state.extra as bool?;
-          final authentication_presentation.RegisterCubit registerCubit =
-              serviceLocator<authentication_presentation.RegisterCubit>();
+          final authentication_presentation.RegisterCubit registerCubit = serviceLocator<authentication_presentation.RegisterCubit>();
           if (guestMode == true) {
             LiveAnimationNavigationFlagsManager.isTapingOnJoinUsToStartRegisterSlideUpAnimation.prepareForStartingAnimation();
           }
@@ -114,11 +115,7 @@ class AuthenticationRoutes {
             state: state,
             child: BlocProvider(
               create: (BuildContext providerContext) => registerCubit,
-              child: RouteReturnListener(
-                routeObserver: authenticationNavigatorObserver,
-                onRouteReturn: registerCubit.stopLoading,
-                child: authentication_presentation.RegisterScreen(guestMode: guestMode, getAuthenticatedDestination: getAuthenticatedDestination, getGuestDestination: getGuestDestination),
-              ),
+              child: authentication_presentation.RegisterScreen(guestMode: guestMode, getAuthenticatedDestination: getAuthenticatedDestination, getGuestDestination: getGuestDestination, rootNavigatorObserver: rootNavigatorObserver,),
             ),
           );
         },

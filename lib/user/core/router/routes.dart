@@ -44,8 +44,7 @@ import '../../features/check_phone_and_send_verification/presentation/check_phon
 import '../../features/check_phone_and_send_verification/presentation/check_phone/screen/check_phone_screen.dart';
 
 class Routes {
-  static final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
-  static const Duration transitionDuration = RouteAnimationManager.transitionDuration;
+  static BuildContext? get rootNavigatorContext => RouteSessionResetManager.cachedRouter?.routerDelegate.navigatorKey.currentContext;
 
   static const String splashScreen = RoutePaths.splashScreen;
   static const String onBoardingScreen = RoutePaths.onBoardingScreen;
@@ -86,18 +85,11 @@ class Routes {
     return GoRouter(
       initialLocation: initialLoc,
       initialExtra: initialEx,
-      navigatorKey: rootNavigatorKey,
       observers: [rootNavigatorObserver],
       routes: [
-        AuthenticationRoutes.shell(
-          serviceLocator: user_di.sl,
-          getAuthenticatedDestination: authenticatedDestination,
-          getGuestDestination: () => homeScreen,
-          rootNavigatorKey: rootNavigatorKey,
-        ),
+        AuthenticationRoutes.shell(serviceLocator: user_di.sl, getAuthenticatedDestination: authenticatedDestination, getGuestDestination: () => homeScreen, rootNavigatorObserver: rootNavigatorObserver),
 
         GoRoute(
-          parentNavigatorKey: rootNavigatorKey,
           path: basicInfoScreen,
           name: basicInfoScreen,
           redirect: (context, state) => state.extra is AuthenticationUserEntity ? null : registerScreen,
@@ -114,7 +106,6 @@ class Routes {
         ),
 
         GoRoute(
-          parentNavigatorKey: rootNavigatorKey,
           path: atLeastOneLocationScreen,
           name: atLeastOneLocationScreen,
           redirect: (context, state) => state.extra is AuthenticationUserEntity ? null : registerScreen,
@@ -131,7 +122,6 @@ class Routes {
         ),
 
         GoRoute(
-          parentNavigatorKey: rootNavigatorKey,
           path: onBoardingScreen,
           name: onBoardingScreen,
           pageBuilder: (context, state) => RouteAnimationManager.buildTransitionPage(
@@ -141,7 +131,6 @@ class Routes {
         ),
 
         GoRoute(
-          parentNavigatorKey: rootNavigatorKey,
           path: checkPhoneScreen,
           name: checkPhoneScreen,
           pageBuilder: (context, state) {
@@ -157,7 +146,6 @@ class Routes {
         ),
 
         GoRoute(
-          parentNavigatorKey: rootNavigatorKey,
           path: mapScreen,
           name: mapScreen,
           pageBuilder: (context, state) {
@@ -177,7 +165,6 @@ class Routes {
         ),
 
         GoRoute(
-          parentNavigatorKey: rootNavigatorKey,
           path: searchPlacesScreen,
           name: searchPlacesScreen,
           pageBuilder: (context, state) => RouteAnimationManager.buildTransitionPage(
@@ -187,7 +174,6 @@ class Routes {
         ),
 
         StatefulShellRoute.indexedStack(
-          parentNavigatorKey: rootNavigatorKey,
           notifyRootObserver: true,
           pageBuilder: (context, state, navigationShell) {
             final Object? extra = state.extra;
@@ -245,8 +231,8 @@ class Routes {
             ),
           ],
         ),
+
         GoRoute(
-          parentNavigatorKey: rootNavigatorKey,
           path: editProfileScreen,
           name: editProfileScreen,
           pageBuilder: (context, state) => RouteAnimationManager.buildTransitionPage(
@@ -255,7 +241,6 @@ class Routes {
           ),
         ),
         GoRoute(
-          parentNavigatorKey: rootNavigatorKey,
           path: brandsScreen,
           name: brandsScreen,
           pageBuilder: (context, state) {
@@ -270,7 +255,6 @@ class Routes {
           },
         ),
         GoRoute(
-          parentNavigatorKey: rootNavigatorKey,
           path: brandItemsScreen,
           name: brandItemsScreen,
           pageBuilder: (context, state) {
@@ -285,7 +269,6 @@ class Routes {
           },
         ),
         GoRoute(
-          parentNavigatorKey: rootNavigatorKey,
           path: cartScreen,
           name: cartScreen,
           pageBuilder: (context, state) => RouteAnimationManager.buildTransitionPage(
@@ -294,7 +277,6 @@ class Routes {
           ),
         ),
         GoRoute(
-          parentNavigatorKey: rootNavigatorKey,
           path: chatDetailsScreen,
           name: chatDetailsScreen,
           pageBuilder: (context, state) {
