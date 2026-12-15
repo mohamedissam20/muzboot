@@ -18,8 +18,6 @@ import '../../controller/authentication_cubit.dart';
 import '../main/authentication_main.dart';
 
 class AuthenticationRoutes {
-  static AppNavigatorObserver authenticationNavigatorObserver = AppNavigatorObserver();
-
   static const String splashScreen = RoutePaths.splashScreen;
   static const String registerScreen = RoutePaths.registerScreen;
   static const String forgetPasswordScreen = RoutePaths.forgetPasswordScreen;
@@ -28,7 +26,7 @@ class AuthenticationRoutes {
   static const String rememberMeScreen = RoutePaths.rememberMeScreen;
   static const String authenticationTestResultScreen = '/authentication-test-result';
 
-  static ShellRoute shell({required GetIt serviceLocator, required String Function(AuthenticationUserEntity authenticationUserEntity) getAuthenticatedDestination, required String Function() getGuestDestination}) => ShellRoute(
+  static ShellRoute shell({required GetIt serviceLocator, required String Function(AuthenticationUserEntity authenticationUserEntity) getAuthenticatedDestination, required String Function() getGuestDestination, required AppNavigatorObserver authenticationNavigatorObserver}) => ShellRoute(
     observers: [authenticationNavigatorObserver],
     builder: (BuildContext context, GoRouterState state, Widget child) {
       return BlocProvider(

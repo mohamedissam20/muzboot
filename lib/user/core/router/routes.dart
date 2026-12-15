@@ -73,13 +73,13 @@ class Routes {
   }
 
   static GoRouter buildRouterForSession(String initialLoc, Object? initialEx) {
-
-    final AppNavigatorObserver rootNavigatorObserver = AppNavigatorObserver();
-
     final homeBranchKey = GlobalKey<NavigatorState>();
     final favBranchKey = GlobalKey<NavigatorState>();
     final conversationsBranchKey = GlobalKey<NavigatorState>();
 
+    final AppNavigatorObserver rootNavigatorObserver = AppNavigatorObserver();
+    final AppNavigatorObserver authenticationNavigatorObserver =
+        AppNavigatorObserver();
     final homeObserver = AppNavigatorObserver();
     final favoriteObserver = AppNavigatorObserver();
     final conversationsObserver = AppNavigatorObserver();
@@ -94,6 +94,7 @@ class Routes {
           serviceLocator: user_di.sl,
           getAuthenticatedDestination: authenticatedDestination,
           getGuestDestination: () => homeScreen,
+          authenticationNavigatorObserver: authenticationNavigatorObserver,
         ),
 
         GoRoute(
