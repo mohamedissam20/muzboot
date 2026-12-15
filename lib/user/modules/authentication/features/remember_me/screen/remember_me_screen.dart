@@ -7,8 +7,8 @@ import 'package:shopping/user/core/components/start_slide_fade_animation_compone
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/router/routes.dart';
-import 'package:shopping/user/modules/authentication/controller/controller.dart';
-import 'package:shopping/user/modules/authentication/core/components/authentication_design.dart';
+import 'package:shopping/user/core/components/authentication_visual_components.dart';
+import 'package:shopping/user/modules/authentication/controller/authentication_cubit.dart';
 import 'package:shopping/user/modules/authentication/core/failures/authentication_failures.dart';
 import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
 import 'package:shopping/user/modules/authentication/domain/entities/session_entity.dart';

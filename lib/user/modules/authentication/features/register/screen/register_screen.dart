@@ -7,7 +7,16 @@ import 'package:shopping/user/core/components/start_slide_fade_animation_compone
 import 'package:shopping/user/core/router/route_paths.dart';
 import 'package:shopping/user/core/router/route_session_reset_manager.dart';
 import 'package:shopping/user/core/router/routes.dart';
-import 'package:shopping/user/modules/authentication/authentication.dart';
+import 'package:shopping/user/core/components/authentication_visual_components.dart';
+import 'package:shopping/user/modules/authentication/controller/authentication_cubit.dart';
+import 'package:shopping/user/modules/authentication/features/register/controller/register_cubit.dart';
+import 'package:shopping/user/modules/authentication/features/register/controller/register_states.dart';
+import 'package:shopping/user/modules/authentication/features/register/screen/widgets/register_continue_as_guest_button.dart';
+import 'package:shopping/user/modules/authentication/features/register/screen/widgets/register_create_account_form.dart';
+import 'package:shopping/user/modules/authentication/features/register/screen/widgets/register_login_form.dart';
+import 'package:shopping/user/modules/authentication/features/register/screen/widgets/register_toggle.dart';
+import 'package:shopping/user/modules/authentication/features/verify_otp/controller/verify_otp_states.dart';
+import 'package:shopping/user/modules/authentication/features/verify_otp/screen/verify_otp_screen.dart';
 
 import '../../../../../core/components/route_return_listener.dart';
 import '../../../../../core/router/animations/live_animation_navigation_flags.dart';

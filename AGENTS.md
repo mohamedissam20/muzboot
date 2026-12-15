@@ -37,9 +37,9 @@ Treat an explicitly selected reusable feature as a package boundary whose domain
 
 ### Stage 1 — Structure and implementation
 
-Inspect the feature, dependencies, states, navigation, external services, error paths, tests, and nearby patterns. Preserve intended behavior unless a concrete defect or requested behavior change is found. Organize the feature with only the Data, Domain, and Presentation seams that own real responsibilities, plus public/layer exports, feature dependency registration, and a host integration entry point where the architecture supports them. If the feature delegates all data and domain work to a relied capability and owns no provider I/O or independent domain operation, omit its Data and Domain layers instead of creating empty pass-through layers. Keep simple forwarding seams explicit and small when the feature actually owns that responsibility. Document what the host application must provide and which external integrations are outside the feature boundary.
+Inspect the feature, dependencies, states, navigation, external services, error paths, tests, and nearby patterns. Preserve intended behavior unless a concrete defect or requested behavior change is found. Organize the feature with only the Data, Domain, and Presentation seams that own real responsibilities, plus feature dependency registration and a host integration entry point where the architecture supports them. Do not create Dart barrel files or `export` directives; import each API from its concrete source file. If the feature delegates all data and domain work to a relied capability and owns no provider I/O or independent domain operation, omit its Data and Domain layers instead of creating empty pass-through layers. Keep simple forwarding seams explicit and small when the feature actually owns that responsibility. Document what the host application must provide and which external integrations are outside the feature boundary.
 
-Stage 1 is a functional code review and implementation stage, not a file-organization milestone. Read the applicable instructions and each relevant source file in full, then trace the real algorithm statement by statement from UI input through every layer the feature owns and each relied capability it calls; follow use-case, repository, and data-source layers only where they exist and own work. Trace success, validation, malformed data, each partial failure and its cleanup, cancellation, duplicate submission, lifecycle/disposal, and navigation/state outcomes where applicable. Compare the behavior with nearby code and the feature's own contracts; fix concrete correctness, reliability, security, and maintainability defects within scope. Do not call Stage 1 complete merely because folders, barrels, DI, or integration notes exist. The checkpoint must name the code paths actually reviewed, the defects found and fixed, and any concrete issues still open.
+Stage 1 is a functional code review and implementation stage, not a file-organization milestone. Read the applicable instructions and each relevant source file in full, then trace the real algorithm statement by statement from UI input through every layer the feature owns and each relied capability it calls; follow use-case, repository, and data-source layers only where they exist and own work. Trace success, validation, malformed data, each partial failure and its cleanup, cancellation, duplicate submission, lifecycle/disposal, and navigation/state outcomes where applicable. Compare the behavior with nearby code and the feature's own contracts; fix concrete correctness, reliability, security, and maintainability defects within scope. Do not call Stage 1 complete merely because directories, direct imports, DI, or integration notes exist. The checkpoint must name the code paths actually reviewed, the defects found and fixed, and any concrete issues still open.
 
 At the checkpoint, report the structure and files changed, behavior preserved or intentionally changed, unresolved integration decisions, the code-review findings/fixes, and the evidence collected so far.
 
@@ -59,7 +59,7 @@ Contact a live service or send a real message only when the user has authorized 
 
 ### Checkpoints and certainty
 
-After each stage, report what changed or was exercised, evidence for what passed, what could not be completed and why, and remaining work or realistic alternatives. Do not claim literal 100%, flawless behavior, or guaranteed production readiness. If Mohamed explicitly says a mechanical rename/move does not need test reruns, do not rerun tests solely out of habit; perform proportionate reference/export/DI/diff checks and state that tests were skipped.
+After each stage, report what changed or was exercised, evidence for what passed, what could not be completed and why, and remaining work or realistic alternatives. Do not claim literal 100%, flawless behavior, or guaranteed production readiness. If Mohamed explicitly says a mechanical rename/move does not need test reruns, do not rerun tests solely out of habit; perform proportionate reference/import/DI/diff checks and state that tests were skipped.
 
 ## 3. Feature-based Clean Architecture
 
@@ -73,18 +73,14 @@ feature/
       remote/
     models/
     repository_implementation/
-    data.dart
   domain/
     entities/
     repository_abstraction/
     use_cases/
-    domain.dart
   presentation/
     controller/
     screen/
-    presentation.dart
   feature_dependency_injection.dart
-  feature.dart
 ```
 
 - **Data** owns data-source abstractions/implementations, transport models/DTOs, and repository implementations.
@@ -92,12 +88,12 @@ feature/
 - **Presentation** owns Cubits/BLoCs, state, workflow handlers, screens/views, and widgets.
 - **Core/Shared** owns cross-feature infrastructure such as networking, error mapping, cache/secure storage, dependency injection infrastructure, theme, routing, shared fields, and utilities.
 - Keep dependencies directional: Data must not depend on Presentation. Keep entities separate from DTOs and map transport results at the established data/repository seam.
-- Choose a shared capability's canonical package by its real ownership scope. If it is shared by a coherent feature family, place a complete independent feature under their nearest common feature folder (for example, authentication-scoped session behavior under `authentication/`). If it is shared across unrelated feature families, place it under `core/features/` (for example, broadly used current-user data). Do not move something to Core just because it has multiple callers, and do not duplicate it in each caller. The owner keeps its Data/Domain seams, repository contract and implementation, needed data sources, use case, layer/public exports, feature DI, and host integration notes. A consuming high-level use case depends on the owner's `RepositoryAbstraction` for cross-feature composition; implementation and DI ownership stay with the canonical feature.
+- Choose a shared capability's canonical package by its real ownership scope. If it is shared by a coherent feature family, place a complete independent feature under their nearest common feature folder (for example, authentication-scoped session behavior under `authentication/`). If it is shared across unrelated feature families, place it under `core/features/` (for example, broadly used current-user data). Do not move something to Core just because it has multiple callers, and do not duplicate it in each caller. The owner keeps its Data/Domain seams, repository contract and implementation, needed data sources, use case, feature DI, and host integration notes. A consuming high-level use case depends on the owner's `RepositoryAbstraction` for cross-feature composition; import that contract directly from its owning file. Implementation and DI ownership stay with the canonical feature.
 - Keep workflow layers distinct: one high-level use case represents the complete user/domain action; that use case coordinates the owning feature's repository operation with required Core/shared repository operations; each repository implementation owns the dependent provider steps and compensation within its own feature boundary. For example, account creation's repository can coordinate Auth, optional media, profile writes, and cleanup, while its use case adds session persistence through the session feature's `RepositoryAbstraction` before returning success. Do not put these steps in a Cubit/handler or make one repository implementation orchestrate another feature's repository.
 - For a selected reusable feature, retain expected repository/use-case seams for behavior the feature owns, even when an operation currently forwards directly. Keep such files small; do not create empty Data or Domain layers when the feature delegates all data and domain work to a relied capability.
 - When a feature owns repository-backed behavior, use one repository abstraction named FeatureRepositoryAbstraction and one implementation named FeatureRepositoryImplementation. Keep that feature's operations on the contract and implementation. Inject the separate remote and local data-source abstractions it needs into the single implementation; do not create a repository abstraction or implementation for each data source.
-- Provide layer barrels and a public feature entry point for supported APIs and DI. Keep exports, DI, and README integration notes in sync when a public file moves or is renamed.
-- Give every use case owned by a feature its own file under `domain/use_cases/` and export it through `domain.dart`. When a consumer high-level use case composes a shared feature operation, add a thin re-export file for that owner's `RepositoryAbstraction` under the consumer's `domain/repository_abstraction/`, then export it through `domain.dart`. This re-export exposes the canonical contract; it does not create a second contract or implementation. Keep the shared implementation and DI registration with its owner, and do not call or wrap the shared feature's use case from the consumer use case. For external Cubits used by the feature controller, expose each through its own thin re-export file under `presentation/controller/relied_cubits/` and aggregate them through `relied_cubits.dart` in the controller layer. Keep the presentation and public feature barrels synchronized.
+- Do not create Dart barrel files or `export` directives. Import entities, contracts, use cases, Cubits, screens, and DI functions directly from their concrete source files. Do not create thin re-export files for shared repository contracts or relied Cubits; import them from their canonical owner. Keep integration notes in sync when a source file or DI function moves or is renamed.
+- Give every use case owned by a feature its own file under `domain/use_cases/`. When a consumer high-level use case composes a shared feature operation, import the owner's `RepositoryAbstraction` directly from its source file; do not copy or re-export it. Keep the shared implementation and DI registration with its owner, and do not call or wrap the shared feature's use case from the consumer use case. Import external Cubits directly from their owning files.
 - Keep endpoint-specific behavior and host-app dependencies replaceable at the documented integration seam.
 - Design Clean Architecture around provider replacement, not just folder placement. Keep provider DTOs, SDK/REST calls, API-key configuration, and provider-specific failure details in Data implementations; keep domain contracts and presentation flows provider-neutral. A future server implementation should be registerable at a stable repository/data adapter seam without rewriting Domain or Presentation.
 - Distinguish the best design available with today's services from the target server-backed design. Do not present a client-side workaround as atomic or production-equivalent to a server transaction. With direct managed services, model one Auth identity plus related profile documents and optional media as separate resources for the same user; do not create duplicate Auth accounts to imitate profile storage. Keep the current workflow safe with explicit partial-failure recovery, and document the remaining cross-service failure window. When a trusted server exists, prefer one authenticated server operation that coordinates identity, profile, and media writes transactionally or as a server-owned saga.
@@ -205,7 +201,7 @@ Use the repository's router and preserve root/branch navigators, shell routes, o
 - Inspect representative files in the selected feature and a nearby feature. Derive the coding fingerprint from the code actually present: type/parameter style, file names, import style, state construction, comments, and formatting. For new features, use the project's established default stack where compatible: Flutter/Dart, BLoC/Cubit, `BlocSelector`, Equatable, DI/GetIt, centralized Dio, `go_router`, and shared responsive/theme utilities.
 - Keep code straightforward and easy to refactor. Avoid speculative rewrites, broad cleanup, and reformatting unrelated files.
 - Run only checks requested or required by the selected workflow. Prefer targeted format/analyzer/test commands and report their exact results. Keep analyzer results, fake tests, live-service tests, and physical-device validation clearly separate.
-- Before handoff, inspect the actual diff; check stale names/imports, exports, DI wiring, and `git diff --check` where applicable. Do not revert changes you did not make or clean unrelated warnings.
+- Before handoff, inspect the actual diff; check stale names/imports, prohibited barrel files, DI wiring, and `git diff --check` where applicable. Do not revert changes you did not make or clean unrelated warnings.
 - Before editing, make a short checklist from the applicable repository rules, feature conventions, and the user's latest instructions. Before handoff, check each item against the actual diff and use targeted searches for mechanical constraints such as prohibited identifiers or naming. Do not rely on memory alone; report the checks actually performed and resolve conflicts before treating the checklist as complete.
 - Report changes, rationale, verification, limitations, and material risks in clear Egyptian Arabic unless another language is requested. Keep technical identifiers and commands exact; use direct, self-contained explanations without unsupported certainty.
 - Keep this universal file limited to reusable conventions. If a user later asks to retain feature-specific endpoints, statuses, or product decisions, store them in that feature/repository's own documentation rather than mixing them into these defaults.
@@ -214,7 +210,7 @@ Use the repository's router and preserve root/branch navigators, shell routes, o
 
 This section records the current `lib/user/core` package map and host integration seams. It is project documentation, not a requirement to create empty folders in another application.
 
-- `components/` is the shared presentation API. Export supported components through `components.dart`; widgets read the active `Theme.of(context)` and use ScreenUtil where established. The app root must initialize ScreenUtil. Keep host-owned routes, assets, observers, and controllers documented in `components/README.md`.
+- `components/` contains shared presentation components. Import each component directly from its source file; do not create an export barrel. Widgets read the active `Theme.of(context)` and use ScreenUtil where established. The app root must initialize ScreenUtil. Keep host-owned routes, assets, observers, and controllers documented in `components/README.md`.
 - `text_form_fields/` owns reusable fields, field Cubits, and shared field decoration. Use these fields in feature forms instead of creating page-local visual forks. Their transient Cubit state belongs to the field or route that owns its lifetime.
 - `failures/` is the shared typed failure model. Map thrown errors at the operation boundary with `FailureMapper`; add a new failure only when the current hierarchy cannot express the case.
 - `permissions/` contains the app permission types. `services/local/permission_handler.dart` owns runtime permission checks; permission declarations and real device behavior remain host-platform responsibilities.
@@ -254,10 +250,11 @@ layout for other applications.
   `StatefulShellRoute` and its tab behavior. Keep feature DI beside each feature
   and aggregate it in
   `core/dependency_injection/authentication_dependency_injection.dart`.
-  Re-export module DI through root `authentication.dart`; keep `presentation.dart`
-  at the module root as the presentation barrel and `README.md` there as module
-  documentation. The host imports the public module entry point and registers it
-  after its Core prerequisites. Keep layer barrels and public exports synchronized.
+  Import module DI directly from
+  `core/dependency_injection/authentication_dependency_injection.dart` and
+  register it after its Core prerequisites. Do not create module, layer, feature,
+  controller, screen, or component export files; import each needed source file
+  directly. Keep `README.md` at the module root as its documentation.
 - Authentication-specific design components may use the active application
   theme, but remain in module Core when no other module consumes them. Truly
   shared components and `AppThemes` remain app-owned.

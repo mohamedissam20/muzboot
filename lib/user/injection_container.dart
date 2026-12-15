@@ -29,8 +29,12 @@ import 'package:shopping/user/core/features/search_products/data/repository_impl
 import 'package:shopping/user/core/features/search_products/domain/repository_abstraction/get_searched_products_repo_abstraction.dart';
 import 'package:shopping/user/core/features/search_products/domain/use_case/get_searched_products_use_case.dart';
 import 'package:shopping/user/modules/authentication/core/services/remote/token_manager_interceptor.dart';
-import 'package:shopping/user/modules/authentication/domain/domain.dart' as authentication_domain;
-import 'package:shopping/user/modules/authentication/authentication.dart' as authentication;
+import 'package:shopping/user/modules/authentication/core/dependency_injection/authentication_dependency_injection.dart';
+import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
+import 'package:shopping/user/modules/authentication/domain/entities/session_entity.dart';
+import 'package:shopping/user/modules/authentication/domain/use_cases/get_access_token_use_case.dart';
+import 'package:shopping/user/modules/authentication/domain/use_cases/logout_use_case.dart';
+import 'package:shopping/user/modules/authentication/domain/use_cases/refresh_current_session_use_case.dart';
 import 'package:shopping/user/core/services/local/cache_helper.dart';
 import 'package:shopping/user/core/services/local/get_images_helper.dart';
 import 'package:shopping/user/core/services/local/permission_handler.dart';
@@ -136,7 +140,7 @@ Future<void> init() async {
 
   /// AUTHENTICATION METHODS
 
-  authentication.registerAuthenticationFeatureDependencies(serviceLocator: sl);
+  registerAuthenticationFeatureDependencies(serviceLocator: sl);
   registerBasicInfoFeatureDependencies(serviceLocator: sl);
   registerAtLeastOneLocationFeatureDependencies(serviceLocator: sl);
   registerCartFeatureDependencies(serviceLocator: sl);
@@ -188,7 +192,7 @@ Future<void> init() async {
     final view = WidgetsBinding.instance.platformDispatcher.views.first;
     final screenWidth = view.physicalSize.width / view.devicePixelRatio;
     final bool initialIsPhoneWidth = screenWidth < 528;
-    return AppCubit(likeUseCase: sl<LikeUseCase>(), unlikeUseCase: sl<UnlikeUseCase>(), logoutUseCase: sl<authentication_domain.LogoutUseCase>(), updatePresenceUseCase: sl<UpdatePresenceUseCase>(), initialIsDarkTheme: initialIsDarkTheme!, initialIsPhoneWidth: initialIsPhoneWidth);
+    return AppCubit(likeUseCase: sl<LikeUseCase>(), unlikeUseCase: sl<UnlikeUseCase>(), logoutUseCase: sl<LogoutUseCase>(), updatePresenceUseCase: sl<UpdatePresenceUseCase>(), initialIsDarkTheme: initialIsDarkTheme!, initialIsPhoneWidth: initialIsPhoneWidth);
   });
 
   // UseCases
@@ -268,7 +272,7 @@ Future<void> init() async {
   // DataSources
   sl.registerLazySingleton<HomeRemoteDataSourceAbstraction>(() => HomeRemoteDataSourceImplementation(dioHelper: sl<DioHelper>(), sharedRepositoryImplementationMethods: sl<SharedRepositoryImplementationMethods>()));
 
-  sl.registerFactoryParam<HomeLayoutCubit, authentication_domain.AuthenticationUserEntity?, void>((authenticationUserEntity, _) => HomeLayoutCubit(authenticationUserEntity: authenticationUserEntity));
+  sl.registerFactoryParam<HomeLayoutCubit, AuthenticationUserEntity?, void>((authenticationUserEntity, _) => HomeLayoutCubit(authenticationUserEntity: authenticationUserEntity));
 
   /// Chat & Conversations
 
@@ -347,9 +351,9 @@ Future<void> init() async {
         dio: dio,
         // Resolve these use cases only when a request needs them. Resolving
         // them while Dio is being created would form a Dio/Auth dependency cycle.
-        getStoredAccessTokenUseCase: () => sl<authentication_domain.GetAccessTokenUseCase>().call(),
+        getStoredAccessTokenUseCase: () => sl<GetAccessTokenUseCase>().call(),
         refreshAccessTokenUseCase: ({required CancelToken cancelToken}) async {
-          final Either<Failure, authentication_domain.SessionEntity> refreshResult = await sl<authentication_domain.RefreshCurrentSessionUseCase>().call(cancelToken: cancelToken);
+          final Either<Failure, SessionEntity> refreshResult = await sl<RefreshCurrentSessionUseCase>().call(cancelToken: cancelToken);
 
           if (refreshResult.isLeft()) {
             final Failure failure = refreshResult.swap().getOrElse(() => throw StateError('Expected a current-session refresh failure'));

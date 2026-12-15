@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-
-import 'authentication_design.dart';
+import 'package:shopping/user/core/components/authentication_visual_components.dart';
 
 /// Compatibility helpers for older authentication widgets. New screens should
 /// compose the shared design components directly.

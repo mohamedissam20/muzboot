@@ -32,8 +32,8 @@ content, actions, and state that belong to the host workflow.
 - `VerificationScreenBody` builds its six OTP fields with `material_ui` and
   uses the shared button. Keep its shared visual components in app Core because
   both Authentication email verification and the separate phone-verification
-  flow use this body. The module-facing component API is exported from
-  `modules/authentication/core/components/authentication_design.dart`.
+  flow use this body. Authentication screens import shared visual components
+  directly from `authentication_visual_components.dart`.
 
 `components.dart` exports the supported widgets and helpers. Add new shared
 components there, and document any host-owned observer, asset, or controller

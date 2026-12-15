@@ -12,8 +12,9 @@ authentication/
   core/
     main/                       AuthenticationMain route wrapper
     routes/                     Authentication ShellRoute and child routes
-    components/                 Authentication module component API
+    components/                 Authentication module components
     dependency_injection/       Module dependency composition
+    failures/                   Authentication and authorization failures and mapping
     styles/                     Module-only style resources when needed
     themes/                     Module-only theme resources when needed
   data/
@@ -21,24 +22,19 @@ authentication/
     data_source/remote/         Shared remote authentication I/O
     models/                     Authentication DTOs
     repository_implementation/  Shared repository implementation
-    data.dart
   domain/
     entities/                   Shared authentication entities
     repository_abstraction/     Shared authentication contract
     use_cases/                  Authentication operations
-    domain.dart
   controller/                   Shell-scoped AuthenticationCubit and states
-  failures/                      Authentication and authorization failures and mapping
   features/<flow>/              Flow controllers, screens, and widgets
-  presentation.dart
-  authentication.dart
 ```
 
 Each flow owns its controller, screen, and screen widgets. The module Data and
 Domain layers hold the shared authentication repositories and use cases.
 Authentication-only bootstrap, routes, component APIs, and dependency setup live
 under `core/`. Authentication and authorization failures, including response
-code mapping for authentication requests, live under `failures/`; the shared
+code mapping for authentication requests, live under `core/failures/`; the shared
 Core network layer only classifies generic transport and HTTP failures.
 Authentication uses the active app theme instead of copying app-wide theme
 tokens. Shared visual components used by `VerificationScreenBody` remain in
@@ -60,13 +56,10 @@ successful authentication flow checks the user's onboarding flags and writes
 its destination directly at that flow's navigation point. Guest routing keeps
 its host destination callback. Authentication keeps its existing reset/go
 behavior and animation flags. Routes receive the host's `GetIt` instance; the
-module does not import the app's dependency container. The host imports the public
-`authentication.dart` entry point for module registration; its implementation
-lives under `core/dependency_injection/`.
-
-The `data.dart`, `domain.dart`, and `presentation.dart` barrels expose their
-layer APIs. `authentication.dart` is the public module entry point for those
-barrels, its DI registration, Core APIs, and feature presentations.
+module does not import the app's dependency container. The host imports
+`core/dependency_injection/authentication_dependency_injection.dart` to register
+the module. Import each needed entity, use case, Cubit, screen, or component
+directly from its concrete source file.
 
 ## Post-authentication onboarding
 
@@ -121,9 +114,9 @@ apps.
 
 1. Add the flow under `features/<flow>/controller/` and
    `features/<flow>/screen/`, placing screen widgets under `screen/widgets/`.
-2. Add a flow `presentation.dart` barrel and a flow DI registration when the
-   flow owns a Cubit.
+2. Add a flow DI registration when the flow owns a Cubit. Import the Cubit and
+   screen directly from their source files.
 3. Register the flow from
    `core/dependency_injection/authentication_dependency_injection.dart`.
-4. Add its route to `AuthenticationRoutes.shell` and export its presentation
-   barrel from the module's `presentation.dart` and `authentication.dart`.
+4. Add its route to `AuthenticationRoutes.shell` and import its source files
+   directly where they are used.

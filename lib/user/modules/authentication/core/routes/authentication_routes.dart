@@ -10,8 +10,19 @@ import 'package:shopping/user/core/router/route_session_reset_manager.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/modules/authentication/domain/entities/authentication_startup_resolution_entity.dart' as authentication_domain;
 import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
-import 'package:shopping/user/modules/authentication/presentation.dart' as authentication_presentation;
 import 'package:shopping/user/modules/authentication/features/authentication_test/screen/authentication_test_screen.dart';
+import 'package:shopping/user/modules/authentication/features/forget_password/controller/forget_password_cubit.dart';
+import 'package:shopping/user/modules/authentication/features/forget_password/screen/forget_password_screen.dart';
+import 'package:shopping/user/modules/authentication/features/register/controller/register_cubit.dart';
+import 'package:shopping/user/modules/authentication/features/register/screen/register_screen.dart';
+import 'package:shopping/user/modules/authentication/features/remember_me/controller/remember_me_cubit.dart';
+import 'package:shopping/user/modules/authentication/features/remember_me/screen/remember_me_screen.dart';
+import 'package:shopping/user/modules/authentication/features/reset_password/controller/reset_password_cubit.dart';
+import 'package:shopping/user/modules/authentication/features/reset_password/screen/reset_password_screen.dart';
+import 'package:shopping/user/modules/authentication/features/splash/controller/splash_cubit.dart';
+import 'package:shopping/user/modules/authentication/features/splash/screen/splash_screen.dart';
+import 'package:shopping/user/modules/authentication/features/verify_otp/controller/verify_otp_cubit.dart';
+import 'package:shopping/user/modules/authentication/features/verify_otp/screen/verify_otp_screen.dart';
 
 import '../../controller/authentication_cubit.dart';
 import '../main/authentication_main.dart';
@@ -65,8 +76,8 @@ class AuthenticationRoutes {
         pageBuilder: (BuildContext context, GoRouterState state) => RouteAnimationManager.buildTransitionPage(
           state: state,
           child: BlocProvider(
-            create: (BuildContext splashContext) => serviceLocator<authentication_presentation.SplashCubit>()..start(),
-            child: authentication_presentation.SplashScreen(
+            create: (BuildContext splashContext) => serviceLocator<SplashCubit>()..start(),
+            child: SplashScreen(
               onNavigate: (BuildContext navigationContext, authentication_domain.AuthenticationStartupResolutionEntity resolution) {
                 switch (resolution.destination) {
                   case authentication_domain.AuthenticationStartupDestination.onboarding:
@@ -104,8 +115,8 @@ class AuthenticationRoutes {
         pageBuilder: (BuildContext context, GoRouterState state) => RouteAnimationManager.buildTransitionPage(
           state: state,
           child: BlocProvider(
-            create: (BuildContext providerContext) => serviceLocator<authentication_presentation.RememberMeCubit>()..loadSavedAccount(),
-            child: const authentication_presentation.RememberMeScreen(),
+            create: (BuildContext providerContext) => serviceLocator<RememberMeCubit>()..loadSavedAccount(),
+            child: const RememberMeScreen(),
           ),
         ),
       ),
@@ -114,7 +125,7 @@ class AuthenticationRoutes {
         name: registerScreen,
         pageBuilder: (BuildContext context, GoRouterState state) {
           final bool? guestMode = state.extra as bool?;
-          final authentication_presentation.RegisterCubit registerCubit = serviceLocator<authentication_presentation.RegisterCubit>();
+          final RegisterCubit registerCubit = serviceLocator<RegisterCubit>();
           if (guestMode == true) {
             LiveAnimationNavigationFlagsManager.isTapingOnJoinUsToStartRegisterSlideUpAnimation.prepareForStartingAnimation();
           }
@@ -122,7 +133,7 @@ class AuthenticationRoutes {
             state: state,
             child: BlocProvider(
               create: (BuildContext providerContext) => registerCubit,
-              child: authentication_presentation.RegisterScreen(guestMode: guestMode, rootNavigatorObserver: rootNavigatorObserver,),
+              child: RegisterScreen(guestMode: guestMode, rootNavigatorObserver: rootNavigatorObserver,),
             ),
           );
         },
@@ -135,8 +146,8 @@ class AuthenticationRoutes {
           return RouteAnimationManager.buildTransitionPage(
             state: state,
             child: BlocProvider(
-              create: (BuildContext providerContext) => serviceLocator<authentication_presentation.ForgetPasswordCubit>(param1: initialEmail),
-              child: const authentication_presentation.ForgetPasswordScreen(),
+              create: (BuildContext providerContext) => serviceLocator<ForgetPasswordCubit>(param1: initialEmail),
+              child: const ForgetPasswordScreen(),
             ),
           );
         },
@@ -145,12 +156,12 @@ class AuthenticationRoutes {
         path: verifyOtpScreen,
         name: verifyOtpScreen,
         pageBuilder: (BuildContext context, GoRouterState state) {
-          final authentication_presentation.VerifyOtpScreenParameters parameters = state.extra as authentication_presentation.VerifyOtpScreenParameters;
+          final VerifyOtpScreenParameters parameters = state.extra as VerifyOtpScreenParameters;
           return RouteAnimationManager.buildTransitionPage(
             state: state,
             child: BlocProvider(
-              create: (BuildContext providerContext) => serviceLocator<authentication_presentation.VerifyOtpCubit>(param1: parameters.flow, param2: parameters.email),
-              child: authentication_presentation.VerifyOtpScreen(email: parameters.email, flow: parameters.flow, registrationAttemptId: parameters.registrationAttemptId),
+              create: (BuildContext providerContext) => serviceLocator<VerifyOtpCubit>(param1: parameters.flow, param2: parameters.email),
+              child: VerifyOtpScreen(email: parameters.email, flow: parameters.flow, registrationAttemptId: parameters.registrationAttemptId),
             ),
           );
         },
@@ -159,12 +170,12 @@ class AuthenticationRoutes {
         path: resetPasswordScreen,
         name: resetPasswordScreen,
         pageBuilder: (BuildContext context, GoRouterState state) {
-          final authentication_presentation.ResetPasswordScreenParameters parameters = state.extra as authentication_presentation.ResetPasswordScreenParameters;
+          final ResetPasswordScreenParameters parameters = state.extra as ResetPasswordScreenParameters;
           return RouteAnimationManager.buildTransitionPage(
             state: state,
             child: BlocProvider(
-              create: (BuildContext providerContext) => serviceLocator<authentication_presentation.ResetPasswordCubit>(param1: parameters.accessToken),
-              child: authentication_presentation.ResetPasswordScreen(email: parameters.email),
+              create: (BuildContext providerContext) => serviceLocator<ResetPasswordCubit>(param1: parameters.accessToken),
+              child: ResetPasswordScreen(email: parameters.email),
             ),
           );
         },
