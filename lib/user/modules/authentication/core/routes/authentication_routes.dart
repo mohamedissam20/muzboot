@@ -26,7 +26,8 @@ class AuthenticationRoutes {
   static const String rememberMeScreen = RoutePaths.rememberMeScreen;
   static const String authenticationTestResultScreen = '/authentication-test-result';
 
-  static ShellRoute shell({required GetIt serviceLocator, required String Function(AuthenticationUserEntity authenticationUserEntity) getAuthenticatedDestination, required String Function() getGuestDestination, required AppNavigatorObserver rootNavigatorObserver}) => ShellRoute(
+  static ShellRoute shell({required GetIt serviceLocator, required String Function(AuthenticationUserEntity authenticationUserEntity) getAuthenticatedDestination, required String Function() getGuestDestination, required GlobalKey<NavigatorState> rootNavigatorKey, required AppNavigatorObserver rootNavigatorObserver}) => ShellRoute(
+    parentNavigatorKey: rootNavigatorKey,
     notifyRootObserver: true,
     pageBuilder: (BuildContext context, GoRouterState state, Widget child) {
       return RouteAnimationManager.buildTransitionPage(
