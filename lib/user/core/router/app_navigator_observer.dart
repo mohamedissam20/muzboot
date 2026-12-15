@@ -45,5 +45,3 @@ class AppNavigatorObserver extends RouteObserver<PageRoute<dynamic>> {
     super.didReplace(newRoute: newRoute, oldRoute: oldRoute);
   }
 }
-
-final AppNavigatorObserver rootObserver = AppNavigatorObserver();

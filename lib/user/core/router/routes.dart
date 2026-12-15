@@ -77,6 +77,9 @@ class Routes {
     final favBranchKey = GlobalKey<NavigatorState>();
     final conversationsBranchKey = GlobalKey<NavigatorState>();
 
+    final AppNavigatorObserver rootNavigatorObserver = AppNavigatorObserver();
+    final AppNavigatorObserver authenticationNavigatorObserver =
+        AppNavigatorObserver();
     final homeObserver = AppNavigatorObserver();
     final favoriteObserver = AppNavigatorObserver();
     final conversationsObserver = AppNavigatorObserver();
@@ -85,9 +88,14 @@ class Routes {
       initialLocation: initialLoc,
       initialExtra: initialEx,
       navigatorKey: rootNavigatorKey,
-      observers: [rootObserver],
+      observers: [rootNavigatorObserver],
       routes: [
-        AuthenticationRoutes.shell(serviceLocator: user_di.sl, getAuthenticatedDestination: authenticatedDestination, getGuestDestination: () => homeScreen),
+        AuthenticationRoutes.shell(
+          serviceLocator: user_di.sl,
+          getAuthenticatedDestination: authenticatedDestination,
+          getGuestDestination: () => homeScreen,
+          authenticationNavigatorObserver: authenticationNavigatorObserver,
+        ),
 
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
