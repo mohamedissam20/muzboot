@@ -37,16 +37,24 @@ class ForgetPasswordScreen extends StatelessWidget {
           final ForgetPasswordCubit cubit = screenContext.read<ForgetPasswordCubit>();
           final ColorScheme colors = Theme.of(screenContext).colorScheme;
 
-          return BackScreen(
-            showBackDialog: true,
-            blockBackWhileLoading: startLoading,
+          return ValueListenableBuilder<TextEditingValue>(
+            valueListenable: cubit.emailCubit.controller,
+            builder: (BuildContext valueContext, TextEditingValue emailValue, Widget? child) {
+              final bool isEmailNotEmpty = emailValue.text.trim().isNotEmpty;
+
+              return BackScreen(
+                showBackDialog: isEmailNotEmpty,
+                blockBackWhileLoading: startLoading,
+                child: child!,
+              );
+            },
             child: Scaffold(
               appBar: AppBar(
                 automaticallyImplyLeading: false,
                 titleSpacing: 12.w,
                 leading: IconButton(
                   tooltip: 'Go back',
-                  onPressed: startLoading ? null : () => handleBack(showBackDialog: true, navigationContext: screenContext),
+                  onPressed: startLoading ? null : () => handleBack(showBackDialog: cubit.emailCubit.controller.text.trim().isNotEmpty, navigationContext: screenContext),
                   icon: Icon(Icons.arrow_back_rounded, color: startLoading ? colors.onSurfaceVariant : colors.onSurface),
                 ),
                 title: StartSlideFadeAnimationComponent(
@@ -98,7 +106,7 @@ class ForgetPasswordScreen extends StatelessWidget {
                       performTheAnimation: cubit.performAnimation,
                       isLastComponent: (bool shouldKeepAnimating) => cubit.performAnimation = shouldKeepAnimating,
                       child: TextButton.icon(
-                        onPressed: startLoading ? null : () => handleBack(showBackDialog: false, navigationContext: screenContext),
+                        onPressed: startLoading ? null : () => handleBack(showBackDialog: cubit.emailCubit.controller.text.trim().isNotEmpty, navigationContext: screenContext),
                         icon: Icon(Icons.arrow_back_rounded, size: 18.r),
                         label: const Text('Back to sign in'),
                       ),
