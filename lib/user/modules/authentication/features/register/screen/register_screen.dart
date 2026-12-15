@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/components/back_screen.dart';
 import 'package:shopping/user/core/components/start_slide_fade_animation_component.dart';
 import 'package:shopping/user/core/router/route_paths.dart';
-import 'package:shopping/user/core/router/routes.dart';
+import 'package:shopping/user/core/router/route_session_reset_manager.dart';
 import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
 import 'package:shopping/user/modules/authentication/core/components/authentication_design.dart';
 import 'package:shopping/user/modules/authentication/features/register/controller/register_cubit.dart';
@@ -35,7 +35,7 @@ class RegisterScreen extends StatelessWidget {
       listener: (BuildContext listenerContext, RegisterStates state) {
         if (state is NavigateToHomeScreen) {
           LiveAnimationNavigationFlagsManager.isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation.prepareForStartingAnimation();
-          Routes.resetTo(
+          RouteSessionResetManager.resetTo(
             getAuthenticatedDestination(state.authenticationUserEntity),
             extra: state.authenticationUserEntity,
           );

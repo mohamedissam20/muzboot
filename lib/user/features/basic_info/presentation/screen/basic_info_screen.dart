@@ -8,6 +8,7 @@ import 'package:shopping/user/core/text_form_fields/age/age_form_field.dart';
 import 'package:shopping/user/core/text_form_fields/name/name_form_field.dart';
 import 'package:shopping/user/core/text_form_fields/shake.dart';
 import 'package:shopping/user/core/router/routes.dart';
+import 'package:shopping/user/core/router/route_session_reset_manager.dart';
 import 'package:shopping/user/core/features/user_profile/domain/entities/gender_type.dart';
 
 import '../controller/basic_info_cubit.dart';
@@ -26,7 +27,7 @@ class BasicInfoScreen extends StatelessWidget {
     return BlocListener<BasicInfoCubit, BasicInfoStates>(
       listener: (BuildContext listenerContext, BasicInfoStates state) {
         if (state is BasicInfoCompleted) {
-          Routes.resetTo(
+          RouteSessionResetManager.resetTo(
             Routes.authenticatedDestination(state.authenticationUserEntity),
             extra: state.authenticationUserEntity,
           );

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
 import 'package:shopping/user/core/components/onboarding_account_card.dart';
 import 'package:shopping/user/core/router/routes.dart';
+import 'package:shopping/user/core/router/route_session_reset_manager.dart';
 import 'package:shopping/user/core/text_form_fields/location_name/location_name_form_field.dart';
 import 'package:shopping/user/features/google_maps/domain/entities/searched_location_entity.dart';
 
@@ -28,7 +29,7 @@ class AtLeastOneLocationScreen extends StatelessWidget {
     return BlocListener<AtLeastOneLocationCubit, AtLeastOneLocationStates>(
       listener: (BuildContext listenerContext, AtLeastOneLocationStates state) {
         if (state is AtLeastOneLocationCompleted) {
-          Routes.resetTo(
+          RouteSessionResetManager.resetTo(
             Routes.authenticatedDestination(state.authenticationUserEntity),
             extra: state.authenticationUserEntity,
           );

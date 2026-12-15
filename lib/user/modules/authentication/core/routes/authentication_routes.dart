@@ -7,7 +7,7 @@ import 'package:shopping/user/core/router/app_navigator_observer.dart';
 import 'package:shopping/user/core/router/animations/live_animation_navigation_flags.dart';
 import 'package:shopping/user/core/router/animations/route_animation_manager.dart';
 import 'package:shopping/user/core/router/route_paths.dart';
-import 'package:shopping/user/core/router/routes.dart';
+import 'package:shopping/user/core/router/route_session_reset_manager.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/modules/authentication/domain/entities/authentication_startup_resolution_entity.dart' as authentication_domain;
 import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
@@ -53,7 +53,7 @@ class AuthenticationRoutes {
               onLogout: () async {
                 final String? logoutRoute = await AppConstants.appCubit.logout();
                 if (logoutRoute == null) return;
-                Routes.resetTo(logoutRoute);
+                RouteSessionResetManager.resetTo(logoutRoute);
               },
             ),
           );

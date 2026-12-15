@@ -1,0 +1,46 @@
+import 'package:flutter/foundation.dart';
+import 'package:go_router/go_router.dart';
+
+import 'route_paths.dart';
+
+class RouteSessionResetManager {
+  static final ValueNotifier<int> session = ValueNotifier<int>(0);
+
+  static String nextInitialLocation = RoutePaths.splashScreen;
+  static Object? nextInitialExtra;
+  static int? cachedSessionId;
+  static GoRouter? cachedRouter;
+
+  static void resetTo(String location, {Object? extra}) {
+    nextInitialLocation = location;
+    nextInitialExtra = extra;
+    session.value++;
+  }
+
+  static GoRouter createRouter({
+    required GoRouter Function(String initialLocation, Object? initialExtra)
+    buildRouter,
+  }) {
+    final int sessionId = session.value;
+
+    if (cachedRouter != null && cachedSessionId == sessionId) {
+      return cachedRouter!;
+    }
+
+    cachedRouter?.dispose();
+    cachedRouter = null;
+    cachedSessionId = sessionId;
+
+    final String initialLocation = nextInitialLocation;
+    final Object? initialExtra = consumeInitialExtra();
+
+    cachedRouter = buildRouter(initialLocation, initialExtra);
+    return cachedRouter!;
+  }
+
+  static Object? consumeInitialExtra() {
+    final Object? initialExtra = nextInitialExtra;
+    nextInitialExtra = null;
+    return initialExtra;
+  }
+}

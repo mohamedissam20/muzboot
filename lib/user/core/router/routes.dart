@@ -32,6 +32,7 @@ import 'package:shopping/user/injection_container.dart' as user_di;
 
 import 'app_navigator_observer.dart';
 import 'animations/route_animation_manager.dart';
+import 'route_session_reset_manager.dart';
 import '../../features/home_layout/controller/home_layout_cubit.dart';
 import '../../features/home_layout/screen/home_layout.dart';
 import '../../features/google_maps/presentation/map/controller/google_maps_cubit.dart';
@@ -68,30 +69,13 @@ class Routes {
   static const String chatScreen = RoutePaths.chatScreen;
   static const String chatDetailsScreen = RoutePaths.chatDetailsScreen;
 
-  static ValueNotifier<int> get session => RouteSessionResetManager.session;
-
-  static void resetTo(String location, {Object? extra}) {
-    RouteSessionResetManager.resetTo(location, extra: extra);
+  static GoRouter createRouter() {
+    return RouteSessionResetManager.createRouter(
+      buildRouter: buildRouterForSession,
+    );
   }
 
-  static int? _cachedSessionId;
-  static GoRouter? _cachedRouter;
-
-  static GoRouter createRouter(int sessionId) {
-    RouteSessionResetManager.currentPathProvider =
-        () => _cachedRouter?.routeInformationProvider.value.uri.path;
-
-    if (_cachedRouter != null && _cachedSessionId == sessionId) {
-      return _cachedRouter!;
-    }
-
-    _cachedRouter?.dispose();
-    _cachedRouter = null;
-    _cachedSessionId = sessionId;
-
-    final String initialLoc = RouteSessionResetManager.nextInitialLocation;
-    final Object? initialEx = RouteSessionResetManager.consumeInitialExtra();
-
+  static GoRouter buildRouterForSession(String initialLoc, Object? initialEx) {
     final homeBranchKey = GlobalKey<NavigatorState>();
     final favBranchKey = GlobalKey<NavigatorState>();
     final conversationsBranchKey = GlobalKey<NavigatorState>();
@@ -100,7 +84,7 @@ class Routes {
     final favoriteObserver = AppNavigatorObserver();
     final conversationsObserver = AppNavigatorObserver();
 
-    _cachedRouter = GoRouter(
+    return GoRouter(
       initialLocation: initialLoc,
       initialExtra: initialEx,
       navigatorKey: rootNavigatorKey,
@@ -330,7 +314,6 @@ class Routes {
       ],
     );
 
-    return _cachedRouter!;
   }
 
   static String authenticatedDestination(AuthenticationUserEntity authenticationUserEntity) {

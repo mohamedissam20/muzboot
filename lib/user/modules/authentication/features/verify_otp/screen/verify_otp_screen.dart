@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/components/verification_screen_body.dart';
 import 'package:shopping/user/core/router/route_paths.dart';
-import 'package:shopping/user/core/router/routes.dart';
+import 'package:shopping/user/core/router/route_session_reset_manager.dart';
 import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
 import 'package:shopping/user/modules/authentication/features/verify_otp/controller/verify_otp_cubit.dart';
 import 'package:shopping/user/modules/authentication/features/verify_otp/controller/verify_otp_states.dart';
@@ -41,7 +41,7 @@ class VerifyOtpScreen extends StatelessWidget {
             if (!listenerContext.mounted || !shouldContinue) return;
           }
           LiveAnimationNavigationFlagsManager.isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation.prepareForStartingAnimation();
-          Routes.resetTo(
+          RouteSessionResetManager.resetTo(
             getAuthenticatedDestination(state.authenticationUserEntity),
             extra: state.authenticationUserEntity,
           );

@@ -14,6 +14,7 @@ import 'package:shopping/user/core/utils/color_manager.dart';
 import 'package:shopping/user/core/app_cubit/controller/app_cubit.dart';
 import 'package:shopping/user/core/app_cubit/controller/app_states.dart';
 import 'package:shopping/user/core/router/routes.dart';
+import 'package:shopping/user/core/router/route_session_reset_manager.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
 import 'package:shopping/user/features/edit_profile/presentation/screen/edit_profile_screen.dart';
 import 'package:shopping/user/features/google_maps/domain/entities/searched_location_entity.dart';
@@ -662,7 +663,7 @@ class HomeLayout extends StatelessWidget {
                                                     if (logoutRoute == null) {
                                                       return;
                                                     }
-                                                    Routes.resetTo(logoutRoute);
+                                                    RouteSessionResetManager.resetTo(logoutRoute);
                                                   },
                                                   child: Text(
                                                     'yes',
