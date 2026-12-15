@@ -8,7 +8,6 @@ import 'core/app_cubit/controller/app_states.dart';
 import 'core/utils/app_theme.dart';
 import 'core/utils/dialog.dart';
 import 'core/router/routes.dart';
-import 'core/router/route_session_reset_manager.dart';
 
 class MuzbootApp extends StatelessWidget {
   const MuzbootApp({super.key});
@@ -44,24 +43,13 @@ class MuzbootApp extends StatelessWidget {
             selector: (AppStates state) => state.isDarkTheme,
             builder: (_, isDarkTheme) {
               return ValueListenableBuilder<int>(
-                valueListenable: RouteSessionResetManager.session,
+                valueListenable: Routes.session,
                 builder: (_, sessionId, __) {
                   return Directionality(
                     textDirection: TextDirection.rtl,
-                    child: RouteSessionResetTransitionHost(
-                      child: BlocListener<AppCubit, AppStates>(
-                        listener: _listener,
-                        child: MaterialApp.router(
-                          key: ValueKey(sessionId),
-                          debugShowCheckedModeBanner: false,
-                          theme: AppThemes.lightTheme,
-                          darkTheme: AppThemes.darkTheme,
-                          themeMode: isDarkTheme
-                              ? ThemeMode.dark
-                              : ThemeMode.light,
-                          routerConfig: Routes.createRouter(sessionId),
-                        ),
-                      ),
+                    child: BlocListener<AppCubit, AppStates>(
+                      listener: _listener,
+                      child: MaterialApp.router(key: ValueKey(sessionId), debugShowCheckedModeBanner: false, theme: AppThemes.lightTheme, darkTheme: AppThemes.darkTheme, themeMode: isDarkTheme ? ThemeMode.dark : ThemeMode.light, routerConfig: Routes.createRouter(sessionId)),
                     ),
                   );
                 },

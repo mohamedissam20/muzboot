@@ -32,7 +32,6 @@ import 'package:shopping/user/injection_container.dart' as user_di;
 
 import 'app_navigator_observer.dart';
 import 'animations/route_animation_manager.dart';
-import 'route_session_reset_manager.dart';
 import '../../features/home_layout/controller/home_layout_cubit.dart';
 import '../../features/home_layout/screen/home_layout.dart';
 import '../../features/google_maps/presentation/map/controller/google_maps_cubit.dart';
