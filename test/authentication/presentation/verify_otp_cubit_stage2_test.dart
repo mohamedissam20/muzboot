@@ -134,8 +134,6 @@ void main() {
                 email: 'person@example.test',
                 flow: VerifyOtpFlow.signUp,
                 registrationAttemptId: 'current-attempt',
-                getAuthenticatedDestination: (AuthenticationUserEntity user) =>
-                    '/${user.id}',
               ),
             ),
           ),

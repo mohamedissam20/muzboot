@@ -1,7 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/features/user_profile/domain/entities/gender_type.dart';
+import 'package:shopping/user/features/basic_info/domain/entities/gender_type.dart';
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
 
 import '../../domain/repository_abstraction/basic_info_repository_abstraction.dart';

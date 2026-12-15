@@ -29,8 +29,23 @@ class AtLeastOneLocationScreen extends StatelessWidget {
     return BlocListener<AtLeastOneLocationCubit, AtLeastOneLocationStates>(
       listener: (BuildContext listenerContext, AtLeastOneLocationStates state) {
         if (state is AtLeastOneLocationCompleted) {
+          final bool isAnonymous = state.authenticationUserEntity.isAnonymous;
+          final bool basicInfoSkipped = state.authenticationUserEntity.remotePreferences.basicInfoSkipped;
+          final bool atLeastOneLocationSkipped = state.authenticationUserEntity.remotePreferences.atLeastOneLocationSkipped;
+          final String destination;
+
+          if (isAnonymous) {
+            destination = Routes.homeScreen;
+          } else if (!basicInfoSkipped) {
+            destination = Routes.basicInfoScreen;
+          } else if (!atLeastOneLocationSkipped) {
+            destination = Routes.atLeastOneLocationScreen;
+          } else {
+            destination = Routes.authenticationTestResultScreen;
+          }
+
           RouteSessionResetManager.resetTo(
-            Routes.authenticatedDestination(state.authenticationUserEntity),
+            destination,
             extra: state.authenticationUserEntity,
           );
         }

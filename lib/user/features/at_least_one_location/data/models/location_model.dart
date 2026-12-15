@@ -1,4 +1,4 @@
-import 'package:shopping/user/core/features/user_profile/domain/entities/location_entity.dart';
+import 'package:shopping/user/features/at_least_one_location/domain/entities/location_entity.dart';
 
 class LocationModel extends LocationEntity {
   const LocationModel({

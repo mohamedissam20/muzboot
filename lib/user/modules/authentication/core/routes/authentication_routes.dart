@@ -24,9 +24,9 @@ class AuthenticationRoutes {
   static const String verifyOtpScreen = RoutePaths.verifyOtpScreen;
   static const String resetPasswordScreen = RoutePaths.resetPasswordScreen;
   static const String rememberMeScreen = RoutePaths.rememberMeScreen;
-  static const String authenticationTestResultScreen = '/authentication-test-result';
+  static const String authenticationTestResultScreen = RoutePaths.authenticationTestResultScreen;
 
-  static ShellRoute shell({required GetIt serviceLocator, required String Function(AuthenticationUserEntity authenticationUserEntity) getAuthenticatedDestination, required String Function() getGuestDestination, required GlobalKey<NavigatorState> rootNavigatorKey, required AppNavigatorObserver rootNavigatorObserver}) => ShellRoute(
+  static ShellRoute shell({required GetIt serviceLocator, required GlobalKey<NavigatorState> rootNavigatorKey, required AppNavigatorObserver rootNavigatorObserver}) => ShellRoute(
     parentNavigatorKey: rootNavigatorKey,
     notifyRootObserver: true,
     pageBuilder: (BuildContext context, GoRouterState state, Widget child) {
@@ -82,8 +82,14 @@ class AuthenticationRoutes {
                     final AuthenticationUserEntity? user = resolution.authenticationUserEntity;
                     if (user == null) {
                       navigationContext.go(registerScreen);
+                    } else if (user.isAnonymous) {
+                      navigationContext.go(RoutePaths.homeScreen, extra: user);
+                    } else if (!user.remotePreferences.basicInfoSkipped) {
+                      navigationContext.go(RoutePaths.basicInfoScreen, extra: user);
+                    } else if (!user.remotePreferences.atLeastOneLocationSkipped) {
+                      navigationContext.go(RoutePaths.atLeastOneLocationScreen, extra: user);
                     } else {
-                      navigationContext.go(getAuthenticatedDestination(user), extra: user);
+                      navigationContext.go(RoutePaths.authenticationTestResultScreen, extra: user);
                     }
                     break;
                 }
@@ -99,7 +105,7 @@ class AuthenticationRoutes {
           state: state,
           child: BlocProvider(
             create: (BuildContext providerContext) => serviceLocator<authentication_presentation.RememberMeCubit>()..loadSavedAccount(),
-            child: authentication_presentation.RememberMeScreen(getAuthenticatedDestination: getAuthenticatedDestination),
+            child: const authentication_presentation.RememberMeScreen(),
           ),
         ),
       ),
@@ -116,7 +122,7 @@ class AuthenticationRoutes {
             state: state,
             child: BlocProvider(
               create: (BuildContext providerContext) => registerCubit,
-              child: authentication_presentation.RegisterScreen(guestMode: guestMode, getAuthenticatedDestination: getAuthenticatedDestination, getGuestDestination: getGuestDestination, rootNavigatorObserver: rootNavigatorObserver,),
+              child: authentication_presentation.RegisterScreen(guestMode: guestMode, rootNavigatorObserver: rootNavigatorObserver,),
             ),
           );
         },
@@ -144,7 +150,7 @@ class AuthenticationRoutes {
             state: state,
             child: BlocProvider(
               create: (BuildContext providerContext) => serviceLocator<authentication_presentation.VerifyOtpCubit>(param1: parameters.flow, param2: parameters.email),
-              child: authentication_presentation.VerifyOtpScreen(email: parameters.email, flow: parameters.flow, registrationAttemptId: parameters.registrationAttemptId, getAuthenticatedDestination: getAuthenticatedDestination),
+              child: authentication_presentation.VerifyOtpScreen(email: parameters.email, flow: parameters.flow, registrationAttemptId: parameters.registrationAttemptId),
             ),
           );
         },

@@ -2,7 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
-import 'package:shopping/user/core/features/user_profile/domain/entities/location_entity.dart';
+import 'package:shopping/user/features/at_least_one_location/domain/entities/location_entity.dart';
 import 'package:shopping/user/features/at_least_one_location/data/data_source/local/local_data_source_abstraction.dart';
 import 'package:shopping/user/features/at_least_one_location/data/data_source/remote/remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/at_least_one_location/domain/repository_abstraction/at_least_one_location_repository_abstraction.dart';

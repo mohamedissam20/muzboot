@@ -2,8 +2,8 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/features/user_profile/domain/entities/gender_type.dart';
-import 'package:shopping/user/core/features/user_profile/domain/entities/location_entity.dart';
+import 'package:shopping/user/features/basic_info/domain/entities/gender_type.dart';
+import 'package:shopping/user/features/at_least_one_location/domain/entities/location_entity.dart';
 import 'package:shopping/user/features/basic_info/domain/repository_abstraction/basic_info_repository_abstraction.dart';
 import 'package:shopping/user/features/basic_info/domain/use_cases/save_basic_info_use_case.dart';
 import 'package:shopping/user/features/at_least_one_location/domain/repository_abstraction/at_least_one_location_repository_abstraction.dart';
@@ -84,42 +84,6 @@ void main() {
     expect(cubit.state.errorMessage, 'offline');
   });
 
-  test('authenticated destination follows the two flags and Guest bypass', () {
-    expect(
-      Routes.authenticatedDestination(
-        const AuthenticationUserEntity(id: 'guest', isAnonymous: true),
-      ),
-      Routes.homeScreen,
-    );
-    expect(
-      Routes.authenticatedDestination(
-        const AuthenticationUserEntity(id: 'user'),
-      ),
-      Routes.basicInfoScreen,
-    );
-    expect(
-      Routes.authenticatedDestination(
-        const AuthenticationUserEntity(
-          id: 'user',
-          remotePreferences: RemotePreferencesEntity(basicInfoSkipped: true),
-        ),
-      ),
-      Routes.atLeastOneLocationScreen,
-    );
-    expect(
-      Routes.authenticatedDestination(
-        const AuthenticationUserEntity(
-          id: 'user',
-          remotePreferences: RemotePreferencesEntity(
-            basicInfoSkipped: true,
-            atLeastOneLocationSkipped: true,
-          ),
-        ),
-      ),
-      Routes.homeScreen,
-    );
-    expect(RoutePaths.basicInfoScreen, Routes.basicInfoScreen);
-  });
 }
 
 BasicInfoCubit createBasicInfoCubit(BasicInfoRepositoryFake repository) {

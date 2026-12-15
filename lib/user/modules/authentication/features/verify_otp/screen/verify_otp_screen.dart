@@ -24,9 +24,8 @@ class VerifyOtpScreen extends StatelessWidget {
   final String email;
   final VerifyOtpFlow flow;
   final String? registrationAttemptId;
-  final String Function(AuthenticationUserEntity authenticationUserEntity) getAuthenticatedDestination;
 
-  const VerifyOtpScreen({super.key, required this.email, required this.flow, this.registrationAttemptId, required this.getAuthenticatedDestination});
+  const VerifyOtpScreen({super.key, required this.email, required this.flow, this.registrationAttemptId});
 
   @override
   Widget build(BuildContext navigationContext) {
@@ -41,17 +40,12 @@ class VerifyOtpScreen extends StatelessWidget {
             if (!listenerContext.mounted || !shouldContinue) return;
           }
           LiveAnimationNavigationFlagsManager.isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation.prepareForStartingAnimation();
-          RouteSessionResetManager.resetTo(
-            getAuthenticatedDestination(state.authenticationUserEntity),
-            extra: state.authenticationUserEntity,
-          );
+          final AuthenticationUserEntity authenticationUserEntity = state.authenticationUserEntity;
+          RouteSessionResetManager.resetTo(RoutePaths.basicInfoScreen, extra: authenticationUserEntity);
         } else if (state is NavigateToResetPasswordAfterRecovery) {
           listenerContext.push(
             RoutePaths.resetPasswordScreen,
-            extra: ResetPasswordScreenParameters(
-              email: state.email,
-              accessToken: state.accessToken,
-            ),
+            extra: ResetPasswordScreenParameters(email: state.email, accessToken: state.accessToken),
           );
         }
       },
@@ -68,9 +62,7 @@ class VerifyOtpScreen extends StatelessWidget {
             errorMessage: state.errorMessage,
             lottieName: 'emailVerificationLottie',
             title: isPasswordRecovery ? 'Check your email' : 'Verify your email',
-            bodyText: isPasswordRecovery
-                ? 'If this email is registered with us, a verification code has been sent. Please check your inbox.'
-                : 'Enter the 6-digit code sent to $email to verify your email and continue.',
+            bodyText: isPasswordRecovery ? 'If this email is registered with us, a verification code has been sent. Please check your inbox.' : 'Enter the 6-digit code sent to $email to verify your email and continue.',
             footnoteMessage: 'For your security, never share this code.',
             changeText: 'Change email',
             onChangeTap: () {
@@ -89,19 +81,11 @@ class VerifyOtpScreen extends StatelessWidget {
                       Text(
                         'Already have a verified account? A sign-up code may not arrive. Use Forgot password to regain access.',
                         textAlign: TextAlign.center,
-                        style: Theme.of(screenContext).textTheme.bodySmall?.copyWith(
-                              color: Theme.of(screenContext).colorScheme.onSurfaceVariant,
-                              height: 1.4,
-                            ),
+                        style: Theme.of(screenContext).textTheme.bodySmall?.copyWith(color: Theme.of(screenContext).colorScheme.onSurfaceVariant, height: 1.4),
                       ),
                       SizedBox(height: 2.h),
                       TextButton.icon(
-                        onPressed: state.startLoading
-                            ? null
-                            : () => screenContext.pushReplacement(
-                                  RoutePaths.forgetPasswordScreen,
-                                  extra: email,
-                                ),
+                        onPressed: state.startLoading ? null : () => screenContext.pushReplacement(RoutePaths.forgetPasswordScreen, extra: email),
                         icon: const Icon(Icons.lock_reset_rounded),
                         label: const Text('Forgot password?'),
                       ),
@@ -127,18 +111,9 @@ class VerifyOtpScreen extends StatelessWidget {
             child: Icon(Icons.mark_email_read_outlined, color: colors.onTertiaryContainer),
           ),
           title: const Text('This email is already registered'),
-          content: const Text(
-            'This email already has an account. The password entered in this sign-up attempt was not applied. You are now signed in after verifying this email; use your original password the next time you sign in.',
-            textAlign: TextAlign.center,
-          ),
+          content: const Text('This email already has an account. The password entered in this sign-up attempt was not applied. You are now signed in after verifying this email; use your original password the next time you sign in.', textAlign: TextAlign.center),
           actionsAlignment: MainAxisAlignment.center,
-          actions: [
-            FilledButton.icon(
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              icon: const Icon(Icons.arrow_forward_rounded),
-              label: const Text('Continue'),
-            ),
-          ],
+          actions: [FilledButton.icon(onPressed: () => Navigator.of(dialogContext).pop(true), icon: const Icon(Icons.arrow_forward_rounded), label: const Text('Continue'))],
         );
       },
     );

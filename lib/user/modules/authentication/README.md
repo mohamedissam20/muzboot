@@ -55,11 +55,12 @@ The host registers shared Core dependencies such as `CacheHelper`,
 The module function registers Authentication data sources, repository,
 use cases, flow Cubits, and the shell Cubit. The app router imports
 `core/routes/authentication_routes.dart` and adds `AuthenticationRoutes.shell`
-while keeping the two onboarding routes at their application-owned paths. The
-route factory receives callbacks that choose the authenticated destination and
-the Guest destination; Authentication keeps its existing reset/go behavior and
-animation flags. Routes receive the host's `GetIt` instance; the module does not
-import the app's dependency container. The host imports the public
+while keeping the two onboarding routes at their application-owned paths. Each
+successful authentication flow checks the user's onboarding flags and writes
+its destination directly at that flow's navigation point. Guest routing keeps
+its host destination callback. Authentication keeps its existing reset/go
+behavior and animation flags. Routes receive the host's `GetIt` instance; the
+module does not import the app's dependency container. The host imports the public
 `authentication.dart` entry point for module registration; its implementation
 lives under `core/dependency_injection/`.
 
@@ -70,8 +71,8 @@ barrels, its DI registration, Core APIs, and feature presentations.
 ## Post-authentication onboarding
 
 After a non-Guest sign-in, signup verification, saved-account activation, or
-session restore, the router reads the two boolean flags in the returned user
-metadata. Their historical `*_skipped` names do not mean that `true` always
+session restore, each flow reads the two boolean flags in the returned user
+metadata at its own navigation point. Their historical `*_skipped` names do not mean that `true` always
 means the user skipped the step: `true` means the step has been resolved, while
 `false` means no action has resolved it yet. A `false` `basic_info_skipped`
 flag opens the app-owned Basic Info screen. It is required, so saving the profile

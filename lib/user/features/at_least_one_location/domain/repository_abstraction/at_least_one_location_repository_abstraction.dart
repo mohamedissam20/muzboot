@@ -1,7 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/features/user_profile/domain/entities/location_entity.dart';
+import 'package:shopping/user/features/at_least_one_location/domain/entities/location_entity.dart';
 import 'package:shopping/user/features/google_maps/domain/entities/searched_location_entity.dart';
 
 abstract interface class AtLeastOneLocationRepositoryAbstraction {

@@ -63,6 +63,7 @@ class Routes {
   static const String rememberMeScreen = RoutePaths.rememberMeScreen;
   static const String basicInfoScreen = RoutePaths.basicInfoScreen;
   static const String atLeastOneLocationScreen = RoutePaths.atLeastOneLocationScreen;
+  static const String authenticationTestResultScreen = RoutePaths.authenticationTestResultScreen;
   static const String cartScreen = RoutePaths.cartScreen;
   static const String chatScreen = RoutePaths.chatScreen;
   static const String chatDetailsScreen = RoutePaths.chatDetailsScreen;
@@ -88,7 +89,11 @@ class Routes {
       navigatorKey: rootNavigatorKey,
       observers: [rootNavigatorObserver],
       routes: [
-        AuthenticationRoutes.shell(serviceLocator: user_di.sl, getAuthenticatedDestination: authenticatedDestination, getGuestDestination: () => homeScreen, rootNavigatorKey: rootNavigatorKey, rootNavigatorObserver: rootNavigatorObserver),
+        AuthenticationRoutes.shell(
+          serviceLocator: user_di.sl,
+          rootNavigatorKey: rootNavigatorKey,
+          rootNavigatorObserver: rootNavigatorObserver,
+        ),
 
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
@@ -305,12 +310,5 @@ class Routes {
         ),
       ],
     );
-  }
-
-  static String authenticatedDestination(AuthenticationUserEntity authenticationUserEntity) {
-    if (authenticationUserEntity.isAnonymous) return AuthenticationRoutes.authenticationTestResultScreen;
-    if (!authenticationUserEntity.remotePreferences.basicInfoSkipped) return basicInfoScreen;
-    if (!authenticationUserEntity.remotePreferences.atLeastOneLocationSkipped) return atLeastOneLocationScreen;
-    return AuthenticationRoutes.authenticationTestResultScreen;
   }
 }

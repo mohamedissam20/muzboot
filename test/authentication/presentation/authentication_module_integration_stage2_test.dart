@@ -121,8 +121,6 @@ void main() {
         routes: [
           AuthenticationRoutes.shell(
             serviceLocator: serviceLocator,
-            getAuthenticatedDestination: (AuthenticationUserEntity user) =>
-                '/outside-authentication',
             getGuestDestination: () => '/outside-authentication',
           ),
           GoRoute(

@@ -16,6 +16,7 @@ class RoutePaths {
   static const String rememberMeScreen = "/rememberMeScreen";
   static const String basicInfoScreen = "/basicInfoScreen";
   static const String atLeastOneLocationScreen = "/atLeastOneLocationScreen";
+  static const String authenticationTestResultScreen = "/authentication-test-result";
   static const String cartScreen = "/cartScreen";
   static const String chatScreen = "/chatScreen";
   static const String chatDetailsScreen = "/chatDetailsScreen";
