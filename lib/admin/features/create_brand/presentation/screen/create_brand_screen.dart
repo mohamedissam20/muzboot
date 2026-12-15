@@ -36,14 +36,8 @@ class CreateBrandScreen extends StatelessWidget {
   Widget build(BuildContext navigateContext) {
     CreateBrandCubit cubit = navigateContext.read<CreateBrandCubit>();
 
-    Future<bool?> backDialog(BuildContext context) async => await showAppDialog(
-      context: context,
-      title: 'Back',
-      content: 'Are you sure you want to go back?',
-      confirmText: 'Yes',
-      cancelText: 'No',
-      type: DialogType.warning,
-    );
+    Future<bool?> backDialog(BuildContext context) =>
+        showBackConfirmationDialog(context: context);
 
     Future<void> handleBack() async {
       final shouldPop = await backDialog(navigateContext);

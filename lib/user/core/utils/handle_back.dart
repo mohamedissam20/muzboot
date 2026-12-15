@@ -18,13 +18,8 @@ Future<void> handleBack({
     return;
   }
 
-  final bool? shouldPop = await showAppDialog(
+  final bool? shouldPop = await showBackConfirmationDialog(
     context: navigationContext,
-    title: 'Back',
-    content: 'Are you sure you want to go back?',
-    confirmText: 'Yes',
-    cancelText: 'No',
-    type: DialogType.warning,
   );
 
   if (shouldPop == true && navigationContext.mounted) {

@@ -142,6 +142,19 @@ Future<bool?> showAppDialog({
   );
 }
 
+Future<bool?> showBackConfirmationDialog({
+  required BuildContext context,
+}) {
+  return showAppDialog(
+    context: context,
+    title: 'Back',
+    content: 'Are you sure you want to go back?',
+    confirmText: 'Yes',
+    cancelText: 'No',
+    type: DialogType.warning,
+  );
+}
+
 Future<void> showAppJustOkDialog({
   required BuildContext context,
   required String title,

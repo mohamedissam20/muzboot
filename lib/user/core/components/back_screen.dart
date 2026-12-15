@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:shopping/user/core/utils/dialog.dart';
 
 class BackScreen extends StatefulWidget {
   final bool blockBackWhileLoading;
@@ -33,27 +34,8 @@ class BackScreenState extends State<BackScreen> {
     bool? shouldPop;
 
     try {
-      shouldPop = await showDialog<bool>(
+      shouldPop = await showBackConfirmationDialog(
         context: context,
-        builder: (BuildContext dialogContext) {
-          final ColorScheme colors = Theme.of(dialogContext).colorScheme;
-
-          return AlertDialog(
-            icon: Icon(Icons.warning_amber_rounded, color: colors.tertiary),
-            title: const Text('Back'),
-            content: const Text('Are you sure you want to go back?'),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(dialogContext).pop(false),
-                child: const Text('No'),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.of(dialogContext).pop(true),
-                child: const Text('Yes'),
-              ),
-            ],
-          );
-        },
       );
     } finally {
       isConfirmingBack = false;
