@@ -7,7 +7,7 @@ import 'package:shopping/user/core/text_form_fields/age/cubit/age_form_field_cub
 import 'package:shopping/user/core/text_form_fields/name/cubit/name_form_field_cubit.dart';
 import 'package:shopping/user/core/features/user_profile/domain/entities/gender_type.dart';
 import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
-import 'package:shopping/user/core/features/user_profile/domain/use_cases/save_basic_info_use_case.dart';
+import 'package:shopping/user/features/basic_info/domain/use_cases/save_basic_info_use_case.dart';
 
 import 'basic_info_states.dart';
 

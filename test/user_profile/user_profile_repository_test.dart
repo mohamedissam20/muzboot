@@ -2,36 +2,63 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/features/user_profile/data/data_source/remote/remote_data_source_abstraction.dart';
-import 'package:shopping/user/core/features/user_profile/data/repository_implementation/user_profile_repository_implementation.dart';
+import 'package:shopping/user/core/features/user_profile/data/data_source/remote/remote_data_source_abstraction.dart'
+    as user_profile;
+import 'package:shopping/user/core/features/user_profile/data/repository_implementation/user_profile_repository_implementation.dart'
+    as user_profile;
 import 'package:shopping/user/core/features/user_profile/domain/entities/gender_type.dart';
 import 'package:shopping/user/core/features/user_profile/domain/entities/location_entity.dart';
 import 'package:shopping/user/core/features/user_profile/domain/entities/user_profile_entity.dart';
 import 'package:shopping/user/core/failures/network_failures/network_transport_failures.dart';
+import 'package:shopping/user/features/basic_info/data/data_source/remote/remote_data_source_abstraction.dart'
+    as basic_info;
+import 'package:shopping/user/features/basic_info/data/repository_implementation/basic_info_repository_implementation.dart';
+import 'package:shopping/user/features/at_least_one_location/data/data_source/local/local_data_source_abstraction.dart'
+    as at_least_one_location_local;
+import 'package:shopping/user/features/at_least_one_location/data/data_source/remote/remote_data_source_abstraction.dart'
+    as at_least_one_location_remote;
+import 'package:shopping/user/features/at_least_one_location/data/repository_implementation/at_least_one_location_repository_implementation.dart';
+import 'package:shopping/user/features/google_maps/domain/entities/searched_location_entity.dart';
 
 void main() {
-  late UserProfileRemoteDataSourceFake remoteDataSource;
-  late UserProfileRepositoryImplementation repository;
+  late BasicInfoRemoteDataSourceFake basicInfoRemoteDataSource;
+  late BasicInfoRepositoryImplementation basicInfoRepository;
+  late AtLeastOneLocationRemoteDataSourceFake locationRemoteDataSource;
+  late AtLeastOneLocationLocalDataSourceFake locationLocalDataSource;
+  late AtLeastOneLocationRepositoryImplementation locationRepository;
+  late UserProfileRemoteDataSourceFake userProfileRemoteDataSource;
+  late user_profile.UserProfileRepositoryImplementation userProfileRepository;
 
   setUp(() {
-    remoteDataSource = UserProfileRemoteDataSourceFake();
-    repository = UserProfileRepositoryImplementation(
-      remoteDataSourceAbstraction: remoteDataSource,
+    basicInfoRemoteDataSource = BasicInfoRemoteDataSourceFake();
+    basicInfoRepository = BasicInfoRepositoryImplementation(
+      remoteDataSourceAbstraction: basicInfoRemoteDataSource,
+    );
+    locationRemoteDataSource = AtLeastOneLocationRemoteDataSourceFake();
+    locationLocalDataSource = AtLeastOneLocationLocalDataSourceFake();
+    locationRepository = AtLeastOneLocationRepositoryImplementation(
+      localDataSourceAbstraction: locationLocalDataSource,
+      remoteDataSourceAbstraction: locationRemoteDataSource,
+    );
+    userProfileRemoteDataSource = UserProfileRemoteDataSourceFake();
+    userProfileRepository = user_profile.UserProfileRepositoryImplementation(
+      remoteDataSourceAbstraction: userProfileRemoteDataSource,
     );
   });
 
   test('saves basic information using the domain gender value', () async {
-    final Either<Failure, Unit> result = await repository.saveBasicInfo(
-      firstname: 'Ada',
-      lastname: 'Lovelace',
-      age: 36,
-      gender: GenderType.other,
-      cancelToken: CancelToken(),
-    );
+    final Either<Failure, Unit> result = await basicInfoRepository
+        .saveBasicInfo(
+          firstname: 'Ada',
+          lastname: 'Lovelace',
+          age: 36,
+          gender: GenderType.other,
+          cancelToken: CancelToken(),
+        );
 
     expect(result.isRight(), isTrue);
-    expect(remoteDataSource.calls.single.method, 'saveBasicInfo');
-    expect(remoteDataSource.calls.single.arguments['gender'], 'other');
+    expect(basicInfoRemoteDataSource.calls.single.method, 'saveBasicInfo');
+    expect(basicInfoRemoteDataSource.calls.single.arguments['gender'], 'other');
   });
 
   test('propagates profile write failures unchanged', () async {
@@ -39,15 +66,16 @@ void main() {
       message: 'profile write failed',
       rawError: StateError('database unavailable'),
     );
-    remoteDataSource.results['saveBasicInfo'] = Left(expectedFailure);
+    basicInfoRemoteDataSource.results['saveBasicInfo'] = Left(expectedFailure);
 
-    final Either<Failure, Unit> result = await repository.saveBasicInfo(
-      firstname: 'Ada',
-      lastname: 'Lovelace',
-      age: 36,
-      gender: GenderType.female,
-      cancelToken: CancelToken(),
-    );
+    final Either<Failure, Unit> result = await basicInfoRepository
+        .saveBasicInfo(
+          firstname: 'Ada',
+          lastname: 'Lovelace',
+          age: 36,
+          gender: GenderType.female,
+          cancelToken: CancelToken(),
+        );
 
     expect(
       result.swap().getOrElse(() => throw StateError('Expected failure')),
@@ -58,8 +86,8 @@ void main() {
   test(
     'maps a saved location and rejects malformed location responses',
     () async {
-      remoteDataSource.results['saveLocation'] = Right(
-        remoteDataSource.response(<String, dynamic>{
+      locationRemoteDataSource.results['saveLocation'] = Right(
+        locationRemoteDataSource.response(<String, dynamic>{
           'success': true,
           'location': <String, dynamic>{
             'id': 'location-1',
@@ -71,8 +99,9 @@ void main() {
         }),
       );
 
-      final Either<Failure, LocationEntity> result = await repository
+      final Either<Failure, LocationEntity> result = await locationRepository
           .saveLocation(
+            accountId: 'user-1',
             latitude: 30.1,
             longitude: 31.2,
             name: 'Home',
@@ -91,14 +120,15 @@ void main() {
         ),
       );
 
-      remoteDataSource.results['saveLocation'] = Right(
-        remoteDataSource.response(<String, dynamic>{
+      locationRemoteDataSource.results['saveLocation'] = Right(
+        locationRemoteDataSource.response(<String, dynamic>{
           'success': true,
           'location': <String, dynamic>{'id': 'location-1'},
         }),
       );
-      final Either<Failure, LocationEntity> malformedResult = await repository
-          .saveLocation(
+      final Either<Failure, LocationEntity> malformedResult =
+          await locationRepository.saveLocation(
+            accountId: 'user-1',
             latitude: 30.1,
             longitude: 31.2,
             name: 'Home',
@@ -118,8 +148,8 @@ void main() {
   test(
     'maps profile, location, likes, and authentication preferences',
     () async {
-      remoteDataSource.results['getUserProfile'] = Right(
-        remoteDataSource.response(<String, dynamic>{
+      userProfileRemoteDataSource.results['getUserProfile'] = Right(
+        userProfileRemoteDataSource.response(<String, dynamic>{
           'success': true,
           'profile': <String, dynamic>{
             'id': 'user-1',
@@ -152,8 +182,10 @@ void main() {
         }),
       );
 
-      final Either<Failure, UserProfileEntity?> result = await repository
-          .getUserProfile(cancelToken: CancelToken());
+      final Either<Failure, UserProfileEntity?> result =
+          await userProfileRepository.getUserProfile(
+            cancelToken: CancelToken(),
+          );
       final UserProfileEntity? profile = result.getOrElse(
         () => throw StateError('Expected profile'),
       );
@@ -177,14 +209,16 @@ void main() {
   );
 
   test('returns InvalidResponseFailure for malformed profile data', () async {
-    remoteDataSource.results['getUserProfile'] = Right(
-      remoteDataSource.response(<String, dynamic>{
+    userProfileRemoteDataSource.results['getUserProfile'] = Right(
+      userProfileRemoteDataSource.response(<String, dynamic>{
         'success': true,
         'profile': <String, dynamic>{'id': 'user-1'},
       }),
     );
 
-    final result = await repository.getUserProfile(cancelToken: CancelToken());
+    final result = await userProfileRepository.getUserProfile(
+      cancelToken: CancelToken(),
+    );
 
     expect(
       result.swap().getOrElse(() => throw StateError('Expected failure')),
@@ -200,7 +234,8 @@ class UserProfileRemoteCall {
   const UserProfileRemoteCall({required this.method, required this.arguments});
 }
 
-class UserProfileRemoteDataSourceFake implements RemoteDataSourceAbstraction {
+class UserProfileRemoteDataSourceFake
+    implements user_profile.RemoteDataSourceAbstraction {
   final List<UserProfileRemoteCall> calls = <UserProfileRemoteCall>[];
   final Map<String, Either<Failure, Response>> results =
       <String, Either<Failure, Response>>{};
@@ -222,6 +257,18 @@ class UserProfileRemoteDataSourceFake implements RemoteDataSourceAbstraction {
   }
 
   @override
+  Future<Either<Failure, Response>> getUserProfile({
+    required CancelToken cancelToken,
+  }) {
+    return record('getUserProfile', <String, Object?>{
+      'cancelToken': cancelToken,
+    });
+  }
+}
+
+class BasicInfoRemoteDataSourceFake extends UserProfileRemoteDataSourceFake
+    implements basic_info.RemoteDataSourceAbstraction {
+  @override
   Future<Either<Failure, Response>> saveBasicInfo({
     required String firstname,
     required String lastname,
@@ -237,7 +284,11 @@ class UserProfileRemoteDataSourceFake implements RemoteDataSourceAbstraction {
       'cancelToken': cancelToken,
     });
   }
+}
 
+class AtLeastOneLocationRemoteDataSourceFake
+    extends UserProfileRemoteDataSourceFake
+    implements at_least_one_location_remote.RemoteDataSourceAbstraction {
   @override
   Future<Either<Failure, Response>> saveLocation({
     required double latitude,
@@ -263,13 +314,28 @@ class UserProfileRemoteDataSourceFake implements RemoteDataSourceAbstraction {
       'cancelToken': cancelToken,
     });
   }
+}
+
+class AtLeastOneLocationLocalDataSourceFake
+    implements at_least_one_location_local.LocalDataSourceAbstraction {
+  @override
+  Future<Either<Failure, LocationLatLngAndDisplayNameEntity?>>
+  getSelectedPlace({required String accountId}) async {
+    return const Right(null);
+  }
 
   @override
-  Future<Either<Failure, Response>> getUserProfile({
-    required CancelToken cancelToken,
-  }) {
-    return record('getUserProfile', <String, Object?>{
-      'cancelToken': cancelToken,
-    });
+  Future<Either<Failure, Unit>> saveSelectedPlace({
+    required String accountId,
+    required LocationLatLngAndDisplayNameEntity location,
+  }) async {
+    return const Right(unit);
+  }
+
+  @override
+  Future<Either<Failure, Unit>> deleteSelectedPlace({
+    required String accountId,
+  }) async {
+    return const Right(unit);
   }
 }

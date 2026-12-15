@@ -1,7 +1,6 @@
 import 'package:get_it/get_it.dart';
-import 'package:shopping/user/core/features/user_profile/domain/use_cases/save_location_use_case.dart';
-import 'package:shopping/user/core/features/user_profile/domain/use_cases/skip_location_use_case.dart';
 import 'package:shopping/user/core/services/local/sqlite/sqlite_database_service.dart';
+import 'package:shopping/user/core/services/remote/dio_helper.dart';
 import 'package:shopping/user/features/at_least_one_location/data/data.dart';
 import 'package:shopping/user/features/at_least_one_location/domain/domain.dart';
 import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
@@ -19,15 +18,60 @@ void registerAtLeastOneLocationFeatureDependencies({
     );
   }
 
-  if (!serviceLocator
-      .isRegistered<AtLeastOneLocationDraftRepositoryAbstraction>()) {
+  if (!serviceLocator.isRegistered<RemoteDataSourceAbstraction>()) {
+    serviceLocator.registerLazySingleton<RemoteDataSourceAbstraction>(
+      () => RemoteDataSourceImplementation(
+        dioHelper: serviceLocator<DioHelper>(),
+      ),
+    );
+  }
+
+  if (!serviceLocator.isRegistered<AtLeastOneLocationRepositoryAbstraction>()) {
     serviceLocator
-        .registerLazySingleton<AtLeastOneLocationDraftRepositoryAbstraction>(
-          () => AtLeastOneLocationDraftRepositoryImplementation(
+        .registerLazySingleton<AtLeastOneLocationRepositoryAbstraction>(
+          () => AtLeastOneLocationRepositoryImplementation(
             localDataSourceAbstraction:
                 serviceLocator<LocalDataSourceAbstraction>(),
+            remoteDataSourceAbstraction:
+                serviceLocator<RemoteDataSourceAbstraction>(),
           ),
         );
+  }
+
+  if (!serviceLocator.isRegistered<SaveLocationUseCase>()) {
+    serviceLocator.registerLazySingleton<SaveLocationUseCase>(
+      () => SaveLocationUseCase(
+        atLeastOneLocationRepositoryAbstraction:
+            serviceLocator<AtLeastOneLocationRepositoryAbstraction>(),
+      ),
+    );
+  }
+
+  if (!serviceLocator.isRegistered<SkipLocationUseCase>()) {
+    serviceLocator.registerLazySingleton<SkipLocationUseCase>(
+      () => SkipLocationUseCase(
+        atLeastOneLocationRepositoryAbstraction:
+            serviceLocator<AtLeastOneLocationRepositoryAbstraction>(),
+      ),
+    );
+  }
+
+  if (!serviceLocator.isRegistered<GetSelectedPlaceDraftUseCase>()) {
+    serviceLocator.registerLazySingleton<GetSelectedPlaceDraftUseCase>(
+      () => GetSelectedPlaceDraftUseCase(
+        atLeastOneLocationRepositoryAbstraction:
+            serviceLocator<AtLeastOneLocationRepositoryAbstraction>(),
+      ),
+    );
+  }
+
+  if (!serviceLocator.isRegistered<SaveSelectedPlaceDraftUseCase>()) {
+    serviceLocator.registerLazySingleton<SaveSelectedPlaceDraftUseCase>(
+      () => SaveSelectedPlaceDraftUseCase(
+        atLeastOneLocationRepositoryAbstraction:
+            serviceLocator<AtLeastOneLocationRepositoryAbstraction>(),
+      ),
+    );
   }
 
   if (!serviceLocator.isRegistered<AtLeastOneLocationCubit>()) {
@@ -41,8 +85,10 @@ void registerAtLeastOneLocationFeatureDependencies({
             authenticationUserEntity: authenticationUserEntity,
             saveLocationUseCase: serviceLocator<SaveLocationUseCase>(),
             skipLocationUseCase: serviceLocator<SkipLocationUseCase>(),
-            atLeastOneLocationDraftRepositoryAbstraction:
-                serviceLocator<AtLeastOneLocationDraftRepositoryAbstraction>(),
+            getSelectedPlaceDraftUseCase:
+                serviceLocator<GetSelectedPlaceDraftUseCase>(),
+            saveSelectedPlaceDraftUseCase:
+                serviceLocator<SaveSelectedPlaceDraftUseCase>(),
           ),
     );
   }

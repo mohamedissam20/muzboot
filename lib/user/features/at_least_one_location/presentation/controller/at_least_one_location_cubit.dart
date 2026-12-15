@@ -6,11 +6,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/features/user_profile/domain/entities/location_entity.dart';
-import 'package:shopping/user/core/features/user_profile/domain/use_cases/save_location_use_case.dart';
-import 'package:shopping/user/core/features/user_profile/domain/use_cases/skip_location_use_case.dart';
+import 'package:shopping/user/features/at_least_one_location/domain/use_cases/save_location_use_case.dart';
+import 'package:shopping/user/features/at_least_one_location/domain/use_cases/skip_location_use_case.dart';
+import 'package:shopping/user/features/at_least_one_location/domain/use_cases/get_selected_place_draft_use_case.dart';
+import 'package:shopping/user/features/at_least_one_location/domain/use_cases/save_selected_place_draft_use_case.dart';
 import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
 import 'package:shopping/user/features/google_maps/domain/entities/searched_location_entity.dart';
-import 'package:shopping/user/features/at_least_one_location/domain/repository_abstraction/at_least_one_location_draft_repository_abstraction.dart';
 
 import 'at_least_one_location_states.dart';
 
@@ -18,8 +19,8 @@ class AtLeastOneLocationCubit extends Cubit<AtLeastOneLocationStates> {
   final AuthenticationUserEntity authenticationUserEntity;
   final SaveLocationUseCase saveLocationUseCase;
   final SkipLocationUseCase skipLocationUseCase;
-  final AtLeastOneLocationDraftRepositoryAbstraction
-  atLeastOneLocationDraftRepositoryAbstraction;
+  final GetSelectedPlaceDraftUseCase getSelectedPlaceDraftUseCase;
+  final SaveSelectedPlaceDraftUseCase saveSelectedPlaceDraftUseCase;
   final GlobalKey<FormState> locationNameFormKey = GlobalKey<FormState>();
   final TextEditingController nameController = TextEditingController();
   CancelToken? requestCancelToken;
@@ -28,7 +29,8 @@ class AtLeastOneLocationCubit extends Cubit<AtLeastOneLocationStates> {
     required this.authenticationUserEntity,
     required this.saveLocationUseCase,
     required this.skipLocationUseCase,
-    required this.atLeastOneLocationDraftRepositoryAbstraction,
+    required this.getSelectedPlaceDraftUseCase,
+    required this.saveSelectedPlaceDraftUseCase,
   }) : super(AtLeastOneLocationStates.initial()) {
     unawaited(restoreSelectedPlace());
   }
@@ -51,7 +53,7 @@ class AtLeastOneLocationCubit extends Cubit<AtLeastOneLocationStates> {
     LocationLatLngAndDisplayNameEntity? location,
   ) async {
     if (isClosed || state.isLoading || location == null) return;
-    await atLeastOneLocationDraftRepositoryAbstraction.saveSelectedPlace(
+    await saveSelectedPlaceDraftUseCase.call(
       accountId: authenticationUserEntity.id,
       location: location,
     );
@@ -61,7 +63,7 @@ class AtLeastOneLocationCubit extends Cubit<AtLeastOneLocationStates> {
 
   Future<void> restoreSelectedPlace() async {
     final Either<Failure, LocationLatLngAndDisplayNameEntity?> result =
-        await atLeastOneLocationDraftRepositoryAbstraction.getSelectedPlace(
+        await getSelectedPlaceDraftUseCase.call(
           accountId: authenticationUserEntity.id,
         );
     if (isClosed || state.selectedLocation != null || result.isLeft()) return;
@@ -108,6 +110,7 @@ class AtLeastOneLocationCubit extends Cubit<AtLeastOneLocationStates> {
     final Either<Failure, LocationEntity> result;
     try {
       result = await saveLocationUseCase.call(
+        accountId: authenticationUserEntity.id,
         latitude: location.lat.toDouble(),
         longitude: location.lon.toDouble(),
         name: name,
@@ -129,9 +132,6 @@ class AtLeastOneLocationCubit extends Cubit<AtLeastOneLocationStates> {
     }
 
     result.getOrElse(() => throw StateError('Expected a saved location'));
-    await atLeastOneLocationDraftRepositoryAbstraction.deleteSelectedPlace(
-      accountId: authenticationUserEntity.id,
-    );
     complete();
   }
 
@@ -144,7 +144,10 @@ class AtLeastOneLocationCubit extends Cubit<AtLeastOneLocationStates> {
 
     final Either<Failure, Unit> result;
     try {
-      result = await skipLocationUseCase.call(cancelToken: requestCancelToken!);
+      result = await skipLocationUseCase.call(
+        accountId: authenticationUserEntity.id,
+        cancelToken: requestCancelToken!,
+      );
     } finally {
       requestCancelToken?.cancel();
       requestCancelToken = null;
@@ -160,9 +163,6 @@ class AtLeastOneLocationCubit extends Cubit<AtLeastOneLocationStates> {
     }
 
     result.getOrElse(() => throw StateError('Expected a location skip result'));
-    await atLeastOneLocationDraftRepositoryAbstraction.deleteSelectedPlace(
-      accountId: authenticationUserEntity.id,
-    );
     complete();
   }
 

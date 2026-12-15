@@ -81,13 +81,16 @@ a location or choosing Skip sets its flag to `true`; this is the only skippable
 step. Guest accounts go straight to Home Layout and cannot use profile
 endpoints.
 
-These screens use the shared `user_profile` Core capability and the local
-Supabase setup under `/supabase`. Apply all ordered migrations, including the
-onboarding preference normalization migration, and deploy the `user-profile`
-Edge Function before using the pages against a live project. The
-database trigger updates Auth metadata in the same transaction as a profile or
-location write. The client never writes those tables directly. The metadata
-flags only guide routing; they are not trusted for authorization.
+The Core `user_profile` capability owns the shared aggregate profile model and
+profile read operation. The Basic Info feature owns its remote save operation,
+repository, and use case. The At Least One Location feature owns its remote
+save/skip operations, repository, use cases, and local SQLite draft data source.
+The Edge Function remains a host Supabase dependency. Apply all ordered
+migrations, including the onboarding preference normalization migration, and
+deploy the `user-profile` Edge Function before using the pages against a live
+project. The database trigger updates Auth metadata in the same transaction as
+a profile or location write. The client never writes those tables directly. The
+metadata flags only guide routing; they are not trusted for authorization.
 
 During signup, the module sends both skip flags as `false` and includes a
 random registration-attempt marker in user metadata. After OTP verification,

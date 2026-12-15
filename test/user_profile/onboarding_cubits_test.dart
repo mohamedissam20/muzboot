@@ -4,18 +4,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/features/user_profile/domain/entities/gender_type.dart';
 import 'package:shopping/user/core/features/user_profile/domain/entities/location_entity.dart';
-import 'package:shopping/user/core/features/user_profile/domain/entities/user_profile_entity.dart';
-import 'package:shopping/user/core/features/user_profile/domain/repository_abstraction/user_profile_repository_abstraction.dart';
-import 'package:shopping/user/core/features/user_profile/domain/use_cases/save_basic_info_use_case.dart';
-import 'package:shopping/user/core/features/user_profile/domain/use_cases/save_location_use_case.dart';
-import 'package:shopping/user/core/features/user_profile/domain/use_cases/skip_location_use_case.dart';
+import 'package:shopping/user/features/basic_info/domain/repository_abstraction/basic_info_repository_abstraction.dart';
+import 'package:shopping/user/features/basic_info/domain/use_cases/save_basic_info_use_case.dart';
+import 'package:shopping/user/features/at_least_one_location/domain/repository_abstraction/at_least_one_location_repository_abstraction.dart';
+import 'package:shopping/user/features/at_least_one_location/domain/use_cases/save_location_use_case.dart';
+import 'package:shopping/user/features/at_least_one_location/domain/use_cases/skip_location_use_case.dart';
+import 'package:shopping/user/features/at_least_one_location/domain/use_cases/get_selected_place_draft_use_case.dart';
+import 'package:shopping/user/features/at_least_one_location/domain/use_cases/save_selected_place_draft_use_case.dart';
 import 'package:shopping/user/core/router/route_paths.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/text_form_fields/name/cubit/name_form_field_cubit.dart';
 import 'package:shopping/user/features/at_least_one_location/presentation/controller/at_least_one_location_cubit.dart';
 import 'package:shopping/user/features/at_least_one_location/presentation/controller/at_least_one_location_states.dart';
 import 'package:shopping/user/features/basic_info/presentation/controller/basic_info_cubit.dart';
-import 'package:shopping/user/features/basic_info/presentation/controller/basic_info_states.dart';
 import 'package:shopping/user/features/google_maps/domain/entities/searched_location_entity.dart';
 import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
 import 'package:shopping/user/modules/authentication/domain/entities/remote_preferences_entity.dart';
@@ -24,7 +25,8 @@ void main() {
   test(
     'location step validates selection and saves the named map result',
     () async {
-      final UserProfileRepositoryFake repository = UserProfileRepositoryFake();
+      final AtLeastOneLocationRepositoryFake repository =
+          AtLeastOneLocationRepositoryFake();
       final AtLeastOneLocationCubit cubit = createLocationCubit(repository);
       addTearDown(() async {
         if (!cubit.isClosed) await cubit.close();
@@ -34,7 +36,7 @@ void main() {
       expect(cubit.state.errorMessage, 'Choose a location on the map.');
       expect(repository.calls, isEmpty);
 
-      cubit.selectLocation(
+      await cubit.selectLocation(
         const LocationLatLngAndDisplayNameEntity(
           lat: 30.1,
           lon: 31.2,
@@ -58,7 +60,7 @@ void main() {
             .atLeastOneLocationSkipped,
         isTrue,
       );
-      expect(repository.calls, <String>['saveLocation']);
+      expect(repository.calls, <String>['saveSelectedPlace', 'saveLocation']);
       expect(repository.savedLatitude, 30.1);
       expect(repository.savedLongitude, 31.2);
       expect(repository.savedName, 'Home');
@@ -67,8 +69,9 @@ void main() {
   );
 
   test('location skip failure stays on the step', () async {
-    final UserProfileRepositoryFake repository = UserProfileRepositoryFake()
-      ..skipLocationResult = const Left(UnknownFailure(message: 'offline'));
+    final AtLeastOneLocationRepositoryFake repository =
+        AtLeastOneLocationRepositoryFake()
+          ..skipLocationResult = const Left(UnknownFailure(message: 'offline'));
     final AtLeastOneLocationCubit cubit = createLocationCubit(repository);
     addTearDown(() async {
       if (!cubit.isClosed) await cubit.close();
@@ -119,19 +122,35 @@ void main() {
   });
 }
 
-BasicInfoCubit createBasicInfoCubit(UserProfileRepositoryFake repository) {
+BasicInfoCubit createBasicInfoCubit(BasicInfoRepositoryFake repository) {
   return BasicInfoCubit(
     authenticationUserEntity: const AuthenticationUserEntity(id: 'user'),
     firstnameCubit: NameFormFieldCubit(),
     lastnameCubit: NameFormFieldCubit(),
     saveBasicInfoUseCase: SaveBasicInfoUseCase(
-      userProfileRepositoryAbstraction: repository,
+      basicInfoRepositoryAbstraction: repository,
     ),
   );
 }
 
+class BasicInfoRepositoryFake implements BasicInfoRepositoryAbstraction {
+  final List<String> calls = <String>[];
+
+  @override
+  Future<Either<Failure, Unit>> saveBasicInfo({
+    required String firstname,
+    required String lastname,
+    required int age,
+    required GenderType gender,
+    required CancelToken cancelToken,
+  }) async {
+    calls.add('saveBasicInfo');
+    return const Right(unit);
+  }
+}
+
 AtLeastOneLocationCubit createLocationCubit(
-  UserProfileRepositoryFake repository,
+  AtLeastOneLocationRepositoryFake repository,
 ) {
   return AtLeastOneLocationCubit(
     authenticationUserEntity: const AuthenticationUserEntity(
@@ -139,15 +158,22 @@ AtLeastOneLocationCubit createLocationCubit(
       remotePreferences: RemotePreferencesEntity(basicInfoSkipped: true),
     ),
     saveLocationUseCase: SaveLocationUseCase(
-      userProfileRepositoryAbstraction: repository,
+      atLeastOneLocationRepositoryAbstraction: repository,
     ),
     skipLocationUseCase: SkipLocationUseCase(
-      userProfileRepositoryAbstraction: repository,
+      atLeastOneLocationRepositoryAbstraction: repository,
+    ),
+    getSelectedPlaceDraftUseCase: GetSelectedPlaceDraftUseCase(
+      atLeastOneLocationRepositoryAbstraction: repository,
+    ),
+    saveSelectedPlaceDraftUseCase: SaveSelectedPlaceDraftUseCase(
+      atLeastOneLocationRepositoryAbstraction: repository,
     ),
   );
 }
 
-class UserProfileRepositoryFake implements UserProfileRepositoryAbstraction {
+class AtLeastOneLocationRepositoryFake
+    implements AtLeastOneLocationRepositoryAbstraction {
   final List<String> calls = <String>[];
   Either<Failure, Unit> skipLocationResult = const Right(unit);
   Either<Failure, LocationEntity> saveLocationResult = const Right(
@@ -166,20 +192,9 @@ class UserProfileRepositoryFake implements UserProfileRepositoryAbstraction {
   String? savedWritten;
 
   @override
-  Future<Either<Failure, Unit>> saveBasicInfo({
-    required String firstname,
-    required String lastname,
-    required int age,
-    required GenderType gender,
-    required CancelToken cancelToken,
-  }) async {
-    calls.add('saveBasicInfo');
-    lastCancelToken = cancelToken;
-    return const Right(unit);
-  }
-
   @override
   Future<Either<Failure, LocationEntity>> saveLocation({
+    required String accountId,
     required double latitude,
     required double longitude,
     required String name,
@@ -197,6 +212,7 @@ class UserProfileRepositoryFake implements UserProfileRepositoryAbstraction {
 
   @override
   Future<Either<Failure, Unit>> skipLocation({
+    required String accountId,
     required CancelToken cancelToken,
   }) async {
     calls.add('skipLocation');
@@ -205,11 +221,17 @@ class UserProfileRepositoryFake implements UserProfileRepositoryAbstraction {
   }
 
   @override
-  Future<Either<Failure, UserProfileEntity?>> getUserProfile({
-    required CancelToken cancelToken,
-  }) async {
-    calls.add('getUserProfile');
-    lastCancelToken = cancelToken;
+  Future<Either<Failure, LocationLatLngAndDisplayNameEntity?>>
+  getSelectedPlace({required String accountId}) async {
     return const Right(null);
+  }
+
+  @override
+  Future<Either<Failure, Unit>> saveSelectedPlace({
+    required String accountId,
+    required LocationLatLngAndDisplayNameEntity location,
+  }) async {
+    calls.add('saveSelectedPlace');
+    return const Right(unit);
   }
 }

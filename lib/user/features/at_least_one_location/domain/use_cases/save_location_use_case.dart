@@ -1,23 +1,26 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure.dart';
+import 'package:shopping/user/core/features/user_profile/domain/entities/location_entity.dart';
 
-import '../entities/location_entity.dart';
-import '../repository_abstraction/user_profile_repository_abstraction.dart';
+import '../repository_abstraction/at_least_one_location_repository_abstraction.dart';
 
 class SaveLocationUseCase {
-  final UserProfileRepositoryAbstraction userProfileRepositoryAbstraction;
+  final AtLeastOneLocationRepositoryAbstraction
+  atLeastOneLocationRepositoryAbstraction;
 
-  SaveLocationUseCase({required this.userProfileRepositoryAbstraction});
+  SaveLocationUseCase({required this.atLeastOneLocationRepositoryAbstraction});
 
   Future<Either<Failure, LocationEntity>> call({
+    required String accountId,
     required double latitude,
     required double longitude,
     required String name,
     required String written,
     required CancelToken cancelToken,
   }) {
-    return userProfileRepositoryAbstraction.saveLocation(
+    return atLeastOneLocationRepositoryAbstraction.saveLocation(
+      accountId: accountId,
       latitude: latitude,
       longitude: longitude,
       name: name,

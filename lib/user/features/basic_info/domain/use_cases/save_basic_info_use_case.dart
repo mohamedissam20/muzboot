@@ -1,14 +1,14 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure.dart';
+import 'package:shopping/user/core/features/user_profile/domain/entities/gender_type.dart';
 
-import '../entities/gender_type.dart';
-import '../repository_abstraction/user_profile_repository_abstraction.dart';
+import '../repository_abstraction/basic_info_repository_abstraction.dart';
 
 class SaveBasicInfoUseCase {
-  final UserProfileRepositoryAbstraction userProfileRepositoryAbstraction;
+  final BasicInfoRepositoryAbstraction basicInfoRepositoryAbstraction;
 
-  SaveBasicInfoUseCase({required this.userProfileRepositoryAbstraction});
+  SaveBasicInfoUseCase({required this.basicInfoRepositoryAbstraction});
 
   Future<Either<Failure, Unit>> call({
     required String firstname,
@@ -17,7 +17,7 @@ class SaveBasicInfoUseCase {
     required GenderType gender,
     required CancelToken cancelToken,
   }) {
-    return userProfileRepositoryAbstraction.saveBasicInfo(
+    return basicInfoRepositoryAbstraction.saveBasicInfo(
       firstname: firstname,
       lastname: lastname,
       age: age,

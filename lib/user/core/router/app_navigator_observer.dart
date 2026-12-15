@@ -21,12 +21,8 @@ class AppNavigatorObserver extends RouteObserver<PageRoute<dynamic>> {
 
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    if (route is PageRoute<dynamic>) {
-      final String? previousRoutePath = path(previousRoute);
-      final String? previousPath =
-          previousRoutePath ?? navTracker.toPath ?? navTracker.fromPath;
-      final String? nextPath = path(route);
-      navTracker.update(from: previousPath, to: nextPath);
+    if (route is PageRoute<dynamic> && previousRoute is PageRoute<dynamic>) {
+      navTracker.update(from: path(previousRoute), to: path(route));
     }
 
     super.didPush(route, previousRoute);
