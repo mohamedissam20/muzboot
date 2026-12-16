@@ -61,8 +61,9 @@ class ShakeWidgetState extends State<ShakeWidget>
         widget.shakeCount != oldWidget.shakeCount) {
       offsetAnimation = createOffsetAnimation();
     }
-    final bool shouldShake = widget.shakeRevision != null
-        ? widget.shakeRevision != oldWidget.shakeRevision
+    final int? currentShakeRevision = widget.shakeRevision;
+    final bool shouldShake = currentShakeRevision != null
+        ? currentShakeRevision > (oldWidget.shakeRevision ?? 0)
         : widget.shake && !oldWidget.shake;
     if (shouldShake) {
       controller.forward(from: 0);
