@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/components/verification_screen_body.dart';
 import 'package:shopping/user/core/router/route_paths.dart';
 import 'package:shopping/user/core/router/route_session_reset_manager.dart';
+import 'package:shopping/user/core/utils/dialog.dart';
 import 'package:shopping/user/modules/authentication/core/routes/authentication_route_paths.dart';
 import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
 import 'package:shopping/user/modules/authentication/features/verify_otp/controller/verify_otp_cubit.dart';
@@ -68,7 +69,11 @@ class VerifyOtpScreen extends StatelessWidget {
             bodyText: isPasswordRecovery ? 'If this email is registered with us, a verification code has been sent. Please check your inbox.' : 'Enter the 6-digit code sent to $email to verify your email and continue.',
             footnoteMessage: 'For your security, never share this code.',
             changeText: 'Change email',
-            onChangeTap: () {
+            onChangeTap: () async {
+              final bool? shouldGoBack = await showBackConfirmationDialog(
+                context: navigationContext,
+              );
+              if (!navigationContext.mounted || shouldGoBack != true) return;
               navigationContext.pop();
             },
             onCodeChanged: cubit.onCodeChanged,
