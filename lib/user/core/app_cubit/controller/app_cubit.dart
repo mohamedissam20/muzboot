@@ -107,7 +107,10 @@ class AppCubit extends Cubit<AppStates> {
 
   void clearAppData() => updateUserDataHandler.clearAppData();
 
-  Future<String?> logout() => logoutHandler.logout();
+  Future<String?> logout({bool forceAuthenticationOnFailure = false}) =>
+      logoutHandler.logout(
+        forceAuthenticationOnFailure: forceAuthenticationOnFailure,
+      );
 
   void tokenRefreshFailed({required Failure failure}) {
     if (isClosed || state is TokenFailedState) return;

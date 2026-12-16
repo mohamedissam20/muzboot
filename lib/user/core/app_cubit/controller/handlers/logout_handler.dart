@@ -13,11 +13,27 @@ class LogoutHandler {
   final AppCubit cubit;
   final LogoutUseCase logoutUseCase;
   CancelToken? requestCancelToken;
+  bool forceAuthenticationAfterCurrentLogout = false;
 
   LogoutHandler(this.cubit, {required this.logoutUseCase});
 
-  Future<String?> logout() async {
-    if (cubit.isClosed || requestCancelToken != null) return null;
+  Future<String?> logout({bool forceAuthenticationOnFailure = false}) async {
+    if (cubit.isClosed) {
+      if (!forceAuthenticationOnFailure) return null;
+
+      cubit.clearAppData();
+      RouteAnimationFlagsManager.isLoginOrLogoutTransition = true;
+      return AuthenticationRoutePaths.rememberMeScreen;
+    }
+
+    if (requestCancelToken != null) {
+      if (!forceAuthenticationOnFailure) return null;
+
+      forceAuthenticationAfterCurrentLogout = true;
+      cubit.clearAppData();
+      RouteAnimationFlagsManager.isLoginOrLogoutTransition = true;
+      return AuthenticationRoutePaths.rememberMeScreen;
+    }
 
     requestCancelToken = CancelToken();
     final Either<Failure, SessionLogoutResultEntity> logoutResult;
@@ -33,16 +49,27 @@ class LogoutHandler {
     if (cubit.isClosed) return null;
 
     if (logoutResult.isLeft()) {
-      final Failure failure = logoutResult.swap().getOrElse(() => throw StateError('Expected a logout session failure'));
-      showToast(text: failure.message, state: ToastStates.error);
+      if (forceAuthenticationAfterCurrentLogout) {
+        forceAuthenticationAfterCurrentLogout = false;
+        return null;
+      }
+
+      if (forceAuthenticationOnFailure) {
+        cubit.clearAppData();
+        RouteAnimationFlagsManager.isLoginOrLogoutTransition = true;
+        return AuthenticationRoutePaths.rememberMeScreen;
+      }
+
+      showToast(text: "Couldn't log out. Please try again.", state: ToastStates.error);
       return null;
     }
 
     final SessionLogoutResultEntity result = logoutResult.getOrElse(() => throw StateError('Expected a logout session result'));
     cubit.clearAppData();
 
-    if (result.sessionCleanupFailure != null) {
-      showToast(text: 'You are logged out, but session cleanup was incomplete: ${result.sessionCleanupFailure!.message}', state: ToastStates.warning);
+    if (forceAuthenticationAfterCurrentLogout) {
+      forceAuthenticationAfterCurrentLogout = false;
+      return null;
     }
 
     RouteAnimationFlagsManager.isLoginOrLogoutTransition = true;

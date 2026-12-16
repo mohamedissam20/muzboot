@@ -1,7 +1,7 @@
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../modules/authentication/core/routes/authentication_route_paths.dart';
+import 'route_session_reset_manager.dart';
 import '../utils/app_constants.dart';
 import '../utils/dialog.dart';
 
@@ -33,9 +33,13 @@ class InvalidRouteExtraScreenState extends State<InvalidRouteExtraScreen> {
       type: DialogType.error,
     );
 
-    await AppConstants.appCubit.logout();
+    final String? logoutRoute = await AppConstants.appCubit.logout(
+      forceAuthenticationOnFailure: true,
+    );
     if (!mounted) return;
-    GoRouter.of(context).go(AuthenticationRoutePaths.registerScreen);
+    RouteSessionResetManager.resetTo(
+      logoutRoute ?? AuthenticationRoutePaths.registerScreen,
+    );
   }
 
   @override

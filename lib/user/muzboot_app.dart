@@ -9,6 +9,7 @@ import 'core/utils/app_theme.dart';
 import 'core/utils/dialog.dart';
 import 'core/router/routes.dart';
 import 'core/router/route_session_reset_manager.dart';
+import 'modules/authentication/core/routes/authentication_route_paths.dart';
 
 class MuzbootApp extends StatelessWidget {
   const MuzbootApp({super.key});
@@ -24,9 +25,12 @@ class MuzbootApp extends StatelessWidget {
         content: state.failure.message,
         type: DialogType.error,
         onOk: () async {
-          final String? logoutRoute = await AppConstants.appCubit.logout();
-          if (logoutRoute == null) return;
-          RouteSessionResetManager.resetTo(logoutRoute);
+          final String? logoutRoute = await AppConstants.appCubit.logout(
+            forceAuthenticationOnFailure: true,
+          );
+          RouteSessionResetManager.resetTo(
+            logoutRoute ?? AuthenticationRoutePaths.registerScreen,
+          );
         },
       );
     }
