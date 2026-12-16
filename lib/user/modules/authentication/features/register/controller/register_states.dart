@@ -7,8 +7,6 @@ class RegisterStates extends Equatable {
   final bool isContinuingAsGuest;
   final int selectedIndex;
   final bool rememberMe;
-  final bool shouldAnimateLogin;
-  final bool shouldAnimateRegister;
 
   const RegisterStates({
     required this.isSigningIn,
@@ -16,8 +14,6 @@ class RegisterStates extends Equatable {
     required this.isContinuingAsGuest,
     required this.selectedIndex,
     required this.rememberMe,
-    required this.shouldAnimateLogin,
-    required this.shouldAnimateRegister,
   });
 
   factory RegisterStates.initial() {
@@ -27,8 +23,6 @@ class RegisterStates extends Equatable {
       isContinuingAsGuest: false,
       selectedIndex: 0,
       rememberMe: false,
-      shouldAnimateLogin: true,
-      shouldAnimateRegister: false,
     );
   }
 
@@ -41,8 +35,6 @@ class RegisterStates extends Equatable {
     bool? isContinuingAsGuest,
     int? selectedIndex,
     bool? rememberMe,
-    bool? shouldAnimateLogin,
-    bool? shouldAnimateRegister,
   }) {
     return RegisterStates(
       isSigningIn: isSigningIn ?? this.isSigningIn,
@@ -50,9 +42,6 @@ class RegisterStates extends Equatable {
       isContinuingAsGuest: isContinuingAsGuest ?? this.isContinuingAsGuest,
       selectedIndex: selectedIndex ?? this.selectedIndex,
       rememberMe: rememberMe ?? this.rememberMe,
-      shouldAnimateLogin: shouldAnimateLogin ?? this.shouldAnimateLogin,
-      shouldAnimateRegister:
-          shouldAnimateRegister ?? this.shouldAnimateRegister,
     );
   }
 
@@ -63,8 +52,6 @@ class RegisterStates extends Equatable {
     isContinuingAsGuest,
     selectedIndex,
     rememberMe,
-    shouldAnimateLogin,
-    shouldAnimateRegister,
   ];
 }
 
@@ -80,8 +67,6 @@ class NavigateToHomeScreen extends RegisterStates {
          isContinuingAsGuest: previousState.isContinuingAsGuest,
          selectedIndex: previousState.selectedIndex,
          rememberMe: previousState.rememberMe,
-         shouldAnimateLogin: previousState.shouldAnimateLogin,
-         shouldAnimateRegister: previousState.shouldAnimateRegister,
        );
 
   @override
@@ -96,8 +81,6 @@ class NavigateGuestToHomeScreen extends RegisterStates {
         isContinuingAsGuest: previousState.isContinuingAsGuest,
         selectedIndex: previousState.selectedIndex,
         rememberMe: previousState.rememberMe,
-        shouldAnimateLogin: previousState.shouldAnimateLogin,
-        shouldAnimateRegister: previousState.shouldAnimateRegister,
       );
 }
 
@@ -115,8 +98,6 @@ class NavigateToEmailVerificationScreen extends RegisterStates {
          isContinuingAsGuest: previousState.isContinuingAsGuest,
          selectedIndex: previousState.selectedIndex,
          rememberMe: previousState.rememberMe,
-         shouldAnimateLogin: previousState.shouldAnimateLogin,
-         shouldAnimateRegister: previousState.shouldAnimateRegister,
        );
 
   @override
