@@ -77,10 +77,5 @@ class NavigateToHomeAfterSavedAccountActivated extends RememberMeStates {
 }
 
 class NavigateToSignInAfterSavedAccountRemoved extends RememberMeStates {
-  final Failure? sessionCleanupFailure;
-
-  const NavigateToSignInAfterSavedAccountRemoved({this.sessionCleanupFailure});
-
-  @override
-  List<Object?> get props => [...super.props, sessionCleanupFailure];
+  const NavigateToSignInAfterSavedAccountRemoved();
 }

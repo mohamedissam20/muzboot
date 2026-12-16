@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
 import 'package:shopping/user/core/components/start_slide_fade_animation_component.dart';
 import 'package:shopping/user/core/components/toast.dart';
-import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/modules/authentication/core/routes/authentication_route_paths.dart';
 import 'package:shopping/user/core/components/authentication_visual_components.dart';
 import 'package:shopping/user/modules/authentication/controller/authentication_cubit.dart';
@@ -34,10 +33,6 @@ class RememberMeScreen extends StatelessWidget {
           final String destination = authenticationCubit.successLoginDestinationFromRememberMeOfFromRegister(user: state.authenticationUserEntity);
           RouteSessionResetManager.resetTo(destination, extra: state.authenticationUserEntity);
         } else if (state is NavigateToSignInAfterSavedAccountRemoved) {
-          final Failure? cleanupFailure = state.sessionCleanupFailure;
-          if (cleanupFailure != null) {
-            showToast(text: 'The saved account was removed, but session cleanup failed: ${cleanupFailure.message}', state: ToastStates.warning);
-          }
           listenerContext.go(AuthenticationRoutePaths.registerScreen);
         }
       },

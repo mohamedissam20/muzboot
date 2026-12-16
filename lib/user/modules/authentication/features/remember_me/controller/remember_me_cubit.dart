@@ -116,6 +116,6 @@ class RememberMeCubit extends Cubit<RememberMeStates> {
       return;
     }
 
-    emit(NavigateToSignInAfterSavedAccountRemoved(sessionCleanupFailure: removalResult.sessionCleanupFailure));
+    emit(const NavigateToSignInAfterSavedAccountRemoved());
   }
 }
