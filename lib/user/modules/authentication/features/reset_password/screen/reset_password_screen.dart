@@ -149,6 +149,7 @@ class ResetPasswordScreen extends StatelessWidget {
                               hasLabel: true,
                               passwordLabel: 'New password',
                               passwordValidationLabel: 'New password',
+                              onValueChanged: cubit.onNewPasswordChanged,
                             ),
                           ),
                           SizedBox(height: 12.h),

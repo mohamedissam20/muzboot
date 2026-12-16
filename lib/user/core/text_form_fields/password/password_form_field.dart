@@ -18,6 +18,7 @@ class PasswordFormField extends StatelessWidget {
   final String confirmPasswordValidationLabel;
   final TextEditingController? matchWithController;
   final String mismatchErrorText;
+  final VoidCallback? onValueChanged;
 
   const PasswordFormField({
     super.key,
@@ -31,6 +32,7 @@ class PasswordFormField extends StatelessWidget {
     this.confirmPasswordValidationLabel = 'Confirm Password',
     this.matchWithController,
     this.mismatchErrorText = "password and confirm password must be the same",
+    this.onValueChanged,
   });
 
   @override
@@ -110,8 +112,10 @@ class PasswordFormField extends StatelessWidget {
                                     }
                                     return null;
                                   },
-                                  onChanged: (String changedValue) =>
-                                      cubit.onFieldChange(),
+                                  onChanged: (String changedValue) {
+                                    cubit.onFieldChange();
+                                    onValueChanged?.call();
+                                  },
                                   enabled: isEnabled,
                                   inputFormatters: const [],
                                   decoration: SharedFieldComponents.decoration(

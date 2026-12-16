@@ -32,6 +32,15 @@ class PasswordFormFieldCubit extends Cubit<PasswordFormFieldStates> {
 
   void onFieldChange() => passwordFormFieldHandler.onFieldChange();
 
+  void revalidatePasswordMatchAfterSubmit() {
+    if (isClosed || isFirstTime) return;
+
+    final String confirmation = controller.text;
+    if (confirmation.trim().isEmpty || confirmation.length < 6) return;
+
+    onFieldChange();
+  }
+
   void onSubmitInvalidForm() => passwordFormFieldHandler.onSubmitInvalidForm();
 
   void passwordVisibilityToggle() =>

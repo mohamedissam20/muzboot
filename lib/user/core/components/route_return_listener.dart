@@ -7,32 +7,22 @@ class RouteReturnListener extends StatefulWidget {
   final VoidCallback onRouteReturn;
   final Widget child;
 
-  const RouteReturnListener({
-    super.key,
-    required this.routeObserver,
-    required this.onRouteReturn,
-    required this.child,
-  });
+  const RouteReturnListener({super.key, required this.routeObserver, required this.onRouteReturn, required this.child});
 
   @override
   State<RouteReturnListener> createState() => RouteReturnListenerState();
 }
 
-class RouteReturnListenerState extends State<RouteReturnListener>
-    with RouteAware {
+class RouteReturnListenerState extends State<RouteReturnListener> with RouteAware {
   PageRoute<dynamic>? subscribedRoute;
   RouteObserver<PageRoute<dynamic>>? subscribedObserver;
 
   void subscribeToCurrentRoute() {
     final ModalRoute<dynamic>? route = ModalRoute.of(context);
-    final PageRoute<dynamic>? pageRoute = route is PageRoute<dynamic>
-        ? route
-        : null;
-    final RouteObserver<PageRoute<dynamic>>? previousObserver =
-        subscribedObserver;
+    final PageRoute<dynamic>? pageRoute = route is PageRoute<dynamic> ? route : null;
+    final RouteObserver<PageRoute<dynamic>>? previousObserver = subscribedObserver;
 
-    if (pageRoute == subscribedRoute &&
-        widget.routeObserver == previousObserver) {
+    if (pageRoute == subscribedRoute && widget.routeObserver == previousObserver) {
       return;
     }
 

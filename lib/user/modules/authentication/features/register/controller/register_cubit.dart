@@ -30,12 +30,7 @@ class RegisterCubit extends Cubit<RegisterStates> {
   final SignUpWithEmailAndPasswordUseCase signUpWithEmailAndPasswordUseCase;
   final SignInAnonymouslyUseCase signInAnonymouslyUseCase;
 
-  bool shouldAnimateLogin = true;
-  bool shouldAnimateRegister = false;
-
-  bool get shouldAnimateSelectedFlow => state.selectedIndex == signInIndex
-      ? shouldAnimateLogin
-      : shouldAnimateRegister;
+  bool get shouldAnimateSelectedFlow => state.selectedIndex == signInIndex ? state.shouldAnimateLogin : state.shouldAnimateRegister;
 
   CancelToken? requestCancelToken;
 
@@ -66,10 +61,23 @@ class RegisterCubit extends Cubit<RegisterStates> {
       return;
     }
 
-    shouldAnimateLogin = selectedIndex == signInIndex;
-    shouldAnimateRegister = selectedIndex == signUpIndex;
+    emit(state.copyWith(selectedIndex: selectedIndex, shouldAnimateLogin: selectedIndex == signInIndex, shouldAnimateRegister: selectedIndex == signUpIndex));
+  }
 
-    emit(state.copyWith(selectedIndex: selectedIndex));
+  void stopLoginAnimationAfterLastComponentBuilt() {
+    if (isClosed || state.selectedIndex != signInIndex || !state.shouldAnimateLogin) {
+      return;
+    }
+
+    emit(state.copyWith(shouldAnimateLogin: false));
+  }
+
+  void stopRegisterAnimationAfterLastComponentBuilt() {
+    if (isClosed || state.selectedIndex != signUpIndex || !state.shouldAnimateRegister) {
+      return;
+    }
+
+    emit(state.copyWith(shouldAnimateRegister: false));
   }
 
   void setRememberMe(bool? value) {
@@ -78,6 +86,10 @@ class RegisterCubit extends Cubit<RegisterStates> {
     }
 
     emit(state.copyWith(rememberMe: value));
+  }
+
+  void onSignUpPasswordChanged() {
+    confirmPasswordCubit.revalidatePasswordMatchAfterSubmit();
   }
 
   Future<void> signIn() async {
@@ -106,9 +118,7 @@ class RegisterCubit extends Cubit<RegisterStates> {
     if (result.isLeft()) {
       final Failure failure = result.swap().getOrElse(() => throw StateError('Expected a sign-in failure'));
       emit(state.copyWith(isSigningIn: false));
-      final String failureMessage = failure is InvalidCredentialFailure
-          ? '${failure.message}, or the email is not confirmed.'
-          : failure.message;
+      final String failureMessage = failure is InvalidCredentialFailure ? '${failure.message}, or the email is not confirmed.' : failure.message;
       showToast(text: failureMessage, state: ToastStates.error);
       return;
     }
@@ -185,13 +195,7 @@ class RegisterCubit extends Cubit<RegisterStates> {
   void stopLoading() {
     if (isClosed || !state.isAnyActionLoading) return;
 
-    emit(
-      state.copyWith(
-        isSigningIn: false,
-        isCreatingAccount: false,
-        isContinuingAsGuest: false,
-      ),
-    );
+    emit(state.copyWith(isSigningIn: false, isCreatingAccount: false, isContinuingAsGuest: false));
   }
 
   bool validateSignInForm() {

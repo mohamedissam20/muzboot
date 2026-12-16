@@ -91,6 +91,10 @@ class ResetPasswordCubit extends Cubit<ResetPasswordStates> {
     emit(const NavigateToSignInAfterPasswordReset());
   }
 
+  void onNewPasswordChanged() {
+    confirmNewPasswordCubit.revalidatePasswordMatchAfterSubmit();
+  }
+
   bool validateForm() {
     final FormState? newPasswordFormState =
         newPasswordCubit.formKey.currentState;

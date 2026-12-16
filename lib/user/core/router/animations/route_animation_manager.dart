@@ -9,7 +9,7 @@ import 'route_animation_flags.dart';
 import 'route_transition_resolver.dart';
 
 class RouteAnimationManager {
-  static const Duration transitionDuration = Duration(milliseconds: 4000);
+  static const Duration transitionDuration = Duration(milliseconds: 300);
 
   static CustomTransitionPage buildTransitionPage({
     required GoRouterState state,
