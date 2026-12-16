@@ -46,7 +46,7 @@ class VerifyOtpCubit extends Cubit<VerifyOtpStates> {
   }
 
   void onCodeChanged(String code) {
-    if (isClosed || state.startLoading) return;
+    if (isClosed || state.isAnyActionLoading) return;
 
     final bool isCodeComplete = RegExp(r'^\d{6}$').hasMatch(code);
     enteredCode = isCodeComplete ? code : null;
@@ -54,7 +54,7 @@ class VerifyOtpCubit extends Cubit<VerifyOtpStates> {
   }
 
   void onCodeComplete(String code) {
-    if (isClosed || state.startLoading) return;
+    if (isClosed || state.isAnyActionLoading) return;
 
     if (!RegExp(r'^\d{6}$').hasMatch(code)) {
       enteredCode = null;
@@ -68,11 +68,11 @@ class VerifyOtpCubit extends Cubit<VerifyOtpStates> {
 
   Future<void> verifyCode() async {
     final String? code = enteredCode;
-    if (isClosed || state.startLoading || state is NavigateToHomeAfterEmailVerification || state is NavigateToResetPasswordAfterRecovery || !state.activeContinueButton || code == null || !RegExp(r'^\d{6}$').hasMatch(code) || email.isEmpty) {
+    if (isClosed || state.isAnyActionLoading || state is NavigateToHomeAfterEmailVerification || state is NavigateToResetPasswordAfterRecovery || !state.activeContinueButton || code == null || !RegExp(r'^\d{6}$').hasMatch(code) || email.isEmpty) {
       return;
     }
 
-    emit(state.copyWith(startLoading: true, clearError: true));
+    emit(state.copyWith(isVerifyingCode: true, clearError: true));
     requestCancelToken?.cancel();
     requestCancelToken = CancelToken();
 
@@ -125,11 +125,11 @@ class VerifyOtpCubit extends Cubit<VerifyOtpStates> {
   }
 
   Future<void> resendCode() async {
-    if (isClosed || state.startLoading || state is NavigateToHomeAfterEmailVerification || state is NavigateToResetPasswordAfterRecovery || state.seconds > 0 || email.isEmpty) {
+    if (isClosed || state.isAnyActionLoading || state is NavigateToHomeAfterEmailVerification || state is NavigateToResetPasswordAfterRecovery || state.seconds > 0 || email.isEmpty) {
       return;
     }
 
-    emit(state.copyWith(startLoading: true, clearError: true));
+    emit(state.copyWith(isResendingCode: true, clearError: true));
     requestCancelToken?.cancel();
     requestCancelToken = CancelToken();
 
@@ -149,13 +149,13 @@ class VerifyOtpCubit extends Cubit<VerifyOtpStates> {
 
     if (result.isLeft()) {
       final Failure failure = result.swap().getOrElse(() => throw StateError('Expected an OTP-resend failure'));
-      emit(state.copyWith(startLoading: false, errorMessage: failure.message));
+      emit(state.copyWith(isResendingCode: false, errorMessage: failure.message));
       return;
     }
 
     result.getOrElse(() => throw StateError('Expected the OTP to be resent'));
     enteredCode = null;
-    emit(state.copyWith(startLoading: false, seconds: VerifyOtpStates.resendCooldownSeconds, activeContinueButton: false, clearText: true, clearError: true));
+    emit(state.copyWith(isResendingCode: false, seconds: VerifyOtpStates.resendCooldownSeconds, activeContinueButton: false, clearText: true, clearError: true));
     startResendTimer();
   }
 
@@ -163,7 +163,7 @@ class VerifyOtpCubit extends Cubit<VerifyOtpStates> {
     final bool isInvalidCode = failure is InvalidOtpFailure;
     if (isInvalidCode) enteredCode = null;
 
-    emit(state.copyWith(startLoading: false, activeContinueButton: isInvalidCode ? false : state.activeContinueButton, clearText: isInvalidCode ? true : state.clearText, errorMessage: failure.message));
+    emit(state.copyWith(isVerifyingCode: false, activeContinueButton: isInvalidCode ? false : state.activeContinueButton, clearText: isInvalidCode ? true : state.clearText, errorMessage: failure.message));
   }
 
   void startResendTimer() {

@@ -169,7 +169,11 @@ void main() {
 
       expect(resolution.destination, AuthenticationStartupDestination.register);
       expect(resolution.authenticationUserEntity, isNull);
-      expect(resolution.warning, same(failure));
+      expect(resolution.warning, isA<RememberedAccountSessionRemovedFailure>());
+      expect(
+        (resolution.warning as RememberedAccountSessionRemovedFailure).rawError,
+        same(failure),
+      );
       expect(localDataSource.accessToken, isNull);
       expect(localDataSource.activeRefreshToken, isNull);
       expect(localDataSource.rememberedRefreshToken, isNull);

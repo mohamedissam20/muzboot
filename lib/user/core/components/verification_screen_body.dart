@@ -204,6 +204,8 @@ class VerificationCodeFieldsState extends State<VerificationCodeFields> {
 /// Channel-specific state and navigation remain in their feature screens.
 class VerificationScreenBody extends StatelessWidget {
   final bool startLoading;
+  final bool? continueIsLoading;
+  final bool? resendIsLoading;
   final int seconds;
   final bool activeContinueButton;
   final bool clearText;
@@ -224,6 +226,8 @@ class VerificationScreenBody extends StatelessWidget {
   const VerificationScreenBody({
     super.key,
     required this.startLoading,
+    this.continueIsLoading,
+    this.resendIsLoading,
     required this.seconds,
     required this.activeContinueButton,
     required this.clearText,
@@ -245,6 +249,8 @@ class VerificationScreenBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ColorScheme colors = Theme.of(context).colorScheme;
+    final bool isContinueLoading = continueIsLoading ?? startLoading;
+    final bool isResendLoading = resendIsLoading ?? false;
     final int safeSeconds = seconds < 0 ? 0 : seconds;
     final int minutes = safeSeconds ~/ 60;
     final int remainingSeconds = safeSeconds % 60;
@@ -417,9 +423,11 @@ class VerificationScreenBody extends StatelessWidget {
                     SharedButton(
                       text: 'Continue',
                       icon: Icons.arrow_forward_rounded,
-                      isLoading: startLoading,
+                      isLoading: isContinueLoading,
                       loadingLabel: 'Verifying code',
-                      func: activeContinueButton ? onContinueTap : null,
+                      func: activeContinueButton && !startLoading
+                          ? onContinueTap
+                          : null,
                     ),
                     SizedBox(height: 12.h),
                     Center(
@@ -444,12 +452,24 @@ class VerificationScreenBody extends StatelessWidget {
                               foregroundColor: colors.primary,
                               disabledForegroundColor: colors.onSurfaceVariant,
                             ),
-                            icon: Icon(Icons.refresh_rounded, size: 18.r),
+                            icon: isResendLoading
+                                ? SizedBox(
+                                    width: 16.r,
+                                    height: 16.r,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2.r,
+                                      color: colors.primary,
+                                      semanticsLabel: 'Resending code',
+                                    ),
+                                  )
+                                : Icon(Icons.refresh_rounded, size: 18.r),
                             label: AnimatedSwitcher(
                               duration: const Duration(milliseconds: 180),
                               child: Text(
                                 seconds > 0
                                     ? 'Resend in $formattedCountdown'
+                                    : isResendLoading
+                                    ? 'Resending code'
                                     : 'Resend code',
                                 key: ValueKey(seconds > 0),
                               ),

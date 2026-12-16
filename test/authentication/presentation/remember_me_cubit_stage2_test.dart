@@ -35,7 +35,10 @@ void main() {
         Completer<Either<Failure, AuthenticationUserEntity>>();
     repository.result = resultCompleter.future;
     final Future<void> activation = cubit.activateSavedAccount();
-    expect(cubit.state.startLoading, isTrue);
+    expect(cubit.state.isAnyActionLoading, isTrue);
+    expect(cubit.state.isActivatingSavedAccount, isTrue);
+    expect(cubit.state.isLoadingSavedAccount, isFalse);
+    expect(cubit.state.isRemovingSavedAccount, isFalse);
     await cubit.activateSavedAccount();
     expect(
       repository.invocations.where(
@@ -124,6 +127,37 @@ void main() {
   );
 
   test(
+    'tracks saved-account removal independently while it is pending',
+    () async {
+      final AuthenticationPresentationRepositoryFake repository =
+          AuthenticationPresentationRepositoryFake();
+      final Completer<Either<Failure, RemoveSavedAccountResultEntity>>
+      resultCompleter =
+          Completer<Either<Failure, RemoveSavedAccountResultEntity>>();
+      repository.methodResults[#removeSavedAccount] = resultCompleter.future;
+      final RememberMeCubit cubit = createRememberMeCubit(repository);
+      addTearDown(() async {
+        if (!cubit.isClosed) await cubit.close();
+      });
+
+      final Future<void> removal = cubit.removeSavedAccount();
+
+      expect(cubit.state.isRemovingSavedAccount, isTrue);
+      expect(cubit.state.isActivatingSavedAccount, isFalse);
+      expect(cubit.state.isLoadingSavedAccount, isFalse);
+      expect(cubit.state.isAnyActionLoading, isTrue);
+
+      resultCompleter.complete(
+        const Right(RemoveSavedAccountResultEntity(savedAccountRemoved: true)),
+      );
+      await removal;
+
+      expect(cubit.state, isA<NavigateToSignInAfterSavedAccountRemoved>());
+      expect(cubit.state.isAnyActionLoading, isFalse);
+    },
+  );
+
+  test(
     'cancels an in-flight remembered-session request when the screen closes',
     () async {
       final AuthenticationPresentationRepositoryFake repository =
@@ -134,6 +168,9 @@ void main() {
       final RememberMeCubit cubit = createRememberMeCubit(repository);
 
       final Future<void> load = cubit.loadSavedAccount();
+      expect(cubit.state.isLoadingSavedAccount, isTrue);
+      expect(cubit.state.isActivatingSavedAccount, isFalse);
+      expect(cubit.state.isRemovingSavedAccount, isFalse);
       final CancelToken requestCancelToken =
           repository.invocations.single.namedArguments[#cancelToken]!
               as CancelToken;

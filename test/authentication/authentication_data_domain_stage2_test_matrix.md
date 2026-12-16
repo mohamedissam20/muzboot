@@ -15,11 +15,10 @@
 1. **قرار صفحة البداية كان يثق بقيمة `isLoggedIn` وحدها.** صار التطبيق يتأكد من وجود access token وrefresh token صالحين شكليًا قبل اختيار Home. لو الجلسة ناقصة، يمسح الجلسة النشطة ويختار صفحة الحساب المحفوظ أو التسجيل، مع إظهار Failure مناسب في نتيجة القرار.
 2. **جلسة Guest أو Recovery المؤقتة كانت تظل في التخزين بعد إعادة فتح التطبيق.** عندما تكون `isLoggedIn=false`، قرار البداية يمسح التوكنات النشطة، لكنه يترك Remember Me وrefresh token المحفوظ كما هما.
 3. **تدوير refresh token لم يكن يحدّث النسخة المحفوظة.** إذا كان active refresh token هو نفسه Remember Me refresh token، تُحفظ النسخة الجديدة في المكانين قبل اكتمال العملية. إذا رفض الخادم التوكن القديم أو أعاد Session غير صالحة، تُمسح بيانات الحساب المحفوظ المطابقة. الحساب المحفوظ المختلف يظل كما هو.
-4. **قرار remote logout كان يعتمد على وجود Remember Me فقط.** صار يعتمد على مقارنة refresh token النشط بالمحفوظ: إذا كانا متطابقين نتجنب إبطال جلسة الحساب المحفوظ؛ وإذا كانا مختلفين نسجل خروج الجلسة النشطة ونحتفظ بالحساب المحفوظ. عند تعذر قراءة توكنات المقارنة، نمسح الحالة النشطة محليًا ونرجع الفشل بدل المخاطرة بإبطال الحساب المحفوظ. عند عدم وجود Remember Me نحاول remote logout حتى لو refresh token النشط مفقود.
-5. **فشل حفظ علامة Remember Me بعد حفظ التوكن كان قد يترك توكنًا محفوظًا بلا علامة.** عند فشل كتابة العلامة، نحاول إزالة التوكن والعلامة الجزئية، ثم ننظف الجلسة النشطة. إذا فشل التنظيف أيضًا، نرجع `CacheWriteFailure` يضم سببي الفشل.
-6. **Sign up لم يكن يفحص الإلغاء قبل استدعاء REST.** صار يرجع `CancelledRequestFailure` قبل أي طلب أو كتابة محلية.
-7. **Session model كان يحوّل قيم expiration العشرية بصمت إلى أعداد صحيحة.** صار يرفض `expires_in` و`expires_at` إذا لم يكونا أعدادًا صحيحة، بدل إخفاء response غير مطابق.
-8. أزيلت ملفات التجميع؛ كل مستهلك يستورد مصدر البيانات أو كيان المجال أو حالة العرض مباشرة من ملفها.
+4. **فشل حفظ علامة Remember Me بعد حفظ التوكن كان قد يترك توكنًا محفوظًا بلا علامة.** عند فشل كتابة العلامة، نحاول إزالة التوكن والعلامة الجزئية، ثم ننظف الجلسة النشطة. إذا فشل التنظيف أيضًا، نرجع `CacheWriteFailure` يضم سببي الفشل.
+5. **Sign up لم يكن يفحص الإلغاء قبل استدعاء REST.** صار يرجع `CancelledRequestFailure` قبل أي طلب أو كتابة محلية.
+6. **Session model كان يحوّل قيم expiration العشرية بصمت إلى أعداد صحيحة.** صار يرفض `expires_in` و`expires_at` إذا لم يكونا أعدادًا صحيحة، بدل إخفاء response غير مطابق.
+7. أزيلت ملفات التجميع؛ كل مستهلك يستورد مصدر البيانات أو كيان المجال أو حالة العرض مباشرة من ملفها.
 
 ## مصفوفة Data
 
@@ -28,29 +27,27 @@
 | `AuthenticationUserModel` | بيانات اختيارية غائبة، القيم المستخدمة في Domain، anonymous flag، metadata وidentities، حقول مطلوبة أو أنواع خاطئة، round trip | ناجح | `data/authentication_models_test.dart` |
 | `SessionModel` | Session صحيحة، `expires_at` الاختياري، حقول ناقصة أو فارغة، أنواع غير صحيحة، expiration صفرية/سالبة/عشرية، user متداخل غير صالح، round trip | ناجح | `data/authentication_models_test.dart` |
 | Local preferences | قراءة onboarding/login/Remember Me، القيم الافتراضية، النوع المخزن الفاسد، كتابة وإزالة علامة Remember Me | ناجح | `data/authentication_local_data_source_test.dart` |
-| Local secure storage | مفاتيح منفصلة للـaccess/active refresh/saved refresh، logout يمسح النشط فقط، يكمل بقية التنظيف بعد أول فشل، ويحافظ على Failure القراءة الأصلي | ناجح | `data/authentication_local_data_source_test.dart` |
+| Local secure storage | مفاتيح منفصلة للـaccess/active refresh/saved refresh، مسح بيانات الجلسة النشطة مع الحفاظ على الحساب المحفوظ، إكمال التنظيف بعد أول فشل، والحفاظ على Failure القراءة الأصلي | ناجح | `data/authentication_local_data_source_test.dart` |
 | REST login وsignup | `POST /token?grant_type=password` و`POST /signup`، body والـJWT/API-key mode | ناجح | `data/authentication_remote_data_source_test.dart` |
 | Anonymous وOTP | anonymous signup body، resend signup، verify OTP مع email/token/type، وطريقة ومكان الإرسال | ناجح | `data/authentication_remote_data_source_test.dart` |
 | Recovery وreset | `POST /recover` مع redirect اختياري، و`PUT /user` مع special access token | ناجح | `data/authentication_remote_data_source_test.dart` |
-| Refresh وlogout | refresh grant ووسم منع retry، وlogout المحلي بـ`scope=local` وJWT المخزن | ناجح | `data/authentication_remote_data_source_test.dart` |
+| Refresh | refresh grant ووسم منع retry للطلبات التي لا ينبغي إعادة محاولتها | ناجح | `data/authentication_remote_data_source_test.dart` |
 | أخطاء REST | refresh token غير موجود أو مستخدم، إبقاء أخطاء الخادم الأخرى ضمن الـFailure المركزي، HTTP 503، إلغاء طلب قبل وصوله للـadapter | ناجح | `data/authentication_remote_data_source_test.dart` |
-| Startup | عند حالة دخول محفوظة، يعمل refresh بالـrefresh token، يحفظ الـaccess والـrefresh الجديدين، ويحمل `AuthenticationUserEntity` إلى Home؛ خطأ مؤقت لا يمسح الجلسة، والـrefresh غير الصالح أو المفقود يوجّه للحساب المحفوظ أو Register | اجتاز الاختبار الموجّه بعد التعديل | `data/authentication_repository_test.dart` |
+| Startup | عند حالة دخول محفوظة يعمل refresh بالـrefresh token ويحفظ التوكنات الجديدة؛ الخطأ المؤقت يبقي الجلسة قابلة لإعادة المحاولة، والـrefresh غير الصالح أو المفقود يوجّه للحساب المحفوظ أو Register | ناجح | `data/authentication_repository_test.dart` |
 | Email/password | signup دون إنشاء Session، الإيميل المكرر، response غير صالح، إلغاء قبل الطلب، login مع Remember Me وبدونه، منع تلوث الحساب المحفوظ عند فشل marker | ناجح | `data/authentication_repository_test.dart` |
-| Anonymous وOTP | anonymous يكتب النشط فقط، signup OTP يحفظ الحساب عند عدم وجود محفوظ ويحافظ على الحساب الموجود، فشل marker، recovery OTP لا يفعّل تسجيل الدخول ولا يستبدل الحساب المحفوظ | توقعاته محدثة؛ لم يُعد تشغيله | `data/authentication_repository_test.dart` |
+| Anonymous وOTP | anonymous يكتب بيانات الجلسة النشطة فقط، signup OTP يحفظ الحساب عند عدم وجود محفوظ ويحافظ على الحساب الموجود، فشل marker، وrecovery OTP لا يفعّل تسجيل الدخول ولا يستبدل الحساب المحفوظ | ناجح | `data/authentication_repository_test.dart` |
 | Recovery/reset | resend وطلب recovery عمليتان remote-only، reset يمسح الجلسة المؤقتة ويحفظ Remember Me، وresponse reset غير الصالح لا يمنع تنظيف الجلسة | ناجح | `data/authentication_repository_test.dart` |
 | Refresh الحالي | access token الفارغ/المفقود، تدوير النشط، مزامنة saved token المطابق، إزالة جلسة محفوظة منتهية، الحفاظ على حساب مختلف عند انتهاء النشط، الإبقاء على الجلسة عند خطأ شبكي مؤقت، التعامل مع response فاسد | ناجح | `data/authentication_repository_test.dart` |
 | Refresh المحفوظ | تدوير saved token وحده، انتهاء الجلسة، خطأ مؤقت يحفظ الحساب، response فاسد يمسح بيانات الحساب المحفوظ | ناجح | `data/authentication_repository_test.dart` |
-| إدارة الحساب والجلسة | تفعيل الحساب المحفوظ وإرجاع مستخدمه للتنقل إلى Home، رفض tokens فارغة، إزالة الحساب المحفوظ قبل الجلسة النشطة، نتيجة جزئية عند فشل حذف بياناته | توقعاته محدثة؛ لم يُعد تشغيله | `data/authentication_repository_test.dart` |
-| Logout | revoke عند عدم وجود حساب محفوظ، الحفاظ على الجلسة المتطابقة، revoke للحساب النشط المختلف، عدم revoke عند تعذر المقارنة، وتنظيف محلي عند فشل remote مع إظهار فشل التنظيف | ناجح | `data/authentication_repository_test.dart` |
+| إدارة الحساب والجلسة | تفعيل الحساب المحفوظ وإرجاع مستخدمه، رفض tokens فارغة، إزالة الحساب المحفوظ، ونتيجة جزئية عند فشل حذف بياناته | ناجح | `data/authentication_repository_test.dart` |
 
 ## مصفوفة Domain
 
-اختُبر كل Use Case موجود في Domain وعددها 15: تمرير بيانات الطلب أو `SessionEntity` أو `CancelToken` إلى الميثود المطابقة في `AuthenticationRepositoryAbstraction`. Login و`verifyEmailOtp` وتفعيل الحساب المحفوظ يرجعون `AuthenticationUserEntity` بعد أن يحفظ Repository الجلسة. وStartup لا يعلن الوصول إلى Home إلا بعد تحميل المستخدم الموثق. Guest وSign Up يرجعان `Unit`؛ Guest لا يمرر User entity، وSign Up لا يعتمد على الهوية غير الموثقة. في كل الحالات يمرر Use Case نفس `Either` دون تحويل أو ابتلاع للـFailure.
+اختُبرت Use Cases الخاصة بالعمليات الموثقة هنا: تمرير بيانات الطلب أو `SessionEntity` أو `CancelToken` إلى الميثود المطابقة في `AuthenticationRepositoryAbstraction`. Login و`verifyEmailOtp` وتفعيل الحساب المحفوظ يرجعون `AuthenticationUserEntity` بعد حفظ Repository للجلسة. Guest وSign Up يرجعان `Unit`؛ Guest لا يمرر User entity، وSign Up لا يعتمد على الهوية غير الموثقة. في كل الحالات يمرر Use Case نفس `Either` دون تحويل أو ابتلاع للـFailure.
 
 - `ActivateSavedAccountUseCase`
 - `GetAccessTokenUseCase`
 - `GetAuthenticationStartupResolutionUseCase`
-- `LogoutUseCase`
 - `RefreshCurrentSessionUseCase`
 - `RefreshRememberedSessionUseCase`
 - `RemoveSavedAccountUseCase`
@@ -68,8 +65,11 @@
 ## نتيجة التشغيل الحالية
 
 ```text
-flutter test test/authentication
-136 tests passed
+flutter test test/authentication --reporter expanded
+147 tests passed
+
+flutter analyze lib/user/modules/authentication lib/user/core/components/verification_screen_body.dart lib/user/features/check_phone_and_send_verification test/authentication
+No issues found
 ```
 
 الاختبارات النشطة تغطي Data وDomain وPresentation والتكامل داخل الاختبارات باستخدام بدائل حتمية. لا تتصل الاختبارات بخدمة Supabase الحية ولا ترسل بريدًا أو OTP حقيقيًا.
@@ -82,4 +82,4 @@ flutter test test/authentication
 
 - لم يُختبر مشروع Supabase الحقيقي أو تسليم البريد أو انتهاء OTP من الخدمة.
 - لم يُجر اختبار يدوي على جهاز حقيقي؛ بدائل التخزين لا تحاكي قتل التطبيق أثناء الكتابة أو عطل نظام التشغيل.
-- اعتماد الموديول على ملفات Core وسياسات Supabase/RLS خارج نطاق هذا التحقق، وسيُراجع كل منهما في خطوته المتفق عليها.
+- إعدادات مشروع Supabase الحي وسياسات RLS خارج نتيجة اختبارات Flutter؛ راجع [توثيق إعداد الخادم](../../lib/user/modules/authentication/SERVER_SIDE.md) وتحقق من المشروع المستهدف بصورة منفصلة.

@@ -29,8 +29,6 @@ class RegisterStates extends Equatable {
   bool get isAnyActionLoading =>
       isSigningIn || isCreatingAccount || isContinuingAsGuest;
 
-  bool get startLoading => isAnyActionLoading;
-
   RegisterStates copyWith({
     bool? isSigningIn,
     bool? isCreatingAccount,

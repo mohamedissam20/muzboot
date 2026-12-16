@@ -206,6 +206,126 @@ Use the repository's router and preserve root/branch navigators, shell routes, o
 - Report changes, rationale, verification, limitations, and material risks in clear Egyptian Arabic unless another language is requested. Keep technical identifiers and commands exact; use direct, self-contained explanations without unsupported certainty.
 - Keep this universal file limited to reusable conventions. If a user later asks to retain feature-specific endpoints, statuses, or product decisions, store them in that feature/repository's own documentation rather than mixing them into these defaults.
 
+## 11. Reusable module implementation standard
+
+Treat a module as a removable, independently understandable boundary. Its
+internal screens, route declarations, module-only components, styles, theme
+resources, failures, services, and dependency registration belong inside that
+module. Keep application-wide routing infrastructure, design tokens, storage,
+network clients, shared form fields, and other genuinely cross-module
+capabilities with the host application. Do not copy a host capability into a
+module just to make its tree look self-contained; document the host contract
+and keep the integration seam explicit.
+
+Use this structure as a responsibility guide, not a requirement to create
+empty folders:
+
+```text
+module/
+  core/
+    main/                       optional module shell or shared wrapper
+    routes/                     module route declarations
+    components/                 components shared by this module's features
+    dependency_injection/       module composition and registration
+    failures/                   errors owned by this module
+    services/                   infrastructure shared inside this module
+    styles/                     module-only styling resources
+    themes/                     module-only theme resources
+  data/                         only when the module owns shared data I/O
+    data_source/local/
+    data_source/remote/
+    models/
+    repository_implementation/
+  domain/                       only when the module owns shared domain rules
+    entities/
+    repository_abstraction/
+    use_cases/
+  controller/                   only for state shared across module routes
+  features/
+    feature_name/
+      data/                      only for feature-owned data behavior
+      domain/                    only for feature-owned domain behavior
+      controller/                feature workflow state and coordination
+      screen/
+        widgets/                 widgets used only by this feature's screens
+      services/                  feature-only lifecycle or platform helpers
+      feature_dependency_injection.dart
+  README.md
+  SERVER_SIDE.md                 only when the module has a server contract
+```
+
+- Put behavior at its narrowest real owner. Module-level Data or Domain
+  contains capabilities shared by multiple features in that module. A feature
+  keeps its own provider I/O and domain behavior inside its corresponding
+  layers. A presentation-only feature has no empty Data or Domain folders.
+  App-wide shared capabilities remain with the host Core.
+- Keep module Core for module-wide responsibilities. Put route declarations,
+  shell wrappers, module dependency composition, module-only shared widgets,
+  failures, services, styles, and themes there only when they are used across
+  the module. Keep one-feature helpers inside that feature. Do not create a
+  second generic Core inside every feature.
+- Add a shell route only when it owns a real module-wide wrapper or state
+  lifetime. Create shared controllers at that route's boundary; create
+  screen-only controllers at the screen route with a factory/provider that
+  closes them when that route leaves. Preserve host branch navigators,
+  observers, transition rules, and tab state.
+- Keep one feature directory cohesive: its controller and state, screens, and
+  screen-only widgets stay together. Add a feature service or helper only for
+  a distinct responsibility with its own lifecycle or algorithm; do not make
+  one handler per control or split every small operation into another file.
+- Register feature dependencies beside the feature and compose them through
+  one module-level DI function. Register host Core dependencies first, then
+  module shared services/data/domain, then each feature's dependencies, and
+  finally routes or app composition that resolve them. Keep lifetimes aligned
+  with ownership and do not register the same shared dependency twice.
+- Do not create Dart barrel files or `export` directives. Import each needed
+  class or function directly from its owning source file. DI registration and
+  documented route setup form the integration entry points; do not add a
+  forwarding public API unless Mohamed asks for one.
+- Follow the repository's exact naming and style rules. Use explicit local
+  types, keep identifiers in camelCase, preserve established snake_case file
+  names, avoid `typedef` by default, and keep ordinary control flow visible.
+  Match nearby modules before introducing a new abstraction.
+- Model each user-visible asynchronous operation with its own loading state.
+  Keep actions mutually exclusive when their side effects must not overlap,
+  but derive the shared interaction lock from the individual operation states.
+  A screen-wide progress indicator may reflect that derived lock; each button
+  spinner, label, and success state must reflect only that button's operation.
+  Keep retry, initial-load, save, remove, verify, and navigation busy states
+  distinct whenever they represent different work.
+- Keep controllers as coordinators. A straightforward action validates input,
+  sets its operation state, calls one high-level use case, and maps the typed
+  result to state. Extract a handler only when multiple meaningful algorithm
+  stages, retries, stale-result checks, or cleanup make the controller hard to
+  follow. Do not navigate from a controller or during build.
+- Preserve expected failures as typed results. Validate response structure at
+  the Data boundary, preserve the originating failure, clean up only resources
+  owned by the operation, and keep cancellation and disposal behavior visible.
+  Do not use a success-shaped fallback or hide expected failure behind a
+  boolean.
+- Keep provider SDK calls, DTOs, API keys, and provider-specific error details
+  replaceable at the Data boundary. Domain contracts and feature workflows
+  should not depend on a server's transport shape. A future server must be
+  registerable without rewriting the feature's Domain or Presentation.
+- Keep module `README.md` focused on the tree, ownership boundaries, module and
+  feature registration order, route/lifecycle rules, host prerequisites, and
+  the exact steps for adding a feature. Add `SERVER_SIDE.md` only when needed;
+  describe trusted operations, authorization boundaries, migrations, function
+  configuration, secret names (never values), deployment order, live-project
+  verification, and known gaps. Clearly distinguish repository evidence from
+  settings verified on a deployed service.
+- Mirror module layers in deterministic test organization. Fake network,
+  storage, platform, time, and navigation boundaries; cover success,
+  validation, malformed results, each failure and cleanup path, duplicate
+  actions, per-action loading, cancellation, disposal, and widget/navigation
+  behavior. Report fake tests, live-service checks, and physical-device checks
+  separately. Never imply a fake test proves a live deployment or device.
+- Before considering the module ready, inspect all owned source and test files,
+  trace each user journey from screen input through every owned layer and back
+  to the state/navigation result, check direct imports and DI lifetimes, search
+  for stale or prohibited files, run the requested test suite, and review the
+  actual diff plus `git diff --check`.
+
 ## Shopping Core reference
 
 This section records the current `lib/user/core` package map and host integration seams. It is project documentation, not a requirement to create empty folders in another application.

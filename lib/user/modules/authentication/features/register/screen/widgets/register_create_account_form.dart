@@ -46,7 +46,7 @@ class RegisterCreateAccountForm extends StatelessWidget {
             performTheAnimation: registerCubit.shouldAnimateSignUp,
             child: EmailFormField(
               cubit: registerCubit.signUpEmailCubit,
-              isEnabled: !state.isCreatingAccount,
+              isEnabled: !state.isAnyActionLoading,
               labelText: 'Email',
               hintText: 'Enter your email address',
             ),
@@ -63,7 +63,7 @@ class RegisterCreateAccountForm extends StatelessWidget {
             performTheAnimation: registerCubit.shouldAnimateSignUp,
             child: PasswordFormField(
               cubit: registerCubit.signUpPasswordCubit,
-              isEnabled: !state.isCreatingAccount,
+              isEnabled: !state.isAnyActionLoading,
               isConfirmPassword: false,
               hasLabel: true,
             ),
@@ -80,7 +80,7 @@ class RegisterCreateAccountForm extends StatelessWidget {
             performTheAnimation: registerCubit.shouldAnimateSignUp,
             child: PasswordFormField(
               cubit: registerCubit.confirmPasswordCubit,
-              isEnabled: !state.isCreatingAccount,
+              isEnabled: !state.isAnyActionLoading,
               isConfirmPassword: true,
               hasLabel: true,
               matchWithController: registerCubit.signUpPasswordCubit.controller,

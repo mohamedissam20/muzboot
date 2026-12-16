@@ -2,8 +2,9 @@
 
 This module owns the shared authentication Data and Domain layers and the
 presentation flows for Splash, Register, Remember Me, Forget Password, Reset
-Password, and Verify OTP. Phone verification remains in its separate existing
-feature package.
+Password, and Verify OTP. It also contains a temporary `authentication_test`
+result screen for the current app's integration checks. Phone verification
+remains in its separate existing feature package.
 
 ## Structure
 
@@ -28,6 +29,7 @@ authentication/
     use_cases/                  Authentication operations
   controller/                   Shell-scoped AuthenticationCubit and states
   features/<flow>/              Flow controllers, screens, and widgets
+  features/authentication_test/ Temporary app integration result screen
 ```
 
 Each flow owns its controller, screen, and screen widgets. The module Data and
@@ -52,28 +54,35 @@ The module function registers Authentication data sources, repository,
 use cases, flow Cubits, and the shell Cubit. The app router imports
 `core/routes/authentication_routes.dart` and adds `AuthenticationRoutes.shell`
 while keeping the two onboarding routes at their application-owned paths. Each
-successful authentication flow checks the user's onboarding flags and writes
-its destination directly at that flow's navigation point. Guest routing keeps
-its host destination callback. Authentication keeps its existing reset/go
-behavior and animation flags. Routes receive the host's `GetIt` instance; the
+successful sign-in or saved-account flow checks the user's onboarding flags
+and writes its destination directly at that flow's navigation point. Successful
+email OTP verification keeps its current direct route to Basic Info. Guest
+continuation from Register currently goes to the temporary
+`authentication_test` screen. A guest session restored by Splash goes to the
+host's Home Screen. Authentication keeps its existing reset/go behavior and
+animation flags. Routes receive the host's `GetIt` instance; the
 module does not import the app's dependency container. The host imports
 `core/dependency_injection/authentication_dependency_injection.dart` to register
-the module. Import each needed entity, use case, Cubit, screen, or component
-directly from its concrete source file.
+the module. This module does not use Dart export barrels: import each needed
+entity, use case, Cubit, screen, or component directly from its concrete source
+file.
 
 ## Post-authentication onboarding
 
-After a non-Guest sign-in, signup verification, saved-account activation, or
-session restore, each flow reads the two boolean flags in the returned user
-metadata at its own navigation point. Their historical `*_skipped` names do not mean that `true` always
+After a non-Guest sign-in, saved-account activation, or session restore, the
+flow reads the two boolean flags in the returned user metadata at its
+navigation point. Successful email OTP verification currently goes directly
+to Basic Info. The flags' historical `*_skipped` names do not mean that `true` always
 means the user skipped the step: `true` means the step has been resolved, while
 `false` means no action has resolved it yet. A `false` `basic_info_skipped`
 flag opens the app-owned Basic Info screen. It is required, so saving the profile
 sets its flag to `true`; there is no Basic Info skip action. A `false`
 `at_least_one_location_skipped` flag opens the app-owned location screen. Saving
 a location or choosing Skip sets its flag to `true`; this is the only skippable
-step. Guest accounts go straight to Home Layout and cannot use profile
-endpoints.
+step. A guest restored during Splash goes to the host's Home Screen and cannot
+use profile endpoints. When both flags are resolved, sign-in, saved-account,
+and session-restoration flows go to the temporary `authentication_test` result
+screen until the application destination is integrated.
 
 The Core `user_profile` capability owns the shared aggregate profile model and
 profile read operation. The Basic Info feature owns its remote save operation,
@@ -98,6 +107,17 @@ signup details in its response; without a distinct backend response or a
 different verified marker, the client cannot reliably identify that case or
 show the dialog for it. Login keeps its original credential error and adds
 that the email may not be confirmed.
+
+## Server-side setup and trust boundary
+
+The repository-side Supabase contract, expected Auth and Edge Function
+settings, migration order, secret names, RLS rules, and a live-project
+verification checklist are documented in [SERVER_SIDE.md](SERVER_SIDE.md).
+The root [`supabase/README.md`](../../../../supabase/README.md) remains the
+canonical deployment reference for the SQL migrations and Edge Functions.
+These files describe the checked-in configuration; they do not prove that a
+Supabase dashboard has the same settings or that a live deployment has been
+verified.
 
 ## Host adaptation for another app
 

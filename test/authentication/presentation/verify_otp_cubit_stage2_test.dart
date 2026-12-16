@@ -47,7 +47,9 @@ void main() {
           );
       await cubit.verifyCode();
 
-      expect(cubit.state.startLoading, isFalse);
+      expect(cubit.state.isAnyActionLoading, isFalse);
+      expect(cubit.state.isVerifyingCode, isFalse);
+      expect(cubit.state.isResendingCode, isFalse);
       expect(cubit.state.activeContinueButton, isTrue);
       expect(cubit.state.errorMessage, 'offline');
       expect(cubit.enteredCode, '123456');
@@ -190,6 +192,146 @@ void main() {
     );
   });
 
+  test('tracks code verification loading independently', () async {
+    final AuthenticationPresentationRepositoryFake repository =
+        AuthenticationPresentationRepositoryFake();
+    final Completer<Either<Failure, AuthenticationUserEntity>> resultCompleter =
+        Completer<Either<Failure, AuthenticationUserEntity>>();
+    repository.methodResults[#verifyEmailOtp] = resultCompleter.future;
+    final VerifyOtpCubit cubit = createVerifyOtpCubit(
+      repository,
+      flow: VerifyOtpFlow.signUp,
+    );
+    addTearDown(() async {
+      if (!cubit.isClosed) await cubit.close();
+    });
+    cubit.onCodeComplete('123456');
+
+    final Future<void> verification = cubit.verifyCode();
+
+    expect(cubit.state.isVerifyingCode, isTrue);
+    expect(cubit.state.isResendingCode, isFalse);
+    expect(cubit.state.isAnyActionLoading, isTrue);
+
+    resultCompleter.complete(Right(authenticationPresentationTestUser()));
+    await verification;
+
+    expect(cubit.state.isVerifyingCode, isFalse);
+    expect(cubit.state.isResendingCode, isFalse);
+  });
+
+  testWidgets('shows verification progress on the Continue action only', (
+    WidgetTester tester,
+  ) async {
+    final AuthenticationPresentationRepositoryFake repository =
+        AuthenticationPresentationRepositoryFake();
+    final Completer<Either<Failure, AuthenticationUserEntity>> resultCompleter =
+        Completer<Either<Failure, AuthenticationUserEntity>>();
+    repository.methodResults[#verifyEmailOtp] = resultCompleter.future;
+    final VerifyOtpCubit cubit = createVerifyOtpCubit(
+      repository,
+      flow: VerifyOtpFlow.signUp,
+    );
+    addTearDown(() async {
+      if (!cubit.isClosed) await cubit.close();
+    });
+    await tester.pumpWidget(
+      authenticationPresentationTestApp(
+        content: BlocProvider<VerifyOtpCubit>.value(
+          value: cubit,
+          child: const SizedBox(
+            height: 600,
+            child: VerifyOtpScreen(
+              email: 'person@example.test',
+              flow: VerifyOtpFlow.signUp,
+            ),
+          ),
+        ),
+      ),
+    );
+    cubit.onCodeComplete('123456');
+
+    final Future<void> verification = cubit.verifyCode();
+    await tester.pump();
+
+    expect(
+      find.byWidgetPredicate(
+        (Widget widget) =>
+            widget is CircularProgressIndicator &&
+            widget.semanticsLabel == 'Verifying code',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Resending code'), findsNothing);
+
+    await cubit.close();
+    resultCompleter.complete(Right(authenticationPresentationTestUser()));
+    await verification;
+  });
+
+  testWidgets('tracks code resend loading independently', (
+    WidgetTester tester,
+  ) async {
+    final AuthenticationPresentationRepositoryFake repository =
+        AuthenticationPresentationRepositoryFake();
+    final Completer<Either<Failure, Unit>> resultCompleter =
+        Completer<Either<Failure, Unit>>();
+    repository.methodResults[#sendPasswordRecoveryEmail] =
+        resultCompleter.future;
+    final VerifyOtpCubit cubit = createVerifyOtpCubit(
+      repository,
+      flow: VerifyOtpFlow.passwordRecovery,
+    );
+    addTearDown(() async {
+      if (!cubit.isClosed) await cubit.close();
+    });
+    await tester.pumpWidget(
+      authenticationPresentationTestApp(
+        content: BlocProvider<VerifyOtpCubit>.value(
+          value: cubit,
+          child: const SizedBox(
+            height: 600,
+            child: VerifyOtpScreen(
+              email: 'person@example.test',
+              flow: VerifyOtpFlow.passwordRecovery,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(
+      const Duration(seconds: VerifyOtpStates.resendCooldownSeconds),
+    );
+
+    final Future<void> resend = cubit.resendCode();
+
+    expect(cubit.state.isResendingCode, isTrue);
+    expect(cubit.state.isVerifyingCode, isFalse);
+    expect(cubit.state.isAnyActionLoading, isTrue);
+    await tester.pump();
+    expect(find.text('Resending code'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (Widget widget) =>
+            widget is CircularProgressIndicator &&
+            widget.semanticsLabel == 'Resending code',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.byWidgetPredicate(
+        (Widget widget) =>
+            widget is CircularProgressIndicator &&
+            widget.semanticsLabel == 'Verifying code',
+      ),
+      findsNothing,
+    );
+
+    await cubit.close();
+    resultCompleter.complete(const Right(unit));
+    await resend;
+  });
+
   testWidgets(
     'enforces resend cooldown and resets it after a successful resend',
     (WidgetTester tester) async {
@@ -214,16 +356,30 @@ void main() {
       expect(cubit.state.seconds, 0);
 
       repository.result = Future<Either<Failure, Unit>>.value(
+        const Left(UnknownFailure(message: 'offline')),
+      );
+      await cubit.resendCode();
+
+      expect(cubit.state.isResendingCode, isFalse);
+      expect(cubit.state.isVerifyingCode, isFalse);
+      expect(cubit.state.errorMessage, 'offline');
+      expect(cubit.state.seconds, 0);
+
+      repository.result = Future<Either<Failure, Unit>>.value(
         const Right(unit),
       );
       await cubit.resendCode();
 
       expect(
-        repository.invocations.single.memberName,
-        #sendPasswordRecoveryEmail,
+        repository.invocations.map(
+          (Invocation invocation) => invocation.memberName,
+        ),
+        <Symbol>[#sendPasswordRecoveryEmail, #sendPasswordRecoveryEmail],
       );
       expect(cubit.state.seconds, VerifyOtpStates.resendCooldownSeconds);
       expect(cubit.state.activeContinueButton, isFalse);
+      expect(cubit.state.isResendingCode, isFalse);
+      expect(cubit.state.isVerifyingCode, isFalse);
     },
   );
 

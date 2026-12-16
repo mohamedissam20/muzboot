@@ -41,9 +41,9 @@ class RememberMeScreen extends StatelessWidget {
           listenerContext.go(Routes.registerScreen);
         }
       },
-      child: BlocSelector<RememberMeCubit, RememberMeStates, ({bool startLoading, bool accountActivated, String? failureMessage, SessionEntity? sessionEntity})>(
-        selector: (RememberMeStates state) => (startLoading: state.startLoading, accountActivated: state is NavigateToHomeAfterSavedAccountActivated, failureMessage: state is RememberMeFailureState ? state.failure.message : null, sessionEntity: state.sessionEntity),
-        builder: (BuildContext screenContext, ({bool startLoading, bool accountActivated, String? failureMessage, SessionEntity? sessionEntity}) state) {
+      child: BlocSelector<RememberMeCubit, RememberMeStates, ({bool isLoadingSavedAccount, bool isActivatingSavedAccount, bool isRemovingSavedAccount, bool isAnyActionLoading, bool accountActivated, String? failureMessage, SessionEntity? sessionEntity})>(
+        selector: (RememberMeStates state) => (isLoadingSavedAccount: state.isLoadingSavedAccount, isActivatingSavedAccount: state.isActivatingSavedAccount, isRemovingSavedAccount: state.isRemovingSavedAccount, isAnyActionLoading: state.isAnyActionLoading, accountActivated: state is NavigateToHomeAfterSavedAccountActivated, failureMessage: state is RememberMeFailureState ? state.failure.message : null, sessionEntity: state.sessionEntity),
+        builder: (BuildContext screenContext, ({bool isLoadingSavedAccount, bool isActivatingSavedAccount, bool isRemovingSavedAccount, bool isAnyActionLoading, bool accountActivated, String? failureMessage, SessionEntity? sessionEntity}) state) {
           final RememberMeCubit cubit = screenContext.read<RememberMeCubit>();
           final ColorScheme colors = Theme.of(screenContext).colorScheme;
           final AuthenticationUserEntity? savedUser = state.sessionEntity?.user;
@@ -58,7 +58,7 @@ class RememberMeScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (state.startLoading) ...[ClipRRect(borderRadius: BorderRadius.circular(99.r), child: const LinearProgressIndicator(minHeight: 3)), SizedBox(height: 14.h)],
+                  if (state.isLoadingSavedAccount) ...[ClipRRect(borderRadius: BorderRadius.circular(99.r), child: const LinearProgressIndicator(minHeight: 3)), SizedBox(height: 14.h)],
                   StartSlideFadeAnimationComponent(
                     widgetIndexInAllAnimatedComponents: 2,
                     slideVertically: false,
@@ -87,7 +87,7 @@ class RememberMeScreen extends StatelessWidget {
                   SizedBox(height: 24.h),
                   AuthenticationPanel(
                     padding: EdgeInsets.all(20.r),
-                    child: state.startLoading && savedUser == null
+                    child: state.isLoadingSavedAccount && savedUser == null
                         ? Center(
                             child: Padding(
                               padding: EdgeInsets.symmetric(vertical: 18.h),
@@ -95,11 +95,11 @@ class RememberMeScreen extends StatelessWidget {
                             ),
                           )
                         : savedUser == null
-                        ? SavedAccountUnavailable(message: state.failureMessage ?? 'Unable to load the saved account.', isEnabled: !state.startLoading, onRetry: cubit.loadSavedAccount, onRemove: () => confirmAndRemoveSavedAccount(screenContext, cubit))
+                        ? SavedAccountUnavailable(message: state.failureMessage ?? 'Unable to load the saved account.', isEnabled: !state.isAnyActionLoading, isRemoving: state.isRemovingSavedAccount, onRetry: cubit.loadSavedAccount, onRemove: () => confirmAndRemoveSavedAccount(screenContext, cubit))
                         : Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              SavedAccountCard(accountLabel: accountLabel, isAnonymous: savedUser.isAnonymous, onRemove: state.startLoading ? null : () => confirmAndRemoveSavedAccount(screenContext, cubit)),
+                              SavedAccountCard(accountLabel: accountLabel, isAnonymous: savedUser.isAnonymous, isRemoving: state.isRemovingSavedAccount, onRemove: state.isAnyActionLoading ? null : () => confirmAndRemoveSavedAccount(screenContext, cubit)),
                               SizedBox(height: 20.h),
                               StartSlideFadeAnimationComponent(
                                 widgetIndexInAllAnimatedComponents: 4,
@@ -107,13 +107,13 @@ class RememberMeScreen extends StatelessWidget {
                                 startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically: true,
                                 performTheAnimation: cubit.performAnimation,
                                 isLastComponent: (bool shouldKeepAnimating) => cubit.performAnimation = shouldKeepAnimating,
-                                child: SharedButton(text: state.accountActivated ? 'Account activated' : 'Continue with saved account', icon: state.accountActivated ? Icons.check_circle_outline_rounded : Icons.arrow_forward_rounded, isLoading: state.startLoading, func: state.startLoading || state.accountActivated ? null : cubit.activateSavedAccount),
+                                child: SharedButton(text: state.accountActivated ? 'Account activated' : 'Continue with saved account', icon: state.accountActivated ? Icons.check_circle_outline_rounded : Icons.arrow_forward_rounded, isLoading: state.isActivatingSavedAccount, func: state.isAnyActionLoading || state.accountActivated ? null : cubit.activateSavedAccount),
                               ),
                             ],
                           ),
                   ),
                   SizedBox(height: 16.h),
-                  OutlinedButton.icon(onPressed: state.startLoading ? null : () => navigationContext.go(Routes.registerScreen), icon: const Icon(Icons.switch_account_outlined), label: Text(savedUser == null ? 'Go to sign in' : 'Use another account')),
+                  OutlinedButton.icon(onPressed: state.isAnyActionLoading ? null : () => navigationContext.go(Routes.registerScreen), icon: const Icon(Icons.switch_account_outlined), label: Text(savedUser == null ? 'Go to sign in' : 'Use another account')),
                 ],
               ),
             ),
@@ -154,9 +154,10 @@ class RememberMeScreen extends StatelessWidget {
 class SavedAccountCard extends StatelessWidget {
   final String accountLabel;
   final bool isAnonymous;
+  final bool isRemoving;
   final VoidCallback? onRemove;
 
-  const SavedAccountCard({super.key, required this.accountLabel, required this.isAnonymous, required this.onRemove});
+  const SavedAccountCard({super.key, required this.accountLabel, required this.isAnonymous, required this.isRemoving, required this.onRemove});
 
   @override
   Widget build(BuildContext context) {
@@ -205,11 +206,13 @@ class SavedAccountCard extends StatelessWidget {
               ],
             ),
           ),
-          IconButton(
-            tooltip: 'Remove saved account',
-            onPressed: onRemove,
-            icon: Icon(Icons.more_vert_rounded, color: colors.onSurfaceVariant),
-          ),
+          isRemoving
+              ? SizedBox(width: 48.r, height: 48.r, child: Padding(padding: EdgeInsets.all(15.r), child: CircularProgressIndicator(strokeWidth: 2.r, color: colors.primary, semanticsLabel: 'Removing saved account')))
+              : IconButton(
+                  tooltip: 'Remove saved account',
+                  onPressed: onRemove,
+                  icon: Icon(Icons.more_vert_rounded, color: colors.onSurfaceVariant),
+                ),
         ],
       ),
     );
@@ -219,10 +222,11 @@ class SavedAccountCard extends StatelessWidget {
 class SavedAccountUnavailable extends StatelessWidget {
   final String message;
   final bool isEnabled;
+  final bool isRemoving;
   final VoidCallback onRetry;
   final VoidCallback onRemove;
 
-  const SavedAccountUnavailable({super.key, required this.message, required this.isEnabled, required this.onRetry, required this.onRemove});
+  const SavedAccountUnavailable({super.key, required this.message, required this.isEnabled, required this.isRemoving, required this.onRetry, required this.onRemove});
 
   @override
   Widget build(BuildContext context) {
@@ -244,7 +248,7 @@ class SavedAccountUnavailable extends StatelessWidget {
         SizedBox(height: 16.h),
         FilledButton.tonalIcon(onPressed: isEnabled ? onRetry : null, icon: const Icon(Icons.refresh_rounded), label: const Text('Try again')),
         SizedBox(height: 8.h),
-        TextButton.icon(onPressed: isEnabled ? onRemove : null, icon: const Icon(Icons.person_remove_outlined), label: const Text('Remove saved account')),
+        TextButton.icon(onPressed: isEnabled ? onRemove : null, icon: isRemoving ? SizedBox(width: 16.r, height: 16.r, child: CircularProgressIndicator(strokeWidth: 2.r, color: colors.primary, semanticsLabel: 'Removing saved account')) : const Icon(Icons.person_remove_outlined), label: Text(isRemoving ? 'Removing saved account' : 'Remove saved account')),
       ],
     );
   }

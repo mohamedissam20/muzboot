@@ -37,11 +37,11 @@ class RememberMeCubit extends Cubit<RememberMeStates> {
   }
 
   Future<void> loadSavedAccount() async {
-    if (isClosed || state.startLoading || state is NavigateToHomeAfterSavedAccountActivated || state is NavigateToSignInAfterSavedAccountRemoved) {
+    if (isClosed || state.isAnyActionLoading || state is NavigateToHomeAfterSavedAccountActivated || state is NavigateToSignInAfterSavedAccountRemoved) {
       return;
     }
 
-    emit(RememberMeStates.initial().copyWith(startLoading: true));
+    emit(RememberMeStates.initial().copyWith(isLoadingSavedAccount: true));
     refreshRememberedSessionCancelToken?.cancel();
     refreshRememberedSessionCancelToken = CancelToken();
 
@@ -66,23 +66,23 @@ class RememberMeCubit extends Cubit<RememberMeStates> {
     }
 
     final SessionEntity sessionEntity = result.getOrElse(() => throw StateError('Expected a refreshed remembered session'));
-    emit(RememberMeStates(startLoading: false, sessionEntity: sessionEntity));
+    emit(RememberMeStates(sessionEntity: sessionEntity));
   }
 
   Future<void> activateSavedAccount() async {
     final SessionEntity? sessionEntity = state.sessionEntity;
-    if (isClosed || state.startLoading || sessionEntity == null || state is NavigateToHomeAfterSavedAccountActivated || state is NavigateToSignInAfterSavedAccountRemoved) {
+    if (isClosed || state.isAnyActionLoading || sessionEntity == null || state is NavigateToHomeAfterSavedAccountActivated || state is NavigateToSignInAfterSavedAccountRemoved) {
       return;
     }
 
-    emit(state.copyWith(startLoading: true));
+    emit(state.copyWith(isActivatingSavedAccount: true));
     final Either<Failure, AuthenticationUserEntity> result = await activateSavedAccountUseCase.call(session: sessionEntity);
 
     if (isClosed) return;
 
     if (result.isLeft()) {
       final Failure failure = result.swap().getOrElse(() => throw StateError('Expected a saved-account activation failure'));
-      emit(state.copyWith(startLoading: false));
+      emit(state.copyWith(isActivatingSavedAccount: false));
       showToast(text: 'This saved account could not be opened: ${failure.message}', state: ToastStates.error);
       return;
     }
@@ -92,18 +92,18 @@ class RememberMeCubit extends Cubit<RememberMeStates> {
   }
 
   Future<void> removeSavedAccount() async {
-    if (isClosed || state.startLoading || state is NavigateToHomeAfterSavedAccountActivated || state is NavigateToSignInAfterSavedAccountRemoved) {
+    if (isClosed || state.isAnyActionLoading || state is NavigateToHomeAfterSavedAccountActivated || state is NavigateToSignInAfterSavedAccountRemoved) {
       return;
     }
 
-    emit(state.copyWith(startLoading: true));
+    emit(state.copyWith(isRemovingSavedAccount: true));
     final Either<Failure, RemoveSavedAccountResultEntity> result = await removeSavedAccountUseCase.call();
 
     if (isClosed) return;
 
     if (result.isLeft()) {
       final Failure failure = result.swap().getOrElse(() => throw StateError('Expected a saved-account removal failure'));
-      emit(state.copyWith(startLoading: false));
+      emit(state.copyWith(isRemovingSavedAccount: false));
       showToast(text: failure.message, state: ToastStates.error);
       return;
     }
@@ -111,7 +111,7 @@ class RememberMeCubit extends Cubit<RememberMeStates> {
     final RemoveSavedAccountResultEntity removalResult = result.getOrElse(() => throw StateError('Expected a saved-account removal result'));
     if (!removalResult.savedAccountRemoved) {
       final Failure failure = removalResult.savedAccountRemovalFailure ?? removalResult.sessionCleanupFailure ?? const UnknownFailure(message: 'Could not remove the saved account.');
-      emit(state.copyWith(startLoading: false));
+      emit(state.copyWith(isRemovingSavedAccount: false));
       showToast(text: failure.message, state: ToastStates.error);
       return;
     }

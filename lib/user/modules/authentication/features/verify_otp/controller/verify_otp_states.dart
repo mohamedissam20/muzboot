@@ -6,23 +6,28 @@ enum VerifyOtpFlow { signUp, passwordRecovery }
 class VerifyOtpStates extends Equatable {
   static const int resendCooldownSeconds = 60;
 
-  final bool startLoading;
+  final bool isVerifyingCode;
+  final bool isResendingCode;
   final int seconds;
   final bool activeContinueButton;
   final bool clearText;
   final String? errorMessage;
 
   const VerifyOtpStates({
-    required this.startLoading,
+    required this.isVerifyingCode,
+    required this.isResendingCode,
     required this.seconds,
     required this.activeContinueButton,
     required this.clearText,
     this.errorMessage,
   });
 
+  bool get isAnyActionLoading => isVerifyingCode || isResendingCode;
+
   factory VerifyOtpStates.initial() {
     return const VerifyOtpStates(
-      startLoading: false,
+      isVerifyingCode: false,
+      isResendingCode: false,
       seconds: resendCooldownSeconds,
       activeContinueButton: false,
       clearText: false,
@@ -30,7 +35,8 @@ class VerifyOtpStates extends Equatable {
   }
 
   VerifyOtpStates copyWith({
-    bool? startLoading,
+    bool? isVerifyingCode,
+    bool? isResendingCode,
     int? seconds,
     bool? activeContinueButton,
     bool? clearText,
@@ -38,7 +44,8 @@ class VerifyOtpStates extends Equatable {
     bool clearError = false,
   }) {
     return VerifyOtpStates(
-      startLoading: startLoading ?? this.startLoading,
+      isVerifyingCode: isVerifyingCode ?? this.isVerifyingCode,
+      isResendingCode: isResendingCode ?? this.isResendingCode,
       seconds: seconds ?? this.seconds,
       activeContinueButton: activeContinueButton ?? this.activeContinueButton,
       clearText: clearText ?? this.clearText,
@@ -48,7 +55,8 @@ class VerifyOtpStates extends Equatable {
 
   @override
   List<Object?> get props => [
-    startLoading,
+    isVerifyingCode,
+    isResendingCode,
     seconds,
     activeContinueButton,
     clearText,
@@ -63,7 +71,8 @@ class NavigateToHomeAfterEmailVerification extends VerifyOtpStates {
     required VerifyOtpStates previousState,
     required this.authenticationUserEntity,
   }) : super(
-         startLoading: false,
+         isVerifyingCode: false,
+         isResendingCode: false,
          seconds: previousState.seconds,
          activeContinueButton: previousState.activeContinueButton,
          clearText: previousState.clearText,
@@ -82,7 +91,8 @@ class NavigateToResetPasswordAfterRecovery extends VerifyOtpStates {
     required this.email,
     required this.accessToken,
   }) : super(
-         startLoading: false,
+         isVerifyingCode: false,
+         isResendingCode: false,
          seconds: previousState.seconds,
          activeContinueButton: previousState.activeContinueButton,
          clearText: previousState.clearText,

@@ -5,11 +5,15 @@ Authentication feature's `RefreshRememberedSessionUseCase`,
 `ActivateSavedAccountUseCase`, and `RemoveSavedAccountUseCase`.
 
 Opening the screen refreshes the saved session and shows the Authentication
-identity's email or phone. It does not load a Firebase or Firestore profile and
-does not activate the account until Continue is selected. Switching to another
-account leaves the remembered refresh token in place; removing the saved
-account explicitly deletes it.
+identity's email or phone. It does not activate the account until Continue is
+selected. Switching to another account preserves the saved refresh token;
+removing the saved account deletes it and then attempts active-session cleanup.
+If that cleanup fails, the screen reports the warning after the account removal
+has succeeded.
 
-Home still accepts the older `UserDataEntity` entry contract. Its integration
-with `AuthenticationUserEntity` is marked as a TODO in the screen listener so a
-Supabase session is not sent into the older Firebase-backed profile flow.
+After activation, the screen checks the returned remote-preference flags and
+resets to the app-owned Basic Info screen, the app-owned location screen, or the
+temporary Authentication test-result screen. It passes the returned
+`AuthenticationUserEntity` as the route extra. Replace the temporary result
+destination when the application destination is integrated; the onboarding
+screens remain outside this module.

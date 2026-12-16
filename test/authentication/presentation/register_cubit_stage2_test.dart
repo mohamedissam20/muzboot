@@ -41,7 +41,7 @@ void main() {
     await cubit.signIn();
 
     expect(repository.invocations, isEmpty);
-    expect(cubit.state.startLoading, isFalse);
+    expect(cubit.state.isAnyActionLoading, isFalse);
     expect(cubit.emailCubit.state.isValidField, isFalse);
     expect(cubit.passwordCubit.state.isValidField, isFalse);
   });
@@ -66,7 +66,10 @@ void main() {
       cubit.setRememberMe(true);
 
       final Future<void> firstRequest = cubit.signIn();
-      expect(cubit.state.startLoading, isTrue);
+      expect(cubit.state.isAnyActionLoading, isTrue);
+      expect(cubit.state.isSigningIn, isTrue);
+      expect(cubit.state.isCreatingAccount, isFalse);
+      expect(cubit.state.isContinuingAsGuest, isFalse);
       await cubit.signIn();
 
       expect(repository.invocations, hasLength(1));
@@ -95,9 +98,9 @@ void main() {
     (WidgetTester tester) async {
       final AuthenticationPresentationRepositoryFake repository =
           AuthenticationPresentationRepositoryFake();
-      repository.result = Future<Either<Failure, Unit>>.value(
-        const Right(unit),
-      );
+      final Completer<Either<Failure, Unit>> resultCompleter =
+          Completer<Either<Failure, Unit>>();
+      repository.result = resultCompleter.future;
       final RegisterCubit cubit = createRegisterCubit(repository);
       addTearDown(() async {
         if (!cubit.isClosed) await cubit.close();
@@ -117,9 +120,20 @@ void main() {
       expect(repository.invocations, isEmpty);
 
       cubit.confirmPasswordCubit.controller.text = 'correct-password';
-      await cubit.signUp();
+      final Future<void> accountCreation = cubit.signUp();
+
+      expect(cubit.state.isCreatingAccount, isTrue);
+      expect(cubit.state.isSigningIn, isFalse);
+      expect(cubit.state.isContinuingAsGuest, isFalse);
+      expect(cubit.state.isAnyActionLoading, isTrue);
+
+      resultCompleter.complete(const Right(unit));
+      await accountCreation;
 
       expect(cubit.state, isA<NavigateToEmailVerificationScreen>());
+      expect(cubit.state.isCreatingAccount, isTrue);
+      expect(cubit.state.isSigningIn, isFalse);
+      expect(cubit.state.isContinuingAsGuest, isFalse);
       expect(
         (cubit.state as NavigateToEmailVerificationScreen).email,
         'new@example.test',
@@ -166,7 +180,7 @@ void main() {
       await tester.pump(const Duration(seconds: 5));
 
       expect(cubit.state, isNot(isA<NavigateToEmailVerificationScreen>()));
-      expect(cubit.state.startLoading, isFalse);
+      expect(cubit.state.isAnyActionLoading, isFalse);
       expect(repository.invocations, hasLength(1));
       expect(
         repository.invocations.single.memberName,
@@ -204,6 +218,31 @@ void main() {
     },
   );
 
+  test('tracks guest continuation separately while it is pending', () async {
+    final AuthenticationPresentationRepositoryFake repository =
+        AuthenticationPresentationRepositoryFake();
+    final Completer<Either<Failure, Unit>> resultCompleter =
+        Completer<Either<Failure, Unit>>();
+    repository.methodResults[#signInAnonymously] = resultCompleter.future;
+    final RegisterCubit cubit = createRegisterCubit(repository);
+    addTearDown(() async {
+      if (!cubit.isClosed) await cubit.close();
+    });
+
+    final Future<void> guestContinuation = cubit.continueAsGuest();
+
+    expect(cubit.state.isContinuingAsGuest, isTrue);
+    expect(cubit.state.isSigningIn, isFalse);
+    expect(cubit.state.isCreatingAccount, isFalse);
+    expect(cubit.state.isAnyActionLoading, isTrue);
+
+    resultCompleter.complete(const Right(unit));
+    await guestContinuation;
+
+    expect(cubit.state, isA<NavigateGuestToHomeScreen>());
+    expect(cubit.state.isContinuingAsGuest, isTrue);
+  });
+
   testWidgets('recovers to an idle state after a sign-in failure', (
     WidgetTester tester,
   ) async {
@@ -224,7 +263,7 @@ void main() {
     await cubit.signIn();
 
     expect(cubit.state, isA<RegisterStates>());
-    expect(cubit.state.startLoading, isFalse);
+    expect(cubit.state.isAnyActionLoading, isFalse);
     expect(repository.invocations, hasLength(1));
     await tester.pump(const Duration(seconds: 5));
   });

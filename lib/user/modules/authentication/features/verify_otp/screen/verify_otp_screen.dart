@@ -49,13 +49,15 @@ class VerifyOtpScreen extends StatelessWidget {
           );
         }
       },
-      child: BlocSelector<VerifyOtpCubit, VerifyOtpStates, ({bool startLoading, int seconds, bool activeContinueButton, bool clearText, String? errorMessage})>(
-        selector: (VerifyOtpStates state) => (startLoading: state.startLoading, seconds: state.seconds, activeContinueButton: state.activeContinueButton, clearText: state.clearText, errorMessage: state.errorMessage),
-        builder: (BuildContext screenContext, ({bool startLoading, int seconds, bool activeContinueButton, bool clearText, String? errorMessage}) state) {
+      child: BlocSelector<VerifyOtpCubit, VerifyOtpStates, ({bool isVerifyingCode, bool isResendingCode, bool isAnyActionLoading, int seconds, bool activeContinueButton, bool clearText, String? errorMessage})>(
+        selector: (VerifyOtpStates state) => (isVerifyingCode: state.isVerifyingCode, isResendingCode: state.isResendingCode, isAnyActionLoading: state.isAnyActionLoading, seconds: state.seconds, activeContinueButton: state.activeContinueButton, clearText: state.clearText, errorMessage: state.errorMessage),
+        builder: (BuildContext screenContext, ({bool isVerifyingCode, bool isResendingCode, bool isAnyActionLoading, int seconds, bool activeContinueButton, bool clearText, String? errorMessage}) state) {
           final VerifyOtpCubit cubit = screenContext.read<VerifyOtpCubit>();
 
           return VerificationScreenBody(
-            startLoading: state.startLoading,
+            startLoading: state.isAnyActionLoading,
+            continueIsLoading: state.isVerifyingCode,
+            resendIsLoading: state.isResendingCode,
             seconds: state.seconds,
             activeContinueButton: state.activeContinueButton,
             clearText: state.clearText,
@@ -85,7 +87,7 @@ class VerifyOtpScreen extends StatelessWidget {
                       ),
                       SizedBox(height: 2.h),
                       TextButton.icon(
-                        onPressed: state.startLoading ? null : () => screenContext.pushReplacement(RoutePaths.forgetPasswordScreen, extra: email),
+                        onPressed: state.isAnyActionLoading ? null : () => screenContext.pushReplacement(RoutePaths.forgetPasswordScreen, extra: email),
                         icon: const Icon(Icons.lock_reset_rounded),
                         label: const Text('Forgot password?'),
                       ),

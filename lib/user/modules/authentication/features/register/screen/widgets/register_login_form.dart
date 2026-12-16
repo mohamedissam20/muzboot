@@ -45,7 +45,7 @@ class RegisterLoginForm extends StatelessWidget {
               performTheAnimation: registerCubit.shouldAnimateSignIn,
               child: EmailFormField(
                 cubit: registerCubit.emailCubit,
-                isEnabled: !formState.isSigningIn,
+                isEnabled: !formState.isAnyActionLoading,
                 labelText: 'Email',
                 hintText: 'Enter your email address',
               ),
@@ -62,7 +62,7 @@ class RegisterLoginForm extends StatelessWidget {
               performTheAnimation: registerCubit.shouldAnimateSignIn,
               child: PasswordFormField(
                 cubit: registerCubit.passwordCubit,
-                isEnabled: !formState.isSigningIn,
+                isEnabled: !formState.isAnyActionLoading,
                 isConfirmPassword: false,
                 hasLabel: true,
               ),
