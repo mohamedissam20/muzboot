@@ -173,6 +173,8 @@ class AtLeastOneLocationCubit extends Cubit<AtLeastOneLocationStates> {
           remotePreferences: authenticationUserEntity.remotePreferences
               .copyWith(atLeastOneLocationSkipped: true),
         ),
+        selectedLocation: state.selectedLocation,
+        isLocationNameValid: state.isLocationNameValid,
       ),
     );
   }

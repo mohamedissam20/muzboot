@@ -49,8 +49,11 @@ class AtLeastOneLocationStates extends Equatable {
 class AtLeastOneLocationCompleted extends AtLeastOneLocationStates {
   final AuthenticationUserEntity authenticationUserEntity;
 
-  const AtLeastOneLocationCompleted({required this.authenticationUserEntity})
-    : super(isLoading: false);
+  const AtLeastOneLocationCompleted({
+    required this.authenticationUserEntity,
+    required super.selectedLocation,
+    required super.isLocationNameValid,
+  }) : super(isLoading: false);
 
   @override
   List<Object?> get props => [...super.props, authenticationUserEntity];
