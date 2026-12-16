@@ -11,7 +11,7 @@ class StartSlideFadeAnimationComponent extends StatelessWidget {
   final bool
   startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically;
   final bool performTheAnimation;
-  final void Function(bool)? isLastComponent;
+  final VoidCallback? onAnimationCompleted;
   final Widget child;
   const StartSlideFadeAnimationComponent({
     super.key,
@@ -19,7 +19,7 @@ class StartSlideFadeAnimationComponent extends StatelessWidget {
     required this.slideVertically,
     required this.startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically,
     required this.performTheAnimation,
-    this.isLastComponent,
+    this.onAnimationCompleted,
     required this.child,
   });
 
@@ -41,9 +41,10 @@ class StartSlideFadeAnimationComponent extends StatelessWidget {
       slideAxis: slideVertically ? SlideAxis.y : SlideAxis.x,
       slideFromOffset: slideFromOffset,
       animate: performTheAnimation,
-      onComplete: isLastComponent == null
+      onComplete: onAnimationCompleted == null
           ? null
-          : (AnimationController controller) => isLastComponent?.call(false),
+          : (AnimationController animationController) =>
+                onAnimationCompleted?.call(),
       child: child,
     );
   }

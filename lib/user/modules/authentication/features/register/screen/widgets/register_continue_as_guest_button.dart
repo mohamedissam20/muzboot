@@ -16,15 +16,16 @@ class RegisterContinueAsGuestButton extends StatelessWidget {
     return BlocSelector<
       RegisterCubit,
       RegisterStates,
-      ({bool isContinuingAsGuest, bool isAnyActionLoading})
+      ({bool isContinuingAsGuest, bool isAnyActionLoading, int selectedIndex})
     >(
       selector: (RegisterStates state) => (
         isContinuingAsGuest: state.isContinuingAsGuest,
         isAnyActionLoading: state.isAnyActionLoading,
+        selectedIndex: state.selectedIndex,
       ),
       builder: (
         BuildContext buttonContext,
-        ({bool isContinuingAsGuest, bool isAnyActionLoading}) state,
+        ({bool isContinuingAsGuest, bool isAnyActionLoading, int selectedIndex}) state,
       ) => Column(
         children: [
           SizedBox(height: 16.h),
@@ -48,15 +49,15 @@ class RegisterContinueAsGuestButton extends StatelessWidget {
           SizedBox(height: 12.h),
           StartSlideFadeAnimationComponent(
             key: ValueKey(
-              'register-continue-as-guest-${registerCubit.state.selectedIndex}',
+              'register-continue-as-guest-${state.selectedIndex}',
             ),
             widgetIndexInAllAnimatedComponents: 9,
             slideVertically: true,
             startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
                 true,
-            performTheAnimation: registerCubit.shouldAnimateSignUp,
-            isLastComponent: (bool shouldKeepAnimating) =>
-                registerCubit.shouldAnimateSignUp = shouldKeepAnimating,
+            performTheAnimation: registerCubit.shouldAnimateRegister,
+            onAnimationCompleted: () =>
+                registerCubit.shouldAnimateRegister = false,
             child: SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(

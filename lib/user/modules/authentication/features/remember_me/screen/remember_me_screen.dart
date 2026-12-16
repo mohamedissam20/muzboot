@@ -106,7 +106,7 @@ class RememberMeScreen extends StatelessWidget {
                                 slideVertically: true,
                                 startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically: true,
                                 performTheAnimation: cubit.performAnimation,
-                                isLastComponent: (bool shouldKeepAnimating) => cubit.performAnimation = shouldKeepAnimating,
+                                onAnimationCompleted: () => cubit.performAnimation = false,
                                 child: SharedButton(text: state.accountActivated ? 'Account activated' : 'Continue with saved account', icon: state.accountActivated ? Icons.check_circle_outline_rounded : Icons.arrow_forward_rounded, isLoading: state.isActivatingSavedAccount, func: state.isAnyActionLoading || state.accountActivated ? null : cubit.activateSavedAccount),
                               ),
                             ],

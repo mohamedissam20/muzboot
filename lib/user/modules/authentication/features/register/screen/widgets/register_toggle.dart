@@ -21,11 +21,12 @@ class RegisterToggle extends StatelessWidget {
         final bool isAnyActionLoading = toggleState.$2;
 
         return StartSlideFadeAnimationComponent(
+          key: ValueKey('register-toggle-$selectedIndex'),
           widgetIndexInAllAnimatedComponents: 3,
           slideVertically: true,
           startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
               true,
-          performTheAnimation: registerCubit.performTheAnimation,
+          performTheAnimation: registerCubit.shouldAnimateSelectedFlow,
           child: Semantics(
             label: 'Authentication method',
             child: Container(

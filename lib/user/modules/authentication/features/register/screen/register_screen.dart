@@ -67,24 +67,28 @@ class RegisterScreen extends StatelessWidget {
                 appBar: AppBar(
                   automaticallyImplyLeading: false,
                   titleSpacing: 20.w,
-                  title: StartSlideFadeAnimationComponent(
-                    key: ValueKey('register-brand-${registerCubit.state.selectedIndex}'),
-                    widgetIndexInAllAnimatedComponents: 1,
-                    slideVertically: false,
-                    startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically: true,
-                    performTheAnimation: registerCubit.performTheAnimation,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 36.r,
-                          height: 36.r,
-                          decoration: BoxDecoration(color: colors.primaryContainer, borderRadius: BorderRadius.circular(12.r)),
-                          child: Icon(Icons.shopping_bag_rounded, size: 20.r, color: colors.primary),
-                        ),
-                        SizedBox(width: 10.w),
-                        Text('Muzboot', style: Theme.of(screenContext).textTheme.titleLarge),
-                      ],
+                  title: BlocSelector<RegisterCubit, RegisterStates, int>(
+                    selector: (RegisterStates state) => state.selectedIndex,
+                    builder: (BuildContext titleContext, int selectedIndex) =>
+                        StartSlideFadeAnimationComponent(
+                      key: ValueKey('register-brand-$selectedIndex'),
+                      widgetIndexInAllAnimatedComponents: 1,
+                      slideVertically: false,
+                      startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically: true,
+                      performTheAnimation: registerCubit.shouldAnimateSelectedFlow,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 36.r,
+                            height: 36.r,
+                            decoration: BoxDecoration(color: colors.primaryContainer, borderRadius: BorderRadius.circular(12.r)),
+                            child: Icon(Icons.shopping_bag_rounded, size: 20.r, color: colors.primary),
+                          ),
+                          SizedBox(width: 10.w),
+                          Text('Muzboot', style: Theme.of(titleContext).textTheme.titleLarge),
+                        ],
+                      ),
                     ),
                   ),
                   actions: isGuestMode

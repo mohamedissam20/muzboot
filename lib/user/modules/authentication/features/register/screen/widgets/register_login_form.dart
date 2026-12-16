@@ -20,29 +20,30 @@ class RegisterLoginForm extends StatelessWidget {
     return BlocSelector<
       RegisterCubit,
       RegisterStates,
-      ({bool isSigningIn, bool isAnyActionLoading, bool rememberMe})
+      ({bool isSigningIn, bool isAnyActionLoading, bool rememberMe, int selectedIndex})
     >(
       selector: (RegisterStates state) => (
         isSigningIn: state.isSigningIn,
         isAnyActionLoading: state.isAnyActionLoading,
         rememberMe: state.rememberMe,
+        selectedIndex: state.selectedIndex,
       ),
       builder: (
         BuildContext formContext,
-        ({bool isSigningIn, bool isAnyActionLoading, bool rememberMe}) formState,
+        ({bool isSigningIn, bool isAnyActionLoading, bool rememberMe, int selectedIndex}) formState,
       ) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             StartSlideFadeAnimationComponent(
               key: ValueKey(
-                'register-sign-in-email-${registerCubit.state.selectedIndex}',
+                'register-login-email-${formState.selectedIndex}',
               ),
               widgetIndexInAllAnimatedComponents: 4,
               slideVertically: false,
               startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
                   true,
-              performTheAnimation: registerCubit.shouldAnimateSignIn,
+              performTheAnimation: registerCubit.shouldAnimateLogin,
               child: EmailFormField(
                 cubit: registerCubit.emailCubit,
                 isEnabled: !formState.isAnyActionLoading,
@@ -53,13 +54,13 @@ class RegisterLoginForm extends StatelessWidget {
             SizedBox(height: 10.h),
             StartSlideFadeAnimationComponent(
               key: ValueKey(
-                'register-sign-in-password-${registerCubit.state.selectedIndex}',
+                'register-login-password-${formState.selectedIndex}',
               ),
               widgetIndexInAllAnimatedComponents: 5,
               slideVertically: false,
               startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
                   false,
-              performTheAnimation: registerCubit.shouldAnimateSignIn,
+              performTheAnimation: registerCubit.shouldAnimateLogin,
               child: PasswordFormField(
                 cubit: registerCubit.passwordCubit,
                 isEnabled: !formState.isAnyActionLoading,
@@ -70,13 +71,13 @@ class RegisterLoginForm extends StatelessWidget {
             SizedBox(height: 8.h),
             StartSlideFadeAnimationComponent(
               key: ValueKey(
-                'register-sign-in-options-${registerCubit.state.selectedIndex}',
+                'register-login-options-${formState.selectedIndex}',
               ),
               widgetIndexInAllAnimatedComponents: 6,
               slideVertically: false,
               startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
                   true,
-              performTheAnimation: registerCubit.shouldAnimateSignIn,
+              performTheAnimation: registerCubit.shouldAnimateLogin,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -128,15 +129,15 @@ class RegisterLoginForm extends StatelessWidget {
             SizedBox(height: 16.h),
             StartSlideFadeAnimationComponent(
               key: ValueKey(
-                'register-sign-in-button-${registerCubit.state.selectedIndex}',
+                'register-login-button-${formState.selectedIndex}',
               ),
               widgetIndexInAllAnimatedComponents: 7,
               slideVertically: true,
               startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
                   true,
-              performTheAnimation: registerCubit.shouldAnimateSignIn,
-              isLastComponent: (bool shouldKeepAnimating) =>
-                  registerCubit.shouldAnimateSignIn = shouldKeepAnimating,
+              performTheAnimation: registerCubit.shouldAnimateLogin,
+              onAnimationCompleted: () =>
+                  registerCubit.shouldAnimateLogin = false,
               child: SharedButton(
                 text: 'Log in',
                 icon: Icons.login_rounded,

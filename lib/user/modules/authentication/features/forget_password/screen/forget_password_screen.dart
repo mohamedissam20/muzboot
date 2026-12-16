@@ -104,7 +104,7 @@ class ForgetPasswordScreen extends StatelessWidget {
                       slideVertically: true,
                       startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically: true,
                       performTheAnimation: cubit.performAnimation,
-                      isLastComponent: (bool shouldKeepAnimating) => cubit.performAnimation = shouldKeepAnimating,
+                      onAnimationCompleted: () => cubit.performAnimation = false,
                       child: TextButton.icon(
                         onPressed: startLoading ? null : () => handleBack(showBackDialog: cubit.emailCubit.controller.text.trim().isNotEmpty, navigationContext: screenContext),
                         icon: Icon(Icons.arrow_back_rounded, size: 18.r),

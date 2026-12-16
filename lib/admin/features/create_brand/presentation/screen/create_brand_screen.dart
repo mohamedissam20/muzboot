@@ -928,29 +928,29 @@ class CreateBrandScreen extends StatelessWidget {
                                                         null
                                                     ? null
                                                     : () async {
-                                                        final result = await navigateContext.push(
-                                                          Routes
-                                                              .splashScreen,
-                                                          extra: {
-                                                            'initialLocation':
-                                                                cubit
-                                                                    .brandLocation,
-                                                            'deliveryZones': cubit
-                                                                .state
-                                                                .deliveryZones,
-                                                          },
-                                                        );
-
-                                                        if (result != null &&
-                                                            result
-                                                                is List<
-                                                                  DeliveryZone
-                                                                >) {
-                                                          cubit
-                                                              .setDeliveryZones(
-                                                                zones: result,
-                                                              );
-                                                        }
+                                                        // final result = await navigateContext.push(
+                                                        //   Routes
+                                                        //       .splashScreen,
+                                                        //   extra: {
+                                                        //     'initialLocation':
+                                                        //         cubit
+                                                        //             .brandLocation,
+                                                        //     'deliveryZones': cubit
+                                                        //         .state
+                                                        //         .deliveryZones,
+                                                        //   },
+                                                        // );
+                                                        //
+                                                        // if (result != null &&
+                                                        //     result
+                                                        //         is List<
+                                                        //           DeliveryZone
+                                                        //         >) {
+                                                        //   cubit
+                                                        //       .setDeliveryZones(
+                                                        //         zones: result,
+                                                        //       );
+                                                        // }
                                                       },
                                                 child:
                                                     BlocSelector<

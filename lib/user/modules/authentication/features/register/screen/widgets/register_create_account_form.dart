@@ -23,27 +23,28 @@ class RegisterCreateAccountForm extends StatelessWidget {
     return BlocSelector<
       RegisterCubit,
       RegisterStates,
-      ({bool isCreatingAccount, bool isAnyActionLoading})
+      ({bool isCreatingAccount, bool isAnyActionLoading, int selectedIndex})
     >(
       selector: (RegisterStates state) => (
         isCreatingAccount: state.isCreatingAccount,
         isAnyActionLoading: state.isAnyActionLoading,
+        selectedIndex: state.selectedIndex,
       ),
       builder: (
         BuildContext formContext,
-        ({bool isCreatingAccount, bool isAnyActionLoading}) state,
+        ({bool isCreatingAccount, bool isAnyActionLoading, int selectedIndex}) state,
       ) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           StartSlideFadeAnimationComponent(
             key: ValueKey(
-              'register-sign-up-email-${registerCubit.state.selectedIndex}',
+              'register-create-account-email-${state.selectedIndex}',
             ),
             widgetIndexInAllAnimatedComponents: 4,
             slideVertically: false,
             startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
                 true,
-            performTheAnimation: registerCubit.shouldAnimateSignUp,
+            performTheAnimation: registerCubit.shouldAnimateRegister,
             child: EmailFormField(
               cubit: registerCubit.signUpEmailCubit,
               isEnabled: !state.isAnyActionLoading,
@@ -54,13 +55,13 @@ class RegisterCreateAccountForm extends StatelessWidget {
           SizedBox(height: 10.h),
           StartSlideFadeAnimationComponent(
             key: ValueKey(
-              'register-sign-up-password-${registerCubit.state.selectedIndex}',
+              'register-create-account-password-${state.selectedIndex}',
             ),
             widgetIndexInAllAnimatedComponents: 5,
             slideVertically: false,
             startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
                 false,
-            performTheAnimation: registerCubit.shouldAnimateSignUp,
+            performTheAnimation: registerCubit.shouldAnimateRegister,
             child: PasswordFormField(
               cubit: registerCubit.signUpPasswordCubit,
               isEnabled: !state.isAnyActionLoading,
@@ -71,13 +72,13 @@ class RegisterCreateAccountForm extends StatelessWidget {
           SizedBox(height: 10.h),
           StartSlideFadeAnimationComponent(
             key: ValueKey(
-              'register-sign-up-confirm-password-${registerCubit.state.selectedIndex}',
+              'register-create-account-confirm-password-${state.selectedIndex}',
             ),
             widgetIndexInAllAnimatedComponents: 6,
             slideVertically: false,
             startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
                 true,
-            performTheAnimation: registerCubit.shouldAnimateSignUp,
+            performTheAnimation: registerCubit.shouldAnimateRegister,
             child: PasswordFormField(
               cubit: registerCubit.confirmPasswordCubit,
               isEnabled: !state.isAnyActionLoading,
@@ -90,13 +91,13 @@ class RegisterCreateAccountForm extends StatelessWidget {
           SizedBox(height: 12.h),
           StartSlideFadeAnimationComponent(
             key: ValueKey(
-              'register-verification-note-${registerCubit.state.selectedIndex}',
+              'register-verification-note-${state.selectedIndex}',
             ),
             widgetIndexInAllAnimatedComponents: 7,
             slideVertically: true,
             startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
                 true,
-            performTheAnimation: registerCubit.shouldAnimateSignUp,
+            performTheAnimation: registerCubit.shouldAnimateRegister,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -121,17 +122,16 @@ class RegisterCreateAccountForm extends StatelessWidget {
           SizedBox(height: 16.h),
           StartSlideFadeAnimationComponent(
             key: ValueKey(
-              'register-create-account-button-${registerCubit.state.selectedIndex}',
+              'register-create-account-button-${state.selectedIndex}',
             ),
             widgetIndexInAllAnimatedComponents: 8,
             slideVertically: true,
             startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
                 true,
-            performTheAnimation: registerCubit.shouldAnimateSignUp,
-            isLastComponent: hasContinueAsGuestButton
+            performTheAnimation: registerCubit.shouldAnimateRegister,
+            onAnimationCompleted: hasContinueAsGuestButton
                 ? null
-                : (bool shouldKeepAnimating) =>
-                      registerCubit.shouldAnimateSignUp = shouldKeepAnimating,
+                : () => registerCubit.shouldAnimateRegister = false,
             child: SharedButton(
               text: 'Create account',
               icon: Icons.person_add_alt_1_rounded,

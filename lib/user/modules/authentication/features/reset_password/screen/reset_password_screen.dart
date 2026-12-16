@@ -178,8 +178,8 @@ class ResetPasswordScreen extends StatelessWidget {
                             startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
                                 true,
                             performTheAnimation: cubit.performAnimation,
-                            isLastComponent: (bool shouldKeepAnimating) =>
-                                cubit.performAnimation = shouldKeepAnimating,
+                            onAnimationCompleted: () =>
+                                cubit.performAnimation = false,
                             child: SharedButton(
                               text: 'Update password',
                               icon: Icons.lock_reset_rounded,
