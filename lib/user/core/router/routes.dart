@@ -1,7 +1,6 @@
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/user/core/router/route_paths.dart';
 import 'package:shopping/user/modules/authentication/core/routes/authentication_routes.dart';
-import 'package:shopping/user/modules/authentication/core/routes/authentication_route_paths.dart';
 import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
 import 'package:shopping/user/features/basic_info/feature.dart' show BasicInfoCubit, BasicInfoScreen;
 import 'package:shopping/user/features/at_least_one_location/feature.dart' show AtLeastOneLocationCubit, AtLeastOneLocationScreen;
@@ -30,9 +29,8 @@ import '../../features/home/presentation/controller/home_cubit.dart';
 
 import 'package:shopping/user/features/on_boarding/feature.dart' show OnBoardingCubit, OnBoardingScreen;
 import 'package:shopping/user/injection_container.dart' as user_di;
+import 'invalid_route_extra_screen.dart';
 
-import '../utils/app_constants.dart';
-import '../utils/dialog.dart';
 import 'app_navigator_observer.dart';
 import 'animations/route_animation_manager.dart';
 import 'route_session_reset_manager.dart';
@@ -48,7 +46,6 @@ import '../../features/check_phone_and_send_verification/presentation/check_phon
 
 class Routes {
   static final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
-  static Future<String?>? activeInvalidRouteRedirect;
 
   static const String onBoardingScreen = RoutePaths.onBoardingScreen;
   static const String checkPhoneScreen = RoutePaths.checkPhoneScreen;
@@ -64,50 +61,10 @@ class Routes {
   static const String cartScreen = RoutePaths.cartScreen;
   static const String chatScreen = RoutePaths.chatScreen;
   static const String chatDetailsScreen = RoutePaths.chatDetailsScreen;
+  static const String invalidRouteExtraScreen = RoutePaths.invalidRouteExtraScreen;
 
   static GoRouter createRouter() {
     return RouteSessionResetManager.createRouter(buildRouter: buildRouterForSession);
-  }
-
-  static Future<String?> redirectToRegisterAfterInvalidRouteExtra({
-    required BuildContext context,
-  }) async {
-    final Future<String?>? currentRedirect = activeInvalidRouteRedirect;
-    if (currentRedirect != null) return currentRedirect;
-
-    final Future<String?> redirect =
-        showInvalidRouteExtraDialogAndLogout(context: context);
-    activeInvalidRouteRedirect = redirect;
-
-    try {
-      return await redirect;
-    } finally {
-      if (identical(activeInvalidRouteRedirect, redirect)) {
-        activeInvalidRouteRedirect = null;
-      }
-    }
-  }
-
-  static Future<String?> showInvalidRouteExtraDialogAndLogout({
-    required BuildContext context,
-  }) async {
-    if (!context.mounted) return AuthenticationRoutePaths.registerScreen;
-
-    await showAppJustOkDialog(
-      context: context,
-      title: 'Session information unavailable',
-      content:
-          'We could not verify the account information required to open this page. Please sign in again to continue.',
-      okText: 'Continue',
-      type: DialogType.error,
-    );
-
-    final String? logoutRoute = await AppConstants.appCubit.logout();
-    if (logoutRoute != null) {
-      RouteSessionResetManager.resetTo(AuthenticationRoutePaths.registerScreen);
-    }
-
-    return AuthenticationRoutePaths.registerScreen;
   }
 
   static GoRouter buildRouterForSession(String initialLoc, Object? initialEx) {
@@ -135,11 +92,22 @@ class Routes {
 
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
+          path: invalidRouteExtraScreen,
+          name: invalidRouteExtraScreen,
+          pageBuilder: (BuildContext context, GoRouterState state) =>
+              RouteAnimationManager.buildTransitionPage(
+                state: state,
+                child: const InvalidRouteExtraScreen(),
+              ),
+        ),
+
+        GoRoute(
+          parentNavigatorKey: rootNavigatorKey,
           path: basicInfoScreen,
           name: basicInfoScreen,
-          redirect: (BuildContext context, GoRouterState state) async {
+          redirect: (BuildContext context, GoRouterState state) {
             if (state.extra is AuthenticationUserEntity) return null;
-            return redirectToRegisterAfterInvalidRouteExtra(context: context);
+            return invalidRouteExtraScreen;
           },
           pageBuilder: (context, state) {
             final AuthenticationUserEntity authenticationUserEntity = state.extra as AuthenticationUserEntity;
@@ -157,9 +125,9 @@ class Routes {
           parentNavigatorKey: rootNavigatorKey,
           path: atLeastOneLocationScreen,
           name: atLeastOneLocationScreen,
-          redirect: (BuildContext context, GoRouterState state) async {
+          redirect: (BuildContext context, GoRouterState state) {
             if (state.extra is AuthenticationUserEntity) return null;
-            return redirectToRegisterAfterInvalidRouteExtra(context: context);
+            return invalidRouteExtraScreen;
           },
           pageBuilder: (context, state) {
             final AuthenticationUserEntity authenticationUserEntity = state.extra as AuthenticationUserEntity;
@@ -232,11 +200,11 @@ class Routes {
         StatefulShellRoute.indexedStack(
           parentNavigatorKey: rootNavigatorKey,
           notifyRootObserver: true,
-          redirect: (BuildContext context, GoRouterState state) async {
+          redirect: (BuildContext context, GoRouterState state) {
             if (state.extra == true || state.extra is AuthenticationUserEntity) {
               return null;
             }
-            return redirectToRegisterAfterInvalidRouteExtra(context: context);
+            return invalidRouteExtraScreen;
           },
           pageBuilder: (context, state, navigationShell) {
             final Object? extra = state.extra;

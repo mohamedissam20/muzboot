@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../app_navigator_observer.dart';
 import '../../../modules/authentication/core/routes/authentication_route_paths.dart';
+import '../route_paths.dart';
 import 'circular_reveal_clipper.dart';
 import 'route_animation_flags.dart';
 import 'route_transition_resolver.dart';
@@ -30,9 +31,11 @@ class RouteAnimationManager {
           ) {
             final String? goingTo = navTracker.toPath;
             final String? comingFrom = navTracker.fromPath;
+
+            if (goingTo == RoutePaths.invalidRouteExtraScreen) return child;
+
             final bool isCurrentRoute =
                 ModalRoute.of(context)?.isCurrent ?? false;
-
             if (isCurrentRoute) {
               RouteAnimationFlagsManager.resetFlagsAfterAnimation(animation);
             }

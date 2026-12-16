@@ -29,6 +29,12 @@ starts at the right edge and the outgoing page moves to the left. It then
 applies the following rules in order. If multiple rules match, the later rule
 sets the final offsets, matching the previous rule order.
 
+The invalid-route-extra guard is a manager-level exception: when it is the
+destination, it appears in place without a slide or the Splash reveal. After a
+successful logout, it navigates to Register in the current router session, so
+the existing login/logout flag lets the guard slide right while Register
+enters from the left.
+
 | Condition | Incoming page | Outgoing page |
 | --- | --- | --- |
 | Login or logout to Register (except from Remember Me), or to Remember Me | From the left | To the right |

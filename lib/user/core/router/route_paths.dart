@@ -13,4 +13,5 @@ class RoutePaths {
   static const String cartScreen = "/cartScreen";
   static const String chatScreen = "/chatScreen";
   static const String chatDetailsScreen = "/chatDetailsScreen";
+  static const String invalidRouteExtraScreen = "/invalidRouteExtraScreen";
 }
