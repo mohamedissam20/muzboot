@@ -48,6 +48,7 @@ import '../../features/check_phone_and_send_verification/presentation/check_phon
 
 class Routes {
   static final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
+  static Future<String?>? activeInvalidRouteRedirect;
 
   static const String onBoardingScreen = RoutePaths.onBoardingScreen;
   static const String checkPhoneScreen = RoutePaths.checkPhoneScreen;
@@ -66,6 +67,47 @@ class Routes {
 
   static GoRouter createRouter() {
     return RouteSessionResetManager.createRouter(buildRouter: buildRouterForSession);
+  }
+
+  static Future<String?> redirectToRegisterAfterInvalidRouteExtra({
+    required BuildContext context,
+  }) async {
+    final Future<String?>? currentRedirect = activeInvalidRouteRedirect;
+    if (currentRedirect != null) return currentRedirect;
+
+    final Future<String?> redirect =
+        showInvalidRouteExtraDialogAndLogout(context: context);
+    activeInvalidRouteRedirect = redirect;
+
+    try {
+      return await redirect;
+    } finally {
+      if (identical(activeInvalidRouteRedirect, redirect)) {
+        activeInvalidRouteRedirect = null;
+      }
+    }
+  }
+
+  static Future<String?> showInvalidRouteExtraDialogAndLogout({
+    required BuildContext context,
+  }) async {
+    if (!context.mounted) return AuthenticationRoutePaths.registerScreen;
+
+    await showAppJustOkDialog(
+      context: context,
+      title: 'Session information unavailable',
+      content:
+          'We could not verify the account information required to open this page. Please sign in again to continue.',
+      okText: 'Continue',
+      type: DialogType.error,
+    );
+
+    final String? logoutRoute = await AppConstants.appCubit.logout();
+    if (logoutRoute != null) {
+      RouteSessionResetManager.resetTo(AuthenticationRoutePaths.registerScreen);
+    }
+
+    return AuthenticationRoutePaths.registerScreen;
   }
 
   static GoRouter buildRouterForSession(String initialLoc, Object? initialEx) {
@@ -95,7 +137,10 @@ class Routes {
           parentNavigatorKey: rootNavigatorKey,
           path: basicInfoScreen,
           name: basicInfoScreen,
-          redirect: (context, state) => state.extra is AuthenticationUserEntity ? null : AuthenticationRoutePaths.registerScreen,
+          redirect: (BuildContext context, GoRouterState state) async {
+            if (state.extra is AuthenticationUserEntity) return null;
+            return redirectToRegisterAfterInvalidRouteExtra(context: context);
+          },
           pageBuilder: (context, state) {
             final AuthenticationUserEntity authenticationUserEntity = state.extra as AuthenticationUserEntity;
             return RouteAnimationManager.buildTransitionPage(
@@ -112,7 +157,10 @@ class Routes {
           parentNavigatorKey: rootNavigatorKey,
           path: atLeastOneLocationScreen,
           name: atLeastOneLocationScreen,
-          redirect: (context, state) => state.extra is AuthenticationUserEntity ? null : AuthenticationRoutePaths.registerScreen,
+          redirect: (BuildContext context, GoRouterState state) async {
+            if (state.extra is AuthenticationUserEntity) return null;
+            return redirectToRegisterAfterInvalidRouteExtra(context: context);
+          },
           pageBuilder: (context, state) {
             final AuthenticationUserEntity authenticationUserEntity = state.extra as AuthenticationUserEntity;
             return RouteAnimationManager.buildTransitionPage(
@@ -184,22 +232,11 @@ class Routes {
         StatefulShellRoute.indexedStack(
           parentNavigatorKey: rootNavigatorKey,
           notifyRootObserver: true,
-          redirect: (context, state) async{
-            if(state.extra == true || state.extra is AuthenticationUserEntity) {
+          redirect: (BuildContext context, GoRouterState state) async {
+            if (state.extra == true || state.extra is AuthenticationUserEntity) {
               return null;
-            } else{
-              await showAppJustOkDialog(
-                context: context,
-                title: 'Something went error',
-                content: 'we have to logout',
-                type: DialogType.error,
-                onOk: () async {
-                  final String? logoutRoute = await AppConstants.appCubit.logout();
-                  if (logoutRoute == null) return;
-                  RouteSessionResetManager.resetTo(AuthenticationRoutePaths.registerScreen);
-                },
-              );
             }
+            return redirectToRegisterAfterInvalidRouteExtra(context: context);
           },
           pageBuilder: (context, state, navigationShell) {
             final Object? extra = state.extra;
