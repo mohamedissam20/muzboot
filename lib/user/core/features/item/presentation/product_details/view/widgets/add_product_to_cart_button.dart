@@ -8,7 +8,7 @@ import 'package:shopping/user/core/components/shared_button.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_entity.dart';
 import 'package:shopping/user/core/features/item/presentation/product_details/controller/select_product_cubit.dart';
 import 'package:shopping/user/core/features/item/presentation/product_details/controller/select_product_states.dart';
-import 'package:shopping/user/core/router/routes.dart';
+import 'package:shopping/user/modules/authentication/core/routes/authentication_route_paths.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:go_router/go_router.dart';
 
@@ -43,7 +43,7 @@ class AddProductToCartButton extends StatelessWidget {
                     ? null
                     : AppConstants.user == null
                     ? () {
-                        context.push(Routes.registerScreen, extra: true);
+                        context.push(AuthenticationRoutePaths.registerScreen, extra: true);
                       }
                     : () => cubit.addButton(product),
               ),

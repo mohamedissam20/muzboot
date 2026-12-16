@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
 import 'package:shopping/user/core/components/start_slide_fade_animation_component.dart';
-import 'package:shopping/user/core/router/routes.dart';
+import 'package:shopping/user/modules/authentication/core/routes/authentication_route_paths.dart';
 import 'package:shopping/user/core/text_form_fields/email/email_form_field.dart';
 import 'package:shopping/user/core/text_form_fields/password/password_form_field.dart';
 import 'package:shopping/user/modules/authentication/features/register/controller/register_cubit.dart';
@@ -111,7 +111,7 @@ class RegisterLoginForm extends StatelessWidget {
                   TextButton(
                     onPressed: formState.isAnyActionLoading
                         ? null
-                        : () => formContext.push(Routes.forgetPasswordScreen),
+                        : () => formContext.push(AuthenticationRoutePaths.forgetPasswordScreen),
                     style: TextButton.styleFrom(
                       padding: EdgeInsets.symmetric(
                         horizontal: 4.w,

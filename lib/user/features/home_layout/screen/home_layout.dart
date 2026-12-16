@@ -15,6 +15,7 @@ import 'package:shopping/user/core/app_cubit/controller/app_cubit.dart';
 import 'package:shopping/user/core/app_cubit/controller/app_states.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/router/route_session_reset_manager.dart';
+import 'package:shopping/user/modules/authentication/core/routes/authentication_route_paths.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
 import 'package:shopping/user/features/edit_profile/presentation/screen/edit_profile_screen.dart';
 import 'package:shopping/user/features/google_maps/domain/entities/searched_location_entity.dart';
@@ -69,7 +70,7 @@ class HomeLayout extends StatelessWidget {
                           GestureDetector(
                             onTap: () {
                               navigationContext.push(
-                                Routes.registerScreen,
+                                AuthenticationRoutePaths.registerScreen,
                                 extra: true,
                               );
                             },
@@ -310,7 +311,7 @@ class HomeLayout extends StatelessWidget {
                                     text: "Join us",
                                     func: () {
                                       navigationContext.push(
-                                        Routes.registerScreen,
+                                        AuthenticationRoutePaths.registerScreen,
                                         extra: true,
                                       );
                                     },

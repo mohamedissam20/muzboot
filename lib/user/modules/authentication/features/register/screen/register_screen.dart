@@ -4,9 +4,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/components/back_screen.dart';
 import 'package:shopping/user/core/components/start_slide_fade_animation_component.dart';
-import 'package:shopping/user/core/router/route_paths.dart';
 import 'package:shopping/user/core/router/route_session_reset_manager.dart';
 import 'package:shopping/user/core/router/routes.dart';
+import 'package:shopping/user/modules/authentication/core/routes/authentication_route_paths.dart';
 import 'package:shopping/user/core/components/authentication_visual_components.dart';
 import 'package:shopping/user/modules/authentication/controller/authentication_cubit.dart';
 import 'package:shopping/user/modules/authentication/features/register/controller/register_cubit.dart';
@@ -19,7 +19,7 @@ import 'package:shopping/user/modules/authentication/features/verify_otp/control
 import 'package:shopping/user/modules/authentication/features/verify_otp/screen/verify_otp_screen.dart';
 
 import '../../../../../core/components/route_return_listener.dart';
-import '../../../../../core/router/animations/live_animation_navigation_flags.dart';
+import '../../../../../core/router/animations/route_animation_flags.dart';
 import '../../../../../core/router/app_navigator_observer.dart';
 
 class RegisterScreen extends StatelessWidget {
@@ -42,15 +42,15 @@ class RegisterScreen extends StatelessWidget {
         listener: (BuildContext listenerContext, RegisterStates state) {
           if (state is NavigateToHomeScreen) {
             // success login state
-            LiveAnimationNavigationFlagsManager.isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation.prepareForStartingAnimation();
+            RouteAnimationFlagsManager.isLoginOrLogoutTransition = true;
             final String destination = authenticationCubit.successLoginDestinationFromRememberMeOfFromRegister(user: state.authenticationUserEntity);
             RouteSessionResetManager.resetTo(destination, extra: state.authenticationUserEntity);
           } else if (state is NavigateGuestToHomeScreen) {
-            LiveAnimationNavigationFlagsManager.isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations.prepareForStartingAnimation();
-            listenerContext.go(Routes.authenticationTestResultScreen);
+            RouteAnimationFlagsManager.isGuestTransition = true;
+            listenerContext.go(Routes.homeScreen);
           } else if (state is NavigateToEmailVerificationScreen) {
             listenerContext.push(
-              RoutePaths.verifyOtpScreen,
+              AuthenticationRoutePaths.verifyOtpScreen,
               extra: VerifyOtpScreenParameters(email: state.email, flow: VerifyOtpFlow.signUp, registrationAttemptId: state.registrationAttemptId),
             );
           }

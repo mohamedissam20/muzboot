@@ -2,11 +2,11 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/router/routes.dart';
+import 'package:shopping/user/modules/authentication/core/routes/authentication_route_paths.dart';
 import 'package:shopping/user/modules/authentication/domain/entities/session_logout_result_entity.dart';
 import 'package:shopping/user/modules/authentication/domain/use_cases/logout_use_case.dart';
 
-import '../../../router/animations/live_animation_navigation_flags.dart';
+import '../../../router/animations/route_animation_flags.dart';
 import '../app_cubit.dart';
 
 class LogoutHandler {
@@ -45,9 +45,11 @@ class LogoutHandler {
       showToast(text: 'You are logged out, but session cleanup was incomplete: ${result.sessionCleanupFailure!.message}', state: ToastStates.warning);
     }
 
-    LiveAnimationNavigationFlagsManager.isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation.prepareForStartingAnimation();
+    RouteAnimationFlagsManager.isLoginOrLogoutTransition = true;
 
-    return result.wasRememberMe ? Routes.rememberMeScreen : Routes.registerScreen;
+    return result.wasRememberMe
+        ? AuthenticationRoutePaths.rememberMeScreen
+        : AuthenticationRoutePaths.registerScreen;
   }
 
   void dispose() {

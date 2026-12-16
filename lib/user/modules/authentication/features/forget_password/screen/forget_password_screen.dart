@@ -4,8 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/components/back_screen.dart';
 import 'package:shopping/user/core/components/start_slide_fade_animation_component.dart';
-import 'package:shopping/user/core/router/route_paths.dart';
 import 'package:shopping/user/core/utils/handle_back.dart';
+import 'package:shopping/user/modules/authentication/core/routes/authentication_route_paths.dart';
 import 'package:shopping/user/core/components/authentication_visual_components.dart';
 import 'package:shopping/user/modules/authentication/features/forget_password/controller/forget_password_cubit.dart';
 import 'package:shopping/user/modules/authentication/features/forget_password/controller/forget_password_states.dart';
@@ -23,7 +23,7 @@ class ForgetPasswordScreen extends StatelessWidget {
       listener: (BuildContext listenerContext, ForgetPasswordStates state) {
         if (state is NavigateToRecoveryOtpScreen) {
           listenerContext.push(
-            RoutePaths.verifyOtpScreen,
+            AuthenticationRoutePaths.verifyOtpScreen,
             extra: VerifyOtpScreenParameters(
               email: state.email,
               flow: VerifyOtpFlow.passwordRecovery,

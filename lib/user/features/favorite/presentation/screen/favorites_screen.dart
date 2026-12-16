@@ -16,7 +16,7 @@ import '../../../../core/utils/color_manager.dart';
 import '../../../../core/utils/text_styles.dart';
 import '../../../../core/utils/app_constants.dart';
 import 'package:shopping/user/core/features/item/presentation/product_card/product_builder.dart';
-import '../../../../core/router/routes.dart';
+import 'package:shopping/user/modules/authentication/core/routes/authentication_route_paths.dart';
 import '../controller/favorite_cubit.dart';
 
 class FavoritesScreen extends StatelessWidget {
@@ -53,7 +53,7 @@ class FavoritesScreen extends StatelessWidget {
                     text: "Join us",
                     func: () {
                       navigationContext.push(
-                        Routes.registerScreen,
+                        AuthenticationRoutePaths.registerScreen,
                         extra: true,
                       );
                     },

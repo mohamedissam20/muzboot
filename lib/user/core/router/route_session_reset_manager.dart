@@ -1,14 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 
-import 'animations/live_animation_navigation_flags.dart';
+import '../../modules/authentication/core/routes/authentication_route_paths.dart';
+import 'animations/route_animation_flags.dart';
 import 'app_navigator_observer.dart';
-import 'route_paths.dart';
 
 class RouteSessionResetManager {
   static final ValueNotifier<int> session = ValueNotifier<int>(0);
 
-  static String nextInitialLocation = RoutePaths.splashScreen;
+  static String nextInitialLocation = AuthenticationRoutePaths.splashScreen;
   static Object? nextInitialExtra;
   static int? cachedSessionId;
   static GoRouter? cachedRouter;
@@ -17,7 +17,7 @@ class RouteSessionResetManager {
     final String? currentPath = navTracker.toPath;
     final String targetPath = Uri.parse(location).path;
 
-    LiveAnimationNavigationFlagsManager.prepareForRouteSessionReset();
+    RouteAnimationFlagsManager.prepareForRouteSessionReset();
     navTracker.fromPath = currentPath;
     navTracker.toPath = targetPath;
     nextInitialLocation = location;

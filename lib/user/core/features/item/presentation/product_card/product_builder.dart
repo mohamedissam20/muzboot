@@ -14,7 +14,7 @@ import 'package:shopping/user/core/utils/text_styles.dart';
 import 'package:shopping/user/core/components/if_text_big_then_slide.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shopping/user/core/features/item/presentation/product_details/view/product_bottom_sheet.dart';
-import 'package:shopping/user/core/router/routes.dart';
+import 'package:shopping/user/modules/authentication/core/routes/authentication_route_paths.dart';
 import 'package:shopping/user/core/utils/contains_arabic.dart';
 
 class ProductBuilder extends StatelessWidget with ProductBottomSheetMixin {
@@ -93,7 +93,7 @@ class ProductBuilder extends StatelessWidget with ProductBottomSheetMixin {
                           onTap: () {
                             if (AppConstants.user == null) {
                               navigationContext.push(
-                                Routes.registerScreen,
+                                AuthenticationRoutePaths.registerScreen,
                                 extra: true,
                               );
                               return;

@@ -15,6 +15,7 @@ import 'package:shopping/user/core/text_form_fields/email/cubit/email_form_field
 import 'package:shopping/user/core/text_form_fields/password/cubit/password_form_field_cubit.dart';
 import 'package:shopping/user/modules/authentication/controller/authentication_cubit.dart';
 import 'package:shopping/user/modules/authentication/core/dependency_injection/authentication_dependency_injection.dart';
+import 'package:shopping/user/modules/authentication/core/routes/authentication_route_paths.dart';
 import 'package:shopping/user/modules/authentication/core/routes/authentication_routes.dart';
 import 'package:shopping/user/modules/authentication/data/data_source/local/authentication_local_data_source_abstraction.dart';
 import 'package:shopping/user/modules/authentication/data/data_source/remote/authentication_remote_data_source_abstraction.dart';
@@ -137,7 +138,7 @@ void main() {
       });
 
       final GoRouter router = GoRouter(
-        initialLocation: AuthenticationRoutes.registerScreen,
+        initialLocation: AuthenticationRoutePaths.registerScreen,
         navigatorKey: rootNavigatorKey,
         observers: <NavigatorObserver>[rootNavigatorObserver],
         routes: [

@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shopping/user/core/app_cubit/controller/app_cubit.dart';
 import 'package:shopping/user/core/app_cubit/controller/app_states.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_entity.dart';
-import 'package:shopping/user/core/router/routes.dart';
+import 'package:shopping/user/modules/authentication/core/routes/authentication_route_paths.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/utils/color_manager.dart';
 import 'package:go_router/go_router.dart';
@@ -56,7 +56,7 @@ class ProductBackAndLikeRow extends StatelessWidget {
               return GestureDetector(
                 onTap: () {
                   if (AppConstants.user == null) {
-                    context.push(Routes.registerScreen, extra: true);
+                    context.push(AuthenticationRoutePaths.registerScreen, extra: true);
                     return;
                   }
                   if (isLiked) {

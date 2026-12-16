@@ -15,6 +15,7 @@ import 'package:shopping/user/core/features/user_data/domain/entities/user_entit
 import 'package:shopping/user/core/features/user_data/domain/repository_abstraction/get_user_data_repository_abstraction.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
 import 'package:shopping/user/core/router/routes.dart';
+import 'package:shopping/user/modules/authentication/core/routes/authentication_route_paths.dart';
 import 'package:shopping/user/features/conversations/data/data_source/pending_messages_local_data_source.dart';
 import 'package:shopping/user/features/conversations/domain/entities/chat_parameters.dart';
 import 'package:shopping/user/features/conversations/domain/entities/message_entity.dart';
@@ -912,7 +913,7 @@ void main() {
           builder: (_, _) => const Scaffold(body: GuestConversationsView()),
         ),
         GoRoute(
-          path: Routes.registerScreen,
+          path: AuthenticationRoutePaths.registerScreen,
           builder: (_, state) =>
               Scaffold(body: Text('registration extra: ${state.extra}')),
         ),

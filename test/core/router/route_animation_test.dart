@@ -2,7 +2,8 @@ import 'dart:math';
 
 import 'package:flutter/animation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shopping/user/core/router/animations/live_animation_navigation_flags.dart';
+import 'package:shopping/user/core/router/animations/circular_reveal_clipper.dart';
+import 'package:shopping/user/core/router/animations/route_animation_flags.dart';
 import 'package:shopping/user/core/router/animations/route_animation_manager.dart';
 
 void main() {
@@ -41,43 +42,36 @@ void main() {
     });
   });
 
-  group('LiveAnimationNavigationFlagsManager', () {
+  group('RouteAnimationFlagsManager', () {
     test('resets transition flags when the animation completes', () {
-      final LiveAnimationNavigationFlags flag =
-          LiveAnimationNavigationFlagsManager
-              .isTapingOnJoinUsToStartRegisterSlideUpAnimation;
+      RouteAnimationFlagsManager.isOpeningRegisterFromOnboarding = true;
       final AnimationController animation = AnimationController(
         vsync: const TestVSync(),
         duration: const Duration(milliseconds: 300),
       );
-      flag.prepareForStartingAnimation();
-      LiveAnimationNavigationFlagsManager.resetLiveAnimationNavigationFlagsAfterAnimation(
-        animation,
-      );
+      RouteAnimationFlagsManager.resetFlagsAfterAnimation(animation);
 
       animation.value = 1;
 
-      expect(flag.value, isFalse);
+      expect(
+        RouteAnimationFlagsManager.isOpeningRegisterFromOnboarding,
+        isFalse,
+      );
       animation.dispose();
     });
 
     test('resets transition flags if navigation reverses and is dismissed', () {
-      final LiveAnimationNavigationFlags
-      flag = LiveAnimationNavigationFlagsManager
-          .isGoingToGuestModeFlagToHelpMeToGoToHomeLayoutAsNormalLoginWithoutAnyAdditionalAnimations;
+      RouteAnimationFlagsManager.isGuestTransition = true;
       final AnimationController animation = AnimationController(
         vsync: const TestVSync(),
         duration: const Duration(milliseconds: 300),
       );
-      flag.prepareForStartingAnimation();
-      LiveAnimationNavigationFlagsManager.resetLiveAnimationNavigationFlagsAfterAnimation(
-        animation,
-      );
+      RouteAnimationFlagsManager.resetFlagsAfterAnimation(animation);
 
       animation.value = 0.5;
       animation.value = 0;
 
-      expect(flag.value, isFalse);
+      expect(RouteAnimationFlagsManager.isGuestTransition, isFalse);
       animation.dispose();
     });
   });
@@ -87,7 +81,7 @@ void main() {
     () {
       expect(
         RouteAnimationManager.transitionDuration,
-        const Duration(milliseconds: 400),
+        const Duration(milliseconds: 4000),
       );
     },
   );

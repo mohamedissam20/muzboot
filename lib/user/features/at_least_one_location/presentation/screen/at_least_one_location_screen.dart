@@ -41,7 +41,7 @@ class AtLeastOneLocationScreen extends StatelessWidget {
           } else if (!atLeastOneLocationSkipped) {
             destination = Routes.atLeastOneLocationScreen;
           } else {
-            destination = Routes.authenticationTestResultScreen;
+            destination = Routes.homeScreen;
           }
 
           RouteSessionResetManager.resetTo(

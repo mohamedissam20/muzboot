@@ -1,0 +1,61 @@
+# Router animations
+
+This folder owns route transition decisions and the animation that renders
+them. Route paths and the current route pair come from the app router and
+`AppNavigatorObserver`; this folder does not own navigation or the route stack.
+
+## How a transition runs
+
+1. A user flow sets one named flag in `RouteAnimationFlagsManager` when it needs
+   a special transition.
+2. The `AppNavigatorObserver` records ordinary pushes, pops, and replacements
+   in `navTracker`. `RouteSessionResetManager.resetTo` records the current and
+   destination paths itself because a router-session reset does not produce an
+   ordinary push or pop.
+3. `RouteAnimationManager` gets the route pair and asks
+   `RouteTransitionResolver` for the entering and outgoing offsets.
+4. The new page enters using its `animation`. The route underneath moves using
+   `secondaryAnimation`. When leaving Splash, `CircularRevealClipper` renders
+   the existing circular reveal instead of a slide.
+5. A special flag remains active until its route animation completes or is
+   dismissed. If `resetTo` replaces the router first, the old animation listener
+   is detached while the flag values are kept. The new route then attaches a
+   listener to its own animation and clears the flags when that animation ends.
+
+## Transition rules
+
+The resolver starts with the standard horizontal transition: the incoming page
+starts at the right edge and the outgoing page moves to the left. It then
+applies the following rules in order. If multiple rules match, the later rule
+sets the final offsets, matching the previous rule order.
+
+| Condition | Incoming page | Outgoing page |
+| --- | --- | --- |
+| Login or logout to Register (except from Remember Me), or to Remember Me | From the left | To the right |
+| Opening Register from the onboarding Join Us action | From the bottom | Remains in place |
+| Leaving onboarding for a non-authentication route, unless Guest or login/logout is active | From the bottom | Remains in place |
+
+The authentication route set used by the last rule is Splash, Register, Forget
+Password, Reset Password, Remember Me, and Verify OTP. Basic Info, location,
+the test result, and application routes are outside that set, matching the
+existing routing behavior.
+
+After a successful password reset, the existing Register route is revealed
+with `popUntil`; there is no dedicated Reset Password-to-Register transition
+rule.
+
+## Flags and route-reset behavior
+
+- `isLoginOrLogoutTransition` is set after Register login, OTP verification,
+  and logout. It selects the horizontal transition when the destination is
+  Register or Remember Me.
+- `isGuestTransition` marks successful Guest navigation so the onboarding
+  cancellation rule does not change that route's animation.
+- `isOpeningRegisterFromOnboarding` marks Register opened from Join Us and
+  selects the existing slide-up transition.
+
+Do not clear these flags just because a route session is reset. The reset
+replaces the old animation object, so the manager detaches the old listener and
+preserves the flag values until the new route attaches its own listener. Keep
+`transitionDuration` and `reverseTransitionDuration` together in
+`RouteAnimationManager` so forward and reverse motion stay synchronized.

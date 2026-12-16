@@ -14,7 +14,7 @@ class AuthenticationCubit extends Cubit<AuthenticationStates> {
     } else if (!user.remotePreferences.atLeastOneLocationSkipped) {
       return RoutePaths.atLeastOneLocationScreen;
     } else {
-      return RoutePaths.authenticationTestResultScreen;
+      return RoutePaths.homeScreen;
     }
   }
 }

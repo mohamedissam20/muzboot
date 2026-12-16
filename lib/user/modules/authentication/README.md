@@ -12,7 +12,7 @@ remains in its separate existing feature package.
 authentication/
   core/
     main/                       AuthenticationMain route wrapper
-    routes/                     Authentication ShellRoute and child routes
+    routes/                     Module path constants and Authentication ShellRoute
     components/                 Authentication module components
     dependency_injection/       Module dependency composition
     failures/                   Authentication and authorization failures and mapping
@@ -46,6 +46,12 @@ the authentication route shell closes it. The app's `StatefulShellRoute` stays
 in the application router and continues to manage its tabs.
 
 ## Registration and integration
+
+Authentication path strings are owned by
+`core/routes/authentication_route_paths.dart`. The root router imports those
+paths to compose the module's ShellRoute; it does not redefine them in its own
+`Routes` class. Paths for application features remain with the current host
+router until their owning application module is created.
 
 The host registers shared Core dependencies such as `CacheHelper`,
 `SecureStorageHelper`, and `DioHelper`, then calls

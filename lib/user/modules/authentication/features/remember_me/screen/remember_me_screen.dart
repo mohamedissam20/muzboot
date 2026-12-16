@@ -6,7 +6,7 @@ import 'package:shopping/user/core/components/shared_button.dart';
 import 'package:shopping/user/core/components/start_slide_fade_animation_component.dart';
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/router/routes.dart';
+import 'package:shopping/user/modules/authentication/core/routes/authentication_route_paths.dart';
 import 'package:shopping/user/core/components/authentication_visual_components.dart';
 import 'package:shopping/user/modules/authentication/controller/authentication_cubit.dart';
 import 'package:shopping/user/modules/authentication/core/failures/authentication_failures.dart';
@@ -29,7 +29,7 @@ class RememberMeScreen extends StatelessWidget {
           if (state.failure is RememberedAccountSessionRemovedFailure) {
             showToast(text: state.failure.message, state: ToastStates.warning);
           }
-          listenerContext.go(Routes.registerScreen);
+          listenerContext.go(AuthenticationRoutePaths.registerScreen);
         } else if (state is NavigateToHomeAfterSavedAccountActivated) {
           final String destination = authenticationCubit.successLoginDestinationFromRememberMeOfFromRegister(user: state.authenticationUserEntity);
           RouteSessionResetManager.resetTo(destination, extra: state.authenticationUserEntity);
@@ -38,7 +38,7 @@ class RememberMeScreen extends StatelessWidget {
           if (cleanupFailure != null) {
             showToast(text: 'The saved account was removed, but session cleanup failed: ${cleanupFailure.message}', state: ToastStates.warning);
           }
-          listenerContext.go(Routes.registerScreen);
+          listenerContext.go(AuthenticationRoutePaths.registerScreen);
         }
       },
       child: BlocSelector<RememberMeCubit, RememberMeStates, ({bool isLoadingSavedAccount, bool isActivatingSavedAccount, bool isRemovingSavedAccount, bool isAnyActionLoading, bool accountActivated, String? failureMessage, SessionEntity? sessionEntity})>(
@@ -113,7 +113,7 @@ class RememberMeScreen extends StatelessWidget {
                           ),
                   ),
                   SizedBox(height: 16.h),
-                  OutlinedButton.icon(onPressed: state.isAnyActionLoading ? null : () => navigationContext.go(Routes.registerScreen), icon: const Icon(Icons.switch_account_outlined), label: Text(savedUser == null ? 'Go to sign in' : 'Use another account')),
+                  OutlinedButton.icon(onPressed: state.isAnyActionLoading ? null : () => navigationContext.go(AuthenticationRoutePaths.registerScreen), icon: const Icon(Icons.switch_account_outlined), label: Text(savedUser == null ? 'Go to sign in' : 'Use another account')),
                 ],
               ),
             ),

@@ -1,11 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/components/back_screen.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
 import 'package:shopping/user/core/components/start_slide_fade_animation_component.dart';
-import 'package:shopping/user/core/router/route_paths.dart';
+import 'package:shopping/user/modules/authentication/core/routes/authentication_route_paths.dart';
 import 'package:shopping/user/core/text_form_fields/password/password_form_field.dart';
 import 'package:shopping/user/core/utils/handle_back.dart';
 import 'package:shopping/user/core/components/authentication_visual_components.dart';
@@ -32,7 +31,9 @@ class ResetPasswordScreen extends StatelessWidget {
     return BlocListener<ResetPasswordCubit, ResetPasswordStates>(
       listener: (BuildContext listenerContext, ResetPasswordStates state) {
         if (state is NavigateToSignInAfterPasswordReset) {
-          listenerContext.go(RoutePaths.registerScreen);
+          Navigator.of(listenerContext).popUntil(
+            ModalRoute.withName(AuthenticationRoutePaths.registerScreen),
+          );
         }
       },
       child: BlocSelector<ResetPasswordCubit, ResetPasswordStates, bool>(

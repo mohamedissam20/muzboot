@@ -5,12 +5,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/components/verification_screen_body.dart';
 import 'package:shopping/user/core/router/route_paths.dart';
 import 'package:shopping/user/core/router/route_session_reset_manager.dart';
+import 'package:shopping/user/modules/authentication/core/routes/authentication_route_paths.dart';
 import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
 import 'package:shopping/user/modules/authentication/features/verify_otp/controller/verify_otp_cubit.dart';
 import 'package:shopping/user/modules/authentication/features/verify_otp/controller/verify_otp_states.dart';
 import 'package:shopping/user/modules/authentication/features/reset_password/screen/reset_password_screen.dart';
 
-import '../../../../../core/router/animations/live_animation_navigation_flags.dart';
+import '../../../../../core/router/animations/route_animation_flags.dart';
 
 class VerifyOtpScreenParameters {
   final String email;
@@ -39,12 +40,12 @@ class VerifyOtpScreen extends StatelessWidget {
             final bool shouldContinue = await showExistingAccountDialog(listenerContext);
             if (!listenerContext.mounted || !shouldContinue) return;
           }
-          LiveAnimationNavigationFlagsManager.isLoggingInNowFromRegisterScreenOrLoggingOutToRegisterScreenOrToRememberMeScreenFlagToHelpMeInJoinUsSlideUpNavigationAnimation.prepareForStartingAnimation();
+          RouteAnimationFlagsManager.isLoginOrLogoutTransition = true;
           final AuthenticationUserEntity authenticationUserEntity = state.authenticationUserEntity;
           RouteSessionResetManager.resetTo(RoutePaths.basicInfoScreen, extra: authenticationUserEntity);
         } else if (state is NavigateToResetPasswordAfterRecovery) {
           listenerContext.push(
-            RoutePaths.resetPasswordScreen,
+            AuthenticationRoutePaths.resetPasswordScreen,
             extra: ResetPasswordScreenParameters(email: state.email, accessToken: state.accessToken),
           );
         }
@@ -87,7 +88,7 @@ class VerifyOtpScreen extends StatelessWidget {
                       ),
                       SizedBox(height: 2.h),
                       TextButton.icon(
-                        onPressed: state.isAnyActionLoading ? null : () => screenContext.pushReplacement(RoutePaths.forgetPasswordScreen, extra: email),
+                        onPressed: state.isAnyActionLoading ? null : () => screenContext.pushReplacement(AuthenticationRoutePaths.forgetPasswordScreen, extra: email),
                         icon: const Icon(Icons.lock_reset_rounded),
                         label: const Text('Forgot password?'),
                       ),

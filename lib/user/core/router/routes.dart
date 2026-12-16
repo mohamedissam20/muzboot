@@ -1,6 +1,7 @@
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/user/core/router/route_paths.dart';
 import 'package:shopping/user/modules/authentication/core/routes/authentication_routes.dart';
+import 'package:shopping/user/modules/authentication/core/routes/authentication_route_paths.dart';
 import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
 import 'package:shopping/user/features/basic_info/feature.dart' show BasicInfoCubit, BasicInfoScreen;
 import 'package:shopping/user/features/at_least_one_location/feature.dart' show AtLeastOneLocationCubit, AtLeastOneLocationScreen;
@@ -30,6 +31,8 @@ import '../../features/home/presentation/controller/home_cubit.dart';
 import 'package:shopping/user/features/on_boarding/feature.dart' show OnBoardingCubit, OnBoardingScreen;
 import 'package:shopping/user/injection_container.dart' as user_di;
 
+import '../utils/app_constants.dart';
+import '../utils/dialog.dart';
 import 'app_navigator_observer.dart';
 import 'animations/route_animation_manager.dart';
 import 'route_session_reset_manager.dart';
@@ -46,24 +49,17 @@ import '../../features/check_phone_and_send_verification/presentation/check_phon
 class Routes {
   static final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 
-  static const String splashScreen = RoutePaths.splashScreen;
   static const String onBoardingScreen = RoutePaths.onBoardingScreen;
-  static const String registerScreen = RoutePaths.registerScreen;
   static const String checkPhoneScreen = RoutePaths.checkPhoneScreen;
   static const String mapScreen = RoutePaths.mapScreen;
   static const String searchPlacesScreen = RoutePaths.searchPlacesScreen;
-  static const String forgetPasswordScreen = RoutePaths.forgetPasswordScreen;
-  static const String verifyOtpScreen = RoutePaths.verifyOtpScreen;
-  static const String resetPasswordScreen = RoutePaths.resetPasswordScreen;
   static const String homeScreen = RoutePaths.homeScreen;
   static const String favouriteScreen = RoutePaths.favouriteScreen;
   static const String editProfileScreen = RoutePaths.editProfileScreen;
   static const String brandsScreen = RoutePaths.brandsScreen;
   static const String brandItemsScreen = RoutePaths.brandItemsScreen;
-  static const String rememberMeScreen = RoutePaths.rememberMeScreen;
   static const String basicInfoScreen = RoutePaths.basicInfoScreen;
   static const String atLeastOneLocationScreen = RoutePaths.atLeastOneLocationScreen;
-  static const String authenticationTestResultScreen = RoutePaths.authenticationTestResultScreen;
   static const String cartScreen = RoutePaths.cartScreen;
   static const String chatScreen = RoutePaths.chatScreen;
   static const String chatDetailsScreen = RoutePaths.chatDetailsScreen;
@@ -99,7 +95,7 @@ class Routes {
           parentNavigatorKey: rootNavigatorKey,
           path: basicInfoScreen,
           name: basicInfoScreen,
-          redirect: (context, state) => state.extra is AuthenticationUserEntity ? null : registerScreen,
+          redirect: (context, state) => state.extra is AuthenticationUserEntity ? null : AuthenticationRoutePaths.registerScreen,
           pageBuilder: (context, state) {
             final AuthenticationUserEntity authenticationUserEntity = state.extra as AuthenticationUserEntity;
             return RouteAnimationManager.buildTransitionPage(
@@ -116,7 +112,7 @@ class Routes {
           parentNavigatorKey: rootNavigatorKey,
           path: atLeastOneLocationScreen,
           name: atLeastOneLocationScreen,
-          redirect: (context, state) => state.extra is AuthenticationUserEntity ? null : registerScreen,
+          redirect: (context, state) => state.extra is AuthenticationUserEntity ? null : AuthenticationRoutePaths.registerScreen,
           pageBuilder: (context, state) {
             final AuthenticationUserEntity authenticationUserEntity = state.extra as AuthenticationUserEntity;
             return RouteAnimationManager.buildTransitionPage(
@@ -188,6 +184,23 @@ class Routes {
         StatefulShellRoute.indexedStack(
           parentNavigatorKey: rootNavigatorKey,
           notifyRootObserver: true,
+          redirect: (context, state) async{
+            if(state.extra == true || state.extra is AuthenticationUserEntity) {
+              return null;
+            } else{
+              await showAppJustOkDialog(
+                context: context,
+                title: 'Something went error',
+                content: 'we have to logout',
+                type: DialogType.error,
+                onOk: () async {
+                  final String? logoutRoute = await AppConstants.appCubit.logout();
+                  if (logoutRoute == null) return;
+                  RouteSessionResetManager.resetTo(AuthenticationRoutePaths.registerScreen);
+                },
+              );
+            }
+          },
           pageBuilder: (context, state, navigationShell) {
             final Object? extra = state.extra;
             final AuthenticationUserEntity? authenticationUserEntity = extra is AuthenticationUserEntity ? extra : null;
