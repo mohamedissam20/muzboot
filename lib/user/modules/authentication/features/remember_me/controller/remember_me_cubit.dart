@@ -18,7 +18,6 @@ class RememberMeCubit extends Cubit<RememberMeStates> {
   final ActivateSavedAccountUseCase activateSavedAccountUseCase;
   final RemoveSavedAccountUseCase removeSavedAccountUseCase;
 
-  bool performAnimation = true;
   CancelToken? refreshRememberedSessionCancelToken;
 
   RememberMeCubit({required this.refreshRememberedSessionUseCase, required this.activateSavedAccountUseCase, required this.removeSavedAccountUseCase}) : super(RememberMeStates.initial());

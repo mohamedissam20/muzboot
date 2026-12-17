@@ -196,6 +196,15 @@ Data sources perform I/O through shared network/storage infrastructure. Keep bus
 
 Use the repository's router and preserve root/branch navigators, shell routes, observers, page keys, matched paths, custom page transitions, transition durations, navigation tracking, and established push/pop/replace/reset semantics. Do not change navigation flags blindly. Before fixing an animation/navigation issue, trace the full route and transition lifecycle and preserve special cases unless the task demonstrates a reason to change them.
 
+- When a screen completes an async operation and then uses `push` while the
+  screen remains underneath the new route, keep its loading state active during
+  the push. Do not clear loading in the push/navigation listener. Put
+  `RouteReturnListener` inside the screen and clear that screen's loading state
+  from `onRouteReturn` when the pushed route is popped. Pass the host observer
+  into the screen if needed; do not wrap the route in `RouteReturnListener` from
+  the router. Keep existing completion behavior for `go`, `pushReplacement`,
+  and reset flows that replace or remove the source screen.
+
 ## 10. Coding style, verification, and durable notes
 
 - Inspect representative files in the selected feature and a nearby feature. Derive the coding fingerprint from the code actually present: type/parameter style, file names, import style, state construction, comments, and formatting. For new features, use the project's established default stack where compatible: Flutter/Dart, BLoC/Cubit, `BlocSelector`, Equatable, DI/GetIt, centralized Dio, `go_router`, and shared responsive/theme utilities.

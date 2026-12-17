@@ -20,7 +20,7 @@ class ForgetPasswordStates extends Equatable {
 class NavigateToRecoveryOtpScreen extends ForgetPasswordStates {
   final String email;
 
-  const NavigateToRecoveryOtpScreen({required this.email}) : super(startLoading: false);
+  const NavigateToRecoveryOtpScreen({required this.email}) : super(startLoading: true);
 
   @override
   List<Object?> get props => [...super.props, email];

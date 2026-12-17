@@ -45,6 +45,12 @@ class VerifyOtpCubit extends Cubit<VerifyOtpStates> {
     return super.close();
   }
 
+  void stopLoading() {
+    if (isClosed || !state.isAnyActionLoading) return;
+
+    emit(state.copyWith(isVerifyingCode: false, isResendingCode: false));
+  }
+
   void onCodeChanged(String code) {
     if (isClosed || state.isAnyActionLoading) return;
 

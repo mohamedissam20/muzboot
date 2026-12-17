@@ -5,17 +5,24 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
 import 'package:shopping/user/core/components/drop_down_menu.dart';
 import 'package:shopping/user/core/components/onboarding_account_card.dart';
+import 'package:shopping/user/core/components/route_return_listener.dart';
 import 'package:shopping/user/core/text_form_fields/age/age_form_field.dart';
 import 'package:shopping/user/core/text_form_fields/name/name_form_field.dart';
 import 'package:shopping/user/core/text_form_fields/shake.dart';
 import 'package:shopping/user/core/router/routes.dart';
+import 'package:shopping/user/core/router/app_navigator_observer.dart';
 import 'package:shopping/user/features/basic_info/domain/entities/gender_type.dart';
 
 import '../controller/basic_info_cubit.dart';
 import '../controller/basic_info_states.dart';
 
 class BasicInfoScreen extends StatelessWidget {
-  const BasicInfoScreen({super.key});
+  final AppNavigatorObserver? rootNavigatorObserver;
+
+  const BasicInfoScreen({
+    super.key,
+    this.rootNavigatorObserver,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +31,7 @@ class BasicInfoScreen extends StatelessWidget {
     final String? email = cubit.authenticationUserEntity.email;
     final bool hasEmail = email != null && email.trim().isNotEmpty;
 
-    return BlocListener<BasicInfoCubit, BasicInfoStates>(
+    final Widget screen = BlocListener<BasicInfoCubit, BasicInfoStates>(
       listener: (BuildContext listenerContext, BasicInfoStates state) {
         if (state is BasicInfoCompleted) {
           context.go(
@@ -191,6 +198,15 @@ class BasicInfoScreen extends StatelessWidget {
               },
             ),
       ),
+    );
+
+    final AppNavigatorObserver? routeObserver = rootNavigatorObserver;
+    if (routeObserver == null) return screen;
+
+    return RouteReturnListener(
+      routeObserver: routeObserver,
+      onRouteReturn: cubit.stopLoading,
+      child: screen,
     );
   }
 

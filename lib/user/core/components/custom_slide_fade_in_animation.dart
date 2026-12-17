@@ -9,8 +9,6 @@ class CustomSlideFadeInAnimation extends StatelessWidget {
   final Duration animationDuration;
   final SlideAxis slideAxis;
   final double slideFromOffset;
-  final bool animate;
-  final void Function(AnimationController controller)? onComplete;
 
   const CustomSlideFadeInAnimation({
     super.key,
@@ -19,14 +17,10 @@ class CustomSlideFadeInAnimation extends StatelessWidget {
     this.animationDuration = const Duration(milliseconds: 800),
     required this.slideAxis,
     required this.slideFromOffset,
-    required this.animate,
-    this.onComplete,
   });
 
   @override
   Widget build(BuildContext context) {
-    if (!animate) return child;
-
     final bool disableAnimations = MediaQuery.disableAnimationsOf(context);
     final Duration effectiveDuration = disableAnimations
         ? Duration.zero
@@ -36,7 +30,7 @@ class CustomSlideFadeInAnimation extends StatelessWidget {
         : animationDelay;
 
     final Animate animation = child
-        .animate(onComplete: onComplete, delay: effectiveDelay)
+        .animate(delay: effectiveDelay)
         .fadeIn(duration: effectiveDuration);
 
     if (slideAxis == SlideAxis.x) {

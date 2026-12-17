@@ -16,7 +16,6 @@ class ResetPasswordCubit extends Cubit<ResetPasswordStates> {
   final PasswordFormFieldCubit newPasswordCubit;
   final PasswordFormFieldCubit confirmNewPasswordCubit;
 
-  bool performAnimation = true;
   CancelToken? resetPasswordRequestCancelToken;
 
   ResetPasswordCubit({

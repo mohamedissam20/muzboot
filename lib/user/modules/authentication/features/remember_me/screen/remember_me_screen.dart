@@ -46,7 +46,7 @@ class RememberMeScreen extends StatelessWidget {
 
           return Scaffold(
             appBar: AppBar(
-              title: StartSlideFadeAnimationComponent(widgetIndexInAllAnimatedComponents: 1, slideVertically: false, startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically: true, performTheAnimation: cubit.performAnimation, child: const Text('Remember me')),
+              title: StartSlideFadeAnimationComponent(widgetIndexInAllAnimatedComponents: 1, slideVertically: false, startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically: true, child: const Text('Remember me')),
             ),
             body: AuthenticationPageContent(
               padding: EdgeInsetsDirectional.fromSTEB(20.w, 14.h, 20.w, 30.h),
@@ -58,7 +58,6 @@ class RememberMeScreen extends StatelessWidget {
                     widgetIndexInAllAnimatedComponents: 2,
                     slideVertically: false,
                     startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically: false,
-                    performTheAnimation: cubit.performAnimation,
                     child: const Center(child: AuthenticationMotionBadge(lottieName: 'rememberMeLottie')),
                   ),
                   SizedBox(height: 22.h),
@@ -66,7 +65,6 @@ class RememberMeScreen extends StatelessWidget {
                     widgetIndexInAllAnimatedComponents: 3,
                     slideVertically: false,
                     startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically: true,
-                    performTheAnimation: cubit.performAnimation,
                     child: Column(
                       children: [
                         Text(
@@ -100,8 +98,6 @@ class RememberMeScreen extends StatelessWidget {
                                 widgetIndexInAllAnimatedComponents: 4,
                                 slideVertically: true,
                                 startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically: true,
-                                performTheAnimation: cubit.performAnimation,
-                                onAnimationCompleted: () => cubit.performAnimation = false,
                                 child: SharedButton(text: state.accountActivated ? 'Account activated' : 'Continue with saved account', icon: state.accountActivated ? Icons.check_circle_outline_rounded : Icons.arrow_forward_rounded, isLoading: state.isActivatingSavedAccount, func: state.isAnyActionLoading || state.accountActivated ? null : cubit.activateSavedAccount),
                               ),
                             ],

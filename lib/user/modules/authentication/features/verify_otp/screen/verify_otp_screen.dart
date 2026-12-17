@@ -3,6 +3,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/components/verification_screen_body.dart';
+import 'package:shopping/user/core/components/route_return_listener.dart';
+import 'package:shopping/user/core/router/app_navigator_observer.dart';
 import 'package:shopping/user/core/router/route_paths.dart';
 import 'package:shopping/user/core/router/route_session_reset_manager.dart';
 import 'package:shopping/user/core/utils/dialog.dart';
@@ -26,14 +28,17 @@ class VerifyOtpScreen extends StatelessWidget {
   final String email;
   final VerifyOtpFlow flow;
   final String? registrationAttemptId;
+  final AppNavigatorObserver? rootNavigatorObserver;
 
-  const VerifyOtpScreen({super.key, required this.email, required this.flow, this.registrationAttemptId});
+  const VerifyOtpScreen({super.key, required this.email, required this.flow, this.rootNavigatorObserver, this.registrationAttemptId});
 
   @override
   Widget build(BuildContext navigationContext) {
     final bool isPasswordRecovery = flow == VerifyOtpFlow.passwordRecovery;
 
-    return BlocListener<VerifyOtpCubit, VerifyOtpStates>(
+    final VerifyOtpCubit cubit = navigationContext.read<VerifyOtpCubit>();
+
+    final Widget screen = BlocListener<VerifyOtpCubit, VerifyOtpStates>(
       listener: (BuildContext listenerContext, VerifyOtpStates state) async {
         if (state is NavigateToHomeAfterEmailVerification) {
           final bool registrationBelongsToEarlierAttempt = flow == VerifyOtpFlow.signUp && registrationAttemptId != null && state.authenticationUserEntity.registrationAttemptId != registrationAttemptId;
@@ -54,8 +59,6 @@ class VerifyOtpScreen extends StatelessWidget {
       child: BlocSelector<VerifyOtpCubit, VerifyOtpStates, ({bool isVerifyingCode, bool isResendingCode, bool isAnyActionLoading, int seconds, bool activeContinueButton, bool clearText, String? errorMessage})>(
         selector: (VerifyOtpStates state) => (isVerifyingCode: state.isVerifyingCode, isResendingCode: state.isResendingCode, isAnyActionLoading: state.isAnyActionLoading, seconds: state.seconds, activeContinueButton: state.activeContinueButton, clearText: state.clearText, errorMessage: state.errorMessage),
         builder: (BuildContext screenContext, ({bool isVerifyingCode, bool isResendingCode, bool isAnyActionLoading, int seconds, bool activeContinueButton, bool clearText, String? errorMessage}) state) {
-          final VerifyOtpCubit cubit = screenContext.read<VerifyOtpCubit>();
-
           return VerificationScreenBody(
             startLoading: state.isAnyActionLoading,
             continueIsLoading: state.isVerifyingCode,
@@ -102,6 +105,15 @@ class VerifyOtpScreen extends StatelessWidget {
           );
         },
       ),
+    );
+
+    final AppNavigatorObserver? routeObserver = rootNavigatorObserver;
+    if (routeObserver == null) return screen;
+
+    return RouteReturnListener(
+      routeObserver: routeObserver,
+      onRouteReturn: cubit.stopLoading,
+      child: screen,
     );
   }
 

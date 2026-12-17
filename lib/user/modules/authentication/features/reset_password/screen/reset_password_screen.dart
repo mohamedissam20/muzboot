@@ -70,7 +70,6 @@ class ResetPasswordScreen extends StatelessWidget {
                   slideVertically: false,
                   startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
                       true,
-                  performTheAnimation: cubit.performAnimation,
                   child: Text(
                     'Reset password',
                     style: Theme.of(screenContext).textTheme.titleLarge,
@@ -94,7 +93,6 @@ class ResetPasswordScreen extends StatelessWidget {
                       slideVertically: false,
                       startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
                           false,
-                      performTheAnimation: cubit.performAnimation,
                       child: const Center(
                         child: AuthenticationMotionBadge(
                           lottieName: 'resetPasswordLottie',
@@ -107,7 +105,6 @@ class ResetPasswordScreen extends StatelessWidget {
                       slideVertically: false,
                       startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
                           true,
-                      performTheAnimation: cubit.performAnimation,
                       child: Column(
                         children: [
                           Text(
@@ -141,7 +138,6 @@ class ResetPasswordScreen extends StatelessWidget {
                             slideVertically: false,
                             startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
                                 true,
-                            performTheAnimation: cubit.performAnimation,
                             child: PasswordFormField(
                               cubit: cubit.newPasswordCubit,
                               isEnabled: !startLoading,
@@ -158,7 +154,6 @@ class ResetPasswordScreen extends StatelessWidget {
                             slideVertically: false,
                             startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
                                 false,
-                            performTheAnimation: cubit.performAnimation,
                             child: PasswordFormField(
                               cubit: cubit.confirmNewPasswordCubit,
                               isEnabled: !startLoading,
@@ -178,9 +173,6 @@ class ResetPasswordScreen extends StatelessWidget {
                             slideVertically: true,
                             startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
                                 true,
-                            performTheAnimation: cubit.performAnimation,
-                            onAnimationCompleted: () =>
-                                cubit.performAnimation = false,
                             child: SharedButton(
                               text: 'Update password',
                               icon: Icons.lock_reset_rounded,

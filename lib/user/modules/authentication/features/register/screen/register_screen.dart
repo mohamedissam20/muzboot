@@ -58,8 +58,6 @@ class RegisterScreen extends StatelessWidget {
         child: BlocSelector<RegisterCubit, RegisterStates, bool>(
           selector: (RegisterStates state) => state.isAnyActionLoading,
           builder: (BuildContext screenContext, bool isAnyActionLoading) {
-            final RegisterCubit registerCubit = screenContext.read<RegisterCubit>();
-
             return BackScreen(
               showBackDialog: true,
               blockBackWhileLoading: isAnyActionLoading,
@@ -71,11 +69,9 @@ class RegisterScreen extends StatelessWidget {
                     selector: (RegisterStates state) => state.selectedIndex,
                     builder: (BuildContext titleContext, int selectedIndex) =>
                         StartSlideFadeAnimationComponent(
-                      key: ValueKey('register-brand-$selectedIndex'),
                       widgetIndexInAllAnimatedComponents: 1,
                       slideVertically: false,
                       startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically: true,
-                      performTheAnimation: registerCubit.shouldAnimateSelectedFlow,
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [

@@ -30,13 +30,6 @@ class RegisterCubit extends Cubit<RegisterStates> {
   final SignUpWithEmailAndPasswordUseCase signUpWithEmailAndPasswordUseCase;
   final SignInAnonymouslyUseCase signInAnonymouslyUseCase;
 
-  bool shouldAnimateLogin = true;
-  bool shouldAnimateRegister = false;
-
-  bool get shouldAnimateSelectedFlow => state.selectedIndex == signInIndex
-      ? shouldAnimateLogin
-      : shouldAnimateRegister;
-
   CancelToken? requestCancelToken;
 
   RegisterCubit({required this.emailCubit, required this.passwordCubit, required this.signUpEmailCubit, required this.signUpPasswordCubit, required this.confirmPasswordCubit, required this.signInWithEmailAndPasswordUseCase, required this.signUpWithEmailAndPasswordUseCase, required this.signInAnonymouslyUseCase}) : super(RegisterStates.initial());
@@ -65,9 +58,6 @@ class RegisterCubit extends Cubit<RegisterStates> {
     if (state.isAnyActionLoading || (selectedIndex != signInIndex && selectedIndex != signUpIndex) || selectedIndex == state.selectedIndex || state is NavigateToHomeScreen || state is NavigateGuestToHomeScreen || state is NavigateToEmailVerificationScreen) {
       return;
     }
-
-    shouldAnimateLogin = selectedIndex == signInIndex;
-    shouldAnimateRegister = selectedIndex == signUpIndex;
 
     emit(state.copyWith(selectedIndex: selectedIndex));
   }

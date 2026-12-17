@@ -108,7 +108,7 @@ class AuthenticationRoutes {
             state: state,
             child: BlocProvider(
               create: (BuildContext providerContext) => serviceLocator<ForgetPasswordCubit>(param1: initialEmail),
-              child: const ForgetPasswordScreen(),
+              child: ForgetPasswordScreen(rootNavigatorObserver: rootNavigatorObserver),
             ),
           );
         },
@@ -122,7 +122,7 @@ class AuthenticationRoutes {
             state: state,
             child: BlocProvider(
               create: (BuildContext providerContext) => serviceLocator<VerifyOtpCubit>(param1: parameters.flow, param2: parameters.email),
-              child: VerifyOtpScreen(email: parameters.email, flow: parameters.flow, registrationAttemptId: parameters.registrationAttemptId),
+              child: VerifyOtpScreen(email: parameters.email, flow: parameters.flow, rootNavigatorObserver: rootNavigatorObserver, registrationAttemptId: parameters.registrationAttemptId),
             ),
           );
         },

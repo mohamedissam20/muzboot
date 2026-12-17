@@ -13,7 +13,6 @@ class ForgetPasswordCubit extends Cubit<ForgetPasswordStates> {
   final EmailFormFieldCubit emailCubit;
   final SendPasswordRecoveryEmailUseCase sendPasswordRecoveryEmailUseCase;
 
-  bool performAnimation = true;
   CancelToken? recoveryRequestCancelToken;
 
   ForgetPasswordCubit({required this.emailCubit, required this.sendPasswordRecoveryEmailUseCase, String? initialEmail}) : super(ForgetPasswordStates.initial()) {
@@ -32,6 +31,12 @@ class ForgetPasswordCubit extends Cubit<ForgetPasswordStates> {
     recoveryRequestCancelToken = null;
     await emailCubit.close();
     await super.close();
+  }
+
+  void stopLoading() {
+    if (isClosed || !state.startLoading) return;
+
+    emit(state.copyWith(startLoading: false));
   }
 
   Future<void> sendRecoveryCode() async {

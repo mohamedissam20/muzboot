@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
 import 'package:shopping/user/core/components/onboarding_account_card.dart';
+import 'package:shopping/user/core/components/route_return_listener.dart';
 import 'package:shopping/user/core/router/routes.dart';
+import 'package:shopping/user/core/router/app_navigator_observer.dart';
 import 'package:shopping/user/core/router/route_session_reset_manager.dart';
 import 'package:shopping/user/core/text_form_fields/location_name/location_name_form_field.dart';
 import 'package:shopping/user/features/google_maps/domain/entities/searched_location_entity.dart';
@@ -13,7 +15,12 @@ import '../controller/at_least_one_location_cubit.dart';
 import '../controller/at_least_one_location_states.dart';
 
 class AtLeastOneLocationScreen extends StatelessWidget {
-  const AtLeastOneLocationScreen({super.key});
+  final AppNavigatorObserver? rootNavigatorObserver;
+
+  const AtLeastOneLocationScreen({
+    super.key,
+    this.rootNavigatorObserver,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +33,7 @@ class AtLeastOneLocationScreen extends StatelessWidget {
     final String? email = cubit.authenticationUserEntity.email;
     final bool hasEmail = email != null && email.trim().isNotEmpty;
 
-    return BlocListener<AtLeastOneLocationCubit, AtLeastOneLocationStates>(
+    final Widget screen = BlocListener<AtLeastOneLocationCubit, AtLeastOneLocationStates>(
       listener: (BuildContext listenerContext, AtLeastOneLocationStates state) {
         if (state is AtLeastOneLocationCompleted) {
           final bool isAnonymous = state.authenticationUserEntity.isAnonymous;
@@ -290,6 +297,15 @@ class AtLeastOneLocationScreen extends StatelessWidget {
               },
             ),
       ),
+    );
+
+    final AppNavigatorObserver? routeObserver = rootNavigatorObserver;
+    if (routeObserver == null) return screen;
+
+    return RouteReturnListener(
+      routeObserver: routeObserver,
+      onRouteReturn: cubit.stopLoading,
+      child: screen,
     );
   }
 }

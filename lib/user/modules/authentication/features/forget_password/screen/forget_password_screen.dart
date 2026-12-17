@@ -3,7 +3,9 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/components/back_screen.dart';
+import 'package:shopping/user/core/components/route_return_listener.dart';
 import 'package:shopping/user/core/components/start_slide_fade_animation_component.dart';
+import 'package:shopping/user/core/router/app_navigator_observer.dart';
 import 'package:shopping/user/core/utils/handle_back.dart';
 import 'package:shopping/user/modules/authentication/core/routes/authentication_route_paths.dart';
 import 'package:shopping/user/core/components/authentication_visual_components.dart';
@@ -15,11 +17,18 @@ import 'package:shopping/user/modules/authentication/features/verify_otp/screen/
 import 'widgets/forget_password_email_form.dart';
 
 class ForgetPasswordScreen extends StatelessWidget {
-  const ForgetPasswordScreen({super.key});
+  final AppNavigatorObserver? rootNavigatorObserver;
+
+  const ForgetPasswordScreen({
+    super.key,
+    this.rootNavigatorObserver,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<ForgetPasswordCubit, ForgetPasswordStates>(
+    final ForgetPasswordCubit cubit = context.read<ForgetPasswordCubit>();
+
+    final Widget screen = BlocListener<ForgetPasswordCubit, ForgetPasswordStates>(
       listener: (BuildContext listenerContext, ForgetPasswordStates state) {
         if (state is NavigateToRecoveryOtpScreen) {
           listenerContext.push(
@@ -61,7 +70,6 @@ class ForgetPasswordScreen extends StatelessWidget {
                   widgetIndexInAllAnimatedComponents: 1,
                   slideVertically: false,
                   startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically: true,
-                  performTheAnimation: cubit.performAnimation,
                   child: Text('Forgot password', style: Theme.of(screenContext).textTheme.titleLarge),
                 ),
               ),
@@ -75,7 +83,6 @@ class ForgetPasswordScreen extends StatelessWidget {
                       widgetIndexInAllAnimatedComponents: 2,
                       slideVertically: false,
                       startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically: false,
-                      performTheAnimation: cubit.performAnimation,
                       child: const Center(child: AuthenticationMotionBadge(lottieName: 'forgetPasswordLottie')),
                     ),
                     SizedBox(height: 24.h),
@@ -83,7 +90,6 @@ class ForgetPasswordScreen extends StatelessWidget {
                       widgetIndexInAllAnimatedComponents: 3,
                       slideVertically: false,
                       startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically: true,
-                      performTheAnimation: cubit.performAnimation,
                       child: Column(
                         children: [
                           Text(
@@ -103,8 +109,6 @@ class ForgetPasswordScreen extends StatelessWidget {
                       widgetIndexInAllAnimatedComponents: 6,
                       slideVertically: true,
                       startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically: true,
-                      performTheAnimation: cubit.performAnimation,
-                      onAnimationCompleted: () => cubit.performAnimation = false,
                       child: TextButton.icon(
                         onPressed: startLoading ? null : () => handleBack(showBackDialog: cubit.emailCubit.controller.text.trim().isNotEmpty, navigationContext: screenContext),
                         icon: Icon(Icons.arrow_back_rounded, size: 18.r),
@@ -118,6 +122,15 @@ class ForgetPasswordScreen extends StatelessWidget {
           );
         },
       ),
+    );
+
+    final AppNavigatorObserver? routeObserver = rootNavigatorObserver;
+    if (routeObserver == null) return screen;
+
+    return RouteReturnListener(
+      routeObserver: routeObserver,
+      onRouteReturn: cubit.stopLoading,
+      child: screen,
     );
   }
 }

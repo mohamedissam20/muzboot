@@ -25,7 +25,6 @@ class ForgetPasswordEmailForm extends StatelessWidget {
             slideVertically: false,
             startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
                 true,
-            performTheAnimation: forgetPasswordCubit.performAnimation,
             child: EmailFormField(
               cubit: forgetPasswordCubit.emailCubit,
               isEnabled: !startLoading,
@@ -39,7 +38,6 @@ class ForgetPasswordEmailForm extends StatelessWidget {
             slideVertically: true,
             startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
                 true,
-            performTheAnimation: forgetPasswordCubit.performAnimation,
             child: SharedButton(
               text: 'Send recovery code',
               func: startLoading

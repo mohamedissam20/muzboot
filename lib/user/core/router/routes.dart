@@ -115,7 +115,7 @@ class Routes {
               state: state,
               child: BlocProvider(
                 create: (BuildContext basicInfoContext) => user_di.sl<BasicInfoCubit>(param1: authenticationUserEntity),
-                child: const BasicInfoScreen(),
+                child: BasicInfoScreen(rootNavigatorObserver: rootNavigatorObserver),
               ),
             );
           },
@@ -135,7 +135,7 @@ class Routes {
               state: state,
               child: BlocProvider(
                 create: (BuildContext locationContext) => user_di.sl<AtLeastOneLocationCubit>(param1: authenticationUserEntity),
-                child: const AtLeastOneLocationScreen(),
+                child: AtLeastOneLocationScreen(rootNavigatorObserver: rootNavigatorObserver),
               ),
             );
           },
@@ -200,12 +200,6 @@ class Routes {
         StatefulShellRoute.indexedStack(
           parentNavigatorKey: rootNavigatorKey,
           notifyRootObserver: true,
-          redirect: (BuildContext context, GoRouterState state) {
-            if (state.extra == true || state.extra is AuthenticationUserEntity) {
-              return null;
-            }
-            return invalidRouteExtraScreen;
-          },
           pageBuilder: (context, state, navigationShell) {
             final Object? extra = state.extra;
             final AuthenticationUserEntity? authenticationUserEntity = extra is AuthenticationUserEntity ? extra : null;
@@ -225,6 +219,12 @@ class Routes {
                 GoRoute(
                   path: homeScreen,
                   name: homeScreen,
+                  redirect: (BuildContext context, GoRouterState state) {
+                    if (state.extra == true || state.extra is AuthenticationUserEntity) {
+                      return null;
+                    }
+                    return invalidRouteExtraScreen;
+                  },
                   pageBuilder: (context, state) => RouteAnimationManager.buildTransitionPage(
                     state: state,
                     child: BlocProvider(create: (_) => user_di.sl<HomeCubit>()..getHomeScreenData(), child: HomeScreen()),

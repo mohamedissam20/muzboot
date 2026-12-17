@@ -45,6 +45,12 @@ class BasicInfoCubit extends Cubit<BasicInfoStates> {
     await super.close();
   }
 
+  void stopLoading() {
+    if (isClosed || !state.isLoading) return;
+
+    emit(state.copyWith(isLoading: false));
+  }
+
   void selectGender(GenderType? gender) {
     if (isClosed || state.isLoading) return;
     emit(state.copyWith(gender: gender, clearError: true));

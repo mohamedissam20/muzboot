@@ -1,9 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/components/start_slide_fade_animation_component.dart';
-import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/modules/authentication/features/register/controller/register_cubit.dart';
 import 'package:shopping/user/modules/authentication/features/register/controller/register_states.dart';
 
@@ -12,22 +10,21 @@ class RegisterContinueAsGuestButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final RegisterCubit registerCubit = context.read<RegisterCubit>();
     final ColorScheme colors = Theme.of(context).colorScheme;
+    final RegisterCubit registerCubit = context.read<RegisterCubit>();
 
     return BlocSelector<
         RegisterCubit,
         RegisterStates,
-        ({bool isContinuingAsGuest, bool isAnyActionLoading, int selectedIndex})
+        ({bool isContinuingAsGuest, bool isAnyActionLoading})
     >(
       selector: (RegisterStates state) => (
       isContinuingAsGuest: state.isContinuingAsGuest,
       isAnyActionLoading: state.isAnyActionLoading,
-      selectedIndex: state.selectedIndex,
       ),
       builder: (
           BuildContext buttonContext,
-          ({bool isContinuingAsGuest, bool isAnyActionLoading, int selectedIndex}) state,
+          ({bool isContinuingAsGuest, bool isAnyActionLoading}) state,
           ) => Column(
         children: [
           SizedBox(height: 16.h),
@@ -50,20 +47,14 @@ class RegisterContinueAsGuestButton extends StatelessWidget {
           ),
           SizedBox(height: 12.h),
           StartSlideFadeAnimationComponent(
-            key: ValueKey(
-              'register-continue-as-guest-${state.selectedIndex}',
-            ),
             widgetIndexInAllAnimatedComponents: 9,
             slideVertically: true,
             startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically:
             true,
-            performTheAnimation: registerCubit.shouldAnimateRegister,
-            onLastComponentBuilt: () =>
-            registerCubit.shouldAnimateRegister = false,
             child: SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
-                onPressed: /*state.isAnyActionLoading ? null : registerCubit.continueAsGuest*/ ()=>context.go(Routes.basicInfoScreen),
+                onPressed: state.isAnyActionLoading ? null : registerCubit.continueAsGuest,
                 style: OutlinedButton.styleFrom(
                   foregroundColor: colors.onSurface,
                   side: BorderSide(color: colors.outline),

@@ -10,18 +10,12 @@ class StartSlideFadeAnimationComponent extends StatefulWidget {
   final bool slideVertically;
   final bool
   startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically;
-  final bool performTheAnimation;
-  final VoidCallback? onAnimationCompleted;
-  final VoidCallback? onLastComponentBuilt;
   final Widget child;
   const StartSlideFadeAnimationComponent({
     super.key,
     required this.widgetIndexInAllAnimatedComponents,
     required this.slideVertically,
     required this.startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically,
-    required this.performTheAnimation,
-    this.onAnimationCompleted,
-    this.onLastComponentBuilt,
     required this.child,
   });
 
@@ -32,20 +26,20 @@ class StartSlideFadeAnimationComponent extends StatefulWidget {
 
 class StartSlideFadeAnimationComponentState
     extends State<StartSlideFadeAnimationComponent> {
-  @override
-  void initState() {
-    super.initState();
-    final VoidCallback? onLastComponentBuilt = widget.onLastComponentBuilt;
-    if (!widget.performTheAnimation || onLastComponentBuilt == null) return;
+  bool animationHasStarted = false;
 
-    WidgetsBinding.instance.addPostFrameCallback((Duration frameDuration) {
-      if (!mounted || !widget.performTheAnimation) return;
-      widget.onLastComponentBuilt?.call();
-    });
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!animationHasStarted && TickerMode.valuesOf(context).enabled) {
+      animationHasStarted = true;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    if (!animationHasStarted) return widget.child;
+
     final int delayMilliseconds = math
         .max(0, (widget.widgetIndexInAllAnimatedComponents - 1) * 50)
         .toInt();
@@ -62,11 +56,6 @@ class StartSlideFadeAnimationComponentState
       animationDelay: Duration(milliseconds: delayMilliseconds),
       slideAxis: widget.slideVertically ? SlideAxis.y : SlideAxis.x,
       slideFromOffset: slideFromOffset,
-      animate: widget.performTheAnimation,
-      onComplete: widget.onAnimationCompleted == null
-          ? null
-          : (AnimationController animationController) =>
-                widget.onAnimationCompleted?.call(),
       child: widget.child,
     );
   }

@@ -91,7 +91,7 @@ class NavigateToResetPasswordAfterRecovery extends VerifyOtpStates {
     required this.email,
     required this.accessToken,
   }) : super(
-         isVerifyingCode: false,
+         isVerifyingCode: true,
          isResendingCode: false,
          seconds: previousState.seconds,
          activeContinueButton: previousState.activeContinueButton,

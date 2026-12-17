@@ -49,6 +49,12 @@ class AtLeastOneLocationCubit extends Cubit<AtLeastOneLocationStates> {
     await super.close();
   }
 
+  void stopLoading() {
+    if (isClosed || !state.isLoading) return;
+
+    emit(state.copyWith(isLoading: false));
+  }
+
   Future<void> selectLocation(
     LocationLatLngAndDisplayNameEntity? location,
   ) async {
