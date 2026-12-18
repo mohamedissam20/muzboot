@@ -27,9 +27,6 @@ class AtLeastOneLocationScreen extends StatelessWidget {
     final AtLeastOneLocationCubit cubit = context
         .read<AtLeastOneLocationCubit>();
     final ColorScheme colors = Theme.of(context).colorScheme;
-    final Color completedStepColor = colors.onSurfaceVariant.withValues(
-      alpha: 0.84,
-    );
     final String? email = cubit.authenticationUserEntity.email;
     final bool hasEmail = email != null && email.trim().isNotEmpty;
 
@@ -97,9 +94,16 @@ class AtLeastOneLocationScreen extends StatelessWidget {
                             ClipRRect(
                               borderRadius: BorderRadius.circular(99.r),
                               child: LinearProgressIndicator(
-                                value: 1,
+                                value: 0.5,
                                 minHeight: 5.h,
                                 backgroundColor: colors.surfaceContainerHigh,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  Color.lerp(
+                                    colors.primary,
+                                    colors.onSurfaceVariant,
+                                    0.35,
+                                  )!,
+                                ),
                               ),
                             ),
                             SizedBox(height: 10.h),
@@ -125,7 +129,7 @@ class AtLeastOneLocationScreen extends StatelessWidget {
                                   Icon(
                                     Icons.check_circle_outline_rounded,
                                     size: 17.r,
-                                    color: completedStepColor,
+                                    color: colors.primary,
                                   ),
                                   SizedBox(width: 7.w),
                                   Text(
@@ -134,7 +138,7 @@ class AtLeastOneLocationScreen extends StatelessWidget {
                                         .textTheme
                                         .labelMedium
                                         ?.copyWith(
-                                          color: completedStepColor,
+                                          color: colors.primary,
                                         ),
                                   ),
                                 ],

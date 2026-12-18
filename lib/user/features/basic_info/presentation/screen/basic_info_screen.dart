@@ -78,7 +78,7 @@ class BasicInfoScreen extends StatelessWidget {
                             ClipRRect(
                               borderRadius: BorderRadius.circular(99.r),
                               child: LinearProgressIndicator(
-                                value: 0.5,
+                                value: 0.0,
                                 minHeight: 5.h,
                                 backgroundColor: colors.surfaceContainerHigh,
                               ),
