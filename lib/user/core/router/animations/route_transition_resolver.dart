@@ -52,12 +52,12 @@ class RouteTransitionResolver {
         ((goingTo == AuthenticationRoutePaths.registerScreen &&
                 comingFrom != AuthenticationRoutePaths.rememberMeScreen) ||
             goingTo == AuthenticationRoutePaths.rememberMeScreen);
-    if (isLoginOrLogoutToAuthentication) {
-      transitionOffsets = authenticationOffsets;
-    }
-
     if (RouteAnimationFlagsManager.isOpeningRegisterFromOnboarding) {
       transitionOffsets = onboardingOffsets;
+    }
+
+    if (isLoginOrLogoutToAuthentication) {
+      transitionOffsets = authenticationOffsets;
     }
 
     final bool isLeavingOnboardingForAnApplicationPath =

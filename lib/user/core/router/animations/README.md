@@ -25,9 +25,12 @@ them. Route paths and the current route pair come from the app router and
 ## Transition rules
 
 The resolver starts with the standard horizontal transition: the incoming page
-starts at the right edge and the outgoing page moves to the left. It then
-applies the following rules in order. If multiple rules match, the later rule
-sets the final offsets, matching the previous rule order.
+starts at the right edge and the outgoing page moves to the left. It applies
+the special rules in order, and the later matching rule sets the final offsets.
+The Join Us flag keeps its existing lifetime and controls the opening and
+reverse transition while it is active. A matching login/logout transition is
+resolved after it, so horizontal logout wins if both flags are active during a
+router-session replacement.
 
 The invalid-route-extra guard is a manager-level exception: when it is the
 destination, it appears in place without a slide or the Splash reveal. After a
@@ -37,8 +40,8 @@ enters from the left.
 
 | Condition | Incoming page | Outgoing page |
 | --- | --- | --- |
-| Login or logout to Register (except from Remember Me), or to Remember Me | From the left | To the right |
-| Opening Register from the onboarding Join Us action | From the bottom | Remains in place |
+| Opening Register from the Join Us action, while its flag is active | From the bottom | Remains in place |
+| Login or logout to Register (except from Remember Me), or to Remember Me; overrides Join Us if both match | From the left | To the right |
 | Leaving onboarding for a non-authentication route, unless Guest or login/logout is active | From the bottom | Remains in place |
 
 The authentication route set used by the last rule is Splash, Register, Forget

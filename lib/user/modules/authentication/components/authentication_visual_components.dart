@@ -23,14 +23,12 @@ class AuthenticationPageContent extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry? padding;
   final ScrollPhysics? physics;
-  final ScrollViewKeyboardDismissBehavior keyboardDismissBehavior;
 
   const AuthenticationPageContent({
     super.key,
     required this.child,
     this.padding,
     this.physics,
-    this.keyboardDismissBehavior = ScrollViewKeyboardDismissBehavior.onDrag,
   });
 
   @override
@@ -46,7 +44,6 @@ class AuthenticationPageContent extends StatelessWidget {
 
             return SingleChildScrollView(
               physics: physics ?? const BouncingScrollPhysics(),
-              keyboardDismissBehavior: keyboardDismissBehavior,
               padding:
                   padding ??
                   EdgeInsetsDirectional.fromSTEB(20.w, 14.h, 20.w, 28.h),

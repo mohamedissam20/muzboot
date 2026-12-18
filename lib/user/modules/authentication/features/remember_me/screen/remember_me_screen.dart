@@ -6,7 +6,7 @@ import 'package:shopping/user/core/components/shared_button.dart';
 import 'package:shopping/user/core/components/start_slide_fade_animation_component.dart';
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/modules/authentication/core/routes/authentication_route_paths.dart';
-import 'package:shopping/user/core/components/authentication_visual_components.dart';
+import 'package:shopping/user/modules/authentication/components/authentication_visual_components.dart';
 import 'package:shopping/user/modules/authentication/controller/authentication_cubit.dart';
 import 'package:shopping/user/modules/authentication/core/failures/authentication_failures.dart';
 import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
@@ -36,9 +36,9 @@ class RememberMeScreen extends StatelessWidget {
           listenerContext.go(AuthenticationRoutePaths.registerScreen);
         }
       },
-      child: BlocSelector<RememberMeCubit, RememberMeStates, ({bool isLoadingSavedAccount, bool isActivatingSavedAccount, bool isRemovingSavedAccount, bool isAnyActionLoading, bool accountActivated, String? failureMessage, SessionEntity? sessionEntity})>(
-        selector: (RememberMeStates state) => (isLoadingSavedAccount: state.isLoadingSavedAccount, isActivatingSavedAccount: state.isActivatingSavedAccount, isRemovingSavedAccount: state.isRemovingSavedAccount, isAnyActionLoading: state.isAnyActionLoading, accountActivated: state is NavigateToHomeAfterSavedAccountActivated, failureMessage: state is RememberMeFailureState ? state.failure.message : null, sessionEntity: state.sessionEntity),
-        builder: (BuildContext screenContext, ({bool isLoadingSavedAccount, bool isActivatingSavedAccount, bool isRemovingSavedAccount, bool isAnyActionLoading, bool accountActivated, String? failureMessage, SessionEntity? sessionEntity}) state) {
+      child: BlocSelector<RememberMeCubit, RememberMeStates, ({bool isLoadingSavedAccount, bool isActivatingSavedAccount, bool isRemovingSavedAccount, bool isAnyActionLoading, bool accountActivated, bool accountRemoved, String? failureMessage, SessionEntity? sessionEntity})>(
+        selector: (RememberMeStates state) => (isLoadingSavedAccount: state.isLoadingSavedAccount, isActivatingSavedAccount: state.isActivatingSavedAccount, isRemovingSavedAccount: state.isRemovingSavedAccount, isAnyActionLoading: state.isAnyActionLoading, accountActivated: state is NavigateToHomeAfterSavedAccountActivated, accountRemoved: state is NavigateToSignInAfterSavedAccountRemoved, failureMessage: state is RememberMeFailureState ? state.failure.message : null, sessionEntity: state.sessionEntity),
+        builder: (BuildContext screenContext, ({bool isLoadingSavedAccount, bool isActivatingSavedAccount, bool isRemovingSavedAccount, bool isAnyActionLoading, bool accountActivated, bool accountRemoved, String? failureMessage, SessionEntity? sessionEntity}) state) {
           final RememberMeCubit cubit = screenContext.read<RememberMeCubit>();
           final ColorScheme colors = Theme.of(screenContext).colorScheme;
           final AuthenticationUserEntity? savedUser = state.sessionEntity?.user;
@@ -46,13 +46,42 @@ class RememberMeScreen extends StatelessWidget {
 
           return Scaffold(
             appBar: AppBar(
-              title: StartSlideFadeAnimationComponent(widgetIndexInAllAnimatedComponents: 1, slideVertically: false, startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically: true, child: const Text('Remember me')),
+              title: StartSlideFadeAnimationComponent(widgetIndexInAllAnimatedComponents: 1, slideVertically: false, startAnimationFromLeftSideIfSlideHorizontallyOrFromBottomIfSlideVertically: true, child: Text(state.accountRemoved ? 'Account removed' : 'Remember me')),
             ),
             body: AuthenticationPageContent(
               padding: EdgeInsetsDirectional.fromSTEB(20.w, 14.h, 20.w, 30.h),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (state.accountRemoved) ...[
+                    SizedBox(height: 56.h),
+                    AuthenticationPanel(
+                      padding: EdgeInsets.all(24.r),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 68.r,
+                            height: 68.r,
+                            decoration: BoxDecoration(color: colors.primaryContainer, shape: BoxShape.circle),
+                            child: Icon(Icons.check_circle_outline_rounded, color: colors.onPrimaryContainer, size: 36.r),
+                          ),
+                          SizedBox(height: 18.h),
+                          Text(
+                            'Saved account removed',
+                            textAlign: TextAlign.center,
+                            style: Theme.of(screenContext).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                          SizedBox(height: 8.h),
+                          Text(
+                            'This device is ready for another account.',
+                            textAlign: TextAlign.center,
+                            style: Theme.of(screenContext).textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ] else ...[
                   if (state.isLoadingSavedAccount) ...[ClipRRect(borderRadius: BorderRadius.circular(99.r), child: const LinearProgressIndicator(minHeight: 3)), SizedBox(height: 14.h)],
                   StartSlideFadeAnimationComponent(
                     widgetIndexInAllAnimatedComponents: 2,
@@ -105,6 +134,7 @@ class RememberMeScreen extends StatelessWidget {
                   ),
                   SizedBox(height: 16.h),
                   OutlinedButton.icon(onPressed: state.isAnyActionLoading ? null : () => navigationContext.go(AuthenticationRoutePaths.registerScreen), icon: const Icon(Icons.switch_account_outlined), label: Text(savedUser == null ? 'Go to sign in' : 'Use another account')),
+                  ],
                 ],
               ),
             ),
