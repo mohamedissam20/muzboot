@@ -143,6 +143,7 @@ class ResetPasswordScreen extends StatelessWidget {
                               isEnabled: !startLoading,
                               isConfirmPassword: false,
                               hasLabel: true,
+                              nextFocusNode: cubit.confirmNewPasswordCubit.focusNode,
                               passwordLabel: 'New password',
                               passwordValidationLabel: 'New password',
                               onValueChanged: cubit.onNewPasswordChanged,
@@ -159,6 +160,8 @@ class ResetPasswordScreen extends StatelessWidget {
                               isEnabled: !startLoading,
                               isConfirmPassword: true,
                               hasLabel: true,
+                              textInputAction: TextInputAction.done,
+                              onSubmitted: () => cubit.resetPassword(),
                               confirmPasswordLabel: 'Confirm new password',
                               confirmPasswordValidationLabel:
                                   'Confirm New Password',

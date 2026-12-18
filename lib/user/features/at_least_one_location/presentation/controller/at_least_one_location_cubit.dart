@@ -23,6 +23,7 @@ class AtLeastOneLocationCubit extends Cubit<AtLeastOneLocationStates> {
   final SaveSelectedPlaceDraftUseCase saveSelectedPlaceDraftUseCase;
   final GlobalKey<FormState> locationNameFormKey = GlobalKey<FormState>();
   final TextEditingController nameController = TextEditingController();
+  final FocusNode nameFocusNode = FocusNode();
   CancelToken? requestCancelToken;
 
   AtLeastOneLocationCubit({
@@ -46,6 +47,7 @@ class AtLeastOneLocationCubit extends Cubit<AtLeastOneLocationStates> {
     requestCancelToken?.cancel();
     requestCancelToken = null;
     nameController.dispose();
+    nameFocusNode.dispose();
     await super.close();
   }
 

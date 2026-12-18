@@ -30,6 +30,8 @@ class ForgetPasswordEmailForm extends StatelessWidget {
               isEnabled: !startLoading,
               hintText: 'Enter your email address',
               labelText: 'Email address',
+              textInputAction: TextInputAction.done,
+              onSubmitted: () => forgetPasswordCubit.sendRecoveryCode(),
             ),
           ),
           SizedBox(height: 18.h),

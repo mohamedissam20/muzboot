@@ -42,6 +42,7 @@ class RegisterLoginForm extends StatelessWidget {
               child: EmailFormField(
                 cubit: registerCubit.emailCubit,
                 isEnabled: !formState.isAnyActionLoading,
+                nextFocusNode: registerCubit.passwordCubit.focusNode,
                 labelText: 'Email',
                 hintText: 'Enter your email address',
               ),
@@ -57,6 +58,8 @@ class RegisterLoginForm extends StatelessWidget {
                 isEnabled: !formState.isAnyActionLoading,
                 isConfirmPassword: false,
                 hasLabel: true,
+                textInputAction: TextInputAction.done,
+                onSubmitted: () => registerCubit.signIn(),
               ),
             ),
             SizedBox(height: 8.h),

@@ -8,6 +8,7 @@ class LocationNameFormField extends StatelessWidget {
   final bool isEnabled;
   final bool isValidField;
   final ValueChanged<String> onChanged;
+  final FocusNode? focusNode;
 
   const LocationNameFormField({
     super.key,
@@ -15,12 +16,14 @@ class LocationNameFormField extends StatelessWidget {
     required this.isEnabled,
     required this.isValidField,
     required this.onChanged,
+    this.focusNode,
   });
 
   @override
   Widget build(BuildContext context) {
     return TextFormField(
       controller: controller,
+      focusNode: focusNode,
       enabled: isEnabled,
       textCapitalization: TextCapitalization.words,
       textInputAction: TextInputAction.done,

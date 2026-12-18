@@ -19,6 +19,9 @@ class PasswordFormField extends StatelessWidget {
   final TextEditingController? matchWithController;
   final String mismatchErrorText;
   final VoidCallback? onValueChanged;
+  final FocusNode? nextFocusNode;
+  final TextInputAction textInputAction;
+  final VoidCallback? onSubmitted;
 
   const PasswordFormField({
     super.key,
@@ -33,6 +36,9 @@ class PasswordFormField extends StatelessWidget {
     this.matchWithController,
     this.mismatchErrorText = "password and confirm password must be the same",
     this.onValueChanged,
+    this.nextFocusNode,
+    this.textInputAction = TextInputAction.next,
+    this.onSubmitted,
   });
 
   @override
@@ -91,7 +97,11 @@ class PasswordFormField extends StatelessWidget {
                                   autocorrect: false,
                                   enableSuggestions: false,
                                   obscureText: !isVisiblePassword,
-                                  textInputAction: TextInputAction.next,
+                                  textInputAction: textInputAction,
+                                  onFieldSubmitted: (String value) {
+                                    nextFocusNode?.requestFocus();
+                                    onSubmitted?.call();
+                                  },
                                   validator: (String? value) {
                                     final String fieldValidationLabel =
                                         isConfirmPassword

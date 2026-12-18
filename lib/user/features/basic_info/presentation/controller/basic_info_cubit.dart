@@ -17,6 +17,7 @@ class BasicInfoCubit extends Cubit<BasicInfoStates> {
   final NameFormFieldCubit lastnameCubit;
   final AgeFormFieldCubit ageCubit;
   final GlobalKey<FormState> genderFormKey = GlobalKey<FormState>();
+  final FocusNode genderFocusNode = FocusNode();
   final SaveBasicInfoUseCase saveBasicInfoUseCase;
   CancelToken? requestCancelToken;
 
@@ -42,6 +43,7 @@ class BasicInfoCubit extends Cubit<BasicInfoStates> {
     await firstnameCubit.close();
     await lastnameCubit.close();
     await ageCubit.close();
+    genderFocusNode.dispose();
     await super.close();
   }
 

@@ -111,17 +111,20 @@ class BasicInfoScreen extends StatelessWidget {
                               cubit: cubit.firstnameCubit,
                               isEnabled: !state.isLoading,
                               fieldLabel: 'First name',
+                              nextFocusNode: cubit.lastnameCubit.focusNode,
                             ),
                             SizedBox(height: 14.h),
                             NameFormField(
                               cubit: cubit.lastnameCubit,
                               isEnabled: !state.isLoading,
                               fieldLabel: 'Last name',
+                              nextFocusNode: cubit.ageCubit.focusNode,
                             ),
                             SizedBox(height: 14.h),
                             AgeFormField(
                               cubit: cubit.ageCubit,
                               isEnabled: !state.isLoading,
+                              nextFocusNode: cubit.genderFocusNode,
                             ),
                             SizedBox(height: 14.h),
                             ShakeWidget(
@@ -130,6 +133,7 @@ class BasicInfoScreen extends StatelessWidget {
                                 key: cubit.genderFormKey,
                                 child: DropDownMenuHelper(
                                   enable: !state.isLoading,
+                                  focusNode: cubit.genderFocusNode,
                                   dropdownList: GenderType.values
                                       .map(
                                         (GenderType gender) =>

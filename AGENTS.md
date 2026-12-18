@@ -174,6 +174,12 @@ Data sources perform I/O through shared network/storage infrastructure. Keep bus
 - When a project already has a documented or user-agreed visual direction, preserve it and bring the selected feature into that system. Do not invent a page-local style or ask Mohamed to define every routine visual choice.
 - Reuse centralized theme colors, `ColorManager`, `ColorScheme`, shared `TextStyles`, form fields, validators, buttons, layout helpers, and animation components before adding local replacements.
 - Use the repository's responsive sizing conventions, including ScreenUtil `.r`, `.w`, and `.h` when already established. Consider keyboard/insets, scrolling, small screens, touch targets, semantics/accessibility, contrast, and light/dark themes whenever UI is in scope.
+- For consecutive text form fields, give each field a lifecycle-owned
+  `FocusNode`. Set intermediate fields to `TextInputAction.next` and explicitly
+  request focus on the next node when submitted. Use `TextInputAction.done` for
+  the final field; let it dismiss the keyboard or call the form's existing
+  submit action. Dispose each node with its screen or screen-scoped Cubit. Keep
+  shared fields configurable so other screens preserve their current behavior.
 - Prefer content-sized flexible wrappers. Do not give a container a fixed size merely to fill space when its size should follow its children. Use natural layout, intentional padding, constraints, and scrolling. Fixed dimensions need a concrete control or design reason.
 - Do not render a separator or reserve layout space for an action/content block that is absent. Conditional UI should collapse naturally with its content.
 - Keep screens within one coherent design system. Avoid a page-local theme or shared-field fork unless an intentional design/system change requires one.

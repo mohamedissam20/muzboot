@@ -11,8 +11,16 @@ import 'cubit/age_form_field_states.dart';
 class AgeFormField extends StatelessWidget {
   final AgeFormFieldCubit cubit;
   final bool isEnabled;
+  final FocusNode? nextFocusNode;
+  final TextInputAction textInputAction;
 
-  const AgeFormField({super.key, required this.cubit, required this.isEnabled});
+  const AgeFormField({
+    super.key,
+    required this.cubit,
+    required this.isEnabled,
+    this.nextFocusNode,
+    this.textInputAction = TextInputAction.next,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +53,10 @@ class AgeFormField extends StatelessWidget {
                         ),
                         cursorHeight: SharedFieldComponents.cursorHeight,
                         keyboardType: TextInputType.number,
-                        textInputAction: TextInputAction.next,
+                        textInputAction: textInputAction,
+                        onFieldSubmitted: (String value) {
+                          nextFocusNode?.requestFocus();
+                        },
                         inputFormatters: [
                           FilteringTextInputFormatter.digitsOnly,
                         ],

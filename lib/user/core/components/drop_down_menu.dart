@@ -16,6 +16,7 @@ class DropDownMenuHelper extends StatelessWidget {
   final bool successColor;
   final String? Function(String?)? validator;
   final IconData? leadingIcon;
+  final FocusNode? focusNode;
 
   const DropDownMenuHelper({
     super.key,
@@ -29,6 +30,7 @@ class DropDownMenuHelper extends StatelessWidget {
     required this.successColor,
     this.validator,
     this.leadingIcon,
+    this.focusNode,
   });
 
   @override
@@ -128,6 +130,7 @@ class DropDownMenuHelper extends StatelessWidget {
 
               return DropdownMenu<String>(
                 enabled: enable,
+                focusNode: focusNode,
                 initialSelection: field.value ?? safeInitialSelection,
                 width: menuWidth,
                 inputDecorationTheme:

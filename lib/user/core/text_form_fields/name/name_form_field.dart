@@ -12,12 +12,16 @@ class NameFormField extends StatelessWidget {
   final NameFormFieldCubit cubit;
   final bool isEnabled;
   final String fieldLabel;
+  final FocusNode? nextFocusNode;
+  final TextInputAction textInputAction;
 
   const NameFormField({
     super.key,
     required this.cubit,
     required this.isEnabled,
     required this.fieldLabel,
+    this.nextFocusNode,
+    this.textInputAction = TextInputAction.next,
   });
 
   @override
@@ -60,7 +64,10 @@ class NameFormField extends StatelessWidget {
                         cursorHeight: SharedFieldComponents.cursorHeight,
                         keyboardType: TextInputType.name,
                         textCapitalization: TextCapitalization.words,
-                        textInputAction: TextInputAction.next,
+                        textInputAction: textInputAction,
+                        onFieldSubmitted: (String value) {
+                          nextFocusNode?.requestFocus();
+                        },
                         validator: (String? value) {
                           if (value == null ||
                               value.isEmpty ||

@@ -16,6 +16,9 @@ class EmailFormField extends StatelessWidget {
   final SpecialConditionEntity? specialCondition;
   final String? labelText;
   final String? hintText;
+  final FocusNode? nextFocusNode;
+  final TextInputAction textInputAction;
+  final VoidCallback? onSubmitted;
 
   const EmailFormField({
     super.key,
@@ -24,6 +27,9 @@ class EmailFormField extends StatelessWidget {
     this.specialCondition,
     this.labelText,
     this.hintText,
+    this.nextFocusNode,
+    this.textInputAction = TextInputAction.next,
+    this.onSubmitted,
   });
 
   @override
@@ -63,7 +69,11 @@ class EmailFormField extends StatelessWidget {
                         keyboardType: TextInputType.emailAddress,
                         autocorrect: false,
                         enableSuggestions: false,
-                        textInputAction: TextInputAction.next,
+                        textInputAction: textInputAction,
+                        onFieldSubmitted: (String value) {
+                          nextFocusNode?.requestFocus();
+                          onSubmitted?.call();
+                        },
                         validator: (String? value) {
                           if (value == null ||
                               value.isEmpty ||

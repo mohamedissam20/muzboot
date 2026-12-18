@@ -250,6 +250,7 @@ class AtLeastOneLocationScreen extends StatelessWidget {
                                 key: cubit.locationNameFormKey,
                                 child: LocationNameFormField(
                                   controller: cubit.nameController,
+                                  focusNode: cubit.nameFocusNode,
                                   isEnabled: !state.isLoading,
                                   isValidField: state.isLocationNameValid,
                                   onChanged: cubit.onNameChanged,
