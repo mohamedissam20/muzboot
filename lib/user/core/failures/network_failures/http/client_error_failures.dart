@@ -146,7 +146,7 @@ class MisdirectedRequestFailure extends HttpStatusFailure {
 
 class UnprocessableEntityFailure extends HttpStatusFailure {
   const UnprocessableEntityFailure({
-    super.message = 'The request could not be processed',
+    super.message = 'The server could not accept these details. Check the information and try again.',
     super.code = '422',
     required super.rawError,
     required super.stackTrace,

@@ -105,10 +105,6 @@ class Routes {
           parentNavigatorKey: rootNavigatorKey,
           path: basicInfoScreen,
           name: basicInfoScreen,
-          redirect: (BuildContext context, GoRouterState state) {
-            if (state.extra is AuthenticationUserEntity) return null;
-            return invalidRouteExtraScreen;
-          },
           pageBuilder: (context, state) {
             final AuthenticationUserEntity authenticationUserEntity = state.extra as AuthenticationUserEntity;
             return RouteAnimationManager.buildTransitionPage(
@@ -125,10 +121,6 @@ class Routes {
           parentNavigatorKey: rootNavigatorKey,
           path: atLeastOneLocationScreen,
           name: atLeastOneLocationScreen,
-          redirect: (BuildContext context, GoRouterState state) {
-            if (state.extra is AuthenticationUserEntity) return null;
-            return invalidRouteExtraScreen;
-          },
           pageBuilder: (context, state) {
             final AuthenticationUserEntity authenticationUserEntity = state.extra as AuthenticationUserEntity;
             return RouteAnimationManager.buildTransitionPage(
@@ -219,12 +211,6 @@ class Routes {
                 GoRoute(
                   path: homeScreen,
                   name: homeScreen,
-                  redirect: (BuildContext context, GoRouterState state) {
-                    if (state.extra == true || state.extra is AuthenticationUserEntity) {
-                      return null;
-                    }
-                    return invalidRouteExtraScreen;
-                  },
                   pageBuilder: (context, state) => RouteAnimationManager.buildTransitionPage(
                     state: state,
                     child: BlocProvider(create: (_) => user_di.sl<HomeCubit>()..getHomeScreenData(), child: HomeScreen()),

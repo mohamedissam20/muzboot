@@ -20,7 +20,17 @@ class EmailAlreadyInUseFailure extends AuthFailure {
 
 class WeakPasswordFailure extends AuthFailure {
   const WeakPasswordFailure({
-    super.message = 'Password is too weak. Please choose a stronger one.',
+    super.message = 'Choose a longer, stronger password that follows the required character rules.',
+    super.code,
+    required super.rawError,
+    required super.stackTrace,
+  });
+}
+
+class SamePasswordFailure extends AuthFailure {
+  const SamePasswordFailure({
+    super.message =
+        'Choose a new password that is different from your current password.',
     super.code,
     required super.rawError,
     required super.stackTrace,
@@ -38,7 +48,7 @@ class InvalidCredentialFailure extends AuthFailure {
 
 class AuthenticationRequestFailure extends AuthFailure {
   const AuthenticationRequestFailure({
-    super.message = 'The authentication request could not be completed',
+    super.message = 'The server could not complete this authentication request. Check your information and try again.',
     super.code,
     required super.rawError,
     required super.stackTrace,
@@ -47,7 +57,8 @@ class AuthenticationRequestFailure extends AuthFailure {
 
 class AuthenticationRateLimitFailure extends AuthFailure {
   const AuthenticationRateLimitFailure({
-    super.message = 'Too many authentication requests. Try again later',
+    super.message =
+        'Too many authentication attempts. Wait a few minutes, then try again.',
     super.code = '429',
     required super.rawError,
     required super.stackTrace,

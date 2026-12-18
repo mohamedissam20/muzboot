@@ -202,9 +202,14 @@ class AuthenticationFailureMapper {
         );
       case 'weak_password':
         return WeakPasswordFailure(
-          message:
-              responseMessage ??
-              'Password is too weak. Please choose a stronger one.',
+          message: responseMessage ?? 'Choose a longer, stronger password that follows the required character rules.',
+          code: responseCode,
+          rawError: rawError,
+          stackTrace: stackTrace,
+        );
+      case 'same_password':
+        return SamePasswordFailure(
+          message: responseMessage ?? 'Choose a new password that is different from your current password.',
           code: responseCode,
           rawError: rawError,
           stackTrace: stackTrace,
@@ -336,12 +341,104 @@ class AuthenticationFailureMapper {
           rawError: rawError,
           stackTrace: stackTrace,
         );
+      case 'validation_failed':
+        return AuthenticationRequestFailure(
+          message:
+              responseMessage ??
+              'Some information is invalid. Review the form and try again.',
+          code: responseCode,
+          rawError: rawError,
+          stackTrace: stackTrace,
+        );
+      case 'email_address_invalid':
+        return AuthenticationRequestFailure(
+          message:
+              responseMessage ?? 'Enter a valid email address and try again.',
+          code: responseCode,
+          rawError: rawError,
+          stackTrace: stackTrace,
+        );
+      case 'email_provider_disabled':
+      case 'signup_disabled':
+        return OperationNotAllowedFailure(
+          message:
+              responseMessage ??
+              'Email sign-up is currently unavailable. Please try again later.',
+          code: responseCode,
+          rawError: rawError,
+          stackTrace: stackTrace,
+        );
+      case 'email_address_not_authorized':
+        return OperationNotAllowedFailure(
+          message: responseMessage ?? 'This email address cannot receive a verification email right now. Try another address or contact support.',
+          code: responseCode,
+          rawError: rawError,
+          stackTrace: stackTrace,
+        );
+      case 'anonymous_provider_disabled':
+        return OperationNotAllowedFailure(
+          message: responseMessage ?? 'Guest sign-in is currently unavailable. Please sign in with an email account.',
+          code: responseCode,
+          rawError: rawError,
+          stackTrace: stackTrace,
+        );
+      case 'otp_disabled':
+        return OperationNotAllowedFailure(
+          message: responseMessage ?? 'Email verification is currently unavailable. Please try again later.',
+          code: responseCode,
+          rawError: rawError,
+          stackTrace: stackTrace,
+        );
+      case 'over_email_send_rate_limit':
+      case 'over_request_rate_limit':
+      case 'over_sms_send_rate_limit':
       case 'rate_limit_exceeded':
       case 'too_many_requests':
         return AuthenticationRateLimitFailure(
-          message:
-              responseMessage ??
-              'Too many authentication requests. Try again later',
+          message: responseMessage ?? 'Too many authentication attempts. Wait a few minutes, then try again.',
+          code: responseCode,
+          rawError: rawError,
+          stackTrace: stackTrace,
+        );
+      case 'flow_state_expired':
+      case 'flow_state_not_found':
+        return SessionExpiredFailure(
+          message: responseMessage ?? 'This verification session expired. Request a new code and try again.',
+          code: responseCode,
+          rawError: rawError,
+          stackTrace: stackTrace,
+        );
+      case 'reauthentication_needed':
+        return UnauthenticatedFailure(
+          message: responseMessage ?? 'Please verify your identity again before changing your password.',
+          code: responseCode,
+          rawError: rawError,
+          stackTrace: stackTrace,
+        );
+      case 'reauthentication_not_valid':
+        return InvalidOtpFailure(
+          message: responseMessage ?? 'The verification code is incorrect or expired. Request a new code and try again.',
+          code: responseCode,
+          rawError: rawError,
+          stackTrace: stackTrace,
+        );
+      case 'request_timeout':
+        return AuthenticationRequestFailure(
+          message: responseMessage ?? 'The authentication server took too long to respond. Please try again.',
+          code: responseCode,
+          rawError: rawError,
+          stackTrace: stackTrace,
+        );
+      case 'conflict':
+        return AuthenticationRequestFailure(
+          message: responseMessage ?? 'Another session update is in progress. Wait briefly and try again.',
+          code: responseCode,
+          rawError: rawError,
+          stackTrace: stackTrace,
+        );
+      case 'unexpected_failure':
+        return AuthenticationRequestFailure(
+          message: responseMessage ?? 'Authentication is temporarily unavailable. Please try again later.',
           code: responseCode,
           rawError: rawError,
           stackTrace: stackTrace,

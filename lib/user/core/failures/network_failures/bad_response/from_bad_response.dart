@@ -86,20 +86,33 @@ class FromBadResponse {
   static String? codeFromData(Object? data) {
     if (data is! Map) return null;
 
+    final String? directErrorCode = nonEmptyString(
+      data['error_code'] ?? data['errorCode'],
+    );
+    if (directErrorCode != null) return directErrorCode;
+
     final Object? error = data['error'];
     if (error is Map) {
       final Object? nestedCode =
-          error['code'] ?? error['error_code'] ?? error['errorCode'];
-      final String? code = nonEmptyString(nestedCode);
-      if (code != null) return code;
+          error['error_code'] ?? error['errorCode'] ?? error['code'];
+      if (nestedCode is String) {
+        final String? code = nonEmptyString(nestedCode);
+        if (code != null) return code;
+      }
     }
 
-    final Object? directCode =
-        data['code'] ?? data['error_code'] ?? data['errorCode'];
-    final String? code = nonEmptyString(directCode);
-    if (code != null) return code;
+    final Object? directCode = data['code'];
+    if (directCode is String) {
+      final String? code = nonEmptyString(directCode);
+      if (code != null && int.tryParse(code) == null) return code;
+    }
 
-    return nonEmptyString(error);
+    final String? fallbackErrorCode = nonEmptyString(error);
+    if (fallbackErrorCode != null && !fallbackErrorCode.contains(' ')) {
+      return fallbackErrorCode;
+    }
+
+    return null;
   }
 
   static String? messageFromData(Object? data) {
@@ -114,17 +127,106 @@ class FromBadResponse {
     final Object? error = data['error'];
     if (error is Map) {
       final String? nestedMessage = nonEmptyString(
-        error['message'] ?? error['detail'] ?? error['details'],
+        error['message'] ??
+            error['msg'] ??
+            error['error_description'] ??
+            error['detail'] ??
+            error['details'],
       );
       if (nestedMessage != null) return nestedMessage;
     }
 
     final String? directMessage = nonEmptyString(
-      data['message'] ?? data['detail'] ?? data['details'],
+      data['message'] ??
+          data['msg'] ??
+          data['error_description'] ??
+          data['detail'] ??
+          data['details'],
     );
     if (directMessage != null) return directMessage;
 
-    return nonEmptyString(error);
+    final String? validationMessages = validationMessagesFromData(
+      data['errors'],
+    );
+    if (validationMessages != null) return validationMessages;
+
+    final Object? weakPassword = data['weak_password'];
+    if (weakPassword is Map) {
+      final String? weakPasswordMessage = nonEmptyString(
+        weakPassword['message'] ?? weakPassword['msg'],
+      );
+      if (weakPasswordMessage != null) return weakPasswordMessage;
+
+      final Object? reasons = weakPassword['reasons'];
+      if (reasons is List) {
+        final List<String> reasonMessages = <String>[];
+        for (final Object? reason in reasons) {
+          if (reason == 'length') {
+            reasonMessages.add(
+              'The password does not meet the minimum length requirement.',
+            );
+          } else if (reason == 'characters') {
+            reasonMessages.add(
+              'The password does not include all required character types.',
+            );
+          } else if (reason == 'pwned') {
+            reasonMessages.add(
+              'This password has appeared in known data breaches. Choose a different password.',
+            );
+          }
+        }
+        if (reasonMessages.isNotEmpty) return reasonMessages.join(' ');
+      }
+    }
+
+    final String? fallbackError = nonEmptyString(error);
+    if (fallbackError != null && fallbackError.contains(' ')) {
+      return fallbackError;
+    }
+
+    return null;
+  }
+
+  static String? validationMessagesFromData(Object? errors) {
+    if (errors is List) {
+      final List<String> messages = <String>[];
+      for (final Object? error in errors) {
+        if (error is Map) {
+          final String? message = nonEmptyString(
+            error['message'] ?? error['msg'] ?? error['detail'],
+          );
+          if (message != null) messages.add(message);
+        } else {
+          final String? message = nonEmptyString(error);
+          if (message != null) messages.add(message);
+        }
+      }
+      if (messages.isNotEmpty) return messages.join(' ');
+    }
+
+    if (errors is Map) {
+      final Map<Object?, Object?> errorsMap = Map<Object?, Object?>.from(
+        errors,
+      );
+      final List<String> messages = <String>[];
+      for (final Object? fieldName in errorsMap.keys) {
+        final Object? fieldErrors = errorsMap[fieldName];
+        if (fieldErrors is List) {
+          for (final Object? fieldError in fieldErrors) {
+            final String? message = nonEmptyString(fieldError);
+            if (message != null) {
+              messages.add('$fieldName: $message');
+            }
+          }
+        } else {
+          final String? message = nonEmptyString(fieldErrors);
+          if (message != null) messages.add('$fieldName: $message');
+        }
+      }
+      if (messages.isNotEmpty) return messages.join(' ');
+    }
+
+    return null;
   }
 
   static String? nonEmptyString(Object? value) {

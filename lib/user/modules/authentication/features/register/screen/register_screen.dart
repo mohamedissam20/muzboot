@@ -47,7 +47,7 @@ class RegisterScreen extends StatelessWidget {
             RouteSessionResetManager.resetTo(destination, extra: state.authenticationUserEntity);
           } else if (state is NavigateGuestToHomeScreen) {
             RouteAnimationFlagsManager.isGuestTransition = true;
-            listenerContext.go(Routes.homeScreen);
+            listenerContext.go(Routes.homeScreen,extra: true);
           } else if (state is NavigateToEmailVerificationScreen) {
             listenerContext.push(
               AuthenticationRoutePaths.verifyOtpScreen,

@@ -532,6 +532,93 @@ class HomeLayout extends StatelessWidget {
                               ),
                             ),
                           ),
+                          Padding(
+                            padding: EdgeInsetsDirectional.symmetric(
+                              horizontal: 10.r,
+                            ),
+                            child: SharedButton(
+                              text: "Logout",
+                              func: () {
+                                showDialog(
+                                  barrierDismissible: false,
+                                  context: context,
+                                  builder:
+                                      (
+                                      BuildContext dialogBuilderContext,
+                                      ) => AlertDialog(
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius:
+                                      BorderRadius.circular(20.r),
+                                    ),
+                                    backgroundColor:
+                                    ColorManager.themeSameColor(
+                                      context:
+                                      dialogBuilderContext,
+                                    ),
+                                    title: Text(
+                                      'WARNING',
+                                      style: TextStyles.font24Bold(
+                                        context: dialogBuilderContext,
+                                      ),
+                                    ),
+                                    content: Text(
+                                      "Are you sure that you want to logout ?",
+                                      maxLines: 3,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyles.font20Regular(
+                                        context: dialogBuilderContext,
+                                      ),
+                                    ),
+                                    actions: [
+                                      GestureDetector(
+                                        onTap: () {
+                                          Navigator.pop(
+                                            dialogBuilderContext,
+                                          ); // Close the dialog
+                                        },
+                                        child: Text(
+                                          'cancel',
+                                          style:
+                                          TextStyles.font20Bold(
+                                            context:
+                                            dialogBuilderContext,
+                                          ).copyWith(
+                                            color: Colors.green,
+                                          ),
+                                        ),
+                                      ),
+                                      SizedBox(width: 5),
+                                      GestureDetector(
+                                        onTap: () async {
+                                          Navigator.pop(
+                                            dialogBuilderContext,
+                                          );
+                                          final String? logoutRoute =
+                                          await AppConstants
+                                              .appCubit
+                                              .logout();
+                                          if (logoutRoute == null) {
+                                            return;
+                                          }
+                                          RouteSessionResetManager.resetTo(logoutRoute);
+                                        },
+                                        child: Text(
+                                          'yes',
+                                          style:
+                                          TextStyles.font20Bold(
+                                            context:
+                                            dialogBuilderContext,
+                                          ).copyWith(
+                                            color: Colors.green,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
                           if (!cubit.guestMode && AppConstants.user != null)
                             Column(
                               children: [
@@ -596,93 +683,93 @@ class HomeLayout extends StatelessWidget {
                                     ),
                                   ),
                                 ),
-                                Padding(
-                                  padding: EdgeInsetsDirectional.symmetric(
-                                    horizontal: 10.r,
-                                  ),
-                                  child: SharedButton(
-                                    text: "Logout",
-                                    func: () {
-                                      showDialog(
-                                        barrierDismissible: false,
-                                        context: context,
-                                        builder:
-                                            (
-                                              BuildContext dialogBuilderContext,
-                                            ) => AlertDialog(
-                                              shape: RoundedRectangleBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(20.r),
-                                              ),
-                                              backgroundColor:
-                                                  ColorManager.themeSameColor(
-                                                    context:
-                                                        dialogBuilderContext,
-                                                  ),
-                                              title: Text(
-                                                'WARNING',
-                                                style: TextStyles.font24Bold(
-                                                  context: dialogBuilderContext,
-                                                ),
-                                              ),
-                                              content: Text(
-                                                "Are you sure that you want to logout ?",
-                                                maxLines: 3,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: TextStyles.font20Regular(
-                                                  context: dialogBuilderContext,
-                                                ),
-                                              ),
-                                              actions: [
-                                                GestureDetector(
-                                                  onTap: () {
-                                                    Navigator.pop(
-                                                      dialogBuilderContext,
-                                                    ); // Close the dialog
-                                                  },
-                                                  child: Text(
-                                                    'cancel',
-                                                    style:
-                                                        TextStyles.font20Bold(
-                                                          context:
-                                                              dialogBuilderContext,
-                                                        ).copyWith(
-                                                          color: Colors.green,
-                                                        ),
-                                                  ),
-                                                ),
-                                                SizedBox(width: 5),
-                                                GestureDetector(
-                                                  onTap: () async {
-                                                    Navigator.pop(
-                                                      dialogBuilderContext,
-                                                    );
-                                                    final String? logoutRoute =
-                                                        await AppConstants
-                                                            .appCubit
-                                                            .logout();
-                                                    if (logoutRoute == null) {
-                                                      return;
-                                                    }
-                                                    RouteSessionResetManager.resetTo(logoutRoute);
-                                                  },
-                                                  child: Text(
-                                                    'yes',
-                                                    style:
-                                                        TextStyles.font20Bold(
-                                                          context:
-                                                              dialogBuilderContext,
-                                                        ).copyWith(
-                                                          color: Colors.green,
-                                                        ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                      );
-                                    },
-                                  ),
-                                ),
+                                // Padding(
+                                //   padding: EdgeInsetsDirectional.symmetric(
+                                //     horizontal: 10.r,
+                                //   ),
+                                //   child: SharedButton(
+                                //     text: "Logout",
+                                //     func: () {
+                                //       showDialog(
+                                //         barrierDismissible: false,
+                                //         context: context,
+                                //         builder:
+                                //             (
+                                //               BuildContext dialogBuilderContext,
+                                //             ) => AlertDialog(
+                                //               shape: RoundedRectangleBorder(
+                                //                 borderRadius:
+                                //                     BorderRadius.circular(20.r),
+                                //               ),
+                                //               backgroundColor:
+                                //                   ColorManager.themeSameColor(
+                                //                     context:
+                                //                         dialogBuilderContext,
+                                //                   ),
+                                //               title: Text(
+                                //                 'WARNING',
+                                //                 style: TextStyles.font24Bold(
+                                //                   context: dialogBuilderContext,
+                                //                 ),
+                                //               ),
+                                //               content: Text(
+                                //                 "Are you sure that you want to logout ?",
+                                //                 maxLines: 3,
+                                //                 overflow: TextOverflow.ellipsis,
+                                //                 style: TextStyles.font20Regular(
+                                //                   context: dialogBuilderContext,
+                                //                 ),
+                                //               ),
+                                //               actions: [
+                                //                 GestureDetector(
+                                //                   onTap: () {
+                                //                     Navigator.pop(
+                                //                       dialogBuilderContext,
+                                //                     ); // Close the dialog
+                                //                   },
+                                //                   child: Text(
+                                //                     'cancel',
+                                //                     style:
+                                //                         TextStyles.font20Bold(
+                                //                           context:
+                                //                               dialogBuilderContext,
+                                //                         ).copyWith(
+                                //                           color: Colors.green,
+                                //                         ),
+                                //                   ),
+                                //                 ),
+                                //                 SizedBox(width: 5),
+                                //                 GestureDetector(
+                                //                   onTap: () async {
+                                //                     Navigator.pop(
+                                //                       dialogBuilderContext,
+                                //                     );
+                                //                     final String? logoutRoute =
+                                //                         await AppConstants
+                                //                             .appCubit
+                                //                             .logout();
+                                //                     if (logoutRoute == null) {
+                                //                       return;
+                                //                     }
+                                //                     RouteSessionResetManager.resetTo(logoutRoute);
+                                //                   },
+                                //                   child: Text(
+                                //                     'yes',
+                                //                     style:
+                                //                         TextStyles.font20Bold(
+                                //                           context:
+                                //                               dialogBuilderContext,
+                                //                         ).copyWith(
+                                //                           color: Colors.green,
+                                //                         ),
+                                //                   ),
+                                //                 ),
+                                //               ],
+                                //             ),
+                                //       );
+                                //     },
+                                //   ),
+                                // ),
                                 SizedBox(height: 10.h),
                               ],
                             ),
