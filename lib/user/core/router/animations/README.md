@@ -41,13 +41,14 @@ enters from the left.
 | Condition | Incoming page | Outgoing page |
 | --- | --- | --- |
 | Opening Register in guest mode, while its flag is active | From the bottom | Remains in place |
-| Successful authentication transition to Register (except from Remember Me), or to Remember Me; overrides guest-mode Register if both match | From the left | To the right |
+| Authentication/logout transition to Register from an application route, or to Remember Me; Register opened from a startup or Authentication route skips this motion | From the left | To the right |
 | Leaving Welcome OnBoarding for an application route, unless guest or successful authentication navigation is active | From the bottom | Remains in place |
 
-The authentication route set used by the last rule is Register, Forget
-Password, Reset Password, Remember Me, and Verify OTP. Basic Info, location,
-the test result, and application routes are outside that set, matching the
-existing routing behavior.
+`AuthenticationRoutePaths.authenticationRoutePathsForRegisterLogoutDetection`
+lists Authentication paths used to distinguish normal Register navigation from
+logout. The resolver checks the source path before applying the horizontal
+Register transition. Splash and Welcome OnBoarding paths are checked separately
+so each module continues to own its route path.
 
 After a successful password reset, the existing Register route is revealed
 with `popUntil`; there is no dedicated Reset Password-to-Register transition
