@@ -17,7 +17,7 @@ class RouteSessionResetManager {
     final String? currentPath = navTracker.toPath;
     final String targetPath = Uri.parse(location).path;
 
-    RouteAnimationFlagsManager.prepareForRouteSessionReset();
+    RouteAnimationFlagsManager.detachTransitionFlagResetListener();
     navTracker.fromPath = currentPath;
     navTracker.toPath = targetPath;
     nextInitialLocation = location;

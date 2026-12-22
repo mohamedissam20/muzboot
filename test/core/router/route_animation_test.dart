@@ -44,34 +44,35 @@ void main() {
 
   group('RouteAnimationFlagsManager', () {
     test('resets transition flags when the animation completes', () {
-      RouteAnimationFlagsManager.isOpeningRegisterFromOnboarding = true;
+      RouteAnimationFlagsManager.isOpeningRegisterInGuestMode = true;
       final AnimationController animation = AnimationController(
         vsync: const TestVSync(),
         duration: const Duration(milliseconds: 300),
       );
-      RouteAnimationFlagsManager.resetFlagsAfterAnimation(animation);
+      RouteAnimationFlagsManager.resetTransitionFlagsWhenAnimationEnds(
+        animation,
+      );
 
       animation.value = 1;
 
-      expect(
-        RouteAnimationFlagsManager.isOpeningRegisterFromOnboarding,
-        isFalse,
-      );
+      expect(RouteAnimationFlagsManager.isOpeningRegisterInGuestMode, isFalse);
       animation.dispose();
     });
 
     test('resets transition flags if navigation reverses and is dismissed', () {
-      RouteAnimationFlagsManager.isGuestTransition = true;
+      RouteAnimationFlagsManager.isNavigatingToAppAsGuest = true;
       final AnimationController animation = AnimationController(
         vsync: const TestVSync(),
         duration: const Duration(milliseconds: 300),
       );
-      RouteAnimationFlagsManager.resetFlagsAfterAnimation(animation);
+      RouteAnimationFlagsManager.resetTransitionFlagsWhenAnimationEnds(
+        animation,
+      );
 
       animation.value = 0.5;
       animation.value = 0;
 
-      expect(RouteAnimationFlagsManager.isGuestTransition, isFalse);
+      expect(RouteAnimationFlagsManager.isNavigatingToAppAsGuest, isFalse);
       animation.dispose();
     });
   });

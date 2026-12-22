@@ -29,19 +29,23 @@ class RouteAnimationManager {
             Animation<double> secondaryAnimation,
             Widget child,
           ) {
-            final String? goingTo = navTracker.toPath;
-            final String? comingFrom = navTracker.fromPath;
+            final String? destinationPath = navTracker.toPath;
+            final String? sourcePath = navTracker.fromPath;
 
-            if (goingTo == RoutePaths.invalidRouteExtraScreen) return child;
+            if (destinationPath == RoutePaths.invalidRouteExtraScreen) {
+              return child;
+            }
 
             final bool isCurrentRoute =
                 ModalRoute.of(context)?.isCurrent ?? false;
             if (isCurrentRoute) {
-              RouteAnimationFlagsManager.resetFlagsAfterAnimation(animation);
+              RouteAnimationFlagsManager.resetTransitionFlagsWhenAnimationEnds(
+                animation,
+              );
             }
 
             // this is fixed animation and is responsible for circle up slide screen
-            if (comingFrom == RoutePaths.splashScreen) {
+            if (sourcePath == RoutePaths.splashScreen) {
               return AnimatedBuilder(
                 animation: animation,
                 child: child,
@@ -56,26 +60,29 @@ class RouteAnimationManager {
               );
             }
 
-            final RouteTransitionOffsets transitionOffsets =
-                RouteTransitionResolver.resolve(
-                  goingTo: goingTo,
-                  comingFrom: comingFrom,
+            final RouteTransitionOffsets routeTransitionOffsets =
+                RouteTransitionResolver.resolveRouteTransitionOffsets(
+                  destinationPath: destinationPath,
+                  sourcePath: sourcePath,
                 );
-            final Animation<Offset> slideOut =
+            final Animation<Offset> outgoingPageSlideAnimation =
                 Tween<Offset>(
                       begin: Offset.zero,
-                      end: transitionOffsets.outgoingEndOffset,
+                      end: routeTransitionOffsets.outgoingEndOffset,
                     )
                     .chain(CurveTween(curve: Curves.easeInOut))
                     .animate(secondaryAnimation);
-            final Animation<Offset> slideIn = Tween<Offset>(
-              begin: transitionOffsets.incomingStartOffset,
+            final Animation<Offset> incomingPageSlideAnimation = Tween<Offset>(
+              begin: routeTransitionOffsets.incomingStartOffset,
               end: Offset.zero,
             ).chain(CurveTween(curve: Curves.easeInOut)).animate(animation);
 
             return SlideTransition(
-              position: slideIn,
-              child: SlideTransition(position: slideOut, child: child),
+              position: incomingPageSlideAnimation,
+              child: SlideTransition(
+                position: outgoingPageSlideAnimation,
+                child: child,
+              ),
             );
           },
     );

@@ -66,7 +66,7 @@ class AuthenticationRoutes {
           final bool? guestMode = state.extra as bool?;
           final RegisterCubit registerCubit = serviceLocator<RegisterCubit>();
           if (guestMode == true) {
-            RouteAnimationFlagsManager.isOpeningRegisterFromOnboarding = true;
+            RouteAnimationFlagsManager.isOpeningRegisterInGuestMode = true;
           }
           return RouteAnimationManager.buildTransitionPage(
             state: state,

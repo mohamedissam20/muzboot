@@ -10,6 +10,7 @@ import 'package:shopping/user/modules/splash/presentation/controller/splash_cubi
 import 'package:shopping/user/modules/splash/presentation/screen/splash_screen.dart';
 
 class SplashRoutes {
+
   static GoRoute route({required GetIt serviceLocator, required void Function(BuildContext navigationContext, SplashStartupResolutionEntity resolution) onNavigate}) {
     return GoRoute(
       path: RoutePaths.splashScreen,

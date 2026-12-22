@@ -6,8 +6,8 @@ them. Route paths and the current route pair come from the app router and
 
 ## How a transition runs
 
-1. A user flow sets one named flag in `RouteAnimationFlagsManager` when it needs
-   a special transition.
+1. A user flow sets a clearly named flag in `RouteAnimationFlagsManager` when
+   it needs a special transition.
 2. The `AppNavigatorObserver` records ordinary pushes, pops, and replacements
    in `navTracker`. `RouteSessionResetManager.resetTo` records the current and
    destination paths itself because a router-session reset does not produce an
@@ -27,10 +27,10 @@ them. Route paths and the current route pair come from the app router and
 The resolver starts with the standard horizontal transition: the incoming page
 starts at the right edge and the outgoing page moves to the left. It applies
 the special rules in order, and the later matching rule sets the final offsets.
-The Join Us flag keeps its existing lifetime and controls the opening and
-reverse transition while it is active. A matching login/logout transition is
-resolved after it, so horizontal logout wins if both flags are active during a
-router-session replacement.
+The guest-mode Register flag keeps its existing lifetime and controls the
+opening and reverse transition while it is active. A matching successful
+authentication transition is resolved after it, so its horizontal movement
+wins if both flags are active during a router-session replacement.
 
 The invalid-route-extra guard is a manager-level exception: when it is the
 destination, it appears in place without a slide or the Splash reveal. After a
@@ -40,9 +40,9 @@ enters from the left.
 
 | Condition | Incoming page | Outgoing page |
 | --- | --- | --- |
-| Opening Register after Welcome OnBoarding completes, while its flag is active | From the bottom | Remains in place |
-| Login or logout to Register (except from Remember Me), or to Remember Me; overrides Join Us if both match | From the left | To the right |
-| Leaving onboarding for a non-authentication route, unless Guest or login/logout is active | From the bottom | Remains in place |
+| Opening Register in guest mode, while its flag is active | From the bottom | Remains in place |
+| Successful authentication transition to Register (except from Remember Me), or to Remember Me; overrides guest-mode Register if both match | From the left | To the right |
+| Leaving Welcome OnBoarding for an application route, unless guest or successful authentication navigation is active | From the bottom | Remains in place |
 
 The authentication route set used by the last rule is Register, Forget
 Password, Reset Password, Remember Me, and Verify OTP. Basic Info, location,
@@ -55,14 +55,16 @@ rule.
 
 ## Flags and route-reset behavior
 
-- `isLoginOrLogoutTransition` is set after Register login, OTP verification,
-  and logout. It selects the horizontal transition when the destination is
-  Register or Remember Me.
-- `isGuestTransition` marks successful Guest navigation so the onboarding
-  cancellation rule does not change that route's animation.
-- `isOpeningRegisterFromOnboarding` marks Register opened after Welcome
-  OnBoarding and selects the existing slide-up transition. The host route sets
-  the flag because the welcome module does not depend on Authentication.
+- `isNavigatingAfterSuccessfulAuthentication` is set after successful Register
+  login or OTP verification. It selects the horizontal transition when the
+  destination is Register or Remember Me and prevents the Welcome OnBoarding
+  transition from overriding navigation after authentication.
+- `isNavigatingToAppAsGuest` is set after Guest succeeds and the app opens its
+  Home route. It prevents the Welcome OnBoarding transition from overriding
+  that guest navigation.
+- `isOpeningRegisterInGuestMode` is set by the Authentication Register route
+  when its `guestMode` argument is `true`. It makes Register enter from the
+  bottom while the current page stays still.
 
 Do not clear these flags just because a route session is reset. The reset
 replaces the old animation object, so the manager detaches the old listener and

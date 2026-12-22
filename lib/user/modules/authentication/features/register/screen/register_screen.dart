@@ -42,11 +42,11 @@ class RegisterScreen extends StatelessWidget {
         listener: (BuildContext listenerContext, RegisterStates state) {
           if (state is NavigateToHomeScreen) {
             // success login state
-            RouteAnimationFlagsManager.isLoginOrLogoutTransition = true;
+            RouteAnimationFlagsManager.isNavigatingAfterSuccessfulAuthentication = true;
             final String destination = authenticationCubit.successLoginDestinationFromRememberMeOfFromRegister(user: state.authenticationUserEntity);
             RouteSessionResetManager.resetTo(destination, extra: state.authenticationUserEntity);
           } else if (state is NavigateGuestToHomeScreen) {
-            RouteAnimationFlagsManager.isGuestTransition = true;
+            RouteAnimationFlagsManager.isNavigatingToAppAsGuest = true;
             listenerContext.go(Routes.homeScreen,extra: true);
           } else if (state is NavigateToEmailVerificationScreen) {
             listenerContext.push(

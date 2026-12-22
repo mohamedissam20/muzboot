@@ -16,8 +16,7 @@ class RouteTransitionOffsets {
 }
 
 class RouteTransitionResolver {
-  static const Set<String> startupAndAuthenticationPaths = {
-    RoutePaths.splashScreen,
+  static const Set<String> startupAndAuthenticationRoutePaths = {
     AuthenticationRoutePaths.registerScreen,
     AuthenticationRoutePaths.forgetPasswordScreen,
     AuthenticationRoutePaths.resetPasswordScreen,
@@ -25,51 +24,60 @@ class RouteTransitionResolver {
     AuthenticationRoutePaths.verifyOtpScreen,
   };
 
-  static const RouteTransitionOffsets defaultOffsets = RouteTransitionOffsets(
-    incomingStartOffset: Offset(1, 0),
-    outgoingEndOffset: Offset(-1, 0),
-  );
+  static const RouteTransitionOffsets
+  newPageEntersFromRightAndCurrentPageExitsToLeftOffsets =
+      RouteTransitionOffsets(
+        incomingStartOffset: Offset(1, 0),
+        outgoingEndOffset: Offset(-1, 0),
+      );
 
-  static const RouteTransitionOffsets authenticationOffsets =
+  static const RouteTransitionOffsets
+  newPageEntersFromLeftAndCurrentPageExitsToRightOffsets =
       RouteTransitionOffsets(
         incomingStartOffset: Offset(-1, 0),
         outgoingEndOffset: Offset(1, 0),
       );
 
-  static const RouteTransitionOffsets onboardingOffsets =
+  static const RouteTransitionOffsets
+  newPageEntersFromBottomAndCurrentPageStaysStillOffsets =
       RouteTransitionOffsets(
         incomingStartOffset: Offset(0, 1),
         outgoingEndOffset: Offset.zero,
       );
 
-  static RouteTransitionOffsets resolve({
-    required String? goingTo,
-    required String? comingFrom,
+  static RouteTransitionOffsets resolveRouteTransitionOffsets({
+    required String? destinationPath,
+    required String? sourcePath,
   }) {
-    RouteTransitionOffsets transitionOffsets = defaultOffsets;
+    RouteTransitionOffsets routeTransitionOffsets =
+        newPageEntersFromRightAndCurrentPageExitsToLeftOffsets;
 
-    final bool isLoginOrLogoutToAuthentication =
-        RouteAnimationFlagsManager.isLoginOrLogoutTransition &&
-        ((goingTo == AuthenticationRoutePaths.registerScreen &&
-                comingFrom != AuthenticationRoutePaths.rememberMeScreen) ||
-            goingTo == AuthenticationRoutePaths.rememberMeScreen);
-    if (RouteAnimationFlagsManager.isOpeningRegisterFromOnboarding) {
-      transitionOffsets = onboardingOffsets;
+    final bool shouldEnterAuthenticationFromLeft =
+        RouteAnimationFlagsManager.isNavigatingAfterSuccessfulAuthentication &&
+        ((destinationPath == AuthenticationRoutePaths.registerScreen &&
+                sourcePath != AuthenticationRoutePaths.rememberMeScreen) ||
+            destinationPath == AuthenticationRoutePaths.rememberMeScreen);
+    if (RouteAnimationFlagsManager.isOpeningRegisterInGuestMode) {
+      routeTransitionOffsets =
+          newPageEntersFromBottomAndCurrentPageStaysStillOffsets;
     }
 
-    if (isLoginOrLogoutToAuthentication) {
-      transitionOffsets = authenticationOffsets;
+    if (shouldEnterAuthenticationFromLeft) {
+      routeTransitionOffsets =
+          newPageEntersFromLeftAndCurrentPageExitsToRightOffsets;
     }
 
-    final bool isLeavingOnboardingForAnApplicationPath =
-        !RouteAnimationFlagsManager.isGuestTransition &&
-        !RouteAnimationFlagsManager.isLoginOrLogoutTransition &&
-        !startupAndAuthenticationPaths.contains(goingTo) &&
-        comingFrom == OnBoardingRoutePaths.onBoardingScreen;
-    if (isLeavingOnboardingForAnApplicationPath) {
-      transitionOffsets = onboardingOffsets;
+    final bool isLeavingWelcomeOnboardingForApplicationRoute =
+        !RouteAnimationFlagsManager.isNavigatingToAppAsGuest &&
+        !RouteAnimationFlagsManager.isNavigatingAfterSuccessfulAuthentication &&
+        !startupAndAuthenticationRoutePaths.contains(destinationPath) &&
+        sourcePath == OnBoardingRoutePaths.onBoardingScreen &&
+        sourcePath == RoutePaths.splashScreen;
+    if (isLeavingWelcomeOnboardingForApplicationRoute) {
+      routeTransitionOffsets =
+          newPageEntersFromBottomAndCurrentPageStaysStillOffsets;
     }
 
-    return transitionOffsets;
+    return routeTransitionOffsets;
   }
 }
