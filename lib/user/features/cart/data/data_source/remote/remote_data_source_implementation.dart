@@ -4,7 +4,8 @@ import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/features/item/data/models/product_models/product_address_headers_model.dart';
 import 'package:shopping/user/features/cart/data/data_source/remote/remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/cart/data/models/cart_product_model.dart';
-import 'package:shopping/user/core/services/remote/dio_helper.dart';
+import 'package:shopping/user/core/services/remote/dio/dio_helper.dart';
+import 'package:shopping/user/core/services/remote/dio/dio_request_types.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
 
 class RemoteDataSourceImplementation implements RemoteDataSourceAbstraction {

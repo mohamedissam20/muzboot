@@ -1,5 +1,6 @@
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
+
 import '../app_cubit.dart';
 
 class UpdateUserDataHandler {
@@ -23,26 +24,11 @@ class UpdateUserDataHandler {
     required String firstname,
     required String lastname,
     required String? image,
-  }) =>
-      _cubit.emit(
-        _cubit.state.copyWith(
-          firstName: firstname,
-          lastName: lastname,
-          image: image,
-        ),
-      );
-
-  void clearAppData() {
-    AppConstants.user = null;
-    _cubit.emit(
-      _cubit.state.copyWith(
-        likes: [],
-        likedItems: [],
-        image: null,
-        firstName: null,
-        lastName: null,
-        writtenLocation: null,
-      ),
-    );
-  }
+  }) => _cubit.emit(
+    _cubit.state.copyWith(
+      firstName: firstname,
+      lastName: lastname,
+      image: image,
+    ),
+  );
 }

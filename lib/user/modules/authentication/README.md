@@ -1,7 +1,7 @@
 # Authentication module
 
 This module owns the shared authentication Data and Domain layers and the
-presentation flows for Splash, Register, Remember Me, Forget Password, Reset
+presentation flows for Register, Remember Me, Forget Password, Reset
 Password, and Verify OTP. It also contains a temporary `authentication_test`
 result screen for the current app's integration checks. Phone verification
 remains in its separate existing feature package.
@@ -64,8 +64,8 @@ successful sign-in or saved-account flow checks the user's onboarding flags
 and writes its destination directly at that flow's navigation point. Successful
 email OTP verification keeps its current direct route to Basic Info. Guest
 continuation from Register currently goes to the temporary
-`authentication_test` screen. A guest session restored by Splash goes to the
-host's Home Screen. Authentication keeps its existing reset/go behavior and
+`authentication_test` screen. Splash owns startup resolution and sends a
+restored guest session directly to the host's Home Screen. Authentication keeps its existing reset/go behavior and
 animation flags. Routes receive the host's `GetIt` instance; the
 module does not import the app's dependency container. The host imports
 `core/dependency_injection/authentication_dependency_injection.dart` to register
@@ -86,9 +86,8 @@ sets its flag to `true`; there is no Basic Info skip action. A `false`
 `at_least_one_location_skipped` flag opens the app-owned location screen. Saving
 a location or choosing Skip sets its flag to `true`; this is the only skippable
 step. A guest restored during Splash goes to the host's Home Screen and cannot
-use profile endpoints. When both flags are resolved, sign-in, saved-account,
-and session-restoration flows go to the temporary `authentication_test` result
-screen until the application destination is integrated.
+use profile endpoints. A regular restored session follows the same Basic Info,
+location, and Home destination rules as sign-in and saved-account activation.
 
 The Core `user_profile` capability owns the shared aggregate profile model and
 profile read operation. The Basic Info feature owns its remote save operation,
@@ -130,9 +129,8 @@ verified.
 The module's route factory accepts the host `GetIt`, but the current screens
 still import this project's Core failure types, cache/secure-storage/Dio
 services, form fields, toast and layout components, route paths/transitions,
-and navigation flags. Splash also expects the app's video asset. A consuming
-app must provide compatible Core APIs and assets or adapt those imports and
-navigation seams before using the module. Stage 2 verifies integration in this
+and navigation flags. A consuming app must provide compatible Core APIs or
+adapt those imports and navigation seams before using the module. Stage 2 verifies integration in this
 shopping app; it does not certify a drop-in standalone package for unrelated
 apps.
 

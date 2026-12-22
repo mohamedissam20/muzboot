@@ -10,7 +10,7 @@ import 'package:shopping/user/core/text_form_fields/email/cubit/email_form_field
 import 'package:shopping/user/core/text_form_fields/email/email_form_field.dart';
 import 'package:shopping/user/core/text_form_fields/password/cubit/password_form_field_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/password/password_form_field.dart';
-import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
+import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
 import 'package:shopping/user/modules/authentication/domain/use_cases/sign_in_anonymously_use_case.dart';
 import 'package:shopping/user/modules/authentication/domain/use_cases/sign_in_with_email_and_password_use_case.dart';
 import 'package:shopping/user/modules/authentication/domain/use_cases/sign_up_with_email_and_password_use_case.dart';

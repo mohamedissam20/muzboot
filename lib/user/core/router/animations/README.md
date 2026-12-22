@@ -44,7 +44,7 @@ enters from the left.
 | Login or logout to Register (except from Remember Me), or to Remember Me; overrides Join Us if both match | From the left | To the right |
 | Leaving onboarding for a non-authentication route, unless Guest or login/logout is active | From the bottom | Remains in place |
 
-The authentication route set used by the last rule is Splash, Register, Forget
+The authentication route set used by the last rule is Register, Forget
 Password, Reset Password, Remember Me, and Verify OTP. Basic Info, location,
 the test result, and application routes are outside that set, matching the
 existing routing behavior.

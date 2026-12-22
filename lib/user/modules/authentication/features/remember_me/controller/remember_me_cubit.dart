@@ -4,12 +4,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/modules/authentication/core/failures/authentication_failure_mapper.dart';
-import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
+import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
 import 'package:shopping/user/modules/authentication/domain/entities/remove_saved_account_result_entity.dart';
-import 'package:shopping/user/modules/authentication/domain/entities/session_entity.dart';
+import 'package:shopping/user/core/entities_and_models/session_entity.dart';
 import 'package:shopping/user/modules/authentication/domain/use_cases/activate_saved_account_use_case.dart';
-import 'package:shopping/user/modules/authentication/domain/use_cases/refresh_remembered_session_use_case.dart';
 import 'package:shopping/user/modules/authentication/domain/use_cases/remove_saved_account_use_case.dart';
+import 'package:shopping/user/modules/authentication/domain/use_cases/refresh_remembered_session_use_case.dart';
 
 import 'remember_me_states.dart';
 
@@ -20,7 +20,7 @@ class RememberMeCubit extends Cubit<RememberMeStates> {
 
   CancelToken? refreshRememberedSessionCancelToken;
 
-  RememberMeCubit({required this.refreshRememberedSessionUseCase, required this.activateSavedAccountUseCase, required this.removeSavedAccountUseCase}) : super(RememberMeStates.initial());
+  RememberMeCubit({required this.refreshRememberedSessionUseCase, required this.activateSavedAccountUseCase, required this.removeSavedAccountUseCase, SessionEntity? initialSession}) : super(initialSession == null ? RememberMeStates.initial() : RememberMeStates(sessionEntity: initialSession));
 
   @override
   void emit(RememberMeStates state) {
@@ -36,7 +36,7 @@ class RememberMeCubit extends Cubit<RememberMeStates> {
   }
 
   Future<void> loadSavedAccount() async {
-    if (isClosed || state.isAnyActionLoading || state is NavigateToHomeAfterSavedAccountActivated || state is NavigateToSignInAfterSavedAccountRemoved) {
+    if (isClosed || state.isAnyActionLoading || state.sessionEntity != null || state is NavigateToHomeAfterSavedAccountActivated || state is NavigateToSignInAfterSavedAccountRemoved) {
       return;
     }
 
@@ -56,10 +56,7 @@ class RememberMeCubit extends Cubit<RememberMeStates> {
 
     if (result.isLeft()) {
       final Failure failure = result.swap().getOrElse(() => throw StateError('Expected a remembered-session refresh failure'));
-      final bool shouldGoToSignIn =
-          AuthenticationFailureMapper.isSavedAccountUnavailableFailure(
-            failure,
-          );
+      final bool shouldGoToSignIn = AuthenticationFailureMapper.isSavedAccountUnavailableFailure(failure);
       emit(RememberMeFailureState(failure: failure, shouldGoToSignIn: shouldGoToSignIn));
       return;
     }

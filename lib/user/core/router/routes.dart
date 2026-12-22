@@ -1,9 +1,13 @@
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/user/core/router/route_paths.dart';
 import 'package:shopping/user/modules/authentication/core/routes/authentication_routes.dart';
-import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
-import 'package:shopping/user/features/basic_info/feature.dart' show BasicInfoCubit, BasicInfoScreen;
-import 'package:shopping/user/features/at_least_one_location/feature.dart' show AtLeastOneLocationCubit, AtLeastOneLocationScreen;
+import 'package:shopping/user/modules/splash/core/routes/splash_routes.dart';
+import 'package:shopping/user/modules/splash/domain/entities/splash_startup_resolution_entity.dart';
+import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
+import 'package:shopping/user/features/basic_info/feature.dart'
+    show BasicInfoCubit, BasicInfoScreen;
+import 'package:shopping/user/features/at_least_one_location/feature.dart'
+    show AtLeastOneLocationCubit, AtLeastOneLocationScreen;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,9 +31,9 @@ import 'package:shopping/user/features/home/presentation/screen/home_screen.dart
 import '../../features/favorite/presentation/controller/favorite_cubit.dart';
 import '../../features/home/presentation/controller/home_cubit.dart';
 
-import 'package:shopping/user/features/on_boarding/feature.dart' show OnBoardingCubit, OnBoardingScreen;
+import 'package:shopping/user/features/on_boarding/feature.dart'
+    show OnBoardingCubit, OnBoardingScreen;
 import 'package:shopping/user/injection_container.dart' as user_di;
-import 'invalid_route_extra_screen.dart';
 
 import 'app_navigator_observer.dart';
 import 'animations/route_animation_manager.dart';
@@ -45,7 +49,8 @@ import '../../features/check_phone_and_send_verification/presentation/check_phon
 import '../../features/check_phone_and_send_verification/presentation/check_phone/screen/check_phone_screen.dart';
 
 class Routes {
-  static final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
+  static final GlobalKey<NavigatorState> rootNavigatorKey =
+      GlobalKey<NavigatorState>();
 
   static const String onBoardingScreen = RoutePaths.onBoardingScreen;
   static const String checkPhoneScreen = RoutePaths.checkPhoneScreen;
@@ -57,14 +62,18 @@ class Routes {
   static const String brandsScreen = RoutePaths.brandsScreen;
   static const String brandItemsScreen = RoutePaths.brandItemsScreen;
   static const String basicInfoScreen = RoutePaths.basicInfoScreen;
-  static const String atLeastOneLocationScreen = RoutePaths.atLeastOneLocationScreen;
+  static const String atLeastOneLocationScreen =
+      RoutePaths.atLeastOneLocationScreen;
   static const String cartScreen = RoutePaths.cartScreen;
   static const String chatScreen = RoutePaths.chatScreen;
   static const String chatDetailsScreen = RoutePaths.chatDetailsScreen;
-  static const String invalidRouteExtraScreen = RoutePaths.invalidRouteExtraScreen;
+  static const String invalidRouteExtraScreen =
+      RoutePaths.invalidRouteExtraScreen;
 
   static GoRouter createRouter() {
-    return RouteSessionResetManager.createRouter(buildRouter: buildRouterForSession);
+    return RouteSessionResetManager.createRouter(
+      buildRouter: buildRouterForSession,
+    );
   }
 
   static GoRouter buildRouterForSession(String initialLoc, Object? initialEx) {
@@ -84,6 +93,64 @@ class Routes {
       navigatorKey: rootNavigatorKey,
       observers: [rootNavigatorObserver],
       routes: [
+        SplashRoutes.route(
+          serviceLocator: user_di.sl,
+          onNavigate:
+              (
+                BuildContext navigationContext,
+                SplashStartupResolutionEntity resolution,
+              ) {
+                switch (resolution.destination) {
+                  case SplashStartupDestination.onboarding:
+                    navigationContext.go(RoutePaths.onBoardingScreen);
+                    break;
+                  case SplashStartupDestination.register:
+                    navigationContext.go(RoutePaths.registerScreen);
+                    break;
+                  case SplashStartupDestination.rememberedAccount:
+                    navigationContext.go(
+                      RoutePaths.rememberMeScreen,
+                      extra: resolution.rememberedSession,
+                    );
+                    break;
+                  case SplashStartupDestination.basicInfo:
+                    final AuthenticationUserEntity? basicInfoUser =
+                        resolution.user;
+                    if (basicInfoUser == null) {
+                      navigationContext.go(RoutePaths.registerScreen);
+                    } else {
+                      navigationContext.go(
+                        RoutePaths.basicInfoScreen,
+                        extra: basicInfoUser,
+                      );
+                    }
+                    break;
+                  case SplashStartupDestination.atLeastOneLocation:
+                    final AuthenticationUserEntity? locationUser =
+                        resolution.user;
+                    if (locationUser == null) {
+                      navigationContext.go(RoutePaths.registerScreen);
+                    } else {
+                      navigationContext.go(
+                        RoutePaths.atLeastOneLocationScreen,
+                        extra: locationUser,
+                      );
+                    }
+                    break;
+                  case SplashStartupDestination.home:
+                    final AuthenticationUserEntity? homeUser = resolution.user;
+                    if (homeUser == null) {
+                      navigationContext.go(RoutePaths.registerScreen);
+                    } else {
+                      navigationContext.go(
+                        RoutePaths.homeScreen,
+                        extra: homeUser,
+                      );
+                    }
+                    break;
+                }
+              },
+        ),
         AuthenticationRoutes.shell(
           serviceLocator: user_di.sl,
           rootNavigatorKey: rootNavigatorKey,
@@ -92,26 +159,19 @@ class Routes {
 
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
-          path: invalidRouteExtraScreen,
-          name: invalidRouteExtraScreen,
-          pageBuilder: (BuildContext context, GoRouterState state) =>
-              RouteAnimationManager.buildTransitionPage(
-                state: state,
-                child: const InvalidRouteExtraScreen(),
-              ),
-        ),
-
-        GoRoute(
-          parentNavigatorKey: rootNavigatorKey,
           path: basicInfoScreen,
           name: basicInfoScreen,
           pageBuilder: (context, state) {
-            final AuthenticationUserEntity authenticationUserEntity = state.extra as AuthenticationUserEntity;
+            final AuthenticationUserEntity authenticationUserEntity =
+                state.extra as AuthenticationUserEntity;
             return RouteAnimationManager.buildTransitionPage(
               state: state,
               child: BlocProvider(
-                create: (BuildContext basicInfoContext) => user_di.sl<BasicInfoCubit>(param1: authenticationUserEntity),
-                child: BasicInfoScreen(rootNavigatorObserver: rootNavigatorObserver),
+                create: (BuildContext basicInfoContext) => user_di
+                    .sl<BasicInfoCubit>(param1: authenticationUserEntity),
+                child: BasicInfoScreen(
+                  rootNavigatorObserver: rootNavigatorObserver,
+                ),
               ),
             );
           },
@@ -122,12 +182,18 @@ class Routes {
           path: atLeastOneLocationScreen,
           name: atLeastOneLocationScreen,
           pageBuilder: (context, state) {
-            final AuthenticationUserEntity authenticationUserEntity = state.extra as AuthenticationUserEntity;
+            final AuthenticationUserEntity authenticationUserEntity =
+                state.extra as AuthenticationUserEntity;
             return RouteAnimationManager.buildTransitionPage(
               state: state,
               child: BlocProvider(
-                create: (BuildContext locationContext) => user_di.sl<AtLeastOneLocationCubit>(param1: authenticationUserEntity),
-                child: AtLeastOneLocationScreen(rootNavigatorObserver: rootNavigatorObserver),
+                create: (BuildContext locationContext) =>
+                    user_di.sl<AtLeastOneLocationCubit>(
+                      param1: authenticationUserEntity,
+                    ),
+                child: AtLeastOneLocationScreen(
+                  rootNavigatorObserver: rootNavigatorObserver,
+                ),
               ),
             );
           },
@@ -137,10 +203,15 @@ class Routes {
           parentNavigatorKey: rootNavigatorKey,
           path: onBoardingScreen,
           name: onBoardingScreen,
-          pageBuilder: (context, state) => RouteAnimationManager.buildTransitionPage(
-            state: state,
-            child: BlocProvider(create: (BuildContext onBoardingContext) => user_di.sl<OnBoardingCubit>(), child: const OnBoardingScreen()),
-          ),
+          pageBuilder: (context, state) =>
+              RouteAnimationManager.buildTransitionPage(
+                state: state,
+                child: BlocProvider(
+                  create: (BuildContext onBoardingContext) =>
+                      user_di.sl<OnBoardingCubit>(),
+                  child: const OnBoardingScreen(),
+                ),
+              ),
         ),
 
         GoRoute(
@@ -152,7 +223,8 @@ class Routes {
             return RouteAnimationManager.buildTransitionPage(
               state: state,
               child: BlocProvider(
-                create: (_) => user_di.sl<CheckPhoneCubit>()..sendMessage(phone: phone),
+                create: (_) =>
+                    user_di.sl<CheckPhoneCubit>()..sendMessage(phone: phone),
                 child: CheckPhoneScreen(phone: phone),
               ),
             );
@@ -165,14 +237,22 @@ class Routes {
           name: mapScreen,
           pageBuilder: (context, state) {
             final Object? extra = state.extra;
-            final Map<String, dynamic> map = extra is Map<String, dynamic> ? extra : const <String, dynamic>{};
+            final Map<String, dynamic> map = extra is Map<String, dynamic>
+                ? extra
+                : const <String, dynamic>{};
             final LatLng? initialLocation = map['initialLocation'] as LatLng?;
-            final bool dontUpdateRemotely = map['dontUpdateRemotely'] as bool? ?? false;
-            final MapSelectionBoundaryEntity? selectionBoundary = map['selectionBoundary'] as MapSelectionBoundaryEntity?;
+            final bool dontUpdateRemotely =
+                map['dontUpdateRemotely'] as bool? ?? false;
+            final MapSelectionBoundaryEntity? selectionBoundary =
+                map['selectionBoundary'] as MapSelectionBoundaryEntity?;
             return RouteAnimationManager.buildTransitionPage(
               state: state,
               child: BlocProvider(
-                create: (BuildContext mapProviderContext) => user_di.sl<GoogleMapsCubit>(param1: dontUpdateRemotely, param2: selectionBoundary)..onCameraIdle(initialLocation: initialLocation),
+                create: (BuildContext mapProviderContext) =>
+                    user_di.sl<GoogleMapsCubit>(
+                      param1: dontUpdateRemotely,
+                      param2: selectionBoundary,
+                    )..onCameraIdle(initialLocation: initialLocation),
                 child: MapScreen(initialLocation: initialLocation),
               ),
             );
@@ -183,10 +263,14 @@ class Routes {
           parentNavigatorKey: rootNavigatorKey,
           path: searchPlacesScreen,
           name: searchPlacesScreen,
-          pageBuilder: (context, state) => RouteAnimationManager.buildTransitionPage(
-            state: state,
-            child: BlocProvider(create: (_) => user_di.sl<SearchLocationCubit>(), child: SearchLocationScreen()),
-          ),
+          pageBuilder: (context, state) =>
+              RouteAnimationManager.buildTransitionPage(
+                state: state,
+                child: BlocProvider(
+                  create: (_) => user_di.sl<SearchLocationCubit>(),
+                  child: SearchLocationScreen(),
+                ),
+              ),
         ),
 
         StatefulShellRoute.indexedStack(
@@ -194,11 +278,14 @@ class Routes {
           notifyRootObserver: true,
           pageBuilder: (context, state, navigationShell) {
             final Object? extra = state.extra;
-            final AuthenticationUserEntity? authenticationUserEntity = extra is AuthenticationUserEntity ? extra : null;
+            final AuthenticationUserEntity? authenticationUserEntity =
+                extra is AuthenticationUserEntity ? extra : null;
             return RouteAnimationManager.buildTransitionPage(
               state: state,
               child: BlocProvider(
-                create: (_) => user_di.sl<HomeLayoutCubit>(param1: authenticationUserEntity),
+                create: (_) => user_di.sl<HomeLayoutCubit>(
+                  param1: authenticationUserEntity,
+                ),
                 child: HomeLayout(navigationShell: navigationShell),
               ),
             );
@@ -211,10 +298,15 @@ class Routes {
                 GoRoute(
                   path: homeScreen,
                   name: homeScreen,
-                  pageBuilder: (context, state) => RouteAnimationManager.buildTransitionPage(
-                    state: state,
-                    child: BlocProvider(create: (_) => user_di.sl<HomeCubit>()..getHomeScreenData(), child: HomeScreen()),
-                  ),
+                  pageBuilder: (context, state) =>
+                      RouteAnimationManager.buildTransitionPage(
+                        state: state,
+                        child: BlocProvider(
+                          create: (_) =>
+                              user_di.sl<HomeCubit>()..getHomeScreenData(),
+                          child: HomeScreen(),
+                        ),
+                      ),
                 ),
               ],
             ),
@@ -225,10 +317,15 @@ class Routes {
                 GoRoute(
                   path: favouriteScreen,
                   name: favouriteScreen,
-                  pageBuilder: (context, state) => RouteAnimationManager.buildTransitionPage(
-                    state: state,
-                    child: BlocProvider(create: (_) => user_di.sl<FavoriteCubit>()..getLikedItems(), child: FavoritesScreen()),
-                  ),
+                  pageBuilder: (context, state) =>
+                      RouteAnimationManager.buildTransitionPage(
+                        state: state,
+                        child: BlocProvider(
+                          create: (_) =>
+                              user_di.sl<FavoriteCubit>()..getLikedItems(),
+                          child: FavoritesScreen(),
+                        ),
+                      ),
                 ),
               ],
             ),
@@ -239,10 +336,15 @@ class Routes {
                 GoRoute(
                   path: chatScreen,
                   name: chatScreen,
-                  pageBuilder: (context, state) => RouteAnimationManager.buildTransitionPage(
-                    state: state,
-                    child: BlocProvider(create: (_) => user_di.sl<ConversationsCubit>()..start(), child: const ConversationsScreen()),
-                  ),
+                  pageBuilder: (context, state) =>
+                      RouteAnimationManager.buildTransitionPage(
+                        state: state,
+                        child: BlocProvider(
+                          create: (_) =>
+                              user_di.sl<ConversationsCubit>()..start(),
+                          child: const ConversationsScreen(),
+                        ),
+                      ),
                 ),
               ],
             ),
@@ -253,10 +355,14 @@ class Routes {
           parentNavigatorKey: rootNavigatorKey,
           path: editProfileScreen,
           name: editProfileScreen,
-          pageBuilder: (context, state) => RouteAnimationManager.buildTransitionPage(
-            state: state,
-            child: BlocProvider(create: (_) => user_di.sl<EditProfileCubit>()..start(), child: EditProfileScreen()),
-          ),
+          pageBuilder: (context, state) =>
+              RouteAnimationManager.buildTransitionPage(
+                state: state,
+                child: BlocProvider(
+                  create: (_) => user_di.sl<EditProfileCubit>()..start(),
+                  child: EditProfileScreen(),
+                ),
+              ),
         ),
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
@@ -267,7 +373,9 @@ class Routes {
             return RouteAnimationManager.buildTransitionPage(
               state: state,
               child: BlocProvider(
-                create: (_) => user_di.sl<BrandsCubit>()..getBrands(partitionEntity: partitionEntity),
+                create: (_) =>
+                    user_di.sl<BrandsCubit>()
+                      ..getBrands(partitionEntity: partitionEntity),
                 child: UserBrandsScreen(partitionEntity: partitionEntity),
               ),
             );
@@ -282,7 +390,11 @@ class Routes {
             return RouteAnimationManager.buildTransitionPage(
               state: state,
               child: BlocProvider(
-                create: (_) => user_di.sl<BrandItemsCubit>()..getCategories(partitionId: entity.partitionId, brandEntity: entity.brandEntity),
+                create: (_) => user_di.sl<BrandItemsCubit>()
+                  ..getCategories(
+                    partitionId: entity.partitionId,
+                    brandEntity: entity.brandEntity,
+                  ),
                 child: BrandItemsScreen(itemsScreenParametersEntity: entity),
               ),
             );
@@ -292,17 +404,25 @@ class Routes {
           parentNavigatorKey: rootNavigatorKey,
           path: cartScreen,
           name: cartScreen,
-          pageBuilder: (context, state) => RouteAnimationManager.buildTransitionPage(
-            state: state,
-            child: BlocProvider(create: (_) => user_di.sl<CartCubit>()..start(), child: CartScreen()),
-          ),
+          pageBuilder: (context, state) =>
+              RouteAnimationManager.buildTransitionPage(
+                state: state,
+                child: BlocProvider(
+                  create: (_) => user_di.sl<CartCubit>()..start(),
+                  child: CartScreen(),
+                ),
+              ),
         ),
         GoRoute(
           parentNavigatorKey: rootNavigatorKey,
           path: chatDetailsScreen,
           name: chatDetailsScreen,
           pageBuilder: (context, state) {
-            final params = state.extra is ChatParameters ? state.extra as ChatParameters : ChatParameters(conversationId: state.uri.queryParameters['id'] ?? '');
+            final params = state.extra is ChatParameters
+                ? state.extra as ChatParameters
+                : ChatParameters(
+                    conversationId: state.uri.queryParameters['id'] ?? '',
+                  );
             return RouteAnimationManager.buildTransitionPage(
               state: state,
               child: BlocProvider(

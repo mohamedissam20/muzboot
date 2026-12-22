@@ -1,5 +1,5 @@
 import 'package:get_it/get_it.dart';
-import 'package:shopping/user/core/services/remote/dio_helper.dart';
+import 'package:shopping/user/core/services/remote/dio/dio_helper.dart';
 import 'package:shopping/user/features/check_phone_and_send_verification/data/data_source/remote/remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/check_phone_and_send_verification/data/data_source/remote/remote_data_source_implementation.dart';
 import 'package:shopping/user/features/check_phone_and_send_verification/data/repository_implementation/phone_check_and_send_verification_repository_implementation.dart';

@@ -1,7 +1,7 @@
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
+import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
 import 'package:shopping/user/modules/authentication/features/authentication_test/screen/authentication_test_screen.dart';
 
 void main() {

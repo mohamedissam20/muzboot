@@ -1,9 +1,9 @@
 import 'package:get_it/get_it.dart';
 import 'package:shopping/user/core/services/local/sqlite/sqlite_database_service.dart';
-import 'package:shopping/user/core/services/remote/dio_helper.dart';
+import 'package:shopping/user/core/services/remote/dio/dio_helper.dart';
 import 'package:shopping/user/features/at_least_one_location/data/data.dart';
 import 'package:shopping/user/features/at_least_one_location/domain/domain.dart';
-import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
+import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
 
 import 'presentation/controller/at_least_one_location_cubit.dart';
 

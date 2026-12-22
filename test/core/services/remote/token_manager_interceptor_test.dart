@@ -6,7 +6,8 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/services/remote/dio_helper.dart';
+import 'package:shopping/user/core/services/remote/dio/dio_helper.dart';
+import 'package:shopping/user/core/services/remote/dio/dio_request_types.dart';
 import 'package:shopping/user/modules/authentication/core/services/remote/token_manager_interceptor.dart';
 
 void main() {
@@ -159,10 +160,7 @@ void main() {
         expect(result.isRight(), isTrue);
         expect(refreshCallCount, 1);
         expect(adapter.requests, hasLength(2));
-        expect(
-          adapter.requests.last.extra[TokenManagerInterceptor.retryExtraKey],
-          isTrue,
-        );
+        expect(adapter.requests.last.extra[DioHelper.retryExtraKey], isTrue);
         expect(receivedCancelToken?.isCancelled, isTrue);
         dio.close(force: true);
       },

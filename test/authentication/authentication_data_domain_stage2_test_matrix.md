@@ -33,12 +33,12 @@
 | Recovery وreset | `POST /recover` مع redirect اختياري، و`PUT /user` مع special access token | ناجح | `data/authentication_remote_data_source_test.dart` |
 | Refresh | refresh grant ووسم منع retry للطلبات التي لا ينبغي إعادة محاولتها | ناجح | `data/authentication_remote_data_source_test.dart` |
 | أخطاء REST | refresh token غير موجود أو مستخدم، إبقاء أخطاء الخادم الأخرى ضمن الـFailure المركزي، HTTP 503، إلغاء طلب قبل وصوله للـadapter | ناجح | `data/authentication_remote_data_source_test.dart` |
-| Startup | عند حالة دخول محفوظة يعمل refresh بالـrefresh token ويحفظ التوكنات الجديدة؛ الخطأ المؤقت يبقي الجلسة قابلة لإعادة المحاولة، والـrefresh غير الصالح أو المفقود يوجّه للحساب المحفوظ أو Register | ناجح | `data/authentication_repository_test.dart` |
+| Startup routing | يقرأ Splash حالة onboarding ويعالج الجلسة عبر Core refresh؛ المستخدم العادي يتجه إلى Basic Info أو الموقع أو Home حسب flags، والضيف المستعاد يذهب إلى Home | التغطية منقولة؛ لم تُعد بعد فصل الملكية | `../splash/data/splash_startup_resolution_test.dart` |
 | Email/password | signup دون إنشاء Session، الإيميل المكرر، response غير صالح، إلغاء قبل الطلب، login مع Remember Me وبدونه، منع تلوث الحساب المحفوظ عند فشل marker | ناجح | `data/authentication_repository_test.dart` |
 | Anonymous وOTP | anonymous يكتب بيانات الجلسة النشطة فقط، signup OTP يحفظ الحساب عند عدم وجود محفوظ ويحافظ على الحساب الموجود، فشل marker، وrecovery OTP لا يفعّل تسجيل الدخول ولا يستبدل الحساب المحفوظ | ناجح | `data/authentication_repository_test.dart` |
 | Recovery/reset | resend وطلب recovery عمليتان remote-only، reset يمسح الجلسة المؤقتة ويحفظ Remember Me، وresponse reset غير الصالح لا يمنع تنظيف الجلسة | ناجح | `data/authentication_repository_test.dart` |
-| Refresh الحالي | access token الفارغ/المفقود، تدوير النشط، مزامنة saved token المطابق، إزالة جلسة محفوظة منتهية، الحفاظ على حساب مختلف عند انتهاء النشط، الإبقاء على الجلسة عند خطأ شبكي مؤقت، التعامل مع response فاسد | ناجح | `data/authentication_repository_test.dart` |
-| Refresh المحفوظ | تدوير saved token وحده، انتهاء الجلسة، خطأ مؤقت يحفظ الحساب، response فاسد يمسح بيانات الحساب المحفوظ | ناجح | `data/authentication_repository_test.dart` |
+| Refresh الحالي | access token الفارغ/المفقود، تدوير النشط، مزامنة saved token المطابق، إزالة جلسة محفوظة منتهية، الحفاظ على حساب مختلف عند انتهاء النشط، الإبقاء على الجلسة عند خطأ شبكي مؤقت، والتعامل مع response فاسد | التغطية منقولة؛ لم تُعد بعد فصل الملكية | `../core/features/refresh_token/refresh_token_repository_test.dart` |
+| Refresh المحفوظ | تدوير saved token وحده، انتهاء الجلسة، خطأ مؤقت يحفظ الحساب، وresponse فاسد يمسح بيانات الحساب المحفوظ | التغطية منقولة؛ لم تُعد بعد فصل الملكية | `../core/features/refresh_token/refresh_token_repository_test.dart` |
 | إدارة الحساب والجلسة | تفعيل الحساب المحفوظ وإرجاع مستخدمه، رفض tokens فارغة، إزالة الحساب المحفوظ، ونتيجة جزئية عند فشل حذف بياناته | ناجح | `data/authentication_repository_test.dart` |
 
 ## مصفوفة Domain
@@ -47,9 +47,6 @@
 
 - `ActivateSavedAccountUseCase`
 - `GetAccessTokenUseCase`
-- `GetAuthenticationStartupResolutionUseCase`
-- `RefreshCurrentSessionUseCase`
-- `RefreshRememberedSessionUseCase`
 - `RemoveSavedAccountUseCase`
 - `ResendEmailVerificationUseCase`
 - `ResetPasswordUseCase`
@@ -60,9 +57,9 @@
 - `VerifyEmailOtpUseCase`
 - `VerifyPasswordRecoveryOtpUseCase`
 
-اختبار إضافي يتحقق صراحةً أن Failure القادم من Repository يرجع بنفس المرجع، من غير إعادة تغليفه أو تبديله. اختبارات Login وOTP وتفعيل الحساب وStartup تتحقق من عقد `AuthenticationUserEntity` الجديد.
+اختبار إضافي يتحقق صراحةً أن Failure القادم من Repository يرجع بنفس المرجع، من غير إعادة تغليفه أو تبديله. اختبارات Login وOTP وتفعيل الحساب تتحقق من عقد `AuthenticationUserEntity` الجديد. Startup resolution أصبح مملوكًا لـSplash، وعمليات refresh أصبحت مملوكة لميزة Core مستقلة.
 
-## نتيجة التشغيل الحالية
+## نتيجة التشغيل السابقة
 
 ```text
 flutter test test/authentication --reporter expanded
@@ -72,7 +69,7 @@ flutter analyze lib/user/modules/authentication lib/user/core/components/verific
 No issues found
 ```
 
-الاختبارات النشطة تغطي Data وDomain وPresentation والتكامل داخل الاختبارات باستخدام بدائل حتمية. لا تتصل الاختبارات بخدمة Supabase الحية ولا ترسل بريدًا أو OTP حقيقيًا.
+هذه نتيجة تشغيل سابقة قبل فصل Splash وميزة Core refresh. لم تُعد الاختبارات بعد هذا النقل، لذلك لا تعتبر الأرقام أعلاه تحققًا من النسخة الحالية. الاختبارات تستخدم بدائل حتمية ولا تتصل بخدمة Supabase الحية أو ترسل بريدًا أو OTP حقيقيًا.
 
 ## الاختبارات القديمة المؤرشفة
 

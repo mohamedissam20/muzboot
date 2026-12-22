@@ -1,5 +1,5 @@
 import 'package:get_it/get_it.dart';
-import 'package:shopping/user/core/services/remote/dio_helper.dart';
+import 'package:shopping/user/core/services/remote/dio/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
 import 'package:shopping/user/features/cart/data/data_source/remote/remote_data_source_abstraction.dart';
 import 'package:shopping/user/features/cart/data/data_source/remote/remote_data_source_implementation.dart';

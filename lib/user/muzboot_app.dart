@@ -6,35 +6,11 @@ import 'package:shopping/user/core/utils/app_constants.dart';
 import 'core/app_cubit/controller/app_cubit.dart';
 import 'core/app_cubit/controller/app_states.dart';
 import 'core/utils/app_theme.dart';
-import 'core/utils/dialog.dart';
 import 'core/router/routes.dart';
 import 'core/router/route_session_reset_manager.dart';
-import 'modules/authentication/core/routes/authentication_route_paths.dart';
 
 class MuzbootApp extends StatelessWidget {
   const MuzbootApp({super.key});
-
-  void _listener(BuildContext context, AppStates state) {
-    if (state is TokenFailedState) {
-      final BuildContext? navContext = Routes.rootNavigatorKey.currentContext;
-      if (navContext == null) return;
-
-      showAppJustOkDialog(
-        context: navContext,
-        title: 'Session expired',
-        content: state.failure.message,
-        type: DialogType.error,
-        onOk: () async {
-          final String? logoutRoute = await AppConstants.appCubit.logout(
-            forceAuthenticationOnFailure: true,
-          );
-          RouteSessionResetManager.resetTo(
-            logoutRoute ?? AuthenticationRoutePaths.registerScreen,
-          );
-        },
-      );
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -50,10 +26,7 @@ class MuzbootApp extends StatelessWidget {
               return ValueListenableBuilder<int>(
                 valueListenable: RouteSessionResetManager.session,
                 builder: (_, sessionId, __) {
-                  return BlocListener<AppCubit, AppStates>(
-                    listener: _listener,
-                    child: MaterialApp.router(key: ValueKey(sessionId), debugShowCheckedModeBanner: false, theme: AppThemes.lightTheme, darkTheme: AppThemes.darkTheme, themeMode: isDarkTheme ? ThemeMode.dark : ThemeMode.light, routerConfig: Routes.createRouter()),
-                  );
+                  return MaterialApp.router(key: ValueKey(sessionId), debugShowCheckedModeBanner: false, theme: AppThemes.lightTheme, darkTheme: AppThemes.darkTheme, themeMode: isDarkTheme ? ThemeMode.dark : ThemeMode.light, routerConfig: Routes.createRouter());
                 },
               );
             },

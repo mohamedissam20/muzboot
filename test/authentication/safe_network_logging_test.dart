@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shopping/user/core/services/remote/dio_pretty_logger.dart';
+import 'package:shopping/user/core/services/remote/dio/dio_pretty_logger.dart';
 
 void main() {
   test(

@@ -4,7 +4,8 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/admin/injection_container.dart';
 import 'package:shopping/user/core/features/item/data/models/product_models/product_model.dart';
-import 'package:shopping/user/core/services/remote/dio_helper.dart';
+import 'package:shopping/user/core/services/remote/dio/dio_helper.dart';
+import 'package:shopping/user/core/services/remote/dio/dio_request_types.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
 import 'package:shopping/user/core/utils/firestore_mapper.dart';
 import 'package:shopping/user/features/brand_items/data/models/category_model.dart';
@@ -17,17 +18,16 @@ import 'package:shopping/user/features/brand_items/presentation/controller/brand
 import 'package:shopping/user/features/brands/data/models/brand_model.dart';
 import 'package:shopping/user/features/brands/domain/entities/brand_entity.dart';
 import 'package:shopping/user/features/home/data/models/partition_model.dart';
+
 import '../../../../core/failures/failure.dart';
 import 'handlers/brand_items_handler.dart';
 
 class BrandItemsData {
   final List<CategoryEntity> categories;
-  final Map<String, Either<Failure, ProductListAndLoadMoreEntity>> categoriesProducts;
+  final Map<String, Either<Failure, ProductListAndLoadMoreEntity>>
+  categoriesProducts;
 
-  BrandItemsData({
-    required this.categories,
-    required this.categoriesProducts,
-  });
+  BrandItemsData({required this.categories, required this.categoriesProducts});
 }
 
 class BrandItemsCubit extends Cubit<BrandItemsStates> {
@@ -55,7 +55,8 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
   Map<String, CancelToken?> getCategoriesProductsCancelTokens = {};
 
   List<CategoryEntity> categories = [];
-  Map<String, Either<Failure, ProductListAndLoadMoreEntity>> categoriesProducts = {};
+  Map<String, Either<Failure, ProductListAndLoadMoreEntity>>
+  categoriesProducts = {};
   Map<String, CustomScrollController> categoryScrollControllers = {};
   double floatingHeaderHeight = 0.0;
 
@@ -83,8 +84,7 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
       CategoryEntity(
         categoryId: '123456',
         categoryName: 'messi',
-        categoryImageURL:
-            'https://lqvuynmnfdlmgieuzrls.supabase.co/storage/v1/object/public/furniture-1a005.appspot.com/partitions_images/123123/brands_images/ijOgnVDu2pRbURTHBvDak3UfUVs2/categories_images/05soccer-messi-mediumSquareAt3X.jpg',
+        categoryImageURL: 'https://lqvuynmnfdlmgieuzrls.supabase.co/storage/v1/object/public/furniture-1a005.appspot.com/partitions_images/123123/brands_images/ijOgnVDu2pRbURTHBvDak3UfUVs2/categories_images/05soccer-messi-mediumSquareAt3X.jpg',
         categoryPartition: partitionModel,
         categoryBrand: brandModel,
       ),
@@ -147,24 +147,22 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
   Future<void> getCategories({
     required String partitionId,
     required BrandEntity brandEntity,
-  }) =>
-      brandItemsHandler.getCategories(
-        partitionId: partitionId,
-        brandEntity: brandEntity,
-      );
+  }) => brandItemsHandler.getCategories(
+    partitionId: partitionId,
+    brandEntity: brandEntity,
+  );
 
   Future<void> loadMoreCategoryProducts({
     required String partitionId,
     required String brandId,
     required String categoryId,
     required String nextPageToken,
-  }) =>
-      brandItemsHandler.loadMoreCategoryProducts(
-        partitionId: partitionId,
-        brandId: brandId,
-        categoryId: categoryId,
-        nextPageToken: nextPageToken,
-      );
+  }) => brandItemsHandler.loadMoreCategoryProducts(
+    partitionId: partitionId,
+    brandId: brandId,
+    categoryId: categoryId,
+    nextPageToken: nextPageToken,
+  );
 
   Future<void> selectCategory({
     required String partitionId,
@@ -188,12 +186,11 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
     required String partitionId,
     required String brandId,
     required String categoryId,
-  }) =>
-      brandItemsHandler.getCategoryProducts(
-        partitionId: partitionId,
-        brandId: brandId,
-        categoryId: categoryId,
-      );
+  }) => brandItemsHandler.getCategoryProducts(
+    partitionId: partitionId,
+    brandId: brandId,
+    categoryId: categoryId,
+  );
 
   void searchState() {
     if (!state.isSearchState) {
@@ -223,7 +220,8 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
   }
 
   void syncTopBarOffset(CustomScrollController? persistingScrollController) {
-    double newTabOffset = persistingScrollController?.scrollControllerOffset ?? 0.0;
+    double newTabOffset =
+        persistingScrollController?.scrollControllerOffset ?? 0.0;
     double currentTopBar = state.topBarOffset;
     double minRequiredOffset = -newTabOffset;
 
@@ -235,7 +233,8 @@ class BrandItemsCubit extends Cubit<BrandItemsStates> {
       );
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (persistingScrollController != null && persistingScrollController.hasClients) {
+      if (persistingScrollController != null &&
+          persistingScrollController.hasClients) {
         persistingScrollController.jumpTo(
           persistingScrollController.scrollControllerOffset,
         );

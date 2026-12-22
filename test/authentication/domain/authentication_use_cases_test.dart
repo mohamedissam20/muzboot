@@ -2,18 +2,14 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/modules/authentication/domain/entities/authentication_startup_resolution_entity.dart';
-import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
+import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
 import 'package:shopping/user/modules/authentication/domain/entities/remove_saved_account_result_entity.dart';
-import 'package:shopping/user/modules/authentication/domain/entities/session_entity.dart';
+import 'package:shopping/user/core/entities_and_models/session_entity.dart';
 import 'package:shopping/user/modules/authentication/domain/entities/session_logout_result_entity.dart';
 import 'package:shopping/user/modules/authentication/domain/repository_abstraction/authentication_repository_abstraction.dart';
 import 'package:shopping/user/modules/authentication/domain/use_cases/activate_saved_account_use_case.dart';
 import 'package:shopping/user/modules/authentication/domain/use_cases/get_access_token_use_case.dart';
-import 'package:shopping/user/modules/authentication/domain/use_cases/get_authentication_startup_resolution_use_case.dart';
 import 'package:shopping/user/modules/authentication/domain/use_cases/logout_use_case.dart';
-import 'package:shopping/user/modules/authentication/domain/use_cases/refresh_current_session_use_case.dart';
-import 'package:shopping/user/modules/authentication/domain/use_cases/refresh_remembered_session_use_case.dart';
 import 'package:shopping/user/modules/authentication/domain/use_cases/remove_saved_account_use_case.dart';
 import 'package:shopping/user/modules/authentication/domain/use_cases/resend_email_verification_use_case.dart';
 import 'package:shopping/user/modules/authentication/domain/use_cases/reset_password_use_case.dart';
@@ -74,31 +70,6 @@ void main() {
     expectForwardedCall(repository, #getAccessToken, <Symbol, Object?>{});
   });
 
-  test('startup resolution forwards the call and result', () async {
-    const AuthenticationStartupResolutionEntity expectedValue =
-        AuthenticationStartupResolutionEntity(
-          destination: AuthenticationStartupDestination.register,
-        );
-    final Either<Failure, AuthenticationStartupResolutionEntity> expected =
-        const Right(expectedValue);
-    repository.result =
-        Future<Either<Failure, AuthenticationStartupResolutionEntity>>.value(
-          expected,
-        );
-
-    final Either<Failure, AuthenticationStartupResolutionEntity> result =
-        await GetAuthenticationStartupResolutionUseCase(
-          authenticationRepositoryAbstraction: repository,
-        )(cancelToken: cancelToken);
-
-    expect(result, same(expected));
-    expectForwardedCall(
-      repository,
-      #getAuthenticationStartupResolution,
-      <Symbol, Object?>{#cancelToken: cancelToken},
-    );
-  });
-
   test('logout forwards the cancellation token and result', () async {
     const SessionLogoutResultEntity logoutResult = SessionLogoutResultEntity(
       wasRememberMe: false,
@@ -119,48 +90,6 @@ void main() {
       #cancelToken: cancelToken,
     });
   });
-
-  test(
-    'current-session refresh forwards the cancellation token and result',
-    () async {
-      final Either<Failure, SessionEntity> expected = Right(session);
-      repository.result = Future<Either<Failure, SessionEntity>>.value(
-        expected,
-      );
-
-      final Either<Failure, SessionEntity> result =
-          await RefreshCurrentSessionUseCase(
-            authenticationRepositoryAbstraction: repository,
-          )(cancelToken: cancelToken);
-
-      expect(result, same(expected));
-      expectForwardedCall(repository, #refreshCurrentSession, <Symbol, Object?>{
-        #cancelToken: cancelToken,
-      });
-    },
-  );
-
-  test(
-    'remembered-session refresh forwards the cancellation token and result',
-    () async {
-      final Either<Failure, SessionEntity> expected = Right(session);
-      repository.result = Future<Either<Failure, SessionEntity>>.value(
-        expected,
-      );
-
-      final Either<Failure, SessionEntity> result =
-          await RefreshRememberedSessionUseCase(
-            authenticationRepositoryAbstraction: repository,
-          )(cancelToken: cancelToken);
-
-      expect(result, same(expected));
-      expectForwardedCall(
-        repository,
-        #refreshRememberedSession,
-        <Symbol, Object?>{#cancelToken: cancelToken},
-      );
-    },
-  );
 
   test('remove saved account forwards the call and result', () async {
     const RemoveSavedAccountResultEntity removed =

@@ -1,7 +1,11 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shopping/user/core/failures/cache_failures/cache_failures.dart';
 import 'package:shopping/user/core/failures/failure.dart';
+import 'package:shopping/user/core/services/local/cache/cache_helper.dart';
+import 'package:shopping/user/core/services/local/secure_storage/secure_storage_helper.dart';
 import 'package:shopping/user/modules/authentication/data/data_source/local/authentication_local_data_source_abstraction.dart';
 import 'package:shopping/user/modules/authentication/data/data_source/remote/authentication_remote_data_source_abstraction.dart';
 
@@ -11,7 +15,6 @@ class FakeAuthenticationLocalDataSource
   final List<String>? events;
   final Map<String, Failure> failures = <String, Failure>{};
 
-  bool onboardingComplete = true;
   bool loggedIn = false;
   bool rememberMe = false;
   String? accessToken;
@@ -64,42 +67,30 @@ class FakeAuthenticationLocalDataSource
     return Right(value);
   }
 
-  @override
-  Either<Failure, bool> getOnboardingComplete() {
-    record('getOnboardingComplete');
-    return result<bool>('getOnboardingComplete', onboardingComplete);
-  }
-
-  @override
   Either<Failure, bool> getLoggedInPreference() {
     record('getLoggedInPreference');
     return result<bool>('getLoggedInPreference', loggedIn);
   }
 
-  @override
   Future<Either<Failure, Unit>> saveLoggedInPreference({required bool value}) {
     return save('saveLoggedInPreference', () => loggedIn = value);
   }
 
-  @override
   Either<Failure, bool> getRememberMePreference() {
     record('getRememberMePreference');
     return result<bool>('getRememberMePreference', rememberMe);
   }
 
-  @override
   Future<Either<Failure, Unit>> saveRememberMePreference({
     required bool value,
   }) {
     return save('saveRememberMePreference', () => rememberMe = value);
   }
 
-  @override
   Future<Either<Failure, Unit>> removeRememberMePreference() {
     return save('removeRememberMePreference', () => rememberMe = false);
   }
 
-  @override
   Future<Either<Failure, String>> getRememberedRefreshToken() async {
     return readToken(
       'getRememberedRefreshToken',
@@ -108,7 +99,6 @@ class FakeAuthenticationLocalDataSource
     );
   }
 
-  @override
   Future<Either<Failure, Unit>> saveRememberedRefreshToken({
     required String refreshToken,
   }) {
@@ -118,7 +108,6 @@ class FakeAuthenticationLocalDataSource
     );
   }
 
-  @override
   Future<Either<Failure, Unit>> removeRememberedRefreshToken() {
     return save(
       'removeRememberedRefreshToken',
@@ -131,7 +120,6 @@ class FakeAuthenticationLocalDataSource
     return readToken('getAccessTokenPreference', accessToken, 'access_token');
   }
 
-  @override
   Future<Either<Failure, Unit>> saveAccessTokenPreference({
     required String accessToken,
   }) {
@@ -141,12 +129,10 @@ class FakeAuthenticationLocalDataSource
     );
   }
 
-  @override
   Future<Either<Failure, Unit>> removeAccessTokenPreference() {
     return save('removeAccessTokenPreference', () => accessToken = null);
   }
 
-  @override
   Future<Either<Failure, String>> getActiveRefreshToken() async {
     return readToken(
       'getActiveRefreshToken',
@@ -155,7 +141,6 @@ class FakeAuthenticationLocalDataSource
     );
   }
 
-  @override
   Future<Either<Failure, Unit>> saveActiveRefreshToken({
     required String refreshToken,
   }) {
@@ -165,12 +150,10 @@ class FakeAuthenticationLocalDataSource
     );
   }
 
-  @override
   Future<Either<Failure, Unit>> removeActiveRefreshToken() {
     return save('removeActiveRefreshToken', () => activeRefreshToken = null);
   }
 
-  @override
   Future<Either<Failure, Unit>> logout() async {
     record('logout');
     final Either<Failure, Unit> activeRefreshTokenResult =
@@ -204,6 +187,87 @@ class FakeAuthenticationLocalDataSource
       );
     }
     return const Right(unit);
+  }
+}
+
+class FakeAuthenticationCacheHelper extends CacheHelper {
+  final FakeAuthenticationLocalDataSource localDataSource;
+
+  FakeAuthenticationCacheHelper({
+    required SharedPreferences sharedPreferences,
+    required this.localDataSource,
+  }) : super(sharedPreferences: sharedPreferences);
+
+  Either<Failure, bool> getRememberMePreference() {
+    return localDataSource.getRememberMePreference();
+  }
+
+  Future<Either<Failure, Unit>> saveLoggedInPreference({required bool value}) {
+    return localDataSource.saveLoggedInPreference(value: value);
+  }
+
+  Future<Either<Failure, Unit>> saveRememberMePreference({
+    required bool value,
+  }) {
+    return localDataSource.saveRememberMePreference(value: value);
+  }
+
+  Future<Either<Failure, Unit>> removeRememberMePreference() {
+    return localDataSource.removeRememberMePreference();
+  }
+}
+
+class FakeAuthenticationSecureStorageHelper extends SecureStorageHelper {
+  final FakeAuthenticationLocalDataSource localDataSource;
+
+  FakeAuthenticationSecureStorageHelper({required this.localDataSource})
+    : super(flutterSecureStorage: const FlutterSecureStorage());
+
+  Future<Either<Failure, String>> getRememberedRefreshToken() {
+    return localDataSource.getRememberedRefreshToken();
+  }
+
+  Future<Either<Failure, Unit>> saveRememberedRefreshToken({
+    required String refreshToken,
+  }) {
+    return localDataSource.saveRememberedRefreshToken(
+      refreshToken: refreshToken,
+    );
+  }
+
+  Future<Either<Failure, Unit>> removeRememberedRefreshToken() {
+    return localDataSource.removeRememberedRefreshToken();
+  }
+
+  Future<Either<Failure, Unit>> saveAccessTokenPreference({
+    required String accessToken,
+  }) {
+    return localDataSource.saveAccessTokenPreference(accessToken: accessToken);
+  }
+
+  Future<Either<Failure, Unit>> removeAccessTokenPreference() {
+    return localDataSource.removeAccessTokenPreference();
+  }
+
+  Future<Either<Failure, String>> getActiveRefreshToken() {
+    return localDataSource.getActiveRefreshToken();
+  }
+
+  Future<Either<Failure, Unit>> saveActiveRefreshToken({
+    required String refreshToken,
+  }) {
+    return localDataSource.saveActiveRefreshToken(refreshToken: refreshToken);
+  }
+
+  Future<Either<Failure, Unit>> removeActiveRefreshToken() {
+    return localDataSource.removeActiveRefreshToken();
+  }
+
+  @override
+  Future<Either<Failure, Unit>> clearActiveSession({
+    required CacheHelper cacheHelper,
+  }) {
+    return localDataSource.logout();
   }
 }
 
@@ -379,17 +443,6 @@ class FakeAuthenticationRemoteDataSource
       'accessToken': accessToken,
       'cancelToken': cancelToken,
     }, defaultData: userJson());
-  }
-
-  @override
-  Future<Either<Failure, Response>> refreshSession({
-    required String refreshToken,
-    required CancelToken cancelToken,
-  }) {
-    return responseResult('refreshSession', <String, Object?>{
-      'refreshToken': refreshToken,
-      'cancelToken': cancelToken,
-    }, defaultData: sessionJson());
   }
 
   @override

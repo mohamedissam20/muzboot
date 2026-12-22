@@ -1,13 +1,16 @@
 # Remember Me presentation
 
-This screen is part of the Authentication presentation package. It uses the
-Authentication feature's `RefreshRememberedSessionUseCase`,
-`ActivateSavedAccountUseCase`, and `RemoveSavedAccountUseCase`.
+This screen is part of the Authentication presentation package. It uses
+Authentication's `RefreshRememberedSessionUseCase`,
+`ActivateSavedAccountUseCase`, and `RemoveSavedAccountUseCase`. The remembered
+session use case calls Core's refresh-token repository method.
 
-Opening the screen refreshes the saved session and shows the Authentication
-identity's email or phone. It does not activate the account until Continue is
-selected. Switching to another account preserves the saved refresh token;
-removing the saved account deletes it and then attempts active-session cleanup.
+Opening the screen shows the Authentication identity's email or phone after it
+refreshes the saved session. If Splash already refreshed the session, it passes
+that session to this screen, so the token is not refreshed twice. The screen
+does not activate the account until Continue is selected. Switching to another
+account preserves the saved refresh token; removing the saved account deletes
+it and then attempts active-session cleanup.
 If that cleanup fails after the saved account was removed, the screen returns
 to sign-in without showing a warning; a failure to remove the saved account is
 still reported.

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shopping/user/modules/authentication/data/models/authentication_user_model.dart';
-import 'package:shopping/user/modules/authentication/data/models/session_model.dart';
-import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
+import 'package:shopping/user/core/entities_and_models/authentication_user_model.dart';
+import 'package:shopping/user/core/entities_and_models/session_model.dart';
+import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
 
 void main() {
   group('AuthenticationUserModel', () {

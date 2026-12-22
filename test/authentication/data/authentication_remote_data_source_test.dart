@@ -4,11 +4,13 @@ import 'dart:typed_data';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shopping/user/modules/authentication/core/failures/authentication_failures.dart';
 import 'package:shopping/user/core/failures/failure.dart';
+import 'package:shopping/user/core/features/refresh_token/data/data_source/remote/refresh_token_remote_data_source_implementation.dart';
+import 'package:shopping/user/core/features/refresh_token/domain/failures/refresh_token_failures.dart';
 import 'package:shopping/user/core/failures/network_failures/network_transport_failures.dart';
 import 'package:shopping/user/core/failures/network_failures/http/server_error_failures.dart';
-import 'package:shopping/user/core/services/remote/dio_helper.dart';
+import 'package:shopping/user/core/services/remote/dio/dio_helper.dart';
+import 'package:shopping/user/core/services/remote/dio/dio_request_types.dart';
 import 'package:shopping/user/modules/authentication/data/data_source/remote/authentication_remote_data_source_implementation.dart';
 
 void main() {
@@ -169,7 +171,9 @@ void main() {
   test(
     'refresh uses the refresh-token grant and excludes itself from retries',
     () async {
-      await dataSource.refreshSession(
+      final RefreshTokenRemoteDataSourceImplementation refreshTokenDataSource =
+          RefreshTokenRemoteDataSourceImplementation(dioHelper: dioHelper);
+      await refreshTokenDataSource.refreshSession(
         refreshToken: 'test-refresh-token',
         cancelToken: CancelToken(),
       );
@@ -217,10 +221,13 @@ void main() {
         ),
       );
 
-      final Either<Failure, Response> result = await dataSource.refreshSession(
-        refreshToken: 'stale-refresh-token',
-        cancelToken: CancelToken(),
-      );
+      final RefreshTokenRemoteDataSourceImplementation refreshTokenDataSource =
+          RefreshTokenRemoteDataSourceImplementation(dioHelper: dioHelper);
+      final Either<Failure, Response> result = await refreshTokenDataSource
+          .refreshSession(
+            refreshToken: 'stale-refresh-token',
+            cancelToken: CancelToken(),
+          );
 
       expect(result.isLeft(), isTrue);
       expect(
@@ -239,7 +246,9 @@ void main() {
         body: <String, Object?>{'code': 'refresh_token_already_used'},
       ),
     );
-    final Either<Failure, Response> rotatedResult = await dataSource
+    final RefreshTokenRemoteDataSourceImplementation refreshTokenDataSource =
+        RefreshTokenRemoteDataSourceImplementation(dioHelper: dioHelper);
+    final Either<Failure, Response> rotatedResult = await refreshTokenDataSource
         .refreshSession(
           refreshToken: 'used-refresh-token',
           cancelToken: CancelToken(),
@@ -251,7 +260,7 @@ void main() {
         body: <String, Object?>{'code': 'invalid_request'},
       ),
     );
-    final Either<Failure, Response> otherResult = await dataSource
+    final Either<Failure, Response> otherResult = await refreshTokenDataSource
         .refreshSession(
           refreshToken: 'other-refresh-token',
           cancelToken: CancelToken(),

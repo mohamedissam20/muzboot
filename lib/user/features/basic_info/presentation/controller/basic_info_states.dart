@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
+import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
 import 'package:shopping/user/features/basic_info/domain/entities/gender_type.dart';
 
 class BasicInfoStates extends Equatable {

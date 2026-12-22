@@ -1,5 +1,4 @@
 import 'package:equatable/equatable.dart';
-import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_address_headers_entity.dart';
 import 'package:shopping/user/core/features/item/domain/entities/product_entities/product_entity.dart';
 
@@ -63,37 +62,21 @@ class AppStates extends Equatable {
       image: image == _unset ? this.image : image as String?,
       firstName: firstName == _unset ? this.firstName : firstName as String?,
       lastName: lastName == _unset ? this.lastName : lastName as String?,
-      writtenLocation:
-          writtenLocation == _unset
-              ? this.writtenLocation
-              : writtenLocation as String?,
+      writtenLocation: writtenLocation == _unset
+          ? this.writtenLocation
+          : writtenLocation as String?,
     );
   }
 
   @override
-  List<Object?> get props => [isDarkTheme, isPhoneWidth, likes, likedItems, image, firstName, lastName, writtenLocation];
-}
-
-class TokenFailedState extends AppStates {
-  final Failure failure;
-  final int eventId;
-
-  TokenFailedState({
-    required AppStates previousState,
-    required this.failure,
-    required this.eventId,
-  })
-    : super(
-        isDarkTheme: previousState.isDarkTheme,
-        isPhoneWidth: previousState.isPhoneWidth,
-        likes: previousState.likes,
-        likedItems: previousState.likedItems,
-        image: previousState.image,
-        firstName: previousState.firstName,
-        lastName: previousState.lastName,
-        writtenLocation: previousState.writtenLocation,
-      );
-
-  @override
-  List<Object?> get props => [...super.props, failure, eventId];
+  List<Object?> get props => [
+    isDarkTheme,
+    isPhoneWidth,
+    likes,
+    likedItems,
+    image,
+    firstName,
+    lastName,
+    writtenLocation,
+  ];
 }

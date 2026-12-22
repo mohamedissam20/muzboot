@@ -8,10 +8,10 @@ import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/modules/authentication/core/routes/authentication_route_paths.dart';
 import 'package:shopping/user/modules/authentication/components/authentication_visual_components.dart';
 import 'package:shopping/user/modules/authentication/controller/authentication_cubit.dart';
-import 'package:shopping/user/modules/authentication/core/failures/authentication_failures.dart';
-import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
-import 'package:shopping/user/modules/authentication/domain/entities/session_entity.dart';
+import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
+import 'package:shopping/user/core/entities_and_models/session_entity.dart';
 
+import '../../../../../core/features/refresh_token/domain/failures/refresh_token_failures.dart';
 import '../../../../../core/router/route_session_reset_manager.dart';
 import '../controller/remember_me_cubit.dart';
 import '../controller/remember_me_states.dart';

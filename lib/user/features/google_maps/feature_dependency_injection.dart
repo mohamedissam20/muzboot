@@ -1,7 +1,7 @@
 import 'package:get_it/get_it.dart';
 import 'package:shopping/user/core/services/local/location_helper.dart';
 import 'package:shopping/user/core/services/local/permission_handler.dart';
-import 'package:shopping/user/core/services/remote/dio_helper.dart';
+import 'package:shopping/user/core/services/remote/dio/dio_helper.dart';
 
 import 'data/data_source/remote/remote_data_source_abstraction.dart';
 import 'data/data_source/remote/remote_data_source_implementation.dart';

@@ -8,7 +8,8 @@ import 'package:shopping/user/features/at_least_one_location/data/data_source/re
     as at_least_one_location;
 import 'package:shopping/user/core/features/user_profile/data/data_source/remote/remote_data_source_implementation.dart'
     as user_profile;
-import 'package:shopping/user/core/services/remote/dio_helper.dart';
+import 'package:shopping/user/core/services/remote/dio/dio_helper.dart';
+import 'package:shopping/user/core/services/remote/dio/dio_request_types.dart';
 
 void main() {
   late UserProfileDioHelperFake dioHelper;

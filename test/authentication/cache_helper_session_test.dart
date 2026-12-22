@@ -3,7 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shopping/user/core/failures/cache_failures/cache_failures.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/services/local/cache_helper.dart';
+import 'package:shopping/user/core/services/local/cache/cache_helper.dart';
+import 'package:shopping/user/core/services/local/cache/shared_cache_methods.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

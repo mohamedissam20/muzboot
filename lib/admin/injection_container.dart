@@ -9,8 +9,8 @@ import 'package:shopping/admin/features/create_brand/domain/use_cases/create_bra
 import 'package:shopping/admin/features/create_brand/presentation/controller/create_brand_cubit.dart';
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
 // import 'package:shopping/user/features/authentication/session_management/feature.dart';
-import 'package:shopping/user/modules/authentication/data/data_source/local/authentication_local_data_source_abstraction.dart';
-import 'package:shopping/user/modules/authentication/data/data_source/local/authentication_local_data_source_implementation.dart';
+// import 'package:shopping/user/modules/authentication/data/data_source/local/authentication_local_data_source_abstraction.dart';
+// import 'package:shopping/user/modules/authentication/data/data_source/local/authentication_local_data_source_implementation.dart';
 // import 'package:shopping/user/core/features/refresh_tokens/feature.dart'
 //     as refresh_tokens;
 
@@ -26,13 +26,13 @@ import 'package:shopping/user/core/text_form_fields/email/cubit/email_form_field
 import 'package:shopping/user/core/text_form_fields/location_form_field/cubit/location_form_field_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/password/cubit/password_form_field_cubit.dart';
 
-import '../user/core/services/local/cache_helper.dart';
+import '../user/core/services/local/cache/cache_helper.dart';
 import '../user/core/services/local/get_images_helper.dart';
 import '../user/core/components/loading_dialog.dart';
-import '../user/modules/authentication/core/services/remote/token_manager_interceptor.dart';
+// import '../user/modules/authentication/core/services/remote/token_manager_interceptor.dart';
 import '../user/core/services/local/permission_handler.dart';
-import '../user/core/services/local/secure_storage_helper.dart';
-import '../user/core/services/remote/dio_helper.dart';
+import '../user/core/services/local/secure_storage/secure_storage_helper.dart';
+import '../user/core/services/remote/dio/dio_helper.dart';
 import '../user/core/text_form_fields/price/cubit/price_form_field_cubit.dart';
 // import '../user/features/authentication/check_email_and_send_verification/domain/domain.dart';
 // import '../user/features/authentication/check_email_and_send_verification/feature_dependency_injection.dart';
@@ -377,14 +377,13 @@ Future<void> init() async {
   sl.registerLazySingleton<SecureStorageHelper>(
     () => SecureStorageHelper(flutterSecureStorage: FlutterSecureStorage()),
   );
-  if (!sl.isRegistered<AuthenticationLocalDataSourceAbstraction>()) {
-    sl.registerLazySingleton<AuthenticationLocalDataSourceAbstraction>(
-      () => AuthenticationLocalDataSourceImplementation(
-        cacheHelper: sl<CacheHelper>(),
-        secureStorageHelper: sl<SecureStorageHelper>(),
-      ),
-    );
-  }
+  // if (!sl.isRegistered<AuthenticationLocalDataSourceAbstraction>()) {
+  //   sl.registerLazySingleton<AuthenticationLocalDataSourceAbstraction>(
+  //     () => AuthenticationLocalDataSourceImplementation(
+  //       secureStorageHelper: sl<SecureStorageHelper>(),
+  //     ),
+  //   );
+  // }
 
   // Remote Data helpers
   sl.registerLazySingleton<Dio>(() {
@@ -396,14 +395,14 @@ Future<void> init() async {
         receiveTimeout: const Duration(seconds: 20),
       ),
     );
-    dio.interceptors.add(
-      TokenManagerInterceptor(
-        dio: dio,
-        // TODO: Inject Authentication's access-token use case, which reads
-        // secure storage for every request, and its refresh use case, which
-        // persists rotated tokens before returning success.
-      ),
-    );
+    // dio.interceptors.add(
+    //   // TokenManagerInterceptor(
+    //   //   dio: dio,
+    //   //   // TODO: Inject Authentication's access-token use case, which reads
+    //   //   // secure storage for every request, and its refresh use case, which
+    //   //   // persists rotated tokens before returning success.
+    //   // ),
+    // );
     return dio;
   });
   sl.registerLazySingleton<DioHelper>(() => DioHelper(dio: sl<Dio>()));

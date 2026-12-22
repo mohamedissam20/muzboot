@@ -18,8 +18,8 @@ import 'package:shopping/user/features/at_least_one_location/presentation/contro
 import 'package:shopping/user/features/at_least_one_location/presentation/controller/at_least_one_location_states.dart';
 import 'package:shopping/user/features/basic_info/presentation/controller/basic_info_cubit.dart';
 import 'package:shopping/user/features/google_maps/domain/entities/searched_location_entity.dart';
-import 'package:shopping/user/modules/authentication/domain/entities/authentication_user_entity.dart';
-import 'package:shopping/user/modules/authentication/domain/entities/remote_preferences_entity.dart';
+import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
+import 'package:shopping/user/core/entities_and_models/remote_preferences_entity.dart';
 
 void main() {
   test(

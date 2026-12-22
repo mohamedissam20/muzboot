@@ -41,7 +41,7 @@ class RouteAnimationManager {
             }
 
             // this is fixed animation and is responsible for circle up slide screen
-            if (comingFrom == AuthenticationRoutePaths.splashScreen) {
+            if (comingFrom == RoutePaths.splashScreen) {
               return AnimatedBuilder(
                 animation: animation,
                 child: child,

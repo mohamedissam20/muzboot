@@ -15,8 +15,8 @@ class RouteTransitionOffsets {
 }
 
 class RouteTransitionResolver {
-  static const Set<String> authenticationPaths = {
-    AuthenticationRoutePaths.splashScreen,
+  static const Set<String> startupAndAuthenticationPaths = {
+    RoutePaths.splashScreen,
     AuthenticationRoutePaths.registerScreen,
     AuthenticationRoutePaths.forgetPasswordScreen,
     AuthenticationRoutePaths.resetPasswordScreen,
@@ -63,7 +63,7 @@ class RouteTransitionResolver {
     final bool isLeavingOnboardingForAnApplicationPath =
         !RouteAnimationFlagsManager.isGuestTransition &&
         !RouteAnimationFlagsManager.isLoginOrLogoutTransition &&
-        !authenticationPaths.contains(goingTo) &&
+        !startupAndAuthenticationPaths.contains(goingTo) &&
         comingFrom == RoutePaths.onBoardingScreen;
     if (isLeavingOnboardingForAnApplicationPath) {
       transitionOffsets = onboardingOffsets;
