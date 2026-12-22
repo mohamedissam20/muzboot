@@ -1,7 +1,4 @@
 class RoutePaths {
-  static const String splashScreen = "/splashScreen";
-  static const String registerScreen = "/registerScreen";
-  static const String rememberMeScreen = "/rememberMeScreen";
   static const String checkPhoneScreen = "/checkPhoneScreen";
   static const String mapScreen = "/mapScreen";
   static const String searchPlacesScreen = "/searchPlacesScreen";

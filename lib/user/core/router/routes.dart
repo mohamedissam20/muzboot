@@ -1,6 +1,7 @@
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/user/core/router/route_paths.dart';
 import 'package:shopping/user/modules/authentication/core/routes/authentication_routes.dart';
+import 'package:shopping/user/modules/authentication/core/routes/authentication_route_paths.dart';
 import 'package:shopping/user/modules/on_boarding/core/routes/on_boarding_route_paths.dart';
 import 'package:shopping/user/modules/on_boarding/core/routes/on_boarding_routes.dart';
 import 'package:shopping/user/modules/splash/core/routes/splash_routes.dart';
@@ -104,11 +105,13 @@ class Routes {
                     navigationContext.go(OnBoardingRoutePaths.onBoardingScreen);
                     break;
                   case SplashStartupDestination.register:
-                    navigationContext.go(RoutePaths.registerScreen);
+                    navigationContext.go(
+                      AuthenticationRoutePaths.registerScreen,
+                    );
                     break;
                   case SplashStartupDestination.rememberedAccount:
                     navigationContext.go(
-                      RoutePaths.rememberMeScreen,
+                      AuthenticationRoutePaths.rememberMeScreen,
                       extra: resolution.rememberedSession,
                     );
                     break;
@@ -116,7 +119,9 @@ class Routes {
                     final AuthenticationUserEntity? basicInfoUser =
                         resolution.user;
                     if (basicInfoUser == null) {
-                      navigationContext.go(RoutePaths.registerScreen);
+                      navigationContext.go(
+                        AuthenticationRoutePaths.registerScreen,
+                      );
                     } else {
                       navigationContext.go(
                         RoutePaths.basicInfoScreen,
@@ -128,7 +133,9 @@ class Routes {
                     final AuthenticationUserEntity? locationUser =
                         resolution.user;
                     if (locationUser == null) {
-                      navigationContext.go(RoutePaths.registerScreen);
+                      navigationContext.go(
+                        AuthenticationRoutePaths.registerScreen,
+                      );
                     } else {
                       navigationContext.go(
                         RoutePaths.atLeastOneLocationScreen,
@@ -139,7 +146,9 @@ class Routes {
                   case SplashStartupDestination.home:
                     final AuthenticationUserEntity? homeUser = resolution.user;
                     if (homeUser == null) {
-                      navigationContext.go(RoutePaths.registerScreen);
+                      navigationContext.go(
+                        AuthenticationRoutePaths.registerScreen,
+                      );
                     } else {
                       navigationContext.go(
                         RoutePaths.homeScreen,
@@ -153,7 +162,7 @@ class Routes {
         OnBoardingRoutes.route(
           serviceLocator: user_di.sl,
           onNavigateToRegister: (BuildContext navigationContext) {
-            navigationContext.go(RoutePaths.registerScreen);
+            navigationContext.go(AuthenticationRoutePaths.registerScreen);
           },
         ),
         AuthenticationRoutes.shell(

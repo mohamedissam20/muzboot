@@ -2,11 +2,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../app_navigator_observer.dart';
-import '../../../modules/authentication/core/routes/authentication_route_paths.dart';
 import '../route_paths.dart';
 import 'circular_reveal_clipper.dart';
 import 'route_animation_flags.dart';
 import 'route_transition_resolver.dart';
+import '../../../modules/splash/core/routes/splash_route_paths.dart';
 
 class RouteAnimationManager {
   static const Duration transitionDuration = Duration(milliseconds: 4000);
@@ -45,7 +45,7 @@ class RouteAnimationManager {
             }
 
             // this is fixed animation and is responsible for circle up slide screen
-            if (sourcePath == RoutePaths.splashScreen) {
+            if (sourcePath == SplashRoutePaths.splashScreen) {
               return AnimatedBuilder(
                 animation: animation,
                 child: child,
