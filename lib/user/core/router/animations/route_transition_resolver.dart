@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import '../../../modules/authentication/core/routes/authentication_route_paths.dart';
+import '../../../modules/on_boarding/core/routes/on_boarding_route_paths.dart';
 import '../route_paths.dart';
 import 'route_animation_flags.dart';
 
@@ -64,7 +65,7 @@ class RouteTransitionResolver {
         !RouteAnimationFlagsManager.isGuestTransition &&
         !RouteAnimationFlagsManager.isLoginOrLogoutTransition &&
         !startupAndAuthenticationPaths.contains(goingTo) &&
-        comingFrom == RoutePaths.onBoardingScreen;
+        comingFrom == OnBoardingRoutePaths.onBoardingScreen;
     if (isLeavingOnboardingForAnApplicationPath) {
       transitionOffsets = onboardingOffsets;
     }

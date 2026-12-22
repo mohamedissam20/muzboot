@@ -16,7 +16,7 @@ import 'package:shopping/user/core/features/search_products/presentation/control
 import 'package:shopping/user/core/features/user_data/data/repository_implementation/get_user_data_repository_implementation.dart';
 import 'package:shopping/user/core/features/user_data/domain/repository_abstraction/get_user_data_repository_abstraction.dart';
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
-import 'package:shopping/user/features/on_boarding/feature_dependency_injection.dart';
+import 'package:shopping/user/modules/on_boarding/core/dependency_injection/feature_dependency_injection.dart';
 import 'package:shopping/user/features/basic_info/feature_dependency_injection.dart';
 import 'package:shopping/user/features/at_least_one_location/feature_dependency_injection.dart';
 import 'package:shopping/user/features/at_least_one_location/data/data.dart'

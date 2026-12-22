@@ -19,5 +19,4 @@ After activation, the screen checks the returned remote-preference flags and
 resets to the app-owned Basic Info screen, the app-owned location screen, or the
 temporary Authentication test-result screen. It passes the returned
 `AuthenticationUserEntity` as the route extra. Replace the temporary result
-destination when the application destination is integrated; the onboarding
-screens remain outside this module.
+destination when the application destination is integrated.

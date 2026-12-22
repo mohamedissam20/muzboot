@@ -390,7 +390,13 @@ layout for other applications.
   single screen as a `GoRoute`; a module `ShellRoute` is for sibling routes
   that share a wrapper or controller lifecycle. The host router maps Splash
   destinations to app routes.
-  Onboarding and phone verification keep their existing independent ownership.
+  The welcome OnBoarding flow is a standalone module at
+  `modules/on_boarding/`. It owns its route, local completion preference,
+  repository, use case, and presentation. It navigates through a host callback
+  and must not import Authentication routes or services. Register it from the
+  app composition root. It is one screen, so keep Data, Domain, and Presentation
+  directly under the module without a one-item `features/` directory. Phone
+  verification remains independently owned.
   Screens after authentication belong to the application area.
 - `core/features/refresh_token/` owns current and remembered session refresh,
   token persistence, invalid-session cleanup, and the shared local/remote

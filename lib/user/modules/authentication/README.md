@@ -58,10 +58,10 @@ The host registers shared Core dependencies such as `CacheHelper`,
 `registerAuthenticationFeatureDependencies` from its dependency container.
 The module function registers Authentication data sources, repository,
 use cases, flow Cubits, and the shell Cubit. The app router imports
-`core/routes/authentication_routes.dart` and adds `AuthenticationRoutes.shell`
-while keeping the two onboarding routes at their application-owned paths. Each
-successful sign-in or saved-account flow checks the user's onboarding flags
-and writes its destination directly at that flow's navigation point. Successful
+`core/routes/authentication_routes.dart` and adds `AuthenticationRoutes.shell`.
+Each successful sign-in or saved-account flow checks the user's
+onboarding flags and writes its destination directly at that flow's navigation
+point. Successful
 email OTP verification keeps its current direct route to Basic Info. Guest
 continuation from Register currently goes to the temporary
 `authentication_test` screen. Splash owns startup resolution and sends a

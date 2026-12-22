@@ -1,6 +1,8 @@
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/user/core/router/route_paths.dart';
 import 'package:shopping/user/modules/authentication/core/routes/authentication_routes.dart';
+import 'package:shopping/user/modules/on_boarding/core/routes/on_boarding_route_paths.dart';
+import 'package:shopping/user/modules/on_boarding/core/routes/on_boarding_routes.dart';
 import 'package:shopping/user/modules/splash/core/routes/splash_routes.dart';
 import 'package:shopping/user/modules/splash/domain/entities/splash_startup_resolution_entity.dart';
 import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
@@ -31,8 +33,6 @@ import 'package:shopping/user/features/home/presentation/screen/home_screen.dart
 import '../../features/favorite/presentation/controller/favorite_cubit.dart';
 import '../../features/home/presentation/controller/home_cubit.dart';
 
-import 'package:shopping/user/features/on_boarding/feature.dart'
-    show OnBoardingCubit, OnBoardingScreen;
 import 'package:shopping/user/injection_container.dart' as user_di;
 
 import 'app_navigator_observer.dart';
@@ -52,7 +52,6 @@ class Routes {
   static final GlobalKey<NavigatorState> rootNavigatorKey =
       GlobalKey<NavigatorState>();
 
-  static const String onBoardingScreen = RoutePaths.onBoardingScreen;
   static const String checkPhoneScreen = RoutePaths.checkPhoneScreen;
   static const String mapScreen = RoutePaths.mapScreen;
   static const String searchPlacesScreen = RoutePaths.searchPlacesScreen;
@@ -102,7 +101,7 @@ class Routes {
               ) {
                 switch (resolution.destination) {
                   case SplashStartupDestination.onboarding:
-                    navigationContext.go(RoutePaths.onBoardingScreen);
+                    navigationContext.go(OnBoardingRoutePaths.onBoardingScreen);
                     break;
                   case SplashStartupDestination.register:
                     navigationContext.go(RoutePaths.registerScreen);
@@ -151,6 +150,12 @@ class Routes {
                 }
               },
         ),
+        OnBoardingRoutes.route(
+          serviceLocator: user_di.sl,
+          onNavigateToRegister: (BuildContext navigationContext) {
+            navigationContext.go(RoutePaths.registerScreen);
+          },
+        ),
         AuthenticationRoutes.shell(
           serviceLocator: user_di.sl,
           rootNavigatorKey: rootNavigatorKey,
@@ -197,21 +202,6 @@ class Routes {
               ),
             );
           },
-        ),
-
-        GoRoute(
-          parentNavigatorKey: rootNavigatorKey,
-          path: onBoardingScreen,
-          name: onBoardingScreen,
-          pageBuilder: (context, state) =>
-              RouteAnimationManager.buildTransitionPage(
-                state: state,
-                child: BlocProvider(
-                  create: (BuildContext onBoardingContext) =>
-                      user_di.sl<OnBoardingCubit>(),
-                  child: const OnBoardingScreen(),
-                ),
-              ),
         ),
 
         GoRoute(

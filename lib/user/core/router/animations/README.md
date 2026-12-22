@@ -40,7 +40,7 @@ enters from the left.
 
 | Condition | Incoming page | Outgoing page |
 | --- | --- | --- |
-| Opening Register from the Join Us action, while its flag is active | From the bottom | Remains in place |
+| Opening Register after Welcome OnBoarding completes, while its flag is active | From the bottom | Remains in place |
 | Login or logout to Register (except from Remember Me), or to Remember Me; overrides Join Us if both match | From the left | To the right |
 | Leaving onboarding for a non-authentication route, unless Guest or login/logout is active | From the bottom | Remains in place |
 
@@ -60,8 +60,9 @@ rule.
   Register or Remember Me.
 - `isGuestTransition` marks successful Guest navigation so the onboarding
   cancellation rule does not change that route's animation.
-- `isOpeningRegisterFromOnboarding` marks Register opened from Join Us and
-  selects the existing slide-up transition.
+- `isOpeningRegisterFromOnboarding` marks Register opened after Welcome
+  OnBoarding and selects the existing slide-up transition. The host route sets
+  the flag because the welcome module does not depend on Authentication.
 
 Do not clear these flags just because a route session is reset. The reset
 replaces the old animation object, so the manager detaches the old listener and
