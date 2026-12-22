@@ -383,7 +383,12 @@ layout for other applications.
   Splash's local repository with Core's current-session and remembered-session
   repository methods. Its repository implementation uses only its local data
   source. Core owns active and remembered session refresh; a remembered session
-  stays inactive until the user chooses to continue. The host router maps Splash
+  stays inactive until the user chooses to continue. It follows the module's
+  `data/`, `domain/`, and `presentation/` layer layout, keeps its dependency
+  registration in `core/dependency_injection/`, has `SplashMain` under
+  `core/main/`, and does not create a one-item `features/` folder. Keep its
+  single screen as a `GoRoute`; a module `ShellRoute` is for sibling routes
+  that share a wrapper or controller lifecycle. The host router maps Splash
   destinations to app routes.
   Onboarding and phone verification keep their existing independent ownership.
   Screens after authentication belong to the application area.

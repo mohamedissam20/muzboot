@@ -1,5 +1,18 @@
 # Splash
 
+The module follows the same layer layout as Authentication without creating a
+one-item `features/` directory:
+
+```text
+splash/
+  core/dependency_injection/ Splash dependency registration
+  core/main/       SplashMain route wrapper
+  core/routes/     Splash route factory
+  data/            Splash-local data source and repository implementation
+  domain/          Startup resolution and repository contract
+  presentation/    Splash controller, state, video player, and screen
+```
+
 Splash owns startup resolution: onboarding, the logged-in preference, active
 session fallback, Remember Me checks, and destination selection.
 `GetSplashStartupResolutionUseCase` coordinates the Splash repository with

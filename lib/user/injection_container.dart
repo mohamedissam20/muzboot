@@ -37,7 +37,7 @@ import 'package:shopping/user/core/features/search_products/domain/use_case/get_
 import 'package:shopping/user/core/services/remote/dio/token_manager_interceptor.dart';
 import 'package:shopping/user/modules/authentication/core/dependency_injection/authentication_dependency_injection.dart';
 import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
-import 'package:shopping/user/modules/splash/feature_dependency_injection.dart';
+import 'package:shopping/user/modules/splash/core/dependency_injection/feature_dependency_injection.dart';
 import 'package:shopping/user/core/services/local/cache/cache_helper.dart';
 import 'package:shopping/user/core/services/local/get_images_helper.dart';
 import 'package:shopping/user/core/services/local/permission_handler.dart';
