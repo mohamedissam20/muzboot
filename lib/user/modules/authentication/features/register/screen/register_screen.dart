@@ -46,7 +46,6 @@ class RegisterScreen extends StatelessWidget {
             final String destination = authenticationCubit.successLoginDestinationFromRememberMeOfFromRegister(user: state.authenticationUserEntity);
             RouteSessionResetManager.resetTo(destination, extra: state.authenticationUserEntity);
           } else if (state is NavigateGuestToHomeScreen) {
-            RouteAnimationFlagsManager.isNavigatingToAppAsGuest = true;
             listenerContext.go(Routes.homeScreen,extra: true);
           } else if (state is NavigateToEmailVerificationScreen) {
             listenerContext.push(
@@ -59,7 +58,7 @@ class RegisterScreen extends StatelessWidget {
           selector: (RegisterStates state) => state.isAnyActionLoading,
           builder: (BuildContext screenContext, bool isAnyActionLoading) {
             return BackScreen(
-              showBackDialog: true,
+              showBackDialog: false,
               blockBackWhileLoading: isAnyActionLoading,
               child: Scaffold(
                 appBar: AppBar(

@@ -67,8 +67,6 @@ class Routes {
   static const String cartScreen = RoutePaths.cartScreen;
   static const String chatScreen = RoutePaths.chatScreen;
   static const String chatDetailsScreen = RoutePaths.chatDetailsScreen;
-  static const String invalidRouteExtraScreen =
-      RoutePaths.invalidRouteExtraScreen;
 
   static GoRouter createRouter() {
     return RouteSessionResetManager.createRouter(

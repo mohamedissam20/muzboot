@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 
-import 'animations/route_animation_flags.dart';
+// import 'animations/route_animation_flags.dart';
 import 'app_navigator_observer.dart';
 import '../../modules/splash/core/routes/splash_route_paths.dart';
 
@@ -17,7 +17,7 @@ class RouteSessionResetManager {
     final String? currentPath = navTracker.toPath;
     final String targetPath = Uri.parse(location).path;
 
-    RouteAnimationFlagsManager.detachTransitionFlagResetListener();
+    // RouteAnimationFlagsManager.detachTransitionFlagResetListener();
     navTracker.fromPath = currentPath;
     navTracker.toPath = targetPath;
     nextInitialLocation = location;

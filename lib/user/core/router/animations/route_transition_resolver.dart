@@ -27,6 +27,7 @@ class RouteTransitionResolver {
 
     final bool shouldEnterAuthenticationFromLeft = RouteAnimationFlagsManager.isNavigatingAfterSuccessfulAuthentication && ((destinationPath == AuthenticationRoutePaths.registerScreen && sourcePath != AuthenticationRoutePaths.rememberMeScreen) || destinationPath == AuthenticationRoutePaths.rememberMeScreen);
     if (RouteAnimationFlagsManager.isOpeningRegisterInGuestMode) {
+      print("trz");
       routeTransitionOffsets = newPageEntersFromBottomAndCurrentPageStaysStillOffsets;
     }
 

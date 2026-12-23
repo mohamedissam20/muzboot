@@ -2,22 +2,15 @@ import 'package:flutter/animation.dart';
 
 class RouteAnimationFlagsManager {
   static bool isNavigatingAfterSuccessfulAuthentication = false;
-  static bool isNavigatingToAppAsGuest = false;
   static bool isOpeningRegisterInGuestMode = false;
 
   static Animation<double>? transitionAnimationWithFlagResetListener;
   static void Function(AnimationStatus)? transitionFlagResetListener;
 
-  static bool get hasActiveTransitionFlags =>
-      isNavigatingAfterSuccessfulAuthentication ||
-      isNavigatingToAppAsGuest ||
-      isOpeningRegisterInGuestMode;
+  static bool get hasActiveTransitionFlags => isNavigatingAfterSuccessfulAuthentication || isOpeningRegisterInGuestMode;
 
-  static void resetTransitionFlagsWhenAnimationEnds(
-    Animation<double> animation,
-  ) {
-    if (!hasActiveTransitionFlags ||
-        transitionAnimationWithFlagResetListener != null) {
+  static void resetTransitionFlagsWhenAnimationEnds(Animation<double> animation) {
+    if (!hasActiveTransitionFlags || transitionAnimationWithFlagResetListener != null) {
       return;
     }
 
@@ -26,8 +19,7 @@ class RouteAnimationFlagsManager {
         return;
       }
 
-      if (status == AnimationStatus.completed ||
-          status == AnimationStatus.dismissed) {
+      if (status == AnimationStatus.completed || status == AnimationStatus.dismissed) {
         resetTransitionFlags();
         animation.removeStatusListener(resetTransitionFlagsAfterAnimationEnds);
         transitionAnimationWithFlagResetListener = null;
@@ -38,25 +30,23 @@ class RouteAnimationFlagsManager {
     transitionAnimationWithFlagResetListener = animation;
     transitionFlagResetListener = resetTransitionFlagsAfterAnimationEnds;
     animation.addStatusListener(resetTransitionFlagsAfterAnimationEnds);
+    print("RouteAnimationFlagsManager: Added listener to reset transition flags after animation ends.");
   }
 
-  static void detachTransitionFlagResetListener() {
-    final Animation<double>? animation =
-        transitionAnimationWithFlagResetListener;
-    final void Function(AnimationStatus)? listener =
-        transitionFlagResetListener;
-
-    if (animation != null && listener != null) {
-      animation.removeStatusListener(listener);
-    }
-
-    transitionAnimationWithFlagResetListener = null;
-    transitionFlagResetListener = null;
-  }
+  // static void detachTransitionFlagResetListener() {
+  //   final Animation<double>? animation = transitionAnimationWithFlagResetListener;
+  //   final void Function(AnimationStatus)? listener = transitionFlagResetListener;
+  //
+  //   if (animation != null && listener != null) {
+  //     animation.removeStatusListener(listener);
+  //   }
+  //
+  //   transitionAnimationWithFlagResetListener = null;
+  //   transitionFlagResetListener = null;
+  // }
 
   static void resetTransitionFlags() {
     isNavigatingAfterSuccessfulAuthentication = false;
-    isNavigatingToAppAsGuest = false;
     isOpeningRegisterInGuestMode = false;
   }
 }
