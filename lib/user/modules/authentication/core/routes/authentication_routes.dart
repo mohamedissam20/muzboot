@@ -3,6 +3,7 @@ import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/router/app_navigator_observer.dart';
+import 'package:shopping/user/core/router/animations/guest_register_slide_up_animation_tracker.dart';
 import 'package:shopping/user/core/router/animations/route_animation_flags.dart';
 import 'package:shopping/user/core/router/animations/route_animation_manager.dart';
 import 'package:shopping/user/modules/authentication/core/routes/authentication_route_paths.dart';
@@ -62,16 +63,28 @@ class AuthenticationRoutes {
       GoRoute(
         path: AuthenticationRoutePaths.registerScreen,
         name: AuthenticationRoutePaths.registerScreen,
+        onExit: (BuildContext context, GoRouterState state) {
+          GuestRegisterSlideUpAnimationTracker
+              .removeGuestRegisterSlideUpRoute(
+            pageKey: state.pageKey.value,
+          );
+          return true;
+        },
         pageBuilder: (BuildContext context, GoRouterState state) {
           final bool? guestMode = state.extra as bool?;
-          final RegisterCubit registerCubit = serviceLocator<RegisterCubit>();
-          if (guestMode == true) {
+          // GoRouter can rebuild pages already in the stack, so mark each route only once.
+          if (guestMode == true &&
+              GuestRegisterSlideUpAnimationTracker
+                  .registerGuestRegisterSlideUpRouteOnce(
+                pageKey: state.pageKey.value,
+              )) {
             RouteAnimationFlagsManager.isOpeningRegisterInGuestMode = true;
           }
           return RouteAnimationManager.buildTransitionPage(
             state: state,
             child: BlocProvider(
-              create: (BuildContext providerContext) => registerCubit,
+              create: (BuildContext providerContext) =>
+                  serviceLocator<RegisterCubit>(),
               child: RegisterScreen(
                 guestMode: guestMode,
                 rootNavigatorObserver: rootNavigatorObserver,
