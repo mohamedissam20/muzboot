@@ -23,24 +23,13 @@ class RouteTransitionResolver {
   static RouteTransitionOffsets resolveRouteTransitionOffsets({required String? destinationPath, required String? sourcePath}) {
     RouteTransitionOffsets routeTransitionOffsets = newPageEntersFromRightAndCurrentPageExitsToLeftOffsets;
 
-    final bool shouldEnterAuthenticationFromLeft = RouteAnimationFlagsManager.isNavigatingAfterSuccessfulAuthentication && ((destinationPath == AuthenticationRoutePaths.registerScreen && sourcePath != AuthenticationRoutePaths.rememberMeScreen) || destinationPath == AuthenticationRoutePaths.rememberMeScreen);
     if (RouteAnimationFlagsManager.isOpeningRegisterInGuestMode) {
       routeTransitionOffsets = newPageEntersFromBottomAndCurrentPageStaysStillOffsets;
     }
 
-    if (shouldEnterAuthenticationFromLeft) {
+    if (RouteAnimationFlagsManager.isLogOut) {
       routeTransitionOffsets = newPageEntersFromLeftAndCurrentPageExitsToRightOffsets;
     }
-
-    // final bool isLeavingWelcomeOnboardingForApplicationRoute =
-    //     !RouteAnimationFlagsManager.isNavigatingToAppAsGuest
-    //         && !RouteAnimationFlagsManager.isNavigatingAfterSuccessfulAuthentication
-    //         && !startupAndAuthenticationRoutePaths.contains(destinationPath)
-    //         && sourcePath != OnBoardingRoutePaths.onBoardingScreen
-    //         && sourcePath != SplashRoutePaths.splashScreen;
-    // if (isLeavingWelcomeOnboardingForApplicationRoute) {
-    //   routeTransitionOffsets = newPageEntersFromBottomAndCurrentPageStaysStillOffsets;
-    // }
 
     return routeTransitionOffsets;
   }

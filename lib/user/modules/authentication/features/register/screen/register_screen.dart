@@ -19,7 +19,6 @@ import 'package:shopping/user/modules/authentication/features/verify_otp/control
 import 'package:shopping/user/modules/authentication/features/verify_otp/screen/verify_otp_screen.dart';
 
 import '../../../../../core/components/route_return_listener.dart';
-import '../../../../../core/router/animations/route_animation_flags.dart';
 import '../../../../../core/router/app_navigator_observer.dart';
 
 class RegisterScreen extends StatelessWidget {
@@ -42,7 +41,6 @@ class RegisterScreen extends StatelessWidget {
         listener: (BuildContext listenerContext, RegisterStates state) {
           if (state is NavigateToHomeScreen) {
             // success login state
-            RouteAnimationFlagsManager.isNavigatingAfterSuccessfulAuthentication = true;
             final String destination = authenticationCubit.successLoginDestinationFromRememberMeOfFromRegister(user: state.authenticationUserEntity);
             RouteSessionResetManager.resetTo(destination, extra: state.authenticationUserEntity);
           } else if (state is NavigateGuestToHomeScreen) {

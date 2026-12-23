@@ -60,7 +60,7 @@ void main() {
     });
 
     test('resets transition flags if navigation reverses and is dismissed', () {
-      RouteAnimationFlagsManager.isNavigatingAfterSuccessfulAuthentication = true;
+      RouteAnimationFlagsManager.isLogOut = true;
       final AnimationController animation = AnimationController(
         vsync: const TestVSync(),
         duration: const Duration(milliseconds: 300),
@@ -73,7 +73,7 @@ void main() {
       animation.value = 0;
 
       expect(
-        RouteAnimationFlagsManager.isNavigatingAfterSuccessfulAuthentication,
+        RouteAnimationFlagsManager.isLogOut,
         isFalse,
       );
       animation.dispose();

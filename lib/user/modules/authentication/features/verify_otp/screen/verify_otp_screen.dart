@@ -46,7 +46,6 @@ class VerifyOtpScreen extends StatelessWidget {
             final bool shouldContinue = await showExistingAccountDialog(listenerContext);
             if (!listenerContext.mounted || !shouldContinue) return;
           }
-          RouteAnimationFlagsManager.isNavigatingAfterSuccessfulAuthentication = true;
           final AuthenticationUserEntity authenticationUserEntity = state.authenticationUserEntity;
           RouteSessionResetManager.resetTo(RoutePaths.basicInfoScreen, extra: authenticationUserEntity);
         } else if (state is NavigateToResetPasswordAfterRecovery) {

@@ -16,7 +16,6 @@ class RouteSessionResetManager {
   static void resetTo(String location, {Object? extra}) {
     final String? currentPath = navTracker.toPath;
     final String targetPath = Uri.parse(location).path;
-
     navTracker.fromPath = currentPath;
     navTracker.toPath = targetPath;
     nextInitialLocation = location;

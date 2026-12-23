@@ -1,13 +1,13 @@
 import 'package:flutter/animation.dart';
 
 class RouteAnimationFlagsManager {
-  static bool isNavigatingAfterSuccessfulAuthentication = false;
+  static bool isLogOut = false;
   static bool isOpeningRegisterInGuestMode = false;
 
   static Animation<double>? transitionAnimationWithFlagResetListener;
   static void Function(AnimationStatus)? transitionFlagResetListener;
 
-  static bool get hasActiveTransitionFlags => isNavigatingAfterSuccessfulAuthentication || isOpeningRegisterInGuestMode;
+  static bool get hasActiveTransitionFlags => isLogOut || isOpeningRegisterInGuestMode;
 
   static void resetTransitionFlagsWhenAnimationEnds(Animation<double> animation) {
     if (!hasActiveTransitionFlags) {
@@ -38,7 +38,7 @@ class RouteAnimationFlagsManager {
       if (status == AnimationStatus.completed || status == AnimationStatus.dismissed) {
         print('[RouteAnimation] Finished: status=$status, value=${animation.value}.');
         resetTransitionFlags();
-        print('[RouteAnimationFlagsManager] Reset all transition flags: isNavigatingAfterSuccessfulAuthentication=$isNavigatingAfterSuccessfulAuthentication, isOpeningRegisterInGuestMode=$isOpeningRegisterInGuestMode.');
+        print('[RouteAnimationFlagsManager] Reset all transition flags: isNavigatingAfterSuccessfulAuthentication=$isLogOut, isOpeningRegisterInGuestMode=$isOpeningRegisterInGuestMode.');
         animation.removeStatusListener(resetTransitionFlagsAfterAnimationEnds);
         transitionAnimationWithFlagResetListener = null;
         transitionFlagResetListener = null;
@@ -56,7 +56,7 @@ class RouteAnimationFlagsManager {
   }
 
   static void resetTransitionFlags() {
-    isNavigatingAfterSuccessfulAuthentication = false;
+    isLogOut = false;
     isOpeningRegisterInGuestMode = false;
   }
 }
