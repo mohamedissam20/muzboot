@@ -60,7 +60,7 @@ void main() {
     });
 
     test('resets transition flags if navigation reverses and is dismissed', () {
-      RouteAnimationFlagsManager.isNavigatingToAppAsGuest = true;
+      RouteAnimationFlagsManager.isNavigatingAfterSuccessfulAuthentication = true;
       final AnimationController animation = AnimationController(
         vsync: const TestVSync(),
         duration: const Duration(milliseconds: 300),
@@ -72,8 +72,43 @@ void main() {
       animation.value = 0.5;
       animation.value = 0;
 
-      expect(RouteAnimationFlagsManager.isNavigatingToAppAsGuest, isFalse);
+      expect(
+        RouteAnimationFlagsManager.isNavigatingAfterSuccessfulAuthentication,
+        isFalse,
+      );
       animation.dispose();
+    });
+
+    test('replaces a listener when another active animation takes over', () {
+      RouteAnimationFlagsManager.isOpeningRegisterInGuestMode = true;
+      final AnimationController previousAnimation = AnimationController(
+        vsync: const TestVSync(),
+        duration: const Duration(milliseconds: 300),
+      )..value = 0.5;
+      RouteAnimationFlagsManager.resetTransitionFlagsWhenAnimationEnds(
+        previousAnimation,
+      );
+
+      final AnimationController activeAnimation = AnimationController(
+        vsync: const TestVSync(),
+        duration: const Duration(milliseconds: 300),
+      )..value = 0.5;
+      RouteAnimationFlagsManager.resetTransitionFlagsWhenAnimationEnds(
+        activeAnimation,
+      );
+
+      expect(
+        RouteAnimationFlagsManager.transitionAnimationWithFlagResetListener,
+        same(activeAnimation),
+      );
+
+      previousAnimation.value = 1;
+      expect(RouteAnimationFlagsManager.isOpeningRegisterInGuestMode, isTrue);
+
+      activeAnimation.value = 1;
+      expect(RouteAnimationFlagsManager.isOpeningRegisterInGuestMode, isFalse);
+      previousAnimation.dispose();
+      activeAnimation.dispose();
     });
   });
 

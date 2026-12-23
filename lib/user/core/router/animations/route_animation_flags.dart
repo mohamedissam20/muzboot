@@ -10,8 +10,19 @@ class RouteAnimationFlagsManager {
   static bool get hasActiveTransitionFlags => isNavigatingAfterSuccessfulAuthentication || isOpeningRegisterInGuestMode;
 
   static void resetTransitionFlagsWhenAnimationEnds(Animation<double> animation) {
-    if (!hasActiveTransitionFlags || transitionAnimationWithFlagResetListener != null) {
+    if (!hasActiveTransitionFlags) {
       return;
+    }
+
+    if (identical(transitionAnimationWithFlagResetListener, animation)) {
+      return;
+    }
+
+    final Animation<double>? previousAnimation = transitionAnimationWithFlagResetListener;
+    final void Function(AnimationStatus)? previousListener = transitionFlagResetListener;
+    if (previousAnimation != null && previousListener != null) {
+      previousAnimation.removeStatusListener(previousListener);
+      print('[RouteAnimationFlagsManager] Replaced a listener attached to a different animation.');
     }
 
     void resetTransitionFlagsAfterAnimationEnds(AnimationStatus status) {
@@ -19,8 +30,15 @@ class RouteAnimationFlagsManager {
         return;
       }
 
+      if (status == AnimationStatus.forward || status == AnimationStatus.reverse) {
+        print('[RouteAnimation] Started: status=$status, value=${animation.value}.');
+        return;
+      }
+
       if (status == AnimationStatus.completed || status == AnimationStatus.dismissed) {
+        print('[RouteAnimation] Finished: status=$status, value=${animation.value}.');
         resetTransitionFlags();
+        print('[RouteAnimationFlagsManager] Reset all transition flags: isNavigatingAfterSuccessfulAuthentication=$isNavigatingAfterSuccessfulAuthentication, isOpeningRegisterInGuestMode=$isOpeningRegisterInGuestMode.');
         animation.removeStatusListener(resetTransitionFlagsAfterAnimationEnds);
         transitionAnimationWithFlagResetListener = null;
         transitionFlagResetListener = null;
@@ -30,20 +48,12 @@ class RouteAnimationFlagsManager {
     transitionAnimationWithFlagResetListener = animation;
     transitionFlagResetListener = resetTransitionFlagsAfterAnimationEnds;
     animation.addStatusListener(resetTransitionFlagsAfterAnimationEnds);
-    print("RouteAnimationFlagsManager: Added listener to reset transition flags after animation ends.");
+    if (animation.status == AnimationStatus.forward || animation.status == AnimationStatus.reverse) {
+      print('[RouteAnimation] Started: status=${animation.status}, value=${animation.value}.');
+    } else {
+      print('[RouteAnimationFlagsManager] Attached reset listener; waiting for animation to start. Current status=${animation.status}.');
+    }
   }
-
-  // static void detachTransitionFlagResetListener() {
-  //   final Animation<double>? animation = transitionAnimationWithFlagResetListener;
-  //   final void Function(AnimationStatus)? listener = transitionFlagResetListener;
-  //
-  //   if (animation != null && listener != null) {
-  //     animation.removeStatusListener(listener);
-  //   }
-  //
-  //   transitionAnimationWithFlagResetListener = null;
-  //   transitionFlagResetListener = null;
-  // }
 
   static void resetTransitionFlags() {
     isNavigatingAfterSuccessfulAuthentication = false;

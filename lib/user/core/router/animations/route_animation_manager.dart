@@ -22,8 +22,7 @@ class RouteAnimationManager {
         final String? destinationPath = navTracker.toPath;
         final String? sourcePath = navTracker.fromPath;
 
-        final bool isCurrentRoute = ModalRoute.of(context)?.isCurrent ?? false;
-        if (isCurrentRoute) {
+        if (animation.status == AnimationStatus.forward || animation.status == AnimationStatus.reverse) {
           RouteAnimationFlagsManager.resetTransitionFlagsWhenAnimationEnds(animation);
         }
 

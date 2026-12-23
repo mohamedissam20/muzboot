@@ -1,9 +1,7 @@
 import 'dart:ui';
 
-import 'package:shopping/user/modules/splash/core/routes/splash_route_paths.dart';
 
 import '../../../modules/authentication/core/routes/authentication_route_paths.dart';
-import '../../../modules/on_boarding/core/routes/on_boarding_route_paths.dart';
 import 'route_animation_flags.dart';
 
 class RouteTransitionOffsets {
@@ -27,7 +25,6 @@ class RouteTransitionResolver {
 
     final bool shouldEnterAuthenticationFromLeft = RouteAnimationFlagsManager.isNavigatingAfterSuccessfulAuthentication && ((destinationPath == AuthenticationRoutePaths.registerScreen && sourcePath != AuthenticationRoutePaths.rememberMeScreen) || destinationPath == AuthenticationRoutePaths.rememberMeScreen);
     if (RouteAnimationFlagsManager.isOpeningRegisterInGuestMode) {
-      print("trz");
       routeTransitionOffsets = newPageEntersFromBottomAndCurrentPageStaysStillOffsets;
     }
 
