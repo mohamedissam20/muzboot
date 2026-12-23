@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/utils/dialog.dart';
 
@@ -50,6 +51,12 @@ class BackScreenState extends State<BackScreen> {
     if (widget.specialBackFunction
         case final VoidCallback specialBackFunction) {
       specialBackFunction();
+      return;
+    }
+
+    final GoRouter? router = GoRouter.maybeOf(context);
+    if (router != null && router.canPop()) {
+      router.pop();
       return;
     }
 
