@@ -6,6 +6,7 @@ import 'package:shopping/user/core/components/back_screen.dart';
 import 'package:shopping/user/core/components/start_slide_fade_animation_component.dart';
 import 'package:shopping/user/core/router/route_session_reset_manager.dart';
 import 'package:shopping/user/core/router/routes.dart';
+import 'package:shopping/user/core/router/animations/route_animation_flags.dart';
 import 'package:shopping/user/modules/authentication/core/routes/authentication_route_paths.dart';
 import 'package:shopping/user/modules/authentication/components/authentication_visual_components.dart';
 import 'package:shopping/user/modules/authentication/controller/authentication_cubit.dart';
@@ -45,6 +46,9 @@ class RegisterScreen extends StatelessWidget {
             RouteSessionResetManager.resetTo(destination, extra: state.authenticationUserEntity);
           } else if (state is NavigateGuestToHomeScreen) {
             listenerContext.go(Routes.homeScreen,extra: true);
+          } else if (state is NavigateBackFromRegisterScreen) {
+            RouteAnimationFlagsManager.isCancelingSlideUpRegisterScreenSuggestion = true;
+            listenerContext.pop();
           } else if (state is NavigateToEmailVerificationScreen) {
             listenerContext.push(
               AuthenticationRoutePaths.verifyOtpScreen,
@@ -58,6 +62,7 @@ class RegisterScreen extends StatelessWidget {
             return BackScreen(
               showBackDialog: false,
               blockBackWhileLoading: isAnyActionLoading,
+              specialBackFunction: cubit.popRegisterScreen,
               child: Scaffold(
                 appBar: AppBar(
                   automaticallyImplyLeading: false,
@@ -88,7 +93,7 @@ class RegisterScreen extends StatelessWidget {
                       ? [
                           IconButton(
                             tooltip: 'Close',
-                            onPressed: isAnyActionLoading ? null : screenContext.pop,
+                            onPressed: isAnyActionLoading ? null : cubit.popRegisterScreen,
                             icon: Icon(Icons.close_rounded, color: isAnyActionLoading ? colors.onSurfaceVariant : colors.onSurface),
                           ),
                         ]

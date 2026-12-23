@@ -55,6 +55,17 @@ class RegisterStates extends Equatable {
   ];
 }
 
+class NavigateBackFromRegisterScreen extends RegisterStates {
+  NavigateBackFromRegisterScreen({required RegisterStates previousState})
+    : super(
+        isSigningIn: previousState.isSigningIn,
+        isCreatingAccount: previousState.isCreatingAccount,
+        isContinuingAsGuest: previousState.isContinuingAsGuest,
+        selectedIndex: previousState.selectedIndex,
+        rememberMe: previousState.rememberMe,
+      );
+}
+
 class NavigateToHomeScreen extends RegisterStates {
   final AuthenticationUserEntity authenticationUserEntity;
 

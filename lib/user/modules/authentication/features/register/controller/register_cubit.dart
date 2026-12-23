@@ -14,6 +14,7 @@ import 'package:shopping/user/modules/authentication/domain/use_cases/sign_in_wi
 import 'package:shopping/user/modules/authentication/domain/use_cases/sign_up_with_email_and_password_use_case.dart';
 import 'package:shopping/user/modules/authentication/core/failures/authentication_failures.dart';
 
+import '../../../../../core/router/animations/route_animation_flags.dart';
 import 'register_states.dart';
 
 class RegisterCubit extends Cubit<RegisterStates> {
@@ -55,7 +56,7 @@ class RegisterCubit extends Cubit<RegisterStates> {
   }
 
   void tapsToggle({required int selectedIndex}) {
-    if (state.isAnyActionLoading || (selectedIndex != signInIndex && selectedIndex != signUpIndex) || selectedIndex == state.selectedIndex || state is NavigateToHomeScreen || state is NavigateGuestToHomeScreen || state is NavigateToEmailVerificationScreen) {
+    if (state.isAnyActionLoading || (selectedIndex != signInIndex && selectedIndex != signUpIndex) || selectedIndex == state.selectedIndex || state is NavigateToHomeScreen || state is NavigateGuestToHomeScreen || state is NavigateToEmailVerificationScreen || state is NavigateBackFromRegisterScreen) {
       return;
     }
 
@@ -63,7 +64,7 @@ class RegisterCubit extends Cubit<RegisterStates> {
   }
 
   void setRememberMe(bool? value) {
-    if (state.isAnyActionLoading || value == null || state is NavigateToHomeScreen || state is NavigateGuestToHomeScreen || state is NavigateToEmailVerificationScreen) {
+    if (state.isAnyActionLoading || value == null || state is NavigateToHomeScreen || state is NavigateGuestToHomeScreen || state is NavigateToEmailVerificationScreen || state is NavigateBackFromRegisterScreen) {
       return;
     }
 
@@ -74,8 +75,21 @@ class RegisterCubit extends Cubit<RegisterStates> {
     confirmPasswordCubit.revalidatePasswordMatchAfterSubmit();
   }
 
+  // Request a Register pop; in guest mode, slide it down while the previous screen stays still.
+  void popRegisterScreen() {
+    if (isClosed ||
+        state.isAnyActionLoading ||
+        state is NavigateToHomeScreen ||
+        state is NavigateGuestToHomeScreen ||
+        state is NavigateToEmailVerificationScreen ||
+        state is NavigateBackFromRegisterScreen) {
+      return;
+    }
+    emit(NavigateBackFromRegisterScreen(previousState: state));
+  }
+
   Future<void> signIn() async {
-    if (isClosed || state.isAnyActionLoading || state is NavigateToHomeScreen || state is NavigateGuestToHomeScreen || state is NavigateToEmailVerificationScreen) {
+    if (isClosed || state.isAnyActionLoading || state is NavigateToHomeScreen || state is NavigateGuestToHomeScreen || state is NavigateToEmailVerificationScreen || state is NavigateBackFromRegisterScreen) {
       return;
     }
     if (!validateSignInForm()) return;
@@ -112,7 +126,7 @@ class RegisterCubit extends Cubit<RegisterStates> {
   }
 
   Future<void> signUp() async {
-    if (isClosed || state.isAnyActionLoading || state is NavigateToHomeScreen || state is NavigateGuestToHomeScreen || state is NavigateToEmailVerificationScreen) {
+    if (isClosed || state.isAnyActionLoading || state is NavigateToHomeScreen || state is NavigateGuestToHomeScreen || state is NavigateToEmailVerificationScreen || state is NavigateBackFromRegisterScreen) {
       return;
     }
     if (!validateSignUpForm()) return;
@@ -147,7 +161,7 @@ class RegisterCubit extends Cubit<RegisterStates> {
   }
 
   Future<void> continueAsGuest() async {
-    if (isClosed || state.isAnyActionLoading || state is NavigateToHomeScreen || state is NavigateGuestToHomeScreen || state is NavigateToEmailVerificationScreen) {
+    if (isClosed || state.isAnyActionLoading || state is NavigateToHomeScreen || state is NavigateGuestToHomeScreen || state is NavigateToEmailVerificationScreen || state is NavigateBackFromRegisterScreen) {
       return;
     }
 
