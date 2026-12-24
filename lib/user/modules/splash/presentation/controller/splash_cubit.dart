@@ -1,8 +1,14 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter/widgets.dart';
+import 'package:go_router/go_router.dart';
 import 'package:shopping/user/core/components/toast.dart';
+import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
 import 'package:shopping/user/core/failures/failure.dart';
+import 'package:shopping/user/core/router/route_paths.dart';
+import 'package:shopping/user/modules/authentication/core/routes/authentication_route_paths.dart';
+import 'package:shopping/user/modules/on_boarding/core/routes/on_boarding_route_paths.dart';
 import 'package:shopping/user/modules/splash/domain/entities/splash_startup_resolution_entity.dart';
 import 'package:shopping/user/modules/splash/domain/use_cases/get_splash_startup_resolution_use_case.dart';
 
@@ -37,6 +43,56 @@ class SplashCubit extends Cubit<SplashStates> {
     startupCancelToken?.cancel();
     startupCancelToken = null;
     await super.close();
+  }
+
+  void onNavigate({
+    required BuildContext navigationContext,
+    required SplashStartupResolutionEntity resolution,
+  }) {
+    switch (resolution.destination) {
+      case SplashStartupDestination.onboarding:
+        navigationContext.go(OnBoardingRoutePaths.onBoardingScreen);
+        break;
+      case SplashStartupDestination.register:
+        navigationContext.go(AuthenticationRoutePaths.registerScreen);
+        break;
+      case SplashStartupDestination.rememberedAccount:
+        navigationContext.go(
+          AuthenticationRoutePaths.rememberMeScreen,
+          extra: resolution.rememberedSession,
+        );
+        break;
+      case SplashStartupDestination.basicInfo:
+        final AuthenticationUserEntity? basicInfoUser = resolution.user;
+        if (basicInfoUser == null) {
+          navigationContext.go(AuthenticationRoutePaths.registerScreen);
+        } else {
+          navigationContext.go(
+            RoutePaths.basicInfoScreen,
+            extra: basicInfoUser,
+          );
+        }
+        break;
+      case SplashStartupDestination.atLeastOneLocation:
+        final AuthenticationUserEntity? locationUser = resolution.user;
+        if (locationUser == null) {
+          navigationContext.go(AuthenticationRoutePaths.registerScreen);
+        } else {
+          navigationContext.go(
+            RoutePaths.atLeastOneLocationScreen,
+            extra: locationUser,
+          );
+        }
+        break;
+      case SplashStartupDestination.home:
+        final AuthenticationUserEntity? homeUser = resolution.user;
+        if (homeUser == null) {
+          navigationContext.go(AuthenticationRoutePaths.registerScreen);
+        } else {
+          navigationContext.go(RoutePaths.homeScreen, extra: homeUser);
+        }
+        break;
+    }
   }
 
   Future<void> start() async {

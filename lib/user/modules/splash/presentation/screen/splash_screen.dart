@@ -4,19 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/failure_mapper.dart';
-import 'package:shopping/user/modules/splash/domain/entities/splash_startup_resolution_entity.dart';
 import 'package:shopping/user/modules/splash/presentation/controller/splash_cubit.dart';
 import 'package:shopping/user/modules/splash/presentation/controller/splash_states.dart';
 import 'package:video_player/video_player.dart';
 
 class SplashScreen extends StatelessWidget {
-  final void Function(
-    BuildContext context,
-    SplashStartupResolutionEntity resolution,
-  )
-  onNavigate;
-
-  const SplashScreen({required this.onNavigate, super.key});
+  const SplashScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +17,10 @@ class SplashScreen extends StatelessWidget {
       listener: (BuildContext listenerContext, SplashStates state) {
         if (state is NavigateToStartupDestination && listenerContext.mounted) {
           try {
-            onNavigate(listenerContext, state.resolution);
+            listenerContext.read<SplashCubit>().onNavigate(
+              navigationContext: listenerContext,
+              resolution: state.resolution,
+            );
           } catch (error, stackTrace) {
             final Failure failure = FailureMapper.fromObject(error, stackTrace);
             showToast(text: failure.message, state: ToastStates.error);

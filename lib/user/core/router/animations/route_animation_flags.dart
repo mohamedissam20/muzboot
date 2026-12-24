@@ -1,6 +1,7 @@
 import 'package:flutter/animation.dart';
 
 class RouteAnimationFlagsManager {
+  // will write it in global logout method
   static bool isLogOut = false;
   static bool isOpeningRegisterInGuestMode = false;
   static bool isCancelingSlideUpRegisterScreenSuggestion = false;

@@ -35,6 +35,6 @@ as completion. A restored anonymous session goes directly to Home.
 
 The host registers Core first, then calls
 `registerSplashFeatureDependencies`. The host router creates Splash through
-`SplashRoutes.route` and supplies an `onNavigate` callback that maps the
-Splash-owned destination to application route paths. Splash does not import or
-own Authentication routes.
+`SplashRoutes.route`. `SplashCubit.onNavigate` maps the startup resolution to
+the corresponding route after the Splash screen receives the completed startup
+state.

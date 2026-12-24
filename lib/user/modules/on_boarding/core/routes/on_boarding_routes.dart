@@ -11,7 +11,6 @@ import 'package:shopping/user/modules/on_boarding/presentation/screen/on_boardin
 class OnBoardingRoutes {
   static GoRoute route({
     required GetIt serviceLocator,
-    required void Function(BuildContext navigationContext) onNavigateToRegister,
   }) {
     return GoRoute(
       path: OnBoardingRoutePaths.onBoardingScreen,
@@ -23,9 +22,7 @@ class OnBoardingRoutes {
               create: (BuildContext onBoardingContext) =>
                   serviceLocator<OnBoardingCubit>(),
               child: OnBoardingMain(
-                child: OnBoardingScreen(
-                  onNavigateToRegister: onNavigateToRegister,
-                ),
+                child: const OnBoardingScreen(),
               ),
             ),
           ),

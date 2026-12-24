@@ -1,16 +1,16 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
 import 'package:shopping/user/modules/on_boarding/presentation/controller/on_boarding_cubit.dart';
 import 'package:shopping/user/modules/on_boarding/presentation/controller/on_boarding_states.dart';
 
+import '../../../authentication/core/routes/authentication_route_paths.dart';
 import 'widgets/on_boarding_page.dart';
 
 class OnBoardingScreen extends StatelessWidget {
-  final void Function(BuildContext navigationContext) onNavigateToRegister;
-
-  const OnBoardingScreen({required this.onNavigateToRegister, super.key});
+  const OnBoardingScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +19,7 @@ class OnBoardingScreen extends StatelessWidget {
     return BlocListener<OnBoardingCubit, OnBoardingStates>(
       listener: (BuildContext listenerContext, OnBoardingStates state) {
         if (state is NavigateToRegisterScreen) {
-          onNavigateToRegister(listenerContext);
+          listenerContext.go(AuthenticationRoutePaths.registerScreen);
         }
       },
       child: BlocSelector<OnBoardingCubit, OnBoardingStates, (int, bool)>(
