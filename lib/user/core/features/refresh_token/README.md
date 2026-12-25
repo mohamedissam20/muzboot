@@ -17,7 +17,7 @@ feature does not decide startup destinations.
 `core/entities_and_models` because authentication and refresh both consume
 them. Refresh-specific failures and response mapping stay inside this feature.
 Logout and remote session revocation belong to the separate
-`core/features/logout` feature.
+Application-owned logout flow.
 
 The host registers the shared cache, secure-storage, and Dio helpers, then
 calls `registerRefreshTokenFeatureDependencies` before registering Authentication

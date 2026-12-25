@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/features/logout/domain/entities/logout_result_entity.dart';
+import 'package:shopping/user/modules/application/domain/entities/logout_result_entity.dart';
 
 class ApplicationStates extends Equatable {
   final bool isLoggingOut;
@@ -19,10 +19,10 @@ class ApplicationStates extends Equatable {
   List<Object?> get props => <Object?>[isLoggingOut];
 }
 
-class ApplicationLogoutFailureState extends ApplicationStates {
+class ApplicationSessionExpired extends ApplicationStates {
   final Failure failure;
 
-  const ApplicationLogoutFailureState({required this.failure});
+  const ApplicationSessionExpired({required this.failure});
 
   @override
   List<Object?> get props => <Object?>[...super.props, failure];

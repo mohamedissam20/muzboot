@@ -1,16 +1,23 @@
 # Application module
 
-The module scaffold contains the shared controller, Data source seams, a
-repository seam, module routing, and module dependency registration. Its Data
-sources and repository have no operations yet. Feature code will be added in a
-separate task under `features/`.
+Application owns logout policy, its repository/use case, local session cleanup,
+and optional remote revocation. The remote data source returns Dio's raw
+`Response`; the Application repository validates its status and composes the
+logout domain result after coordinating local cleanup. A failed optional
+remote revocation is carried as a warning when local cleanup succeeds, so it
+cannot strand the user in Application after the active session has been
+removed.
 
-`ApplicationCubit.logout()` runs the shared Core logout use case. It prevents
-duplicate submissions, cancels an in-flight request when the Cubit is closed,
-and emits a typed success or failure state. `ApplicationMain` displays logout
-failures and resets the router to Remember Me when that preference was active,
-or Register otherwise. Successful logout also enables the existing logout
-route transition before the reset.
+`TokenManagerInterceptor` publishes a terminal session-expired failure through
+Core's `SessionExpirationEventChannel`. `ApplicationCubit` subscribes while the
+Application shell is alive and emits a typed state. `ApplicationMain` displays
+the dialog. OK runs logout with remote revocation disabled, clears the active
+local session, then resets the router to Remember Me or Register. Manual
+Application logout keeps remote revocation enabled. Logout failures are shown
+by `ApplicationCubit`, which does not need a `BuildContext` for the toast.
+
+Splash and Authentication continue to handle their own startup and Remember Me
+refresh failures; they do not use this dialog flow.
 
 ```text
 application/
@@ -27,7 +34,9 @@ application/
       remote/
     repository_implementation/
   domain/
+    entities/
     repository_abstraction/
+    use_cases/
   features/
 ```
 

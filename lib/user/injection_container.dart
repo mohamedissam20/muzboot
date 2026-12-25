@@ -8,8 +8,6 @@ import 'package:sqflite/sqflite.dart';
 import 'package:shopping/user/core/app_cubit/controller/app_cubit.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/features/item/feature_dependency_injection.dart';
-import 'package:shopping/user/core/features/logout/logout_feature_dependency_injection.dart';
-import 'package:shopping/user/core/features/logout/domain/use_cases/logout_use_case.dart';
 import 'package:shopping/user/core/features/refresh_token/refresh_token_feature_dependency_injection.dart';
 import 'package:shopping/user/core/features/refresh_token/domain/use_cases/refresh_current_session_use_case.dart';
 import 'package:shopping/user/core/features/search_products/presentation/controller/search_products_cubit.dart';
@@ -25,6 +23,7 @@ import 'package:shopping/user/features/at_least_one_location/data/data.dart'
 import 'package:shopping/user/core/services/remote/dio/content_type_interceptor.dart';
 import 'package:shopping/user/core/services/remote/dio/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/dio/dio_pretty_logger.dart';
+import 'package:shopping/user/core/services/remote/dio/session_expiration_event_channel.dart';
 import 'package:shopping/user/core/services/local/cache/shared_cache_methods.dart';
 import 'package:shopping/user/core/services/remote/firebase_helpers.dart';
 import 'package:shopping/user/features/brand_items/domain/repository_abstraction/brand_items_repository_abstraction.dart';
@@ -152,7 +151,6 @@ Future<void> init() async {
   /// AUTHENTICATION METHODS
 
   registerRefreshTokenFeatureDependencies(serviceLocator: sl);
-  registerLogoutFeatureDependencies(serviceLocator: sl);
   registerAuthenticationFeatureDependencies(serviceLocator: sl);
   registerSplashFeatureDependencies(serviceLocator: sl);
   registerBasicInfoFeatureDependencies(serviceLocator: sl);
@@ -608,8 +606,8 @@ Future<void> init() async {
     () => SecureStorageHelper(flutterSecureStorage: FlutterSecureStorage()),
   );
   // Remote Data helpers
-  // Resolve refresh/logout use cases after this Dio is registered so their
-  // repositories can reuse DioHelper without a GetIt construction cycle.
+  // Resolve refresh dependencies after Dio is registered so their data source
+  // can reuse DioHelper without a GetIt construction cycle.
   final Dio dio = Dio(
     BaseOptions(
       receiveDataWhenStatusError: true,
@@ -620,12 +618,19 @@ Future<void> init() async {
   );
   sl.registerSingleton<Dio>(dio);
   sl.registerLazySingleton<DioHelper>(() => DioHelper(dio: sl<Dio>()));
+  if (!sl.isRegistered<SessionExpirationEventChannel>()) {
+    sl.registerLazySingleton<SessionExpirationEventChannel>(
+      SessionExpirationEventChannel.new,
+      dispose: (SessionExpirationEventChannel sessionExpirationEventChannel) =>
+          sessionExpirationEventChannel.close(),
+    );
+  }
   sl.registerLazySingleton<TokenManagerInterceptor>(
     () => TokenManagerInterceptor(
       dio: sl<Dio>(),
       secureStorageHelper: sl<SecureStorageHelper>(),
       refreshCurrentSessionUseCase: sl<RefreshCurrentSessionUseCase>(),
-      logoutUseCase: sl<LogoutUseCase>(),
+      sessionExpirationEventChannel: sl<SessionExpirationEventChannel>(),
     ),
   );
   sl.registerLazySingleton<DioPrettyLogger>(()=> DioPrettyLogger());

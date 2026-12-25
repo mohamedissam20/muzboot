@@ -1,5 +1,8 @@
 import 'package:get_it/get_it.dart';
-import 'package:shopping/user/core/features/logout/domain/use_cases/logout_use_case.dart';
+import 'package:shopping/user/core/services/local/cache/cache_helper.dart';
+import 'package:shopping/user/core/services/local/secure_storage/secure_storage_helper.dart';
+import 'package:shopping/user/core/services/remote/dio/dio_helper.dart';
+import 'package:shopping/user/core/services/remote/dio/session_expiration_event_channel.dart';
 import 'package:shopping/user/modules/application/core/controller/application_cubit.dart';
 import 'package:shopping/user/modules/application/data/data_source/local/application_local_data_source_abstraction.dart';
 import 'package:shopping/user/modules/application/data/data_source/local/application_local_data_source_implementation.dart';
@@ -7,18 +10,24 @@ import 'package:shopping/user/modules/application/data/data_source/remote/applic
 import 'package:shopping/user/modules/application/data/data_source/remote/application_remote_data_source_implementation.dart';
 import 'package:shopping/user/modules/application/data/repository_implementation/application_repository_implementation.dart';
 import 'package:shopping/user/modules/application/domain/repository_abstraction/application_repository_abstraction.dart';
+import 'package:shopping/user/modules/application/domain/use_cases/logout_use_case.dart';
 
 void registerApplicationDependencies({required GetIt serviceLocator}) {
   if (!serviceLocator.isRegistered<ApplicationLocalDataSourceAbstraction>()) {
     serviceLocator.registerLazySingleton<ApplicationLocalDataSourceAbstraction>(
-      ApplicationLocalDataSourceImplementation.new,
+      () => ApplicationLocalDataSourceImplementation(
+        cacheHelper: serviceLocator<CacheHelper>(),
+        secureStorageHelper: serviceLocator<SecureStorageHelper>(),
+      ),
     );
   }
 
   if (!serviceLocator.isRegistered<ApplicationRemoteDataSourceAbstraction>()) {
     serviceLocator
         .registerLazySingleton<ApplicationRemoteDataSourceAbstraction>(
-          ApplicationRemoteDataSourceImplementation.new,
+          () => ApplicationRemoteDataSourceImplementation(
+            dioHelper: serviceLocator<DioHelper>(),
+          ),
         );
   }
 
@@ -33,9 +42,22 @@ void registerApplicationDependencies({required GetIt serviceLocator}) {
     );
   }
 
+  if (!serviceLocator.isRegistered<LogoutUseCase>()) {
+    serviceLocator.registerLazySingleton<LogoutUseCase>(
+      () => LogoutUseCase(
+        applicationRepositoryAbstraction:
+            serviceLocator<ApplicationRepositoryAbstraction>(),
+      ),
+    );
+  }
+
   if (!serviceLocator.isRegistered<ApplicationCubit>()) {
     serviceLocator.registerFactory<ApplicationCubit>(
-      () => ApplicationCubit(logoutUseCase: serviceLocator<LogoutUseCase>()),
+      () => ApplicationCubit(
+        logoutUseCase: serviceLocator<LogoutUseCase>(),
+        sessionExpirationEventChannel:
+            serviceLocator<SessionExpirationEventChannel>(),
+      ),
     );
   }
 }

@@ -125,6 +125,12 @@ These generic names are scoped to each feature. They do not create one applicati
 
 Data sources perform I/O through shared network/storage infrastructure. Keep business decisions, response-to-domain mapping, and workflow coordination in their established repository/domain/presentation layers.
 
+- For Dio-backed remote data sources, perform the request and return the raw
+  `Response` inside the established result contract, usually
+  `Either<Failure, Response>`. Do not map a successful response to `Unit` or a
+  domain entity in the data source. The repository validates the response and
+  maps it to the operation's domain result.
+
 ## 5. Domain results and failure handling
 
 - Reuse the repository's established result contract, commonly `Either<Failure, T>`, and centralized Failure/Error Handler.
@@ -404,10 +410,13 @@ layout for other applications.
   token persistence, invalid-session cleanup, and the shared local/remote
   refresh-token data sources. It does not own startup resolution. Authentication
   and Splash call its repository methods through their own high-level use cases.
-  `RefreshCurrentSessionUseCase` remains for `TokenManagerInterceptor`, which
-  receives it and `LogoutUseCase` through dependency injection. Register the
-  main Dio instance before resolving those use cases so the refresh/logout
-  repositories can reuse its `DioHelper` without a construction cycle.
+  `RefreshCurrentSessionUseCase` remains for `TokenManagerInterceptor`. The
+  interceptor publishes terminal session-expired failures through Core's
+  `SessionExpirationEventChannel`; the Application Cubit listens while its
+  shell is mounted, and Application owns the dialog-confirmed logout workflow.
+  Register the main Dio instance before resolving refresh and Application
+  dependencies so their data sources can reuse `DioHelper` without a
+  construction cycle.
 - The Authentication `ShellRoute` owns the lifetime of
   `AuthenticationCubit`; leaving that route shell closes it. Preserve the app's
   `StatefulShellRoute` and its tab behavior. Keep feature DI beside each feature

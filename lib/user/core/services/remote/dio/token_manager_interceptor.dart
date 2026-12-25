@@ -1,36 +1,25 @@
-import 'dart:async';
-
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/entities_and_models/session_entity.dart';
-import 'package:shopping/user/core/failures/cache_failures/cache_failures.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/failures/failure_mapper.dart';
-import 'package:shopping/user/core/features/logout/domain/entities/logout_result_entity.dart';
-import 'package:shopping/user/core/features/logout/domain/use_cases/logout_use_case.dart';
 import 'package:shopping/user/core/features/refresh_token/domain/failures/refresh_token_failure_mapper.dart';
 import 'package:shopping/user/core/features/refresh_token/domain/use_cases/refresh_current_session_use_case.dart';
-import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/services/local/secure_storage/secure_storage_helper.dart';
 import 'package:shopping/user/core/services/remote/dio/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/dio/dio_request_types.dart';
+import 'package:shopping/user/core/services/remote/dio/session_expiration_event_channel.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
-import 'package:shopping/user/core/utils/dialog.dart';
 
 class TokenManagerInterceptor extends Interceptor {
   final Dio dio;
   final SecureStorageHelper secureStorageHelper;
   final RefreshCurrentSessionUseCase refreshCurrentSessionUseCase;
-  final LogoutUseCase logoutUseCase;
+  final SessionExpirationEventChannel sessionExpirationEventChannel;
 
   Future<Either<Failure, Unit>>? refreshTask;
   CancelToken? refreshCancelToken;
-  Future<Either<Failure, LogoutResultEntity>>? logoutTask;
-  CancelToken? logoutCancelToken;
-  Future<Either<Failure, LogoutResultEntity>?>? sessionExpiredDialogTask;
 
-  TokenManagerInterceptor({required this.dio, required this.secureStorageHelper, required this.refreshCurrentSessionUseCase, required this.logoutUseCase});
+  TokenManagerInterceptor({required this.dio, required this.secureStorageHelper, required this.refreshCurrentSessionUseCase, required this.sessionExpirationEventChannel});
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
@@ -112,11 +101,7 @@ class TokenManagerInterceptor extends Interceptor {
     if (refreshResult.isLeft()) {
       Failure failureToReject = refreshResult.swap().getOrElse(() => throw StateError('Expected an access-token refresh failure'));
       if (isTerminalRefreshFailure(failureToReject)) {
-        final Either<Failure, LogoutResultEntity>? logoutResult = await showSessionExpiredDialog(failureToReject);
-        if (logoutResult != null && logoutResult.isLeft()) {
-          final Failure logoutFailure = logoutResult.swap().getOrElse(() => throw StateError('Expected an expired-session logout failure'));
-          failureToReject = CacheWriteFailure(message: 'The session expired, and its local data could not be fully cleared.', rawError: <String, Object?>{'refreshFailure': failureToReject, 'logoutFailure': logoutFailure}, stackTrace: failureToReject.stackTrace ?? StackTrace.current);
-        }
+        sessionExpirationEventChannel.notifySessionExpired(failureToReject);
       }
       handler.reject(DioException(requestOptions: err.requestOptions, response: err.response, error: failureToReject, type: DioExceptionType.unknown));
       return;
@@ -150,68 +135,6 @@ class TokenManagerInterceptor extends Interceptor {
           });
     }
     return refreshTask!;
-  }
-
-  Future<Either<Failure, LogoutResultEntity>?> showSessionExpiredDialog(Failure failure) {
-    if (sessionExpiredDialogTask != null) return sessionExpiredDialogTask!;
-
-    final Future<Either<Failure, LogoutResultEntity>?> dialogTask = showSessionExpiredDialogAndLogout(failure);
-    sessionExpiredDialogTask = dialogTask;
-    dialogTask.then<void>(
-      (Either<Failure, LogoutResultEntity>? result) {
-        if (identical(sessionExpiredDialogTask, dialogTask)) {
-          sessionExpiredDialogTask = null;
-        }
-      },
-      onError: (Object error, StackTrace stackTrace) {
-        if (identical(sessionExpiredDialogTask, dialogTask)) {
-          sessionExpiredDialogTask = null;
-        }
-      },
-    );
-    return dialogTask;
-  }
-
-  Future<Either<Failure, LogoutResultEntity>?> showSessionExpiredDialogAndLogout(Failure failure) async {
-    final BuildContext? navContext = Routes.rootNavigatorKey.currentContext;
-    if (navContext == null) return null;
-
-    final Completer<Either<Failure, LogoutResultEntity>> logoutCompleter = Completer<Either<Failure, LogoutResultEntity>>();
-    bool didConfirmLogout = false;
-    await showAppJustOkDialog(
-      context: navContext,
-      title: 'Session expired',
-      content: failure.message,
-      type: DialogType.error,
-      onOk: () async {
-        didConfirmLogout = true;
-        try {
-          final Either<Failure, LogoutResultEntity> logoutResult = await logoutExpiredSession();
-          if (!logoutCompleter.isCompleted) {
-            logoutCompleter.complete(logoutResult);
-          }
-        } on Object catch (error, stackTrace) {
-          if (!logoutCompleter.isCompleted) {
-            logoutCompleter.complete(Left(FailureMapper.fromObject(error, stackTrace)));
-          }
-        }
-      },
-    );
-
-    if (!didConfirmLogout) return null;
-    return logoutCompleter.future;
-  }
-
-  Future<Either<Failure, LogoutResultEntity>> logoutExpiredSession() {
-    if (logoutTask == null) {
-      logoutCancelToken = CancelToken();
-      logoutTask = logoutUseCase.call(cancelToken: logoutCancelToken!, revokeRemoteSession: false).whenComplete(() {
-        logoutCancelToken?.cancel();
-        logoutCancelToken = null;
-        logoutTask = null;
-      });
-    }
-    return logoutTask!;
   }
 
   bool isReplayable(RequestOptions options) {
