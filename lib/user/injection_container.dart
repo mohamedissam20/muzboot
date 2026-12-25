@@ -36,7 +36,6 @@ import 'package:shopping/user/core/features/search_products/domain/repository_ab
 import 'package:shopping/user/core/features/search_products/domain/use_case/get_searched_products_use_case.dart';
 import 'package:shopping/user/core/services/remote/dio/token_manager_interceptor.dart';
 import 'package:shopping/user/modules/authentication/core/dependency_injection/authentication_dependency_injection.dart';
-import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
 import 'package:shopping/user/modules/splash/core/dependency_injection/feature_dependency_injection.dart';
 import 'package:shopping/user/core/services/local/cache/cache_helper.dart';
 import 'package:shopping/user/core/services/local/get_images_helper.dart';
@@ -88,7 +87,6 @@ import 'package:shopping/user/features/home/domain/use_cases/get_banners_use_cas
 import 'package:shopping/user/features/home/domain/use_cases/get_partitions_use_case.dart';
 import 'package:shopping/user/features/home/domain/use_cases/get_top_rated_use_case.dart';
 import 'package:shopping/user/features/home/presentation/controller/home_cubit.dart';
-import 'package:shopping/user/features/home_layout/controller/home_layout_cubit.dart';
 
 import 'core/features/user_data/data/data_source/get_user_data_remote_data_source_abstraction.dart';
 import 'core/features/user_data/data/data_source/get_user_data_remote_data_source_implementation.dart';
@@ -451,11 +449,6 @@ Future<void> init() async {
     ),
   );
 
-  sl.registerFactoryParam<HomeLayoutCubit, AuthenticationUserEntity?, void>(
-    (authenticationUserEntity, _) =>
-        HomeLayoutCubit(),
-  );
-
   /// Chat & Conversations
 
   sl.registerFactory<ConversationsCubit>(
@@ -633,8 +626,10 @@ Future<void> init() async {
       sessionExpirationEventChannel: sl<SessionExpirationEventChannel>(),
     ),
   );
-  sl.registerLazySingleton<DioPrettyLogger>(()=> DioPrettyLogger());
-  sl.registerLazySingleton<ContentTypeInterceptor>(()=> ContentTypeInterceptor());
+  sl.registerLazySingleton<DioPrettyLogger>(() => DioPrettyLogger());
+  sl.registerLazySingleton<ContentTypeInterceptor>(
+    () => ContentTypeInterceptor(),
+  );
   dio.interceptors.addAll([
     sl<DioPrettyLogger>(),
     sl<ContentTypeInterceptor>(),

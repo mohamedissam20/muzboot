@@ -4,6 +4,8 @@ import 'package:shopping/user/core/services/local/secure_storage/secure_storage_
 import 'package:shopping/user/core/services/remote/dio/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/dio/session_expiration_event_channel.dart';
 import 'package:shopping/user/modules/application/core/controller/application_cubit.dart';
+import 'package:shopping/user/modules/application/core/routes/application_route_parameters.dart';
+import 'package:shopping/user/modules/application/features/home_layout/feature_dependency_injection.dart';
 import 'package:shopping/user/modules/application/data/data_source/local/application_local_data_source_abstraction.dart';
 import 'package:shopping/user/modules/application/data/data_source/local/application_local_data_source_implementation.dart';
 import 'package:shopping/user/modules/application/data/data_source/remote/application_remote_data_source_abstraction.dart';
@@ -11,8 +13,6 @@ import 'package:shopping/user/modules/application/data/data_source/remote/applic
 import 'package:shopping/user/modules/application/data/repository_implementation/application_repository_implementation.dart';
 import 'package:shopping/user/modules/application/domain/repository_abstraction/application_repository_abstraction.dart';
 import 'package:shopping/user/modules/application/domain/use_cases/logout_use_case.dart';
-
-import '../../../../core/entities_and_models/authentication_user_entity.dart';
 
 void registerApplicationDependencies({required GetIt serviceLocator}) {
   if (!serviceLocator.isRegistered<ApplicationLocalDataSourceAbstraction>()) {
@@ -54,13 +54,19 @@ void registerApplicationDependencies({required GetIt serviceLocator}) {
   }
 
   if (!serviceLocator.isRegistered<ApplicationCubit>()) {
-    serviceLocator.registerFactoryParam<ApplicationCubit, AuthenticationUserEntity, void>(
-          (authenticationUserEntity, _) =>
-              ApplicationCubit(
-                logoutUseCase: serviceLocator<LogoutUseCase>(),
-                sessionExpirationEventChannel: serviceLocator<SessionExpirationEventChannel>(),
-                authenticationUserEntity: authenticationUserEntity,
-              ),
+    serviceLocator.registerFactoryParam<
+      ApplicationCubit,
+      ApplicationRouteParameters,
+      void
+    >(
+      (applicationRouteParameters, _) => ApplicationCubit(
+        logoutUseCase: serviceLocator<LogoutUseCase>(),
+        sessionExpirationEventChannel:
+            serviceLocator<SessionExpirationEventChannel>(),
+        applicationRouteParameters: applicationRouteParameters,
+      ),
     );
   }
+
+  registerHomeLayoutFeatureDependencies(serviceLocator: serviceLocator);
 }

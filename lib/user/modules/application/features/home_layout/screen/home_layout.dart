@@ -21,12 +21,12 @@ import 'package:shopping/user/core/components/shared_button.dart';
 import 'package:shopping/user/features/edit_profile/presentation/screen/edit_profile_screen.dart';
 import 'package:shopping/user/features/google_maps/domain/entities/searched_location_entity.dart';
 
-import '../../../core/utils/text_styles.dart';
-import '../../../core/utils/app_constants.dart';
-import '../../../core/components/loading_dialog.dart';
-import '../../../core/components/if_text_big_then_slide.dart';
-import '../controller/home_layout_cubit.dart';
-import '../controller/home_layout_states.dart';
+import 'package:shopping/user/core/utils/text_styles.dart';
+import 'package:shopping/user/core/utils/app_constants.dart';
+import 'package:shopping/user/core/components/loading_dialog.dart';
+import 'package:shopping/user/core/components/if_text_big_then_slide.dart';
+import 'package:shopping/user/modules/application/features/home_layout/controller/home_layout_cubit.dart';
+import 'package:shopping/user/modules/application/features/home_layout/controller/home_layout_states.dart';
 
 class HomeLayout extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
@@ -35,7 +35,8 @@ class HomeLayout extends StatelessWidget {
   @override
   Widget build(BuildContext navigationContext) {
     HomeLayoutCubit homeLayoutCubit = navigationContext.read<HomeLayoutCubit>();
-    ApplicationCubit applicationCubit = navigationContext.read<ApplicationCubit>();
+    ApplicationCubit applicationCubit = navigationContext
+        .read<ApplicationCubit>();
     final int currentIndex = navigationShell.currentIndex;
 
     return BlocSelector<HomeLayoutCubit, HomeLayoutStates, LoadingState>(
@@ -276,7 +277,9 @@ class HomeLayout extends StatelessWidget {
                                             },
                                       ),
                                       Text(
-                                        applicationCubit.authenticationUserEntity.email ??
+                                        applicationCubit
+                                                .userProfileEntity
+                                                ?.email ??
                                             AppConstants.user?.email ??
                                             "guest@shopping.com",
                                         maxLines: 1,
@@ -524,7 +527,8 @@ class HomeLayout extends StatelessWidget {
                               ),
                             ),
                           ),
-                          if (!applicationCubit.guestMode && AppConstants.user != null)
+                          if (!applicationCubit.guestMode &&
+                              AppConstants.user != null)
                             Column(
                               children: [
                                 Padding(

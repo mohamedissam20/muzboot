@@ -1,7 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/features/basic_info/domain/entities/gender_type.dart';
+import 'package:shopping/user/core/entities_and_models/gender_type.dart';
 
 abstract class BasicInfoRepositoryAbstraction {
   Future<Either<Failure, Unit>> saveBasicInfo({

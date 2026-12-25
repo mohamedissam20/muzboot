@@ -42,8 +42,9 @@ Authentication uses the active app theme instead of copying app-wide theme
 tokens. Shared visual components used by `VerificationScreenBody` remain in
 `lib/user/core/components/` because that body is also used by phone verification.
 `AuthenticationCubit` is created by the ShellRoute's `BlocProvider`, so leaving
-the authentication route shell closes it. The app's `StatefulShellRoute` stays
-in the application router and continues to manage its tabs.
+the authentication route shell closes it. Application owns its
+`StatefulShellRoute` under `modules/application/core/routes/application_routes.dart`
+and continues to manage the application tabs there.
 
 ## Registration and integration
 

@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-import '../../../core/utils/app_constants.dart';
+import 'package:shopping/user/core/utils/app_constants.dart';
 
 class HomeLayoutStates extends Equatable {
   final LoadingState loadingState;

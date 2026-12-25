@@ -1,5 +1,6 @@
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/user/core/router/route_paths.dart';
+import 'package:shopping/user/modules/application/core/routes/application_route_paths.dart';
 import 'package:shopping/user/modules/application/core/routes/application_routes.dart';
 import 'package:shopping/user/modules/authentication/core/routes/authentication_routes.dart';
 import 'package:shopping/user/modules/on_boarding/core/routes/on_boarding_routes.dart';
@@ -12,33 +13,11 @@ import 'package:shopping/user/features/at_least_one_location/feature.dart'
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_cubit.dart';
-import 'package:shopping/user/features/brand_items/presentation/screen/brand_items_screen.dart';
-import 'package:shopping/user/features/brands/presentation/controller/brands_cubit.dart';
-import 'package:shopping/user/features/brands/presentation/screen/user_brands_screen.dart';
-import 'package:shopping/user/features/cart/presentation/controller/cart_cubit.dart';
-import 'package:shopping/user/features/cart/presentation/screen/cart_screen.dart';
-import 'package:shopping/user/features/conversations/domain/entities/chat_parameters.dart';
-import 'package:shopping/user/features/conversations/presentation/controller/chat_cubit.dart';
-import 'package:shopping/user/features/conversations/presentation/controller/conversations_cubit.dart';
-import 'package:shopping/user/features/conversations/presentation/screen/chat_screen.dart';
-import 'package:shopping/user/features/conversations/presentation/screen/conversations_screen.dart';
-import 'package:shopping/user/features/edit_profile/presentation/controller/edit_profile_cubit.dart';
-import 'package:shopping/user/features/edit_profile/presentation/screen/edit_profile_screen.dart';
-import 'package:shopping/user/features/favorite/presentation/screen/favorites_screen.dart';
-import 'package:shopping/user/features/home/domain/entities/partition_entity.dart';
-import 'package:shopping/user/features/home/presentation/screen/home_screen.dart';
-
-import '../../features/favorite/presentation/controller/favorite_cubit.dart';
-import '../../features/home/presentation/controller/home_cubit.dart';
-
 import 'package:shopping/user/injection_container.dart' as user_di;
 
 import 'app_navigator_observer.dart';
 import 'animations/route_animation_manager.dart';
 import 'route_session_reset_manager.dart';
-import '../../features/home_layout/controller/home_layout_cubit.dart';
-import '../../features/home_layout/screen/home_layout.dart';
 import '../../features/google_maps/presentation/map/controller/google_maps_cubit.dart';
 import '../../features/google_maps/presentation/map/screen/map_screen.dart';
 import '../../features/google_maps/presentation/search/controller/search_location_cubit.dart';
@@ -54,17 +33,19 @@ class Routes {
   static const String checkPhoneScreen = RoutePaths.checkPhoneScreen;
   static const String mapScreen = RoutePaths.mapScreen;
   static const String searchPlacesScreen = RoutePaths.searchPlacesScreen;
-  static const String homeScreen = RoutePaths.homeScreen;
-  static const String favouriteScreen = RoutePaths.favouriteScreen;
-  static const String editProfileScreen = RoutePaths.editProfileScreen;
-  static const String brandsScreen = RoutePaths.brandsScreen;
-  static const String brandItemsScreen = RoutePaths.brandItemsScreen;
+  static const String homeScreen = ApplicationRoutePaths.homeScreen;
+  static const String favouriteScreen = ApplicationRoutePaths.favouriteScreen;
+  static const String editProfileScreen =
+      ApplicationRoutePaths.editProfileScreen;
+  static const String brandsScreen = ApplicationRoutePaths.brandsScreen;
+  static const String brandItemsScreen = ApplicationRoutePaths.brandItemsScreen;
   static const String basicInfoScreen = RoutePaths.basicInfoScreen;
   static const String atLeastOneLocationScreen =
       RoutePaths.atLeastOneLocationScreen;
-  static const String cartScreen = RoutePaths.cartScreen;
-  static const String chatScreen = RoutePaths.chatScreen;
-  static const String chatDetailsScreen = RoutePaths.chatDetailsScreen;
+  static const String cartScreen = ApplicationRoutePaths.cartScreen;
+  static const String chatScreen = ApplicationRoutePaths.chatScreen;
+  static const String chatDetailsScreen =
+      ApplicationRoutePaths.chatDetailsScreen;
 
   static GoRouter createRouter() {
     return RouteSessionResetManager.createRouter(
@@ -73,15 +54,7 @@ class Routes {
   }
 
   static GoRouter buildRouterForSession(String initialLoc, Object? initialEx) {
-    final homeBranchKey = GlobalKey<NavigatorState>();
-    final favBranchKey = GlobalKey<NavigatorState>();
-    final conversationsBranchKey = GlobalKey<NavigatorState>();
-
     final AppNavigatorObserver rootNavigatorObserver = AppNavigatorObserver();
-
-    final homeObserver = AppNavigatorObserver();
-    final favoriteObserver = AppNavigatorObserver();
-    final conversationsObserver = AppNavigatorObserver();
 
     return GoRouter(
       initialLocation: initialLoc,
@@ -89,12 +62,8 @@ class Routes {
       navigatorKey: rootNavigatorKey,
       observers: [rootNavigatorObserver],
       routes: [
-        SplashRoutes.route(
-          serviceLocator: user_di.sl,
-        ),
-        OnBoardingRoutes.route(
-          serviceLocator: user_di.sl,
-        ),
+        SplashRoutes.route(serviceLocator: user_di.sl),
+        OnBoardingRoutes.route(serviceLocator: user_di.sl),
         AuthenticationRoutes.shell(
           serviceLocator: user_di.sl,
           rootNavigatorKey: rootNavigatorKey,
@@ -205,166 +174,6 @@ class Routes {
                   child: SearchLocationScreen(),
                 ),
               ),
-        ),
-
-        StatefulShellRoute.indexedStack(
-          parentNavigatorKey: rootNavigatorKey,
-          notifyRootObserver: true,
-          pageBuilder: (context, state, navigationShell) {
-            final Object? extra = state.extra;
-            final AuthenticationUserEntity? authenticationUserEntity =
-                extra is AuthenticationUserEntity ? extra : null;
-            return RouteAnimationManager.buildTransitionPage(
-              state: state,
-              child: BlocProvider(
-                create: (_) => user_di.sl<HomeLayoutCubit>(
-                  param1: authenticationUserEntity,
-                ),
-                child: HomeLayout(navigationShell: navigationShell),
-              ),
-            );
-          },
-          branches: [
-            StatefulShellBranch(
-              navigatorKey: homeBranchKey,
-              observers: [homeObserver],
-              routes: [
-                GoRoute(
-                  path: homeScreen,
-                  name: homeScreen,
-                  pageBuilder: (context, state) =>
-                      RouteAnimationManager.buildTransitionPage(
-                        state: state,
-                        child: BlocProvider(
-                          create: (_) =>
-                              user_di.sl<HomeCubit>()..getHomeScreenData(),
-                          child: HomeScreen(),
-                        ),
-                      ),
-                ),
-              ],
-            ),
-            StatefulShellBranch(
-              navigatorKey: favBranchKey,
-              observers: [favoriteObserver],
-              routes: [
-                GoRoute(
-                  path: favouriteScreen,
-                  name: favouriteScreen,
-                  pageBuilder: (context, state) =>
-                      RouteAnimationManager.buildTransitionPage(
-                        state: state,
-                        child: BlocProvider(
-                          create: (_) =>
-                              user_di.sl<FavoriteCubit>()..getLikedItems(),
-                          child: FavoritesScreen(),
-                        ),
-                      ),
-                ),
-              ],
-            ),
-            StatefulShellBranch(
-              navigatorKey: conversationsBranchKey,
-              observers: [conversationsObserver],
-              routes: [
-                GoRoute(
-                  path: chatScreen,
-                  name: chatScreen,
-                  pageBuilder: (context, state) =>
-                      RouteAnimationManager.buildTransitionPage(
-                        state: state,
-                        child: BlocProvider(
-                          create: (_) =>
-                              user_di.sl<ConversationsCubit>()..start(),
-                          child: const ConversationsScreen(),
-                        ),
-                      ),
-                ),
-              ],
-            ),
-          ],
-        ),
-
-        GoRoute(
-          parentNavigatorKey: rootNavigatorKey,
-          path: editProfileScreen,
-          name: editProfileScreen,
-          pageBuilder: (context, state) =>
-              RouteAnimationManager.buildTransitionPage(
-                state: state,
-                child: BlocProvider(
-                  create: (_) => user_di.sl<EditProfileCubit>()..start(),
-                  child: EditProfileScreen(),
-                ),
-              ),
-        ),
-        GoRoute(
-          parentNavigatorKey: rootNavigatorKey,
-          path: brandsScreen,
-          name: brandsScreen,
-          pageBuilder: (context, state) {
-            final partitionEntity = state.extra as PartitionEntity;
-            return RouteAnimationManager.buildTransitionPage(
-              state: state,
-              child: BlocProvider(
-                create: (_) =>
-                    user_di.sl<BrandsCubit>()
-                      ..getBrands(partitionEntity: partitionEntity),
-                child: UserBrandsScreen(partitionEntity: partitionEntity),
-              ),
-            );
-          },
-        ),
-        GoRoute(
-          parentNavigatorKey: rootNavigatorKey,
-          path: brandItemsScreen,
-          name: brandItemsScreen,
-          pageBuilder: (context, state) {
-            final entity = state.extra as ItemsScreenParametersEntity;
-            return RouteAnimationManager.buildTransitionPage(
-              state: state,
-              child: BlocProvider(
-                create: (_) => user_di.sl<BrandItemsCubit>()
-                  ..getCategories(
-                    partitionId: entity.partitionId,
-                    brandEntity: entity.brandEntity,
-                  ),
-                child: BrandItemsScreen(itemsScreenParametersEntity: entity),
-              ),
-            );
-          },
-        ),
-        GoRoute(
-          parentNavigatorKey: rootNavigatorKey,
-          path: cartScreen,
-          name: cartScreen,
-          pageBuilder: (context, state) =>
-              RouteAnimationManager.buildTransitionPage(
-                state: state,
-                child: BlocProvider(
-                  create: (_) => user_di.sl<CartCubit>()..start(),
-                  child: CartScreen(),
-                ),
-              ),
-        ),
-        GoRoute(
-          parentNavigatorKey: rootNavigatorKey,
-          path: chatDetailsScreen,
-          name: chatDetailsScreen,
-          pageBuilder: (context, state) {
-            final params = state.extra is ChatParameters
-                ? state.extra as ChatParameters
-                : ChatParameters(
-                    conversationId: state.uri.queryParameters['id'] ?? '',
-                  );
-            return RouteAnimationManager.buildTransitionPage(
-              state: state,
-              child: BlocProvider(
-                create: (_) => user_di.sl<ChatCubit>(param1: params)..start(),
-                child: const ChatScreen(),
-              ),
-            );
-          },
         ),
       ],
     );

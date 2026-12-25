@@ -1,7 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/features/at_least_one_location/domain/entities/location_entity.dart';
+import 'package:shopping/user/core/entities_and_models/location_entity.dart';
 
 import '../repository_abstraction/at_least_one_location_repository_abstraction.dart';
 

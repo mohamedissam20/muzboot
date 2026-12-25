@@ -1,10 +1,9 @@
 import 'package:equatable/equatable.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/user/features/home_layout/controller/home_layout_states.dart';
+import 'package:shopping/user/modules/application/features/home_layout/controller/home_layout_states.dart';
 
 class HomeLayoutCubit extends Cubit<HomeLayoutStates> {
-
   HomeLayoutCubit() : super(HomeLayoutStates.initial());
 
   final List<String> titles = ['Home', 'Favorites', 'Conversations'];
@@ -16,7 +15,6 @@ class HomeLayoutCubit extends Cubit<HomeLayoutStates> {
     if (isClosed) return;
     super.emit(state);
   }
-
 }
 
 class DrawerTapsModel extends Equatable {

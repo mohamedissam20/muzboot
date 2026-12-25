@@ -11,7 +11,7 @@ import 'package:shopping/user/core/text_form_fields/name/name_form_field.dart';
 import 'package:shopping/user/core/text_form_fields/shake.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/router/app_navigator_observer.dart';
-import 'package:shopping/user/features/basic_info/domain/entities/gender_type.dart';
+import 'package:shopping/user/core/entities_and_models/gender_type.dart';
 
 import '../controller/basic_info_cubit.dart';
 import '../controller/basic_info_states.dart';
@@ -19,10 +19,7 @@ import '../controller/basic_info_states.dart';
 class BasicInfoScreen extends StatelessWidget {
   final AppNavigatorObserver? rootNavigatorObserver;
 
-  const BasicInfoScreen({
-    super.key,
-    this.rootNavigatorObserver,
-  });
+  const BasicInfoScreen({super.key, this.rootNavigatorObserver});
 
   @override
   Widget build(BuildContext context) {

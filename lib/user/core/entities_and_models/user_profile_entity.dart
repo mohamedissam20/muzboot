@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
 
 import 'gender_type.dart';
-import '../../../at_least_one_location/domain/entities/location_entity.dart';
+import 'location_entity.dart';
 
 class UserProfileEntity extends Equatable {
   final String id;
@@ -26,6 +26,16 @@ class UserProfileEntity extends Equatable {
     this.likedProductsIds = const <String>[],
     this.locations = const <LocationEntity>[],
   });
+
+  factory UserProfileEntity.fromAuthenticationUserEntity({
+    required AuthenticationUserEntity authenticationUserEntity,
+  }) {
+    return UserProfileEntity(
+      id: authenticationUserEntity.id,
+      email: authenticationUserEntity.email,
+      authenticationUserEntity: authenticationUserEntity,
+    );
+  }
 
   @override
   List<Object?> get props => [

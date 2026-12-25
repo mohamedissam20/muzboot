@@ -3,8 +3,9 @@
 This feature owns the required post-authentication basic-information step.
 Presentation validates first name, last name, age, and gender, then calls the
 feature's `SaveBasicInfoUseCase`. Its repository sends the write through the
-host's `DioHelper` and validates the response. Shared `GenderType` and aggregate
-profile data remain owned by Core's `user_profile` capability.
+host's `DioHelper` and validates the response. Core's `entities_and_models`
+owns the shared `GenderType`, `LocationEntity`, and `UserProfileEntity` value
+types used across profile and Application flows.
 
 Register it with `registerBasicInfoFeatureDependencies` after the host registers
 `DioHelper`. The host supplies the authenticated user to the route's Cubit and
