@@ -1,10 +1,10 @@
 import 'package:get_it/get_it.dart';
+import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
 import 'package:shopping/user/core/services/local/cache/cache_helper.dart';
 import 'package:shopping/user/core/services/local/secure_storage/secure_storage_helper.dart';
 import 'package:shopping/user/core/services/remote/dio/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/dio/session_expiration_event_channel.dart';
 import 'package:shopping/user/modules/application/core/controller/application_cubit.dart';
-import 'package:shopping/user/modules/application/core/routes/application_route_parameters.dart';
 import 'package:shopping/user/modules/application/features/home_layout/feature_dependency_injection.dart';
 import 'package:shopping/user/modules/application/data/data_source/local/application_local_data_source_abstraction.dart';
 import 'package:shopping/user/modules/application/data/data_source/local/application_local_data_source_implementation.dart';
@@ -12,6 +12,7 @@ import 'package:shopping/user/modules/application/data/data_source/remote/applic
 import 'package:shopping/user/modules/application/data/data_source/remote/application_remote_data_source_implementation.dart';
 import 'package:shopping/user/modules/application/data/repository_implementation/application_repository_implementation.dart';
 import 'package:shopping/user/modules/application/domain/repository_abstraction/application_repository_abstraction.dart';
+import 'package:shopping/user/modules/application/domain/use_cases/get_application_user_profile_use_case.dart';
 import 'package:shopping/user/modules/application/domain/use_cases/logout_use_case.dart';
 
 void registerApplicationDependencies({required GetIt serviceLocator}) {
@@ -53,17 +54,28 @@ void registerApplicationDependencies({required GetIt serviceLocator}) {
     );
   }
 
+  if (!serviceLocator.isRegistered<GetApplicationUserProfileUseCase>()) {
+    serviceLocator.registerLazySingleton<GetApplicationUserProfileUseCase>(
+      () => GetApplicationUserProfileUseCase(
+        applicationRepositoryAbstraction:
+            serviceLocator<ApplicationRepositoryAbstraction>(),
+      ),
+    );
+  }
+
   if (!serviceLocator.isRegistered<ApplicationCubit>()) {
     serviceLocator.registerFactoryParam<
       ApplicationCubit,
-      ApplicationRouteParameters,
+      AuthenticationUserEntity?,
       void
     >(
-      (applicationRouteParameters, _) => ApplicationCubit(
+      (authenticationUserEntity, _) => ApplicationCubit(
         logoutUseCase: serviceLocator<LogoutUseCase>(),
+        getApplicationUserProfileUseCase:
+            serviceLocator<GetApplicationUserProfileUseCase>(),
         sessionExpirationEventChannel:
             serviceLocator<SessionExpirationEventChannel>(),
-        applicationRouteParameters: applicationRouteParameters,
+        authenticationUserEntity: authenticationUserEntity,
       ),
     );
   }

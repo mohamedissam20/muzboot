@@ -1,40 +1,23 @@
 import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
-import 'package:shopping/user/core/entities_and_models/user_profile_entity.dart';
 
 class ApplicationRouteParameters {
-  final UserProfileEntity? userProfileEntity;
-  final bool guestMode;
+  final AuthenticationUserEntity? authenticationUserEntity;
 
-  const ApplicationRouteParameters({
-    required this.userProfileEntity,
-    required this.guestMode,
-  });
+  const ApplicationRouteParameters({required this.authenticationUserEntity});
 
-  const ApplicationRouteParameters.guest()
-    : userProfileEntity = null,
-      guestMode = true;
+  const ApplicationRouteParameters.guest() : authenticationUserEntity = null;
 
   factory ApplicationRouteParameters.fromAuthenticationUserEntity({
     required AuthenticationUserEntity authenticationUserEntity,
   }) {
     return ApplicationRouteParameters(
-      userProfileEntity: UserProfileEntity.fromAuthenticationUserEntity(
-        authenticationUserEntity: authenticationUserEntity,
-      ),
-      guestMode: authenticationUserEntity.isAnonymous,
+      authenticationUserEntity: authenticationUserEntity,
     );
   }
 
   static ApplicationRouteParameters? tryFromExtra(Object? extra) {
     if (extra is ApplicationRouteParameters) {
       return extra;
-    }
-
-    if (extra is UserProfileEntity) {
-      return ApplicationRouteParameters(
-        userProfileEntity: extra,
-        guestMode: extra.authenticationUserEntity.isAnonymous,
-      );
     }
 
     if (extra is AuthenticationUserEntity) {

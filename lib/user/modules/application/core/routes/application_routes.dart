@@ -69,7 +69,7 @@ class ApplicationRoutes {
               }
 
               return serviceLocator<ApplicationCubit>(
-                param1: applicationRouteParameters,
+                param1: applicationRouteParameters.authenticationUserEntity,
               );
             },
             child: ApplicationMain(child: child),

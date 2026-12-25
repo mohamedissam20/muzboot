@@ -23,14 +23,22 @@ Home Layout owns its screen-scoped `HomeLayoutCubit`.
 
 The first route into Application passes either an authenticated
 `AuthenticationUserEntity` or the guest marker. Application routes normalize
-that one-time navigation payload into immutable `ApplicationRouteParameters`,
-containing `UserProfileEntity?` and `guestMode`, and inject both into
-`ApplicationCubit` at construction. Application child routes can then use their
-own `extra` values without replacing the session values held by the Cubit.
+that one-time navigation payload into immutable `ApplicationRouteParameters`
+and inject the authentication identity into `ApplicationCubit`. The Cubit
+loads `UserProfileEntity` before `ApplicationMain` reveals its child routes.
+The guest marker skips this request, so a null profile means guest only after
+the loading gate has completed. Application child routes can then use their
+own `extra` values without replacing the session identity held by the Cubit.
 `UserProfileEntity`, `GenderType`, and `LocationEntity` are shared Core value
-types. The current Authentication route supplies only identity data, so its
-conversion fills the profile ID, email, and authentication entity; it does not
-claim to load the remaining profile fields.
+types.
+
+The Application profile request is wired through its remote data source,
+repository, and `GetApplicationUserProfileUseCase`. Its endpoint is currently
+empty, and the response-to-`UserProfileEntity` mapping is pending the endpoint
+and response contract. Until those are supplied, authenticated Application
+entry shows the explicit configuration failure and retry action instead of
+opening the app with incomplete profile data. Guest entry does not make this
+request.
 
 Splash and Authentication continue to handle their own startup and Remember Me
 refresh failures; they do not use this dialog flow.

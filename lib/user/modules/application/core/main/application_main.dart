@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shopping/user/core/components/after_loading_custom_widget.dart';
 import 'package:shopping/user/core/router/route_session_reset_manager.dart';
 import 'package:shopping/user/core/utils/dialog.dart';
 import 'package:shopping/user/modules/application/core/controller/application_cubit.dart';
@@ -37,6 +38,13 @@ class ApplicationMain extends StatelessWidget {
         RouteSessionResetManager.resetTo(state.logoutResult.wasRememberMe ? AuthenticationRoutePaths.rememberMeScreen : AuthenticationRoutePaths.registerScreen);
       }
     },
-    child: child,
+    child: AfterLoadingCustomWidget<ApplicationCubit, ApplicationStates>(
+      isLoading: (ApplicationStates state) => state.isLoadingUserProfile,
+      failureMessage: (ApplicationStates state) => state is ApplicationSessionExpired ? state.failure.message : state.userProfileFailure?.message,
+      refreshFunction: () {
+        unawaited(context.read<ApplicationCubit>().loadUserProfile());
+      },
+      builder: (BuildContext builderContext, ApplicationStates state) => child,
+    ),
   );
 }

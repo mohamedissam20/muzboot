@@ -18,6 +18,33 @@ class ApplicationRemoteDataSourceImplementation
       '${ServerEndPoints.supabaseBaseUrl}$authenticationPath';
 
   @override
+  Future<Either<Failure, Response>> getUserProfile({
+    required CancelToken cancelToken,
+  }) {
+    final String userProfileEndPoint = ServerEndPoints.userProfileEndPoint
+        .trim();
+    if (userProfileEndPoint.isEmpty) {
+      return Future<Either<Failure, Response>>.value(
+        Left(
+          UnknownFailure(
+            message: 'The user profile endpoint has not been configured yet.',
+            rawError: StateError(
+              'ServerEndPoints.userProfileEndPoint is empty',
+            ),
+            stackTrace: StackTrace.current,
+          ),
+        ),
+      );
+    }
+
+    return dioHelper.get(
+      url: userProfileEndPoint,
+      jwt: JwtType.stored,
+      cancelToken: cancelToken,
+    );
+  }
+
+  @override
   Future<Either<Failure, Response>> logout({required CancelToken cancelToken}) {
     return dioHelper.post(
       url: '$authenticationUrl/logout',

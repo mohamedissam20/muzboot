@@ -3,6 +3,8 @@ import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/cache_failures/cache_failures.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
+import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
+import 'package:shopping/user/core/entities_and_models/user_profile_entity.dart';
 import 'package:shopping/user/modules/application/data/data_source/local/application_local_data_source_abstraction.dart';
 import 'package:shopping/user/modules/application/data/data_source/remote/application_remote_data_source_abstraction.dart';
 import 'package:shopping/user/modules/application/domain/entities/logout_result_entity.dart';
@@ -19,6 +21,57 @@ class ApplicationRepositoryImplementation
     required this.applicationLocalDataSourceAbstraction,
     required this.applicationRemoteDataSourceAbstraction,
   });
+
+  @override
+  Future<Either<Failure, UserProfileEntity>> getUserProfile({
+    required AuthenticationUserEntity authenticationUserEntity,
+    required CancelToken cancelToken,
+  }) async {
+    if (authenticationUserEntity.id.trim().isEmpty) {
+      return Left(
+        InvalidResponseFailure(
+          message: 'The authenticated user is missing a user id.',
+          rawError: StateError('AuthenticationUserEntity.id is empty'),
+          stackTrace: StackTrace.current,
+        ),
+      );
+    }
+
+    final Either<Failure, Response> responseResult =
+        await applicationRemoteDataSourceAbstraction.getUserProfile(
+          cancelToken: cancelToken,
+        );
+    if (responseResult.isLeft()) {
+      return Left(
+        responseResult.swap().getOrElse(
+          () => throw StateError('Expected a user profile request failure'),
+        ),
+      );
+    }
+
+    final Response response = responseResult.getOrElse(
+      () => throw StateError('Expected a user profile response'),
+    );
+    final int? statusCode = response.statusCode;
+    if (statusCode == null || statusCode < 200 || statusCode >= 300) {
+      return Left(
+        InvalidResponseFailure(
+          message: 'The server returned an invalid user profile response.',
+          rawError: response,
+          stackTrace: StackTrace.current,
+        ),
+      );
+    }
+
+    return Left(
+      UnknownFailure(
+        message:
+            'The user profile response format has not been configured yet.',
+        rawError: response.data,
+        stackTrace: StackTrace.current,
+      ),
+    );
+  }
 
   @override
   Future<Either<Failure, LogoutResultEntity>> logout({
