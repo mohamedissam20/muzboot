@@ -40,7 +40,8 @@ class ApplicationMain extends StatelessWidget {
     },
     child: AfterLoadingCustomWidget<ApplicationCubit, ApplicationStates>(
       isLoading: (ApplicationStates state) => state.isLoadingUserProfile,
-      failureMessage: (ApplicationStates state) => state is ApplicationSessionExpired ? state.failure.message : state.userProfileFailure?.message,
+      failureMessage: (ApplicationStates state) =>
+          state.userProfileFailure?.message,
       refreshFunction: () {
         unawaited(context.read<ApplicationCubit>().loadUserProfile());
       },
