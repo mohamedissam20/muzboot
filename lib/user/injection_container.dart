@@ -627,9 +627,11 @@ Future<void> init() async {
       logoutUseCase: sl<LogoutUseCase>(),
     ),
   );
+  sl.registerLazySingleton<DioPrettyLogger>(()=> DioPrettyLogger());
+  sl.registerLazySingleton<ContentTypeInterceptor>(()=> ContentTypeInterceptor());
   dio.interceptors.addAll([
-    DioPrettyLogger.interceptor,
-    ContentTypeInterceptor(),
+    sl<DioPrettyLogger>(),
+    sl<ContentTypeInterceptor>(),
     sl<TokenManagerInterceptor>(),
   ]);
   sl.registerLazySingleton<FirebaseSharedHelper>(

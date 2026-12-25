@@ -13,7 +13,7 @@ import 'package:shopping/user/core/services/local/secure_storage/secure_storage_
 import 'package:shopping/user/core/services/remote/dio/dio_helper.dart';
 import 'package:shopping/user/core/text_form_fields/email/cubit/email_form_field_cubit.dart';
 import 'package:shopping/user/core/text_form_fields/password/cubit/password_form_field_cubit.dart';
-import 'package:shopping/user/modules/authentication/controller/authentication_cubit.dart';
+import 'package:shopping/user/modules/authentication/core/controller/authentication_cubit.dart';
 import 'package:shopping/user/modules/authentication/core/dependency_injection/authentication_dependency_injection.dart';
 import 'package:shopping/user/modules/authentication/core/routes/authentication_route_paths.dart';
 import 'package:shopping/user/modules/authentication/core/routes/authentication_routes.dart';

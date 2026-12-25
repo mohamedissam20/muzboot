@@ -1,5 +1,6 @@
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/user/core/router/route_paths.dart';
+import 'package:shopping/user/modules/application/core/routes/application_routes.dart';
 import 'package:shopping/user/modules/authentication/core/routes/authentication_routes.dart';
 import 'package:shopping/user/modules/on_boarding/core/routes/on_boarding_routes.dart';
 import 'package:shopping/user/modules/splash/core/routes/splash_routes.dart';
@@ -95,6 +96,11 @@ class Routes {
           serviceLocator: user_di.sl,
         ),
         AuthenticationRoutes.shell(
+          serviceLocator: user_di.sl,
+          rootNavigatorKey: rootNavigatorKey,
+          rootNavigatorObserver: rootNavigatorObserver,
+        ),
+        ApplicationRoutes.shell(
           serviceLocator: user_di.sl,
           rootNavigatorKey: rootNavigatorKey,
           rootNavigatorObserver: rootNavigatorObserver,

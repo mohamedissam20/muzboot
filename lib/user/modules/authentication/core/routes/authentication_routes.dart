@@ -19,7 +19,7 @@ import 'package:shopping/user/modules/authentication/features/reset_password/scr
 import 'package:shopping/user/modules/authentication/features/verify_otp/controller/verify_otp_cubit.dart';
 import 'package:shopping/user/modules/authentication/features/verify_otp/screen/verify_otp_screen.dart';
 
-import '../../controller/authentication_cubit.dart';
+import 'package:shopping/user/modules/authentication/core/controller/authentication_cubit.dart';
 import '../main/authentication_main.dart';
 
 class AuthenticationRoutes {

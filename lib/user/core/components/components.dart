@@ -1,5 +1,5 @@
 export 'after_loading_custom_widget.dart';
-export '../../modules/authentication/components/authentication_visual_components.dart';
+export '../../modules/authentication/core/components/authentication_visual_components.dart';
 export 'auto_height_column.dart';
 export 'back_screen.dart';
 export 'camera_picker_widget.dart';

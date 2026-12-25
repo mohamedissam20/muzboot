@@ -1,9 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
 
-import 'authentication_states.dart';
+import 'package:shopping/user/core/router/route_paths.dart';
 
-import '../../../core/router/route_paths.dart';
+import 'authentication_states.dart';
 
 class AuthenticationCubit extends Cubit<AuthenticationStates> {
   AuthenticationCubit() : super(AuthenticationStates.initial());

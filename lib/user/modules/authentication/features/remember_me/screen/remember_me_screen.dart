@@ -6,8 +6,8 @@ import 'package:shopping/user/core/components/shared_button.dart';
 import 'package:shopping/user/core/components/start_slide_fade_animation_component.dart';
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/modules/authentication/core/routes/authentication_route_paths.dart';
-import 'package:shopping/user/modules/authentication/components/authentication_visual_components.dart';
-import 'package:shopping/user/modules/authentication/controller/authentication_cubit.dart';
+import 'package:shopping/user/modules/authentication/core/components/authentication_visual_components.dart';
+import 'package:shopping/user/modules/authentication/core/controller/authentication_cubit.dart';
 import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
 import 'package:shopping/user/core/entities_and_models/session_entity.dart';
 

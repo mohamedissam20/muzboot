@@ -243,6 +243,7 @@ module/
     main/                       optional module shell or shared wrapper
     routes/                     module route declarations
     components/                 components shared by this module's features
+    controller/                 only for state shared across module routes
     dependency_injection/       module composition and registration
     failures/                   errors owned by this module
     services/                   infrastructure shared inside this module
@@ -257,7 +258,6 @@ module/
     entities/
     repository_abstraction/
     use_cases/
-  controller/                   only for state shared across module routes
   features/
     feature_name/
       data/                      only for feature-owned data behavior
@@ -277,8 +277,8 @@ module/
   layers. A presentation-only feature has no empty Data or Domain folders.
   App-wide shared capabilities remain with the host Core.
 - Keep module Core for module-wide responsibilities. Put route declarations,
-  shell wrappers, module dependency composition, module-only shared widgets,
-  failures, services, styles, and themes there only when they are used across
+  shell wrappers, shared route controllers, module dependency composition,
+  module-only shared widgets, failures, services, styles, and themes there only when they are used across
   the module. Keep one-feature helpers inside that feature. Do not create a
   second generic Core inside every feature.
 - Add a shell route only when it owns a real module-wide wrapper or state
@@ -367,7 +367,8 @@ This project-specific section records the adopted structure for
 layout for other applications.
 
 - Keep the Authentication module organized around `core/`, `data/`, `domain/`,
-  `controller/`, and `features/`. Shared Authentication Data and Domain
+  and `features/`. Shared route controllers and module components live in
+  `core/controller/` and `core/components/`. Shared Authentication Data and Domain
   capabilities stay at the module level; do not create empty layers.
 - `core/` owns Authentication-only wrapper code, routes, styles, themes,
   and components. Keep app-wide infrastructure and design resources in

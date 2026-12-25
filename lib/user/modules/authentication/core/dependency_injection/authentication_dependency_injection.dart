@@ -3,7 +3,7 @@ import 'package:shopping/user/core/services/local/cache/cache_helper.dart';
 import 'package:shopping/user/core/services/local/secure_storage/secure_storage_helper.dart';
 import 'package:shopping/user/core/services/remote/dio/dio_helper.dart';
 import 'package:shopping/user/core/features/refresh_token/domain/repository_abstraction/refresh_token_repository_abstraction.dart';
-import 'package:shopping/user/modules/authentication/controller/authentication_cubit.dart';
+import 'package:shopping/user/modules/authentication/core/controller/authentication_cubit.dart';
 import 'package:shopping/user/modules/authentication/data/data_source/remote/authentication_remote_data_source_abstraction.dart';
 import 'package:shopping/user/modules/authentication/data/data_source/remote/authentication_remote_data_source_implementation.dart';
 import 'package:shopping/user/modules/authentication/data/repository_implementation/authentication_repository_implementation.dart';

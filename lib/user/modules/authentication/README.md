@@ -14,6 +14,7 @@ authentication/
     main/                       AuthenticationMain route wrapper
     routes/                     Module path constants and Authentication ShellRoute
     components/                 Authentication module components
+    controller/                 Shell-scoped AuthenticationCubit and states
     dependency_injection/       Module dependency composition
     failures/                   Authentication and authorization failures and mapping
     styles/                     Module-only style resources when needed
@@ -27,7 +28,6 @@ authentication/
     entities/                   Shared authentication entities
     repository_abstraction/     Shared authentication contract
     use_cases/                  Authentication operations
-  controller/                   Shell-scoped AuthenticationCubit and states
   features/<flow>/              Flow controllers, screens, and widgets
   features/authentication_test/ Temporary app integration result screen
 ```
