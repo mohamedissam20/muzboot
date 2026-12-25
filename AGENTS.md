@@ -149,6 +149,7 @@ Data sources perform I/O through shared network/storage infrastructure. Keep bus
 ### Cubits and handlers
 
 - Keep a Cubit/BLoC as coordinator: compose meaningful dependencies, own or coordinate workflow state, and handle straightforward screen actions directly.
+- Every Cubit must override `emit` using its concrete state type, return immediately when `isClosed` is true, and call `super.emit(state)` otherwise. Apply this guard in every new and existing Cubit, regardless of any additional lifecycle checks at individual call sites.
 - Prefer one screen-scoped Cubit when a screen's transient state should be cleared when that route is removed and recreated. Register it with a factory and create it through the route's `BlocProvider(create: ...)` so the provider owns and closes it. Use `BlocProvider.value` only to expose an already-owned instance to another subtree. Share a Cubit across screens only when those screens intentionally share one workflow state and lifecycle.
 - Keep a straightforward workflow in the Cubit when it consists of input validation, feature and shared use-case calls, loading state, and success/failure handling.
 - Extract a handler only when a workflow has multiple meaningful algorithm stages or complex coordination such as retries, overlapping requests, stale-result protection, or cleanup that makes the Cubit difficult to follow. Judge complexity by the algorithm, not the file's line count.

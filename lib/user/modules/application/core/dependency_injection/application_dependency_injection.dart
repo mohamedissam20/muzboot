@@ -12,6 +12,8 @@ import 'package:shopping/user/modules/application/data/repository_implementation
 import 'package:shopping/user/modules/application/domain/repository_abstraction/application_repository_abstraction.dart';
 import 'package:shopping/user/modules/application/domain/use_cases/logout_use_case.dart';
 
+import '../../../../core/entities_and_models/authentication_user_entity.dart';
+
 void registerApplicationDependencies({required GetIt serviceLocator}) {
   if (!serviceLocator.isRegistered<ApplicationLocalDataSourceAbstraction>()) {
     serviceLocator.registerLazySingleton<ApplicationLocalDataSourceAbstraction>(
@@ -52,12 +54,13 @@ void registerApplicationDependencies({required GetIt serviceLocator}) {
   }
 
   if (!serviceLocator.isRegistered<ApplicationCubit>()) {
-    serviceLocator.registerFactory<ApplicationCubit>(
-      () => ApplicationCubit(
-        logoutUseCase: serviceLocator<LogoutUseCase>(),
-        sessionExpirationEventChannel:
-            serviceLocator<SessionExpirationEventChannel>(),
-      ),
+    serviceLocator.registerFactoryParam<ApplicationCubit, AuthenticationUserEntity, void>(
+          (authenticationUserEntity, _) =>
+              ApplicationCubit(
+                logoutUseCase: serviceLocator<LogoutUseCase>(),
+                sessionExpirationEventChannel: serviceLocator<SessionExpirationEventChannel>(),
+                authenticationUserEntity: authenticationUserEntity,
+              ),
     );
   }
 }

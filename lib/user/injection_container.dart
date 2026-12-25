@@ -453,7 +453,7 @@ Future<void> init() async {
 
   sl.registerFactoryParam<HomeLayoutCubit, AuthenticationUserEntity?, void>(
     (authenticationUserEntity, _) =>
-        HomeLayoutCubit(authenticationUserEntity: authenticationUserEntity),
+        HomeLayoutCubit(),
   );
 
   /// Chat & Conversations

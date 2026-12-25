@@ -11,13 +11,27 @@ import 'package:shopping/user/modules/application/core/controller/application_st
 import 'package:shopping/user/modules/application/domain/entities/logout_result_entity.dart';
 import 'package:shopping/user/modules/application/domain/use_cases/logout_use_case.dart';
 
+import '../../../../core/entities_and_models/authentication_user_entity.dart';
+
 class ApplicationCubit extends Cubit<ApplicationStates> {
   final LogoutUseCase logoutUseCase;
+  final AuthenticationUserEntity authenticationUserEntity;
+
   late final StreamSubscription<Failure> sessionExpirationSubscription;
+  late final bool guestMode;
+  ApplicationCubit({required this.logoutUseCase, required SessionExpirationEventChannel sessionExpirationEventChannel, required this.authenticationUserEntity}) : super(ApplicationStates.initial()) {
+    sessionExpirationSubscription = sessionExpirationEventChannel.events.listen(onSessionExpired);
+    guestMode = authenticationUserEntity.isAnonymous;
+  }
+
+
+
   CancelToken? logoutCancelToken;
 
-  ApplicationCubit({required this.logoutUseCase, required SessionExpirationEventChannel sessionExpirationEventChannel}) : super(ApplicationStates.initial()) {
-    sessionExpirationSubscription = sessionExpirationEventChannel.events.listen(onSessionExpired);
+  @override
+  void emit(ApplicationStates state) {
+    if (isClosed) return;
+    super.emit(state);
   }
 
   void onSessionExpired(Failure failure) {

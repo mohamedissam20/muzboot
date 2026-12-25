@@ -15,6 +15,7 @@ import 'package:shopping/user/core/utils/color_manager.dart';
 import 'package:shopping/user/core/app_cubit/controller/app_cubit.dart';
 import 'package:shopping/user/core/app_cubit/controller/app_states.dart';
 import 'package:shopping/user/core/router/routes.dart';
+import 'package:shopping/user/modules/application/core/controller/application_cubit.dart';
 import 'package:shopping/user/modules/authentication/core/routes/authentication_route_paths.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
 import 'package:shopping/user/features/edit_profile/presentation/screen/edit_profile_screen.dart';
@@ -33,8 +34,8 @@ class HomeLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext navigationContext) {
-    HomeLayoutCubit cubit = navigationContext.read<HomeLayoutCubit>();
-
+    HomeLayoutCubit homeLayoutCubit = navigationContext.read<HomeLayoutCubit>();
+    ApplicationCubit applicationCubit = navigationContext.read<ApplicationCubit>();
     final int currentIndex = navigationShell.currentIndex;
 
     return BlocSelector<HomeLayoutCubit, HomeLayoutStates, LoadingState>(
@@ -48,12 +49,12 @@ class HomeLayout extends StatelessWidget {
           return Stack(
             children: [
               Scaffold(
-                key: cubit.scaffoldKey,
+                key: homeLayoutCubit.scaffoldKey,
                 appBar: AppBar(
-                  title: Text(cubit.titles[currentIndex]),
+                  title: Text(homeLayoutCubit.titles[currentIndex]),
                   leading: IconButton(
                     onPressed: () {
-                      cubit.scaffoldKey.currentState?.openDrawer();
+                      homeLayoutCubit.scaffoldKey.currentState?.openDrawer();
                     },
                     padding: EdgeInsetsDirectional.zero,
                     icon: Icon(
@@ -64,7 +65,7 @@ class HomeLayout extends StatelessWidget {
                       ),
                     ),
                   ),
-                  actions: cubit.guestMode == false
+                  actions: applicationCubit.guestMode == false
                       ? null
                       : [
                           GestureDetector(
@@ -132,7 +133,7 @@ class HomeLayout extends StatelessWidget {
                                       ),
                                       ConditionalBuilder(
                                         condition:
-                                            !cubit.guestMode &&
+                                            !applicationCubit.guestMode &&
                                             AppConstants.user != null,
                                         builder: (_) => GestureDetector(
                                           onTap: () async {
@@ -275,7 +276,7 @@ class HomeLayout extends StatelessWidget {
                                             },
                                       ),
                                       Text(
-                                        cubit.authenticationUserEntity?.email ??
+                                        applicationCubit.authenticationUserEntity.email ??
                                             AppConstants.user?.email ??
                                             "guest@shopping.com",
                                         maxLines: 1,
@@ -298,7 +299,7 @@ class HomeLayout extends StatelessWidget {
                           Padding(
                             padding: EdgeInsetsDirectional.all(10.r),
                             child: ConditionalBuilder(
-                              condition: cubit.guestMode,
+                              condition: applicationCubit.guestMode,
                               builder: (_) => Column(
                                 children: [
                                   Text(
@@ -523,7 +524,7 @@ class HomeLayout extends StatelessWidget {
                               ),
                             ),
                           ),
-                          if (!cubit.guestMode && AppConstants.user != null)
+                          if (!applicationCubit.guestMode && AppConstants.user != null)
                             Column(
                               children: [
                                 Padding(
