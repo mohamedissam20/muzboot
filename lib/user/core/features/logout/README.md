@@ -13,7 +13,6 @@ logout keeps the prior policy: revoke the remote session only when the active
 refresh token is not the token retained for Remember Me.
 
 The host registers the shared helpers and `DioHelper`, then calls
-`registerLogoutFeatureDependencies`. At this stage `TokenManagerInterceptor`
-is the only consumer of `LogoutUseCase`. The future Application module can
-coordinate user-initiated logout through `LogoutRepositoryAbstraction` and
-choose its destination from `LogoutResultEntity.wasRememberMe`.
+`registerLogoutFeatureDependencies`. `TokenManagerInterceptor` and
+`ApplicationCubit` consume `LogoutUseCase`. Application chooses its destination
+from `LogoutResultEntity.wasRememberMe`.

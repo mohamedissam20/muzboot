@@ -17,6 +17,7 @@ import 'package:shopping/user/core/features/user_data/data/repository_implementa
 import 'package:shopping/user/core/features/user_data/domain/repository_abstraction/get_user_data_repository_abstraction.dart';
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
 import 'package:shopping/user/modules/on_boarding/core/dependency_injection/feature_dependency_injection.dart';
+import 'package:shopping/user/modules/application/core/dependency_injection/application_dependency_injection.dart';
 import 'package:shopping/user/features/basic_info/feature_dependency_injection.dart';
 import 'package:shopping/user/features/at_least_one_location/feature_dependency_injection.dart';
 import 'package:shopping/user/features/at_least_one_location/data/data.dart'
@@ -642,6 +643,7 @@ Future<void> init() async {
       firebaseSharedHelper: sl<FirebaseSharedHelper>(),
     ),
   );
+  registerApplicationDependencies(serviceLocator: sl);
 
   // Form fields
   sl.registerFactory<EmailFormFieldCubit>(() => EmailFormFieldCubit());
