@@ -22,7 +22,7 @@ class ApplicationCubit extends Cubit<ApplicationStates> {
   late final StreamSubscription<Failure> sessionExpirationSubscription;
 
   ApplicationCubit({required this.logoutUseCase, required this.getApplicationUserProfileUseCase, required SessionExpirationEventChannel sessionExpirationEventChannel, required this.authenticationUserEntity}) : super(ApplicationStates.initial(isLoadingUserProfile: authenticationUserEntity != null)) {
-    sessionExpirationSubscription = sessionExpirationEventChannel.events.listen(onSessionExpired);
+    sessionExpirationSubscription = sessionExpirationEventChannel.events.listen(onSessionTerminated);
     if (authenticationUserEntity != null) {
       unawaited(loadUserProfile());
     }
@@ -41,14 +41,14 @@ class ApplicationCubit extends Cubit<ApplicationStates> {
     super.emit(state);
   }
 
-  void onSessionExpired(Failure failure) {
-    if (isClosed || state.isLoggingOut || state is ApplicationSessionExpired || state is NavigateToAuthenticationAfterLogout) {
+  void onSessionTerminated(Failure failure) {
+    if (isClosed || state.isLoggingOut || state is ApplicationAccessTerminated || state is NavigateToAuthenticationAfterLogout) {
       return;
     }
 
     userProfileCancelToken?.cancel();
     userProfileCancelToken = null;
-    emit(ApplicationSessionExpired(failure: failure));
+    emit(ApplicationAccessTerminated(failure: failure));
   }
 
   Future<void> loadUserProfile() async {
@@ -67,7 +67,7 @@ class ApplicationCubit extends Cubit<ApplicationStates> {
       userProfileCancelToken = null;
     }
 
-    if (isClosed || state.isLoggingOut || state is ApplicationSessionExpired || state is NavigateToAuthenticationAfterLogout) {
+    if (isClosed || state.isLoggingOut || state is ApplicationAccessTerminated || state is NavigateToAuthenticationAfterLogout) {
       return;
     }
 

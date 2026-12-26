@@ -2,12 +2,14 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/entities_and_models/session_entity.dart';
 import 'package:shopping/user/core/failures/failure.dart';
+import 'package:shopping/user/core/failures/session_failures.dart';
 import 'package:shopping/user/core/features/refresh_token/domain/failures/refresh_token_failure_mapper.dart';
 import 'package:shopping/user/core/features/refresh_token/domain/use_cases/refresh_current_session_use_case.dart';
 import 'package:shopping/user/core/services/local/secure_storage/secure_storage_helper.dart';
 import 'package:shopping/user/core/services/remote/dio/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/dio/dio_request_types.dart';
 import 'package:shopping/user/core/services/remote/dio/session_expiration_event_channel.dart';
+import 'package:shopping/user/core/services/remote/dio/terminal_session_failure_classifier.dart';
 import 'package:shopping/user/core/services/remote/server_end_points.dart';
 
 class TokenManagerInterceptor extends Interceptor {
@@ -92,7 +94,20 @@ class TokenManagerInterceptor extends Interceptor {
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) async {
-    if (err.response?.statusCode != 401 || err.requestOptions.extra[DioHelper.jwtExtraKey] != JwtType.stored || err.requestOptions.extra[DioHelper.refreshSessionRequestExtraKey] == true || err.requestOptions.extra[DioHelper.retryExtraKey] == true || !isReplayable(err.requestOptions)) {
+    final RequestOptions requestOptions = err.requestOptions;
+    final bool usesStoredSession = requestOptions.extra[DioHelper.jwtExtraKey] == JwtType.stored;
+    final bool isRefreshSessionRequest = requestOptions.extra[DioHelper.refreshSessionRequestExtraKey] == true;
+
+    if (usesStoredSession && !isRefreshSessionRequest) {
+      final AccountAccessTerminatedFailure? terminalFailure = TerminalSessionFailureClassifier.fromDioException(err);
+      if (terminalFailure != null) {
+        sessionExpirationEventChannel.notifySessionExpired(terminalFailure);
+        handler.reject(DioException(requestOptions: requestOptions, response: err.response, error: terminalFailure, type: DioExceptionType.unknown));
+        return;
+      }
+    }
+
+    if (err.response?.statusCode != 401 || !usesStoredSession || isRefreshSessionRequest || requestOptions.extra[DioHelper.retryExtraKey] == true || !isReplayable(requestOptions)) {
       handler.next(err);
       return;
     }

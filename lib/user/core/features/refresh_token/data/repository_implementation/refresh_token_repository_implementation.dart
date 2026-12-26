@@ -4,6 +4,7 @@ import 'package:shopping/user/core/entities_and_models/session_entity.dart';
 import 'package:shopping/user/core/entities_and_models/session_model.dart';
 import 'package:shopping/user/core/failures/cache_failures/cache_failures.dart';
 import 'package:shopping/user/core/failures/failure.dart';
+import 'package:shopping/user/core/failures/session_failures.dart';
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
 import 'package:shopping/user/core/features/refresh_token/data/data_source/local/refresh_token_local_data_source_abstraction.dart';
 import 'package:shopping/user/core/features/refresh_token/data/data_source/remote/refresh_token_remote_data_source_abstraction.dart';
@@ -106,7 +107,8 @@ class RefreshTokenRepositoryImplementation implements RefreshTokenRepositoryAbst
     if (refreshResult.isLeft()) {
       final Failure failure = refreshResult.swap().getOrElse(() => throw StateError('Expected a current-session refresh failure'));
 
-      if (failure is RefreshTokenInvalidFailure) {
+      if (failure is RefreshTokenInvalidFailure ||
+          failure is AccountAccessTerminatedFailure) {
         Failure? cleanupFailure;
 
         if (activeSessionIsRemembered) {
@@ -123,6 +125,9 @@ class RefreshTokenRepositoryImplementation implements RefreshTokenRepositoryAbst
         }
 
         if (activeSessionIsRemembered) {
+          if (failure is AccountAccessTerminatedFailure) {
+            return Left(failure);
+          }
           return Left(RememberedAccountSessionRemovedFailure(code: failure.code, rawError: failure, stackTrace: failure.stackTrace ?? StackTrace.current));
         }
       }
@@ -236,12 +241,16 @@ class RefreshTokenRepositoryImplementation implements RefreshTokenRepositoryAbst
     final Either<Failure, Response> refreshResult = await refreshTokenRemoteDataSourceAbstraction.refreshSession(refreshToken: rememberedRefreshToken.trim(), cancelToken: cancelToken);
     if (refreshResult.isLeft()) {
       final Failure failure = refreshResult.swap().getOrElse(() => throw StateError('Expected a remembered-session refresh failure'));
-      if (failure is! RefreshTokenInvalidFailure) return Left(failure);
+      if (failure is! RefreshTokenInvalidFailure &&
+          failure is! AccountAccessTerminatedFailure) {
+        return Left(failure);
+      }
 
       final Failure? cleanupFailure = await clearRememberedAccount();
       if (cleanupFailure != null) {
         return Left(CacheWriteFailure(message: 'The saved account session expired, and its local account data could not be fully cleared.', rawError: <String, Object?>{'refreshFailure': failure, 'cleanupFailure': cleanupFailure}, stackTrace: failure.stackTrace ?? StackTrace.current));
       }
+      if (failure is AccountAccessTerminatedFailure) return Left(failure);
       return Left(RememberedAccountSessionRemovedFailure(code: failure.code, rawError: failure, stackTrace: failure.stackTrace ?? StackTrace.current));
     }
 

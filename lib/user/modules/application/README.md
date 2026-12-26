@@ -8,13 +8,21 @@ remote revocation is carried as a warning when local cleanup succeeds, so it
 cannot strand the user in Application after the active session has been
 removed.
 
-`TokenManagerInterceptor` publishes a terminal session-expired failure through
-Core's `SessionExpirationEventChannel`. `ApplicationCubit` subscribes while the
-Application shell is alive and emits a typed state. `ApplicationMain` displays
-the dialog. OK runs logout with remote revocation disabled, clears the active
-local session, then resets the router to Remember Me or Register. Manual
-Application logout keeps remote revocation enabled. Logout failures are shown
-by `ApplicationCubit`, which does not need a `BuildContext` for the toast.
+`TokenManagerInterceptor` publishes terminal session or account-access failures
+through Core's `SessionExpirationEventChannel`. Its account classifier uses
+explicit server error codes on requests authenticated with the stored session;
+it does not infer logout from every `403` or `404`. `ApplicationCubit`
+subscribes while the Application shell is alive and emits a typed state.
+`ApplicationMain` displays the dialog. OK runs logout with remote revocation
+disabled, clears the active local session, then resets the router to Remember
+Me or Register. Manual Application logout keeps remote revocation enabled.
+Logout failures are shown by `ApplicationCubit`, which does not need a
+`BuildContext` for the toast.
+
+For ordinary authenticated requests, the server should return explicit terminal
+codes such as `AUTH_USER_DELETED`, `AUTH_USER_BANNED`, `AUTH_USER_DISABLED`, or
+`SESSION_REVOKED`. Generic resource codes such as `NOT_FOUND` are deliberately
+not treated as a deleted signed-in account.
 
 `ApplicationRoutes` owns the Application `ShellRoute` and its nested
 `StatefulShellRoute`. The Home Layout is the first branch and its Home route is

@@ -25,10 +25,10 @@ class ApplicationStates extends Equatable {
   List<Object?> get props => <Object?>[isLoggingOut, isLoadingUserProfile, userProfileEntity, userProfileFailure];
 }
 
-class ApplicationSessionExpired extends ApplicationStates {
+class ApplicationAccessTerminated extends ApplicationStates {
   final Failure failure;
 
-  const ApplicationSessionExpired({required this.failure});
+  const ApplicationAccessTerminated({required this.failure});
 
   @override
   List<Object?> get props => <Object?>[...super.props, failure];
