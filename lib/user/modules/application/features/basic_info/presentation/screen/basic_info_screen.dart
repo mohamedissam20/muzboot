@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
 import 'package:shopping/user/core/components/drop_down_menu.dart';
@@ -32,8 +33,18 @@ class BasicInfoScreen extends StatelessWidget {
     final Widget screen = BlocListener<BasicInfoCubit, BasicInfoStates>(
       listener: (BuildContext listenerContext, BasicInfoStates state) {
         if (state is BasicInfoCompleted) {
+          final String destination = ApplicationRoutePaths.destinationForUser(
+            state.authenticationUserEntity,
+          );
+          if (destination == ApplicationRoutePaths.atLeastOneLocationScreen) {
+            listenerContext.go(
+              destination,
+              extra: ApplicationEntry.forUser(state.authenticationUserEntity),
+            );
+            return;
+          }
           RouteSessionResetManager.resetTo(
-            ApplicationRoutePaths.destinationForUser(state.authenticationUserEntity),
+            destination,
             extra: ApplicationEntry.forUser(state.authenticationUserEntity),
           );
         }

@@ -24,7 +24,7 @@ class ApplicationCubit extends Cubit<ApplicationStates> {
   final GetApplicationUserProfileUseCase getApplicationUserProfileUseCase;
   final RefreshCurrentSessionUseCase refreshCurrentSessionUseCase;
   final ApplicationEntry applicationEntry;
-  final AuthenticationUserEntity? authenticationUserEntity;
+  AuthenticationUserEntity? authenticationUserEntity;
 
   late final StreamSubscription<Failure> sessionExpirationSubscription;
 
@@ -63,13 +63,13 @@ class ApplicationCubit extends Cubit<ApplicationStates> {
     emit(
       ApplicationAccessTerminated(
         failure: failure,
-        previousState: applicationEntry is SessionRecoveryApplicationEntry ? state.copyWith(isRestoringSession: false, sessionRecoveryFailure: failure) : state,
+        previousState: applicationEntry is SessionRecoveryApplicationEntry && authenticationUserEntity == null ? state.copyWith(isRestoringSession: false, sessionRecoveryFailure: failure) : state,
       ),
     );
   }
 
   Future<void> restoreSession() async {
-    if (isClosed || applicationEntry is! SessionRecoveryApplicationEntry || state.isLoggingOut || sessionRecoveryCancelToken != null || state is NavigateAfterSessionRecovery || state is ApplicationAccessTerminated || state is NavigateToAuthenticationAfterLogout) {
+    if (isClosed || applicationEntry is! SessionRecoveryApplicationEntry || authenticationUserEntity != null || state.isLoggingOut || sessionRecoveryCancelToken != null || state is NavigateAfterSessionRecovery || state is ApplicationAccessTerminated || state is NavigateToAuthenticationAfterLogout) {
       return;
     }
 
@@ -98,7 +98,14 @@ class ApplicationCubit extends Cubit<ApplicationStates> {
     }
 
     final SessionEntity session = result.getOrElse(() => throw StateError('Expected a restored session'));
-    emit(NavigateAfterSessionRecovery(user: session.user, previousState: state));
+    if (session.user.isAnonymous || ApplicationRoutePaths.destinationForUser(session.user) != ApplicationRoutePaths.homeScreen) {
+      emit(NavigateAfterSessionRecovery(user: session.user, previousState: state));
+      return;
+    }
+
+    authenticationUserEntity = session.user;
+    emit(state.copyWith(isRestoringSession: false, isLoadingUserProfile: true, sessionRecoveryFailure: null));
+    await loadUserProfile();
   }
 
   Future<void> loadUserProfile() async {

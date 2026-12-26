@@ -49,19 +49,19 @@ class ApplicationMain extends StatelessWidget {
         isLoading: (ApplicationStates state) => state.isLoadingUserProfile || state.isRestoringSession,
         failureMessage: (ApplicationStates state) => state.sessionRecoveryFailure?.message ?? state.userProfileFailure?.message,
         refreshFunction: () {
-          unawaited(applicationCubit.applicationEntry is SessionRecoveryApplicationEntry ? applicationCubit.restoreSession() : applicationCubit.loadUserProfile());
+          unawaited(applicationCubit.state.sessionRecoveryFailure != null ? applicationCubit.restoreSession() : applicationCubit.loadUserProfile());
         },
         loadingBuilder: (BuildContext context, ApplicationStates state) {
-          return Material(child: ApplicationProfileStatus.loading(isRestoringSession: applicationCubit.applicationEntry is SessionRecoveryApplicationEntry));
+          return Material(child: ApplicationProfileStatus.loading(isRestoringSession: state.isRestoringSession));
         },
         failureBuilder: (BuildContext context, ApplicationStates state, String message) {
           return Material(
             child: ApplicationProfileStatus.failure(
               failureMessage: message,
               isLoggingOut: state.isLoggingOut,
-              isRestoringSession: applicationCubit.applicationEntry is SessionRecoveryApplicationEntry,
-              onRetry: () => unawaited(applicationCubit.applicationEntry is SessionRecoveryApplicationEntry ? applicationCubit.restoreSession() : applicationCubit.loadUserProfile()),
-              onLogout: () => unawaited(applicationCubit.logout(revokeRemoteSession: applicationCubit.applicationEntry is! SessionRecoveryApplicationEntry)),
+              isRestoringSession: state.sessionRecoveryFailure != null,
+              onRetry: () => unawaited(state.sessionRecoveryFailure != null ? applicationCubit.restoreSession() : applicationCubit.loadUserProfile()),
+              onLogout: () => unawaited(applicationCubit.logout(revokeRemoteSession: state.sessionRecoveryFailure == null)),
             ),
           );
         },
