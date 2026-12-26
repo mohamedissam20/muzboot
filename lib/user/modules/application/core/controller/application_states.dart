@@ -11,10 +11,20 @@ class ApplicationStates extends Equatable {
   final UserProfileEntity? userProfileEntity;
   final Failure? userProfileFailure;
 
-  const ApplicationStates({this.isLoggingOut = false, this.isLoadingUserProfile = false, this.userProfileEntity, this.userProfileFailure});
+  const ApplicationStates({
+    required this.isLoggingOut,
+    required this.isLoadingUserProfile,
+    required this.userProfileEntity,
+    required this.userProfileFailure,
+  });
 
   factory ApplicationStates.initial({bool isLoadingUserProfile = false}) {
-    return ApplicationStates(isLoadingUserProfile: isLoadingUserProfile);
+    return ApplicationStates(
+      isLoggingOut: false,
+      isLoadingUserProfile: isLoadingUserProfile,
+      userProfileEntity: null,
+      userProfileFailure: null,
+    );
   }
 
   ApplicationStates copyWith({bool? isLoggingOut, bool? isLoadingUserProfile, Object? userProfileEntity = _unset, Object? userProfileFailure = _unset}) {
@@ -28,7 +38,15 @@ class ApplicationStates extends Equatable {
 class ApplicationAccessTerminated extends ApplicationStates {
   final Failure failure;
 
-  const ApplicationAccessTerminated({required this.failure});
+  ApplicationAccessTerminated({
+    required this.failure,
+    required ApplicationStates previousState,
+  }) : super(
+         isLoggingOut: previousState.isLoggingOut,
+         isLoadingUserProfile: previousState.isLoadingUserProfile,
+         userProfileEntity: previousState.userProfileEntity,
+         userProfileFailure: previousState.userProfileFailure,
+       );
 
   @override
   List<Object?> get props => <Object?>[...super.props, failure];
@@ -37,7 +55,15 @@ class ApplicationAccessTerminated extends ApplicationStates {
 class NavigateToAuthenticationAfterLogout extends ApplicationStates {
   final LogoutResultEntity logoutResult;
 
-  const NavigateToAuthenticationAfterLogout({required this.logoutResult});
+  NavigateToAuthenticationAfterLogout({
+    required this.logoutResult,
+    required ApplicationStates previousState,
+  }) : super(
+         isLoggingOut: previousState.isLoggingOut,
+         isLoadingUserProfile: previousState.isLoadingUserProfile,
+         userProfileEntity: previousState.userProfileEntity,
+         userProfileFailure: previousState.userProfileFailure,
+       );
 
   @override
   List<Object?> get props => <Object?>[...super.props, logoutResult];

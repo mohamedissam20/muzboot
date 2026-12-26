@@ -17,38 +17,38 @@ class ApplicationMain extends StatelessWidget {
   const ApplicationMain({required this.child, super.key});
 
   @override
-  Widget build(BuildContext context) => BlocListener<ApplicationCubit, ApplicationStates>(
-    listener: (BuildContext listenerContext, ApplicationStates state) {
-      if (state is ApplicationAccessTerminated) {
-        final ApplicationCubit applicationCubit = listenerContext.read<ApplicationCubit>();
-        unawaited(
-          showAppJustOkDialog(
-            context: listenerContext,
-            title: state.failure is AccountAccessTerminatedFailure
-                ? 'Account access ended'
-                : 'Session expired',
-            content: state.failure.message,
-            type: DialogType.error,
-            onOk: () {
-              unawaited(applicationCubit.logout(revokeRemoteSession: false));
-            },
-          ),
-        );
-        return;
-      }
+  Widget build(BuildContext context) {
+    final ApplicationCubit applicationCubit = context.read<ApplicationCubit>();
+    return BlocListener<ApplicationCubit, ApplicationStates>(
+      listener: (BuildContext listenerContext, ApplicationStates state) {
+        if (state is ApplicationAccessTerminated) {
+          final ApplicationCubit applicationCubit = listenerContext.read<ApplicationCubit>();
+          unawaited(
+            showAppJustOkDialog(
+              context: listenerContext,
+              title: state.failure is AccountAccessTerminatedFailure ? 'Account access ended' : 'Session expired',
+              content: state.failure.message,
+              type: DialogType.error,
+              onOk: () {
+                unawaited(applicationCubit.logout(revokeRemoteSession: false));
+              },
+            ),
+          );
+          return;
+        }
 
-      if (state is NavigateToAuthenticationAfterLogout) {
-        RouteSessionResetManager.resetTo(state.logoutResult.wasRememberMe ? AuthenticationRoutePaths.rememberMeScreen : AuthenticationRoutePaths.registerScreen);
-      }
-    },
-    child: AfterLoadingCustomWidget<ApplicationCubit, ApplicationStates>(
-      isLoading: (ApplicationStates state) => state.isLoadingUserProfile,
-      failureMessage: (ApplicationStates state) =>
-          state.userProfileFailure?.message,
-      refreshFunction: () {
-        unawaited(context.read<ApplicationCubit>().loadUserProfile());
+        if (state is NavigateToAuthenticationAfterLogout) {
+          RouteSessionResetManager.resetTo(state.logoutResult.wasRememberMe ? AuthenticationRoutePaths.rememberMeScreen : AuthenticationRoutePaths.registerScreen);
+        }
       },
-      builder: (BuildContext builderContext, ApplicationStates state) => child,
-    ),
-  );
+      child: AfterLoadingCustomWidget<ApplicationCubit, ApplicationStates>(
+        isLoading: (ApplicationStates state) => state.isLoadingUserProfile,
+        failureMessage: (ApplicationStates state) => state.userProfileFailure?.message,
+        refreshFunction: () {
+          unawaited(applicationCubit.loadUserProfile());
+        },
+        builder: (BuildContext builderContext, ApplicationStates state) => child,
+      ),
+    );
+  }
 }

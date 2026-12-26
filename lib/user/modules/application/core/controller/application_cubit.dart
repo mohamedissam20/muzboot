@@ -48,7 +48,7 @@ class ApplicationCubit extends Cubit<ApplicationStates> {
 
     userProfileCancelToken?.cancel();
     userProfileCancelToken = null;
-    emit(ApplicationAccessTerminated(failure: failure));
+    emit(ApplicationAccessTerminated(failure: failure, previousState: state));
   }
 
   Future<void> loadUserProfile() async {
@@ -117,7 +117,7 @@ class ApplicationCubit extends Cubit<ApplicationStates> {
       showToast(text: warningFailure.message, state: ToastStates.error);
     }
     RouteAnimationFlagsManager.isLogOut = true;
-    emit(NavigateToAuthenticationAfterLogout(logoutResult: result));
+    emit(NavigateToAuthenticationAfterLogout(logoutResult: result, previousState: state));
   }
 
   @override
