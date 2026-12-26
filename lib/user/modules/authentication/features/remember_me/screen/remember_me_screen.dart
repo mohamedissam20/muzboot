@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
 import 'package:shopping/user/core/components/start_slide_fade_animation_component.dart';
 import 'package:shopping/user/core/components/toast.dart';
+import 'package:shopping/user/modules/application/core/routes/application_entry.dart';
 import 'package:shopping/user/modules/authentication/core/routes/authentication_route_paths.dart';
 import 'package:shopping/user/modules/authentication/core/components/authentication_visual_components.dart';
 import 'package:shopping/user/modules/authentication/core/controller/authentication_cubit.dart';
@@ -31,7 +32,7 @@ class RememberMeScreen extends StatelessWidget {
           listenerContext.go(AuthenticationRoutePaths.registerScreen);
         } else if (state is NavigateToHomeAfterSavedAccountActivated) {
           final String destination = authenticationCubit.successLoginDestinationFromRememberMeOfFromRegister(user: state.authenticationUserEntity);
-          RouteSessionResetManager.resetTo(destination, extra: state.authenticationUserEntity);
+          RouteSessionResetManager.resetTo(destination, extra: ApplicationEntry.forUser(state.authenticationUserEntity));
         } else if (state is NavigateToSignInAfterSavedAccountRemoved) {
           listenerContext.go(AuthenticationRoutePaths.registerScreen);
         }

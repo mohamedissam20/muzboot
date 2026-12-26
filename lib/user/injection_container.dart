@@ -16,10 +16,7 @@ import 'package:shopping/user/core/features/user_data/domain/repository_abstract
 import 'package:shopping/user/core/services/remote/shared_repository_implementation_methods.dart';
 import 'package:shopping/user/modules/on_boarding/core/dependency_injection/feature_dependency_injection.dart';
 import 'package:shopping/user/modules/application/core/dependency_injection/application_dependency_injection.dart';
-import 'package:shopping/user/features/basic_info/feature_dependency_injection.dart';
-import 'package:shopping/user/features/at_least_one_location/feature_dependency_injection.dart';
-import 'package:shopping/user/features/at_least_one_location/data/data.dart'
-    as at_least_one_location_data;
+import 'package:shopping/user/modules/application/features/at_least_one_location/data/data_source/local/at_least_one_location_draft_sqlite_table.dart';
 import 'package:shopping/user/core/services/remote/dio/content_type_interceptor.dart';
 import 'package:shopping/user/core/services/remote/dio/dio_helper.dart';
 import 'package:shopping/user/core/services/remote/dio/dio_pretty_logger.dart';
@@ -151,8 +148,6 @@ Future<void> init() async {
   registerRefreshTokenFeatureDependencies(serviceLocator: sl);
   registerAuthenticationFeatureDependencies(serviceLocator: sl);
   registerSplashFeatureDependencies(serviceLocator: sl);
-  registerBasicInfoFeatureDependencies(serviceLocator: sl);
-  registerAtLeastOneLocationFeatureDependencies(serviceLocator: sl);
   registerCartFeatureDependencies(serviceLocator: sl);
   registerItemFeatureDependencies(serviceLocator: sl);
 
@@ -677,7 +672,7 @@ Future<void> init() async {
   final SQLiteDatabaseService sqliteDatabaseService =
       sl<SQLiteDatabaseService>();
   final List<SQLiteTable> applicationDatabaseTables = <SQLiteTable>[
-    const at_least_one_location_data.AtLeastOneLocationDraftSQLiteTable(),
+    const AtLeastOneLocationDraftSQLiteTable(),
     const SQLiteDatabaseMigrationTable(),
   ];
   final Either<Failure, Database> databaseResult = await sqliteDatabaseService

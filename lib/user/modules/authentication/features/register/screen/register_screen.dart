@@ -7,6 +7,7 @@ import 'package:shopping/user/core/components/start_slide_fade_animation_compone
 import 'package:shopping/user/core/router/route_session_reset_manager.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/router/animations/route_animation_flags.dart';
+import 'package:shopping/user/modules/application/core/routes/application_entry.dart';
 import 'package:shopping/user/modules/authentication/core/routes/authentication_route_paths.dart';
 import 'package:shopping/user/modules/authentication/core/components/authentication_visual_components.dart';
 import 'package:shopping/user/modules/authentication/core/controller/authentication_cubit.dart';
@@ -43,9 +44,9 @@ class RegisterScreen extends StatelessWidget {
           if (state is NavigateToHomeScreen) {
             // success login state
             final String destination = authenticationCubit.successLoginDestinationFromRememberMeOfFromRegister(user: state.authenticationUserEntity);
-            RouteSessionResetManager.resetTo(destination, extra: state.authenticationUserEntity);
+            RouteSessionResetManager.resetTo(destination, extra: ApplicationEntry.forUser(state.authenticationUserEntity));
           } else if (state is NavigateGuestToHomeScreen) {
-            listenerContext.go(Routes.homeScreen,extra: true);
+            listenerContext.go(Routes.homeScreen, extra: const GuestApplicationEntry());
           } else if (state is NavigateBackFromRegisterScreen) {
             RouteAnimationFlagsManager.isCancelingSlideUpRegisterScreenSuggestion = true;
             listenerContext.pop();

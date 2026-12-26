@@ -35,13 +35,28 @@ its own transition so entering Application does not animate twice. Other
 Application pages use `RouteAnimationManager` for real route changes. Rebuilding
 the shell while child-route extras change does not restart the shell transition.
 
-The first route into Application passes either an authenticated
-`AuthenticationUserEntity` or the guest marker (`true`). The Application shell
-reads these entry values when it creates `ApplicationCubit`; later child-route
-extras do not replace the session identity held by that Cubit. The Cubit loads
-`UserProfileEntity` before `ApplicationMain` reveals its child routes. The
-guest marker skips this request, so a null profile means guest only after the
-loading gate has completed.
+The first route into Application supplies an `ApplicationEntry` as its
+extra. Use `GuestApplicationEntry` for guest mode,
+`AuthenticatedApplicationEntry(user: user)` for a signed-in user, or
+`SessionRecoveryApplicationEntry` when Splash could not refresh the active
+session because of a connection failure or network timeout. The shell creates
+one ApplicationCubit from this entry. Subsequent child-route extras do not
+replace the shell's entry.
+
+For a signed-in entry, Application loads the user profile before revealing
+the home shell. Guest entry skips the profile request. Recovery entry retries
+the current session refresh and shows a dedicated loading or failure message.
+A successful retry resets navigation to the appropriate profile step or Home
+with a signed-in entry. A terminal authentication failure uses the existing
+session-expired dialog and local logout. A failed retry allows another attempt
+or local logout without remote revocation.
+
+Basic Info and At Least One Location are Application features under
+`features/`. Application owns their routes and dependency registration.
+Basic Info is required. Location may be skipped, which counts as completion.
+Each step receives the authenticated user through its route entry and resets
+to the next destination with the updated user.
+
 `UserProfileEntity`, `GenderType`, and `LocationEntity` are shared Core value
 types.
 
@@ -56,8 +71,8 @@ Edge Function and migrations described in `supabase/README.md`.
 `UserProfileModel` owns the profile JSON parsing and uses
 `AuthenticationUserModel` and the shared `LocationModel` for nested data.
 
-Splash and Authentication continue to handle their own startup and Remember Me
-refresh failures; they do not use this dialog flow.
+Splash handles startup routing and Authentication handles Remember Me. Only a
+transient active-session refresh failure is handed to Application for recovery.
 
 ```text
 application/
@@ -78,6 +93,8 @@ application/
     repository_abstraction/
     use_cases/
   features/
+    basic_info/
+    at_least_one_location/
     home_layout/
       controller/
       screen/

@@ -5,7 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/components/verification_screen_body.dart';
 import 'package:shopping/user/core/components/route_return_listener.dart';
 import 'package:shopping/user/core/router/app_navigator_observer.dart';
-import 'package:shopping/user/core/router/route_paths.dart';
+import 'package:shopping/user/modules/application/core/routes/application_entry.dart';
+import 'package:shopping/user/modules/application/core/routes/application_route_paths.dart';
 import 'package:shopping/user/core/router/route_session_reset_manager.dart';
 import 'package:shopping/user/core/utils/dialog.dart';
 import 'package:shopping/user/modules/authentication/core/routes/authentication_route_paths.dart';
@@ -14,7 +15,6 @@ import 'package:shopping/user/modules/authentication/features/verify_otp/control
 import 'package:shopping/user/modules/authentication/features/verify_otp/controller/verify_otp_states.dart';
 import 'package:shopping/user/modules/authentication/features/reset_password/screen/reset_password_screen.dart';
 
-import '../../../../../core/router/animations/route_animation_flags.dart';
 
 class VerifyOtpScreenParameters {
   final String email;
@@ -47,7 +47,7 @@ class VerifyOtpScreen extends StatelessWidget {
             if (!listenerContext.mounted || !shouldContinue) return;
           }
           final AuthenticationUserEntity authenticationUserEntity = state.authenticationUserEntity;
-          RouteSessionResetManager.resetTo(RoutePaths.basicInfoScreen, extra: authenticationUserEntity);
+          RouteSessionResetManager.resetTo(ApplicationRoutePaths.destinationForUser(authenticationUserEntity), extra: ApplicationEntry.forUser(authenticationUserEntity));
         } else if (state is NavigateToResetPasswordAfterRecovery) {
           listenerContext.push(
             AuthenticationRoutePaths.resetPasswordScreen,

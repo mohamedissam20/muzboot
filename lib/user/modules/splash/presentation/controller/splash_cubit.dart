@@ -6,7 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/router/route_paths.dart';
+import 'package:shopping/user/modules/application/core/routes/application_entry.dart';
+import 'package:shopping/user/modules/application/core/routes/application_route_paths.dart';
 import 'package:shopping/user/modules/authentication/core/routes/authentication_route_paths.dart';
 import 'package:shopping/user/modules/on_boarding/core/routes/on_boarding_route_paths.dart';
 import 'package:shopping/user/modules/splash/domain/entities/splash_startup_resolution_entity.dart';
@@ -62,14 +63,20 @@ class SplashCubit extends Cubit<SplashStates> {
           extra: resolution.rememberedSession,
         );
         break;
+      case SplashStartupDestination.sessionRecovery:
+        navigationContext.go(
+          ApplicationRoutePaths.homeScreen,
+          extra: const SessionRecoveryApplicationEntry(),
+        );
+        break;
       case SplashStartupDestination.basicInfo:
         final AuthenticationUserEntity? basicInfoUser = resolution.user;
         if (basicInfoUser == null) {
           navigationContext.go(AuthenticationRoutePaths.registerScreen);
         } else {
           navigationContext.go(
-            RoutePaths.basicInfoScreen,
-            extra: basicInfoUser,
+            ApplicationRoutePaths.basicInfoScreen,
+            extra: ApplicationEntry.forUser(basicInfoUser),
           );
         }
         break;
@@ -79,8 +86,8 @@ class SplashCubit extends Cubit<SplashStates> {
           navigationContext.go(AuthenticationRoutePaths.registerScreen);
         } else {
           navigationContext.go(
-            RoutePaths.atLeastOneLocationScreen,
-            extra: locationUser,
+            ApplicationRoutePaths.atLeastOneLocationScreen,
+            extra: ApplicationEntry.forUser(locationUser),
           );
         }
         break;
@@ -89,7 +96,10 @@ class SplashCubit extends Cubit<SplashStates> {
         if (homeUser == null) {
           navigationContext.go(AuthenticationRoutePaths.registerScreen);
         } else {
-          navigationContext.go(RoutePaths.homeScreen, extra: homeUser);
+          navigationContext.go(
+            ApplicationRoutePaths.homeScreen,
+            extra: ApplicationEntry.forUser(homeUser),
+          );
         }
         break;
     }

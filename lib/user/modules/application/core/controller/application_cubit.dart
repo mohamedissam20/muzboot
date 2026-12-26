@@ -7,9 +7,14 @@ import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
 import 'package:shopping/user/core/entities_and_models/user_profile_entity.dart';
 import 'package:shopping/user/core/failures/failure.dart';
+import 'package:shopping/user/core/entities_and_models/session_entity.dart';
+import 'package:shopping/user/core/features/refresh_token/domain/failures/refresh_token_failure_mapper.dart';
+import 'package:shopping/user/core/features/refresh_token/domain/use_cases/refresh_current_session_use_case.dart';
 import 'package:shopping/user/core/router/animations/route_animation_flags.dart';
 import 'package:shopping/user/core/services/remote/dio/session_expiration_event_channel.dart';
 import 'package:shopping/user/modules/application/core/controller/application_states.dart';
+import 'package:shopping/user/modules/application/core/routes/application_entry.dart';
+import 'package:shopping/user/modules/application/core/routes/application_route_paths.dart';
 import 'package:shopping/user/modules/application/domain/entities/logout_result_entity.dart';
 import 'package:shopping/user/modules/application/domain/use_cases/get_application_user_profile_use_case.dart';
 import 'package:shopping/user/modules/application/domain/use_cases/logout_use_case.dart';
@@ -17,23 +22,30 @@ import 'package:shopping/user/modules/application/domain/use_cases/logout_use_ca
 class ApplicationCubit extends Cubit<ApplicationStates> {
   final LogoutUseCase logoutUseCase;
   final GetApplicationUserProfileUseCase getApplicationUserProfileUseCase;
+  final RefreshCurrentSessionUseCase refreshCurrentSessionUseCase;
+  final ApplicationEntry applicationEntry;
   final AuthenticationUserEntity? authenticationUserEntity;
 
   late final StreamSubscription<Failure> sessionExpirationSubscription;
 
-  ApplicationCubit({required this.logoutUseCase, required this.getApplicationUserProfileUseCase, required SessionExpirationEventChannel sessionExpirationEventChannel, required this.authenticationUserEntity}) : super(ApplicationStates.initial(isLoadingUserProfile: authenticationUserEntity != null)) {
+  ApplicationCubit({required this.logoutUseCase, required this.getApplicationUserProfileUseCase, required this.refreshCurrentSessionUseCase, required SessionExpirationEventChannel sessionExpirationEventChannel, required this.applicationEntry})
+    : authenticationUserEntity = applicationEntry is AuthenticatedApplicationEntry ? applicationEntry.user : null,
+      super(ApplicationStates.initial(isLoadingUserProfile: applicationEntry is AuthenticatedApplicationEntry && ApplicationRoutePaths.destinationForUser(applicationEntry.user) == ApplicationRoutePaths.homeScreen && !applicationEntry.user.isAnonymous, isRestoringSession: applicationEntry is SessionRecoveryApplicationEntry)) {
     sessionExpirationSubscription = sessionExpirationEventChannel.events.listen(onSessionTerminated);
-    if (authenticationUserEntity != null) {
+    if (applicationEntry is SessionRecoveryApplicationEntry) {
+      unawaited(restoreSession());
+    } else if (state.isLoadingUserProfile) {
       unawaited(loadUserProfile());
     }
   }
 
   CancelToken? logoutCancelToken;
   CancelToken? userProfileCancelToken;
+  CancelToken? sessionRecoveryCancelToken;
 
   UserProfileEntity? get userProfileEntity => state.userProfileEntity;
 
-  bool get guestMode => state.userProfileEntity == null && !state.isLoadingUserProfile && state.userProfileFailure == null;
+  bool get guestMode => applicationEntry is GuestApplicationEntry;
 
   @override
   void emit(ApplicationStates state) {
@@ -47,12 +59,50 @@ class ApplicationCubit extends Cubit<ApplicationStates> {
     }
 
     userProfileCancelToken?.cancel();
-    userProfileCancelToken = null;
-    emit(ApplicationAccessTerminated(failure: failure, previousState: state));
+    sessionRecoveryCancelToken?.cancel();
+    emit(
+      ApplicationAccessTerminated(
+        failure: failure,
+        previousState: applicationEntry is SessionRecoveryApplicationEntry ? state.copyWith(isRestoringSession: false, sessionRecoveryFailure: failure) : state,
+      ),
+    );
+  }
+
+  Future<void> restoreSession() async {
+    if (isClosed || applicationEntry is! SessionRecoveryApplicationEntry || state.isLoggingOut || sessionRecoveryCancelToken != null || state is NavigateAfterSessionRecovery || state is ApplicationAccessTerminated || state is NavigateToAuthenticationAfterLogout) {
+      return;
+    }
+
+    sessionRecoveryCancelToken = CancelToken();
+    emit(state.copyWith(isRestoringSession: true, sessionRecoveryFailure: null));
+    late final Either<Failure, SessionEntity> result;
+    try {
+      result = await refreshCurrentSessionUseCase.call(cancelToken: sessionRecoveryCancelToken!);
+      if (sessionRecoveryCancelToken!.isCancelled) return;
+    } finally {
+      sessionRecoveryCancelToken?.cancel();
+      sessionRecoveryCancelToken = null;
+    }
+
+    if (isClosed || state.isLoggingOut || state is ApplicationAccessTerminated || state is NavigateToAuthenticationAfterLogout) {
+      return;
+    }
+    if (result.isLeft()) {
+      final Failure failure = result.swap().getOrElse(() => throw StateError('Expected a session recovery failure'));
+      if (RefreshTokenFailureMapper.isTerminalRefreshFailure(failure)) {
+        onSessionTerminated(failure);
+      } else {
+        emit(state.copyWith(isRestoringSession: false, sessionRecoveryFailure: failure));
+      }
+      return;
+    }
+
+    final SessionEntity session = result.getOrElse(() => throw StateError('Expected a restored session'));
+    emit(NavigateAfterSessionRecovery(user: session.user, previousState: state));
   }
 
   Future<void> loadUserProfile() async {
-    if (isClosed || state.isLoggingOut || state is NavigateToAuthenticationAfterLogout || authenticationUserEntity == null || userProfileCancelToken != null) {
+    if (isClosed || state.isLoggingOut || state is ApplicationAccessTerminated || state is NavigateAfterSessionRecovery || state is NavigateToAuthenticationAfterLogout || authenticationUserEntity == null || userProfileCancelToken != null) {
       return;
     }
 
@@ -62,6 +112,7 @@ class ApplicationCubit extends Cubit<ApplicationStates> {
     late final Either<Failure, UserProfileEntity> profileResult;
     try {
       profileResult = await getApplicationUserProfileUseCase.call(authenticationUserEntity: authenticationUserEntity!, cancelToken: userProfileCancelToken!);
+      if (userProfileCancelToken!.isCancelled) return;
     } finally {
       userProfileCancelToken?.cancel();
       userProfileCancelToken = null;
@@ -88,7 +139,7 @@ class ApplicationCubit extends Cubit<ApplicationStates> {
     }
 
     userProfileCancelToken?.cancel();
-    userProfileCancelToken = null;
+    sessionRecoveryCancelToken?.cancel();
     logoutCancelToken?.cancel();
     logoutCancelToken = CancelToken();
     emit(state.copyWith(isLoggingOut: true));
@@ -123,8 +174,8 @@ class ApplicationCubit extends Cubit<ApplicationStates> {
 
   @override
   Future<void> close() async {
+    sessionRecoveryCancelToken?.cancel();
     userProfileCancelToken?.cancel();
-    userProfileCancelToken = null;
     logoutCancelToken?.cancel();
     logoutCancelToken = null;
     await sessionExpirationSubscription.cancel();

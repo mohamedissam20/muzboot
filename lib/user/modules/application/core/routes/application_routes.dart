@@ -2,12 +2,16 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
-import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
 import 'package:shopping/user/core/router/animations/route_animation_manager.dart';
 import 'package:shopping/user/core/router/app_navigator_observer.dart';
 import 'package:shopping/user/modules/application/core/controller/application_cubit.dart';
 import 'package:shopping/user/modules/application/core/main/application_main.dart';
 import 'package:shopping/user/modules/application/core/routes/application_route_paths.dart';
+import 'package:shopping/user/modules/application/core/routes/application_entry.dart';
+import 'package:shopping/user/modules/application/features/basic_info/presentation/controller/basic_info_cubit.dart';
+import 'package:shopping/user/modules/application/features/basic_info/presentation/screen/basic_info_screen.dart';
+import 'package:shopping/user/modules/application/features/at_least_one_location/presentation/controller/at_least_one_location_cubit.dart';
+import 'package:shopping/user/modules/application/features/at_least_one_location/presentation/screen/at_least_one_location_screen.dart';
 import 'package:shopping/user/modules/application/features/home_layout/controller/home_layout_cubit.dart';
 import 'package:shopping/user/modules/application/features/home_layout/screen/home_layout.dart';
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_cubit.dart';
@@ -44,9 +48,6 @@ class ApplicationRoutes {
       notifyRootObserver: true,
       pageBuilder: (BuildContext context, GoRouterState state, Widget child) {
         final Object? extra = state.extra;
-        final AuthenticationUserEntity? authenticationUserEntity = extra is AuthenticationUserEntity ? extra : null;
-        final bool hasApplicationEntryParameters = extra is AuthenticationUserEntity || extra == true;
-
         return RouteAnimationManager.buildTransitionPage(
           state: state,
           child: BlocProvider<ApplicationCubit>(
@@ -54,17 +55,45 @@ class ApplicationRoutes {
             create: (BuildContext providerContext) {
               // ShellRoute.extra changes with child navigation. The provider
               // keeps this initial session for the lifetime of the shell.
-              if (!hasApplicationEntryParameters) {
-                throw StateError('The first Application route must provide an AuthenticationUserEntity or the guest marker.');
+              if (extra is! ApplicationEntry) {
+                throw StateError('The first Application route must provide an ApplicationEntry.');
               }
 
-              return serviceLocator<ApplicationCubit>(param1: authenticationUserEntity);
+              return serviceLocator<ApplicationCubit>(param1: extra);
             },
             child: ApplicationMain(child: child),
           ),
         );
       },
       routes: [
+        GoRoute(
+          path: ApplicationRoutePaths.basicInfoScreen,
+          name: ApplicationRoutePaths.basicInfoScreen,
+          pageBuilder: (BuildContext context, GoRouterState state) {
+            final AuthenticatedApplicationEntry entry = state.extra as AuthenticatedApplicationEntry;
+            return RouteAnimationManager.buildTransitionPage(
+              state: state,
+              child: BlocProvider<BasicInfoCubit>(
+                create: (BuildContext context) => serviceLocator<BasicInfoCubit>(param1: entry.user),
+                child: BasicInfoScreen(rootNavigatorObserver: rootNavigatorObserver),
+              ),
+            );
+          },
+        ),
+        GoRoute(
+          path: ApplicationRoutePaths.atLeastOneLocationScreen,
+          name: ApplicationRoutePaths.atLeastOneLocationScreen,
+          pageBuilder: (BuildContext context, GoRouterState state) {
+            final AuthenticatedApplicationEntry entry = state.extra as AuthenticatedApplicationEntry;
+            return RouteAnimationManager.buildTransitionPage(
+              state: state,
+              child: BlocProvider<AtLeastOneLocationCubit>(
+                create: (BuildContext context) => serviceLocator<AtLeastOneLocationCubit>(param1: entry.user),
+                child: AtLeastOneLocationScreen(rootNavigatorObserver: rootNavigatorObserver),
+              ),
+            );
+          },
+        ),
         StatefulShellRoute.indexedStack(
           notifyRootObserver: true,
           pageBuilder: (BuildContext context, GoRouterState state, StatefulNavigationShell navigationShell) => NoTransitionPage<void>(

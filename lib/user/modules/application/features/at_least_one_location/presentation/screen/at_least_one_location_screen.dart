@@ -8,6 +8,8 @@ import 'package:shopping/user/core/components/route_return_listener.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/router/app_navigator_observer.dart';
 import 'package:shopping/user/core/router/route_session_reset_manager.dart';
+import 'package:shopping/user/modules/application/core/routes/application_entry.dart';
+import 'package:shopping/user/modules/application/core/routes/application_route_paths.dart';
 import 'package:shopping/user/core/text_form_fields/location_name/location_name_form_field.dart';
 import 'package:shopping/user/features/google_maps/domain/entities/searched_location_entity.dart';
 
@@ -17,10 +19,7 @@ import '../controller/at_least_one_location_states.dart';
 class AtLeastOneLocationScreen extends StatelessWidget {
   final AppNavigatorObserver? rootNavigatorObserver;
 
-  const AtLeastOneLocationScreen({
-    super.key,
-    this.rootNavigatorObserver,
-  });
+  const AtLeastOneLocationScreen({super.key, this.rootNavigatorObserver});
 
   @override
   Widget build(BuildContext context) {
@@ -30,27 +29,15 @@ class AtLeastOneLocationScreen extends StatelessWidget {
     final String? email = cubit.authenticationUserEntity.email;
     final bool hasEmail = email != null && email.trim().isNotEmpty;
 
-    final Widget screen = BlocListener<AtLeastOneLocationCubit, AtLeastOneLocationStates>(
+    final Widget
+    screen = BlocListener<AtLeastOneLocationCubit, AtLeastOneLocationStates>(
       listener: (BuildContext listenerContext, AtLeastOneLocationStates state) {
         if (state is AtLeastOneLocationCompleted) {
-          final bool isAnonymous = state.authenticationUserEntity.isAnonymous;
-          final bool basicInfoSkipped = state.authenticationUserEntity.remotePreferences.basicInfoSkipped;
-          final bool atLeastOneLocationSkipped = state.authenticationUserEntity.remotePreferences.atLeastOneLocationSkipped;
-          final String destination;
-
-          if (isAnonymous) {
-            destination = Routes.homeScreen;
-          } else if (!basicInfoSkipped) {
-            destination = Routes.basicInfoScreen;
-          } else if (!atLeastOneLocationSkipped) {
-            destination = Routes.atLeastOneLocationScreen;
-          } else {
-            destination = Routes.homeScreen;
-          }
-
           RouteSessionResetManager.resetTo(
-            destination,
-            extra: state.authenticationUserEntity,
+            ApplicationRoutePaths.destinationForUser(
+              state.authenticationUserEntity,
+            ),
+            extra: ApplicationEntry.forUser(state.authenticationUserEntity),
           );
         }
       },
@@ -137,9 +124,7 @@ class AtLeastOneLocationScreen extends StatelessWidget {
                                     style: Theme.of(screenContext)
                                         .textTheme
                                         .labelMedium
-                                        ?.copyWith(
-                                          color: colors.primary,
-                                        ),
+                                        ?.copyWith(color: colors.primary),
                                   ),
                                 ],
                               ),

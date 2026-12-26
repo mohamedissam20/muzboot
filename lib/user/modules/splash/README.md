@@ -28,6 +28,11 @@ skips a second refresh when it receives that session from Splash. If the screen
 is opened through another route, Authentication's remembered-session use case
 calls the Core repository method to load the saved session there.
 
+If the active-session refresh fails with a socket error or network timeout, Splash
+opens Application with a session recovery entry. Application retries the refresh
+without treating the user as a guest. Terminal failures retain the existing
+startup fallback behavior.
+
 Startup destinations are onboarding, registration, remembered account, Basic
 Info, location, or Home. A regular restored session follows the returned
 profile flags: Basic Info is required, location is optional and a skip counts

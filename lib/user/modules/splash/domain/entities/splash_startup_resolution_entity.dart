@@ -7,6 +7,7 @@ enum SplashStartupDestination {
   onboarding,
   register,
   rememberedAccount,
+  sessionRecovery,
   basicInfo,
   atLeastOneLocation,
   home,

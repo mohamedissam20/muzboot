@@ -161,6 +161,15 @@ class GetSplashStartupResolutionUseCase {
     final Failure currentSessionFailure = currentSessionResult.swap().getOrElse(
       () => throw StateError('Expected a current-session refresh failure'),
     );
+    if (RefreshTokenFailureMapper.isRecoverableConnectionFailure(
+      currentSessionFailure,
+    )) {
+      return const Right(
+        SplashStartupResolutionEntity(
+          destination: SplashStartupDestination.sessionRecovery,
+        ),
+      );
+    }
     if (!RefreshTokenFailureMapper.isStoredTokenUnavailableFailure(
       currentSessionFailure,
     )) {

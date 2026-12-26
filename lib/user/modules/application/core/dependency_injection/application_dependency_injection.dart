@@ -1,5 +1,8 @@
 import 'package:get_it/get_it.dart';
-import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
+import 'package:shopping/user/modules/application/core/routes/application_entry.dart';
+import 'package:shopping/user/core/features/refresh_token/domain/use_cases/refresh_current_session_use_case.dart';
+import 'package:shopping/user/modules/application/features/basic_info/feature_dependency_injection.dart';
+import 'package:shopping/user/modules/application/features/at_least_one_location/feature_dependency_injection.dart';
 import 'package:shopping/user/core/services/local/cache/cache_helper.dart';
 import 'package:shopping/user/core/services/local/secure_storage/secure_storage_helper.dart';
 import 'package:shopping/user/core/services/remote/dio/dio_helper.dart';
@@ -64,21 +67,22 @@ void registerApplicationDependencies({required GetIt serviceLocator}) {
   }
 
   if (!serviceLocator.isRegistered<ApplicationCubit>()) {
-    serviceLocator.registerFactoryParam<
-      ApplicationCubit,
-      AuthenticationUserEntity?,
-      void
-    >(
-      (authenticationUserEntity, _) => ApplicationCubit(
-        logoutUseCase: serviceLocator<LogoutUseCase>(),
-        getApplicationUserProfileUseCase:
-            serviceLocator<GetApplicationUserProfileUseCase>(),
-        sessionExpirationEventChannel:
-            serviceLocator<SessionExpirationEventChannel>(),
-        authenticationUserEntity: authenticationUserEntity,
-      ),
-    );
+    serviceLocator
+        .registerFactoryParam<ApplicationCubit, ApplicationEntry, void>(
+          (applicationEntry, _) => ApplicationCubit(
+            logoutUseCase: serviceLocator<LogoutUseCase>(),
+            getApplicationUserProfileUseCase:
+                serviceLocator<GetApplicationUserProfileUseCase>(),
+            sessionExpirationEventChannel:
+                serviceLocator<SessionExpirationEventChannel>(),
+            refreshCurrentSessionUseCase:
+                serviceLocator<RefreshCurrentSessionUseCase>(),
+            applicationEntry: applicationEntry,
+          ),
+        );
   }
 
   registerHomeLayoutFeatureDependencies(serviceLocator: serviceLocator);
+  registerBasicInfoFeatureDependencies(serviceLocator: serviceLocator);
+  registerAtLeastOneLocationFeatureDependencies(serviceLocator: serviceLocator);
 }

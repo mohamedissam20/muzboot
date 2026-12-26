@@ -6,10 +6,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/entities_and_models/location_entity.dart';
-import 'package:shopping/user/features/at_least_one_location/domain/use_cases/save_location_use_case.dart';
-import 'package:shopping/user/features/at_least_one_location/domain/use_cases/skip_location_use_case.dart';
-import 'package:shopping/user/features/at_least_one_location/domain/use_cases/get_selected_place_draft_use_case.dart';
-import 'package:shopping/user/features/at_least_one_location/domain/use_cases/save_selected_place_draft_use_case.dart';
+import 'package:shopping/user/modules/application/features/at_least_one_location/domain/use_cases/save_location_use_case.dart';
+import 'package:shopping/user/modules/application/features/at_least_one_location/domain/use_cases/skip_location_use_case.dart';
+import 'package:shopping/user/modules/application/features/at_least_one_location/domain/use_cases/get_selected_place_draft_use_case.dart';
+import 'package:shopping/user/modules/application/features/at_least_one_location/domain/use_cases/save_selected_place_draft_use_case.dart';
 import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
 import 'package:shopping/user/features/google_maps/domain/entities/searched_location_entity.dart';
 

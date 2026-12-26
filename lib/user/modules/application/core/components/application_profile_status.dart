@@ -3,12 +3,26 @@ import 'package:material_ui/material_ui.dart';
 class ApplicationProfileStatus extends StatelessWidget {
   final String? failureMessage;
   final bool isLoggingOut;
+  final bool isRestoringSession;
   final VoidCallback? onRetry;
   final VoidCallback? onLogout;
 
-  const ApplicationProfileStatus.loading({super.key}) : failureMessage = null, isLoggingOut = false, onRetry = null, onLogout = null;
+  const ApplicationProfileStatus.loading({
+    super.key,
+    this.isRestoringSession = false,
+  }) : failureMessage = null,
+       isLoggingOut = false,
+       onRetry = null,
+       onLogout = null;
 
-  const ApplicationProfileStatus.failure({super.key, required this.failureMessage, required this.isLoggingOut, required this.onRetry, required this.onLogout});
+  const ApplicationProfileStatus.failure({
+    super.key,
+    required this.failureMessage,
+    required this.isLoggingOut,
+    this.isRestoringSession = false,
+    required this.onRetry,
+    required this.onLogout,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +36,11 @@ class ApplicationProfileStatus extends StatelessWidget {
           return SingleChildScrollView(
             padding: const EdgeInsets.all(24),
             child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: constraints.maxHeight > 48 ? constraints.maxHeight - 48 : 0),
+              constraints: BoxConstraints(
+                minHeight: constraints.maxHeight > 48
+                    ? constraints.maxHeight - 48
+                    : 0,
+              ),
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 440),
@@ -40,28 +58,77 @@ class ApplicationProfileStatus extends StatelessWidget {
                         children: <Widget>[
                           Align(
                             alignment: AlignmentDirectional.centerStart,
-                            child: CircleAvatar(radius: 32, backgroundColor: isFailure ? colors.errorContainer : colors.primaryContainer, foregroundColor: isFailure ? colors.onErrorContainer : colors.onPrimaryContainer, child: Icon(isFailure ? Icons.cloud_off_rounded : Icons.manage_accounts_rounded, size: 32)),
+                            child: CircleAvatar(
+                              radius: 32,
+                              backgroundColor: isFailure
+                                  ? colors.errorContainer
+                                  : colors.primaryContainer,
+                              foregroundColor: isFailure
+                                  ? colors.onErrorContainer
+                                  : colors.onPrimaryContainer,
+                              child: Icon(
+                                isFailure
+                                    ? Icons.cloud_off_rounded
+                                    : Icons.manage_accounts_rounded,
+                                size: 32,
+                              ),
+                            ),
                           ),
                           const SizedBox(height: 24),
                           Semantics(
                             liveRegion: true,
                             child: Text(
-                              isFailure ? 'Couldn’t load your profile' : 'Loading your profile',
-                              style: theme.textTheme.headlineSmall?.copyWith(color: colors.onSurface, fontWeight: FontWeight.w700),
+                              isRestoringSession
+                                  ? (isFailure
+                                        ? 'Couldn’t restore your session'
+                                        : 'Restoring your session')
+                                  : (isFailure
+                                        ? 'Couldn’t load your profile'
+                                        : 'Loading your profile'),
+                              style: theme.textTheme.headlineSmall?.copyWith(
+                                color: colors.onSurface,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 8),
-                          Text(isFailure ? failureMessage! : 'We’re getting your account ready.', style: theme.textTheme.bodyLarge?.copyWith(color: colors.onSurfaceVariant)),
+                          Text(
+                            isFailure
+                                ? failureMessage!
+                                : (isRestoringSession
+                                      ? 'We’re reconnecting to your account.'
+                                      : 'We’re getting your account ready.'),
+                            style: theme.textTheme.bodyLarge?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
                           const SizedBox(height: 24),
                           if (!isFailure)
-                            const LinearProgressIndicator(semanticsLabel: 'Loading your profile')
+                            LinearProgressIndicator(
+                              semanticsLabel: isRestoringSession
+                                  ? 'Restoring your session'
+                                  : 'Loading your profile',
+                            )
                           else ...<Widget>[
-                            FilledButton.icon(onPressed: isLoggingOut ? null : onRetry, icon: const Icon(Icons.refresh_rounded), label: const Text('Try again')),
+                            FilledButton.icon(
+                              onPressed: isLoggingOut ? null : onRetry,
+                              icon: const Icon(Icons.refresh_rounded),
+                              label: const Text('Try again'),
+                            ),
                             const SizedBox(height: 12),
                             OutlinedButton.icon(
                               onPressed: isLoggingOut ? null : onLogout,
-                              icon: isLoggingOut ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.logout_rounded),
-                              label: Text(isLoggingOut ? 'Logging out…' : 'Log out'),
+                              icon: isLoggingOut
+                                  ? const SizedBox.square(
+                                      dimension: 20,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : const Icon(Icons.logout_rounded),
+                              label: Text(
+                                isLoggingOut ? 'Logging out…' : 'Log out',
+                              ),
                             ),
                           ],
                         ],

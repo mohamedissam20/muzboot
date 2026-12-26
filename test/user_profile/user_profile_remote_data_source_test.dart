@@ -2,9 +2,9 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/features/basic_info/data/data_source/remote/remote_data_source_implementation.dart'
+import 'package:shopping/user/modules/application/features/basic_info/data/data_source/remote/remote_data_source_implementation.dart'
     as basic_info;
-import 'package:shopping/user/features/at_least_one_location/data/data_source/remote/remote_data_source_implementation.dart'
+import 'package:shopping/user/modules/application/features/at_least_one_location/data/data_source/remote/remote_data_source_implementation.dart'
     as at_least_one_location;
 import 'package:shopping/user/core/features/user_profile/data/data_source/remote/remote_data_source_implementation.dart'
     as user_profile;

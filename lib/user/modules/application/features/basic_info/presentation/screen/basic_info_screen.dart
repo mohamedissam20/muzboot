@@ -1,6 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
 import 'package:shopping/user/core/components/drop_down_menu.dart';
@@ -9,7 +8,9 @@ import 'package:shopping/user/core/components/route_return_listener.dart';
 import 'package:shopping/user/core/text_form_fields/age/age_form_field.dart';
 import 'package:shopping/user/core/text_form_fields/name/name_form_field.dart';
 import 'package:shopping/user/core/text_form_fields/shake.dart';
-import 'package:shopping/user/core/router/routes.dart';
+import 'package:shopping/user/modules/application/core/routes/application_entry.dart';
+import 'package:shopping/user/modules/application/core/routes/application_route_paths.dart';
+import 'package:shopping/user/core/router/route_session_reset_manager.dart';
 import 'package:shopping/user/core/router/app_navigator_observer.dart';
 import 'package:shopping/user/core/entities_and_models/gender_type.dart';
 
@@ -31,9 +32,9 @@ class BasicInfoScreen extends StatelessWidget {
     final Widget screen = BlocListener<BasicInfoCubit, BasicInfoStates>(
       listener: (BuildContext listenerContext, BasicInfoStates state) {
         if (state is BasicInfoCompleted) {
-          context.go(
-            Routes.atLeastOneLocationScreen,
-            extra: state.authenticationUserEntity,
+          RouteSessionResetManager.resetTo(
+            ApplicationRoutePaths.destinationForUser(state.authenticationUserEntity),
+            extra: ApplicationEntry.forUser(state.authenticationUserEntity),
           );
         }
       },

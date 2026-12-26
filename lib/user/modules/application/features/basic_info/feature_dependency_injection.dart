@@ -4,8 +4,11 @@ import 'package:shopping/user/core/text_form_fields/name/cubit/name_form_field_c
 import 'package:shopping/user/core/services/remote/dio/dio_helper.dart';
 import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
 
-import 'data/data.dart';
-import 'domain/domain.dart';
+import 'data/data_source/remote/remote_data_source_abstraction.dart';
+import 'data/data_source/remote/remote_data_source_implementation.dart';
+import 'data/repository_implementation/basic_info_repository_implementation.dart';
+import 'domain/repository_abstraction/basic_info_repository_abstraction.dart';
+import 'domain/use_cases/save_basic_info_use_case.dart';
 import 'presentation/controller/basic_info_cubit.dart';
 
 void registerBasicInfoFeatureDependencies({required GetIt serviceLocator}) {

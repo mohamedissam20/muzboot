@@ -1,8 +1,16 @@
 import 'package:get_it/get_it.dart';
 import 'package:shopping/user/core/services/local/sqlite/sqlite_database_service.dart';
 import 'package:shopping/user/core/services/remote/dio/dio_helper.dart';
-import 'package:shopping/user/features/at_least_one_location/data/data.dart';
-import 'package:shopping/user/features/at_least_one_location/domain/domain.dart';
+import 'data/data_source/local/local_data_source_abstraction.dart';
+import 'data/data_source/local/local_data_source_implementation.dart';
+import 'data/data_source/remote/remote_data_source_abstraction.dart';
+import 'data/data_source/remote/remote_data_source_implementation.dart';
+import 'data/repository_implementation/at_least_one_location_repository_implementation.dart';
+import 'domain/repository_abstraction/at_least_one_location_repository_abstraction.dart';
+import 'domain/use_cases/get_selected_place_draft_use_case.dart';
+import 'domain/use_cases/save_selected_place_draft_use_case.dart';
+import 'domain/use_cases/save_location_use_case.dart';
+import 'domain/use_cases/skip_location_use_case.dart';
 import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
 
 import 'presentation/controller/at_least_one_location_cubit.dart';
