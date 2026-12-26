@@ -1,3 +1,4 @@
+import 'package:shopping/user/core/utils/json_value_reader.dart';
 import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
 import 'package:shopping/user/core/entities_and_models/remote_preferences_entity.dart';
 
@@ -51,106 +52,39 @@ class AuthenticationUserModel extends AuthenticationUserEntity {
   });
 
   factory AuthenticationUserModel.fromJson(Map<String, dynamic> json) {
-    final Object? isAnonymous = json[isAnonymousEndPoint];
-    if (isAnonymous != null && isAnonymous is! bool) {
-      throw const FormatException(
-        'Authentication response has an invalid anonymous-user value',
-      );
-    }
+    final bool? isAnonymous = JsonValueReader.optionalBool(json, isAnonymousEndPoint);
 
-    final Map<String, dynamic> userMetadata = optionalMap(
-      json,
-      userMetadataEndPoint,
-    );
-    final Map<String, dynamic> remotePreferences = optionalMap(
-      userMetadata,
-      'remote_preferences',
-    );
-    final Object? basicInfoSkipped = remotePreferences['basic_info_skipped'];
-    final Object? atLeastOneLocationSkipped =
-        remotePreferences['at_least_one_location_skipped'];
-    final Object? registrationAttemptId =
-        userMetadata['registration_attempt_id'];
-    if (basicInfoSkipped != null && basicInfoSkipped is! bool) {
-      throw const FormatException(
-        'Authentication response has an invalid basic_info_skipped value',
-      );
-    }
-    if (atLeastOneLocationSkipped != null &&
-        atLeastOneLocationSkipped is! bool) {
-      throw const FormatException(
-        'Authentication response has an invalid at_least_one_location_skipped value',
-      );
-    }
-    if (registrationAttemptId != null && registrationAttemptId is! String) {
-      throw const FormatException(
-        'Authentication response has an invalid registration_attempt_id value',
-      );
-    }
+    final Map<String, dynamic> userMetadata = JsonValueReader.optionalMap(json, userMetadataEndPoint);
+    final Map<String, dynamic> remotePreferences = JsonValueReader.optionalMap(userMetadata, 'remote_preferences');
+    JsonValueReader.optionalBool(remotePreferences, 'basic_info_skipped');
+    JsonValueReader.optionalBool(remotePreferences, 'at_least_one_location_skipped');
+    final String? registrationAttemptId = JsonValueReader.optionalString(userMetadata, 'registration_attempt_id');
 
     return AuthenticationUserModel(
-      id: requiredString(json, idEndPoint),
-      aud: optionalString(json, audEndPoint),
-      role: optionalString(json, roleEndPoint),
-      email: optionalString(json, emailEndPoint),
-      emailConfirmedAt: optionalString(json, emailConfirmedAtEndPoint),
-      phone: optionalString(json, phoneEndPoint),
-      phoneConfirmedAt: optionalString(json, phoneConfirmedAtEndPoint),
-      confirmedAt: optionalString(json, confirmedAtEndPoint),
-      confirmationSentAt: optionalString(json, confirmationSentAtEndPoint),
-      createdAt: optionalString(json, createdAtEndPoint),
-      updatedAt: optionalString(json, updatedAtEndPoint),
-      lastSignInAt: optionalString(json, lastSignInAtEndPoint),
-      appMetadata: optionalMap(json, appMetadataEndPoint),
+      id: JsonValueReader.requiredString(json, idEndPoint),
+      aud: JsonValueReader.optionalString(json, audEndPoint),
+      role: JsonValueReader.optionalString(json, roleEndPoint),
+      email: JsonValueReader.optionalString(json, emailEndPoint),
+      emailConfirmedAt: JsonValueReader.optionalString(json, emailConfirmedAtEndPoint),
+      phone: JsonValueReader.optionalString(json, phoneEndPoint),
+      phoneConfirmedAt: JsonValueReader.optionalString(json, phoneConfirmedAtEndPoint),
+      confirmedAt: JsonValueReader.optionalString(json, confirmedAtEndPoint),
+      confirmationSentAt: JsonValueReader.optionalString(json, confirmationSentAtEndPoint),
+      createdAt: JsonValueReader.optionalString(json, createdAtEndPoint),
+      updatedAt: JsonValueReader.optionalString(json, updatedAtEndPoint),
+      lastSignInAt: JsonValueReader.optionalString(json, lastSignInAtEndPoint),
+      appMetadata: JsonValueReader.optionalMap(json, appMetadataEndPoint),
       userMetadata: userMetadata,
-      registrationAttemptId: registrationAttemptId as String?,
-      identities: optionalMapList(json, identitiesEndPoint),
-      isAnonymous: isAnonymous as bool? ?? false,
+      registrationAttemptId: registrationAttemptId,
+      identities: JsonValueReader.optionalMapList(json, identitiesEndPoint),
+      isAnonymous: isAnonymous ?? false,
     );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      idEndPoint: id,
-      audEndPoint: aud,
-      roleEndPoint: role,
-      emailEndPoint: email,
-      emailConfirmedAtEndPoint: emailConfirmedAt,
-      phoneEndPoint: phone,
-      phoneConfirmedAtEndPoint: phoneConfirmedAt,
-      confirmedAtEndPoint: confirmedAt,
-      confirmationSentAtEndPoint: confirmationSentAt,
-      createdAtEndPoint: createdAt,
-      updatedAtEndPoint: updatedAt,
-      lastSignInAtEndPoint: lastSignInAt,
-      appMetadataEndPoint: appMetadata,
-      userMetadataEndPoint: userMetadata,
-      identitiesEndPoint: identities,
-      isAnonymousEndPoint: isAnonymous,
-    };
   }
 
   AuthenticationUserEntity toEntity() {
-    final Map<String, dynamic> remotePreferencesJson = optionalMap(
-      userMetadata,
-      'remote_preferences',
-    );
-    final Object? basicInfoSkipped =
-        remotePreferencesJson['basic_info_skipped'];
-    final Object? atLeastOneLocationSkipped =
-        remotePreferencesJson['at_least_one_location_skipped'];
-
-    if (basicInfoSkipped != null && basicInfoSkipped is! bool) {
-      throw const FormatException(
-        'Authentication response has an invalid basic_info_skipped value',
-      );
-    }
-    if (atLeastOneLocationSkipped != null &&
-        atLeastOneLocationSkipped is! bool) {
-      throw const FormatException(
-        'Authentication response has an invalid at_least_one_location_skipped value',
-      );
-    }
+    final Map<String, dynamic> remotePreferencesJson = JsonValueReader.optionalMap(userMetadata, 'remote_preferences');
+    final bool? basicInfoSkipped = JsonValueReader.optionalBool(remotePreferencesJson, 'basic_info_skipped');
+    final bool? atLeastOneLocationSkipped = JsonValueReader.optionalBool(remotePreferencesJson, 'at_least_one_location_skipped');
 
     return AuthenticationUserEntity(
       id: id,
@@ -159,74 +93,8 @@ class AuthenticationUserModel extends AuthenticationUserEntity {
       phone: phone,
       phoneConfirmedAt: phoneConfirmedAt,
       isAnonymous: isAnonymous,
-      remotePreferences: RemotePreferencesEntity(
-        basicInfoSkipped: basicInfoSkipped as bool? ?? false,
-        atLeastOneLocationSkipped: atLeastOneLocationSkipped as bool? ?? false,
-      ),
+      remotePreferences: RemotePreferencesEntity(basicInfoSkipped: basicInfoSkipped ?? false, atLeastOneLocationSkipped: atLeastOneLocationSkipped ?? false),
       registrationAttemptId: registrationAttemptId,
     );
-  }
-
-  static String requiredString(Map<String, dynamic> json, String key) {
-    final Object? value = json[key];
-    if (value is! String || value.trim().isEmpty) {
-      throw FormatException('Authentication response is missing $key');
-    }
-    return value.trim();
-  }
-
-  static String? optionalString(Map<String, dynamic> json, String key) {
-    final Object? value = json[key];
-    if (value == null) {
-      return null;
-    }
-    if (value is! String) {
-      throw FormatException(
-        'Authentication response has an invalid $key value',
-      );
-    }
-    return value;
-  }
-
-  static Map<String, dynamic> optionalMap(
-    Map<String, dynamic> json,
-    String key,
-  ) {
-    final Object? value = json[key];
-    if (value == null) {
-      return <String, dynamic>{};
-    }
-    if (value is! Map) {
-      throw FormatException(
-        'Authentication response has an invalid $key value',
-      );
-    }
-    return Map<String, dynamic>.from(value);
-  }
-
-  static List<Map<String, dynamic>> optionalMapList(
-    Map<String, dynamic> json,
-    String key,
-  ) {
-    final Object? value = json[key];
-    if (value == null) {
-      return <Map<String, dynamic>>[];
-    }
-    if (value is! List) {
-      throw FormatException(
-        'Authentication response has an invalid $key value',
-      );
-    }
-
-    final List<Map<String, dynamic>> values = <Map<String, dynamic>>[];
-    for (final Object? item in value) {
-      if (item is! Map) {
-        throw FormatException(
-          'Authentication response has an invalid item in $key',
-        );
-      }
-      values.add(Map<String, dynamic>.from(item));
-    }
-    return values;
   }
 }

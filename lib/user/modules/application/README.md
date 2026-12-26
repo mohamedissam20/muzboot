@@ -45,13 +45,16 @@ loading gate has completed.
 `UserProfileEntity`, `GenderType`, and `LocationEntity` are shared Core value
 types.
 
-The Application profile request is wired through its remote data source,
-repository, and `GetApplicationUserProfileUseCase`. Its endpoint is currently
-empty, and the response-to-`UserProfileEntity` mapping is pending the endpoint
-and response contract. Until those are supplied, authenticated Application
-entry shows the explicit configuration failure and retry action instead of
-opening the app with incomplete profile data. Guest entry does not make this
-request.
+The Application profile request invokes the Supabase `user-profile` Edge
+Function with the `get_profile` action, the stored user JWT, and the configured
+API key. The repository validates the response and maps the profile, locations,
+and liked product IDs to `UserProfileEntity`, validating that the profile and
+returned authentication user match the active session ID. A failed or invalid
+response keeps the loading gate on its error and retry path. Guest entry does not make this
+request. The host must configure `SUPABASE_URL` and `API_KEY` and deploy the
+Edge Function and migrations described in `supabase/README.md`.
+`UserProfileModel` owns the profile JSON parsing and uses
+`AuthenticationUserModel` and the shared `LocationModel` for nested data.
 
 Splash and Authentication continue to handle their own startup and Remember Me
 refresh failures; they do not use this dialog flow.

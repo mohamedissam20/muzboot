@@ -1,6 +1,6 @@
 abstract class ServerEndPoints {
   static const String usersCollection = 'USERS';
-  static const String userProfileEndPoint = '';
+  static const String userProfileEndPoint = '$supabaseBaseUrl/functions/v1/user-profile';
   static const String bannersCollection = 'banners';
   static const String partitionsCollection = 'partitions';
   static const String brandsCollection = 'partition_brands';

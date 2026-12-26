@@ -21,25 +21,11 @@ class ApplicationRemoteDataSourceImplementation
   Future<Either<Failure, Response>> getUserProfile({
     required CancelToken cancelToken,
   }) {
-    final String userProfileEndPoint = ServerEndPoints.userProfileEndPoint
-        .trim();
-    if (userProfileEndPoint.isEmpty) {
-      return Future<Either<Failure, Response>>.value(
-        Left(
-          UnknownFailure(
-            message: 'The user profile endpoint has not been configured yet.',
-            rawError: StateError(
-              'ServerEndPoints.userProfileEndPoint is empty',
-            ),
-            stackTrace: StackTrace.current,
-          ),
-        ),
-      );
-    }
-
-    return dioHelper.get(
-      url: userProfileEndPoint,
+    return dioHelper.post(
+      url: ServerEndPoints.userProfileEndPoint,
+      data: <String, dynamic>{'action': 'get_profile'},
       jwt: JwtType.stored,
+      apiKey: ApiKeyType.stored,
       cancelToken: cancelToken,
     );
   }

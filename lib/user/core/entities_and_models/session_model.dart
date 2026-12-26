@@ -1,3 +1,4 @@
+import 'package:shopping/user/core/utils/json_value_reader.dart';
 import 'package:shopping/user/core/entities_and_models/authentication_user_model.dart';
 import 'package:shopping/user/core/entities_and_models/session_entity.dart';
 
@@ -26,38 +27,22 @@ class SessionModel {
   });
 
   factory SessionModel.fromJson(Map<String, dynamic> json) {
-    final Object? expiresIn = json[expiresInEndPoint];
-    final Object? expiresAt = json[expiresAtEndPoint];
-    final Object? user = json[userEndPoint];
+    final int expiresIn = JsonValueReader.requiredInt(json, expiresInEndPoint);
 
-    if (expiresIn is! int ||
-        expiresIn <= 0 ||
-        (expiresAt != null && expiresAt is! int) ||
-        user is! Map) {
+    if (expiresIn <= 0) {
       throw const FormatException(
         'Authentication response has an invalid session structure',
       );
     }
 
     return SessionModel(
-      accessToken: requiredString(json, accessTokenEndPoint),
-      tokenType: requiredString(json, tokenTypeEndPoint),
+      accessToken: JsonValueReader.requiredString(json, accessTokenEndPoint),
+      tokenType: JsonValueReader.requiredString(json, tokenTypeEndPoint),
       expiresIn: expiresIn,
-      expiresAt: expiresAt as int?,
-      refreshToken: requiredString(json, refreshTokenEndPoint),
-      user: AuthenticationUserModel.fromJson(Map<String, dynamic>.from(user)),
+      expiresAt: JsonValueReader.optionalInt(json, expiresAtEndPoint),
+      refreshToken: JsonValueReader.requiredString(json, refreshTokenEndPoint),
+      user: AuthenticationUserModel.fromJson(JsonValueReader.requiredMap(json, userEndPoint)),
     );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      accessTokenEndPoint: accessToken,
-      tokenTypeEndPoint: tokenType,
-      expiresInEndPoint: expiresIn,
-      expiresAtEndPoint: expiresAt,
-      refreshTokenEndPoint: refreshToken,
-      userEndPoint: user.toJson(),
-    };
   }
 
   SessionEntity toEntity() {
@@ -71,11 +56,4 @@ class SessionModel {
     );
   }
 
-  static String requiredString(Map<String, dynamic> json, String key) {
-    final Object? value = json[key];
-    if (value is! String || value.trim().isEmpty) {
-      throw FormatException('Authentication response is missing $key');
-    }
-    return value.trim();
-  }
 }

@@ -78,6 +78,7 @@ class ApplicationCubit extends Cubit<ApplicationStates> {
     }
 
     final UserProfileEntity profile = profileResult.getOrElse(() => throw StateError('Expected an application user profile'));
+
     emit(state.copyWith(isLoadingUserProfile: false, userProfileEntity: profile, userProfileFailure: null));
   }
 

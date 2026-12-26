@@ -2,8 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:material_ui/material_ui.dart';
 
-class AfterLoadingCustomWidget<C extends StateStreamable<S>, S>
-    extends StatelessWidget {
+class AfterLoadingCustomWidget<C extends StateStreamable<S>, S> extends StatelessWidget {
   final bool Function(S state) isLoading;
   final String? Function(S state) failureMessage;
   final VoidCallback refreshFunction;
@@ -11,15 +10,7 @@ class AfterLoadingCustomWidget<C extends StateStreamable<S>, S>
   final String loadingLabel;
   final String retryLabel;
 
-  const AfterLoadingCustomWidget({
-    super.key,
-    required this.isLoading,
-    required this.failureMessage,
-    required this.refreshFunction,
-    required this.builder,
-    this.loadingLabel = 'Loading content',
-    this.retryLabel = 'Try again',
-  });
+  const AfterLoadingCustomWidget({super.key, required this.isLoading, required this.failureMessage, required this.refreshFunction, required this.builder, this.loadingLabel = 'Loading content', this.retryLabel = 'Try again'});
 
   @override
   Widget build(BuildContext navigationContext) {
@@ -27,9 +18,7 @@ class AfterLoadingCustomWidget<C extends StateStreamable<S>, S>
       selector: (S state) => state,
       builder: (BuildContext context, S state) {
         if (isLoading(state)) {
-          return Center(
-            child: CircularProgressIndicator(semanticsLabel: loadingLabel),
-          );
+          return Center(child: CircularProgressIndicator(semanticsLabel: loadingLabel));
         }
 
         if (failureMessage(state) case final String message) {
@@ -43,16 +32,11 @@ class AfterLoadingCustomWidget<C extends StateStreamable<S>, S>
                 children: [
                   Text(
                     message,
-                    style: Theme.of(context).textTheme.bodyMedium
-                        ?.copyWith(color: colors.onSurfaceVariant),
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
                     textAlign: TextAlign.center,
                   ),
                   SizedBox(height: 16.h),
-                  OutlinedButton.icon(
-                    onPressed: refreshFunction,
-                    icon: const Icon(Icons.refresh_rounded),
-                    label: Text(retryLabel),
-                  ),
+                  OutlinedButton.icon(onPressed: refreshFunction, icon: const Icon(Icons.refresh_rounded), label: Text(retryLabel)),
                 ],
               ),
             ),

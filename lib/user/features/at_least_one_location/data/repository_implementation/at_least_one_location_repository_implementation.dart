@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
+import 'package:shopping/user/core/entities_and_models/location_model.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
 import 'package:shopping/user/core/entities_and_models/location_entity.dart';
@@ -8,7 +9,6 @@ import 'package:shopping/user/features/at_least_one_location/data/data_source/re
 import 'package:shopping/user/features/at_least_one_location/domain/repository_abstraction/at_least_one_location_repository_abstraction.dart';
 import 'package:shopping/user/features/google_maps/domain/entities/searched_location_entity.dart';
 
-import '../models/location_model.dart';
 
 class AtLeastOneLocationRepositoryImplementation
     implements AtLeastOneLocationRepositoryAbstraction {
