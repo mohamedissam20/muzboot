@@ -2,11 +2,11 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
 import 'package:shopping/user/core/router/animations/route_animation_manager.dart';
 import 'package:shopping/user/core/router/app_navigator_observer.dart';
 import 'package:shopping/user/modules/application/core/controller/application_cubit.dart';
 import 'package:shopping/user/modules/application/core/main/application_main.dart';
-import 'package:shopping/user/modules/application/core/routes/application_route_parameters.dart';
 import 'package:shopping/user/modules/application/core/routes/application_route_paths.dart';
 import 'package:shopping/user/modules/application/features/home_layout/controller/home_layout_cubit.dart';
 import 'package:shopping/user/modules/application/features/home_layout/screen/home_layout.dart';
@@ -30,47 +30,35 @@ import 'package:shopping/user/features/home/presentation/controller/home_cubit.d
 import 'package:shopping/user/features/home/presentation/screen/home_screen.dart';
 
 class ApplicationRoutes {
-  static ShellRoute shell({
-    required GetIt serviceLocator,
-    required GlobalKey<NavigatorState> rootNavigatorKey,
-    required AppNavigatorObserver rootNavigatorObserver,
-  }) {
-    final GlobalKey<NavigatorState> homeBranchNavigatorKey =
-        GlobalKey<NavigatorState>();
-    final GlobalKey<NavigatorState> favoritesBranchNavigatorKey =
-        GlobalKey<NavigatorState>();
-    final GlobalKey<NavigatorState> conversationsBranchNavigatorKey =
-        GlobalKey<NavigatorState>();
+  static ShellRoute shell({required GetIt serviceLocator, required GlobalKey<NavigatorState> rootNavigatorKey, required AppNavigatorObserver rootNavigatorObserver}) {
+    final GlobalKey<NavigatorState> homeBranchNavigatorKey = GlobalKey<NavigatorState>();
+    final GlobalKey<NavigatorState> favoritesBranchNavigatorKey = GlobalKey<NavigatorState>();
+    final GlobalKey<NavigatorState> conversationsBranchNavigatorKey = GlobalKey<NavigatorState>();
 
     final AppNavigatorObserver homeBranchObserver = AppNavigatorObserver();
     final AppNavigatorObserver favoritesBranchObserver = AppNavigatorObserver();
-    final AppNavigatorObserver conversationsBranchObserver =
-        AppNavigatorObserver();
+    final AppNavigatorObserver conversationsBranchObserver = AppNavigatorObserver();
 
     return ShellRoute(
       parentNavigatorKey: rootNavigatorKey,
       notifyRootObserver: true,
       pageBuilder: (BuildContext context, GoRouterState state, Widget child) {
-        final ApplicationRouteParameters? applicationRouteParameters =
-            ApplicationRouteParameters.tryFromExtra(state.extra);
+        final Object? extra = state.extra;
+        final AuthenticationUserEntity? authenticationUserEntity = extra is AuthenticationUserEntity ? extra : null;
+        final bool hasApplicationEntryParameters = extra is AuthenticationUserEntity || extra == true;
 
-        return NoTransitionPage<void>(
-          key: state.pageKey,
-          name: state.name ?? state.matchedLocation,
+        return RouteAnimationManager.buildTransitionPage(
+          state: state,
           child: BlocProvider<ApplicationCubit>(
             lazy: false,
             create: (BuildContext providerContext) {
               // ShellRoute.extra changes with child navigation. The provider
               // keeps this initial session for the lifetime of the shell.
-              if (applicationRouteParameters == null) {
-                throw StateError(
-                  'The first Application route must provide session parameters.',
-                );
+              if (!hasApplicationEntryParameters) {
+                throw StateError('The first Application route must provide an AuthenticationUserEntity or the guest marker.');
               }
 
-              return serviceLocator<ApplicationCubit>(
-                param1: applicationRouteParameters.authenticationUserEntity,
-              );
+              return serviceLocator<ApplicationCubit>(param1: authenticationUserEntity);
             },
             child: ApplicationMain(child: child),
           ),
@@ -79,19 +67,14 @@ class ApplicationRoutes {
       routes: [
         StatefulShellRoute.indexedStack(
           notifyRootObserver: true,
-          pageBuilder:
-              (
-                BuildContext context,
-                GoRouterState state,
-                StatefulNavigationShell navigationShell,
-              ) => RouteAnimationManager.buildTransitionPage(
-                state: state,
-                child: BlocProvider<HomeLayoutCubit>(
-                  create: (BuildContext providerContext) =>
-                      serviceLocator<HomeLayoutCubit>(),
-                  child: HomeLayout(navigationShell: navigationShell),
-                ),
-              ),
+          pageBuilder: (BuildContext context, GoRouterState state, StatefulNavigationShell navigationShell) => NoTransitionPage<void>(
+            key: state.pageKey,
+            name: state.name ?? state.matchedLocation,
+            child: BlocProvider<HomeLayoutCubit>(
+              create: (BuildContext providerContext) => serviceLocator<HomeLayoutCubit>(),
+              child: HomeLayout(navigationShell: navigationShell),
+            ),
+          ),
           branches: [
             StatefulShellBranch(
               navigatorKey: homeBranchNavigatorKey,
@@ -100,15 +83,11 @@ class ApplicationRoutes {
                 GoRoute(
                   path: ApplicationRoutePaths.homeScreen,
                   name: ApplicationRoutePaths.homeScreen,
-                  pageBuilder: (BuildContext context, GoRouterState state) =>
-                      RouteAnimationManager.buildTransitionPage(
-                        state: state,
-                        child: BlocProvider<HomeCubit>(
-                          create: (BuildContext providerContext) =>
-                              serviceLocator<HomeCubit>()..getHomeScreenData(),
-                          child: HomeScreen(),
-                        ),
-                      ),
+                  pageBuilder: (BuildContext context, GoRouterState state) => NoTransitionPage<void>(
+                    key: state.pageKey,
+                    name: state.name ?? state.matchedLocation,
+                    child: BlocProvider<HomeCubit>(create: (BuildContext providerContext) => serviceLocator<HomeCubit>()..getHomeScreenData(), child: HomeScreen()),
+                  ),
                 ),
               ],
             ),
@@ -119,15 +98,11 @@ class ApplicationRoutes {
                 GoRoute(
                   path: ApplicationRoutePaths.favouriteScreen,
                   name: ApplicationRoutePaths.favouriteScreen,
-                  pageBuilder: (BuildContext context, GoRouterState state) =>
-                      RouteAnimationManager.buildTransitionPage(
-                        state: state,
-                        child: BlocProvider<FavoriteCubit>(
-                          create: (BuildContext providerContext) =>
-                              serviceLocator<FavoriteCubit>()..getLikedItems(),
-                          child: FavoritesScreen(),
-                        ),
-                      ),
+                  pageBuilder: (BuildContext context, GoRouterState state) => NoTransitionPage<void>(
+                    key: state.pageKey,
+                    name: state.name ?? state.matchedLocation,
+                    child: BlocProvider<FavoriteCubit>(create: (BuildContext providerContext) => serviceLocator<FavoriteCubit>()..getLikedItems(), child: FavoritesScreen()),
+                  ),
                 ),
               ],
             ),
@@ -138,15 +113,11 @@ class ApplicationRoutes {
                 GoRoute(
                   path: ApplicationRoutePaths.chatScreen,
                   name: ApplicationRoutePaths.chatScreen,
-                  pageBuilder: (BuildContext context, GoRouterState state) =>
-                      RouteAnimationManager.buildTransitionPage(
-                        state: state,
-                        child: BlocProvider<ConversationsCubit>(
-                          create: (BuildContext providerContext) =>
-                              serviceLocator<ConversationsCubit>()..start(),
-                          child: const ConversationsScreen(),
-                        ),
-                      ),
+                  pageBuilder: (BuildContext context, GoRouterState state) => NoTransitionPage<void>(
+                    key: state.pageKey,
+                    name: state.name ?? state.matchedLocation,
+                    child: BlocProvider<ConversationsCubit>(create: (BuildContext providerContext) => serviceLocator<ConversationsCubit>()..start(), child: const ConversationsScreen()),
+                  ),
                 ),
               ],
             ),
@@ -155,28 +126,20 @@ class ApplicationRoutes {
         GoRoute(
           path: ApplicationRoutePaths.editProfileScreen,
           name: ApplicationRoutePaths.editProfileScreen,
-          pageBuilder: (BuildContext context, GoRouterState state) =>
-              RouteAnimationManager.buildTransitionPage(
-                state: state,
-                child: BlocProvider<EditProfileCubit>(
-                  create: (BuildContext providerContext) =>
-                      serviceLocator<EditProfileCubit>()..start(),
-                  child: EditProfileScreen(),
-                ),
-              ),
+          pageBuilder: (BuildContext context, GoRouterState state) => RouteAnimationManager.buildTransitionPage(
+            state: state,
+            child: BlocProvider<EditProfileCubit>(create: (BuildContext providerContext) => serviceLocator<EditProfileCubit>()..start(), child: EditProfileScreen()),
+          ),
         ),
         GoRoute(
           path: ApplicationRoutePaths.brandsScreen,
           name: ApplicationRoutePaths.brandsScreen,
           pageBuilder: (BuildContext context, GoRouterState state) {
-            final PartitionEntity partitionEntity =
-                state.extra as PartitionEntity;
+            final PartitionEntity partitionEntity = state.extra as PartitionEntity;
             return RouteAnimationManager.buildTransitionPage(
               state: state,
               child: BlocProvider<BrandsCubit>(
-                create: (BuildContext providerContext) =>
-                    serviceLocator<BrandsCubit>()
-                      ..getBrands(partitionEntity: partitionEntity),
+                create: (BuildContext providerContext) => serviceLocator<BrandsCubit>()..getBrands(partitionEntity: partitionEntity),
                 child: UserBrandsScreen(partitionEntity: partitionEntity),
               ),
             );
@@ -186,19 +149,12 @@ class ApplicationRoutes {
           path: ApplicationRoutePaths.brandItemsScreen,
           name: ApplicationRoutePaths.brandItemsScreen,
           pageBuilder: (BuildContext context, GoRouterState state) {
-            final ItemsScreenParametersEntity itemsScreenParametersEntity =
-                state.extra as ItemsScreenParametersEntity;
+            final ItemsScreenParametersEntity itemsScreenParametersEntity = state.extra as ItemsScreenParametersEntity;
             return RouteAnimationManager.buildTransitionPage(
               state: state,
               child: BlocProvider<BrandItemsCubit>(
-                create: (BuildContext providerContext) =>
-                    serviceLocator<BrandItemsCubit>()..getCategories(
-                      partitionId: itemsScreenParametersEntity.partitionId,
-                      brandEntity: itemsScreenParametersEntity.brandEntity,
-                    ),
-                child: BrandItemsScreen(
-                  itemsScreenParametersEntity: itemsScreenParametersEntity,
-                ),
+                create: (BuildContext providerContext) => serviceLocator<BrandItemsCubit>()..getCategories(partitionId: itemsScreenParametersEntity.partitionId, brandEntity: itemsScreenParametersEntity.brandEntity),
+                child: BrandItemsScreen(itemsScreenParametersEntity: itemsScreenParametersEntity),
               ),
             );
           },
@@ -206,30 +162,20 @@ class ApplicationRoutes {
         GoRoute(
           path: ApplicationRoutePaths.cartScreen,
           name: ApplicationRoutePaths.cartScreen,
-          pageBuilder: (BuildContext context, GoRouterState state) =>
-              RouteAnimationManager.buildTransitionPage(
-                state: state,
-                child: BlocProvider<CartCubit>(
-                  create: (BuildContext providerContext) =>
-                      serviceLocator<CartCubit>()..start(),
-                  child: CartScreen(),
-                ),
-              ),
+          pageBuilder: (BuildContext context, GoRouterState state) => RouteAnimationManager.buildTransitionPage(
+            state: state,
+            child: BlocProvider<CartCubit>(create: (BuildContext providerContext) => serviceLocator<CartCubit>()..start(), child: CartScreen()),
+          ),
         ),
         GoRoute(
           path: ApplicationRoutePaths.chatDetailsScreen,
           name: ApplicationRoutePaths.chatDetailsScreen,
           pageBuilder: (BuildContext context, GoRouterState state) {
-            final ChatParameters chatParameters = state.extra is ChatParameters
-                ? state.extra as ChatParameters
-                : ChatParameters(
-                    conversationId: state.uri.queryParameters['id'] ?? '',
-                  );
+            final ChatParameters chatParameters = state.extra is ChatParameters ? state.extra as ChatParameters : ChatParameters(conversationId: state.uri.queryParameters['id'] ?? '');
             return RouteAnimationManager.buildTransitionPage(
               state: state,
               child: BlocProvider<ChatCubit>(
-                create: (BuildContext providerContext) =>
-                    serviceLocator<ChatCubit>(param1: chatParameters)..start(),
+                create: (BuildContext providerContext) => serviceLocator<ChatCubit>(param1: chatParameters)..start(),
                 child: const ChatScreen(),
               ),
             );

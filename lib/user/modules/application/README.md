@@ -29,14 +29,19 @@ not treated as a deleted signed-in account.
 the default starting page. The Application shell owns `ApplicationCubit`; the
 Home Layout owns its screen-scoped `HomeLayoutCubit`.
 
+The Application `ShellRoute` owns the transition into and out of the module.
+Its nested `StatefulShellRoute` stays still, and the initial Home route skips
+its own transition so entering Application does not animate twice. Other
+Application pages use `RouteAnimationManager` for real route changes. Rebuilding
+the shell while child-route extras change does not restart the shell transition.
+
 The first route into Application passes either an authenticated
-`AuthenticationUserEntity` or the guest marker. Application routes normalize
-that one-time navigation payload into immutable `ApplicationRouteParameters`
-and inject the authentication identity into `ApplicationCubit`. The Cubit
-loads `UserProfileEntity` before `ApplicationMain` reveals its child routes.
-The guest marker skips this request, so a null profile means guest only after
-the loading gate has completed. Application child routes can then use their
-own `extra` values without replacing the session identity held by the Cubit.
+`AuthenticationUserEntity` or the guest marker (`true`). The Application shell
+reads these entry values when it creates `ApplicationCubit`; later child-route
+extras do not replace the session identity held by that Cubit. The Cubit loads
+`UserProfileEntity` before `ApplicationMain` reveals its child routes. The
+guest marker skips this request, so a null profile means guest only after the
+loading gate has completed.
 `UserProfileEntity`, `GenderType`, and `LocationEntity` are shared Core value
 types.
 
