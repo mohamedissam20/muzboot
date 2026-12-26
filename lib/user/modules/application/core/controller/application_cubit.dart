@@ -52,7 +52,7 @@ class ApplicationCubit extends Cubit<ApplicationStates> {
   }
 
   Future<void> loadUserProfile() async {
-    if (isClosed || authenticationUserEntity == null || userProfileCancelToken != null) {
+    if (isClosed || state.isLoggingOut || state is NavigateToAuthenticationAfterLogout || authenticationUserEntity == null || userProfileCancelToken != null) {
       return;
     }
 
