@@ -1,4 +1,3 @@
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/user/core/router/route_paths.dart';
 import 'package:shopping/user/modules/application/core/routes/application_route_paths.dart';
 import 'package:shopping/user/modules/application/core/routes/application_routes.dart';
@@ -13,11 +12,6 @@ import 'package:shopping/user/core/dependency_injection/injection_container.dart
 import 'app_navigator_observer.dart';
 import 'animations/route_animation_manager.dart';
 import 'route_session_reset_manager.dart';
-import '../../features/google_maps/presentation/map/controller/google_maps_cubit.dart';
-import '../../features/google_maps/presentation/map/screen/map_screen.dart';
-import '../../features/google_maps/presentation/search/controller/search_location_cubit.dart';
-import '../../features/google_maps/presentation/search/screen/search_location_screen.dart';
-import '../../features/google_maps/domain/entities/map_selection_boundary_entity.dart';
 import '../../features/check_phone_and_send_verification/presentation/check_phone/controller/check_phone_cubit.dart';
 import '../../features/check_phone_and_send_verification/presentation/check_phone/screen/check_phone_screen.dart';
 
@@ -26,8 +20,6 @@ class Routes {
       GlobalKey<NavigatorState>();
 
   static const String checkPhoneScreen = RoutePaths.checkPhoneScreen;
-  static const String mapScreen = RoutePaths.mapScreen;
-  static const String searchPlacesScreen = RoutePaths.searchPlacesScreen;
   static const String homeScreen = ApplicationRoutePaths.homeScreen;
   static const String favouriteScreen = ApplicationRoutePaths.favouriteScreen;
   static const String editProfileScreen =
@@ -84,47 +76,6 @@ class Routes {
           },
         ),
 
-        GoRoute(
-          parentNavigatorKey: rootNavigatorKey,
-          path: mapScreen,
-          name: mapScreen,
-          pageBuilder: (context, state) {
-            final Object? extra = state.extra;
-            final Map<String, dynamic> map = extra is Map<String, dynamic>
-                ? extra
-                : const <String, dynamic>{};
-            final LatLng? initialLocation = map['initialLocation'] as LatLng?;
-            final bool dontUpdateRemotely =
-                map['dontUpdateRemotely'] as bool? ?? false;
-            final MapSelectionBoundaryEntity? selectionBoundary =
-                map['selectionBoundary'] as MapSelectionBoundaryEntity?;
-            return RouteAnimationManager.buildTransitionPage(
-              state: state,
-              child: BlocProvider(
-                create: (BuildContext mapProviderContext) =>
-                    user_di.sl<GoogleMapsCubit>(
-                      param1: dontUpdateRemotely,
-                      param2: selectionBoundary,
-                    )..onCameraIdle(initialLocation: initialLocation),
-                child: MapScreen(initialLocation: initialLocation),
-              ),
-            );
-          },
-        ),
-
-        GoRoute(
-          parentNavigatorKey: rootNavigatorKey,
-          path: searchPlacesScreen,
-          name: searchPlacesScreen,
-          pageBuilder: (context, state) =>
-              RouteAnimationManager.buildTransitionPage(
-                state: state,
-                child: BlocProvider(
-                  create: (_) => user_di.sl<SearchLocationCubit>(),
-                  child: SearchLocationScreen(),
-                ),
-              ),
-        ),
       ],
     );
   }

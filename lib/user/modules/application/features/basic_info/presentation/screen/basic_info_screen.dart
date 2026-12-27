@@ -13,7 +13,7 @@ import 'package:shopping/user/modules/application/core/controller/application_cu
 import 'package:shopping/user/modules/application/core/routes/application_entry.dart';
 import 'package:shopping/user/modules/application/core/routes/application_route_paths.dart';
 import 'package:shopping/user/core/router/app_navigator_observer.dart';
-import 'package:shopping/user/modules/application/core/entities_and_models/user_profile/gender_type.dart';
+import 'package:shopping/user/modules/application/features/basic_info/domain/entities/gender_type.dart';
 
 import '../controller/basic_info_cubit.dart';
 import '../controller/basic_info_states.dart';

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shopping/user/core/router/animations/route_animation_manager.dart';
 import 'package:shopping/user/core/router/app_navigator_observer.dart';
 import 'package:shopping/user/modules/application/core/controller/application_cubit.dart';
@@ -14,6 +15,11 @@ import 'package:shopping/user/modules/application/features/at_least_one_location
 import 'package:shopping/user/modules/application/features/at_least_one_location/presentation/screen/at_least_one_location_screen.dart';
 import 'package:shopping/user/modules/application/features/home_layout/controller/home_layout_cubit.dart';
 import 'package:shopping/user/modules/application/features/home_layout/screen/home_layout.dart';
+import 'package:shopping/user/modules/application/features/google_maps/domain/entities/map_selection_boundary_entity.dart';
+import 'package:shopping/user/modules/application/features/google_maps/presentation/map/controller/google_maps_cubit.dart';
+import 'package:shopping/user/modules/application/features/google_maps/presentation/map/screen/map_screen.dart';
+import 'package:shopping/user/modules/application/features/google_maps/presentation/search/controller/search_location_cubit.dart';
+import 'package:shopping/user/modules/application/features/google_maps/presentation/search/screen/search_location_screen.dart';
 import 'package:shopping/user/features/brand_items/presentation/controller/brand_items_cubit.dart';
 import 'package:shopping/user/features/brand_items/presentation/screen/brand_items_screen.dart';
 import 'package:shopping/user/features/home/domain/entities/partition_entity.dart';
@@ -94,6 +100,47 @@ class ApplicationRoutes {
               child: screen,
             );
           },
+        ),
+        GoRoute(
+          parentNavigatorKey: rootNavigatorKey,
+          path: ApplicationRoutePaths.mapScreen,
+          name: ApplicationRoutePaths.mapScreen,
+          pageBuilder: (BuildContext context, GoRouterState state) {
+            final Object? extra = state.extra;
+            final Map<String, dynamic> map = extra is Map<String, dynamic>
+                ? extra
+                : const <String, dynamic>{};
+            final LatLng? initialLocation = map['initialLocation'] as LatLng?;
+            final bool dontUpdateRemotely =
+                map['dontUpdateRemotely'] as bool? ?? false;
+            final MapSelectionBoundaryEntity? selectionBoundary =
+                map['selectionBoundary'] as MapSelectionBoundaryEntity?;
+            return RouteAnimationManager.buildTransitionPage(
+              state: state,
+              child: BlocProvider<GoogleMapsCubit>(
+                create: (BuildContext mapProviderContext) =>
+                    serviceLocator<GoogleMapsCubit>(
+                      param1: dontUpdateRemotely,
+                      param2: selectionBoundary,
+                    )..onCameraIdle(initialLocation: initialLocation),
+                child: MapScreen(initialLocation: initialLocation),
+              ),
+            );
+          },
+        ),
+        GoRoute(
+          parentNavigatorKey: rootNavigatorKey,
+          path: ApplicationRoutePaths.searchPlacesScreen,
+          name: ApplicationRoutePaths.searchPlacesScreen,
+          pageBuilder: (BuildContext context, GoRouterState state) =>
+              RouteAnimationManager.buildTransitionPage(
+                state: state,
+                child: BlocProvider<SearchLocationCubit>(
+                  create: (BuildContext providerContext) =>
+                      serviceLocator<SearchLocationCubit>(),
+                  child: SearchLocationScreen(),
+                ),
+              ),
         ),
         StatefulShellRoute.indexedStack(
           notifyRootObserver: true,

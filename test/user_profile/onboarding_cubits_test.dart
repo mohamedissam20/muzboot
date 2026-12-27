@@ -17,7 +17,7 @@ import 'package:shopping/user/core/text_form_fields/name/cubit/name_form_field_c
 import 'package:shopping/user/modules/application/features/at_least_one_location/presentation/controller/at_least_one_location_cubit.dart';
 import 'package:shopping/user/modules/application/features/at_least_one_location/presentation/controller/at_least_one_location_states.dart';
 import 'package:shopping/user/modules/application/features/basic_info/presentation/controller/basic_info_cubit.dart';
-import 'package:shopping/user/features/google_maps/domain/entities/searched_location_entity.dart';
+import 'package:shopping/user/modules/application/features/google_maps/domain/entities/searched_location_entity.dart';
 import 'package:shopping/user/core/entities_and_models/authentication_user/authentication_user_entity.dart';
 import 'package:shopping/user/core/entities_and_models/authentication_user/remote_preferences_entity.dart';
 

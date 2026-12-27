@@ -37,11 +37,6 @@ import '../user/core/text_form_fields/price/cubit/price_form_field_cubit.dart';
 // import '../user/features/authentication/check_email_and_send_verification/domain/domain.dart';
 // import '../user/features/authentication/check_email_and_send_verification/feature_dependency_injection.dart';
 // import '../user/core/text_form_fields/unique_email_form_field/controller/unique_email_form_field_cubit.dart';
-import '../user/features/google_maps/domain/repository_abstraction/google_maps_repo_abstraction.dart';
-import '../user/features/google_maps/domain/use_cases/get_place_name_use_case.dart';
-import '../user/features/google_maps/domain/use_cases/get_searched_places_use_case.dart';
-import '../user/features/google_maps/domain/use_cases/get_user_current_position_use_case.dart';
-import '../user/core/services/local/location_helper.dart';
 import '../user/features/check_phone_and_send_verification/feature_dependency_injection.dart';
 import '../user/features/check_phone_and_send_verification/domain/use_cases/check_phone_existence_use_case.dart';
 import '../user/core/text_form_fields/unique_phone_form_field/cubit/unique_phone_form_field_cubit.dart';
@@ -179,56 +174,6 @@ Future<void> init() async {
   // sl.registerLazySingleton<GetSearchedProductsAndOffersHelper>(
   //   () => GetSearchedProductsAndOffersHelper(dio: sl<Dio>()),
   // );
-
-  /// GOOGLE MAPS METHODS
-
-  // Blocs
-  // sl.registerFactory<GoogleMapsCubit>(
-  //   () => GoogleMapsCubit(
-  //     getPlaceNameUseCase: sl<GetPlaceNameUseCase>(),
-  //     getUserCurrentPositionUseCase: sl<GetUserCurrentPositionUseCase>(),
-  //   ),
-  // );
-  // sl.registerFactory<SearchLocationCubit>(
-  //   () => SearchLocationCubit(
-  //     getSearchedPlacesUseCase: sl<GetSearchedPlacesUseCase>(),
-  //   ),
-  // );
-
-  // UseCases
-  sl.registerLazySingleton<GetPlaceNameUseCase>(
-    () => GetPlaceNameUseCase(repoAbstraction: sl<GoogleMapsRepoAbstraction>()),
-  );
-  sl.registerLazySingleton<GetSearchedPlacesUseCase>(
-    () => GetSearchedPlacesUseCase(
-      repoAbstraction: sl<GoogleMapsRepoAbstraction>(),
-    ),
-  );
-  sl.registerLazySingleton<GetUserCurrentPositionUseCase>(
-    () => GetUserCurrentPositionUseCase(
-      repoAbstraction: sl<GoogleMapsRepoAbstraction>(),
-    ),
-  );
-  // sl.registerLazySingleton<SetUserLocationUseCase>(
-  //   () => SetUserLocationUseCase.UpdateUserLocationUseCase(
-  //     repoAbstraction: sl<GoogleMapsRepoAbstraction>(),
-  //   ),
-  // );
-
-  // Repository
-  // sl.registerLazySingleton<GoogleMapsRepoAbstraction>(
-  //   () => GoogleMapsRepoImplementation(
-  //     remoteDataSourceAbstraction:
-  //         sl<google_maps_remote.RemoteDataSourceAbstraction>(),
-  //     permissionHandler: sl<PermissionHandlerService>(),
-  //   ),
-  // );
-
-  // DataSources
-  // sl.registerLazySingleton<GoogleMapsHelper>(
-  //   () => GoogleMapsHelper(dio: sl<Dio>()),
-  // );
-  sl.registerLazySingleton<LocationHelper>(() => LocationHelper());
 
   /// Features
 

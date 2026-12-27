@@ -4,7 +4,7 @@ import 'package:shopping/user/core/failures/cache_failures/cache_failures.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
 import 'package:shopping/user/core/entities_and_models/authentication_user/authentication_user_entity.dart';
-import 'package:shopping/user/modules/application/core/entities_and_models/user_profile/user_profile_entity.dart';
+import 'package:shopping/user/modules/application/domain/entities/user_profile_entity.dart';
 import 'package:shopping/user/modules/application/data/data_source/local/application_local_data_source_abstraction.dart';
 import 'package:shopping/user/modules/application/data/data_source/remote/application_remote_data_source_abstraction.dart';
 import 'package:shopping/user/modules/application/data/models/user_profile_model.dart';

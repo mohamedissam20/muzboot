@@ -5,7 +5,7 @@ import 'package:shopping/user/core/failures/failure_mapper.dart';
 import 'package:shopping/user/core/services/local/sqlite/sqlite_database_service.dart';
 import 'package:shopping/user/core/services/local/sqlite/sqlite_failure_mapper.dart';
 import 'package:shopping/user/modules/application/features/at_least_one_location/data/data_source/local/at_least_one_location_draft_sqlite_table.dart';
-import 'package:shopping/user/features/google_maps/domain/entities/searched_location_entity.dart';
+import 'package:shopping/user/modules/application/features/google_maps/domain/entities/searched_location_entity.dart';
 import 'package:sqflite/sqflite.dart';
 
 import 'local_data_source_abstraction.dart';

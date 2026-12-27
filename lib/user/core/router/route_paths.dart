@@ -1,7 +1,5 @@
 class RoutePaths {
   static const String checkPhoneScreen = "/checkPhoneScreen";
-  static const String mapScreen = "/mapScreen";
-  static const String searchPlacesScreen = "/searchPlacesScreen";
   static const String homeScreen = "/homeScreen";
   static const String favouriteScreen = "/favouriteScreen";
   static const String editProfileScreen = "/editProfileScreen";

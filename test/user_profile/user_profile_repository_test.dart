@@ -18,7 +18,7 @@ import 'package:shopping/user/modules/application/features/at_least_one_location
 import 'package:shopping/user/modules/application/features/at_least_one_location/data/data_source/remote/remote_data_source_abstraction.dart'
     as at_least_one_location_remote;
 import 'package:shopping/user/modules/application/features/at_least_one_location/data/repository_implementation/at_least_one_location_repository_implementation.dart';
-import 'package:shopping/user/features/google_maps/domain/entities/searched_location_entity.dart';
+import 'package:shopping/user/modules/application/features/google_maps/domain/entities/searched_location_entity.dart';
 
 void main() {
   late BasicInfoRemoteDataSourceFake basicInfoRemoteDataSource;

@@ -16,10 +16,11 @@ import 'package:shopping/user/core/app_cubit/controller/app_cubit.dart';
 import 'package:shopping/user/core/app_cubit/controller/app_states.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/modules/application/core/controller/application_cubit.dart';
+import 'package:shopping/user/modules/application/core/routes/application_route_paths.dart';
 import 'package:shopping/user/modules/authentication/core/routes/authentication_route_paths.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
 import 'package:shopping/user/features/edit_profile/presentation/screen/edit_profile_screen.dart';
-import 'package:shopping/user/features/google_maps/domain/entities/searched_location_entity.dart';
+import 'package:shopping/user/modules/application/features/google_maps/domain/entities/searched_location_entity.dart';
 
 import 'package:shopping/user/core/utils/text_styles.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
@@ -220,7 +221,7 @@ class HomeLayout extends StatelessWidget {
                                               break;
 
                                             case (1):
-                                              final result = await navigationContext.push(Routes.mapScreen, extra: {'dontUpdateRemotely': false, "initialLocation": AppConstants.user!.lat == null && AppConstants.user!.lng == null ? null : LatLng(AppConstants.user!.lat!.toDouble(), AppConstants.user!.lng!.toDouble())});
+                                              final result = await navigationContext.push(ApplicationRoutePaths.mapScreen, extra: {'dontUpdateRemotely': false, "initialLocation": AppConstants.user!.lat == null && AppConstants.user!.lng == null ? null : LatLng(AppConstants.user!.lat!.toDouble(), AppConstants.user!.lng!.toDouble())});
 
                                               if (result != null && result is LocationLatLngAndDisplayNameEntity) {
                                                 AppConstants.appCubit.setUserLocation(latLng: LatLng(result.lat as double, result.lon as double), writtenLocation: result.displayName);

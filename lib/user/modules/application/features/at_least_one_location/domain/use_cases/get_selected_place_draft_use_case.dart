@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/features/google_maps/domain/entities/searched_location_entity.dart';
+import 'package:shopping/user/modules/application/features/google_maps/domain/entities/searched_location_entity.dart';
 
 import '../repository_abstraction/at_least_one_location_repository_abstraction.dart';
 

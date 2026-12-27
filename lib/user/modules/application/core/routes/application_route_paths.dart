@@ -5,6 +5,8 @@ import 'package:shopping/user/core/entities_and_models/authentication_user/authe
 class ApplicationRoutePaths {
   static const String basicInfoScreen = '/basicInfoScreen';
   static const String atLeastOneLocationScreen = '/atLeastOneLocationScreen';
+  static const String mapScreen = '/mapScreen';
+  static const String searchPlacesScreen = '/searchPlacesScreen';
 
   static String destinationForUser(AuthenticationUserEntity user) {
     if (user.isAnonymous) return homeScreen;

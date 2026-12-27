@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 import 'package:shopping/admin/features/create_brand/presentation/controller/create_brand_cubit.dart';
 import 'package:shopping/admin/features/create_brand/presentation/controller/create_brand_states.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
-import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/utils/dialog.dart';
 import 'package:shopping/user/features/home/domain/entities/partition_entity.dart';
 import 'package:shopping/user/core/text_form_fields/conditional_name/conditional_name_form_field.dart';
@@ -23,7 +22,6 @@ import '../../../../../user/core/utils/color_manager.dart';
 import '../../../../../user/core/text_form_fields/shared_field_components.dart';
 import '../../../../../user/core/utils/pick_image.dart';
 // import '../../../../../user/core/text_form_fields/unique_email_form_field/unique_email_form_field.dart';
-// import '../../../../../user/core/features/google_maps/domain/entities/chosen_location_latlng_adn_text_entity.dart';
 import '../../../../../user/core/text_form_fields/unique_phone_form_field/unique_phone_form_field.dart';
 import '../../../set_delivery_zones/controller/set_delivery_zones_states.dart';
 
@@ -600,32 +598,7 @@ class CreateBrandScreen extends StatelessWidget {
                                                                       hasLocation
                                                                       ? "Change"
                                                                       : "Set",
-                                                                  func:
-                                                                      submitting
-                                                                      ? null
-                                                                      : () async {/*
-
-                                                                          final result = await navigateContext.push(
-                                                                            Routes.mapScreen,
-                                                                            extra: {
-                                                                              "initialLocation": null,
-                                                                            },
-                                                                          );
-                                                                          if (result !=
-                                                                                  null &&
-                                                                              result
-                                                                                  is ChosenLocationLatLngAndTextEntity) {
-                                                                            final ChosenLocationLatLngAndTextEntity
-                                                                            setModel =
-                                                                                result;
-                                                                            cubit.brandLocation =
-                                                                                setModel.latLngLocation;
-                                                                            cubit.selectLocation(
-                                                                              selectedLocation: setModel.latLngLocation,
-                                                                              selectedTextLocation: setModel.textLocation,
-                                                                            );
-                                                                          }
-                                                                        */},
+                                                                  func: null,
                                                                 ),
                                                               ),
                                                             ],

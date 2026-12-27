@@ -1,8 +1,8 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/modules/application/core/entities_and_models/location/location_entity.dart';
-import 'package:shopping/user/features/google_maps/domain/entities/searched_location_entity.dart';
+import 'package:shopping/user/modules/application/features/at_least_one_location/domain/entities/location_entity.dart';
+import 'package:shopping/user/modules/application/features/google_maps/domain/entities/searched_location_entity.dart';
 
 abstract interface class AtLeastOneLocationRepositoryAbstraction {
   Future<Either<Failure, LocationEntity>> saveLocation({

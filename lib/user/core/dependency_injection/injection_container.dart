@@ -105,7 +105,6 @@ import '../../features/conversations/domain/use_cases/update_presence_use_case.d
 import '../../features/conversations/domain/use_cases/synchronize_conversation_clock_use_case.dart';
 import '../../features/conversations/presentation/controller/chat_cubit.dart';
 import '../../features/conversations/services/conversation_clock.dart';
-import '../../features/google_maps/feature_dependency_injection.dart';
 import '../../features/check_phone_and_send_verification/feature_dependency_injection.dart';
 import '../../features/check_phone_and_send_verification/domain/use_cases/check_phone_existence_use_case.dart';
 import '../text_form_fields/unique_phone_form_field/cubit/unique_phone_form_field_cubit.dart';
@@ -168,8 +167,6 @@ Future<void> init() async {
   sl.registerLazySingleton<GetSearchedProductsRepoAbstraction>(() => GetSearchedProductsRepoImplementation(remoteDataSourceAbstraction: sl<GetSearchedProductsRemoteDataSourceAbstraction>(), sharedRepositoryImplementationMethods: sl<SharedRepositoryImplementationMethods>()));
 
   sl.registerLazySingleton<GetSearchedProductsRemoteDataSourceAbstraction>(() => GetSearchedProductsRemoteDataSourceImplementation(dioHelper: sl<DioHelper>(), sharedRepositoryImplementationMethods: sl<SharedRepositoryImplementationMethods>()));
-
-  registerGoogleMapsFeatureDependencies(serviceLocator: sl);
 
   /// 0- App cubit
 
