@@ -1,6 +1,6 @@
 import 'package:shopping/user/core/utils/json_value_reader.dart';
-import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
-import 'package:shopping/user/core/entities_and_models/remote_preferences_entity.dart';
+import 'package:shopping/user/core/entities_and_models/authentication_user/authentication_user_entity.dart';
+import 'package:shopping/user/core/entities_and_models/authentication_user/remote_preferences_entity.dart';
 
 class AuthenticationUserModel extends AuthenticationUserEntity {
   static const String idEndPoint = 'id';

@@ -11,7 +11,7 @@ import 'domain/use_cases/get_selected_place_draft_use_case.dart';
 import 'domain/use_cases/save_selected_place_draft_use_case.dart';
 import 'domain/use_cases/save_location_use_case.dart';
 import 'domain/use_cases/skip_location_use_case.dart';
-import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
+import 'package:shopping/user/core/entities_and_models/authentication_user/authentication_user_entity.dart';
 
 import 'presentation/controller/at_least_one_location_cubit.dart';
 

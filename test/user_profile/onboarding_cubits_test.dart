@@ -2,8 +2,8 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/entities_and_models/gender_type.dart';
-import 'package:shopping/user/core/entities_and_models/location_entity.dart';
+import 'package:shopping/user/modules/application/core/entities_and_models/user_profile/gender_type.dart';
+import 'package:shopping/user/modules/application/core/entities_and_models/location/location_entity.dart';
 import 'package:shopping/user/modules/application/features/basic_info/domain/repository_abstraction/basic_info_repository_abstraction.dart';
 import 'package:shopping/user/modules/application/features/basic_info/domain/use_cases/save_basic_info_use_case.dart';
 import 'package:shopping/user/modules/application/features/at_least_one_location/domain/repository_abstraction/at_least_one_location_repository_abstraction.dart';
@@ -18,8 +18,8 @@ import 'package:shopping/user/modules/application/features/at_least_one_location
 import 'package:shopping/user/modules/application/features/at_least_one_location/presentation/controller/at_least_one_location_states.dart';
 import 'package:shopping/user/modules/application/features/basic_info/presentation/controller/basic_info_cubit.dart';
 import 'package:shopping/user/features/google_maps/domain/entities/searched_location_entity.dart';
-import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
-import 'package:shopping/user/core/entities_and_models/remote_preferences_entity.dart';
+import 'package:shopping/user/core/entities_and_models/authentication_user/authentication_user_entity.dart';
+import 'package:shopping/user/core/entities_and_models/authentication_user/remote_preferences_entity.dart';
 
 void main() {
   test(

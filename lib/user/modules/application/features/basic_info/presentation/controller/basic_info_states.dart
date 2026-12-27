@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
-import 'package:shopping/user/core/entities_and_models/gender_type.dart';
-import 'package:shopping/user/core/entities_and_models/user_profile_entity.dart';
+import 'package:shopping/user/modules/application/core/entities_and_models/user_profile/gender_type.dart';
+import 'package:shopping/user/modules/application/core/entities_and_models/user_profile/user_profile_entity.dart';
 
 class BasicInfoStates extends Equatable {
   final bool isLoading;

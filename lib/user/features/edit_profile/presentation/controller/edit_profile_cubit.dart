@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/core/text_form_fields/name/cubit/name_form_field_cubit.dart';
 import 'package:shopping/user/features/edit_profile/domain/use_case/submit_edit_use_case.dart';
 import 'package:shopping/user/features/edit_profile/presentation/controller/edit_profile_states.dart';
-import 'package:shopping/user/injection_container.dart' as user_di;
+import 'package:shopping/user/core/dependency_injection/injection_container.dart' as user_di;
 import 'package:shopping/user/features/check_phone_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_cubit.dart';
 import 'package:shopping/user/features/check_phone_and_send_verification/presentation/phone_form_field_with_verification_button/controller/phone_form_field_with_verification_button_states.dart';
 

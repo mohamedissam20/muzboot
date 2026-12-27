@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/text_form_fields/password/cubit/password_form_field_cubit.dart';
-import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
+import 'package:shopping/user/core/entities_and_models/authentication_user/authentication_user_entity.dart';
 import 'package:shopping/user/modules/authentication/domain/use_cases/reset_password_use_case.dart';
 
 import 'reset_password_states.dart';

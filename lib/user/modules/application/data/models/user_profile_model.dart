@@ -1,7 +1,7 @@
-import 'package:shopping/user/core/entities_and_models/authentication_user_model.dart';
-import 'package:shopping/user/core/entities_and_models/gender_type.dart';
-import 'package:shopping/user/core/entities_and_models/location_model.dart';
-import 'package:shopping/user/core/entities_and_models/user_profile_entity.dart';
+import 'package:shopping/user/core/entities_and_models/authentication_user/authentication_user_model.dart';
+import 'package:shopping/user/modules/application/core/entities_and_models/user_profile/gender_type.dart';
+import 'package:shopping/user/modules/application/data/models/location_model.dart';
+import 'package:shopping/user/modules/application/core/entities_and_models/user_profile/user_profile_entity.dart';
 import 'package:shopping/user/core/utils/json_value_reader.dart';
 
 class UserProfileModel extends UserProfileEntity {

@@ -1,9 +1,9 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/entities_and_models/location_model.dart';
+import 'package:shopping/user/modules/application/data/models/location_model.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/network_failures/network_failures.dart';
-import 'package:shopping/user/core/entities_and_models/location_entity.dart';
+import 'package:shopping/user/modules/application/core/entities_and_models/location/location_entity.dart';
 import 'package:shopping/user/modules/application/features/at_least_one_location/data/data_source/local/local_data_source_abstraction.dart';
 import 'package:shopping/user/modules/application/features/at_least_one_location/data/data_source/remote/remote_data_source_abstraction.dart';
 import 'package:shopping/user/modules/application/features/at_least_one_location/domain/repository_abstraction/at_least_one_location_repository_abstraction.dart';

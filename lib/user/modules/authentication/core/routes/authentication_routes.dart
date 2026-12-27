@@ -13,7 +13,7 @@ import 'package:shopping/user/modules/authentication/features/register/controlle
 import 'package:shopping/user/modules/authentication/features/register/screen/register_screen.dart';
 import 'package:shopping/user/modules/authentication/features/remember_me/controller/remember_me_cubit.dart';
 import 'package:shopping/user/modules/authentication/features/remember_me/screen/remember_me_screen.dart';
-import 'package:shopping/user/core/entities_and_models/session_entity.dart';
+import 'package:shopping/user/core/entities_and_models/session/session_entity.dart';
 import 'package:shopping/user/modules/authentication/features/reset_password/controller/reset_password_cubit.dart';
 import 'package:shopping/user/modules/authentication/features/reset_password/screen/reset_password_screen.dart';
 import 'package:shopping/user/modules/authentication/features/verify_otp/controller/verify_otp_cubit.dart';

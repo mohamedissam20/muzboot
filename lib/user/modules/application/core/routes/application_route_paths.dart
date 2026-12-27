@@ -1,6 +1,6 @@
 import '../../../../core/router/route_paths.dart';
 
-import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
+import 'package:shopping/user/core/entities_and_models/authentication_user/authentication_user_entity.dart';
 
 class ApplicationRoutePaths {
   static const String basicInfoScreen = '/basicInfoScreen';

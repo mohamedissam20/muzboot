@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/entities_and_models/session_entity.dart';
+import 'package:shopping/user/core/entities_and_models/session/session_entity.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/session_failures.dart';
 import 'package:shopping/user/core/features/refresh_token/domain/failures/refresh_token_failure_mapper.dart';

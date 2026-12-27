@@ -1,5 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shopping/user/injection_container.dart' as user_di;
+import 'package:shopping/user/core/dependency_injection/injection_container.dart' as user_di;
 import 'package:shopping/user/modules/splash/core/dependency_injection/feature_dependency_injection.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/muzboot_app.dart';

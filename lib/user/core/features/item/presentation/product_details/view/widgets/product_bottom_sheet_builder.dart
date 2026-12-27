@@ -15,7 +15,7 @@ import 'package:shopping/user/core/features/item/presentation/product_details/vi
 import 'package:shopping/user/core/features/item/presentation/product_details/view/widgets/product_reviews.dart';
 import 'package:shopping/user/core/features/item/presentation/product_details/view/widgets/product_specifies.dart';
 import 'package:shopping/user/core/features/item/presentation/product_details/view/widgets/constants.dart';
-import 'package:shopping/user/injection_container.dart' as di;
+import 'package:shopping/user/core/dependency_injection/injection_container.dart' as di;
 import 'package:shopping/user/core/features/item/presentation/product_details/controller/select_product_cubit.dart';
 import 'package:shopping/user/core/features/item/presentation/product_details/controller/select_product_states.dart';
 import 'package:shopping/user/core/utils/color_manager.dart';

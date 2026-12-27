@@ -9,8 +9,8 @@ import 'package:shopping/user/modules/application/core/routes/application_entry.
 import 'package:shopping/user/modules/authentication/core/routes/authentication_route_paths.dart';
 import 'package:shopping/user/modules/authentication/core/components/authentication_visual_components.dart';
 import 'package:shopping/user/modules/authentication/core/controller/authentication_cubit.dart';
-import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
-import 'package:shopping/user/core/entities_and_models/session_entity.dart';
+import 'package:shopping/user/core/entities_and_models/authentication_user/authentication_user_entity.dart';
+import 'package:shopping/user/core/entities_and_models/session/session_entity.dart';
 
 import '../../../../../core/features/refresh_token/domain/failures/refresh_token_failures.dart';
 import '../../../../../core/router/route_session_reset_manager.dart';

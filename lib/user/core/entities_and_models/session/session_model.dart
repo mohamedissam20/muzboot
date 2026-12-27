@@ -1,6 +1,6 @@
 import 'package:shopping/user/core/utils/json_value_reader.dart';
-import 'package:shopping/user/core/entities_and_models/authentication_user_model.dart';
-import 'package:shopping/user/core/entities_and_models/session_entity.dart';
+import 'package:shopping/user/core/entities_and_models/authentication_user/authentication_user_model.dart';
+import 'package:shopping/user/core/entities_and_models/session/session_entity.dart';
 
 class SessionModel {
   static const String accessTokenEndPoint = 'access_token';

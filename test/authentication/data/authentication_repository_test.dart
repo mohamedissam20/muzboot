@@ -7,8 +7,8 @@ import 'package:shopping/user/core/failures/cache_failures/cache_failures.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/network_failures/network_transport_failures.dart';
 import 'package:shopping/user/modules/authentication/data/repository_implementation/authentication_repository_implementation.dart';
-import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
-import 'package:shopping/user/core/entities_and_models/session_entity.dart';
+import 'package:shopping/user/core/entities_and_models/authentication_user/authentication_user_entity.dart';
+import 'package:shopping/user/core/entities_and_models/session/session_entity.dart';
 import 'package:shopping/user/modules/authentication/domain/entities/session_logout_result_entity.dart';
 
 import 'authentication_test_fakes.dart';

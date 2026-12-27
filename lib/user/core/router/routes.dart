@@ -8,7 +8,7 @@ import 'package:shopping/user/modules/splash/core/routes/splash_routes.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shopping/user/injection_container.dart' as user_di;
+import 'package:shopping/user/core/dependency_injection/injection_container.dart' as user_di;
 
 import 'app_navigator_observer.dart';
 import 'animations/route_animation_manager.dart';

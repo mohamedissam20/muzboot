@@ -1,7 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
-import 'package:shopping/user/core/entities_and_models/session_entity.dart';
-import 'package:shopping/user/core/entities_and_models/session_model.dart';
+import 'package:shopping/user/core/entities_and_models/session/session_entity.dart';
+import 'package:shopping/user/core/entities_and_models/session/session_model.dart';
 import 'package:shopping/user/core/failures/cache_failures/cache_failures.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/failures/session_failures.dart';

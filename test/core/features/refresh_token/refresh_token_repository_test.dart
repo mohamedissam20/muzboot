@@ -9,7 +9,7 @@ import 'package:shopping/user/core/failures/network_failures/network_transport_f
 import 'package:shopping/user/core/features/refresh_token/data/repository_implementation/refresh_token_repository_implementation.dart';
 import 'package:shopping/user/core/features/refresh_token/domain/failures/refresh_token_failures.dart';
 import 'package:shopping/user/core/features/refresh_token/domain/repository_abstraction/refresh_token_repository_abstraction.dart';
-import 'package:shopping/user/core/entities_and_models/session_entity.dart';
+import 'package:shopping/user/core/entities_and_models/session/session_entity.dart';
 
 import 'refresh_token_test_fakes.dart';
 

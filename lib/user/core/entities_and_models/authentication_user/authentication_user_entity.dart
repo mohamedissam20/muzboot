@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:shopping/user/core/entities_and_models/remote_preferences_entity.dart';
+import 'package:shopping/user/core/entities_and_models/authentication_user/remote_preferences_entity.dart';
 
 class AuthenticationUserEntity extends Equatable {
   final String id;

@@ -1,4 +1,4 @@
-import 'package:shopping/user/core/entities_and_models/location_entity.dart';
+import 'package:shopping/user/modules/application/core/entities_and_models/location/location_entity.dart';
 import 'package:shopping/user/core/utils/json_value_reader.dart';
 
 class LocationModel extends LocationEntity {

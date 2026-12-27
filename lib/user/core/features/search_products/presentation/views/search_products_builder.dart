@@ -6,7 +6,7 @@ import 'package:shopping/user/core/features/search_products/presentation/control
 import 'package:shopping/user/core/features/search_products/presentation/controller/search_products_states.dart';
 import 'package:shopping/user/core/features/search_products/presentation/views/search_toggleable_view.dart';
 import 'package:shopping/user/core/utils/app_constants.dart';
-import 'package:shopping/user/injection_container.dart' as di;
+import 'package:shopping/user/core/dependency_injection/injection_container.dart' as di;
 
 class SearchProductsBuilder extends StatelessWidget {
   final VoidCallback onCancelPressed;

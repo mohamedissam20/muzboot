@@ -1,5 +1,5 @@
 import 'package:get_it/get_it.dart';
-import 'package:shopping/user/core/entities_and_models/session_entity.dart';
+import 'package:shopping/user/core/entities_and_models/session/session_entity.dart';
 import 'package:shopping/user/modules/authentication/domain/use_cases/activate_saved_account_use_case.dart';
 import 'package:shopping/user/modules/authentication/domain/use_cases/remove_saved_account_use_case.dart';
 import 'package:shopping/user/modules/authentication/domain/use_cases/refresh_remembered_session_use_case.dart';

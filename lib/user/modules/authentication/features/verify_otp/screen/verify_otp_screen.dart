@@ -10,7 +10,7 @@ import 'package:shopping/user/modules/application/core/routes/application_route_
 import 'package:shopping/user/core/router/route_session_reset_manager.dart';
 import 'package:shopping/user/core/utils/dialog.dart';
 import 'package:shopping/user/modules/authentication/core/routes/authentication_route_paths.dart';
-import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
+import 'package:shopping/user/core/entities_and_models/authentication_user/authentication_user_entity.dart';
 import 'package:shopping/user/modules/authentication/features/verify_otp/controller/verify_otp_cubit.dart';
 import 'package:shopping/user/modules/authentication/features/verify_otp/controller/verify_otp_states.dart';
 import 'package:shopping/user/modules/authentication/features/reset_password/screen/reset_password_screen.dart';

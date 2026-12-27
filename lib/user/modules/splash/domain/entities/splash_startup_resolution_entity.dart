@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
-import 'package:shopping/user/core/entities_and_models/session_entity.dart';
+import 'package:shopping/user/core/entities_and_models/authentication_user/authentication_user_entity.dart';
+import 'package:shopping/user/core/entities_and_models/session/session_entity.dart';
 
 enum SplashStartupDestination {
   onboarding,

@@ -1,8 +1,8 @@
 import 'package:equatable/equatable.dart';
-import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
+import 'package:shopping/user/core/entities_and_models/authentication_user/authentication_user_entity.dart';
+import 'package:shopping/user/modules/application/core/entities_and_models/location/location_entity.dart';
 
 import 'gender_type.dart';
-import 'location_entity.dart';
 
 class UserProfileEntity extends Equatable {
   final String id;

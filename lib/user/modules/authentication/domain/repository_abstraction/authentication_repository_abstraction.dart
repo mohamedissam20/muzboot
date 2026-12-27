@@ -1,9 +1,9 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:shopping/user/core/failures/failure.dart';
-import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
+import 'package:shopping/user/core/entities_and_models/authentication_user/authentication_user_entity.dart';
 import 'package:shopping/user/modules/authentication/domain/entities/remove_saved_account_result_entity.dart';
-import 'package:shopping/user/core/entities_and_models/session_entity.dart';
+import 'package:shopping/user/core/entities_and_models/session/session_entity.dart';
 
 abstract class AuthenticationRepositoryAbstraction {
   Future<Either<Failure, Unit>> signUpWithEmailAndPassword({required String email, required String password, required String registrationAttemptId, required CancelToken cancelToken});

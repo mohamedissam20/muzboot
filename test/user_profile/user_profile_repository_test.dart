@@ -6,9 +6,9 @@ import 'package:shopping/user/core/features/user_profile/data/data_source/remote
     as user_profile;
 import 'package:shopping/user/core/features/user_profile/data/repository_implementation/user_profile_repository_implementation.dart'
     as user_profile;
-import 'package:shopping/user/core/entities_and_models/gender_type.dart';
-import 'package:shopping/user/core/entities_and_models/location_entity.dart';
-import 'package:shopping/user/core/entities_and_models/user_profile_entity.dart';
+import 'package:shopping/user/modules/application/core/entities_and_models/user_profile/gender_type.dart';
+import 'package:shopping/user/modules/application/core/entities_and_models/location/location_entity.dart';
+import 'package:shopping/user/modules/application/core/entities_and_models/user_profile/user_profile_entity.dart';
 import 'package:shopping/user/core/failures/network_failures/network_transport_failures.dart';
 import 'package:shopping/user/modules/application/features/basic_info/data/data_source/remote/remote_data_source_abstraction.dart'
     as basic_info;
