@@ -179,6 +179,7 @@ Data sources perform I/O through shared network/storage infrastructure. Keep bus
 - Consider cleanup for every owned child Cubit/BLoC, controller, subscription, listener, timer, stream, and request.
 - Give each active request its own `CancelToken` stored in the owning Cubit's or handler's nullable field. Before replacing/retrying a request, cancel the previous field value, assign `CancelToken()` directly to the field, and pass the field with `!` to the use case; do not create a duplicate local token variable. After awaiting the request, cancel and clear the field in `finally`; guard clearing by identity if overlapping requests can occur. Also cancel it when its owning Cubit/page is disposed. Never cancel a token owned by another layer or caller.
 - Before async state updates, consider whether the Cubit is closed, a result is stale, a newer request replaced it, or the operation was cancelled. Prevent emit-after-close and stale-result bugs using the repository's established pattern.
+- Use `unawaited` only when a `Future` is intentionally started without blocking the current workflow. Do not add it when the call is synchronous, already returns `void`, or when the current workflow needs its result, ordering, errors, or cleanup; await and handle the future in those cases. `unawaited` does not handle errors by itself.
 - Make resource ownership explicit. Do not close dependencies that the feature does not own.
 
 ## 7. UI, shared design systems, and motion
