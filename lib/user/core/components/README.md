@@ -22,7 +22,8 @@ content, actions, and state that belong to the host workflow.
 - Give `RouteReturnListener` the host router's `RouteObserver<PageRoute<dynamic>>`
   and register that same observer with the host navigator.
 - `AfterLoadingCustomWidget<C, S>` is generic over the host's Cubit and state.
-  Supply state selectors for loading and failure; the component does not depend
+  Supply loading and failure state selectors, plus loading and failure text.
+  It owns the shared loading card and retry-only failure card without depending
   on an app-specific state hierarchy.
 - `showToast` can receive a `BuildContext` to use the active app theme. Calls
   without a context use `AppThemes.lightTheme` colors because a platform toast

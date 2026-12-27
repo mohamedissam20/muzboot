@@ -43,6 +43,9 @@ class BrandItemsScreen extends StatelessWidget {
       ),
       body: AfterLoadingCustomWidget<BrandItemsCubit, BrandItemsStates>(
         isLoading: (BrandItemsStates state) => state.loadingState is Loading,
+        loadingTitle: (BrandItemsStates state) => 'Loading this brand',
+        loadingMessage: (BrandItemsStates state) => 'We’re getting its categories and products ready.',
+        failureTitle: (BrandItemsStates state) => 'Couldn’t load this brand',
         failureMessage: (BrandItemsStates state) =>
             state.loadingState is FailureLoading
                 ? (state.loadingState as FailureLoading).message

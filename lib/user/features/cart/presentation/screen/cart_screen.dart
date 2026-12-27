@@ -37,6 +37,9 @@ class CartScreen extends StatelessWidget {
       ),
       body: AfterLoadingCustomWidget<CartCubit, CartStates>(
         isLoading: (CartStates state) => state.startLoading is Loading,
+        loadingTitle: (CartStates state) => 'Loading your cart',
+        loadingMessage: (CartStates state) => 'We’re retrieving your cart items.',
+        failureTitle: (CartStates state) => 'Couldn’t load your cart',
         failureMessage: (CartStates state) =>
             state.startLoading is FailureLoading
                 ? (state.startLoading as FailureLoading).message
