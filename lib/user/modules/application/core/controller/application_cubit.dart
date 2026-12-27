@@ -144,12 +144,7 @@ class ApplicationCubit extends Cubit<ApplicationStates> {
     authenticationUserEntity = session.user;
     final String destinationPath = ApplicationRoutePaths.destinationForUser(session.user);
     if (destinationPath == ApplicationRoutePaths.basicInfoScreen) {
-      emit(
-        NavigateAfterSessionRecovery(
-          user: session.user,
-          previousState: state.copyWith(sessionRecoveryFailure: null),
-        ),
-      );
+      emit(NavigateAfterSessionRecovery(user: session.user, previousState: state.copyWith(sessionRecoveryFailure: null)));
       return;
     }
 
@@ -199,11 +194,7 @@ class ApplicationCubit extends Cubit<ApplicationStates> {
       emit(
         NavigateAfterSessionRecovery(
           user: authenticationUserEntity!,
-          previousState: state.copyWith(
-            isLoadingUserProfile: true,
-            userProfileEntity: profile,
-            userProfileFailure: null,
-          ),
+          previousState: state.copyWith(isLoadingUserProfile: true, userProfileEntity: profile, userProfileFailure: null),
         ),
       );
       return;

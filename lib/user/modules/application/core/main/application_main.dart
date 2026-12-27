@@ -42,10 +42,7 @@ class ApplicationMain extends StatelessWidget {
         if (state is NavigateToAuthenticationAfterLogout) {
           RouteSessionResetManager.resetTo(state.logoutResult.wasRememberMe ? AuthenticationRoutePaths.rememberMeScreen : AuthenticationRoutePaths.registerScreen);
         } else if (state is NavigateAfterSessionRecovery) {
-          listenerContext.go(
-            ApplicationRoutePaths.destinationForUser(state.user),
-            extra: ApplicationEntry.forUser(state.user),
-          );
+          listenerContext.go(ApplicationRoutePaths.destinationForUser(state.user), extra: ApplicationEntry.forUser(state.user));
           applicationCubit.completeSessionRecoveryNavigation();
         }
       },
@@ -66,10 +63,7 @@ class ApplicationMain extends StatelessWidget {
             ),
           ),
           BlocSelector<ApplicationCubit, ApplicationStates, ({bool hasFailure, bool isLoggingOut})>(
-            selector: (ApplicationStates state) => (
-              hasFailure: state.sessionRecoveryFailure != null || state.userProfileFailure != null,
-              isLoggingOut: state.isLoggingOut,
-            ),
+            selector: (ApplicationStates state) => (hasFailure: state.sessionRecoveryFailure != null || state.userProfileFailure != null, isLoggingOut: state.isLoggingOut),
             builder: (BuildContext footerContext, ({bool hasFailure, bool isLoggingOut}) state) {
               if (!state.hasFailure) return const SizedBox.shrink();
 
@@ -83,19 +77,8 @@ class ApplicationMain extends StatelessWidget {
                       child: SizedBox(
                         width: double.infinity,
                         child: OutlinedButton.icon(
-                          onPressed: state.isLoggingOut
-                              ? null
-                              : () => unawaited(
-                                  applicationCubit.logout(
-                                    revokeRemoteSession: applicationCubit.state.sessionRecoveryFailure == null,
-                                  ),
-                                ),
-                          icon: state.isLoggingOut
-                              ? const SizedBox.square(
-                                  dimension: 20,
-                                  child: CircularProgressIndicator(strokeWidth: 2),
-                                )
-                              : const Icon(Icons.logout_rounded),
+                          onPressed: state.isLoggingOut ? null : () => unawaited(applicationCubit.logout(revokeRemoteSession: applicationCubit.state.sessionRecoveryFailure == null)),
+                          icon: state.isLoggingOut ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.logout_rounded),
                           label: Text(state.isLoggingOut ? 'Logging out…' : 'Log out'),
                         ),
                       ),
