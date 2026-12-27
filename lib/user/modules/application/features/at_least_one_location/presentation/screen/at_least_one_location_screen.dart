@@ -5,9 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/components/shared_button.dart';
 import 'package:shopping/user/core/components/onboarding_account_card.dart';
 import 'package:shopping/user/core/components/route_return_listener.dart';
+import 'package:shopping/user/modules/application/core/controller/application_cubit.dart';
 import 'package:shopping/user/core/router/routes.dart';
 import 'package:shopping/user/core/router/app_navigator_observer.dart';
-import 'package:shopping/user/core/router/route_session_reset_manager.dart';
 import 'package:shopping/user/modules/application/core/routes/application_entry.dart';
 import 'package:shopping/user/modules/application/core/routes/application_route_paths.dart';
 import 'package:shopping/user/core/text_form_fields/location_name/location_name_form_field.dart';
@@ -33,11 +33,12 @@ class AtLeastOneLocationScreen extends StatelessWidget {
     screen = BlocListener<AtLeastOneLocationCubit, AtLeastOneLocationStates>(
       listener: (BuildContext listenerContext, AtLeastOneLocationStates state) {
         if (state is AtLeastOneLocationCompleted) {
-          RouteSessionResetManager.resetTo(
+          listenerContext.read<ApplicationCubit>().updateAuthenticationUser(state.authenticationUserEntity);
+          listenerContext.go(
             ApplicationRoutePaths.destinationForUser(
               state.authenticationUserEntity,
             ),
-            extra: ApplicationEntry.forUser(state.authenticationUserEntity),
+            extra: ApplicationEntry.forUser(state.authenticationUserEntity, animateIncomingPage: true),
           );
         }
       },

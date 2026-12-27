@@ -39,6 +39,8 @@ class HomeLayout extends StatelessWidget {
     ApplicationCubit applicationCubit = navigationContext.read<ApplicationCubit>();
     final int currentIndex = navigationShell.currentIndex;
 
+    print(applicationCubit.userProfileEntity);
+
     return BlocSelector<HomeLayoutCubit, HomeLayoutStates, LoadingState>(
       selector: (HomeLayoutStates state) => state.loadingState,
       builder: (BuildContext context, LoadingState loadingState) {

@@ -9,9 +9,9 @@ import 'package:shopping/user/core/components/route_return_listener.dart';
 import 'package:shopping/user/core/text_form_fields/age/age_form_field.dart';
 import 'package:shopping/user/core/text_form_fields/name/name_form_field.dart';
 import 'package:shopping/user/core/text_form_fields/shake.dart';
+import 'package:shopping/user/modules/application/core/controller/application_cubit.dart';
 import 'package:shopping/user/modules/application/core/routes/application_entry.dart';
 import 'package:shopping/user/modules/application/core/routes/application_route_paths.dart';
-import 'package:shopping/user/core/router/route_session_reset_manager.dart';
 import 'package:shopping/user/core/router/app_navigator_observer.dart';
 import 'package:shopping/user/core/entities_and_models/gender_type.dart';
 
@@ -33,19 +33,13 @@ class BasicInfoScreen extends StatelessWidget {
     final Widget screen = BlocListener<BasicInfoCubit, BasicInfoStates>(
       listener: (BuildContext listenerContext, BasicInfoStates state) {
         if (state is BasicInfoCompleted) {
+          listenerContext.read<ApplicationCubit>().updateAuthenticationUser(state.authenticationUserEntity);
           final String destination = ApplicationRoutePaths.destinationForUser(
             state.authenticationUserEntity,
           );
-          if (destination == ApplicationRoutePaths.atLeastOneLocationScreen) {
-            listenerContext.go(
-              destination,
-              extra: ApplicationEntry.forUser(state.authenticationUserEntity),
-            );
-            return;
-          }
-          RouteSessionResetManager.resetTo(
+          listenerContext.go(
             destination,
-            extra: ApplicationEntry.forUser(state.authenticationUserEntity),
+            extra: ApplicationEntry.forUser(state.authenticationUserEntity, animateIncomingPage: true),
           );
         }
       },

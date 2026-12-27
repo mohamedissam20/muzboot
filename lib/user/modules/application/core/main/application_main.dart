@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shopping/user/core/components/after_loading_custom_widget.dart';
 import 'package:shopping/user/core/failures/session_failures.dart';
@@ -42,7 +43,11 @@ class ApplicationMain extends StatelessWidget {
         if (state is NavigateToAuthenticationAfterLogout) {
           RouteSessionResetManager.resetTo(state.logoutResult.wasRememberMe ? AuthenticationRoutePaths.rememberMeScreen : AuthenticationRoutePaths.registerScreen);
         } else if (state is NavigateAfterSessionRecovery) {
-          RouteSessionResetManager.resetTo(ApplicationRoutePaths.destinationForUser(state.user), extra: ApplicationEntry.forUser(state.user));
+          listenerContext.go(
+            ApplicationRoutePaths.destinationForUser(state.user),
+            extra: ApplicationEntry.forUser(state.user),
+          );
+          applicationCubit.completeSessionRecoveryNavigation();
         }
       },
       child: AfterLoadingCustomWidget<ApplicationCubit, ApplicationStates>(

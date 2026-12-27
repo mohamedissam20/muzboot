@@ -71,6 +71,7 @@ class ApplicationRoutes {
             final AuthenticatedApplicationEntry entry = state.extra as AuthenticatedApplicationEntry;
             return RouteAnimationManager.buildTransitionPage(
               state: state,
+              animateIncomingPage: entry.animateIncomingPage,
               child: BlocProvider<BasicInfoCubit>(
                 create: (BuildContext context) => serviceLocator<BasicInfoCubit>(param1: entry.user),
                 child: BasicInfoScreen(rootNavigatorObserver: rootNavigatorObserver),
@@ -87,18 +88,27 @@ class ApplicationRoutes {
               create: (BuildContext context) => serviceLocator<AtLeastOneLocationCubit>(param1: entry.user),
               child: AtLeastOneLocationScreen(rootNavigatorObserver: rootNavigatorObserver),
             );
-            return RouteAnimationManager.buildTransitionPage(state: state, child: screen);
+            return RouteAnimationManager.buildTransitionPage(
+              state: state,
+              animateIncomingPage: entry.animateIncomingPage,
+              child: screen,
+            );
           },
         ),
         StatefulShellRoute.indexedStack(
           notifyRootObserver: true,
-          pageBuilder: (BuildContext context, GoRouterState state, StatefulNavigationShell navigationShell) => RouteAnimationManager.buildTransitionPage(
-            state: state,
-            child: BlocProvider<HomeLayoutCubit>(
-              create: (BuildContext providerContext) => serviceLocator<HomeLayoutCubit>(),
-              child: HomeLayout(navigationShell: navigationShell),
-            ),
-          ),
+          pageBuilder: (BuildContext context, GoRouterState state, StatefulNavigationShell navigationShell) {
+            final Object? extra = state.extra;
+            final bool animateIncomingPage = extra is ApplicationEntry ? extra.animateIncomingPage : true;
+            return RouteAnimationManager.buildTransitionPage(
+              state: state,
+              animateIncomingPage: animateIncomingPage,
+              child: BlocProvider<HomeLayoutCubit>(
+                create: (BuildContext providerContext) => serviceLocator<HomeLayoutCubit>(),
+                child: HomeLayout(navigationShell: navigationShell),
+              ),
+            );
+          },
           branches: [
             StatefulShellBranch(
               navigatorKey: homeBranchNavigatorKey,
@@ -107,10 +117,15 @@ class ApplicationRoutes {
                 GoRoute(
                   path: ApplicationRoutePaths.homeScreen,
                   name: ApplicationRoutePaths.homeScreen,
-                  pageBuilder: (BuildContext context, GoRouterState state) => RouteAnimationManager.buildTransitionPage(
-                    state: state,
-                    child: BlocProvider<HomeCubit>(create: (BuildContext providerContext) => serviceLocator<HomeCubit>()..getHomeScreenData(), child: HomeScreen()),
-                  ),
+                  pageBuilder: (BuildContext context, GoRouterState state) {
+                    final Object? extra = state.extra;
+                    final bool animateIncomingPage = extra is ApplicationEntry ? extra.animateIncomingPage : true;
+                    return RouteAnimationManager.buildTransitionPage(
+                      state: state,
+                      animateIncomingPage: animateIncomingPage,
+                      child: BlocProvider<HomeCubit>(create: (BuildContext providerContext) => serviceLocator<HomeCubit>()..getHomeScreenData(), child: HomeScreen()),
+                    );
+                  },
                 ),
               ],
             ),

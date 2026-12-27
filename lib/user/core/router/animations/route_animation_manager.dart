@@ -10,12 +10,12 @@ import '../../../modules/splash/core/routes/splash_route_paths.dart';
 class RouteAnimationManager {
   static const Duration transitionDuration = Duration(milliseconds: 4000);
 
-  static CustomTransitionPage buildTransitionPage({required GoRouterState state, required Widget child}) {
+  static CustomTransitionPage buildTransitionPage({required GoRouterState state, required Widget child, bool animateIncomingPage = true}) {
     return CustomTransitionPage(
       name: state.name ?? state.matchedLocation,
       key: state.pageKey,
       fullscreenDialog: false,
-      transitionDuration: transitionDuration,
+      transitionDuration: animateIncomingPage ? transitionDuration : Duration.zero,
       reverseTransitionDuration: transitionDuration,
       child: child,
       transitionsBuilder: (BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) {
@@ -27,7 +27,7 @@ class RouteAnimationManager {
         }
 
         // this is fixed animation and is responsible for circle up slide screen
-        if (sourcePath == SplashRoutePaths.splashScreen) {
+        if (animateIncomingPage && sourcePath == SplashRoutePaths.splashScreen) {
           return AnimatedBuilder(
             animation: animation,
             child: child,
@@ -42,7 +42,9 @@ class RouteAnimationManager {
 
         final RouteTransitionOffsets routeTransitionOffsets = RouteTransitionResolver.resolveRouteTransitionOffsets(destinationPath: destinationPath, sourcePath: sourcePath);
         final Animation<Offset> outgoingPageSlideAnimation = Tween<Offset>(begin: Offset.zero, end: routeTransitionOffsets.outgoingEndOffset).chain(CurveTween(curve: Curves.easeInOut)).animate(secondaryAnimation);
-        final Animation<Offset> incomingPageSlideAnimation = Tween<Offset>(begin: routeTransitionOffsets.incomingStartOffset, end: Offset.zero).chain(CurveTween(curve: Curves.easeInOut)).animate(animation);
+        final bool animatePageMotion = animateIncomingPage || animation.status == AnimationStatus.reverse;
+        final Offset incomingPageStartOffset = animatePageMotion ? routeTransitionOffsets.incomingStartOffset : Offset.zero;
+        final Animation<Offset> incomingPageSlideAnimation = Tween<Offset>(begin: incomingPageStartOffset, end: Offset.zero).chain(CurveTween(curve: Curves.easeInOut)).animate(animation);
 
         return SlideTransition(
           position: incomingPageSlideAnimation,
