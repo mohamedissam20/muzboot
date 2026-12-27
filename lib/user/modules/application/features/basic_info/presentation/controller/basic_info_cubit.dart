@@ -7,6 +7,7 @@ import 'package:shopping/user/core/text_form_fields/age/cubit/age_form_field_cub
 import 'package:shopping/user/core/text_form_fields/name/cubit/name_form_field_cubit.dart';
 import 'package:shopping/user/core/entities_and_models/gender_type.dart';
 import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
+import 'package:shopping/user/core/entities_and_models/user_profile_entity.dart';
 import 'package:shopping/user/modules/application/features/basic_info/domain/use_cases/save_basic_info_use_case.dart';
 
 import 'basic_info_states.dart';
@@ -102,7 +103,7 @@ class BasicInfoCubit extends Cubit<BasicInfoStates> {
     result.getOrElse(
       () => throw StateError('Expected a basic-information save result'),
     );
-    complete();
+    complete(age: age, gender: gender);
   }
 
   bool validateForm() {
@@ -125,12 +126,22 @@ class BasicInfoCubit extends Cubit<BasicInfoStates> {
         !isClosed;
   }
 
-  void complete() {
-    emit(
-      BasicInfoCompleted(
-        authenticationUserEntity: authenticationUserEntity.copyWith(
+  void complete({required int age, required GenderType gender}) {
+    final AuthenticationUserEntity updatedAuthenticationUserEntity =
+        authenticationUserEntity.copyWith(
           remotePreferences: authenticationUserEntity.remotePreferences
               .copyWith(basicInfoSkipped: true),
+        );
+    emit(
+      BasicInfoCompleted(
+        userProfileEntity: UserProfileEntity(
+          id: updatedAuthenticationUserEntity.id,
+          firstname: firstnameCubit.controller.text.trim(),
+          lastname: lastnameCubit.controller.text.trim(),
+          age: age,
+          gender: gender,
+          email: updatedAuthenticationUserEntity.email,
+          authenticationUserEntity: updatedAuthenticationUserEntity,
         ),
       ),
     );

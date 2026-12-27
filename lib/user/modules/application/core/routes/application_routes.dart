@@ -61,7 +61,7 @@ class ApplicationRoutes {
           },
           child: ApplicationMain(child: child),
         );
-        return RouteAnimationManager.buildTransitionPage(state: state, child: application);
+        return RouteAnimationManager.buildTransitionPage(state: state, animateIncomingPage: false, child: application);
       },
       routes: [
         GoRoute(

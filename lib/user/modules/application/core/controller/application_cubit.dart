@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopping/user/core/components/toast.dart';
 import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
+import 'package:shopping/user/core/entities_and_models/location_entity.dart';
 import 'package:shopping/user/core/entities_and_models/user_profile_entity.dart';
 import 'package:shopping/user/core/failures/failure.dart';
 import 'package:shopping/user/core/entities_and_models/session_entity.dart';
@@ -25,12 +26,13 @@ class ApplicationCubit extends Cubit<ApplicationStates> {
   final RefreshCurrentSessionUseCase refreshCurrentSessionUseCase;
   final ApplicationEntry applicationEntry;
   AuthenticationUserEntity? authenticationUserEntity;
+  String? pendingSessionRecoveryDestinationPath;
 
   late final StreamSubscription<Failure> sessionExpirationSubscription;
 
   ApplicationCubit({required this.logoutUseCase, required this.getApplicationUserProfileUseCase, required this.refreshCurrentSessionUseCase, required SessionExpirationEventChannel sessionExpirationEventChannel, required this.applicationEntry})
     : authenticationUserEntity = applicationEntry is AuthenticatedApplicationEntry ? applicationEntry.user : null,
-      super(ApplicationStates.initial(isLoadingUserProfile: applicationEntry is AuthenticatedApplicationEntry && ApplicationRoutePaths.destinationForUser(applicationEntry.user) == ApplicationRoutePaths.homeScreen && !applicationEntry.user.isAnonymous, isRestoringSession: applicationEntry is SessionRecoveryApplicationEntry)) {
+      super(ApplicationStates.initial(isLoadingUserProfile: applicationEntry is AuthenticatedApplicationEntry && !applicationEntry.user.isAnonymous && ApplicationRoutePaths.destinationForUser(applicationEntry.user) != ApplicationRoutePaths.basicInfoScreen, isRestoringSession: applicationEntry is SessionRecoveryApplicationEntry)) {
     sessionExpirationSubscription = sessionExpirationEventChannel.events.listen(onSessionTerminated);
     if (applicationEntry is SessionRecoveryApplicationEntry) {
       unawaited(restoreSession());
@@ -47,14 +49,45 @@ class ApplicationCubit extends Cubit<ApplicationStates> {
 
   bool get guestMode => authenticationUserEntity?.isAnonymous ?? applicationEntry is GuestApplicationEntry;
 
-  void updateAuthenticationUser(AuthenticationUserEntity user) {
+  void updateUserProfile(UserProfileEntity userProfileEntity) {
     if (isClosed) return;
-    authenticationUserEntity = user;
+    authenticationUserEntity = userProfileEntity.authenticationUserEntity;
+    emit(state.copyWith(userProfileEntity: userProfileEntity, userProfileFailure: null));
+  }
+
+  void updateUserProfileAfterLocation({required AuthenticationUserEntity authenticationUserEntity, LocationEntity? savedLocationEntity}) {
+    if (isClosed) return;
+    this.authenticationUserEntity = authenticationUserEntity;
+
+    final UserProfileEntity currentUserProfileEntity = state.userProfileEntity ?? UserProfileEntity.fromAuthenticationUserEntity(authenticationUserEntity: authenticationUserEntity);
+    final List<LocationEntity> locations = List<LocationEntity>.of(currentUserProfileEntity.locations);
+    if (savedLocationEntity != null) {
+      locations.removeWhere((LocationEntity location) => location.id == savedLocationEntity.id);
+      locations.add(savedLocationEntity);
+    }
+
+    emit(
+      state.copyWith(
+        userProfileEntity: UserProfileEntity(
+          id: currentUserProfileEntity.id,
+          firstname: currentUserProfileEntity.firstname,
+          lastname: currentUserProfileEntity.lastname,
+          age: currentUserProfileEntity.age,
+          gender: currentUserProfileEntity.gender,
+          email: currentUserProfileEntity.email,
+          likedProductsIds: currentUserProfileEntity.likedProductsIds,
+          locations: locations,
+          authenticationUserEntity: authenticationUserEntity,
+        ),
+        userProfileFailure: null,
+      ),
+    );
   }
 
   void completeSessionRecoveryNavigation() {
     if (state is! NavigateAfterSessionRecovery) return;
-    emit(state.copyWith(isRestoringSession: false));
+    pendingSessionRecoveryDestinationPath = null;
+    emit(state.copyWith(isRestoringSession: false, isLoadingUserProfile: false));
   }
 
   @override
@@ -109,13 +142,8 @@ class ApplicationCubit extends Cubit<ApplicationStates> {
 
     final SessionEntity session = result.getOrElse(() => throw StateError('Expected a restored session'));
     authenticationUserEntity = session.user;
-    if (session.user.isAnonymous) {
-      emit(state.copyWith(isRestoringSession: false, sessionRecoveryFailure: null));
-      return;
-    }
-
     final String destinationPath = ApplicationRoutePaths.destinationForUser(session.user);
-    if (destinationPath != ApplicationRoutePaths.homeScreen) {
+    if (destinationPath == ApplicationRoutePaths.basicInfoScreen) {
       emit(
         NavigateAfterSessionRecovery(
           user: session.user,
@@ -123,6 +151,15 @@ class ApplicationCubit extends Cubit<ApplicationStates> {
         ),
       );
       return;
+    }
+
+    if (session.user.isAnonymous) {
+      emit(state.copyWith(isRestoringSession: false, sessionRecoveryFailure: null));
+      return;
+    }
+
+    if (destinationPath == ApplicationRoutePaths.atLeastOneLocationScreen) {
+      pendingSessionRecoveryDestinationPath = destinationPath;
     }
 
     emit(state.copyWith(isRestoringSession: false, isLoadingUserProfile: true, sessionRecoveryFailure: null));
@@ -158,6 +195,20 @@ class ApplicationCubit extends Cubit<ApplicationStates> {
 
     final UserProfileEntity profile = profileResult.getOrElse(() => throw StateError('Expected an application user profile'));
 
+    if (pendingSessionRecoveryDestinationPath == ApplicationRoutePaths.atLeastOneLocationScreen) {
+      emit(
+        NavigateAfterSessionRecovery(
+          user: authenticationUserEntity!,
+          previousState: state.copyWith(
+            isLoadingUserProfile: true,
+            userProfileEntity: profile,
+            userProfileFailure: null,
+          ),
+        ),
+      );
+      return;
+    }
+
     emit(state.copyWith(isLoadingUserProfile: false, userProfileEntity: profile, userProfileFailure: null));
   }
 
@@ -168,6 +219,7 @@ class ApplicationCubit extends Cubit<ApplicationStates> {
 
     userProfileCancelToken?.cancel();
     sessionRecoveryCancelToken?.cancel();
+    pendingSessionRecoveryDestinationPath = null;
     logoutCancelToken?.cancel();
     logoutCancelToken = CancelToken();
     emit(state.copyWith(isLoggingOut: true));

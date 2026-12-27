@@ -33,12 +33,20 @@ class AtLeastOneLocationScreen extends StatelessWidget {
     screen = BlocListener<AtLeastOneLocationCubit, AtLeastOneLocationStates>(
       listener: (BuildContext listenerContext, AtLeastOneLocationStates state) {
         if (state is AtLeastOneLocationCompleted) {
-          listenerContext.read<ApplicationCubit>().updateAuthenticationUser(state.authenticationUserEntity);
+          listenerContext
+              .read<ApplicationCubit>()
+              .updateUserProfileAfterLocation(
+                authenticationUserEntity: state.authenticationUserEntity,
+                savedLocationEntity: state.savedLocationEntity,
+              );
           listenerContext.go(
             ApplicationRoutePaths.destinationForUser(
               state.authenticationUserEntity,
             ),
-            extra: ApplicationEntry.forUser(state.authenticationUserEntity, animateIncomingPage: true),
+            extra: ApplicationEntry.forUser(
+              state.authenticationUserEntity,
+              animateIncomingPage: true,
+            ),
           );
         }
       },

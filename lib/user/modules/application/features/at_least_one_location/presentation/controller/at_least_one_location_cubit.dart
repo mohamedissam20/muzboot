@@ -139,8 +139,10 @@ class AtLeastOneLocationCubit extends Cubit<AtLeastOneLocationStates> {
       return;
     }
 
-    result.getOrElse(() => throw StateError('Expected a saved location'));
-    complete();
+    final LocationEntity savedLocationEntity = result.getOrElse(
+      () => throw StateError('Expected a saved location'),
+    );
+    complete(savedLocationEntity: savedLocationEntity);
   }
 
   Future<void> skip() async {
@@ -174,13 +176,14 @@ class AtLeastOneLocationCubit extends Cubit<AtLeastOneLocationStates> {
     complete();
   }
 
-  void complete() {
+  void complete({LocationEntity? savedLocationEntity}) {
     emit(
       AtLeastOneLocationCompleted(
         authenticationUserEntity: authenticationUserEntity.copyWith(
           remotePreferences: authenticationUserEntity.remotePreferences
               .copyWith(atLeastOneLocationSkipped: true),
         ),
+        savedLocationEntity: savedLocationEntity,
         selectedLocation: state.selectedLocation,
         isLocationNameValid: state.isLocationNameValid,
       ),

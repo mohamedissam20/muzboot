@@ -33,13 +33,18 @@ class BasicInfoScreen extends StatelessWidget {
     final Widget screen = BlocListener<BasicInfoCubit, BasicInfoStates>(
       listener: (BuildContext listenerContext, BasicInfoStates state) {
         if (state is BasicInfoCompleted) {
-          listenerContext.read<ApplicationCubit>().updateAuthenticationUser(state.authenticationUserEntity);
+          listenerContext.read<ApplicationCubit>().updateUserProfile(
+            state.userProfileEntity,
+          );
           final String destination = ApplicationRoutePaths.destinationForUser(
-            state.authenticationUserEntity,
+            state.userProfileEntity.authenticationUserEntity,
           );
           listenerContext.go(
             destination,
-            extra: ApplicationEntry.forUser(state.authenticationUserEntity, animateIncomingPage: true),
+            extra: ApplicationEntry.forUser(
+              state.userProfileEntity.authenticationUserEntity,
+              animateIncomingPage: true,
+            ),
           );
         }
       },

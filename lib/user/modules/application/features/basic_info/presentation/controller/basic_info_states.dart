@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
-import 'package:shopping/user/core/entities_and_models/authentication_user_entity.dart';
 import 'package:shopping/user/core/entities_and_models/gender_type.dart';
+import 'package:shopping/user/core/entities_and_models/user_profile_entity.dart';
 
 class BasicInfoStates extends Equatable {
   final bool isLoading;
@@ -45,11 +45,15 @@ class BasicInfoStates extends Equatable {
 }
 
 class BasicInfoCompleted extends BasicInfoStates {
-  final AuthenticationUserEntity authenticationUserEntity;
+  final UserProfileEntity userProfileEntity;
 
-  const BasicInfoCompleted({required this.authenticationUserEntity})
-    : super(isLoading: false, gender: null);
+  const BasicInfoCompleted({
+    required this.userProfileEntity,
+  }) : super(isLoading: false, gender: null);
 
   @override
-  List<Object?> get props => [...super.props, authenticationUserEntity];
+  List<Object?> get props => [
+    ...super.props,
+    userProfileEntity,
+  ];
 }
