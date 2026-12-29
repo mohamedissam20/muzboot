@@ -1,4 +1,4 @@
-# Supabase authentication and profile backend
+# Supabase authentication, profile, and catalog backend
 
 This project uses Supabase Auth plus a private profile service. Keep all secret
 keys in Supabase Edge Function secrets; never put them in Flutter, this
@@ -6,14 +6,20 @@ repository, or `.env.example.json`.
 
 ## Deploy
 
-1. Apply the migrations in order. First apply
-   `migrations/202612130001_user_profiles_and_onboarding.sql` to create private
-   profile/location/likes tables, owner-scoped RLS, signup metadata defaults,
-   atomic profile/location triggers, and server-only RPCs. Then apply
-   `migrations/202612140001_normalize_onboarding_remote_preferences.sql` to
-   normalize historical onboarding metadata values to JSON booleans. The
-   second migration is required for projects where the first migration has
-   already run.
+Migration tracking starts with new changes from the catalog rollout onward;
+the existing live schema is not captured in a baseline migration. The former
+profile migrations are kept in
+`legacy_migrations_20261229/` for reference and are not part of the active
+migration chain. Do not replay them on the existing project.
+
+`migrations/202612290001_catalog.sql` has been applied to Production and its
+local and remote migration versions match. Apply future active migration files
+in timestamp order. The catalog migration imports none of the old Firebase
+catalog data.
+1. Reuse the existing public Storage bucket
+   `furniture-1a005.appspot.com`. Confirm its existing public setting in the
+   Dashboard; this migration adds scoped object policies but does not create or
+   reconfigure the bucket or touch existing files.
 2. Deploy `user-profile` and keep `verify_jwt = true`. It uses
    `@supabase/server` with `auth: 'user'`, rejects Guest sessions, gets the user
    ID only from the verified JWT, reads through caller-scoped RLS, and performs
@@ -63,3 +69,124 @@ profile data through this service.
 
 `user_liked_products` is owner-private and currently read-only in this feature;
 there are no endpoint actions to add or remove likes yet.
+
+## Catalog schema and authorization
+
+The catalog migration creates a new UUID-based hierarchy:
+
+`partitions → brands → categories → products`
+
+It also creates `product_images`, `product_discounts`, and
+`brand_delivery_zones`. Supabase generates each catalog record UUID. Names are
+unique case-insensitively within their agreed parent: Partition globally, Brand
+inside Partition, Category inside Brand, and Product inside Category.
+
+Partitions, Brands, Categories, and Products use `draft`, `published`, and
+`archived`. A public Brand must be `published` and Admin-verified. A closed
+Brand remains visible; its `is_open` value is a purchase gate. A Brand needs a
+primary image and at least one valid delivery zone before it can be published
+or opened. Categories need an image to publish, and Products need at least one
+uploaded image to publish. Draft rows can be created first so their UUIDs are
+available for Storage paths.
+
+The currency is stored once on the Brand (`EGP`, `USD`, or `EUR`, defaulting to
+`EGP`). Product prices and the Brand's delivery fees therefore share one
+currency. Products have one price and an optional maximum order quantity;
+`NULL` means no maximum. There is no stock, specification, addition, variant,
+rating, or order table in this first catalog schema.
+Product photos are separate ordered rows; the lowest `display_order` is the
+primary image.
+Once a Brand has any Product, its currency cannot be changed; this prevents
+existing numeric prices from silently switching currency. An empty Brand can
+still change its currency.
+
+Product discounts are percentages that apply to the original price and add
+together. The database rejects more than 100% active discount in total.
+`expires_at = NULL` means the discount stays active until its owner removes it.
+Expired discounts remain stored for owner history but are not visible to
+public readers.
+
+| Action | Permission |
+| --- | --- |
+| Read published Partitions | Public, through the publishable key and RLS |
+| Read published, verified Brands and their published catalog | Public; a closed Brand is still readable |
+| Create and manage a Brand, its categories, products, discounts, images, and delivery zones | The registered Brand owner, through the user's access token and RLS |
+| Manage Partitions and their ordering | Admin only |
+| Verify or unverify a Brand | Admin only, through `set_brand_verification`; direct table updates cannot touch `is_verified` |
+
+Admin identity is the protected JWT claim
+`app_metadata.role = 'admin'`. Provision that claim only in the Supabase
+Dashboard or trusted server tooling. Do not accept it from Flutter or
+`user_metadata`. No service-role key belongs in the app.
+After changing an Admin's `app_metadata`, that Admin must obtain a fresh access
+token before the new claim is visible to RLS.
+
+Brand ordering is alphabetical for now. Admin control is limited to Brand
+verification; `brand_rank` and `brand_orders_rate` are deferred until real
+Orders exist.
+Partition ordering uses the Admin's `admin_sort_order`, with the Partition name
+as the alphabetical fallback. Category and Product owners can set
+`display_order`; records without an explicit order fall back to their names.
+
+## Delivery zones and image lifecycle
+
+The migration enables PostGIS in the `extensions` schema. A zone stores one
+valid polygon. Its fee and delivery-time range can override the Brand defaults;
+time overrides must be supplied as a pair. Zone polygons for one Brand may
+share an edge but may not overlap in their interiors. `get_delivery_quote`
+checks a customer's coordinates against the published, verified Brand's
+polygons and returns the matching zone's effective fee, time range, and
+currency. A point exactly on a shared edge is covered by both polygons and is
+resolved consistently by the zone UUID. The quote call does not place an order
+or reserve a price; a future trusted order operation must re-check the Brand's
+open state, current catalog price, discounts, and delivery quote at checkout.
+Send PostGIS values through the Data API as WKT strings: a Brand point uses
+`POINT(longitude latitude)`, and a delivery boundary uses a closed
+`POLYGON((longitude latitude, ...))` ring. Longitude comes first. The Brand's
+`latitude` and `longitude` are generated scalar fields for easy map display;
+`boundary_wkt` is generated for reading zone outlines back into the map.
+
+Images use the existing public `furniture-1a005.appspot.com` bucket. Store
+object paths in SQL, not full URLs. Use `partitions/<partition-uuid>/...` for
+Admin Partition images,
+`brands/<brand-uuid>/brand/...` for Brand images,
+`brands/<brand-uuid>/categories/<category-uuid>/...` for Category images, and
+`brands/<brand-uuid>/products/<product-uuid>/...` for Product images. Public bucket URLs allow
+download by anyone who has the path; Storage RLS still limits upload, listing,
+and removal to the owner or Admin for the appropriate prefix. Supabase combines
+permissive Storage policies with OR, so review existing `storage.objects`
+policies before deployment: any older broad policy can continue to grant
+access. This migration adds scoped policies and deliberately does not remove or
+alter policies used by the existing bucket.
+
+Storage objects and SQL rows are separate resources. The migration blocks
+deleting a catalog record while files remain under its Storage folder. Before
+deleting/replacing a referenced file, first update or remove its SQL reference,
+then remove the Storage object, then delete the catalog row. If any Storage
+operation fails, keep the catalog row and retry cleanup; do not delete the row
+first. The owner-account foreign key also prevents deleting an Auth account
+while it still owns a Brand. The database cannot make a multi-file Storage
+cleanup atomic.
+
+The existing `user_liked_products.product_id` column remains text and is not
+rewritten by this migration. No old Firebase IDs or catalog records are
+imported. A later Favorites integration should use new Product UUID strings
+and decide separately whether to add a UUID foreign key or replace that legacy
+column.
+
+## Migration and verification status
+
+The Production CLI output confirmed that `202612290001_catalog.sql` applied
+successfully, and `migration list --remote` showed the same version locally and
+remotely.
+
+The one-time `db pull` baseline was not created because Docker Desktop or
+Podman is unavailable. Existing production tables and data were not reset or
+recreated. The active migration history begins with the catalog migration, so
+a fresh local database cannot yet recreate the older profile schema from this
+repository. The legacy files are archived outside `migrations/`.
+
+No local Postgres migration run or Flutter runtime/RLS matrix test has been
+performed. The existing bucket and its files were left in place; the catalog
+migrations use its existing ID and add scoped policies without removing the
+profile-image policies.
