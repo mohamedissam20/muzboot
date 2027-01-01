@@ -4,18 +4,43 @@ This project uses Supabase Auth plus a private profile service. Keep all secret
 keys in Supabase Edge Function secrets; never put them in Flutter, this
 repository, or `.env.example.json`.
 
-## Deploy
+## Apply database migrations
 
-Migration tracking starts with new changes from the catalog rollout onward;
-the existing live schema is not captured in a baseline migration. The former
-profile migrations are kept in
-`legacy_migrations_20261229/` for reference and are not part of the active
-migration chain. Do not replay them on the existing project.
+Only SQL files in `migrations/` are deployable migrations. The files in
+`legacy_migrations_20261229/` are historical profile SQL kept for reference;
+they are not part of the active chain and must not be replayed on Production.
 
-`migrations/202612290001_catalog.sql` has been applied to Production and its
-local and remote migration versions match. Apply future active migration files
-in timestamp order. The catalog migration imports none of the old Firebase
-catalog data.
+From `C:\src\shopping`, first confirm the linked target and preview what is
+pending:
+
+```powershell
+npx --yes supabase@latest migration list --remote
+npx --yes supabase@latest db push --dry-run --remote
+```
+
+Continue only when the target is the intended project and the preview lists the
+migrations you expect. If the preview says the remote database is up to date,
+there is nothing to apply. Otherwise apply the pending migrations, then verify
+the history again:
+
+```powershell
+npx --yes supabase@latest db push --remote
+npx --yes supabase@latest migration list --remote
+```
+
+`db push` applies pending files from `migrations/` in timestamp order; it does
+not replay already-recorded versions or reset the database. If local and remote
+history differ, stop and inspect the mismatch before considering
+`migration repair`. Do not use `db reset --remote` against Production.
+
+The first active catalog migration creates the new catalog and imports none of
+the old Firebase catalog data. The former profile schema predates this
+migration chain; a fresh local database cannot recreate that historical schema
+from the active migrations alone. `db pull` was not used to create a baseline
+because the local machine did not have Docker Desktop or Podman available.
+
+## Other Supabase deployment notes
+
 1. Reuse the existing public Storage bucket
    `furniture-1a005.appspot.com`. Confirm its existing public setting in the
    Dashboard; this migration adds scoped object policies but does not create or
@@ -149,15 +174,28 @@ Send PostGIS values through the Data API as WKT strings: a Brand point uses
 Images use the existing public `furniture-1a005.appspot.com` bucket. Store
 object paths in SQL, not full URLs. Use `partitions/<partition-uuid>/...` for
 Admin Partition images,
-`brands/<brand-uuid>/brand/...` for Brand images,
-`brands/<brand-uuid>/categories/<category-uuid>/...` for Category images, and
-`brands/<brand-uuid>/products/<product-uuid>/...` for Product images. Public bucket URLs allow
+`partitions/<partition-uuid>/brands/<brand-uuid>/...` for Brand images,
+`partitions/<partition-uuid>/brands/<brand-uuid>/categories/<category-uuid>/...`
+for Category images, and
+`partitions/<partition-uuid>/brands/<brand-uuid>/categories/<category-uuid>/products/<product-uuid>/...`
+for Product images. A concrete layout is:
+
+```text
+partitions/<partition-uuid>/partition-image.jpg
+partitions/<partition-uuid>/brands/<brand-uuid>/brand-image.jpg
+partitions/<partition-uuid>/brands/<brand-uuid>/brand-cover.jpg
+partitions/<partition-uuid>/brands/<brand-uuid>/categories/<category-uuid>/category-image.jpg
+partitions/<partition-uuid>/brands/<brand-uuid>/categories/<category-uuid>/products/<product-uuid>/<image-name>.jpg
+```
+
+Public bucket URLs allow
 download by anyone who has the path; Storage RLS still limits upload, listing,
 and removal to the owner or Admin for the appropriate prefix. Supabase combines
 permissive Storage policies with OR, so review existing `storage.objects`
 policies before deployment: any older broad policy can continue to grant
-access. This migration adds scoped policies and deliberately does not remove or
-alter policies used by the existing bucket.
+access. The follow-up catalog storage-path migration updates only the catalog
+path checks and catalog policies; it does not remove or alter policies used by
+the existing bucket.
 
 Storage objects and SQL rows are separate resources. The migration blocks
 deleting a catalog record while files remain under its Storage folder. Before
@@ -174,19 +212,5 @@ imported. A later Favorites integration should use new Product UUID strings
 and decide separately whether to add a UUID foreign key or replace that legacy
 column.
 
-## Migration and verification status
-
-The Production CLI output confirmed that `202612290001_catalog.sql` applied
-successfully, and `migration list --remote` showed the same version locally and
-remotely.
-
-The one-time `db pull` baseline was not created because Docker Desktop or
-Podman is unavailable. Existing production tables and data were not reset or
-recreated. The active migration history begins with the catalog migration, so
-a fresh local database cannot yet recreate the older profile schema from this
-repository. The legacy files are archived outside `migrations/`.
-
-No local Postgres migration run or Flutter runtime/RLS matrix test has been
-performed. The existing bucket and its files were left in place; the catalog
-migrations use its existing ID and add scoped policies without removing the
-profile-image policies.
+The catalog migrations use the existing bucket ID and add catalog-scoped
+policies without removing the profile-image policies.
